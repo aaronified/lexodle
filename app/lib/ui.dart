@@ -318,6 +318,7 @@ class MarkTile extends StatelessWidget {
     this.locked = false,
     this.fixed = false,
     this.helper = false,
+    this.wrong = false,
   });
   final String ch;
   final Mark? mark;
@@ -335,6 +336,9 @@ class MarkTile extends StatelessWidget {
 
   /// Whether the helper set this colour: a dot in the corner.
   final bool helper;
+
+  /// Whether the row's colours do not match its counts: a red dot.
+  final bool wrong;
 
   @override
   Widget build(BuildContext context) {
@@ -399,6 +403,20 @@ class MarkTile extends StatelessWidget {
                   color: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
                 ),
               ),
+              if (wrong)
+                Positioned(
+                  top: 4,
+                  left: 4,
+                  child: Container(
+                    key: const ValueKey('wrong-dot'),
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: c.error,
+                    ),
+                  ),
+                ),
               if (helper)
                 Positioned(
                   top: 4,

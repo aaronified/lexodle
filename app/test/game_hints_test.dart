@@ -73,11 +73,15 @@ void main() {
   group('game screen', () {
     late WordBank bank;
 
-    Future<void> open(WidgetTester tester, {bool unlocked = true}) async {
+    Future<void> open(
+      WidgetTester tester, {
+      bool unlocked = true,
+      GameMode mode = GameMode.classic,
+    }) async {
       SharedPreferences.setMockInitialValues({'seenHowTo': true});
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
-      appState.setup(lang: 'fr', length: 4, tries: 6, mode: GameMode.classic);
+      appState.setup(lang: 'fr', length: 4, tries: 6, mode: mode);
       appState.lex.veteran = unlocked;
       appState.lex.balance = 100;
       appState.lex.freeHints = 1;
@@ -108,6 +112,11 @@ void main() {
     testWidgets('the bar shows only once lex is unlocked', (tester) async {
       await open(tester, unlocked: false);
       expect(find.byType(HintBar), findsNothing);
+    });
+
+    testWidgets('a blind game has the hint bar too', (tester) async {
+      await open(tester, mode: GameMode.blind);
+      expect(find.byType(HintBar), findsOneWidget);
     });
 
     testWidgets('the bar shows, and the tray swaps with the keyboard', (

@@ -235,8 +235,9 @@ class _GamePageState extends State<GamePage>
   bool _closeOnUp = false;
 
   /// Whether this game has a known word to hint at, and the player sees lex.
-  bool get _hintable =>
-      !over && !blind && !_noDictionary && appState.lexUnlocked;
+  /// Every mode with a fixed answer has hints; mastermind picks its word as it
+  /// goes, so it has nothing to hint at.
+  bool get _hintable => !over && !mastermind && appState.lexUnlocked;
   late final input = GuessInput(length);
   String message = '';
   bool over = false;
@@ -1204,6 +1205,14 @@ class _GamePageState extends State<GamePage>
                           blind &&
                           forced.containsKey('${guesses[r][i]}@$i') &&
                           !(won && over && r == guesses.length - 1),
+                      wrong:
+                          blind &&
+                          _assist &&
+                          r < marks.length &&
+                          !(won && over && r == guesses.length - 1) &&
+                          pencil.mismatch(_rows[r], deduced, forced) &&
+                          pencil.shown(guesses[r][i], i, deduced, forced) !=
+                              null,
                       locked: r == guesses.length && input.isLocked(i),
                       fixed: r == guesses.length && input.isFixed(i),
                       onTap: r == guesses.length && !over
@@ -1311,9 +1320,7 @@ class _GamePageState extends State<GamePage>
   /// player cannot change them, and they carry a small dot.
   Map<String, Mark> get _forced {
     if (!_assist) return const {};
-    final d = _deduced;
-    pencil.refreshSoft(_rows, d);
-    return pencil.forcedTiles(_rows, d);
+    return pencil.forcedTiles(_rows, _deduced);
   }
 
   Map<String, Mark> get _deduced {
@@ -1428,6 +1435,7 @@ class _GamePageState extends State<GamePage>
     bool locked = false,
     bool fixed = false,
     bool helper = false,
+    bool wrong = false,
     Key? key,
     VoidCallback? onTap,
   }) => MarkTile(
@@ -1440,6 +1448,7 @@ class _GamePageState extends State<GamePage>
     locked: locked,
     fixed: fixed,
     helper: helper,
+    wrong: wrong,
   );
 
   /// The status line under the boards: 14, dim, centred.

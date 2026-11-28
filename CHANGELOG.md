@@ -7,6 +7,11 @@ it to the version.
 
 ## Unreleased
 
+- blind colours only what the counts settle
+  The colour logic is gone apart from the dotted tiles the counts settle outright (a letter ruled out, a row with every letter right). Everything else is yours to colour, with no rule stopping a tap. When every tile of a row is coloured but the greens and yellows do not match its counts, its coloured tiles get red dots.
+- hints in every mode
+  The hint bar shows in blind, equations and lockdown as in classic and quartet (mastermind has no fixed word to hint at).
+
 ## 0.15.1
 
 - blind is an eye off, the knight has an eye
