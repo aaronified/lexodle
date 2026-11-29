@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.3
+
 - locking the greens keeps the letters typed in the open cells
   The double tap on the counts that locks the pencilled greens no longer wipes the letters typed in the other cells of the row.
 
