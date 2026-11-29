@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- red dots on two greens at one place
+  Two different letters pencilled green at the same place of the word each get a red dot (a place has one letter), as a row whose colours exceed its counts does.
+
 ## 0.15.3
 
 - locking the greens keeps the letters typed in the open cells

@@ -155,6 +155,29 @@ class BlindPencil {
     return set == r.word.length && (g != r.green || y != r.yellow);
   }
 
+  /// Whether the green on letter [ch] at place [p] cannot be: another letter is
+  /// green at that place too (a place has one letter).
+  bool _clash(String ch, int p) {
+    if (!(green[ch]?.contains(p) ?? false)) return false;
+    return green.entries.any((e) => e.key != ch && e.value.contains(p));
+  }
+
+  /// Whether tile [i] of row [r] carries a red dot: not a tile the counts
+  /// settled, and either coloured on a row whose colours cannot match its
+  /// counts, or a green that clashes with another letter's green at its place.
+  bool wrong(
+    BlindRow r,
+    int i,
+    Map<String, Mark> d, [
+    Map<String, Mark> forced = const {},
+  ]) {
+    final ch = r.word[i];
+    if (forced.containsKey('$ch@$i')) return false;
+    final m = shown(ch, i, d, forced);
+    if (m == null) return false;
+    return mismatch(r, d, forced) || (m == Mark.correct && _clash(ch, i));
+  }
+
   /// The colour of each letter on the keyboard: what the player pencilled and
   /// what the counts settled.
   Map<String, Mark> keyboard(
