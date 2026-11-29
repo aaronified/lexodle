@@ -9,6 +9,7 @@ import 'keyboard.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'master_game.dart';
+import 'swipe_clear.dart';
 import 'ui.dart';
 import 'words.dart';
 
@@ -73,6 +74,20 @@ class _MasterPageState extends State<MasterPage> {
       appLog.w('learn', 'could not play a guess: ${e.runtimeType}');
     }
   }
+
+  /// A swipe left along a blind row clears the colours pencilled on it.
+  Widget _swipeRow(int r, Widget row) => game.blind
+      ? SwipeClear(
+          onClear: () {
+            try {
+              game.clearRow(r);
+            } catch (e) {
+              appLog.w('learn', 'could not clear a row: ${e.runtimeType}');
+            }
+          },
+          child: row,
+        )
+      : row;
 
   void _tap(int row, int i) {
     try {
@@ -243,40 +258,43 @@ class _MasterPageState extends State<MasterPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (var r = 0; r < game.rows.length; r++)
-              row(
-                [
-                  for (var i = 0; i < length; i++)
-                    blind
-                        ? _BlindTile(
-                            game.rows[r].word[i],
-                            mark: game.shownAt(r, i),
-                            helper: game.helperAt(r, i),
-                            wrong: game.wrongAt(r, i),
-                            size: size,
-                            onTap: () => _tap(r, i),
-                          )
-                        : MarkTile(
-                            game.rows[r].word[i],
-                            mark: game.rows[r].marks[i],
+              _swipeRow(
+                r,
+                row(
+                  [
+                    for (var i = 0; i < length; i++)
+                      blind
+                          ? _BlindTile(
+                              game.rows[r].word[i],
+                              mark: game.shownAt(r, i),
+                              helper: game.helperAt(r, i),
+                              wrong: game.wrongAt(r, i),
+                              size: size,
+                              onTap: () => _tap(r, i),
+                            )
+                          : MarkTile(
+                              game.rows[r].word[i],
+                              mark: game.rows[r].marks[i],
+                              size: size,
+                            ),
+                  ],
+                  counts: blind
+                      ? [
+                          MarkTile(
+                            '${game.rows[r].green}',
+                            key: ValueKey('count-green-$r'),
+                            mark: Mark.correct,
                             size: size,
                           ),
-                ],
-                counts: blind
-                    ? [
-                        MarkTile(
-                          '${game.rows[r].green}',
-                          key: ValueKey('count-green-$r'),
-                          mark: Mark.correct,
-                          size: size,
-                        ),
-                        MarkTile(
-                          '${game.rows[r].yellow}',
-                          key: ValueKey('count-yellow-$r'),
-                          mark: Mark.present,
-                          size: size,
-                        ),
-                      ]
-                    : const [],
+                          MarkTile(
+                            '${game.rows[r].yellow}',
+                            key: ValueKey('count-yellow-$r'),
+                            mark: Mark.present,
+                            size: size,
+                          ),
+                        ]
+                      : const [],
+                ),
               ),
             if (!game.done)
               row(
