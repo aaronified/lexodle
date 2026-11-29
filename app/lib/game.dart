@@ -1169,7 +1169,7 @@ class _GamePageState extends State<GamePage>
             r,
             tile,
             _swipeClear(
-              r == guesses.length && !over,
+              r,
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1274,8 +1274,30 @@ class _GamePageState extends State<GamePage>
 
   /// A swipe from right to left over [row], when it is the one being typed
   /// ([typing]), erases it.
-  Widget _swipeClear(bool typing, Widget row) =>
-      typing ? SwipeClear(onClear: _clearRow, child: row) : row;
+  /// A swipe along a row clears it: the row being typed, or (blind) the
+  /// colours pencilled on a submitted row, except those the counts settled.
+  Widget _swipeClear(int r, Widget row) {
+    if (over) return row;
+    if (r == guesses.length) return SwipeClear(onClear: _clearRow, child: row);
+    if (blind && r < guesses.length) {
+      return SwipeClear(onClear: () => _clearColours(r), child: row);
+    }
+    return row;
+  }
+
+  void _clearColours(int r) {
+    try {
+      setState(() {
+        pencil.clearRow(guesses[r]);
+        for (var i = 0; i < length; i++) {
+          notes[r][i] = null;
+        }
+      });
+      _save();
+    } catch (e) {
+      appLog.w('blind', 'could not clear a row ${e.runtimeType}');
+    }
+  }
 
   /// A tap on tile [i] of submitted guess [r] in a blind game. With the colour
   /// logic off the tile takes the next colour of none, green, yellow, grey;

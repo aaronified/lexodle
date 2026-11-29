@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- swipe left along a blind row to clear its colours
+  The swipe that clears the row being typed now also clears the colours pencilled on a submitted blind row, except the tiles the counts settled.
+
 - red dots show as soon as a row has more colours than its counts
   A row with more greens or yellows pencilled than its counts say gets the red dots at once, not only when every tile is coloured. Tiles the counts settled (dotted) never get one.
 

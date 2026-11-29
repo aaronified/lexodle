@@ -972,13 +972,12 @@ class _BlindTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) =>
-      MarkTile(
-        ch,
-        mark: mark,
-        size: size,
-        onTap: onTap,
-        helper: helper,
-        wrong: wrong,
-      );
+  Widget build(BuildContext context) => MarkTile(
+    ch,
+    mark: mark,
+    size: size,
+    onTap: onTap,
+    helper: helper,
+    wrong: wrong,
+  );
 }

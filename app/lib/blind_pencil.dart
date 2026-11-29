@@ -202,6 +202,15 @@ class BlindPencil {
     }
   }
 
+  /// Clears the player's colours on the tiles of [word] (a swipe along its row):
+  /// its greens and yellows, and the grey of its letters. What the counts
+  /// settled is not the pencil's, so it stays.
+  void clearRow(String word) {
+    for (var i = 0; i < word.length; i++) {
+      _set(word[i], i, null);
+    }
+  }
+
   static const _cycle = <Mark?>[Mark.correct, Mark.present, Mark.absent, null];
 
   /// A tap on letter [ch] at position [p]: the next colour of green, yellow,
