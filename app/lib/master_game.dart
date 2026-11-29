@@ -334,13 +334,10 @@ class MasterGame extends ChangeNotifier {
   bool helperAt(int row, int i) =>
       forced.containsKey('${rows[row].word[i]}@$i');
 
-  /// Whether the row's colours are all set but do not match its counts: a red
-  /// dot on each coloured tile.
+  /// Whether tile [i] of guess [row] carries a red dot: the row's colours
+  /// cannot match its counts, or two letters are green at one place.
   bool wrongAt(int row, int i) =>
-      blind &&
-      shownAt(row, i) != null &&
-      !helperAt(row, i) &&
-      pencil.mismatch(blindRows[row], deduced, forced);
+      blind && pencil.wrong(blindRows[row], i, deduced, forced);
 
   /// Clears the colours pencilled on guess [row] of a blind game (a swipe),
   /// except those the counts settled.
