@@ -1092,6 +1092,7 @@ class _GamePageState extends State<GamePage>
                       // boards, which run on beneath them (see [_grid]'s padding)
                       Expanded(
                         child: Stack(
+                          fit: StackFit.expand,
                           children: [
                             _shake(_grid()),
                             if (!over && !(_hintable && _tray))
