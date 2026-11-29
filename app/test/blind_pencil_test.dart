@@ -85,6 +85,15 @@ void main() {
     expect(p.mismatch(r, none), isFalse);
   });
 
+  test('more greens than the counts say is wrong at once', () {
+    final r = const BlindRow('chits', 1, 2);
+    final p = BlindPencil(5);
+    p.tap('i', 2, [r], none);
+    expect(p.mismatch(r, none), isFalse);
+    p.tap('t', 3, [r], none);
+    expect(p.mismatch(r, none), isTrue);
+  });
+
   test('the pencil is saved and restored', () {
     final p = BlindPencil(5)..tap('a', 0, const [], none);
     final q = BlindPencil(5)..restore(p.toJson());

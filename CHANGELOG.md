@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- red dots show as soon as a row has more colours than its counts
+  A row with more greens or yellows pencilled than its counts say gets the red dots at once, not only when every tile is coloured.
+
 ## 0.15.2
 
 - the game screen floats its tries and pills over the boards

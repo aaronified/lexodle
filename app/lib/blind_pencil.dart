@@ -135,21 +135,24 @@ class BlindPencil {
     return null;
   }
 
-  /// Whether the row [r] is fully coloured and its green and yellow tiles do
-  /// not add up to its counts: its coloured tiles then carry red dots.
+  /// Whether the colours on the row [r] cannot match its counts: more greens
+  /// or yellows than it has, or every tile coloured and the greens and yellows
+  /// not equal to its counts. Its coloured tiles then carry red dots.
   bool mismatch(
     BlindRow r,
     Map<String, Mark> d, [
     Map<String, Mark> forced = const {},
   ]) {
-    var g = 0, y = 0;
+    var g = 0, y = 0, set = 0;
     for (var i = 0; i < r.word.length; i++) {
       final m = shown(r.word[i], i, d, forced);
-      if (m == null) return false;
+      if (m == null) continue;
+      set++;
       if (m == Mark.correct) g++;
       if (m == Mark.present) y++;
     }
-    return g != r.green || y != r.yellow;
+    if (g > r.green || y > r.yellow) return true;
+    return set == r.word.length && (g != r.green || y != r.yellow);
   }
 
   /// The colour of each letter on the keyboard: what the player pencilled and
