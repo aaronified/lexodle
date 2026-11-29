@@ -629,6 +629,7 @@ class _MultiGamePageState extends State<MultiGamePage> {
         ],
         daily: d?.date ?? '',
         ms: _ms,
+        hinted: _hints.kinds.isNotEmpty,
       );
       final streak = d == null
           ? 0

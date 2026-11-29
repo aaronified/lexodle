@@ -3811,6 +3811,7 @@ class AppState extends ChangeNotifier {
     bool largest = false,
     int? ms,
     bool unscored = false,
+    bool hinted = false,
     DateTime? now,
   }) {
     appLog.i(
@@ -3834,6 +3835,7 @@ class AppState extends ChangeNotifier {
       largest: largest,
       ms: ms,
       unscored: unscored,
+      hinted: hinted,
     );
     saveHistory();
     // a won game's words are collected like trophies

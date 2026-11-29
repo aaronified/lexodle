@@ -33,7 +33,11 @@ class GameRow {
     this.earned = const [],
     this.ms,
     this.unscored = false,
+    this.hinted = false,
   });
+
+  /// Whether a hint was used in the game (it pays no lex; the streak is safe).
+  final bool hinted;
 
   /// A practice game (a made puzzle, or a puzzle or daily opened from a link):
   /// it is in the history list and can be reviewed, but it is not scored, so
@@ -110,6 +114,7 @@ class GameRow {
     earned: earned,
     ms: ms,
     unscored: unscored,
+    hinted: hinted,
   );
 
   /// This row with [earned] as what it earned.
@@ -130,6 +135,7 @@ class GameRow {
     earned: earned,
     ms: ms,
     unscored: unscored,
+    hinted: hinted,
   );
 
   /// The row as saved: a list, in this order, which is a good deal smaller than
@@ -149,13 +155,16 @@ class GameRow {
     draw.code,
     // (a thirteenth for the mastermind that kept the largest pool, and a
     // fourteenth for what the game earned: the thirteenth is then 0 or 1)
-    if (largest || earned.isNotEmpty || ms != null || unscored) largest ? 1 : 0,
-    if (earned.isNotEmpty || ms != null || unscored) earned,
+    if (largest || earned.isNotEmpty || ms != null || unscored || hinted)
+      largest ? 1 : 0,
+    if (earned.isNotEmpty || ms != null || unscored || hinted) earned,
     // (a fifteenth for the time, which then has the two before it; null when
     // it is not known)
-    if (ms != null || unscored) ms,
-    // (a sixteenth, 1, for a game that is not scored)
-    if (unscored) 1,
+    if (ms != null || unscored || hinted) ms,
+    // (a sixteenth, 1, for a game that is not scored, and a seventeenth, 1,
+    // for a game in which a hint was used)
+    if (unscored || hinted) unscored ? 1 : 0,
+    if (hinted) 1,
   ];
 
   /// Reads a row as [toRow] wrote it, or the map of named fields an earlier
@@ -164,7 +173,7 @@ class GameRow {
     if (raw is Map) return fromJson(raw.cast<String, dynamic>());
     // (twelve, or thirteen with the largest-pool flag; eleven before the law the
     // answer was drawn under was kept)
-    if (raw is! List || raw.length < 11 || raw.length > 16) {
+    if (raw is! List || raw.length < 11 || raw.length > 17) {
       throw const FormatException('game');
     }
     return fromJson({
@@ -187,7 +196,8 @@ class GameRow {
       if (raw.length >= 13) 'lg': raw[12],
       if (raw.length >= 14) 'earned': raw[13],
       if (raw.length >= 15) 'ms': raw[14],
-      if (raw.length == 16)
+      if (raw.length >= 17) 'hinted': raw[16] == 1,
+      if (raw.length >= 16)
         'unscored': raw[15] == 1
             ? true
             : raw[15] == 0
@@ -213,6 +223,7 @@ class GameRow {
     if (earned.isNotEmpty) 'earned': earned,
     'ms': ?ms,
     if (unscored) 'unscored': true,
+    if (hinted) 'hinted': true,
   };
 
   /// The earned levels of a saved row: a list of `id:level`, kept as it is when
@@ -273,6 +284,7 @@ class GameRow {
       earned: _earnedOf(j['earned']),
       ms: j['ms'] == null ? null : _int(j['ms'], 0, _maxMs),
       unscored: unscored,
+      hinted: j['hinted'] == true,
     );
   }
 }
@@ -540,6 +552,7 @@ class History {
     bool largest = false,
     int? ms,
     bool unscored = false,
+    bool hinted = false,
   }) {
     final row = GameRow(
       id: _next++,
@@ -556,6 +569,7 @@ class History {
       largest: largest,
       ms: ms,
       unscored: unscored,
+      hinted: hinted,
     );
     games.add(row);
     dirtyMonths.add(row.month);

@@ -6,6 +6,7 @@ import 'clock.dart';
 import 'daily.dart';
 import 'first_run/mode_lesson_page.dart';
 import 'ladder.dart';
+import 'open_review.dart' show dailyGamesOf;
 import 'main.dart';
 import 'mode_wheel.dart';
 import 'modes.dart';
@@ -20,13 +21,22 @@ import 'ui_kit.dart';
 enum _State { progress, fresh, solved, lost }
 
 class _Row {
-  const _Row(this.mode, this.state, this.tries, this.streak);
+  const _Row(
+    this.mode,
+    this.state,
+    this.tries,
+    this.streak, [
+    this.hinted = false,
+  ]);
   final GameMode mode;
   final _State state;
 
   /// The guesses used so far (in progress) or taken (solved), when known.
   final int? tries;
   final int streak;
+
+  /// Whether the daily was done with a hint: a bulb before the flame.
+  final bool hinted;
 }
 
 /// The look of one daily: colours and words, for a row or a tile.
@@ -449,6 +459,10 @@ class TodayPage extends StatelessWidget {
                         ' · ',
                         style: TextStyle(fontSize: 11, color: look.dim),
                       ),
+                      if (r.hinted) ...[
+                        TablerIcon('bulb', size: 12, color: yellowOf(c)),
+                        const SizedBox(width: 6),
+                      ],
                       TablerIcon('flame', size: 12, color: look.flame),
                       Text(
                         ' ${r.streak}',
@@ -517,7 +531,18 @@ class TodayPage extends StatelessWidget {
           ? e?.guesses.length
           : null,
       appState.dailyStreakFor(lang, m),
+      _hintedToday(lang, today, m),
     );
+  }
+
+  /// Whether the daily of [m] on [today] was played with a hint.
+  static bool _hintedToday(String lang, String today, GameMode m) {
+    try {
+      return dailyGamesOf(appState.history, lang, m)[today]?.hinted ?? false;
+    } catch (e) {
+      appLog.w('today', 'could not read the hints: ${e.runtimeType}');
+      return false;
+    }
   }
 
   /// `thu 13 nov`, from `2026-11-13`.
@@ -572,6 +597,10 @@ class TodayPage extends StatelessWidget {
             )
           else ...[
             Text(' · ', style: TextStyle(fontSize: 13, color: look.dim)),
+            if (r.hinted) ...[
+              TablerIcon('bulb', size: 14, color: yellowOf(c)),
+              const SizedBox(width: 6),
+            ],
             TablerIcon('flame', size: 14, color: look.flame),
             Text(
               ' ${r.streak}',
