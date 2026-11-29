@@ -8,7 +8,7 @@ it to the version.
 ## Unreleased
 
 - red dots show as soon as a row has more colours than its counts
-  A row with more greens or yellows pencilled than its counts say gets the red dots at once, not only when every tile is coloured.
+  A row with more greens or yellows pencilled than its counts say gets the red dots at once, not only when every tile is coloured. Tiles the counts settled (dotted) never get one.
 
 ## 0.15.2
 
