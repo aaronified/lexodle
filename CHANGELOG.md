@@ -10,6 +10,9 @@ it to the version.
 - a bulb marks the games and dailies played with a hint
   A game played with a hint wears a bulb before its skill in the history, a daily done with one wears it before its flame on the today page, and the day of the streak week gets a bulb badge on its flame. The streak itself is safe, as ever.
 
+- red dots on two greens at one place
+  Two different letters pencilled green at the same place of the word each get a red dot (a place has one letter), as a row whose colours exceed its counts does.
+
 ## 0.15.3
 
 - locking the greens keeps the letters typed in the open cells

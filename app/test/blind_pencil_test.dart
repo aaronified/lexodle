@@ -105,6 +105,19 @@ void main() {
     expect(p.shown('c', 2, {'c': Mark.absent}), Mark.absent);
   });
 
+  test('two letters green at one place both get a red dot', () {
+    const a = BlindRow('child', 1, 2);
+    const b = BlindRow('chart', 1, 0);
+    final p = BlindPencil(5);
+    p.tap('i', 2, [a, b], none);
+    expect(p.wrong(a, 2, none), isFalse);
+    p.tap('a', 2, [a, b], none);
+    expect(p.wrong(a, 2, none), isTrue);
+    expect(p.wrong(b, 2, none), isTrue);
+    // a fixed tile never gets one
+    expect(p.wrong(b, 2, none, {'a@2': Mark.correct}), isFalse);
+  });
+
   test('the pencil is saved and restored', () {
     final p = BlindPencil(5)..tap('a', 0, const [], none);
     final q = BlindPencil(5)..restore(p.toJson());

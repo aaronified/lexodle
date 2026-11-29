@@ -1209,10 +1209,7 @@ class _GamePageState extends State<GamePage>
                           _assist &&
                           r < marks.length &&
                           !(won && over && r == guesses.length - 1) &&
-                          !forced.containsKey('${guesses[r][i]}@$i') &&
-                          pencil.mismatch(_rows[r], deduced, forced) &&
-                          pencil.shown(guesses[r][i], i, deduced, forced) !=
-                              null,
+                          pencil.wrong(_rows[r], i, deduced, forced),
                       locked: r == guesses.length && input.isLocked(i),
                       fixed: r == guesses.length && input.isFixed(i),
                       onTap: r == guesses.length && !over
