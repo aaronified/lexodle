@@ -7,6 +7,15 @@ it to the version.
 
 ## Unreleased
 
+- locking the greens keeps the letters typed in the open cells
+  The double tap on the counts that locks the pencilled greens no longer wipes the letters typed in the other cells of the row.
+
+- swipe left along a blind row to clear its colours
+  The swipe that clears the row being typed now also clears the colours pencilled on a submitted blind row (in the game and in the learn page's blind game), except the tiles the counts settled.
+
+- red dots show as soon as a row has more colours than its counts
+  A row with more greens or yellows pencilled than its counts say gets the red dots at once, not only when every tile is coloured. Tiles the counts settled (dotted) never get one.
+
 ## 0.15.2
 
 - the game screen floats its tries and pills over the boards

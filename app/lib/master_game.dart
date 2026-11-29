@@ -339,7 +339,17 @@ class MasterGame extends ChangeNotifier {
   bool wrongAt(int row, int i) =>
       blind &&
       shownAt(row, i) != null &&
+      !helperAt(row, i) &&
       pencil.mismatch(blindRows[row], deduced, forced);
+
+  /// Clears the colours pencilled on guess [row] of a blind game (a swipe),
+  /// except those the counts settled.
+  void clearRow(int row) {
+    if (!blind) return;
+    pencil.clearRow(rows[row].word);
+    _refreshPencil();
+    notifyListeners();
+  }
 
   /// A tap on a tile of a blind game: the next colour, free.
   /// Returns why it could not change, or null.

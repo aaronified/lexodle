@@ -85,6 +85,26 @@ void main() {
     expect(p.mismatch(r, none), isFalse);
   });
 
+  test('more greens than the counts say is wrong at once', () {
+    final r = const BlindRow('chits', 1, 2);
+    final p = BlindPencil(5);
+    p.tap('i', 2, [r], none);
+    expect(p.mismatch(r, none), isFalse);
+    p.tap('t', 3, [r], none);
+    expect(p.mismatch(r, none), isTrue);
+  });
+
+  test('clearing a row takes its colours, not the counts\' fixed tiles', () {
+    final p = BlindPencil(5);
+    p.tap('a', 0, const [], none);
+    p.tap('b', 1, const [], none);
+    p.clearRow('abcde');
+    expect(p.shown('a', 0, none), isNull);
+    expect(p.shown('b', 1, none), isNull);
+    // a letter the counts ruled out is the counts', not the pencil's
+    expect(p.shown('c', 2, {'c': Mark.absent}), Mark.absent);
+  });
+
   test('the pencil is saved and restored', () {
     final p = BlindPencil(5)..tap('a', 0, const [], none);
     final q = BlindPencil(5)..restore(p.toJson());

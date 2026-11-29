@@ -370,6 +370,20 @@ void main() {
           await tester.pump();
           expect(fill(), markColors(scheme, mark).$1, reason: '$mark');
         }
+        // a swipe to the left along the row clears its colours
+        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+        await tester.pump();
+        expect(fill(), isNotNull);
+        await tester.drag(
+          find.byKey(const ValueKey('tile-0-2')),
+          const Offset(-120, 0),
+        );
+        await tester.pump();
+        expect(fill(), isNull);
+        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+        await tester.pump();
+        expect(fill(), markColors(scheme, Mark.present).$1);
         // no rule stands in the way: grey follows yellow, then it clears
         await tester.tap(find.byKey(const ValueKey('tile-0-2')));
         await tester.pump();

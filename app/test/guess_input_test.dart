@@ -218,11 +218,12 @@ void main() {
       expect(g.isLocked(1), isFalse);
     });
 
-    test('lockAll purges the letters that are not locked', () {
+    test('lockAll keeps the letters typed in the other cells', () {
       final g = typed('crane')..toggleLock(0);
       g.lockFixed([(2, 'a')]);
       g.lockAll([(1, 'r'), (3, 'n')]);
-      expect(g.slots, ['', 'r', 'a', 'n', '']);
+      // the old lock goes with its letter; the typed e stays
+      expect(g.slots, ['', 'r', 'a', 'n', 'e']);
       expect(g.cursor, 0);
     });
 
