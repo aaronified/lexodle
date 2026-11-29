@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- the game screen floats its tries and pills over the boards
+  The tries left (plain text with a deep shadow), the timer and the hint pill float over the foot of the boards, each pill with its own shadow, in one transparent field above the keyboard. The boards run on beneath, and the keyboard stays solid.
+- achievements: the sort pills fit their words and keep a gap
+  The sort pills shrink to their words and sit in the row of the sort label, and a sorted list keeps a gap above it where the section label used to be.
 - blind colours only what the counts settle
   The colour logic is gone apart from the dotted tiles the counts settle outright (a letter ruled out, a row with every letter right). Everything else is yours to colour, with no rule stopping a tap. When every tile of a row is coloured but the greens and yellows do not match its counts, its coloured tiles get red dots.
 - hints in every mode

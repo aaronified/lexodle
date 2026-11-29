@@ -353,7 +353,8 @@ class _AchievementsPageState extends State<AchievementsPage> {
     for (final a in shown) {
       (groups[_sort == null ? _sectionOf(a) : ''] ??= []).add(a);
     }
-    final out = <Widget>[];
+    // a sort has no section label to open the list: its own gap instead
+    final out = <Widget>[if (_sort != null) const SizedBox(height: 16)];
     for (final e in groups.entries) {
       if (_sort == null) out.add(SectionLabel(e.key));
       final rows = [
@@ -680,6 +681,7 @@ class _SortPill extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Center(
+              widthFactor: 1,
               child: Text(
                 label,
                 style: TextStyle(
