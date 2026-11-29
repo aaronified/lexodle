@@ -251,6 +251,7 @@ class _MasterPageState extends State<MasterPage> {
                             game.rows[r].word[i],
                             mark: game.shownAt(r, i),
                             helper: game.helperAt(r, i),
+                            wrong: game.wrongAt(r, i),
                             size: size,
                             onTap: () => _tap(r, i),
                           )
@@ -868,11 +869,6 @@ class _MasterPageState extends State<MasterPage> {
           'that share no letter add up to $len right letters, so the rest is '
           'out).';
     }
-    if (game.pencil.soft.contains(ch) && pm == Mark.absent && fx == null) {
-      return 'grey: guess ${r + 1} has its $hit right '
-          '${hit == 1 ? 'letter' : 'letters'} marked, so the rest of it is '
-          'out, $ch too. mark $ch instead and the other mark stands down.';
-    }
     if (fx == Mark.absent) {
       return 'grey: ${hit == 0 ? 'no right letter in the guess' : 'every letter of the word is found'}, '
           'so $ch is out. set by the helper.';
@@ -886,10 +882,6 @@ class _MasterPageState extends State<MasterPage> {
     if (fx == Mark.correct) {
       return 'green: guess ${r + 1} has no yellow, so every right letter is in '
           'place, $ch too. set by the helper.';
-    }
-    if (game.pencil.softTiles.containsKey(key)) {
-      return '${pm == Mark.correct ? 'green' : 'yellow'}: it follows from the '
-          'counts and your marks.';
     }
     if (pm == Mark.correct) return 'green: you marked $ch in place ${i + 1}.';
     if (pm == Mark.present) {
@@ -968,16 +960,25 @@ class _BlindTile extends StatelessWidget {
     this.ch, {
     required this.mark,
     required this.helper,
+    this.wrong = false,
     required this.size,
     this.onTap,
   });
   final String ch;
   final Mark? mark;
   final bool helper;
+  final bool wrong;
   final double size;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) =>
-      MarkTile(ch, mark: mark, size: size, onTap: onTap, helper: helper);
+      MarkTile(
+        ch,
+        mark: mark,
+        size: size,
+        onTap: onTap,
+        helper: helper,
+        wrong: wrong,
+      );
 }

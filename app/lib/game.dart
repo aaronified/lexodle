@@ -235,8 +235,9 @@ class _GamePageState extends State<GamePage>
   bool _closeOnUp = false;
 
   /// Whether this game has a known word to hint at, and the player sees lex.
-  bool get _hintable =>
-      !over && !blind && !_noDictionary && appState.lexUnlocked;
+  /// Every mode with a fixed answer has hints; mastermind picks its word as it
+  /// goes, so it has nothing to hint at.
+  bool get _hintable => !over && !mastermind && appState.lexUnlocked;
   late final input = GuessInput(length);
   String message = '';
   bool over = false;
@@ -1087,30 +1088,28 @@ class _GamePageState extends State<GamePage>
                 children: [
                   Column(
                     children: [
-                      Expanded(child: _shake(_grid())),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: over ? 0 : 56),
-                        child: Center(
-                          child: _shake(
-                            lockdown
-                                ? Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      HeartsRow(
-                                        total: heartsTotal,
-                                        left: hearts,
-                                      ),
-                                      const SizedBox(height: 6),
-                                      _status(c),
-                                    ],
-                                  )
-                                : _status(c),
-                          ),
+                      // the tries left and the pills float over the foot of the
+                      // boards, which run on beneath them (see [_grid]'s padding)
+                      Expanded(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            _shake(_grid()),
+                            if (!over && !(_hintable && _tray))
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                child: _floating(c),
+                              ),
+                          ],
                         ),
                       ),
-                      // the panel is drawn over the boards, which run on under it
-                      // (see [_grid]'s padding), so lowering it shows them
-                      if (!over) ..._bottom(c),
+                      if (!over && _hintable && _tray) ...[
+                        Center(child: _shake(_statusBlock(c))),
+                        _trayView(c),
+                      ],
+                      if (!over && !(_hintable && _tray)) _keyboard(c),
                       const SizedBox(height: 12),
                     ],
                   ),
@@ -1204,6 +1203,14 @@ class _GamePageState extends State<GamePage>
                           blind &&
                           forced.containsKey('${guesses[r][i]}@$i') &&
                           !(won && over && r == guesses.length - 1),
+                      wrong:
+                          blind &&
+                          _assist &&
+                          r < marks.length &&
+                          !(won && over && r == guesses.length - 1) &&
+                          pencil.mismatch(_rows[r], deduced, forced) &&
+                          pencil.shown(guesses[r][i], i, deduced, forced) !=
+                              null,
                       locked: r == guesses.length && input.isLocked(i),
                       fixed: r == guesses.length && input.isFixed(i),
                       onTap: r == guesses.length && !over
@@ -1229,7 +1236,10 @@ class _GamePageState extends State<GamePage>
             11,
             8,
             11,
-            8 + (over ? ResizablePanel.restHeight(context) : 0),
+            8 +
+                (over
+                    ? ResizablePanel.restHeight(context)
+                    : (_hintable && _tray ? 0 : 112)),
           ),
           child: Center(
             child: Column(
@@ -1311,9 +1321,7 @@ class _GamePageState extends State<GamePage>
   /// player cannot change them, and they carry a small dot.
   Map<String, Mark> get _forced {
     if (!_assist) return const {};
-    final d = _deduced;
-    pencil.refreshSoft(_rows, d);
-    return pencil.forcedTiles(_rows, d);
+    return pencil.forcedTiles(_rows, _deduced);
   }
 
   Map<String, Mark> get _deduced {
@@ -1428,6 +1436,7 @@ class _GamePageState extends State<GamePage>
     bool locked = false,
     bool fixed = false,
     bool helper = false,
+    bool wrong = false,
     Key? key,
     VoidCallback? onTap,
   }) => MarkTile(
@@ -1440,6 +1449,7 @@ class _GamePageState extends State<GamePage>
     locked: locked,
     fixed: fixed,
     helper: helper,
+    wrong: wrong,
   );
 
   /// The status line under the boards: 14, dim, centred.
@@ -1650,55 +1660,107 @@ class _GamePageState extends State<GamePage>
     );
   }
 
-  /// What sits under the status: the hints bought, then the hint bar and the
-  /// keyboard, or the tray of hints in place of both.
-  List<Widget> _bottom(ColorScheme c) {
-    final hintable = _hintable;
-    if (hintable && _tray) return [_trayView(c)];
-    return [
-      if (_picks.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Wrap(
-              spacing: 16,
-              runSpacing: 6,
-              children: [
-                for (final h in _picks)
-                  HintMiniRow(
-                    kind: h.kind,
-                    letter: h.letter,
-                    pos: h.pos,
-                    length: length,
-                  ),
-              ],
-            ),
-          ),
-        ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
+  /// The status (a lockdown's hearts above it).
+  Widget _statusBlock(ColorScheme c) => lockdown
+      ? Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            TimerPill(_timer, limit: widget.limit),
-            Expanded(
-              child: hintable
-                  ? HintBar(
-                      free: appState.freeHints,
-                      lex: appState.lexBalance,
-                      onTap: () => setState(() {
-                        _tray = true;
-                        _fingers = 0;
-                        _closeOnUp = false;
-                      }),
-                    )
-                  : const SizedBox(height: 44),
+            HeartsRow(total: heartsTotal, left: hearts),
+            const SizedBox(height: 6),
+            _status(c),
+          ],
+        )
+      : _status(c);
+
+  /// What floats over the foot of the boards, above the keyboard: the hints
+  /// bought, the status (the tries left, in plain text with a deep shadow), and
+  /// under it the timer and the hint pill, each with its own float shadow.
+  Widget _floating(ColorScheme c) {
+    final hintable = _hintable;
+    final shadows = [
+      Shadow(color: c.surface, blurRadius: 3),
+      Shadow(color: c.surface, blurRadius: 10),
+      Shadow(color: c.shadow.withValues(alpha: .9), blurRadius: 3),
+      Shadow(
+        color: c.shadow.withValues(alpha: .85),
+        blurRadius: 10,
+        offset: const Offset(0, 2),
+      ),
+    ];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            c.surface.withValues(alpha: 0),
+            c.surface.withValues(alpha: .7),
+            c.surface.withValues(alpha: .94),
+          ],
+          stops: const [0, .3, .62],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_picks.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Wrap(
+                    spacing: 16,
+                    runSpacing: 6,
+                    children: [
+                      for (final h in _picks)
+                        HintMiniRow(
+                          kind: h.kind,
+                          letter: h.letter,
+                          pos: h.pos,
+                          length: length,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 28),
+              child: Center(
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: c.onSurface, shadows: shadows),
+                  child: _shake(_statusBlock(c)),
+                ),
+              ),
             ),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  TimerPill(_timer, limit: widget.limit),
+                  Expanded(
+                    child: hintable
+                        ? HintBar(
+                            free: appState.freeHints,
+                            lex: appState.lexBalance,
+                            onTap: () => setState(() {
+                              _tray = true;
+                              _fingers = 0;
+                              _closeOnUp = false;
+                            }),
+                          )
+                        : const SizedBox(height: 44),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
           ],
         ),
       ),
-      _keyboard(c),
-    ];
+    );
   }
 
   void _trayFingerUp() {

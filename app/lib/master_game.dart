@@ -322,7 +322,6 @@ class MasterGame extends ChangeNotifier {
     if (!blind) return;
     final r = blindRows;
     deduced = BlindPencil.deduce(r, letters);
-    pencil.refreshSoft(r, deduced);
     forced = pencil.forcedTiles(r, deduced);
   }
 
@@ -335,7 +334,14 @@ class MasterGame extends ChangeNotifier {
   bool helperAt(int row, int i) =>
       forced.containsKey('${rows[row].word[i]}@$i');
 
-  /// A tap on a tile of a blind game: the next colour that keeps the rules.
+  /// Whether the row's colours are all set but do not match its counts: a red
+  /// dot on each coloured tile.
+  bool wrongAt(int row, int i) =>
+      blind &&
+      shownAt(row, i) != null &&
+      pencil.mismatch(blindRows[row], deduced, forced);
+
+  /// A tap on a tile of a blind game: the next colour, free.
   /// Returns why it could not change, or null.
   String? tapTile(int row, int i) {
     if (!blind) return null;
