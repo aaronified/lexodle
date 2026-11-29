@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.2
+
 - the game screen floats its tries and pills over the boards
   The tries left (plain text with a deep shadow), the timer and the hint pill float over the foot of the boards, each pill with its own shadow, in one transparent field above the keyboard. The boards run on beneath, and the keyboard stays solid.
 - achievements: the sort pills fit their words and keep a gap
