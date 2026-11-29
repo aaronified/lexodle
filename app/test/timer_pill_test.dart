@@ -120,10 +120,10 @@ void main() {
     );
   });
 
-  testWidgets('a game with no hint pill has the timer alone, on the left', (
+  testWidgets('mastermind has no hint pill: the timer alone, on the left', (
     tester,
   ) async {
-    for (final m in [GameMode.blind, GameMode.equations, GameMode.mastermind]) {
+    for (final m in [GameMode.mastermind]) {
       await open(tester, mode: m);
       expect(find.byKey(pill), findsOneWidget, reason: m.name);
       expect(find.byType(HintBar), findsNothing, reason: m.name);
