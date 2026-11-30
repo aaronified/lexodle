@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.4
+
 - a bulb marks the games and dailies played with a hint
   A game played with a hint wears a bulb before its skill in the history, a daily done with one wears it before its flame on the today page, and the day of the streak week gets a bulb badge on its flame. The streak itself is safe, as ever.
 
