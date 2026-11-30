@@ -946,7 +946,27 @@ class _GameTile extends StatelessWidget {
                         child: Text('not scored', style: dim),
                       )
                     else
-                      metricLine(context, 'skill $skill', 'skill', style: dim),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // a hint was used: a bulb before the skill
+                          if (game.hinted) ...[
+                            TablerIcon(
+                              'bulb',
+                              key: ValueKey('hinted-${game.id}'),
+                              size: 13,
+                              color: yellowOf(c),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          metricLine(
+                            context,
+                            'skill $skill',
+                            'skill',
+                            style: dim,
+                          ),
+                        ],
+                      ),
                     // the achievements the game earned
                     if (game.earned.isNotEmpty)
                       Padding(

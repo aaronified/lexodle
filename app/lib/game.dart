@@ -961,6 +961,7 @@ class _GamePageState extends State<GamePage>
           draw: draw,
           largest: largest,
           ms: _ms,
+          hinted: _hints.kinds.isNotEmpty,
         );
       }
       final code = widget.bank.language.code;

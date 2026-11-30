@@ -390,6 +390,44 @@ class _StreakWeekState extends State<StreakWeek>
       _Mark.none => 'not played',
     };
 
+    // the days of the week a hint was used on, from the games kept
+    final hintedDays = <String>{};
+    try {
+      for (final e in dailyGamesOf(appState.history, lang, mode).entries) {
+        if (e.value.hinted) hintedDays.add(e.key);
+      }
+    } catch (e) {
+      appLog.w('streak_week', 'could not read the hints: ${e.runtimeType}');
+    }
+
+    /// [flame] with a small bulb on its corner when a hint was used that day.
+    Widget withBulb(String date, Widget flame, double size) {
+      if (!hintedDays.contains(date)) return flame;
+      final d = size * .6;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          flame,
+          Positioned(
+            right: -d * .45,
+            bottom: -d * .2,
+            child: Container(
+              key: ValueKey('sw-bulb-$date'),
+              width: d,
+              height: d,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: tonesOf(context).s2,
+              ),
+              child: Center(
+                child: TablerIcon('bulb', size: d * .7, color: yellowOf(c)),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     Widget flames(String id, _Mark m, double size) {
       final color = colorOf(m);
       if (m == _Mark.lost) {
@@ -495,7 +533,7 @@ class _StreakWeekState extends State<StreakWeek>
               date,
               mark: true,
               top: dim(dailyLetter(date)),
-              bottom: flames('w-$date', markOf(date), 22),
+              bottom: withBulb(date, flames('w-$date', markOf(date), 22), 22),
             ),
           ),
       ],
