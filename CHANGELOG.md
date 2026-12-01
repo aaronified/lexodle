@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- a solved quartet board is grey on the keyboard
+  The part of every key that belongs to a solved board is grey, whether the letter was tried or not, so only the boards still to solve show colour.
+
 ## 0.15.4
 
 - a bulb marks the games and dailies played with a hint
