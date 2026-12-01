@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- quartet and relay float their tries and pills over the boards too
+  The tries left, the hints bought, the timer and the hint pill float over the foot of the boards of a quartet and a relay race, as in the other modes, with the same shadows. The keyboard stays solid below.
+
 - a solved quartet board is grey on the keyboard
   The part of every key that belongs to a solved board is grey, whether the letter was tried or not, so only the boards still to solve show colour.
 
