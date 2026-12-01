@@ -1,15 +1,18 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/hint_pick.dart';
 import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/lex.dart';
 import 'package:lexodle/lex_widgets.dart';
+import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
 import 'package:lexodle/routes.dart';
+import 'package:lexodle/ui.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -159,5 +162,39 @@ void main() {
     expect(find.byType(MultiGamePage), findsOneWidget);
     expect(find.byType(HintMiniRow), findsNothing);
     expect(find.byType(HintBar), findsOneWidget);
+  });
+
+  testWidgets('a solved board is grey on every key of the quartet keyboard', (
+    tester,
+  ) async {
+    await open(tester, GameMode.quartet);
+    Future<void> word(String w) async {
+      for (final ch in w.split('')) {
+        await tester.sendKeyEvent(
+          LogicalKeyboardKey(ch.codeUnitAt(0)),
+          character: ch,
+        );
+        await tester.pump();
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    }
+
+    // one guess saves the game, with the words
+    await word('tares');
+    final answers = (appState.progressFor(key(GameMode.quartet))!['a'] as List)
+        .cast<String>();
+    // solving board 1 (unless the first guess already did)
+    if (answers[0] != 'tares') await word(answers[0]);
+    // every key's first part is grey, a letter of the word or not
+    for (final l in ['z', answers[0][0]]) {
+      final paint = tester.widget<CustomPaint>(find.byKey(ValueKey('quad-$l')));
+      final colors = (paint.painter as QuadPainter).colors;
+      final grey = markColors(
+        Theme.of(tester.element(find.byType(MultiGamePage))).colorScheme,
+        Mark.absent,
+      ).$1;
+      expect(colors[0], grey, reason: l);
+    }
   });
 }
