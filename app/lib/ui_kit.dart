@@ -1236,3 +1236,77 @@ class FlatTabBar extends StatelessWidget {
     );
   }
 }
+
+/// What floats over the foot of the boards of a game, above the keyboard: the
+/// hints bought ([picks]), the [status] (the tries left, plain text with a deep
+/// shadow) and under it the [pills] (the timer and the hint pill, each with its
+/// own float shadow), in a field with no background of its own: only a fade of
+/// the page colour so the text reads over the tiles behind it. The boards run
+/// on under it, so they need [BoardFloat.room] below their last row.
+class BoardFloat extends StatelessWidget {
+  const BoardFloat({
+    super.key,
+    required this.status,
+    required this.pills,
+    this.picks,
+  });
+  final Widget status;
+  final Widget pills;
+  final Widget? picks;
+
+  /// The room the boards leave under their last row for the float.
+  static const room = 112.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final shadows = [
+      Shadow(color: c.surface, blurRadius: 3),
+      Shadow(color: c.surface, blurRadius: 10),
+      Shadow(color: c.shadow.withValues(alpha: .9), blurRadius: 3),
+      Shadow(
+        color: c.shadow.withValues(alpha: .85),
+        blurRadius: 10,
+        offset: const Offset(0, 2),
+      ),
+    ];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            c.surface.withValues(alpha: 0),
+            c.surface.withValues(alpha: .7),
+            c.surface.withValues(alpha: .94),
+          ],
+          stops: const [0, .3, .62],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (picks != null) picks!,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 28),
+              child: Center(
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: c.onSurface, shadows: shadows),
+                  child: status,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: pills,
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+  }
+}

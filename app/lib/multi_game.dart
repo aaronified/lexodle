@@ -32,6 +32,7 @@ import 'save_word_button.dart';
 import 'share_puzzle.dart';
 import 'store.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
 import 'word_info.dart';
 import 'words.dart';
@@ -777,14 +778,30 @@ class _MultiGamePageState extends State<MultiGamePage> {
                 children: [
                   Column(
                     children: [
-                      Expanded(child: _boards(c)),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: _over ? 0 : 40),
-                        child: Center(child: _status(c)),
+                      // the tries left and the pills float over the foot of the
+                      // boards, which run on beneath them (see [_boards]'
+                      // padding); the panel is drawn over them too, so
+                      // lowering it shows them
+                      Expanded(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            _boards(c),
+                            if (!_over && !_trayOpen)
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                child: _floating(c),
+                              ),
+                          ],
+                        ),
                       ),
-                      // the panel is drawn over the boards, which run on under it
-                      // (see [_boards]' padding), so lowering it shows them
-                      if (!_over) ..._bottom(c),
+                      if (!_over && _trayOpen) ...[
+                        Center(child: _status(c)),
+                        _trayView(c),
+                      ],
+                      if (!_over && !_trayOpen) _keyboard(),
                       const SizedBox(height: 12),
                     ],
                   ),
@@ -827,7 +844,10 @@ class _MultiGamePageState extends State<MultiGamePage> {
             11,
             8,
             11,
-            8 + (_over ? ResizablePanel.restHeight(context) : 0),
+            8 +
+                (_over
+                    ? ResizablePanel.restHeight(context)
+                    : (_trayOpen ? 0 : BoardFloat.room)),
           ),
           child: Column(
             children: [
@@ -977,69 +997,69 @@ class _MultiGamePageState extends State<MultiGamePage> {
   String _boardName(int i) =>
       mode == GameMode.relay ? 'word ${i + 1}' : 'board ${i + 1}';
 
-  /// What sits under the status: the hints bought, then the hint bar and the
-  /// keyboard, or the tray of hints in place of both.
-  List<Widget> _bottom(ColorScheme c) {
+  /// Whether the tray of hints is open in place of the pills and the keyboard.
+  bool get _trayOpen => _hintable && _hintFor != null && _tray;
+
+  /// What floats over the foot of the boards: the hints bought, the status and
+  /// the pills (see [BoardFloat]).
+  Widget _floating(ColorScheme c) {
     final hintable = _hintable && _hintFor != null;
-    if (hintable && _tray) return [_trayView(c)];
     // the hints of the boards still in play
     final shown = [
       for (final h in _picks)
         if (game.isLive(h.board)) h,
     ];
-    return [
-      if (shown.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Wrap(
-              spacing: 16,
-              runSpacing: 6,
-              children: [
-                for (final h in shown)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (mode == GameMode.quartet) ...[
-                        Caption('${h.board + 1}'),
-                        const SizedBox(width: 6),
-                      ],
-                      HintMiniRow(
-                        kind: h.kind,
-                        letter: h.letter,
-                        pos: h.pos,
-                        length: length,
+    return BoardFloat(
+      picks: shown.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 6,
+                  children: [
+                    for (final h in shown)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (mode == GameMode.quartet) ...[
+                            Caption('${h.board + 1}'),
+                            const SizedBox(width: 6),
+                          ],
+                          HintMiniRow(
+                            kind: h.kind,
+                            letter: h.letter,
+                            pos: h.pos,
+                            length: length,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
+      status: _status(c),
+      pills: Row(
+        children: [
+          TimerPill(_timer, limit: widget.limit),
+          Expanded(
+            child: hintable
+                ? HintBar(
+                    free: appState.freeHints,
+                    lex: appState.lexBalance,
+                    onTap: () => setState(() {
+                      _tray = true;
+                      _fingers = 0;
+                      _closeOnUp = false;
+                    }),
+                  )
+                : const SizedBox(height: 44),
           ),
-        ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            TimerPill(_timer, limit: widget.limit),
-            Expanded(
-              child: hintable
-                  ? HintBar(
-                      free: appState.freeHints,
-                      lex: appState.lexBalance,
-                      onTap: () => setState(() {
-                        _tray = true;
-                        _fingers = 0;
-                        _closeOnUp = false;
-                      }),
-                    )
-                  : const SizedBox(height: 44),
-            ),
-          ],
-        ),
+        ],
       ),
-      _keyboard(),
-    ];
+    );
   }
 
   void _trayFingerUp() {

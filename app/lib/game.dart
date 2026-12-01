@@ -39,6 +39,7 @@ import 'sounds.dart';
 import 'swipe_clear.dart';
 import 'store.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
 import 'word_info.dart';
 import 'words.dart';
@@ -1238,7 +1239,7 @@ class _GamePageState extends State<GamePage>
             8 +
                 (over
                     ? ResizablePanel.restHeight(context)
-                    : (_hintable && _tray ? 0 : 112)),
+                    : (_hintable && _tray ? 0 : BoardFloat.room)),
           ),
           child: Center(
             child: Column(
@@ -1698,88 +1699,46 @@ class _GamePageState extends State<GamePage>
   /// under it the timer and the hint pill, each with its own float shadow.
   Widget _floating(ColorScheme c) {
     final hintable = _hintable;
-    final shadows = [
-      Shadow(color: c.surface, blurRadius: 3),
-      Shadow(color: c.surface, blurRadius: 10),
-      Shadow(color: c.shadow.withValues(alpha: .9), blurRadius: 3),
-      Shadow(
-        color: c.shadow.withValues(alpha: .85),
-        blurRadius: 10,
-        offset: const Offset(0, 2),
-      ),
-    ];
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            c.surface.withValues(alpha: 0),
-            c.surface.withValues(alpha: .7),
-            c.surface.withValues(alpha: .94),
-          ],
-          stops: const [0, .3, .62],
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_picks.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Wrap(
-                    spacing: 16,
-                    runSpacing: 6,
-                    children: [
-                      for (final h in _picks)
-                        HintMiniRow(
-                          kind: h.kind,
-                          letter: h.letter,
-                          pos: h.pos,
-                          length: length,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 28),
-              child: Center(
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(color: c.onSurface, shadows: shadows),
-                  child: _shake(_statusBlock(c)),
+    return BoardFloat(
+      picks: _picks.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 6,
+                  children: [
+                    for (final h in _picks)
+                      HintMiniRow(
+                        kind: h.kind,
+                        letter: h.letter,
+                        pos: h.pos,
+                        length: length,
+                      ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  TimerPill(_timer, limit: widget.limit),
-                  Expanded(
-                    child: hintable
-                        ? HintBar(
-                            free: appState.freeHints,
-                            lex: appState.lexBalance,
-                            onTap: () => setState(() {
-                              _tray = true;
-                              _fingers = 0;
-                              _closeOnUp = false;
-                            }),
-                          )
-                        : const SizedBox(height: 44),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
-        ),
+      status: _shake(_statusBlock(c)),
+      pills: Row(
+        children: [
+          TimerPill(_timer, limit: widget.limit),
+          Expanded(
+            child: hintable
+                ? HintBar(
+                    free: appState.freeHints,
+                    lex: appState.lexBalance,
+                    onTap: () => setState(() {
+                      _tray = true;
+                      _fingers = 0;
+                      _closeOnUp = false;
+                    }),
+                  )
+                : const SizedBox(height: 44),
+          ),
+        ],
       ),
     );
   }
