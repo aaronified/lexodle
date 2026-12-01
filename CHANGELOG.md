@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.5
+
 - quartet and relay float their tries and pills over the boards too
   The tries left, the hints bought, the timer and the hint pill float over the foot of the boards of a quartet and a relay race, as in the other modes, with the same shadows. The keyboard stays solid below.
 
