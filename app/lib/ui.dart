@@ -307,6 +307,9 @@ class TablerIcon extends StatelessWidget {
 /// outline when it has none (the line tone while empty, the faint one with a
 /// letter); the [cursor] tile has the ink edge and a glow, soft on the cream
 /// and stronger on the dark grounds. Tappable when [onTap] is given.
+/// How long a tile takes to squish or open (a row of a quartet board).
+const squishDuration = Duration(milliseconds: 220);
+
 class MarkTile extends StatelessWidget {
   const MarkTile(
     this.ch, {
@@ -319,6 +322,8 @@ class MarkTile extends StatelessWidget {
     this.fixed = false,
     this.helper = false,
     this.wrong = false,
+    this.bad = false,
+    this.squished,
   });
   final String ch;
   final Mark? mark;
@@ -340,6 +345,16 @@ class MarkTile extends StatelessWidget {
   /// Whether the row's colours do not match its counts: a red dot.
   final bool wrong;
 
+  /// Whether the typed word is not in the list: its letters and edge red.
+  final bool bad;
+
+  /// A squished tile: a thin strip, as wide as [size] and [squishedHeight] high,
+  /// for a row of a quartet or relay board that is not the one to type. Null
+  /// for a tile that never squishes; a squishable one (true or false) opens
+  /// and closes smoothly.
+  final bool? squished;
+  static const squishedHeight = 15.0;
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
@@ -357,6 +372,11 @@ class MarkTile extends StatelessWidget {
       border = lockColor;
       borderWidth = 1;
     }
+    if (bad && mark == null) {
+      fg = c.error;
+      border = c.error;
+      borderWidth = 1.5;
+    }
     if (cursor) {
       border = c.onSurface;
       borderWidth = 2;
@@ -366,9 +386,10 @@ class MarkTile extends StatelessWidget {
     final dark = c.brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: squished == null ? Duration.zero : squishDuration,
         width: size,
-        height: size,
+        height: squished == true ? squishedHeight : size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: fill,
@@ -376,7 +397,7 @@ class MarkTile extends StatelessWidget {
               ? null
               : Border.all(color: border, width: borderWidth),
           borderRadius: BorderRadius.circular(
-            size < 30 ? radiusInner : radiusElement,
+            squished == true ? 4 : (size < 30 ? radiusInner : radiusElement),
           ),
           boxShadow: cursor
               ? [
@@ -398,7 +419,8 @@ class MarkTile extends StatelessWidget {
               Text(
                 isBlank ? '_' : faceOf(ch),
                 style: TextStyle(
-                  fontSize: size * .5,
+                  fontSize: squished == true ? 11 : size * .5,
+                  height: squished == true ? 1 : null,
                   fontWeight: FontWeight.bold,
                   color: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
                 ),
