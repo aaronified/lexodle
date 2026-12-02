@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.7
+
 - no animation holds the game up: a row turns in under half a second
   A guess turns its tiles in 0.43 s (0.25 s a tile, 0.045 s apart; a long word is still done in 0.45 s) instead of 1.6 s, and nothing waits for it: the next letters are typed while it turns, the keys take their colours tile by tile, a new guess ends the flips still running, and the end panel comes the moment the last tile is round. The rows of a game with several tries really turn now (they did not, and the keys and the panel waited 1.6 s for nothing).
 - blind rows show two blank boxes that flip to their counts
