@@ -665,7 +665,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
     with SingleTickerProviderStateMixin {
   late final AnimationController _settle = AnimationController(
     vsync: this,
-    duration: Motion.settle,
+    duration: const Duration(milliseconds: 180),
   );
   double _dx = 0;
   double _width = 0;
@@ -735,7 +735,6 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
       begin: _dx,
       end: target,
     ).animate(CurvedAnimation(parent: _settle, curve: Curves.easeOut));
-    _settle.duration = Motion.off(context) ? Duration.zero : Motion.settle;
     _settle.forward(from: 0).whenComplete(() {
       if (!mounted) return;
       _tween = null;

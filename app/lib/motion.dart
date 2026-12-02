@@ -5,7 +5,7 @@ import 'flip_reveal.dart';
 /// How long the app's animations take, in one place. The rule they follow: no
 /// animation may look as if it stalls the game. A tap or a key is answered at
 /// once and is never held back by an animation; a small move (a pop, a shake, a
-/// squish, a settle) takes 100 to 300 ms; a sheet, a page or a panel takes 200
+/// squish) takes 100 to 300 ms; a sheet, a page or a panel takes 200
 /// to 280 ms and slows into place. The flips of the boards, and of the counts
 /// of a blind row, are in [Flips].
 class Motion {
@@ -31,10 +31,6 @@ class Motion {
   /// A key goes down under the finger, and its letter pops up above it.
   static const keyPress = Duration(milliseconds: 100);
   static const keyPopup = Duration(milliseconds: 100);
-
-  /// A dragged choice (the mode wheel, a swiper, a stepper, a slider, the
-  /// calendar) runs on to where it lands when the finger lifts.
-  static const settle = Duration(milliseconds: 180);
 
   /// A list scrolls to what was asked for.
   static const scroll = Duration(milliseconds: 200);

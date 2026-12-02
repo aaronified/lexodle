@@ -5,10 +5,6 @@ import 'dart:math';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-
-import 'app_log.dart';
-import 'motion.dart';
-
 import 'package:flutter/services.dart';
 
 import 'tonal.dart';
@@ -45,7 +41,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   final _focus = FocusNode();
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: Motion.settle,
+    duration: const Duration(milliseconds: 220),
   );
 
   /// How far the current value is dragged, in pixels (negative is leftwards).
@@ -94,41 +90,15 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   int _wrap(int i) =>
       (i % widget.items.length + widget.items.length) % widget.items.length;
 
-  /// What the slide that is running does when it lands, and that slide ended
-  /// now: a tap or a drag made while a value slides in is not held back by
-  /// it, the slide is over at once and the new one starts from there.
-  VoidCallback? _land;
-  void _landNow() {
-    final land = _land;
-    if (land == null) return;
-    _land = null;
-    _anim.stop();
-    try {
-      land();
-    } catch (e) {
-      appLog.w('stepper', 'could not land a slide: ${e.runtimeType}');
-      _busy = false;
-    }
-  }
-
-  /// Runs the slide from where the value is to [to], then [then].
-  void _slide(double to, VoidCallback then) {
-    _busy = true;
-    _from = _dx;
-    _to = to;
-    _land = then;
-    _anim.duration = Motion.off(context) ? Duration.zero : Motion.settle;
-    _anim.forward(from: 0).then((_) {
-      if (identical(_land, then)) _landNow();
-    });
-  }
-
   /// Slides to the neighbour in direction [dir] (+1 next, -1 previous).
   void _step(int dir) {
-    _landNow();
+    if (_busy) return;
     if (!_can(dir)) return _settle();
+    _busy = true;
     Haptics.fire(Haptic.tap);
-    _slide(dir > 0 ? -_width : _width, () {
+    _from = _dx;
+    _to = dir > 0 ? -_width : _width;
+    _anim.forward(from: 0).then((_) {
       if (!mounted) return;
       setState(() {
         _index = _wrap(_index + dir);
@@ -142,7 +112,10 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   /// Slides back to rest.
   void _settle() {
     if (_busy || _dx == 0) return;
-    _slide(0, () {
+    _busy = true;
+    _from = _dx;
+    _to = 0;
+    _anim.forward(from: 0).then((_) {
       if (!mounted) return;
       setState(() {
         _dx = 0;
@@ -152,7 +125,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   }
 
   void _drag(double delta) {
-    _landNow();
+    if (_busy) return;
     final dir = (_dx + delta) < 0 ? 1 : -1;
     // a loop has a neighbour both ways; one value alone pulls against a rubber band
     final d = _can(dir) ? delta : delta * .3;
@@ -160,7 +133,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   }
 
   void _release(double velocity) {
-    _landNow();
+    if (_busy) return;
     final byVelocity = velocity.abs() > 500;
     final dir = byVelocity ? (velocity < 0 ? 1 : -1) : (_dx < 0 ? 1 : -1);
     if ((byVelocity || _dx.abs() > _width * .3) && _can(dir)) {
@@ -178,7 +151,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     // claim the event so the page does not also scroll
     GestureBinding.instance.pointerSignalResolver.register(e, (_) {
       _wheel += d;
-      if (_wheel.abs() > 30 && _cooldown == null) {
+      if (_wheel.abs() > 30 && !_busy && _cooldown == null) {
         _step(_wheel > 0 ? 1 : -1);
         _wheel = 0;
         _cooldown = Timer(const Duration(milliseconds: 140), () {

@@ -12,7 +12,7 @@ it to the version.
 - blind rows show two blank boxes that flip to their counts
   Every row of a blind game has its two greyed boxes from the start; when a guess is made both counts flip like a tile (0.25 s), at once with the first letter, to their number in green and yellow.
 - a typed letter pops its tile, and the small moves are quicker
-  A letter pops its tile (0.12 s); a refused enter shakes the row for 0.3 s, a broken heart falls in 0.42 s instead of 0.9 s, a quartet row opens in 0.25 s with its colours at once, sheets and pages come in 0.24 s and leave in 0.2 s, and the end panel rises in 0.24 s. A tap on a stepper or the mode wheel while it slides is taken at once. Reduced motion shows everything where it ends.
+  A letter pops its tile (0.12 s); a refused enter shakes the row for 0.3 s, a broken heart falls in 0.42 s instead of 0.9 s, a quartet row opens in 0.25 s with its colours at once, sheets and pages come in 0.24 s and leave in 0.2 s, and the end panel rises in 0.24 s. Reduced motion shows everything where it ends.
 - a letter nobody tried stays a plain key on the quartet keyboard
   A solved board's part is grey only on the keys that were tried; an untried letter (j, f, k) is not greyed at all.
 - a solved quartet board keeps its open row in line with the others

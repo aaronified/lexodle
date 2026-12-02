@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
-import 'motion.dart';
-
 import 'app_log.dart';
 import 'haptics.dart';
 import 'mode_wheel.dart' show modeSwipeSpeed;
@@ -52,7 +50,7 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
   double _slot = 100;
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: Motion.settle,
+    duration: const Duration(milliseconds: 160),
   );
 
   int get _last => math.max(0, widget.items.length - 1);
