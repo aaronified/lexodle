@@ -38,12 +38,8 @@ class Flips {
   /// How long after the guess tile [i] of a row of [n] starts to turn.
   static Duration delayOf(int i, int n) => staggerOf(n) * i;
 
-  /// How long a row of [n] tiles takes to flip; at least [least] (the counts
-  /// of a blind row, which flap beside it).
-  static Duration rowTime(int n, {Duration least = Duration.zero}) {
-    final row = staggerOf(n) * (n - 1) + tile;
-    return row > least ? row : least;
-  }
+  /// How long a row of [n] tiles takes to flip.
+  static Duration rowTime(int n) => staggerOf(n) * (n - 1) + tile;
 }
 
 /// The flip of the row whose guess has just been made, as the page that shows
@@ -62,24 +58,19 @@ class RowFlip {
   bool get running => row >= 0;
 
   /// Counts up with each change (a start, a tile, the end): a [FlipReveal] or
-  /// a `FlapCount` given it as its epoch ends a flip left running when a new
+  /// a [FlipReveal] given it as its epoch ends a flip left running when a new
   /// guess is made.
   int epoch = 0;
 
   /// Begins the flip of [row], of [n] tiles; [onChange] is called as each tile
-  /// shows its colour and when the row is done (at least [least] long).
-  void start(
-    int row,
-    int n, {
-    required VoidCallback onChange,
-    Duration least = Duration.zero,
-  }) {
+  /// shows its colour and when the row is done.
+  void start(int row, int n, {required VoidCallback onChange}) {
     stop();
     epoch++;
     if (n <= 0) return;
     this.row = row;
     _n = n;
-    _end = Flips.rowTime(n, least: least);
+    _end = Flips.rowTime(n);
     final half = Flips.tile ~/ 2;
     void step() {
       try {

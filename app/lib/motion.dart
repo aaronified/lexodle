@@ -6,8 +6,8 @@ import 'flip_reveal.dart';
 /// animation may look as if it stalls the game. A tap or a key is answered at
 /// once and is never held back by an animation; a small move (a pop, a shake, a
 /// squish, a settle) takes 100 to 300 ms; a sheet, a page or a panel takes 200
-/// to 280 ms and slows into place. The flips of the boards are in [Flips], the
-/// counts of a blind row in `FlapCount`.
+/// to 280 ms and slows into place. The flips of the boards, and of the counts
+/// of a blind row, are in [Flips].
 class Motion {
   /// Whether nothing moves here: the reduced motion setting, or a test (see
   /// [Flips.instant]). What would have moved is shown where it ends.

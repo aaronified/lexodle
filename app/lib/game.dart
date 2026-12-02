@@ -8,7 +8,6 @@ import 'analysis_worker.dart';
 import 'app_log.dart';
 import 'background.dart';
 import 'blind_pencil.dart';
-import 'flap_count.dart';
 import 'flip_reveal.dart';
 import 'daily.dart';
 import 'daily_intro.dart';
@@ -782,8 +781,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _flip.start(
       guesses.length,
       length,
-      // (a blind row's two counts flap beside its letters)
-      least: blind ? FlapCount.longest : Duration.zero,
       onChange: () {
         if (!mounted) return;
         setState(() {
@@ -1496,16 +1493,31 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         yellow = marks[r].where((m) => m == Mark.present).length;
       }
       // every row has its two boxes, greyed and with no number until its
-      // guess is made; then both flap up to their counts at once, with the
-      // first letter tile
-      Widget count(int n, Color fill, Color fg, String kind) => FlapCount(
-        key: ValueKey('count-$r-$kind'),
-        count: done ? n : null,
-        size: tile,
-        fill: fill,
-        ink: fg,
-        blank: tonesOf(context).s2,
+      // guess is made; then both flip to their counts at once, with the first
+      // letter tile, as a tile does
+      Widget count(int n, Color fill, Color fg, String kind) => FlipReveal(
+        value: done,
         epoch: _flip.epoch,
+        builder: (context, shown) => Container(
+          key: ValueKey('count-$r-$kind'),
+          width: tile,
+          height: tile,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: shown == true ? fill : tonesOf(context).s2,
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: shown == true
+              ? Text(
+                  '$n',
+                  style: TextStyle(
+                    fontSize: tile * .5,
+                    fontWeight: FontWeight.bold,
+                    color: fg,
+                  ),
+                )
+              : null,
+        ),
       );
       return Row(
         mainAxisSize: MainAxisSize.min,

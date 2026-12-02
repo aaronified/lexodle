@@ -9,8 +9,8 @@ it to the version.
 
 - no animation holds the game up: a row turns in under half a second
   A guess turns its tiles in 0.43 s (0.25 s a tile, 0.045 s apart; a long word is still done in 0.45 s) instead of 1.6 s, and nothing waits for it: the next letters are typed while it turns, the keys take their colours tile by tile, a new guess ends the flips still running, and the end panel comes the moment the last tile is round. The rows of a game with several tries really turn now (they did not, and the keys and the panel waited 1.6 s for nothing).
-- blind rows show two blank boxes that flap up to their counts
-  Every row of a blind game has its two greyed boxes from the start; when a guess is made both counts start at once, with the first letter, and flap like a calendar from blank to 0 and up to their number (0.1 s a flap, 0.6 s at most), in green and yellow from the first flap.
+- blind rows show two blank boxes that flip to their counts
+  Every row of a blind game has its two greyed boxes from the start; when a guess is made both counts flip like a tile (0.25 s), at once with the first letter, to their number in green and yellow.
 - a typed letter pops its tile, and the small moves are quicker
   A letter pops its tile (0.12 s); a refused enter shakes the row for 0.3 s, a broken heart falls in 0.42 s instead of 0.9 s, a quartet row opens in 0.25 s with its colours at once, sheets and pages come in 0.24 s and leave in 0.2 s, and the end panel rises in 0.24 s. A tap on a stepper or the mode wheel while it slides is taken at once. Reduced motion shows everything where it ends.
 - a letter nobody tried stays a plain key on the quartet keyboard

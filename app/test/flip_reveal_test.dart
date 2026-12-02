@@ -77,11 +77,6 @@ void main() {
       expect(Flips.rowTime(n) <= Flips.rowMax, isTrue, reason: '$n tiles');
       expect(Flips.staggerOf(n) <= Flips.stagger, isTrue);
     }
-    // a blind row lasts as long as its counts
-    expect(
-      Flips.rowTime(5, least: const Duration(milliseconds: 600)),
-      const Duration(milliseconds: 600),
-    );
   });
 
   testWidgets('a rebuild in mid-flip with another delay does not change the '
