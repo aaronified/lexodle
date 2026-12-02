@@ -12,6 +12,9 @@ it to the version.
 - a solved quartet board keeps its open row in line with the others
   The row at the guess just made is open (blank) on a solved board too, and on a relay board that waits, so the boards line up.
 
+- failed dictionary lookups are tried again while the game goes on
+  The answers are looked up in Wiktionary in the background from the start of the game; one that fails (the network, or a request to slow down) is tried again after 4, 12, 30 and 60 seconds, so the entries are ready and kept when the game ends instead of starting to look up then.
+
 ## 0.15.6
 
 - guesses flip their tiles over, and a word not in the list goes red
