@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'background.dart';
 import 'daily.dart';
+import 'flip_reveal.dart';
 import 'daily_intro.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
@@ -87,7 +89,8 @@ class MultiGamePage extends StatefulWidget {
   State<MultiGamePage> createState() => _MultiGamePageState();
 }
 
-class _MultiGamePageState extends State<MultiGamePage> {
+class _MultiGamePageState extends State<MultiGamePage>
+    with TickerProviderStateMixin {
   late final Random _rng = widget.random ?? Random();
   final _focus = FocusNode();
 
@@ -337,11 +340,76 @@ class _MultiGamePageState extends State<MultiGamePage> {
     }, ms: _timer.elapsedMs);
   }
 
+  /// The row whose guess has just been made, while its tiles flip, and what
+  /// the keys showed before it (they take its colours when the flip is done).
+  int _flipRow = -1;
+  Timer? _flipTimer;
+  Map<String, List<Mark?>>? _quadBefore;
+  Map<String, Mark>? _marksBefore;
+
+  /// The shake of the row being typed when enter is refused: 0 at rest, 1 to 0.
+  late final AnimationController _nudge = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+  );
+
+  /// Begins the flip of the guess about to be made.
+  void _startFlip() {
+    _flipTimer?.cancel();
+    if (Flips.instant || MediaQuery.disableAnimationsOf(context)) {
+      _flipRow = -1;
+      _quadBefore = null;
+      _marksBefore = null;
+      return;
+    }
+    _flipRow = game.guesses.length;
+    if (mode == GameMode.relay && game.active != null) {
+      _marksBefore = {
+        ..._greyKeys,
+        ..._ruledOutKeys,
+        ...game.marksOf(game.active!),
+      };
+    } else {
+      _quadBefore = _quadMarks;
+    }
+    _flipTimer = Timer(
+      Flips.rowTime(length) + const Duration(milliseconds: 40),
+      () {
+        if (!mounted) return;
+        setState(() {
+          _flipRow = -1;
+          _quadBefore = null;
+          _marksBefore = null;
+        });
+      },
+    );
+  }
+
+  /// Shakes the row being typed a little, to the side, for a refused enter.
+  void _shakeRow() {
+    if (!MediaQuery.disableAnimationsOf(context)) _nudge.forward(from: 0);
+  }
+
+  /// Whether the word typed (every letter in) is not in the list: its tiles
+  /// go red, as the enter that follows will refuse it.
+  bool get _typedUnknown {
+    try {
+      if (!input.complete) return false;
+      final word = widget.bank.resolve(input.word);
+      return !game.guesses.contains(word) && !widget.bank.valid.contains(word);
+    } catch (e) {
+      appLog.w('multi', 'could not check the typed word ${e.runtimeType}');
+      return false;
+    }
+  }
+
   @override
   void dispose() {
     _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
+    _nudge.dispose();
+    _flipTimer?.cancel();
     _focus.dispose();
     super.dispose();
   }
@@ -462,6 +530,7 @@ class _MultiGamePageState extends State<MultiGamePage> {
     if (_over) return;
     if (!input.complete) {
       Haptics.fire(Haptic.reject);
+      _shakeRow();
       setState(
         () => message = input.hasBlank
             ? 'fill the blanks'
@@ -471,11 +540,13 @@ class _MultiGamePageState extends State<MultiGamePage> {
     }
     final word = widget.bank.resolve(input.word);
     if (game.guesses.contains(word)) {
+      _shakeRow();
       setState(() => message = 'already guessed');
       return;
     }
     if (!widget.bank.valid.contains(word)) {
       Haptics.fire(Haptic.reject);
+      _shakeRow();
       setState(() => message = 'not in the word list');
       return;
     }
@@ -486,6 +557,7 @@ class _MultiGamePageState extends State<MultiGamePage> {
   /// guess: it is not saved or recorded again.
   void _apply(String word, {bool restoring = false}) {
     final solvedBefore = game.solvedCount;
+    if (!restoring) _startFlip();
     game.guess(word);
     // nothing is kept once the game is over: no letter stays locked. Nor in a
     // relay race when a target is solved: the next one is a new word, and the
@@ -805,7 +877,8 @@ class _MultiGamePageState extends State<MultiGamePage> {
                       const SizedBox(height: 12),
                     ],
                   ),
-                  if (_over) Positioned.fill(child: _overPanel(c)),
+                  if (_over && _flipRow < 0)
+                    Positioned.fill(child: _overPanel(c)),
                 ],
               ),
             ),
@@ -874,34 +947,56 @@ class _MultiGamePageState extends State<MultiGamePage> {
     final b = game.boards[i];
     final live = game.isLive(i);
     final locked = game.isLocked(i);
-    Widget rowAt(int r) => Padding(
-      padding: EdgeInsets.only(bottom: gap),
-      child: _swipeClear(
-        live && r == game.guesses.length,
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var k = 0; k < length; k++) ...[
-              if (k > 0) SizedBox(width: gap),
-              _tile(
-                c,
-                tile,
-                r < b.marks.length
-                    ? game.guesses[r][k]
-                    : (live && r == game.guesses.length ? input.slot(k) : ''),
-                r < b.marks.length ? b.marks[r][k] : null,
-                active: live && r == game.guesses.length,
-                cursor: live && r == game.guesses.length && k == input.cursor,
-                locked: live && r == game.guesses.length && input.isLocked(k),
-                onTap: live && r == game.guesses.length
-                    ? () => _select(k)
-                    : null,
-              ),
-            ],
+    Widget rowAt(int r) {
+      final typing = live && r == game.guesses.length;
+      // only the row being typed is full size: the others are thin strips, so
+      // the boards show at a glance
+      final squished = !typing;
+      final mine = r == _flipRow;
+      Widget row = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var k = 0; k < length; k++) ...[
+            if (k > 0) SizedBox(width: gap),
+            _tile(
+              c,
+              tile,
+              r < b.marks.length
+                  ? game.guesses[r][k]
+                  : (typing ? input.slot(k) : ''),
+              r < b.marks.length ? b.marks[r][k] : null,
+              active: typing,
+              cursor: typing && k == input.cursor,
+              locked: typing && input.isLocked(k),
+              onTap: typing ? () => _select(k) : null,
+              squished: squished,
+              bad: typing && _typedUnknown,
+              flipDelay: mine ? Flips.stagger * k : Duration.zero,
+              flipDuration: mine ? Flips.tile : Flips.quick,
+            ),
           ],
-        ),
-      ),
-    );
+        ],
+      );
+      if (typing) {
+        // a refused enter shakes the row a little, to the side
+        row = AnimatedBuilder(
+          animation: _nudge,
+          child: row,
+          builder: (context, child) {
+            final t = _nudge.value;
+            return Transform.translate(
+              offset: Offset(sin(t * pi * 4) * 4 * (1 - t), 0),
+              child: child,
+            );
+          },
+        );
+      }
+      return Padding(
+        padding: EdgeInsets.only(bottom: gap),
+        child: _swipeClear(typing, row),
+      );
+    }
+
     return Opacity(
       opacity: locked ? .35 : 1,
       child: Column(
@@ -967,15 +1062,30 @@ class _MultiGamePageState extends State<MultiGamePage> {
     required bool active,
     bool cursor = false,
     bool locked = false,
+    bool squished = false,
+    bool bad = false,
     VoidCallback? onTap,
-  }) => MarkTile(
-    ch,
-    mark: m,
-    size: size,
-    onTap: onTap,
-    cursor: cursor,
-    locked: locked,
-  );
+    Duration flipDelay = Duration.zero,
+    Duration flipDuration = Flips.tile,
+  }) {
+    Widget face(Mark? mark) => MarkTile(
+      ch,
+      mark: mark,
+      size: size,
+      onTap: onTap,
+      cursor: cursor,
+      locked: locked,
+      squished: squished,
+      bad: bad,
+    );
+    // a tile turns over when its mark comes (or changes), after its delay
+    return FlipReveal(
+      value: m,
+      delay: flipDelay,
+      duration: flipDuration,
+      builder: (context, v) => face(v as Mark?),
+    );
+  }
 
   /// Whether the player can buy hints here: the game is on and lex is shown.
   bool get _hintable => !_over && appState.lexUnlocked;
@@ -1250,9 +1360,10 @@ class _MultiGamePageState extends State<MultiGamePage> {
     // a quartet splits each key by board; a relay race colours the keys by the
     // board that is on, as a single game would
     marks: mode == GameMode.relay
-        ? {..._greyKeys, ..._ruledOutKeys, ...game.marksOf(game.active!)}
+        ? _marksBefore ??
+              {..._greyKeys, ..._ruledOutKeys, ...game.marksOf(game.active!)}
         : const {},
-    quadMarks: mode == GameMode.relay ? const {} : _quadMarks,
+    quadMarks: mode == GameMode.relay ? const {} : _quadBefore ?? _quadMarks,
     onLetter: _type,
     onBlank: () => _type(GuessInput.blank),
     onCursor: _move,

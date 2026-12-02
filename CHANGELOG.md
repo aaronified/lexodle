@@ -7,6 +7,11 @@ it to the version.
 
 ## Unreleased
 
+- guesses flip their tiles over, and a word not in the list goes red
+  A guess turns its tiles over one after the other (every tile takes the same time, the last too), then the keys and the end panel follow; in blind the letters flip and the two counts flip in after them, and a tap on a pencilled tile flips it to its next colour. Reduced motion skips the flips. A typed word that is not in the list turns red once every letter is in, and a refused enter shakes the row a little.
+- quartet and relay squish the rows other than the one to type
+  Only the row being typed is full size; the other rows of a board are thin strips with their colours, so all four boards show at a glance. A row opens when it is its turn and closes when the guess is made.
+
 ## 0.15.5
 
 - quartet and relay float their tries and pills over the boards too
