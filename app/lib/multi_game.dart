@@ -980,8 +980,9 @@ class _MultiGamePageState extends State<MultiGamePage>
     Widget rowAt(int r) {
       final typing = live && r == game.guesses.length;
       // only the row being typed is full size: the others are thin strips, so
-      // the boards show at a glance
-      final squished = !typing;
+      // the boards show at a glance. The row at the same place on a solved or
+      // waiting board is open too (blank), so the boards line up
+      final squished = r != game.guesses.length;
       final mine = r == _flip.row;
       Widget row = Row(
         mainAxisSize: MainAxisSize.min,
@@ -1362,7 +1363,6 @@ class _MultiGamePageState extends State<MultiGamePage>
     final n = game.boards.length;
     return quartetKeys(
       guessed: game.letterMarks(),
-      letters: _letters,
       live: [for (var b = 0; b < n; b++) game.isLive(b)],
       // once every letter of a board's word is found, the others are out on it
       ruled: [
