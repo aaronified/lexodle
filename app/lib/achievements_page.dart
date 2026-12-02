@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'language_picker.dart';
 import 'lex.dart';
 import 'lex_widgets.dart' show LexChip;
@@ -243,7 +245,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  AppPageRoute<void>(
                     builder: (_) => _HistoryPage(
                       () => _lang == allLanguages
                           ? _merged(appState.playedLanguages.toList()..sort())

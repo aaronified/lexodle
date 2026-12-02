@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'analysis.dart' show summarise;
 import 'app_log.dart';
 import 'daily.dart';
@@ -55,7 +57,7 @@ class _StreakWeekState extends State<StreakWeek>
 
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 200),
+    duration: Motion.settle,
   );
 
   /// How far the card has been dragged, in pages: positive shows the next mode,
@@ -94,7 +96,7 @@ class _StreakWeekState extends State<StreakWeek>
       }
 
       _anim.stop();
-      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      if (Motion.off(context)) {
         land();
         return;
       }

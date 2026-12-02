@@ -2,6 +2,9 @@ import 'app_shell.dart';
 
 import 'package:flutter/material.dart';
 
+import 'flip_reveal.dart';
+import 'motion.dart';
+
 import 'achievements_page.dart';
 import 'clue_page.dart';
 import 'daily.dart';
@@ -137,7 +140,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
     arguments: settings.arguments,
   );
   Route<dynamic> page(Widget w) =>
-      MaterialPageRoute<void>(settings: s, builder: (_) => w);
+      AppPageRoute<void>(settings: s, builder: (_) => w);
   // a sheet from the bottom, up to just below the top bar
   Route<dynamic> sheet(Widget w) =>
       PageSheetRoute<void>(settings: s, builder: (_) => w);
@@ -390,7 +393,7 @@ Route<void> _dialog(RouteSettings settings, Widget dialog) =>
     RawDialogRoute<void>(
       settings: settings,
       barrierLabel: 'close',
-      transitionDuration: const Duration(milliseconds: 150),
+      transitionDuration: Flips.instant ? Duration.zero : Motion.dialog,
       pageBuilder: (context, _, _) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.maybePop(context),

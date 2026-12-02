@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'tonal.dart';
 import 'ui.dart' show radiusSheet;
 import 'ui_kit.dart';
@@ -60,7 +62,10 @@ class PageSheetRoute<T> extends PopupRoute<T> {
   String? get barrierLabel => 'close';
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 280);
+  Duration get transitionDuration => routeTime(this, Motion.sheet);
+
+  @override
+  Duration get reverseTransitionDuration => routeTime(this, Motion.sheetOut);
 
   // no barrier over the whole screen: it would absorb every tap on the top bar
   @override
@@ -82,8 +87,8 @@ class PageSheetRoute<T> extends PopupRoute<T> {
   ) {
     final curved = CurvedAnimation(
       parent: animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeIn,
+      curve: Motion.enter,
+      reverseCurve: Motion.leave,
     );
     // the sheet starts where the top bar ends
     final top = MediaQuery.paddingOf(context).top + topBarInset - 8;

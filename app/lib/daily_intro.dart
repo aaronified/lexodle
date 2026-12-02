@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'daily.dart';
 import 'main.dart';
@@ -31,6 +33,7 @@ Future<void> maybeShowDailyIntro(
     appState.markDailyIntroSeen();
     await showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       builder: (_) => _DailyIntro(mode: mode),
     );
     onClosed?.call();

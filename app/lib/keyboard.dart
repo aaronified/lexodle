@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'equations.dart' show faceOf;
 import 'swipe_clear.dart' show CursorDrag;
@@ -408,7 +410,7 @@ class _PressState extends State<_Press> {
       final top = at.dy - _popupHeight - _gap;
       final label = _label(widget.child);
       if (label == null) return;
-      final still = MediaQuery.disableAnimationsOf(context);
+      final still = Motion.off(context);
       _entry = OverlayEntry(
         builder: (_) => Positioned(
           left: left,
@@ -416,9 +418,7 @@ class _PressState extends State<_Press> {
           child: IgnorePointer(
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: still ? 1 : 0, end: 1),
-              duration: still
-                  ? Duration.zero
-                  : const Duration(milliseconds: 110),
+              duration: still ? Duration.zero : Motion.keyPopup,
               curve: Curves.easeOut,
               builder: (context, t, child) => Opacity(
                 opacity: t,
@@ -492,14 +492,14 @@ class _PressState extends State<_Press> {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.disableAnimationsOf(context);
+    final still = Motion.off(context);
     return Listener(
       onPointerDown: _on,
       onPointerUp: _off,
       onPointerCancel: _off,
       child: AnimatedScale(
         scale: _down ? .93 : 1,
-        duration: still ? Duration.zero : const Duration(milliseconds: 90),
+        duration: still ? Duration.zero : Motion.keyPress,
         curve: Curves.easeOut,
         child: DecoratedBox(
           decoration: BoxDecoration(

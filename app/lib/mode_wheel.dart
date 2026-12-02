@@ -1,6 +1,9 @@
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
+import 'app_log.dart';
+import 'motion.dart';
+
 import 'haptics.dart';
 import 'logic.dart' show Mark;
 import 'modes.dart';
@@ -139,11 +142,10 @@ class _ModeSwitchState extends State<ModeSwitch>
   int _ticked = 0;
   double _width = 1;
   double _from = 0, _to = 0;
-  bool _busy = false;
   bool _moved = false;
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 180),
+    duration: Motion.settle,
   );
 
   /// How far a finger goes for one mode, in pixels.
@@ -186,16 +188,15 @@ class _ModeSwitchState extends State<ModeSwitch>
   /// Runs the ratchet on to [target] detents, then reports the mode it lands on.
   void _goTo(int target) {
     // nothing to run on from a ratchet at rest (a tap that cancelled a drag)
-    if (_busy || (target == 0 && _pos == 0)) return;
-    _busy = true;
+    _landNow();
+    if (target == 0 && _pos == 0) return;
     _from = _pos;
     _to = target.toDouble();
-    _anim.forward(from: 0).then((_) {
+    void land() {
       if (!mounted) return;
       setState(() {
         _pos = 0;
         _ticked = 0;
-        _busy = false;
       });
       if (target != 0) {
         widget.onChanged(
@@ -207,14 +208,35 @@ class _ModeSwitchState extends State<ModeSwitch>
           ),
         );
       }
+    }
+
+    _land = land;
+    _anim.duration = Motion.off(context) ? Duration.zero : Motion.settle;
+    _anim.forward(from: 0).then((_) {
+      if (identical(_land, land)) _landNow();
     });
+  }
+
+  /// What the run that is on does when it lands, and that run ended now: a
+  /// tap or a drag made while the ratchet runs on is not held back by it.
+  VoidCallback? _land;
+  void _landNow() {
+    final land = _land;
+    if (land == null) return;
+    _land = null;
+    _anim.stop();
+    try {
+      land();
+    } catch (e) {
+      appLog.w('mode-wheel', 'could not land a turn: ${e.runtimeType}');
+    }
   }
 
   /// One mode along the loop (+1 next, -1 previous), for a chevron.
   void _step(int by) => _goTo(by);
 
   void _update(DragUpdateDetails d) {
-    if (_busy) return;
+    _landNow();
     setState(() {
       _acc += d.delta.dx;
       if (_acc.abs() > 6) _moved = true;
@@ -224,7 +246,7 @@ class _ModeSwitchState extends State<ModeSwitch>
   }
 
   void _end(DragEndDetails d) {
-    if (_busy) return;
+    _landNow();
     var target = _pos.round();
     final v = d.primaryVelocity ?? 0;
     // a short, fast flick is still one mode

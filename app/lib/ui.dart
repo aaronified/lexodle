@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'logic.dart';
 import 'medal.dart';
+import 'motion.dart';
 import 'words.dart';
 import 'tonal.dart';
 
@@ -308,7 +309,7 @@ class TablerIcon extends StatelessWidget {
 /// letter); the [cursor] tile has the ink edge and a glow, soft on the cream
 /// and stronger on the dark grounds. Tappable when [onTap] is given.
 /// How long a tile takes to squish or open (a row of a quartet board).
-const squishDuration = Duration(milliseconds: 220);
+const squishDuration = Motion.squish;
 
 class MarkTile extends StatelessWidget {
   const MarkTile(
@@ -384,92 +385,122 @@ class MarkTile extends StatelessWidget {
     // a blank is a space typed as a pencil mark, shown as a dim underscore
     final isBlank = ch == ' ';
     final dark = c.brightness == Brightness.dark;
+    final height = squished == true ? squishedHeight : size;
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: squished == null ? Duration.zero : squishDuration,
+      // only the height of a squishable tile is animated: its colours change
+      // at once (a flip brings them), so nothing fades on after the turn
+      child: _Squish(
         width: size,
-        height: squished == true ? squishedHeight : size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: fill,
-          border: border == null
-              ? null
-              : Border.all(color: border, width: borderWidth),
-          borderRadius: BorderRadius.circular(
-            squished == true ? 4 : (size < 30 ? radiusInner : radiusElement),
+        height: height,
+        animated: squished != null,
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: fill,
+            border: border == null
+                ? null
+                : Border.all(color: border, width: borderWidth),
+            borderRadius: BorderRadius.circular(
+              squished == true ? 4 : (size < 30 ? radiusInner : radiusElement),
+            ),
+            boxShadow: cursor
+                ? [
+                    BoxShadow(
+                      // a soft edge that stays inside the gap between tiles, so a
+                      // board's bounds do not clip it
+                      color: c.onSurface.withValues(alpha: dark ? .38 : .24),
+                      blurRadius: dark ? 6 : 5,
+                      spreadRadius: 0,
+                    ),
+                  ]
+                : null,
           ),
-          boxShadow: cursor
-              ? [
-                  BoxShadow(
-                    // a soft edge that stays inside the gap between tiles, so a
-                    // board's bounds do not clip it
-                    color: c.onSurface.withValues(alpha: dark ? .38 : .24),
-                    blurRadius: dark ? 6 : 5,
-                    spreadRadius: 0,
+          // the whole tile, so the lock sits in its corner, not by the letter
+          child: SizedBox.expand(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Text(
+                  isBlank ? '_' : faceOf(ch),
+                  style: TextStyle(
+                    fontSize: squished == true ? 11 : size * .5,
+                    height: squished == true ? 1 : null,
+                    fontWeight: FontWeight.bold,
+                    color: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
                   ),
-                ]
-              : null,
-        ),
-        // the whole tile, so the lock sits in its corner, not by the letter
-        child: SizedBox.expand(
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Text(
-                isBlank ? '_' : faceOf(ch),
-                style: TextStyle(
-                  fontSize: squished == true ? 11 : size * .5,
-                  height: squished == true ? 1 : null,
-                  fontWeight: FontWeight.bold,
-                  color: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
                 ),
-              ),
-              if (wrong)
-                Positioned(
-                  top: 4,
-                  left: 4,
-                  child: Container(
-                    key: const ValueKey('wrong-dot'),
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: c.error,
+                if (wrong)
+                  Positioned(
+                    top: 4,
+                    left: 4,
+                    child: Container(
+                      key: const ValueKey('wrong-dot'),
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: c.error,
+                      ),
                     ),
                   ),
-                ),
-              if (helper)
-                Positioned(
-                  top: 4,
-                  right: 4,
-                  child: Container(
-                    key: const ValueKey('helper-dot'),
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: fg.withValues(alpha: .7),
+                if (helper)
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Container(
+                      key: const ValueKey('helper-dot'),
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: fg.withValues(alpha: .7),
+                      ),
                     ),
                   ),
-                ),
-              if (locked)
-                Positioned(
-                  top: 3,
-                  right: 3,
-                  child: TablerIcon(
-                    'lock',
-                    key: const ValueKey('locked'),
-                    size: size * .22,
-                    color: lockColor,
+                if (locked)
+                  Positioned(
+                    top: 3,
+                    right: 3,
+                    child: TablerIcon(
+                      'lock',
+                      key: const ValueKey('locked'),
+                      size: size * .22,
+                      color: lockColor,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// A box [width] wide and [height] high; when [animated], a change of its
+/// height (a row of a quartet board opening or closing) takes
+/// [squishDuration], slowing into place.
+class _Squish extends StatelessWidget {
+  const _Squish({
+    required this.width,
+    required this.height,
+    required this.animated,
+    required this.child,
+  });
+  final double width, height;
+  final bool animated;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: height),
+    duration: animated && !Motion.off(context) ? squishDuration : Duration.zero,
+    curve: Motion.enter,
+    child: child,
+    builder: (context, h, child) =>
+        SizedBox(width: width, height: h, child: child),
+  );
 }
 
 /// Small tracked lowercase caption, the section label of the whole app.

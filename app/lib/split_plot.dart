@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'logic.dart';
 import 'ui.dart';
 
@@ -91,14 +93,10 @@ class _SplitPlotState extends State<SplitPlot> {
         p.maxScrollExtent,
       );
       if (to == p.pixels) return;
-      if (MediaQuery.disableAnimationsOf(context)) {
+      if (Motion.off(context)) {
         _scroll.jumpTo(to);
       } else {
-        _scroll.animateTo(
-          to,
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
-        );
+        _scroll.animateTo(to, duration: Motion.scroll, curve: Motion.enter);
       }
     });
   }

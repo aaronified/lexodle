@@ -3,6 +3,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'settings_button.dart';
 import 'sheet_language.dart';
@@ -521,6 +523,7 @@ Future<T?> showPickerSheet<T>(
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
+  sheetAnimationStyle: sheetMotion(context),
   useSafeArea: true,
   builder: (sheet) {
     final c = Theme.of(sheet).colorScheme;
@@ -662,7 +665,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
     with SingleTickerProviderStateMixin {
   late final AnimationController _settle = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 180),
+    duration: Motion.settle,
   );
   double _dx = 0;
   double _width = 0;
@@ -732,6 +735,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
       begin: _dx,
       end: target,
     ).animate(CurvedAnimation(parent: _settle, curve: Curves.easeOut));
+    _settle.duration = Motion.off(context) ? Duration.zero : Motion.settle;
     _settle.forward(from: 0).whenComplete(() {
       if (!mounted) return;
       _tween = null;

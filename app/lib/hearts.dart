@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'modes.dart';
 import 'ui.dart';
 
@@ -21,7 +23,7 @@ class HeartsRow extends StatefulWidget {
 class _HeartsRowState extends State<HeartsRow> with TickerProviderStateMixin {
   late final AnimationController _break = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: Motion.heartBreak,
   );
   late final AnimationController _beat = AnimationController(
     vsync: this,
@@ -52,7 +54,13 @@ class _HeartsRowState extends State<HeartsRow> with TickerProviderStateMixin {
     if (widget.left < old.left) {
       _from = widget.left;
       _to = min(old.left, widget.total);
-      _break.forward(from: 0);
+      if (Motion.off(context)) {
+        // nothing falls: the heart is simply gone
+        _from = _to = 0;
+        _break.value = 0;
+      } else {
+        _break.forward(from: 0);
+      }
     } else if (widget.left > old.left) {
       _from = _to = 0; // a new game
       _break.value = 0;

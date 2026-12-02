@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'ladder.dart';
 import 'main.dart';
@@ -20,6 +22,7 @@ Future<void> showChooseDailies(
   Future<void> Function(GameMode)? play,
 }) => showModalBottomSheet<void>(
   context: context,
+  sheetAnimationStyle: sheetMotion(context),
   isScrollControlled: true,
   builder: (_) => _ChooseDailiesSheet(play: play),
 );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'first_run/mode_lesson_page.dart';
 import 'ladder.dart';
@@ -252,7 +254,7 @@ class LearnHomePage extends StatelessWidget {
       onTap: () {
         try {
           Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            AppPageRoute<void>(
               builder: (ctx) => ModeLessonPage(
                 mode: mode,
                 onDone: () {

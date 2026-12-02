@@ -8,6 +8,7 @@ import 'analysis_worker.dart';
 import 'app_log.dart';
 import 'background.dart';
 import 'blind_pencil.dart';
+import 'flap_count.dart';
 import 'flip_reveal.dart';
 import 'daily.dart';
 import 'daily_intro.dart';
@@ -16,6 +17,7 @@ import 'game_header.dart';
 import 'game_timer.dart';
 import 'hearts.dart';
 import 'modes.dart';
+import 'motion.dart';
 import 'puzzle.dart';
 import 'share_puzzle.dart';
 import 'geography.dart';
@@ -39,6 +41,7 @@ import 'main.dart';
 import 'save_word_button.dart';
 import 'sounds.dart';
 import 'swipe_clear.dart';
+import 'tonal.dart';
 import 'store.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
@@ -104,8 +107,7 @@ class GamePage extends StatefulWidget {
   State<GamePage> createState() => _GamePageState();
 }
 
-class _GamePageState extends State<GamePage>
-    with TickerProviderStateMixin {
+class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   late final Random _rng = widget.random ?? Random();
   final _focus = FocusNode();
 
@@ -168,19 +170,24 @@ class _GamePageState extends State<GamePage>
   /// The shake of the board when a heart breaks: 0 at rest, then 1 to 0.
   late final AnimationController _rumble = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 420),
+    duration: Motion.rumble,
   );
 
   /// The row whose guess has just been made, while its tiles flip, and what
-  /// the keys showed before it (they take its colours when the row is done).
-  int _flipRow = -1;
-  Timer? _flipTimer;
+  /// the keys showed before it: they take its colours tile by tile, as each
+  /// tile turns. Nothing waits for it but the end panel, which comes when the
+  /// last tile is round.
+  final _flip = RowFlip();
   Map<String, Mark>? _keysBefore;
+
+  /// One key for each row of the board, so a row keeps its tiles (and their
+  /// flips) when it moves into the area of the guesses made.
+  final _rowKeys = <int, GlobalKey>{};
 
   /// The shake of the row being typed when enter is refused: 0 at rest, 1 to 0.
   late final AnimationController _nudge = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 320),
+    duration: Motion.nudge,
   );
 
   /// Whether the daily is drawn by the curve from the whole list (from
@@ -505,7 +512,7 @@ class _GamePageState extends State<GamePage>
     _timer.dispose();
     _rumble.dispose();
     _nudge.dispose();
-    _flipTimer?.cancel();
+    _flip.stop();
     _scroll.dispose();
     _focus.dispose();
     super.dispose();
@@ -530,8 +537,7 @@ class _GamePageState extends State<GamePage>
     _jobs = JobQueue();
     _epoch++;
     _analysis.clear();
-    _flipTimer?.cancel();
-    _flipRow = -1;
+    _flip.stop();
     _keysBefore = null;
     guesses.clear();
     marks.clear();
@@ -720,11 +726,12 @@ class _GamePageState extends State<GamePage>
     if (_endless) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!_scroll.hasClients) return;
-        _scroll.animateTo(
-          _scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-        );
+        final end = _scroll.position.maxScrollExtent;
+        if (!mounted || Motion.off(context)) {
+          _scroll.jumpTo(end);
+        } else {
+          _scroll.animateTo(end, duration: Motion.scroll, curve: Motion.enter);
+        }
       });
     }
   }
@@ -737,7 +744,7 @@ class _GamePageState extends State<GamePage>
     message = 'not in the word list';
     Haptics.fire(Haptic.heartBreak);
     Sounds.crack();
-    if (!MediaQuery.disableAnimationsOf(context)) _rumble.forward(from: 0);
+    if (!Motion.off(context)) _rumble.forward(from: 0);
     if (hearts == 0) {
       over = true;
       won = false;
@@ -764,34 +771,55 @@ class _GamePageState extends State<GamePage>
   }
 
   /// Begins the flip of the row about to be made: its tiles turn over one
-  /// after the other, and the keys and the end panel wait for the last of them
-  /// ([keys] is what the keys showed).
+  /// after the other, the keys take their colours tile by tile ([keys] is what
+  /// they showed) and the end panel comes when the last tile is round. A flip
+  /// still running from the guess before is over at once: nothing queues.
   void _startFlip(Map<String, Mark> keys) {
-    _flipTimer?.cancel();
-    if (Flips.instant || MediaQuery.disableAnimationsOf(context)) {
-      _flipRow = -1;
-      _keysBefore = null;
-      return;
-    }
-    _flipRow = guesses.length;
+    _flip.stop();
+    _keysBefore = null;
+    if (Motion.off(context)) return;
     _keysBefore = keys;
-    // (a blind row's two counts flip in after its letters)
-    final total = Flips.rowTime(
+    _flip.start(
+      guesses.length,
       length,
-      extra: blind ? const Duration(milliseconds: 660) : Duration.zero,
+      // (a blind row's two counts flap beside its letters)
+      least: blind ? FlapCount.longest : Duration.zero,
+      onChange: () {
+        if (!mounted) return;
+        setState(() {
+          if (!_flip.running) _keysBefore = null;
+        });
+      },
     );
-    _flipTimer = Timer(total + const Duration(milliseconds: 40), () {
-      if (!mounted) return;
-      setState(() {
-        _flipRow = -1;
-        _keysBefore = null;
-      });
-    });
+  }
+
+  /// What the keys show while a row flips: what they showed before it, and the
+  /// colours of the tiles that have turned so far.
+  Map<String, Mark> get _keysSoFar {
+    final before = _keysBefore;
+    if (before == null) return keyMarks;
+    try {
+      final r = _flip.row;
+      if (r < 0 || r >= guesses.length) return keyMarks;
+      final shown = Map.of(before);
+      for (var i = 0; i < _flip.turned && i < length; i++) {
+        final k = guesses[r][i];
+        final old = shown[k];
+        // correct beats present beats absent
+        if (old == null || marks[r][i].index < old.index) {
+          shown[k] = marks[r][i];
+        }
+      }
+      return shown;
+    } catch (e) {
+      appLog.w('flip', 'could not colour the keys ${e.runtimeType}');
+      return keyMarks;
+    }
   }
 
   /// Shakes the row being typed a little, to the side, for a refused enter.
   void _shakeRow() {
-    if (!MediaQuery.disableAnimationsOf(context)) _nudge.forward(from: 0);
+    if (!Motion.off(context)) _nudge.forward(from: 0);
   }
 
   /// Plays [word], which has been checked. [restoring] replays a saved daily
@@ -1182,7 +1210,7 @@ class _GamePageState extends State<GamePage>
                       const SizedBox(height: 12),
                     ],
                   ),
-                  if (over && _flipRow < 0)
+                  if (over && !_flip.running)
                     Positioned.fill(child: _overPanel(c)),
                 ],
               ),
@@ -1244,6 +1272,7 @@ class _GamePageState extends State<GamePage>
                   : marks[r][i])
             : null;
         Widget rowAt(int r) => Padding(
+          key: _rowKeys.putIfAbsent(r, GlobalKey.new),
           padding: const EdgeInsets.only(bottom: gap),
           child: _withTrailing(
             r,
@@ -1266,10 +1295,10 @@ class _GamePageState extends State<GamePage>
                       cursor: r == guesses.length && !over && i == input.cursor,
                       key: ValueKey('tile-$r-$i'),
                       flip: (markAt(r, i), r < guesses.length),
-                      flipDelay: r == _flipRow
-                          ? Flips.stagger * i
+                      flipDelay: r == _flip.row
+                          ? Flips.delayOf(i, length)
                           : Duration.zero,
-                      flipDuration: r == _flipRow ? Flips.tile : Flips.quick,
+                      flipDuration: r == _flip.row ? Flips.tile : Flips.quick,
                       bad: r == guesses.length && !over && _typedUnknown,
                       helper:
                           r < marks.length &&
@@ -1346,29 +1375,33 @@ class _GamePageState extends State<GamePage>
   /// ([typing]), erases it.
   /// A swipe along a row clears it: the row being typed, or (blind) the
   /// colours pencilled on a submitted row, except those the counts settled.
+  ///
+  /// Every row is built the same way, whatever it is (typed, submitted, still
+  /// to come): a row that changed its place in the tree when its guess was
+  /// made would lose its tiles, and with them the flip that had just begun.
   Widget _swipeClear(int r, Widget row) {
-    if (over) return row;
-    if (r == guesses.length) {
-      return SwipeClear(
-        onClear: _clearRow,
-        // a refused enter shakes the row a little, to the side
-        child: AnimatedBuilder(
-          animation: _nudge,
-          child: row,
-          builder: (context, child) {
-            final t = _nudge.value;
-            return Transform.translate(
-              offset: Offset(sin(t * pi * 4) * 5 * (1 - t), 0),
-              child: child,
-            );
-          },
-        ),
-      );
-    }
-    if (blind && r < guesses.length) {
-      return SwipeClear(onClear: () => _clearColours(r), child: row);
-    }
-    return row;
+    final typing = !over && r == guesses.length;
+    return SwipeClear(
+      onClear: over
+          ? null
+          : typing
+          ? _clearRow
+          : blind && r < guesses.length
+          ? () => _clearColours(r)
+          : null,
+      // a refused enter shakes the row being typed a little, to the side
+      child: AnimatedBuilder(
+        animation: _nudge,
+        child: row,
+        builder: (context, child) {
+          final t = typing ? _nudge.value : 0.0;
+          return Transform.translate(
+            offset: Offset(sin(t * pi * 4) * 5 * (1 - t), 0),
+            child: child,
+          );
+        },
+      ),
+    );
   }
 
   void _clearColours(int r) {
@@ -1462,39 +1495,18 @@ class _GamePageState extends State<GamePage>
         green = marks[r].where((m) => m == Mark.correct).length;
         yellow = marks[r].where((m) => m == Mark.present).length;
       }
-      // the counts flip in after the row's letters: green, then yellow
-      Widget count(int n, Color fill, Color fg, String kind, int order) =>
-          FlipReveal(
-            value: done,
-            delay: r == _flipRow
-                ? Flips.stagger * length +
-                      const Duration(milliseconds: 200) * order
-                : Duration.zero,
-            duration: r == _flipRow
-                ? const Duration(milliseconds: 460)
-                : Flips.quick,
-            builder: (context, shown) => Opacity(
-              opacity: shown == true ? 1 : 0,
-              child: Container(
-                key: ValueKey('count-$r-$kind'),
-                width: tile,
-                height: tile,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: fill,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                child: Text(
-                  '$n',
-                  style: TextStyle(
-                    fontSize: tile * .5,
-                    fontWeight: FontWeight.bold,
-                    color: fg,
-                  ),
-                ),
-              ),
-            ),
-          );
+      // every row has its two boxes, greyed and with no number until its
+      // guess is made; then both flap up to their counts at once, with the
+      // first letter tile
+      Widget count(int n, Color fill, Color fg, String kind) => FlapCount(
+        key: ValueKey('count-$r-$kind'),
+        count: done ? n : null,
+        size: tile,
+        fill: fill,
+        ink: fg,
+        blank: tonesOf(context).s2,
+        epoch: _flip.epoch,
+      );
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1511,7 +1523,6 @@ class _GamePageState extends State<GamePage>
                   markColors(c, Mark.correct).$1,
                   markColors(c, Mark.correct).$2,
                   'g',
-                  0,
                 ),
                 const SizedBox(width: 6),
                 count(
@@ -1519,7 +1530,6 @@ class _GamePageState extends State<GamePage>
                   markColors(c, Mark.present).$1,
                   markColors(c, Mark.present).$2,
                   'y',
-                  1,
                 ),
               ],
             ),
@@ -1583,11 +1593,16 @@ class _GamePageState extends State<GamePage>
       bad: bad,
     );
     if (flip == null) return face(m);
-    return FlipReveal(
-      value: flip,
-      delay: flipDelay,
-      duration: flipDuration,
-      builder: (context, v) => face((v as (Mark?, bool)).$1),
+    // a letter typed pops its tile; a guess made turns it over
+    return LetterPop(
+      letter: active ? ch : '',
+      child: FlipReveal(
+        value: flip,
+        delay: flipDelay,
+        duration: flipDuration,
+        epoch: _flip.epoch,
+        builder: (context, v) => face((v as (Mark?, bool)).$1),
+      ),
     );
   }
 
@@ -1985,14 +2000,14 @@ class _GamePageState extends State<GamePage>
         ? (_assist ? _keys() : const {})
         : {
             // once every letter of the word is found the others are grey
-            // (not while the last row flips: the keys wait for it)
+            // (once the row that found them has turned)
             if (!mastermind && _keysBefore == null)
               for (final l in ruledOut(guesses, marks, length, _letters))
                 l: Mark.absent,
             // a grey hint rules its letter out on the keys too
             for (final h in _picks)
               if (h.kind == HintKind.grey) h.letter: Mark.absent,
-            ..._keysBefore ?? keyMarks,
+            ..._keysSoFar,
           },
     onLetter: _type,
     onBlank: () => _type(GuessInput.blank),

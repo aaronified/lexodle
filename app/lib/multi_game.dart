@@ -23,6 +23,7 @@ import 'app_log.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
+import 'motion.dart';
 import 'multi_analysis.dart';
 import 'multi_review.dart';
 import 'puzzle.dart';
@@ -341,28 +342,32 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   /// The row whose guess has just been made, while its tiles flip, and what
-  /// the keys showed before it (they take its colours when the flip is done).
-  int _flipRow = -1;
-  Timer? _flipTimer;
+  /// the keys showed before it: a key takes its new colours as the tile of its
+  /// letter turns. Nothing waits for the flip but the end panel, which comes
+  /// when the last tile is round.
+  final _flip = RowFlip();
+  String _flipWord = '';
   Map<String, List<Mark?>>? _quadBefore;
   Map<String, Mark>? _marksBefore;
+
+  /// One key for each row of each board, so a row keeps its tiles (and their
+  /// flips) when it moves into the area of the guesses made.
+  final _rowKeys = <(int, int), GlobalKey>{};
 
   /// The shake of the row being typed when enter is refused: 0 at rest, 1 to 0.
   late final AnimationController _nudge = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 320),
+    duration: Motion.nudge,
   );
 
-  /// Begins the flip of the guess about to be made.
-  void _startFlip() {
-    _flipTimer?.cancel();
-    if (Flips.instant || MediaQuery.disableAnimationsOf(context)) {
-      _flipRow = -1;
-      _quadBefore = null;
-      _marksBefore = null;
-      return;
-    }
-    _flipRow = game.guesses.length;
+  /// Begins the flip of the guess about to be made ([word]). A flip still
+  /// running from the guess before is over at once: nothing queues.
+  void _startFlip(String word) {
+    _flip.stop();
+    _quadBefore = null;
+    _marksBefore = null;
+    if (Motion.off(context)) return;
+    _flipWord = word;
     if (mode == GameMode.relay && game.active != null) {
       _marksBefore = {
         ..._greyKeys,
@@ -372,22 +377,47 @@ class _MultiGamePageState extends State<MultiGamePage>
     } else {
       _quadBefore = _quadMarks;
     }
-    _flipTimer = Timer(
-      Flips.rowTime(length) + const Duration(milliseconds: 40),
-      () {
+    _flip.start(
+      game.guesses.length,
+      length,
+      onChange: () {
         if (!mounted) return;
         setState(() {
-          _flipRow = -1;
-          _quadBefore = null;
-          _marksBefore = null;
+          if (!_flip.running) {
+            _quadBefore = null;
+            _marksBefore = null;
+          }
         });
       },
     );
   }
 
+  /// What the keys show while a row flips: [before] (what they showed before
+  /// the guess), with the keys of the letters whose tiles have turned as they
+  /// are [now].
+  Map<String, T> _keysSoFar<T>(Map<String, T>? before, Map<String, T> now) {
+    if (before == null || !_flip.running) return now;
+    try {
+      final shown = Map.of(before);
+      for (var i = 0; i < _flip.turned && i < _flipWord.length; i++) {
+        final k = _flipWord[i];
+        final v = now[k];
+        if (v == null) {
+          shown.remove(k);
+        } else {
+          shown[k] = v;
+        }
+      }
+      return shown;
+    } catch (e) {
+      appLog.w('flip', 'could not colour the keys ${e.runtimeType}');
+      return now;
+    }
+  }
+
   /// Shakes the row being typed a little, to the side, for a refused enter.
   void _shakeRow() {
-    if (!MediaQuery.disableAnimationsOf(context)) _nudge.forward(from: 0);
+    if (!Motion.off(context)) _nudge.forward(from: 0);
   }
 
   /// Whether the word typed (every letter in) is not in the list: its tiles
@@ -409,7 +439,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _timer.removeListener(_tick);
     _timer.dispose();
     _nudge.dispose();
-    _flipTimer?.cancel();
+    _flip.stop();
     _focus.dispose();
     super.dispose();
   }
@@ -557,7 +587,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// guess: it is not saved or recorded again.
   void _apply(String word, {bool restoring = false}) {
     final solvedBefore = game.solvedCount;
-    if (!restoring) _startFlip();
+    if (!restoring) _startFlip(word);
     game.guess(word);
     // nothing is kept once the game is over: no letter stays locked. Nor in a
     // relay race when a target is solved: the next one is a new word, and the
@@ -877,7 +907,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                       const SizedBox(height: 12),
                     ],
                   ),
-                  if (_over && _flipRow < 0)
+                  if (_over && !_flip.running)
                     Positioned.fill(child: _overPanel(c)),
                 ],
               ),
@@ -952,7 +982,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       // only the row being typed is full size: the others are thin strips, so
       // the boards show at a glance
       final squished = !typing;
-      final mine = r == _flipRow;
+      final mine = r == _flip.row;
       Widget row = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -971,27 +1001,28 @@ class _MultiGamePageState extends State<MultiGamePage>
               onTap: typing ? () => _select(k) : null,
               squished: squished,
               bad: typing && _typedUnknown,
-              flipDelay: mine ? Flips.stagger * k : Duration.zero,
+              flipDelay: mine ? Flips.delayOf(k, length) : Duration.zero,
               flipDuration: mine ? Flips.tile : Flips.quick,
             ),
           ],
         ],
       );
-      if (typing) {
-        // a refused enter shakes the row a little, to the side
-        row = AnimatedBuilder(
-          animation: _nudge,
-          child: row,
-          builder: (context, child) {
-            final t = _nudge.value;
-            return Transform.translate(
-              offset: Offset(sin(t * pi * 4) * 4 * (1 - t), 0),
-              child: child,
-            );
-          },
-        );
-      }
+      // a refused enter shakes the row being typed a little, to the side
+      // (every row is built the same way: one that changed its place in the
+      // tree when its guess was made would lose the flip that had just begun)
+      row = AnimatedBuilder(
+        animation: _nudge,
+        child: row,
+        builder: (context, child) {
+          final t = typing ? _nudge.value : 0.0;
+          return Transform.translate(
+            offset: Offset(sin(t * pi * 4) * 4 * (1 - t), 0),
+            child: child,
+          );
+        },
+      );
       return Padding(
+        key: _rowKeys.putIfAbsent((i, r), GlobalKey.new),
         padding: EdgeInsets.only(bottom: gap),
         child: _swipeClear(typing, row),
       );
@@ -1052,7 +1083,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// A swipe from right to left over [row], when it is the one being typed
   /// ([typing]), erases it.
   Widget _swipeClear(bool typing, Widget row) =>
-      typing ? SwipeClear(onClear: _clearRow, child: row) : row;
+      SwipeClear(onClear: typing ? _clearRow : null, child: row);
 
   Widget _tile(
     ColorScheme c,
@@ -1078,12 +1109,17 @@ class _MultiGamePageState extends State<MultiGamePage>
       squished: squished,
       bad: bad,
     );
-    // a tile turns over when its mark comes (or changes), after its delay
-    return FlipReveal(
-      value: m,
-      delay: flipDelay,
-      duration: flipDuration,
-      builder: (context, v) => face(v as Mark?),
+    // a letter typed pops its tile; a tile turns over when its mark comes (or
+    // changes), after its delay
+    return LetterPop(
+      letter: active ? ch : '',
+      child: FlipReveal(
+        value: m,
+        delay: flipDelay,
+        duration: flipDuration,
+        epoch: _flip.epoch,
+        builder: (context, v) => face(v as Mark?),
+      ),
     );
   }
 
@@ -1360,10 +1396,15 @@ class _MultiGamePageState extends State<MultiGamePage>
     // a quartet splits each key by board; a relay race colours the keys by the
     // board that is on, as a single game would
     marks: mode == GameMode.relay
-        ? _marksBefore ??
-              {..._greyKeys, ..._ruledOutKeys, ...game.marksOf(game.active!)}
+        ? _keysSoFar(_marksBefore, {
+            ..._greyKeys,
+            ..._ruledOutKeys,
+            ...game.marksOf(game.active!),
+          })
         : const {},
-    quadMarks: mode == GameMode.relay ? const {} : _quadBefore ?? _quadMarks,
+    quadMarks: mode == GameMode.relay
+        ? const {}
+        : _keysSoFar(_quadBefore, _quadMarks),
     onLetter: _type,
     onBlank: () => _type(GuessInput.blank),
     onCursor: _move,
