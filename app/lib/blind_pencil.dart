@@ -1,19 +1,29 @@
+import 'blind_logic.dart';
 import 'logic.dart' show Mark;
 
-/// A submitted blind guess with its counts: right and in place, right
-/// elsewhere.
-class BlindRow {
-  const BlindRow(this.word, this.green, this.yellow);
-  final String word;
-  final int green;
-  final int yellow;
-}
+export 'blind_logic.dart' show BlindFacts, BlindLogic, BlindRow;
 
-/// The colours a player of a blind game pencils on letters. Green and yellow
-/// belong to a letter at a position, grey to a letter. The player is free to
-/// pencil anything: only what the counts settle outright is coloured for them
-/// (a dotted tile they cannot change), and a row whose tiles are all coloured
-/// but whose colours do not add up to its counts gets red dots.
+/// The colours a player of a blind game pencils on the tiles of the guesses.
+/// The player is free to pencil anything: only what the counts settle
+/// outright is coloured for them (a dotted tile they cannot change, see
+/// [BlindFacts]), and the tiles whose colours cannot be true together carry
+/// red dots (see [wrong]). What a colour says of the word, and which colours
+/// conflict, is the business of `blind_logic.dart`; here is where they are
+/// kept, and how a colour on one tile shows on the others.
+///
+/// How the colours are kept (and saved):
+///
+///  * green, by letter and place: the word has that letter there, so every
+///    tile of the letter at that place is green, in every row;
+///  * yellow of a letter its guess has once, by letter and place: the letter
+///    is in the word and not there, which is so in every row that has the
+///    letter once;
+///  * grey of a letter its guess has once, by letter: the letter is not in
+///    the word, at any place of any such row;
+///  * yellow and grey of a copy of a letter its guess has twice or more, by
+///    row and place (`e#7` is the e of row 7, `e#7@3` its copy at place 3):
+///    a copy is yellow or grey by how many copies that guess has, which says
+///    nothing of another row.
 class BlindPencil {
   BlindPencil(this.length);
 
@@ -22,10 +32,17 @@ class BlindPencil {
   final yellow = <String, Set<int>>{};
   final grey = <String>{};
 
+  /// Counts the changes, so that the red dots are worked out once for each.
+  int _rev = 0;
+  BlindFacts? _dotsOf;
+  int _dotsRev = -1;
+  List<List<bool>> _dots = const [];
+
   void clear() {
     green.clear();
     yellow.clear();
     grey.clear();
+    _rev++;
   }
 
   Map<String, dynamic> toJson() => {
@@ -34,7 +51,11 @@ class BlindPencil {
     'x': grey.toList(),
   };
 
-  /// Puts the colours back as [toJson] left them.
+  /// Puts the colours back as [toJson] left them. A game saved by an older
+  /// version reads the same: it kept the green of a copy of a doubled letter
+  /// under its row (`e#7`), which is read as the green of the letter at that
+  /// place, and one grey for all the copies of a row (`e#7` among the greys),
+  /// which is read as grey on each copy not otherwise coloured.
   void restore(Map<String, dynamic> j) {
     clear();
     for (final e in (j['g'] as Map? ?? {}).entries) {
@@ -44,86 +65,12 @@ class BlindPencil {
       yellow[e.key as String] = {for (final i in e.value) i as int};
     }
     grey.addAll([for (final c in j['x'] ?? []) c as String]);
+    _rev++;
   }
 
-  /// What the counts settle outright: a guess with no right letters rules all
-  /// its letters out; one whose counts add up to the length has all its
-  /// letters in the word, and every other letter of [letters] out.
-  static Map<String, Mark> deduce(
-    List<BlindRow> rows,
-    Iterable<String> letters,
-  ) {
-    final d = <String, Mark>{};
-    for (final r in rows) {
-      final hit = r.green + r.yellow;
-      if (hit == 0) {
-        for (final ch in r.word.split('')) {
-          d[ch] = Mark.absent;
-        }
-      } else if (hit == r.word.length) {
-        for (final ch in letters) {
-          d[ch] = r.word.contains(ch) ? Mark.present : Mark.absent;
-        }
-      }
-    }
-    // guesses that share no letter cannot count the same letter of the word
-    // twice, so when the right letters of such guesses add up to the length,
-    // every letter outside them is out (3 from one guess and 2 from another
-    // that shares nothing with it, for a word of 5)
-    final n = rows.length;
-    if (n >= 2 && n <= 16) {
-      final length = rows.first.word.length;
-      final sets = [for (final r in rows) r.word.split('').toSet()];
-      for (var m = 1; m < 1 << n; m++) {
-        var sum = 0;
-        final union = <String>{};
-        var apart = true;
-        for (var i = 0; i < n; i++) {
-          if ((m >> i) & 1 == 0) continue;
-          if (sets[i].any(union.contains)) {
-            apart = false;
-            break;
-          }
-          union.addAll(sets[i]);
-          sum += rows[i].green + rows[i].yellow;
-        }
-        if (!apart || sum != length) continue;
-        for (final ch in letters) {
-          if (!union.contains(ch) && d[ch] != Mark.present) d[ch] = Mark.absent;
-        }
-      }
-    }
-    return d;
-  }
-
-  /// The tiles coloured for the player because the counts settle them: a letter
-  /// ruled out is grey everywhere; a row whose letters are all right is green
-  /// (none misplaced) or yellow (none in place). They carry a dot and cannot be changed.
-  /// Keyed `ch@position`.
-  Map<String, Mark> forcedTiles(List<BlindRow> rows, Map<String, Mark> d) {
-    final out = <String, Mark>{};
-    for (final r in rows) {
-      final all = r.green + r.yellow == r.word.length;
-      for (var i = 0; i < r.word.length; i++) {
-        final ch = r.word[i];
-        if (d[ch] == Mark.absent) {
-          out['$ch@$i'] = Mark.absent;
-        } else if (all && r.yellow == 0) {
-          out['$ch@$i'] = Mark.correct;
-        } else if (all && r.green == 0 && ch.allMatches(r.word).length == 1) {
-          out['$ch@$i'] = Mark.present;
-        }
-      }
-    }
-    return out;
-  }
-
-  /// The key the colours of tile [p] of [word], the guess of row [row], are
-  /// kept under: its letter, so that what is pencilled on a letter at a place
-  /// holds in every row. A letter the guess has twice or more is kept apart,
-  /// `e#7` for the e of row 7: its copies are not all right (the word has the
-  /// letter once, say, and the other copy is grey), so what another row says
-  /// of that letter at that place does not carry over to them.
+  /// The key the yellow and the grey of tile [p] of [word], the guess of row
+  /// [row], are kept under: its letter, or for a letter the guess has twice or
+  /// more the letter and the row, `e#7`.
   static String keyOf(String word, int row, int p) {
     final ch = word[p];
     return ch.allMatches(word).length > 1 ? '$ch#$row' : ch;
@@ -135,168 +82,144 @@ class BlindPencil {
     return i < 0 ? key : key.substring(0, i);
   }
 
-  /// The colour shown on letter [ch] at position [p]: what the counts settled
-  /// ([forced]), then the player's own, kept under [key] (see [keyOf]; the
-  /// letter when null).
-  Mark? shown(
-    String ch,
-    int p,
-    Map<String, Mark> d, [
-    Map<String, Mark> forced = const {},
-    String? key,
-  ]) {
-    final k = key ?? ch;
-    final f = forced['$ch@$p'];
-    if (f != null) return f;
-    if (d[ch] == Mark.absent) return Mark.absent;
-    if (green[k]?.contains(p) ?? false) return Mark.correct;
-    if (yellow[k]?.contains(p) ?? false) return Mark.present;
-    if (grey.contains(k)) return Mark.absent;
-    return null;
-  }
-
-  /// Whether the colours on the row [r] cannot match its counts: more greens
-  /// or yellows than it has, or every tile coloured and the greens and yellows
-  /// not equal to its counts. Its coloured tiles then carry red dots.
-  bool mismatch(
-    BlindRow r,
-    Map<String, Mark> d, [
-    Map<String, Mark> forced = const {},
-    int? row,
-  ]) {
-    var g = 0, y = 0, set = 0;
-    for (var i = 0; i < r.word.length; i++) {
-      final m = shown(
-        r.word[i],
-        i,
-        d,
-        forced,
-        row == null ? null : keyOf(r.word, row, i),
-      );
-      if (m == null) continue;
-      set++;
-      if (m == Mark.correct) g++;
-      if (m == Mark.present) y++;
+  bool _greenAt(String ch, int p) {
+    if (green[ch]?.contains(p) ?? false) return true;
+    for (final e in green.entries) {
+      if (e.value.contains(p) && _letterOf(e.key) == ch) return true;
     }
-    if (g > r.green || y > r.yellow) return true;
-    return set == r.word.length && (g != r.green || y != r.yellow);
+    return false;
   }
 
-  /// Whether the green on letter [ch] at place [p] cannot be: another letter is
-  /// green at that place too (a place has one letter).
-  bool _clash(String key, int p) {
-    if (!(green[key]?.contains(p) ?? false)) return false;
-    final ch = _letterOf(key);
-    return green.entries.any(
-      (e) => _letterOf(e.key) != ch && e.value.contains(p),
-    );
+  /// The player's own colour on tile [i] of [word], the guess of row [row].
+  Mark? own(String word, int row, int i) {
+    final ch = word[i];
+    if (_greenAt(ch, i)) return Mark.correct;
+    final key = keyOf(word, row, i);
+    if (yellow[key]?.contains(i) ?? false) return Mark.present;
+    if (key == ch) return grey.contains(ch) ? Mark.absent : null;
+    return grey.contains('$key@$i') || grey.contains(key) ? Mark.absent : null;
   }
 
-  /// Whether tile [i] of row [r] carries a red dot: not a tile the counts
-  /// settled, and either coloured on a row whose colours cannot match its
-  /// counts, or a green that clashes with another letter's green at its place.
-  bool wrong(
-    BlindRow r,
-    int i,
-    Map<String, Mark> d, [
-    Map<String, Mark> forced = const {},
-    int? row,
-  ]) {
-    final ch = r.word[i];
-    if (forced.containsKey('$ch@$i')) return false;
-    final key = row == null ? ch : keyOf(r.word, row, i);
-    final m = shown(ch, i, d, forced, key);
-    if (m == null) return false;
-    return mismatch(r, d, forced, row) || (m == Mark.correct && _clash(key, i));
+  /// The colour shown on tile [i] of [word], the guess of row [row]: what the
+  /// counts settled, then the player's own.
+  Mark? shown(BlindFacts facts, String word, int row, int i) =>
+      facts.tile(row, i) ?? own(word, row, i);
+
+  /// Whether tile [i] of row [row] carries a red dot: its colour is the
+  /// player's, and it takes part in a conflict (a smallest set of pencilled
+  /// colours that no word can give together with the counts).
+  bool wrong(BlindFacts facts, int row, int i) {
+    if (facts.tile(row, i) != null) return false;
+    if (!identical(facts, _dotsOf) || _dotsRev != _rev) {
+      _dotsOf = facts;
+      _dotsRev = _rev;
+      _dots = facts.dots([
+        for (var r = 0; r < facts.rows.length; r++)
+          [
+            for (var p = 0; p < facts.rows[r].word.length; p++)
+              own(facts.rows[r].word, r, p),
+          ],
+      ]);
+    }
+    return row < _dots.length && i < _dots[row].length && _dots[row][i];
   }
 
-  /// The colour of each letter on the keyboard: what the player pencilled and
-  /// what the counts settled.
-  Map<String, Mark> keyboard(
-    Map<String, Mark> d, [
-    Iterable<String> letters = const [],
-  ]) {
+  /// The colour of each letter on the keyboard: what the tiles of the letter
+  /// show (green before yellow before grey; a grey copy of a doubled letter
+  /// says nothing of the letter), under what the counts settle of it: a
+  /// letter that is out is grey, one that is in is never grey.
+  Map<String, Mark> keyboard(BlindFacts facts) {
     final out = <String, Mark>{};
-    // a copy of a doubled letter marked green or yellow says the letter is in
-    // the word; one marked grey only says it is one copy too many, which says
-    // nothing of the letter
-    for (final e in d.entries) {
-      if (e.value == Mark.absent) out[e.key] = Mark.absent;
-    }
-    for (final k in green.keys) {
-      final ch = _letterOf(k);
-      if (d[ch] != Mark.absent) out[ch] = Mark.correct;
-    }
-    for (final k in yellow.keys) {
-      final ch = _letterOf(k);
-      if (d[ch] != Mark.absent && out[ch] != Mark.correct)
-        out[ch] = Mark.present;
-    }
-    for (final e in d.entries) {
-      if (e.value == Mark.present && out[e.key] == null) {
-        out[e.key] = Mark.present;
+    for (var r = 0; r < facts.rows.length; r++) {
+      final word = facts.rows[r].word;
+      for (var i = 0; i < word.length; i++) {
+        final ch = word[i];
+        final m = shown(facts, word, r, i);
+        if (m == null) continue;
+        if (m == Mark.absent && keyOf(word, r, i) != ch) continue;
+        final old = out[ch];
+        if (old == null || m.index < old.index) out[ch] = m;
       }
     }
-    for (final k in grey) {
-      if (!k.contains('#') && out[k] == null) out[k] = Mark.absent;
+    for (final e in facts.letters.entries) {
+      if (e.value == Mark.absent) {
+        out[e.key] = Mark.absent;
+      } else if (out[e.key] == null || out[e.key] == Mark.absent) {
+        out[e.key] = Mark.present;
+      }
     }
     return out;
   }
 
-  void _set(String ch, int p, Mark? m) {
-    final gs = green[ch];
-    if (gs != null) {
-      gs.remove(p);
-      if (gs.isEmpty) green.remove(ch);
+  void _set(String word, int row, int p, Mark? m) {
+    final ch = word[p];
+    final key = keyOf(word, row, p);
+    // the green of the letter at this place, under whatever key
+    for (final k in green.keys.toList()) {
+      if (_letterOf(k) != ch) continue;
+      green[k]!.remove(p);
+      if (green[k]!.isEmpty) green.remove(k);
     }
-    final ys = yellow[ch];
-    if (ys != null) {
+    void unyellow(String k) {
+      final ys = yellow[k];
+      if (ys == null) return;
       ys.remove(p);
-      if (ys.isEmpty) yellow.remove(ch);
+      if (ys.isEmpty) yellow.remove(k);
+    }
+
+    unyellow(key);
+    if (key != ch) {
+      // one grey for all the copies of the row (an older save): each copy
+      // that showed it keeps its own
+      if (grey.remove(key)) {
+        for (var j = 0; j < word.length; j++) {
+          if (j == p || word[j] != ch) continue;
+          if (_greenAt(ch, j) || (yellow[key]?.contains(j) ?? false)) continue;
+          grey.add('$key@$j');
+        }
+      }
+      grey.remove('$key@$p');
+    } else if (m != Mark.absent) {
+      grey.remove(ch);
     }
     switch (m) {
       case null:
-        grey.remove(ch);
+        break;
       case Mark.correct:
-        grey.remove(ch);
+        // the letter is there: no tile of it at this place is yellow or grey
+        for (final k in yellow.keys.toList()) {
+          if (_letterOf(k) == ch) unyellow(k);
+        }
+        grey.removeWhere(
+          (g) => g.endsWith('@$p') && _letterOf(g) == ch && g.contains('#'),
+        );
         (green[ch] ??= {}).add(p);
       case Mark.present:
-        grey.remove(ch);
-        (yellow[ch] ??= {}).add(p);
+        (yellow[key] ??= {}).add(p);
       case Mark.absent:
-        grey.add(ch);
+        grey.add(key == ch ? ch : '$key@$p');
     }
+    _rev++;
   }
 
-  /// Clears the player's colours on the tiles of [word] (a swipe along its row):
-  /// its greens and yellows, and the grey of its letters. What the counts
-  /// settled is not the pencil's, so it stays.
-  void clearRow(String word, [int? row]) {
+  /// Clears the player's colours on the tiles of [word], the guess of row
+  /// [row] (a swipe along it). What the counts settled is not the pencil's,
+  /// so it stays.
+  void clearRow(String word, int row) {
     for (var i = 0; i < word.length; i++) {
-      _set(row == null ? word[i] : keyOf(word, row, i), i, null);
+      _set(word, row, i, null);
     }
   }
 
   static const _cycle = <Mark?>[Mark.correct, Mark.present, Mark.absent, null];
 
-  /// A tap on letter [ch] at position [p]: the next colour of green, yellow,
-  /// grey, none. Returns why the tile could not change, or null when it did.
-  /// (The rows are kept in the signature for the callers; nothing blocks a tap
-  /// but a tile the counts settled.)
-  String? tap(
-    String ch,
-    int p,
-    List<BlindRow> rows,
-    Map<String, Mark> d, [
-    Map<String, Mark> forced = const {},
-    String? key,
-  ]) {
-    if (d[ch] == Mark.absent || forced.containsKey('$ch@$p')) {
-      return 'ruled out by the counts';
-    }
-    final k = key ?? ch;
-    final now = shown(ch, p, d, forced, k);
-    _set(k, p, _cycle[(_cycle.indexOf(now) + 1) % _cycle.length]);
+  /// A tap on tile [i] of [word], the guess of row [row]: the next colour of
+  /// green, yellow, grey, none. Returns why the tile could not change, or
+  /// null when it did. Nothing blocks a tap but a tile the counts settled.
+  String? tap(BlindFacts facts, String word, int row, int i) {
+    if (facts.tile(row, i) != null) return 'ruled out by the counts';
+    final now = own(word, row, i);
+    _set(word, row, i, _cycle[(_cycle.indexOf(now) + 1) % _cycle.length]);
     return null;
   }
 }

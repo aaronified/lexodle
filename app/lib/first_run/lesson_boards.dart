@@ -25,6 +25,8 @@ class LessonTile extends StatelessWidget {
     this.cursor = false,
     this.locked = false,
     this.fixed = false,
+    this.helper = false,
+    this.wrong = false,
     this.onTap,
   });
 
@@ -32,6 +34,10 @@ class LessonTile extends StatelessWidget {
   final Mark? mark;
   final double size;
   final bool active, cursor, locked, fixed;
+
+  /// A blind game: the counts set this colour (a small dot), or the colour
+  /// pencilled cannot be true (a red dot).
+  final bool helper, wrong;
   final VoidCallback? onTap;
 
   @override
@@ -43,6 +49,8 @@ class LessonTile extends StatelessWidget {
     cursor: cursor,
     locked: locked,
     fixed: fixed,
+    helper: helper,
+    wrong: wrong,
   );
 }
 
@@ -59,7 +67,7 @@ class LessonBoard extends StatelessWidget {
     this.onLockGreens,
     this.onPencil,
     this.fixAt,
-    this.deduced = const {},
+    this.facts,
   });
 
   final LessonGame game;
@@ -74,8 +82,8 @@ class LessonBoard extends StatelessWidget {
   /// The tile that has the one-letter-fix arrow under it.
   final int? fixAt;
 
-  /// A blind game's counts that settle letters outright.
-  final Map<String, Mark> deduced;
+  /// What a blind game's counts settle outright.
+  final BlindFacts? facts;
 
   @override
   Widget build(BuildContext context) {
@@ -111,13 +119,15 @@ class LessonBoard extends StatelessWidget {
                   row.word[i],
                   mark: blind
                       ? game.pencil.shown(
-                          row.word[i],
+                          facts ?? BlindFacts.none,
+                          row.word,
+                          r,
                           i,
-                          deduced,
-                          const {},
-                          BlindPencil.keyOf(row.word, r, i),
                         )
                       : row.marks[i],
+                  helper: blind && facts?.tile(r, i) != null,
+                  wrong:
+                      blind && facts != null && game.pencil.wrong(facts!, r, i),
                   size: tile,
                   key: ValueKey('tile-$r-$i'),
                   onTap: blind && onPencil != null

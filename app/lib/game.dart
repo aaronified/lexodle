@@ -646,20 +646,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// greens are those pencilled.
   void _lockGreens() {
     if (over) return;
-    final deduced = _deduced;
-    final forced = _forced;
+    final facts = _facts;
     final greens = <(int, String)>[
       for (var r = 0; r < marks.length; r++)
         for (var i = 0; i < length; i++)
           if ((blind
                   ? (_assist
-                        ? pencil.shown(
-                            guesses[r][i],
-                            i,
-                            deduced,
-                            forced,
-                            BlindPencil.keyOf(guesses[r], r, i),
-                          )
+                        ? pencil.shown(facts, guesses[r], r, i)
                         : notes[r][i])
                   : marks[r][i]) ==
               Mark.correct)
@@ -1241,8 +1234,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   Widget _grid() {
     final c = Theme.of(context).colorScheme;
-    final deduced = _deduced;
-    final forced = _forced;
+    final facts = _facts;
     return LayoutBuilder(
       builder: (context, box) {
         const gap = 6.0;
@@ -1270,13 +1262,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                   ? (won && over && r == guesses.length - 1
                         ? Mark.correct
                         : _assist
-                        ? pencil.shown(
-                            guesses[r][i],
-                            i,
-                            deduced,
-                            forced,
-                            BlindPencil.keyOf(guesses[r], r, i),
-                          )
+                        ? pencil.shown(facts, guesses[r], r, i)
                         : notes[r][i])
                   : marks[r][i])
             : null;
@@ -1312,14 +1298,14 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                       helper:
                           r < marks.length &&
                           blind &&
-                          forced.containsKey('${guesses[r][i]}@$i') &&
+                          facts.tile(r, i) != null &&
                           !(won && over && r == guesses.length - 1),
                       wrong:
                           blind &&
                           _assist &&
                           r < marks.length &&
                           !(won && over && r == guesses.length - 1) &&
-                          pencil.wrong(_rows[r], i, deduced, forced, r),
+                          pencil.wrong(facts, r, i),
                       locked: r == guesses.length && input.isLocked(i),
                       fixed: r == guesses.length && input.isFixed(i),
                       onTap: r == guesses.length && !over
@@ -1438,16 +1424,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       return;
     }
     late final String? why;
-    setState(
-      () => why = pencil.tap(
-        guesses[r][i],
-        i,
-        _rows,
-        _deduced,
-        _forced,
-        BlindPencil.keyOf(guesses[r], r, i),
-      ),
-    );
+    setState(() => why = pencil.tap(_facts, guesses[r], r, i));
     _save();
     if (why == null) return;
     ScaffoldMessenger.of(context)
@@ -1472,24 +1449,19 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   ];
 
   /// What a blind game's counts settle outright, marked for the player (with
-  /// the colour logic on): a guess with no right letters rules all of its
-  /// letters out; one whose counts add up to the length has all of its letters
-  /// in the word, and every other letter out.
-  /// The tiles the helper colours because nothing else is possible there: the
-  /// player cannot change them, and they carry a small dot.
-  Map<String, Mark> get _forced {
-    if (!_assist) return const {};
-    return pencil.forcedTiles(_rows, _deduced);
-  }
-
-  Map<String, Mark> get _deduced {
-    if (!_assist) return const {};
+  /// the colour logic on): the tiles that can have one colour only, which the
+  /// player cannot change and which carry a small dot, and the letters that
+  /// are in the word, or out of it, whatever it is. Worked out from the
+  /// guesses and their counts alone (never from the words that fit, which
+  /// would give the answer away), once for each guess made.
+  BlindFacts get _facts {
+    if (!_assist) return BlindFacts.none;
     // a won game adds nothing to the colours: its last row is all green on
     // its own, and the other rows stay as they were before it
     final rows = _rows;
-    return BlindPencil.deduce(
+    return BlindLogic.settle(
       won && over && rows.isNotEmpty ? rows.sublist(0, rows.length - 1) : rows,
-      _letters,
+      alphabet: _letters,
     );
   }
 
@@ -2016,10 +1988,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
   }
 
-  Map<String, Mark> _keys() {
-    _forced;
-    return pencil.keyboard(_deduced, _letters);
-  }
+  Map<String, Mark> _keys() => pencil.keyboard(_facts);
 
   Widget _keyboard(ColorScheme c) => LetterKeyboard(
     letters: _letters,

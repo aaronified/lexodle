@@ -867,8 +867,7 @@ class _MasterPageState extends State<MasterPage> {
     final len = game.length;
     final d = game.deduced;
     final pm = game.shownAt(r, i);
-    final key = '$ch@$i';
-    final fx = game.forced[key];
+    final fx = game.facts.tile(r, i);
     final rows = game.rows;
     if (d[ch] == Mark.absent) {
       final z = rows.indexWhere(
@@ -883,23 +882,21 @@ class _MasterPageState extends State<MasterPage> {
         return 'grey: guess ${full + 1} has all $len right letters, and $ch '
             'is not among them.';
       }
-      return 'grey: the counts of the guesses together rule $ch out (guesses '
-          'that share no letter add up to $len right letters, so the rest is '
-          'out).';
+      return 'grey: the counts of the guesses together rule $ch out.';
     }
     if (fx == Mark.absent) {
-      return 'grey: ${hit == 0 ? 'no right letter in the guess' : 'every letter of the word is found'}, '
-          'so $ch is out. set by the helper.';
+      return 'grey: the counts of the guesses leave the word fewer copies of '
+          '$ch than this guess shows$more. set by the helper.';
     }
     if (fx == Mark.present) {
-      return 'yellow: guess ${r + 1} has '
-          '${hit == len ? 'every letter in the word' : '$ch in the word'} and '
-          'no green, so $ch is in the word but not in place ${i + 1}. set by '
-          'the helper.';
+      return 'yellow: '
+          '${hit == len && row.green == 0 ? 'guess ${r + 1} has every letter in the word and no green' : 'by the counts of the guesses'}, '
+          '$ch is in the word but not in place ${i + 1}. set by the helper.';
     }
     if (fx == Mark.correct) {
-      return 'green: guess ${r + 1} has no yellow, so every right letter is in '
-          'place, $ch too. set by the helper.';
+      return 'green: '
+          '${hit == len && row.yellow == 0 ? 'guess ${r + 1} has every letter in place' : 'by the counts of the guesses'}, '
+          '$ch is in place ${i + 1}. set by the helper.';
     }
     if (pm == Mark.correct) return 'green: you marked $ch in place ${i + 1}.';
     if (pm == Mark.present) {
