@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'page_sheet.dart';
 import 'routes.dart';
 
@@ -182,7 +184,7 @@ class _LicencesPageState extends State<LicencesPage> {
               key: ValueKey('licence-tile-${p.name}'),
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute<void>(
+                AppPageRoute<void>(
                   // its own address, so the browser's back and forward keep it
                   settings: RouteSettings(name: '${Routes.about}/${p.name}'),
                   builder: (_) => _LicenceText(p),

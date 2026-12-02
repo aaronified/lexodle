@@ -3,6 +3,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'settings_button.dart';
 import 'sheet_language.dart';
@@ -521,6 +523,7 @@ Future<T?> showPickerSheet<T>(
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
+  sheetAnimationStyle: sheetMotion(context),
   useSafeArea: true,
   builder: (sheet) {
     final c = Theme.of(sheet).colorScheme;

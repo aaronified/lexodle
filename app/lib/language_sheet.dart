@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'language_switch.dart';
 import 'main.dart';
@@ -70,6 +72,7 @@ Future<void> showLanguagesChooser(BuildContext context) async {
     if (!context.mounted) return;
     await showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => _LanguagesChooser(langs: langs),

@@ -5,11 +5,13 @@ import 'haptics.dart';
 
 /// A swipe from right to left over [child], the row being typed, calls
 /// [onClear]: far enough, or fast enough, to be meant. Taps pass through to the
-/// tiles.
+/// tiles. With no [onClear] it is only its child: a row keeps the same place
+/// in the tree whether it can be cleared or not, so its tiles keep their state
+/// (a flip that is running) when the row is submitted.
 class SwipeClear extends StatefulWidget {
   const SwipeClear({super.key, required this.onClear, required this.child});
 
-  final VoidCallback onClear;
+  final VoidCallback? onClear;
   final Widget child;
 
   /// How far (logical pixels) a slow swipe goes, and how fast (pixels a second)
@@ -30,16 +32,25 @@ class _SwipeClearState extends State<SwipeClear> {
   double _dx = 0;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onHorizontalDragStart: (_) => _dx = 0,
-    onHorizontalDragUpdate: (d) => _dx += d.delta.dx,
-    onHorizontalDragEnd: (d) {
-      if (SwipeClear.counts(_dx, d.primaryVelocity ?? 0)) widget.onClear();
-      _dx = 0;
-    },
-    child: widget.child,
-  );
+  Widget build(BuildContext context) {
+    final onClear = widget.onClear;
+    if (onClear == null) {
+      return GestureDetector(
+        behavior: HitTestBehavior.deferToChild,
+        child: widget.child,
+      );
+    }
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragStart: (_) => _dx = 0,
+      onHorizontalDragUpdate: (d) => _dx += d.delta.dx,
+      onHorizontalDragEnd: (d) {
+        if (SwipeClear.counts(_dx, d.primaryVelocity ?? 0)) onClear();
+        _dx = 0;
+      },
+      child: widget.child,
+    );
+  }
 }
 
 /// A drag along [child], the on-screen keyboard, moves the cursor of the row

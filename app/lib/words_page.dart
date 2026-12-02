@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'collection.dart';
 import 'geography.dart';
@@ -229,11 +231,11 @@ class _WordsPageState extends State<WordsPage> {
 
   void _goTo(int i) {
     try {
-      _pages.animateToPage(
-        i,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-      );
+      if (Motion.off(context)) {
+        _pages.jumpToPage(i);
+      } else {
+        _pages.animateToPage(i, duration: Motion.sheet, curve: Motion.enter);
+      }
     } catch (e) {
       appLog.w('words', 'could not change the list: ${e.runtimeType}');
       setState(() => _page = i);

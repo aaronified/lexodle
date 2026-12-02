@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'choose_dailies_sheet.dart';
 import 'clock.dart';
@@ -711,7 +713,7 @@ class TodayPage extends StatelessWidget {
   Future<void> _openLesson(BuildContext context, GameMode mode) async {
     try {
       await Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        AppPageRoute<void>(
           builder: (ctx) => ModeLessonPage(
             mode: mode,
             onDone: () {

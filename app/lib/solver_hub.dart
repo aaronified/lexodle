@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'blind_solver.dart';
 import 'diy.dart' show diyLengths;
@@ -123,6 +125,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
     try {
       await showModalBottomSheet<void>(
         context: context,
+        sheetAnimationStyle: sheetMotion(context),
         isScrollControlled: true,
         useSafeArea: true,
         showDragHandle: true,
