@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- blind: a letter a guess has twice is coloured copy by copy
+  The colours pencilled on the copies of a doubled letter (elden has two e) belong to that row only: what another row says of that letter at that place no longer carries over to them, so one copy can be green and the other grey, as the counts want. A grey copy does not grey the letter on the keyboard.
+
 ## 0.15.7
 
 - no animation holds the game up: a row turns in under half a second

@@ -123,4 +123,99 @@ void main() {
     final q = BlindPencil(5)..restore(p.toJson());
     expect(q.shown('a', 0, none), Mark.correct);
   });
+
+  group('a letter the guess has twice', () {
+    // the word is e____ (one e, at the start); tares has e at 3 (yellow: it is
+    // in the word, not there) and elden has 1 green and no yellow
+    const tares = BlindRow('tares', 0, 2);
+    const elden = BlindRow('elden', 1, 0);
+
+    test('the copies of a row are kept apart from every other row', () {
+      final p = BlindPencil(5);
+      // yellow on the e of tares (a letter that is once in its guess): green,
+      // then yellow
+      for (var t = 0; t < 2; t++) {
+        p.tap(
+          'e',
+          3,
+          [tares, elden],
+          none,
+          const {},
+          BlindPencil.keyOf('tares', 0, 3),
+        );
+      }
+      expect(p.shown('e', 3, none, const {}, 'e'), Mark.present);
+      // the e at the same place of elden is not coloured by it
+      final k = BlindPencil.keyOf('elden', 1, 3);
+      expect(k, 'e#1');
+      expect(p.shown('e', 3, none, const {}, k), isNull);
+    });
+
+    test('green on one copy and grey on the other fit the counts', () {
+      final p = BlindPencil(5);
+      for (final (i, n) in [(0, 1), (3, 3)]) {
+        // green, then (for the second copy) yellow, grey
+        for (var t = 0; t < n; t++) {
+          p.tap(
+            'e',
+            i,
+            [elden],
+            none,
+            const {},
+            BlindPencil.keyOf('elden', 0, i),
+          );
+        }
+      }
+      final k = BlindPencil.keyOf('elden', 0, 0);
+      expect(p.shown('e', 0, none, const {}, k), Mark.correct);
+      expect(p.shown('e', 3, none, const {}, k), Mark.absent);
+      // two greens and a grey are one green: with l, d, n out the row is whole
+      final d = {'l': Mark.absent, 'd': Mark.absent, 'n': Mark.absent};
+      expect(p.mismatch(elden, d, const {}, 0), isFalse);
+      expect(p.wrong(elden, 0, d, const {}, 0), isFalse);
+    });
+
+    test('a yellow on the second copy is wrong against the counts', () {
+      final p = BlindPencil(5);
+      final k = BlindPencil.keyOf('elden', 0, 0);
+      p.tap('e', 0, [elden], none, const {}, k); // green
+      p.tap('e', 3, [elden], none, const {}, k); // green
+      p.tap('e', 3, [elden], none, const {}, k); // yellow
+      final d = {'l': Mark.absent, 'd': Mark.absent, 'n': Mark.absent};
+      expect(p.mismatch(elden, d, const {}, 0), isTrue);
+      expect(p.wrong(elden, 3, d, const {}, 0), isTrue);
+    });
+
+    test('a grey copy does not grey the letter on the keyboard', () {
+      final p = BlindPencil(5);
+      final k = BlindPencil.keyOf('elden', 0, 0);
+      p.tap('e', 0, [elden], none, const {}, k); // green
+      for (var t = 0; t < 3; t++) {
+        p.tap('e', 3, [elden], none, const {}, k); // green, yellow, grey
+      }
+      expect(p.shown('e', 3, none, const {}, k), Mark.absent);
+      expect(p.keyboard(none)['e'], Mark.correct);
+      // a lone grey copy (nothing else known of e) leaves the key alone
+      final q = BlindPencil(5);
+      for (var t = 0; t < 3; t++) {
+        q.tap(
+          'e',
+          3,
+          [elden],
+          none,
+          const {},
+          BlindPencil.keyOf('elden', 0, 3),
+        );
+      }
+      expect(q.keyboard(none)['e'], isNull);
+    });
+
+    test('clearing the row takes its copies', () {
+      final p = BlindPencil(5);
+      final k = BlindPencil.keyOf('elden', 0, 0);
+      p.tap('e', 0, [elden], none, const {}, k);
+      p.clearRow('elden', 0);
+      expect(p.shown('e', 0, none, const {}, k), isNull);
+    });
+  });
 }

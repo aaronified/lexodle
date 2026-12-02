@@ -653,7 +653,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         for (var i = 0; i < length; i++)
           if ((blind
                   ? (_assist
-                        ? pencil.shown(guesses[r][i], i, deduced, forced)
+                        ? pencil.shown(
+                            guesses[r][i],
+                            i,
+                            deduced,
+                            forced,
+                            BlindPencil.keyOf(guesses[r], r, i),
+                          )
                         : notes[r][i])
                   : marks[r][i]) ==
               Mark.correct)
@@ -1264,7 +1270,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                   ? (won && over && r == guesses.length - 1
                         ? Mark.correct
                         : _assist
-                        ? pencil.shown(guesses[r][i], i, deduced, forced)
+                        ? pencil.shown(
+                            guesses[r][i],
+                            i,
+                            deduced,
+                            forced,
+                            BlindPencil.keyOf(guesses[r], r, i),
+                          )
                         : notes[r][i])
                   : marks[r][i])
             : null;
@@ -1307,7 +1319,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                           _assist &&
                           r < marks.length &&
                           !(won && over && r == guesses.length - 1) &&
-                          pencil.wrong(_rows[r], i, deduced, forced),
+                          pencil.wrong(_rows[r], i, deduced, forced, r),
                       locked: r == guesses.length && input.isLocked(i),
                       fixed: r == guesses.length && input.isFixed(i),
                       onTap: r == guesses.length && !over
@@ -1404,7 +1416,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   void _clearColours(int r) {
     try {
       setState(() {
-        pencil.clearRow(guesses[r]);
+        pencil.clearRow(guesses[r], r);
         for (var i = 0; i < length; i++) {
           notes[r][i] = null;
         }
@@ -1427,7 +1439,14 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
     late final String? why;
     setState(
-      () => why = pencil.tap(guesses[r][i], i, _rows, _deduced, _forced),
+      () => why = pencil.tap(
+        guesses[r][i],
+        i,
+        _rows,
+        _deduced,
+        _forced,
+        BlindPencil.keyOf(guesses[r], r, i),
+      ),
     );
     _save();
     if (why == null) return;
