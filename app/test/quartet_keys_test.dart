@@ -94,21 +94,24 @@ void main() {
     expect(keys['z'], [a, a, a, a]);
   });
 
-  test('a solved board is grey on every key, tried or not', () {
-    final keys = quartetKeys(
-      guessed: {
-        'a': [Mark.correct, Mark.present, null, null],
-      },
-      live: [false, true, true, true],
-      ruled: [<String>{}, <String>{}, <String>{}, <String>{}],
-      letters: 'abc'.split(''),
-    );
-    // the solved board's part is grey, even where it was green
-    expect(keys['a']![0], Mark.absent);
-    expect(keys['b']![0], Mark.absent);
-    expect(keys['c']![0], Mark.absent);
-    // the others keep what they have, and an untried letter stays plain there
-    expect(keys['a']![1], Mark.present);
-    expect(keys['b']![1], isNull);
-  });
+  test(
+    'a solved board is grey on every marked key, and not on an untried one',
+    () {
+      final keys = quartetKeys(
+        guessed: {
+          'a': [Mark.correct, Mark.present, null, null],
+          'c': [Mark.absent, null, null, null],
+        },
+        live: [false, true, true, true],
+        ruled: [<String>{}, <String>{}, <String>{}, <String>{}],
+      );
+      // the solved board's part is grey, even where it was green
+      expect(keys['a']![0], Mark.absent);
+      expect(keys['c']![0], Mark.absent);
+      // the others keep what they have
+      expect(keys['a']![1], Mark.present);
+      // a letter nobody tried has no marks at all
+      expect(keys.containsKey('b'), isFalse);
+    },
+  );
 }

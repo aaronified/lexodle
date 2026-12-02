@@ -7,6 +7,11 @@ it to the version.
 
 ## Unreleased
 
+- a letter nobody tried stays a plain key on the quartet keyboard
+  A solved board's part is grey only on the keys that were tried; an untried letter (j, f, k) is not greyed at all.
+- a solved quartet board keeps its open row in line with the others
+  The row at the guess just made is open (blank) on a solved board too, and on a relay board that waits, so the boards line up.
+
 ## 0.15.6
 
 - guesses flip their tiles over, and a word not in the list goes red
