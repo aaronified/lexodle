@@ -199,9 +199,9 @@ void main() {
     expect(find.byKey(const ValueKey('quad-j')), findsNothing);
     // every board has its open row at the same place, the solved one too, so
     // they line up
-    final open = find.byWidgetPredicate(
+    final openRows = find.byWidgetPredicate(
       (w) => w is MarkTile && w.squished == false,
     );
-    expect(open, findsNWidgets(4 * 5));
+    expect(openRows, findsNWidgets(4 * 5));
   });
 }
