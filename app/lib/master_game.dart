@@ -327,8 +327,13 @@ class MasterGame extends ChangeNotifier {
 
   /// The colour shown on tile [i] of guess [row] in a blind game: what the
   /// helper settled, then the player's own marks. Null: none.
-  Mark? shownAt(int row, int i) =>
-      pencil.shown(rows[row].word[i], i, deduced, forced);
+  Mark? shownAt(int row, int i) => pencil.shown(
+    rows[row].word[i],
+    i,
+    deduced,
+    forced,
+    BlindPencil.keyOf(rows[row].word, row, i),
+  );
 
   /// Whether the helper set the colour of that tile (it cannot be changed).
   bool helperAt(int row, int i) =>
@@ -337,13 +342,13 @@ class MasterGame extends ChangeNotifier {
   /// Whether tile [i] of guess [row] carries a red dot: the row's colours
   /// cannot match its counts, or two letters are green at one place.
   bool wrongAt(int row, int i) =>
-      blind && pencil.wrong(blindRows[row], i, deduced, forced);
+      blind && pencil.wrong(blindRows[row], i, deduced, forced, row);
 
   /// Clears the colours pencilled on guess [row] of a blind game (a swipe),
   /// except those the counts settled.
   void clearRow(int row) {
     if (!blind) return;
-    pencil.clearRow(rows[row].word);
+    pencil.clearRow(rows[row].word, row);
     _refreshPencil();
     notifyListeners();
   }
@@ -353,7 +358,14 @@ class MasterGame extends ChangeNotifier {
   String? tapTile(int row, int i) {
     if (!blind) return null;
     final r = blindRows;
-    final why = pencil.tap(rows[row].word[i], i, r, deduced, forced);
+    final why = pencil.tap(
+      rows[row].word[i],
+      i,
+      r,
+      deduced,
+      forced,
+      BlindPencil.keyOf(rows[row].word, row, i),
+    );
     _refreshPencil();
     notifyListeners();
     return why;

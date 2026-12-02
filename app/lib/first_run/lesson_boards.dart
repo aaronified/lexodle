@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../blind_pencil.dart';
 import '../geography.dart';
 import '../guess_input.dart';
 import '../logic.dart';
@@ -109,7 +110,13 @@ class LessonBoard extends StatelessWidget {
                 LessonTile(
                   row.word[i],
                   mark: blind
-                      ? game.pencil.shown(row.word[i], i, deduced)
+                      ? game.pencil.shown(
+                          row.word[i],
+                          i,
+                          deduced,
+                          const {},
+                          BlindPencil.keyOf(row.word, r, i),
+                        )
                       : row.marks[i],
                   size: tile,
                   key: ValueKey('tile-$r-$i'),

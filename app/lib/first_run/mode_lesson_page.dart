@@ -251,7 +251,14 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     final row = g.boards[0][r];
     final deduced = BlindPencil.deduce(g.blindRows, _bank!.letters);
     setState(() {
-      final why = g.pencil.tap(row.word[i], i, g.blindRows, deduced);
+      final why = g.pencil.tap(
+        row.word[i],
+        i,
+        g.blindRows,
+        deduced,
+        const {},
+        BlindPencil.keyOf(row.word, r, i),
+      );
       _message = why == null ? '' : '$why.';
     });
   });
