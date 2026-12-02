@@ -18,6 +18,8 @@ import 'package:lexodle/wiktionary.dart';
 /// clock is the only one a test can wait on.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   prefetchDefinitions = false;
+  // a failed lookup made ahead of time is not tried again in a test
+  Wiktionary.prefetchRetries = const [];
   analyseWhilePlaying = false;
   analyseOffMainThread = false;
   showWhatsNew = false;

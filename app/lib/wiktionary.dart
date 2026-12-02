@@ -5,6 +5,7 @@ import 'package:html/dom.dart' show Element, Text;
 import 'package:html/parser.dart' as html;
 import 'package:http/http.dart' as http;
 
+import 'app_log.dart';
 import 'wikt/ca.dart';
 import 'wikt/es.dart';
 import 'wikt/it.dart';
@@ -736,10 +737,33 @@ class Wiktionary {
     return _cache[key] = run;
   }
 
+  /// How long a failed prefetch waits before it tries again, one wait for each
+  /// try (the network may be down for a while, or Wikimedia may have asked us
+  /// to slow down). Empty: no retries, as in the tests.
+  static List<Duration> prefetchRetries = const [
+    Duration(seconds: 4),
+    Duration(seconds: 12),
+    Duration(seconds: 30),
+    Duration(seconds: 60),
+  ];
+
   /// Starts a lookup now for a word that may be wanted later, such as the
-  /// answer of the game being played. Never throws.
-  void prefetch(String word, String lang, String section) {
-    lookup(word, lang, section).then<void>((_) {}, onError: (_) {});
+  /// answer of the game being played, and keeps it in the cache for the end
+  /// screen. A failed one is tried again in the background after a wait (see
+  /// [prefetchRetries]), so the entry is there when the game ends. Never
+  /// throws.
+  void prefetch(String word, String lang, String section, {int attempt = 0}) {
+    lookup(word, lang, section).then<void>(
+      (_) {},
+      onError: (Object e) {
+        appLog.w('wikt', 'prefetch failed: ${e.runtimeType}');
+        if (attempt >= prefetchRetries.length) return;
+        Future<void>.delayed(
+          prefetchRetries[attempt],
+          () => prefetch(word, lang, section, attempt: attempt + 1),
+        );
+      },
+    );
   }
 
   Future<WordInfo?> _fetch(String word, String lang, String section) async {

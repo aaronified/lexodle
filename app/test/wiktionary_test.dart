@@ -262,6 +262,24 @@ void main() {
       expect(again, isNotNull);
     });
 
+    test('a prefetch that fails is tried again in the background', () async {
+      final saved = Wiktionary.prefetchRetries;
+      addTearDown(() => Wiktionary.prefetchRetries = saved);
+      Wiktionary.prefetchRetries = const [
+        Duration(milliseconds: 20),
+        Duration(milliseconds: 20),
+      ];
+      final (w, log, _) = fake(failFirst: true);
+      w.prefetch('maisonG', 'en', 'French'); // fails, then comes round again
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      final requests = log.length;
+      expect(requests, greaterThan(1));
+      // the entry is in the cache now: asking for it makes no new request
+      final info = await w.lookup('maisonG', 'en', 'French');
+      expect(info, isNotNull);
+      expect(log.length, requests, reason: 'it was already there');
+    });
+
     test('prefetch never throws, and its result is there for later', () async {
       final (w, log, _) = fake(failFirst: true);
       w.prefetch('maisonF', 'en', 'French'); // fails quietly

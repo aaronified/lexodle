@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- failed dictionary lookups are tried again while the game goes on
+  The answers are looked up in Wiktionary in the background from the start of the game; one that fails (the network, or a request to slow down) is tried again after 4, 12, 30 and 60 seconds, so the entries are ready and kept when the game ends instead of starting to look up then.
+
 ## 0.15.6
 
 - guesses flip their tiles over, and a word not in the list goes red
