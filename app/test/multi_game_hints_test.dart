@@ -186,15 +186,22 @@ void main() {
         .cast<String>();
     // solving board 1 (unless the first guess already did)
     if (answers[0] != 'tares') await word(answers[0]);
-    // every key's first part is grey, a letter of the word or not
-    for (final l in ['z', answers[0][0]]) {
+    // the first part of a key that was tried is grey, whether the letter is in
+    // the word or not; a letter nobody tried is a plain key
+    final grey = markColors(
+      Theme.of(tester.element(find.byType(MultiGamePage))).colorScheme,
+      Mark.absent,
+    ).$1;
+    for (final l in ['t', answers[0][0]]) {
       final paint = tester.widget<CustomPaint>(find.byKey(ValueKey('quad-$l')));
-      final colors = (paint.painter as QuadPainter).colors;
-      final grey = markColors(
-        Theme.of(tester.element(find.byType(MultiGamePage))).colorScheme,
-        Mark.absent,
-      ).$1;
-      expect(colors[0], grey, reason: l);
+      expect((paint.painter as QuadPainter).colors[0], grey, reason: l);
     }
+    expect(find.byKey(const ValueKey('quad-j')), findsNothing);
+    // every board has its open row at the same place, the solved one too, so
+    // they line up
+    final openRows = find.byWidgetPredicate(
+      (w) => w is MarkTile && w.squished == false,
+    );
+    expect(openRows, findsNWidgets(4 * 5));
   });
 }
