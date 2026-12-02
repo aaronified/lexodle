@@ -407,6 +407,75 @@ void main() {
     );
 
     testWidgets(
+      'blind: the counts fix tiles (a dot), a pencil that cannot be gets red dots',
+      (tester) async {
+        final bank = (await tester.runAsync(
+          () async => WordBank.load(
+            (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+          ),
+        ))!;
+        await open(tester, GameMode.blind, bank, 'prism', 10);
+        appState.setup(blindAssist: true);
+        await guess(tester, 'crane');
+        Finder dot(String kind, int r, int i) => find.descendant(
+          of: find.byKey(ValueKey('tile-$r-$i')),
+          matching: find.byKey(ValueKey('$kind-dot')),
+        );
+        // crane has one green: one pencilled is fine, two cannot both be, and
+        // both get a red dot at once (the row is not coloured through)
+        await tester.tap(find.byKey(const ValueKey('tile-0-1')));
+        await tester.pump();
+        expect(dot('wrong', 0, 1), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+        await tester.pump();
+        expect(dot('wrong', 0, 1), findsOneWidget);
+        expect(dot('wrong', 0, 2), findsOneWidget);
+        expect(dot('wrong', 0, 0), findsNothing);
+        // a swipe clears the row, and the dots with it
+        await tester.drag(
+          find.byKey(const ValueKey('tile-0-2')),
+          const Offset(-120, 0),
+        );
+        await tester.pump();
+        expect(dot('wrong', 0, 1), findsNothing);
+        expect(dot('wrong', 0, 2), findsNothing);
+        // vouch has no right letter: its tiles are grey, dotted and fixed
+        await guess(tester, 'vouch');
+        final scheme = Theme.of(tester.element(find.byType(GamePage)))
+            .colorScheme;
+        Color? fill(int r, int i) =>
+            (tester
+                        .widget<Container>(
+                          find
+                              .descendant(
+                                of: find.byKey(ValueKey('tile-$r-$i')),
+                                matching: find.byType(Container),
+                              )
+                              .first,
+                        )
+                        .decoration
+                    as BoxDecoration)
+                .color;
+        expect(dot('helper', 1, 0), findsOneWidget);
+        expect(fill(1, 0), markColors(scheme, Mark.absent).$1);
+        await tester.tap(find.byKey(const ValueKey('tile-1-0')));
+        await tester.pump();
+        expect(fill(1, 0), markColors(scheme, Mark.absent).$1);
+        // the c of crane is the c of vouch: out, so grey and fixed too
+        expect(dot('helper', 0, 0), findsOneWidget);
+        expect(fill(0, 0), markColors(scheme, Mark.absent).$1);
+        // a swipe along a row leaves what the counts fixed
+        await tester.drag(
+          find.byKey(const ValueKey('tile-1-2')),
+          const Offset(-120, 0),
+        );
+        await tester.pump();
+        expect(fill(1, 0), markColors(scheme, Mark.absent).$1);
+        await tester.pump(const Duration(seconds: 3));
+      },
+    );
+
+    testWidgets(
       'blind: a double tap on the counts locks the pencilled greens',
       (tester) async {
         final bank = (await tester.runAsync(
