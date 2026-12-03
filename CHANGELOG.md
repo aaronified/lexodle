@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- the learn pages keep their game when a popup opens
+  A learn page (how to master, the opening, the sequence, guess the best, the styles) was rebuilt from nothing each time a popup opened or closed over it, so how to master lost its game. It keeps its state now.
+
 ## 0.15.8
 
 - a hint cannot be undone, and its toast goes with the game
