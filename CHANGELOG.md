@@ -12,8 +12,12 @@ it to the version.
 
 - blind: a letter a guess has twice is coloured copy by copy
   The colours pencilled on the copies of a doubled letter (elden has two e) belong to that row only: what another row says of that letter at that place no longer carries over to them, so one copy can be green and the other grey, as the counts want. A grey copy does not grey the letter on the keyboard.
-- blind: every tile the counts settle is coloured for you, and fixed
-  The colour logic works out all that follows from the counts of the guesses together (not a few rules): a tile that can have one colour only, whatever the word, is coloured and dotted. With b, l, i out, the m and p of blimp (two right letters, none in place) are yellow; when the only right letter of elden is an e that tares rules out of place 4, the first e is green and the second grey. It never looks at the word list, so it cannot give the answer away.
+- blind: the game colours what is obvious for you, and fixes it
+  A tile is coloured and dotted when one guess's counts settle it, given the tiles already fixed: a guess with no right letter rules its letters out; a guess whose open tiles are as many as its missing right letters has them all right; one whose right letters are all found greys the rest; a green is the letter at its place in every guess, and a guess with no green left says where its letters are not. With b, l, i out, the m and p of blimp (two right letters, none in place) are yellow; the first e of elden is green and the second grey. What takes several guesses weighed together is left to you. It never looks at the word list, so it cannot give the answer away.
+- learn: the blind master game colours all that the counts settle
+  In learn, the blind game fixes every tile that can have one colour only, whatever the word (worked out from the counts of all the guesses together), and still shows how the words that fit split on the tiles left open.
+- learn: every colour of the blind master game has an i that says why
+  A coloured tile carries a small info dot: tap it to read the reason. A tile the counts set says which guesses settle it and how; one you marked says how many of the words that fit agree, or, with a red dot, which of your colours it cannot be true with.
 - blind: red dots go on the colours that cannot be true together, at once
   Two greens pencilled in a guess that has one, two letters green at one place, a yellow in a guess with no yellow, a colour that another guess rules out: the tiles that take part in the conflict get the red dot, as soon as it arises and on those tiles only (not on the whole row).
 - blind: a green is the letter at its place, in every row

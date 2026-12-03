@@ -319,10 +319,16 @@ class MasterGame extends ChangeNotifier {
   /// The letters of the guesses made.
   Set<String> get letters => {for (final r in rows) ...r.word.split('')};
 
+  /// The study page colours all that the counts settle: the exact logic.
   void _refreshPencil() {
     if (!blind) return;
-    facts = BlindLogic.settle(blindRows);
+    facts = BlindLogic.settle(blindRows, level: BlindLevel.exact);
   }
+
+  /// The pencilled tiles that tile [i] of guess [row] cannot be true together
+  /// with (see [BlindPencil.conflict]).
+  List<(int, int)>? conflictAt(int row, int i) =>
+      blind ? pencil.conflict(facts, row, i) : null;
 
   /// The colour shown on tile [i] of guess [row] in a blind game: what the
   /// helper settled, then the player's own marks. Null: none.

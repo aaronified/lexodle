@@ -476,6 +476,68 @@ void main() {
     );
 
     testWidgets(
+      'blind: the game fixes what is obvious, and leaves the rest open',
+      (tester) async {
+        final bank = (await tester.runAsync(
+          () async => WordBank.load(
+            (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+          ),
+        ))!;
+        await open(tester, GameMode.blind, bank, 'empty', 10);
+        appState.setup(blindAssist: true);
+        for (final w in ['child', 'blink', 'blimp', 'minds']) {
+          await guess(tester, w);
+        }
+        final scheme = Theme.of(tester.element(find.byType(GamePage)))
+            .colorScheme;
+        Finder dot(String kind, int r, int i) => find.descendant(
+          of: find.byKey(ValueKey('tile-$r-$i')),
+          matching: find.byKey(ValueKey('$kind-dot')),
+        );
+        Color? fill(int r, int i) =>
+            (tester
+                        .widget<Container>(
+                          find
+                              .descendant(
+                                of: find.byKey(ValueKey('tile-$r-$i')),
+                                matching: find.byType(Container),
+                              )
+                              .first,
+                        )
+                        .decoration
+                    as BoxDecoration)
+                .color;
+        // blimp: b, l, i are out (child and blink have no right letter), so
+        // its two right letters are m and p, and with no green both are
+        // yellow: fixed for the player, by the obvious rules
+        for (final i in [3, 4]) {
+          expect(dot('helper', 2, i), findsOneWidget);
+          expect(fill(2, i), markColors(scheme, Mark.present).$1);
+        }
+        // minds has one right letter, m or s. that it is the m (blimp put m
+        // in the word) takes two guesses weighed together: the game leaves
+        // both tiles to the player
+        expect(dot('helper', 3, 0), findsNothing);
+        expect(fill(3, 0), isNull);
+        expect(dot('helper', 3, 4), findsNothing);
+        expect(fill(3, 4), isNull);
+        // the red dots are exact all the same: green then yellow on the m is
+        // fine, grey on it cannot be
+        await tester.tap(find.byKey(const ValueKey('tile-3-0')));
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('tile-3-0')));
+        await tester.pump();
+        expect(fill(3, 0), markColors(scheme, Mark.present).$1);
+        expect(dot('wrong', 3, 0), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('tile-3-0')));
+        await tester.pump();
+        expect(fill(3, 0), markColors(scheme, Mark.absent).$1);
+        expect(dot('wrong', 3, 0), findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+      },
+    );
+
+    testWidgets(
       'blind: a double tap on the counts locks the pencilled greens',
       (tester) async {
         final bank = (await tester.runAsync(

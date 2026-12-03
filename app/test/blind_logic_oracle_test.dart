@@ -200,6 +200,10 @@ class Oracle {
 /// Counts of what was checked, printed at the end.
 var games = 0, tilesChecked = 0, forcedSeen = 0, pencils = 0, conflicting = 0;
 var secretsTried = 0;
+var obviousTiles = 0, obviousPencils = 0;
+
+/// The last game checked, at the level of the obvious rules.
+late BlindFacts obviousFacts;
 
 /// Checks the facts of [rows] against the oracle: sound and complete, tiles
 /// and letters.
@@ -219,6 +223,29 @@ var secretsTried = 0;
       // so in every secret is forced): the two are equal
       expect(facts.tile(r, i), o.forced(r, i), reason: '$what: tile $r,$i');
     }
+  }
+  // the obvious rules are sound: what they fix, the exact logic fixes, with
+  // the same colour (they fix less: how much less is counted)
+  final plain = BlindLogic.settle(
+    rows,
+    alphabet: alphabet,
+    level: BlindLevel.obvious,
+  );
+  obviousFacts = plain;
+  expect(plain.level, BlindLevel.obvious);
+  for (var r = 0; r < rows.length; r++) {
+    for (var i = 0; i < rows[r].word.length; i++) {
+      final m = plain.tile(r, i);
+      if (m == null) continue;
+      obviousTiles++;
+      expect(m, o.forced(r, i), reason: '$what: obvious tile $r,$i');
+      expect(plain.why(r, i), isNotNull, reason: '$what: why $r,$i');
+      // and the exact facts explain it the same way
+      expect(facts.why(r, i), plain.why(r, i));
+    }
+  }
+  for (final e in plain.letters.entries) {
+    expect(e.value, o.letter(e.key), reason: '$what: obvious ${e.key}');
   }
   for (final ch in alphabet) {
     // the letters no guess has are alike: all out together, and none known
@@ -264,8 +291,12 @@ void checkPencils(BlindFacts facts, Oracle o, Random rnd, int times) {
     final what =
         '${rows.map((r) => '${r.word} ${r.green},${r.yellow}').join(' · ')} '
         'pencil $pencil';
-    pencils++;
-    if (want.isNotEmpty) conflicting++;
+    if (facts.level == BlindLevel.obvious) {
+      obviousPencils++;
+    } else {
+      pencils++;
+      if (want.isNotEmpty) conflicting++;
+    }
     // flagged iff no secret realises the pencil
     expect(got.isNotEmpty, !o.holds(pencil), reason: what);
     // and the dots are the tiles of the minimal conflicts, no more, no less
@@ -328,6 +359,7 @@ void main() {
         ];
         final (facts, o) = check(rows, abc);
         checkPencils(facts, o, rnd, 4);
+        checkPencils(obviousFacts, o, rnd, 4);
       }
     });
   }
@@ -346,6 +378,7 @@ void main() {
       final abc = pool.split('');
       final (facts, o) = check(rows, abc);
       checkPencils(facts, o, rnd, 3);
+      checkPencils(obviousFacts, o, rnd, 3);
     }
   });
 
@@ -362,6 +395,7 @@ void main() {
           final rows = [for (final g in guesses) rowOf(secret, g)];
           final (facts, o) = check(rows, ['a', 'b', 'e', '?']);
           checkPencils(facts, o, rnd, 12);
+          checkPencils(obviousFacts, o, rnd, 12);
         }
       });
     }
@@ -414,6 +448,7 @@ void main() {
       expect(facts.tile(8, 3), Mark.absent);
       expect(facts.letters['e'], Mark.present);
       checkPencils(facts, o, Random(1), 40);
+      checkPencils(obviousFacts, o, Random(1), 40);
       // a yellow on the second e of elden cannot be pencilled: it is fixed
       final pencil = [for (final _ in rows) List<Mark?>.filled(5, null)];
       pencil[8][3] = Mark.present;
@@ -449,6 +484,7 @@ void main() {
       // the i of child is green: a place has one letter
       expect(facts.tile(1, 2), Mark.correct);
       checkPencils(facts, o, Random(2), 40);
+      checkPencils(obviousFacts, o, Random(2), 40);
     });
 
     test('a green a where the i is green too: a place has one letter', () {
@@ -494,7 +530,9 @@ void main() {
     final BlindFacts Function(
       List<BlindRow>, {
       Iterable<String>? alphabet,
+      BlindLevel level,
       int budget,
+      bool keep,
     })
     settle = BlindLogic.settle;
     final facts = settle([const BlindRow('zzqqx', 0, 0)]);
@@ -504,7 +542,7 @@ void main() {
     expect(facts.tile(0, 0), Mark.absent);
   });
 
-  test('past the budget the plain rules stand in, and nothing throws', () {
+  test('past the budget the obvious rules stand in, and nothing throws', () {
     final rows = [const BlindRow('crane', 0, 0), const BlindRow('moist', 1, 2)];
     final facts = BlindLogic.settle(rows, budget: 1);
     expect(facts.exact, isFalse);
@@ -525,7 +563,10 @@ void main() {
     // ignore: avoid_print
     print(
       'oracle: $games games, $secretsTried secrets tried, $tilesChecked tiles '
-      '($forcedSeen forced), $pencils pencils ($conflicting conflicting)',
+      '($forcedSeen forced), $pencils pencils ($conflicting conflicting). '
+      'obvious rules: $obviousTiles of the $forcedSeen forced tiles '
+      '(${(100 * obviousTiles / max(1, forcedSeen)).toStringAsFixed(1)}%), '
+      '$obviousPencils pencils checked on them',
     );
   });
 }
