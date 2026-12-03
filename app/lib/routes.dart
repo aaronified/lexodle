@@ -422,20 +422,42 @@ Widget learnGate({
 }) => BankGate(
   equations: appState.mode == GameMode.equations,
   places: appState.mode == GameMode.themed,
-  builder: (bank) => Builder(
+  builder: (bank) => _LearnTitle(page: page, child: builder(bank)),
+);
+
+/// Names the tab for the learn page on top, and keeps the page's state whether
+/// it is on top or not. A popup opened over the page takes it off the top, and
+/// the page must not be rebuilt from nothing then (it was: its game was reset
+/// whenever a dialog opened or closed), so the page sits under a global key
+/// that follows it in and out of the [Title].
+class _LearnTitle extends StatefulWidget {
+  const _LearnTitle({required this.page, required this.child});
+  final String? page;
+  final Widget child;
+
+  @override
+  State<_LearnTitle> createState() => _LearnTitleState();
+}
+
+class _LearnTitleState extends State<_LearnTitle> {
+  final _key = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final page = KeyedSubtree(key: _key, child: widget.child);
     // only the page on top names the tab: the pages under it (a learn page
     // under the guide) are built later, when their words have come, and would
     // otherwise rename it
-    builder: (context) => (ModalRoute.of(context)?.isCurrent ?? true)
-        ? Title(
-            // the tab says where you are: classic/learn, equations/learn/opening
-            title: '${appState.mode.name}/learn${page == null ? '' : '/$page'}',
-            color: Theme.of(context).colorScheme.surface,
-            child: builder(bank),
-          )
-        : builder(bank),
-  ),
-);
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return page;
+    return Title(
+      // the tab says where you are: classic/learn, equations/learn/opening
+      title:
+          '${appState.mode.name}/learn${widget.page == null ? '' : '/${widget.page}'}',
+      color: Theme.of(context).colorScheme.surface,
+      child: page,
+    );
+  }
+}
 
 class BankGate extends StatefulWidget {
   const BankGate({
