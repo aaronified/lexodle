@@ -1,7 +1,7 @@
 import 'blind_logic.dart';
 import 'logic.dart' show Mark;
 
-export 'blind_logic.dart' show BlindFacts, BlindLogic, BlindRow;
+export 'blind_logic.dart' show BlindFacts, BlindLevel, BlindLogic, BlindRow;
 
 /// The colours a player of a blind game pencils on the tiles of the guesses.
 /// The player is free to pencil anything: only what the counts settle
@@ -122,6 +122,38 @@ class BlindPencil {
       ]);
     }
     return row < _dots.length && i < _dots[row].length && _dots[row][i];
+  }
+
+  BlindFacts? _conflictsOf;
+  int _conflictsRev = -1;
+  List<List<List<(int, int)>>> _conflicts = const [];
+
+  /// The pencilled tiles that tile [i] of row [row] cannot be true together
+  /// with: the others of the smallest conflict it takes part in (one tile for
+  /// each colour of it). Empty when its colour cannot be true on its own;
+  /// null when it is in no conflict, or the search for them gave up.
+  List<(int, int)>? conflict(BlindFacts facts, int row, int i) {
+    if (!identical(facts, _conflictsOf) || _conflictsRev != _rev) {
+      _conflictsOf = facts;
+      _conflictsRev = _rev;
+      _conflicts = facts.conflictsOf([
+        for (var r = 0; r < facts.rows.length; r++)
+          [
+            for (var p = 0; p < facts.rows[r].word.length; p++)
+              own(facts.rows[r].word, r, p),
+          ],
+      ]);
+    }
+    List<List<(int, int)>>? best;
+    for (final c in _conflicts) {
+      if (!c.any((a) => a.contains((row, i)))) continue;
+      if (best == null || c.length < best.length) best = c;
+    }
+    if (best == null) return null;
+    return [
+      for (final a in best)
+        if (!a.contains((row, i))) a.first,
+    ];
   }
 
   /// The colour of each letter on the keyboard: what the tiles of the letter
