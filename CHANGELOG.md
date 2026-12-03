@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.8
+
 - a hint cannot be undone, and its toast goes with the game
   Buying a hint is final: the toast no longer has an undo and is taken away when the game ends or is left, so it does not stay over the next screen.
 - toasts stay a shorter, even time
