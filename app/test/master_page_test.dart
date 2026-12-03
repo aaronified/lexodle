@@ -140,7 +140,9 @@ void main() {
     expect(game.shownAt(1, 1), Mark.correct);
     // a second green in a guess that has one: red dots, and each names the
     // other
-    await tester.tap(find.byKey(const ValueKey('blind-1-2')));
+    // (a tap would pass the full green by: the pencil is put there)
+    game.pencil.put(game.rows[1].word, 1, 2, Mark.correct);
+    game.notifyListeners(); // ignore: invalid_use_of_protected_member
     await tester.pump();
     expect(game.wrongAt(1, 1), isTrue);
     expect(game.wrongAt(1, 2), isTrue);

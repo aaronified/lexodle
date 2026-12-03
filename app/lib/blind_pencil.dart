@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'blind_logic.dart';
 import 'logic.dart' show Mark;
 
@@ -183,6 +185,10 @@ class BlindPencil {
     return out;
   }
 
+  /// Pencils [m] on a tile whatever the counts say (tests of the red dots).
+  @visibleForTesting
+  void put(String word, int row, int i, Mark? m) => _set(word, row, i, m);
+
   void _set(String word, int row, int p, Mark? m) {
     final ch = word[p];
     final key = keyOf(word, row, p);
@@ -246,12 +252,39 @@ class BlindPencil {
   static const _cycle = <Mark?>[Mark.correct, Mark.present, Mark.absent, null];
 
   /// A tap on tile [i] of [word], the guess of row [row]: the next colour of
-  /// green, yellow, grey, none. Returns why the tile could not change, or
-  /// null when it did. Nothing blocks a tap but a tile the counts settled.
+  /// green, yellow, grey, none, passing over a colour the row has no room for:
+  /// with the greens (or the yellows) its counts give already coloured, the
+  /// tile does not go green (or yellow) to be red at once. So in `calls` with
+  /// 1 green and 2 yellow, once c is green and a and the first l are yellow,
+  /// the second l goes straight to grey. Returns why the tile could not
+  /// change, or null when it did. Nothing blocks a tap but a tile the counts
+  /// settled.
   String? tap(BlindFacts facts, String word, int row, int i) {
     if (facts.tile(row, i) != null) return 'ruled out by the counts';
     final now = own(word, row, i);
-    _set(word, row, i, _cycle[(_cycle.indexOf(now) + 1) % _cycle.length]);
+    var greens = 0, yellows = 0;
+    for (var j = 0; j < word.length; j++) {
+      if (j == i) continue;
+      final m = shown(facts, word, row, j);
+      if (m == Mark.correct) greens++;
+      if (m == Mark.present) yellows++;
+    }
+    final counts = row < facts.rows.length ? facts.rows[row] : null;
+    bool room(Mark? m) =>
+        counts == null ||
+        switch (m) {
+          Mark.correct => greens < counts.green,
+          Mark.present => yellows < counts.yellow,
+          _ => true,
+        };
+    final from = _cycle.indexOf(now);
+    for (var k = 1; k <= _cycle.length; k++) {
+      final next = _cycle[(from + k) % _cycle.length];
+      if (next == now) break;
+      if (!room(next)) continue;
+      _set(word, row, i, next);
+      return null;
+    }
     return null;
   }
 }

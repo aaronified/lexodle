@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Blind: a tap on a tile passes over a colour the row's counts have no room for (green or yellow already placed as many times as the counts say), so a doubled letter goes straight to grey instead of cycling into a red dot.
+
 ## 0.15.9
 
 - the learn pages keep their game when a popup opens
