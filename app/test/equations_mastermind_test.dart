@@ -419,7 +419,7 @@ void main() {
         await typeWord(tester, w);
         n++;
         if (n == 5) {
-          expect(find.text('1 tries left'), findsOneWidget);
+          expect(find.text('1 try left'), findsOneWidget);
           expect(find.textContaining('solved in'), findsNothing);
         }
       }
