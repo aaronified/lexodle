@@ -213,4 +213,29 @@ void main() {
     expect(why(), contains('together: no string of letters that fits'));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('blind: a long press on a key says why it is coloured', (
+    tester,
+  ) async {
+    final (_, game) = await open(tester, MasterKind.blind);
+    await play(tester, game, 'vouch');
+    await play(tester, game, 'crane');
+    // v is ruled out
+    await tester.longPress(find.text('v').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('key-why'))).data,
+      startsWith('grey: the counts of the guesses rule v out'),
+    );
+    await tester.tap(find.byKey(const ValueKey('dialog-close')));
+    await tester.pumpAndSettle();
+    // r was guessed: the words that fit are counted by place
+    await tester.longPress(find.text('r').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('key-why'))).data,
+      contains('have r in a place it was guessed (2)'),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

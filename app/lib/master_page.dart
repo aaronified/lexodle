@@ -79,6 +79,74 @@ class _MasterPageState extends State<MasterPage> {
     }
   }
 
+  /// Why key [ch] is coloured as it is, in a dialog (a long press).
+  void _keyWhy(String ch) {
+    if (!mounted) return;
+    try {
+      showHairlineDialog<void>(
+        context,
+        title: '$ch · the key',
+        children: [
+          Text(
+            _keyText(ch),
+            key: const ValueKey('key-why'),
+            style: const TextStyle(fontSize: 13, height: 1.5),
+          ),
+        ],
+      );
+    } catch (e) {
+      appLog.w('learn', 'could not explain a key: ${e.runtimeType}');
+    }
+  }
+
+  String _keyText(String ch) {
+    try {
+      final pool = game.pool;
+      final p = pool.length;
+      if (game.deduced[ch] == Mark.absent) {
+        return 'grey: the counts of the guesses rule $ch out. none of the '
+            '${_n(p)} words that fit has it.';
+      }
+      final places = <int>{};
+      var guessed = false;
+      for (final r in game.rows) {
+        for (var i = 0; i < r.word.length; i++) {
+          if (r.word[i] == ch) {
+            guessed = true;
+            places.add(i);
+          }
+        }
+      }
+      if (!guessed) {
+        final k = _count(pool, (x) => x.contains(ch));
+        return 'not guessed yet: ${_n(k)} of the ${_n(p)} words that fit have '
+            '$ch.';
+      }
+      final green = _count(pool, (x) => places.any((i) => x[i] == ch));
+      final yellow = _count(
+        pool,
+        (x) => [
+          for (var i = 0; i < x.length; i++)
+            if (x[i] == ch && !places.contains(i)) i,
+        ].isNotEmpty,
+      );
+      final none = _count(pool, (x) => !x.contains(ch));
+      final (g, y) = game.keyChances[ch] ?? (0.0, 0.0);
+      final where = [for (final i in places.toList()..sort()) '${i + 1}'];
+      return 'of the ${_n(p)} words that fit: ${_n(green)} have $ch in a place '
+          'it was guessed (${_and(where)}): the green part of the key. '
+          '${_n(yellow)} have a copy of it somewhere else: the yellow part '
+          '(a word can be in both). ${_n(none)} lack it.\n\n'
+          'the key fills by chance, not by count: a word counts as often as '
+          'it is used, so the green part is ${_pc(g)} and the yellow '
+          '${_pc(y)}. while a word that fits lacks the letter, the key never '
+          'fills to the top.';
+    } catch (e) {
+      appLog.w('learn', 'could not explain a key: ${e.runtimeType}');
+      return 'no explanation.';
+    }
+  }
+
   void _toast(String text) {
     if (!mounted) return;
     try {
@@ -363,6 +431,7 @@ class _MasterPageState extends State<MasterPage> {
             }
           : game.keyMarks,
       chances: blind ? game.keyChances : const {},
+      onInfo: blind ? _keyWhy : null,
     );
   }
 

@@ -36,7 +36,11 @@ class LetterKeyboard extends StatelessWidget {
     this.onCursor,
     this.chances = const {},
     this.popups = true,
+    this.onInfo,
   });
+
+  /// A long press on a letter key asks why it is coloured as it is.
+  final void Function(String letter)? onInfo;
 
   /// Per letter, the chance that a copy is in place (green) and that a copy is
   /// in the word and not yet in place (yellow): the key shows them as one
@@ -131,6 +135,10 @@ class LetterKeyboard extends StatelessWidget {
       // a single letter, digit or sign shows a popup; enter, delete, the space and
       // the words on the action keys do not
       final popup = popups && label.length == 1 && label != '_' && drag == null;
+      final info = onInfo;
+      final long = info != null && label.length == 1 && drag == null
+          ? () => info(label)
+          : null;
       // each press has its own feel (see [Haptic])
       void press() {
         Haptics.fire(feel);
@@ -166,6 +174,7 @@ class LetterKeyboard extends StatelessWidget {
               popupFg: c.onSurface,
               child: InkWell(
                 onTap: press,
+                onLongPress: long,
                 borderRadius: BorderRadius.circular(radiusInner),
                 child: _ChanceKey(
                   label: label,
@@ -186,6 +195,7 @@ class LetterKeyboard extends StatelessWidget {
       if (colors != null) (fill, fg) = colors;
       final button = InkWell(
         onTap: press,
+        onLongPress: long,
         borderRadius: BorderRadius.circular(radiusInner),
         child: Container(
           height: space ? 50 : keyHeight,
