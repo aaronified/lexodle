@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.9
+
 - the learn pages keep their game when a popup opens
   A learn page (how to master, the opening, the sequence, guess the best, the styles) was rebuilt from nothing each time a popup opened or closed over it, so how to master lost its game. It keeps its state now.
 
