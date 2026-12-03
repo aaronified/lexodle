@@ -504,8 +504,32 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }, ms: _timer.elapsedMs);
   }
 
+  /// The messenger the game's toasts (a hint bought) go to, kept to clear them
+  /// when the game ends or is left: a toast must not outlive its game.
+  ScaffoldMessengerState? _messenger;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.maybeOf(context);
+  }
+
+  /// Takes the game's toasts away (after the frame, never while building).
+  void _clearToasts() {
+    final m = _messenger;
+    if (m == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        m.clearSnackBars();
+      } catch (e) {
+        appLog.w('toast', 'could not clear the toasts ${e.runtimeType}');
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _clearToasts();
     _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
@@ -989,6 +1013,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// is final only once every guess has been analysed, so that is waited for.
   void _finish() {
     _timer.stop();
+    _clearToasts();
     // practice is listed in the history and nothing else
     if (widget.practice) {
       _listPractice();
@@ -1923,8 +1948,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     ),
   );
 
-  /// Buys a hint of [kind] (a free one first), shows it above the keyboard and
-  /// offers to undo it until the next guess.
+  /// Buys a hint of [kind] (a free one first) and shows it above the keyboard.
+  /// There is no undo: a hint is spent.
   void _buyHint(HintKind kind) {
     try {
       if (over) return;
@@ -1933,9 +1958,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         showToast(context, 'nothing left to hint at');
         return;
       }
-      final hints = _hints;
       final bought = appState.buyHint(
-        hints,
+        _hints,
         kind,
         guesses: guesses.length,
         free: appState.freeHints > 0,
@@ -1958,33 +1982,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         ..showSnackBar(
           SnackBar(
             behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 4),
+            duration: const Duration(seconds: 2),
             content: Text(
               bought.free
                   ? 'free hint used'
                   : 'hint bought · -${kind.price} lex',
             ),
-            action: SnackBarAction(
-              label: 'undo',
-              onPressed: () => _undoHint(hints, pick),
-            ),
           ),
         );
     } catch (e) {
       appLog.w('hint', 'could not buy a hint: ${e.runtimeType}');
-    }
-  }
-
-  void _undoHint(GameHints hints, HintPick pick) {
-    try {
-      if (!identical(hints, _hints)) return;
-      if (!appState.undoHint(hints, guesses: guesses.length)) return;
-      if (mounted) {
-        setState(() => _picks.remove(pick));
-        _save();
-      }
-    } catch (e) {
-      appLog.w('hint', 'could not undo a hint: ${e.runtimeType}');
     }
   }
 

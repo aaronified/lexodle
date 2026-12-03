@@ -3304,21 +3304,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Undoes the last hint of [game], only before its next guess.
-  bool undoHint(GameHints game, {required int guesses}) {
-    try {
-      final done = lex.refund(game, guesses: guesses);
-      if (done) {
-        _saveLex();
-        notifyListeners();
-      }
-      return done;
-    } catch (e) {
-      appLog.w('lex', 'could not undo a hint: ${e.runtimeType}');
-      return false;
-    }
-  }
-
   void _saveLex() {
     try {
       _w('lex', _prefs?.setString('lex', jsonEncode(lex.toJson())));

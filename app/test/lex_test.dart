@@ -88,7 +88,7 @@ void main() {
       expect([for (final k in HintKind.values) k.price], [10, 25, 50]);
     });
 
-    test('spending, refusal when short, and undo before the next guess', () {
+    test('spending, and refusal when short', () {
       final l = Lex()..balance = 30;
       final g = GameHints();
       expect(l.spend(g, HintKind.green, guesses: 0), isNull); // 50 > 30
@@ -98,15 +98,9 @@ void main() {
       expect(l.balance, 5);
       expect(g.hinted, isTrue);
       expect(g.kinds, [HintKind.yellow]);
-      expect(l.refund(g, guesses: 3), isFalse); // a guess was made since
-      expect(l.balance, 5);
-      expect(l.refund(g, guesses: 2), isTrue);
-      expect(l.balance, 30);
-      expect(g.hinted, isFalse);
-      expect(l.refund(g, guesses: 2), isFalse); // nothing left to undo
     });
 
-    test('a free hint costs no lex, and is given back by an undo', () {
+    test('a free hint costs no lex', () {
       final l = Lex();
       expect(l.freeHints, 1);
       final g = GameHints();
@@ -115,9 +109,6 @@ void main() {
       expect(l.balance, 0);
       expect(g.hinted, isTrue); // the game still pays 0 lex
       expect(l.spend(g, HintKind.grey, guesses: 0, free: true), isNull);
-      expect(l.refund(g, guesses: 0), isTrue);
-      expect(l.freeHints, 1);
-      expect(g.hinted, isFalse);
     });
 
     test('the state buys, saves and restores a hint', () async {
@@ -129,8 +120,6 @@ void main() {
       final again = AppState();
       await again.load();
       expect(again.lexBalance, 15);
-      expect(s.undoHint(g, guesses: 1), isTrue);
-      expect(s.lexBalance, 40);
     });
   });
 
