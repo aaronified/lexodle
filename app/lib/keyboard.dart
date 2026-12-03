@@ -614,6 +614,15 @@ class _ChanceKey extends StatelessWidget {
       g *= k;
       y *= k;
     }
+    // a letter that is not certain never fills its key: a strip is left, so a
+    // likely word (the chances weigh the words by how common they are) does not
+    // look like a sure one
+    const unsure = .88;
+    if (g + y < .999 && g + y > unsure) {
+      final k = unsure / (g + y);
+      g *= k;
+      y *= k;
+    }
     final inner = height;
     return Container(
       height: height,

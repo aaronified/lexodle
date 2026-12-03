@@ -377,7 +377,7 @@ class MasterGame extends ChangeNotifier {
 
   /// In a blind game, for each letter guessed: the chance (over the words that
   /// fit, by how likely they are) that a copy of it is in place, and that a copy
-  /// is in the word and not yet in place. A letter that the counts rule out is
+  /// is in the word and none is in place. A letter that the counts rule out is
   /// not here: its key is grey.
   Map<String, (double green, double yellow)> get keyChances {
     final out = <String, (double, double)>{};
@@ -404,8 +404,13 @@ class MasterGame extends ChangeNotifier {
           copies++;
           if (places[ch]!.contains(i)) placed++;
         }
-        if (placed > 0) g += x;
-        if (copies - placed > 0) y += x;
+        // as on any keyboard: green when a copy is in place, yellow only when
+        // none is (a second copy elsewhere adds nothing to a placed letter)
+        if (placed > 0) {
+          g += x;
+        } else if (copies > 0) {
+          y += x;
+        }
       }
       out[ch] = (g / total, y / total);
     }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/keyboard.dart';
 
 void main() {
+  chanceKeyTests();
   const latin = 'abcdefghijklmnopqrstuvwxyz';
 
   Future<void> show(WidgetTester tester, Set<String> letters) async {
@@ -191,5 +192,40 @@ void main() {
       await g.up();
       await tester.pump();
     });
+  });
+}
+
+void chanceKeyTests() {
+  testWidgets('a letter that is not certain never fills its key', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LetterKeyboard(
+            letters: const {'a', 'b', 'c'},
+            onLetter: (_) {},
+            onEnter: () {},
+            onBack: () {},
+            chances: const {'a': (0.97, 0.0), 'b': (1.0, 0.0), 'c': (0.6, 0.4)},
+          ),
+        ),
+      ),
+    );
+    double fill(String l) =>
+        tester.getSize(find.byKey(ValueKey('chance-g-$l'))).height /
+        tester
+            .getSize(
+              find
+                  .ancestor(
+                    of: find.byKey(ValueKey('chance-g-$l')),
+                    matching: find.byType(Container),
+                  )
+                  .first,
+            )
+            .height;
+    expect(fill('a'), lessThan(.9));
+    expect(fill('b'), closeTo(1, .01));
+    expect(fill('c'), closeTo(.6, .01));
   });
 }

@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Learn > master blind keyboard: a key is yellow only when the letter has no copy in place (a second copy of a placed letter, like the other s of a word with two, no longer shows as yellow), and a letter that is not certain never fills its key, so a likely word does not look like a sure one.
+
 - the hints bought never cover the boards, and a board's hints share a row
   The boards leave room under their last row for everything that floats over them, however many hints are bought (the room followed a fixed height before, so a few hints hid the last row). The hints of one board and kind are one row: two greens are one row of five with both letters in place, yellows or greys a row of tiles.
 
