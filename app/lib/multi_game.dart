@@ -1326,19 +1326,10 @@ class _MultiGamePageState extends State<MultiGamePage>
           _tray = false;
         }
       });
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 2),
-            content: Text(
-              bought.free
-                  ? 'free hint used'
-                  : 'hint bought · -${kind.price} lex',
-            ),
-          ),
-        );
+      showToast(
+        context,
+        bought.free ? 'free hint used' : 'hint bought · -${kind.price} lex',
+      );
     } catch (e) {
       appLog.w('hint', 'could not buy a hint: ${e.runtimeType}');
     }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'apk_install.dart';
 import 'auto_backup.dart';
 import 'main.dart';
+import 'ui.dart' show toastDuration;
 import 'ui_kit.dart';
 import 'update_check.dart';
 import 'app_log.dart';
@@ -54,7 +55,7 @@ void showUpdateToast(String version, {ScaffoldMessengerState? messenger}) {
       SnackBar(
         key: const ValueKey('update-toast'),
         behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 15),
+        duration: const Duration(seconds: 10),
         showCloseIcon: true,
         content: _UpdateToast(version, onLink: startUpdateFromToast),
       ),
@@ -109,7 +110,7 @@ Future<void> startUpdateFromToast({ScaffoldMessengerState? messenger}) async {
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 4),
+        duration: toastDuration(text),
         content: Text(text),
       ),
     );

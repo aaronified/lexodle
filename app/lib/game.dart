@@ -1452,15 +1452,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     setState(() => why = pencil.tap(_facts, guesses[r], r, i));
     _save();
     if (why == null) return;
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-          content: Text(why!),
-        ),
-      );
+    showToast(context, why!);
   }
 
   /// The guesses with their counts, for the pencil's rules.
@@ -1977,19 +1969,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           _tray = false;
         }
       });
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 2),
-            content: Text(
-              bought.free
-                  ? 'free hint used'
-                  : 'hint bought · -${kind.price} lex',
-            ),
-          ),
-        );
+      showToast(
+        context,
+        bought.free ? 'free hint used' : 'hint bought · -${kind.price} lex',
+      );
     } catch (e) {
       appLog.w('hint', 'could not buy a hint: ${e.runtimeType}');
     }

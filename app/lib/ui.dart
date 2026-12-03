@@ -23,14 +23,25 @@ const hairlineWidth = 0.75;
 BorderSide hairline(ColorScheme c) =>
     BorderSide(color: hairlineColor(c), width: hairlineWidth);
 
+/// How long a toast of [text] stays: long enough to read it (1.5 s, and 40 ms
+/// for each letter past 25), and never over 3 s.
+Duration toastDuration(String text) {
+  final ms = 1500 + 40 * (text.length > 25 ? text.length - 25 : 0);
+  return Duration(milliseconds: ms > 3000 ? 3000 : ms);
+}
+
 /// A floating one-line toast, replacing any that is showing.
-void showToast(BuildContext context, String text) {
-  ScaffoldMessenger.of(context)
+void showToast(BuildContext context, String text) =>
+    showToastOn(ScaffoldMessenger.of(context), text);
+
+/// [showToast] on a messenger already in hand (one kept across an await).
+void showToastOn(ScaffoldMessengerState messenger, String text) {
+  messenger
     ..clearSnackBars()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
+        duration: toastDuration(text),
         content: Text(text),
       ),
     );

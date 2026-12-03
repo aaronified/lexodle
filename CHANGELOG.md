@@ -8,7 +8,9 @@ it to the version.
 ## Unreleased
 
 - a hint cannot be undone, and its toast goes with the game
-  Buying a hint is final: the toast no longer has an undo, lasts 2 s, and is taken away when the game ends or is left, so it does not stay over the next screen.
+  Buying a hint is final: the toast no longer has an undo and is taken away when the game ends or is left, so it does not stay over the next screen.
+- toasts stay a shorter, even time
+  Every toast goes through one rule: 1.5 s, and 40 ms more for each letter past 25, never over 3 s (they were 2, 3 and 4 s, and the default 4 s for the saved word and link copied ones). The update toast, which has a link and a close, stays 10 s instead of 15.
 
 - the key popup no longer has a yellow double underline
   The small popup above a pressed key drew its letter with the double underline of a text that has no Material above it. It sits on a Material now and asks for no decoration.
