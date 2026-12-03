@@ -77,8 +77,7 @@ class HintPurchase {
   /// Paid with a free hint, not lex.
   final bool free;
 
-  /// How many guesses the game had when it was taken: it can be undone only
-  /// while the game still has this many.
+  /// How many guesses the game had when it was taken.
   final int guesses;
 }
 
@@ -214,25 +213,6 @@ class Lex {
     final p = HintPurchase(kind, free, guesses);
     game._bought.add(p);
     return p;
-  }
-
-  /// Undoes the last hint of [game] and gives back what it cost, allowed only
-  /// while the game still has the guesses it had then (no guess since). False
-  /// when it cannot be undone.
-  bool refund(GameHints game, {required int guesses, int? now}) {
-    if (game._bought.isEmpty || game._bought.last.guesses != guesses) {
-      return false;
-    }
-    final p = game._bought.removeLast();
-    final at = now ?? DateTime.now().millisecondsSinceEpoch;
-    if (p.free) {
-      freeHints++;
-      _log(at, 0, 'refund-free:${p.kind.name}');
-    } else {
-      balance += p.kind.price;
-      _log(at, p.kind.price, 'refund:${p.kind.name}');
-    }
-    return true;
   }
 
   Map<String, dynamic> toJson() => {

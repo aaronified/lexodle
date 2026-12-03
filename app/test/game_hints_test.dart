@@ -139,9 +139,7 @@ void main() {
       expect(find.byType(HintHoldRow), findsNothing);
     });
 
-    testWidgets('a free hint goes first, and undo takes it back', (
-      tester,
-    ) async {
+    testWidgets('a free hint goes first, and there is no undo', (tester) async {
       await open(tester);
       await tester.tap(find.byType(HintBar));
       await tester.pump();
@@ -152,11 +150,26 @@ void main() {
       expect(find.byType(HintMiniRow), findsOneWidget);
       expect(find.text('free hint used'), findsOneWidget);
 
+      // a hint is spent: the toast offers no undo
+      expect(find.text('undo'), findsNothing);
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('undo'));
+      expect(appState.freeHints, 0);
+      expect(find.byType(HintMiniRow), findsOneWidget);
+    });
+
+    testWidgets('the toast of a hint goes with the game', (tester) async {
+      await open(tester);
+      await tester.tap(find.byType(HintBar));
       await tester.pump();
-      expect(appState.freeHints, 1);
-      expect(find.byType(HintMiniRow), findsNothing);
+      await hold(tester, HintKind.yellow);
+      expect(find.text('free hint used'), findsOneWidget);
+      // the game is left (the page goes): its toast does not stay on the next
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('today'))),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('free hint used'), findsNothing);
     });
 
     testWidgets('with no free hint it costs lex', (tester) async {

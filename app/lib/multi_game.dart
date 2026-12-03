@@ -433,8 +433,32 @@ class _MultiGamePageState extends State<MultiGamePage>
     }
   }
 
+  /// The messenger the game's toasts (a hint bought) go to, kept to clear them
+  /// when the game ends or is left: a toast must not outlive its game.
+  ScaffoldMessengerState? _messenger;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.maybeOf(context);
+  }
+
+  /// Takes the game's toasts away (after the frame, never while building).
+  void _clearToasts() {
+    final m = _messenger;
+    if (m == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        m.clearSnackBars();
+      } catch (e) {
+        appLog.w('toast', 'could not clear the toasts ${e.runtimeType}');
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _clearToasts();
     _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
@@ -685,6 +709,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// final only once every guess has been analysed, so that is waited for.
   void _finish() {
     _timer.stop();
+    _clearToasts();
     // practice is listed in the history and nothing else
     if (widget.practice) {
       _listPractice();
@@ -1263,7 +1288,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   /// Buys a hint of [kind] (a free one first) for the board in play, shows it
-  /// above the keyboard and offers to undo it until the next guess.
+  /// above the keyboard. There is no undo: a hint is spent.
   void _buyHint(HintKind kind) {
     try {
       final target = _hintFor;
@@ -1282,9 +1307,8 @@ class _MultiGamePageState extends State<MultiGamePage>
         showToast(context, 'nothing left to hint at');
         return;
       }
-      final hints = _hints;
       final bought = appState.buyHint(
-        hints,
+        _hints,
         kind,
         guesses: game.guesses.length,
         free: appState.freeHints > 0,
@@ -1302,38 +1326,12 @@ class _MultiGamePageState extends State<MultiGamePage>
           _tray = false;
         }
       });
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 4),
-            content: Text(
-              bought.free
-                  ? 'free hint used'
-                  : 'hint bought · -${kind.price} lex',
-            ),
-            action: SnackBarAction(
-              label: 'undo',
-              onPressed: () => _undoHint(hints, pick),
-            ),
-          ),
-        );
+      showToast(
+        context,
+        bought.free ? 'free hint used' : 'hint bought · -${kind.price} lex',
+      );
     } catch (e) {
       appLog.w('hint', 'could not buy a hint: ${e.runtimeType}');
-    }
-  }
-
-  void _undoHint(GameHints hints, HintPick pick) {
-    try {
-      if (!identical(hints, _hints)) return;
-      if (!appState.undoHint(hints, guesses: game.guesses.length)) return;
-      if (mounted) {
-        setState(() => _picks.remove(pick));
-        _save();
-      }
-    } catch (e) {
-      appLog.w('hint', 'could not undo a hint: ${e.runtimeType}');
     }
   }
 

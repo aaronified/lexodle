@@ -24,9 +24,7 @@ class _SaveWordButtonState extends State<SaveWordButton> {
 
   void _snack(String text) {
     try {
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(text)));
+      showToast(context, text);
     } catch (e) {
       appLog.w('saveword', 'could not show a message: ${e.runtimeType}');
     }

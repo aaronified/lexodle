@@ -197,16 +197,7 @@ class _HomePageState extends State<HomePage> {
     final mode = appState.mode;
     final (:label, :count, :at, :next) = _drawChoice(mode);
     void tap() {
-      final t = next();
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 3),
-            content: Text(t),
-          ),
-        );
+      showToast(context, next());
     }
 
     return InkWell(

@@ -34,9 +34,7 @@ class SharePuzzleButton extends StatelessWidget {
         await Clipboard.setData(
           ClipboardData(text: puzzleOf(withGuesses).link),
         );
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('link copied')));
+        showToastOn(messenger, 'link copied');
       },
       itemBuilder: (_) => const [
         PopupMenuItem(
