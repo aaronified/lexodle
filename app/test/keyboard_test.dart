@@ -133,6 +133,17 @@ void main() {
         find.descendant(of: popup, matching: find.text('g')),
         findsOneWidget,
       );
+      // no yellow double underline: the letter sits on a Material, as an
+      // overlay has none of its own, and asks for no decoration
+      final letter = find.descendant(of: popup, matching: find.text('g'));
+      expect(
+        find.descendant(of: popup, matching: find.byType(Material)),
+        findsWidgets,
+      );
+      expect(
+        tester.widget<Text>(letter).style?.decoration,
+        TextDecoration.none,
+      );
       // above the key it was pressed on
       expect(
         tester.getCenter(popup).dy,

@@ -437,12 +437,18 @@ class _PressState extends State<_Press> {
                   borderRadius: BorderRadius.circular(radiusElement),
                   boxShadow: floatShadow(context),
                 ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: widget.popupFg,
+                // (a Material above the letter: an overlay has none, and a text
+                // with none draws the yellow double underline of a missing one)
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: widget.popupFg,
+                      decoration: TextDecoration.none,
+                    ),
                   ),
                 ),
               ),
