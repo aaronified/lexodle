@@ -245,7 +245,8 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     setState(() => input.lockAll(greens));
   });
 
-  /// What the counts of a blind game settle: the colour logic of the game.
+  /// What the counts of a blind game settle at a glance: the colour logic of
+  /// the game, at its level (the obvious rules).
   /// A game found adds nothing: its last row is green on its own.
   BlindFacts _facts(LessonGame g) {
     final rows = g.blindRows;
@@ -253,6 +254,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     return BlindLogic.settle(
       found ? rows.sublist(0, rows.length - 1) : rows,
       alphabet: _bank!.letters,
+      level: BlindLevel.obvious,
     );
   }
 

@@ -87,14 +87,33 @@
 /// The search is bounded by a count of its steps, never by a clock, so the
 /// same guesses always give the same colours. Past the budget it stops,
 /// reports to the app log, and what is shown falls back to what was proved so
-/// far and the plain rules of the counts ([BlindLogic.plainRules]): sound,
+/// far and the obvious rules of the counts (`blind_obvious.dart`): sound,
 /// but they find less.
+///
+/// THE TWO LEVELS
+///
+/// What is coloured for the player is a choice of the board ([BlindLevel]):
+/// the game fixes only what the obvious rules settle, the study page all that
+/// the exact search does. The red dots are exact at both levels: a colour
+/// pencilled on a tile that only the exact search settles gets one when it is
+/// not that tile's colour.
 library;
 
 import 'dart:typed_data';
 
 import 'app_log.dart';
+import 'blind_obvious.dart';
 import 'logic.dart' show Mark;
+
+/// How much of what the counts settle is coloured for the player.
+enum BlindLevel {
+  /// What one guess's counts settle, given the tiles already settled (the
+  /// rules of `blind_obvious.dart`).
+  obvious,
+
+  /// Every tile that has one colour in every secret the counts allow.
+  exact,
+}
 
 /// A submitted blind guess with its counts: right and in place, right
 /// elsewhere.
@@ -105,18 +124,25 @@ class BlindRow {
   final int yellow;
 }
 
-/// What the counts of the guesses of a blind game settle: the tiles that have
-/// one colour in every secret the counts allow, and the letters that are in,
-/// or out of, every one of them.
+/// What the counts of the guesses of a blind game settle, at a [level]: the
+/// tiles coloured for the player, and the letters that are in, or out of, the
+/// word.
 class BlindFacts {
   BlindFacts._(
     this.rows,
     this._tiles,
     this.letters, {
     required this.exact,
+    this.level = BlindLevel.exact,
+    List<List<Mark?>>? all,
+    BlindObvious? obvious,
+    List<String>? alphabet,
     _Solver? solver,
     _St? base,
-  }) : _solver = solver,
+  }) : _all = all ?? _tiles,
+       _obvious = obvious,
+       _alphabet = alphabet,
+       _solver = solver,
        _base = base;
 
   /// No guess, or the colour logic off: nothing is settled.
@@ -126,13 +152,21 @@ class BlindFacts {
   final List<BlindRow> rows;
   final List<List<Mark?>> _tiles;
 
-  /// The letters settled: [Mark.absent] for one that no secret has,
-  /// [Mark.present] for one that every secret has.
+  /// Every tile the search proved, whatever the level: for the red dots.
+  final List<List<Mark?>> _all;
+  final BlindObvious? _obvious;
+  final List<String>? _alphabet;
+
+  /// The level these facts are shown at.
+  final BlindLevel level;
+
+  /// The letters settled: [Mark.absent] for one that is out of the word,
+  /// [Mark.present] for one that is in it.
   final Map<String, Mark> letters;
 
-  /// Whether the search ran to its end: every tile the counts settle is here.
-  /// False when it ran out of budget (or the counts contradict each other)
-  /// and the plain rules stood in.
+  /// Whether the search ran to its end. False when it ran out of budget (or
+  /// the counts contradict each other): the obvious rules then stand in for
+  /// what it had not proved.
   final bool exact;
 
   final _Solver? _solver;
@@ -153,6 +187,30 @@ class BlindFacts {
     int budget = BlindLogic.dotsBudget,
   }) {
     final out = [for (final r in rows) List<bool>.filled(r.word.length, false)];
+    _conflicts(pencil, out, null, budget);
+    return out;
+  }
+
+  /// The minimal conflicts of [pencil]: each a list of colours that cannot be
+  /// true together (one alone, when it cannot be true at all), and each
+  /// colour the tiles `(row, place)` that say it. Empty when the search gave
+  /// up: the dots are then those of the plain rules, with no conflict named.
+  List<List<List<(int, int)>>> conflictsOf(
+    List<List<Mark?>> pencil, {
+    int budget = BlindLogic.dotsBudget,
+  }) {
+    final out = [for (final r in rows) List<bool>.filled(r.word.length, false)];
+    final found = <List<List<(int, int)>>>[];
+    return _conflicts(pencil, out, found, budget) ? found : const [];
+  }
+
+  /// Whether the search ran to its end.
+  bool _conflicts(
+    List<List<Mark?>> pencil,
+    List<List<bool>> out,
+    List<List<List<(int, int)>>>? found,
+    int budget,
+  ) {
     // the colours the logic reads: the player's, on tiles not settled
     final p = <List<Mark?>>[
       for (var r = 0; r < rows.length; r++)
@@ -163,12 +221,34 @@ class BlindFacts {
                 : pencil[r][i],
         ],
     ];
-    if (!p.any((row) => row.any((m) => m != null))) return out;
+    // a tile the search settled and the level leaves open: its own colour is
+    // true whatever else is pencilled, any other is a conflict of one
+    for (var r = 0; r < rows.length; r++) {
+      for (var i = 0; i < p[r].length; i++) {
+        final m = p[r][i], known = _all[r][i];
+        if (m == null || known == null) continue;
+        p[r][i] = null;
+        if (m != known) {
+          out[r][i] = true;
+          found?.add([
+            [(r, i)],
+          ]);
+        }
+      }
+    }
+    if (!p.any((row) => row.any((m) => m != null))) return true;
     final solver = _solver, base = _base;
     if (solver != null && base != null) {
       try {
-        solver.conflicts(base, p, out, budget);
-        return out;
+        final atoms = found == null ? null : <List<List<int>>>[];
+        solver.conflicts(base, p, out, budget, atoms);
+        final n = rows.first.word.length;
+        for (final c in atoms ?? const <List<List<int>>>[]) {
+          found!.add([
+            for (final a in c) [for (final t in a) (t ~/ n, t % n)],
+          ]);
+        }
+        return true;
       } on _OverBudget {
         appLog.w('blind', 'the red dots ran out of budget: plain rules');
       } catch (e) {
@@ -179,7 +259,53 @@ class BlindFacts {
     }
     // (the dots found before the search gave up are true ones: they stay)
     BlindLogic._plainDots(this, p, out);
-    return out;
+    return false;
+  }
+
+  /// Why the tile [i] of row [r] is settled, when the obvious rules settle
+  /// it: a sentence that names the guesses used. Null when they do not.
+  String? why(int r, int i) {
+    final o = _obvious;
+    if (o == null || r < 0 || r >= o.why.length) return null;
+    return i < 0 || i >= o.why[r].length ? null : o.why[r][i];
+  }
+
+  final _forcing = <int, List<int>>{};
+
+  /// A smallest set of rows whose counts alone already settle tile [i] of
+  /// row [r] (it has row [r] in it; no row of it can be left out). Empty when
+  /// the tile is not settled, or the search gave up.
+  List<int> forcingRows(int r, int i) {
+    final want = r >= 0 && r < _all.length && i >= 0 && i < _all[r].length
+        ? _all[r][i]
+        : null;
+    if (want == null || !exact) return const [];
+    return _forcing.putIfAbsent(r * 64 + i, () {
+      try {
+        final keep = [for (var x = 0; x < rows.length; x++) x];
+        for (var x = rows.length - 1; x >= 0; x--) {
+          if (x == r || keep.length == 1) continue;
+          final fewer = [
+            for (final k in keep)
+              if (k != x) k,
+          ];
+          final f = BlindLogic.settle(
+            [for (final k in fewer) rows[k]],
+            alphabet: _alphabet,
+            keep: false,
+          );
+          if (f.exact && f._all[fewer.indexOf(r)][i] == want) {
+            keep
+              ..clear()
+              ..addAll(fewer);
+          }
+        }
+        return keep;
+      } catch (e) {
+        appLog.w('blind', 'the rows of a tile failed: ${e.runtimeType}');
+        return const [];
+      }
+    });
   }
 }
 
@@ -208,11 +334,13 @@ abstract final class BlindLogic {
   static BlindFacts settle(
     List<BlindRow> rows, {
     Iterable<String>? alphabet,
+    BlindLevel level = BlindLevel.exact,
     int budget = BlindLogic.budget,
+    bool keep = true,
   }) {
     if (rows.isEmpty) return BlindFacts.none;
     final abc = alphabet?.toList();
-    final key = StringBuffer('$budget;${abc?.join() ?? '*'}');
+    final key = StringBuffer('${level.index};$budget;${abc?.join() ?? '*'}');
     for (final r in rows) {
       key.write(';${r.word},${r.green},${r.yellow}');
     }
@@ -223,12 +351,14 @@ abstract final class BlindLogic {
       return hit;
     }
     BlindFacts facts;
+    final fixed = List<BlindRow>.unmodifiable(rows);
     try {
-      facts = _settle(List.unmodifiable(rows), abc, budget);
+      facts = _settle(fixed, abc, budget, level);
     } catch (e) {
       appLog.w('blind', 'the colour logic failed: ${e.runtimeType}');
-      facts = plainRules(rows, alphabet: abc);
+      facts = obvious(fixed, alphabet: abc, level: level);
     }
+    if (!keep) return facts;
     _cache[k] = facts;
     while (_cache.length > 8) {
       _cache.remove(_cache.keys.first);
@@ -240,6 +370,7 @@ abstract final class BlindLogic {
     List<BlindRow> rows,
     List<String>? abc,
     int budget,
+    BlindLevel level,
   ) {
     final n = rows.first.word.length;
     if (n == 0 || rows.any((r) => r.word.length != n)) {
@@ -264,104 +395,53 @@ abstract final class BlindLogic {
     } finally {
       steps = solver.taken;
     }
-    if (!done) {
-      // what was proved so far is true, and so are the plain rules
-      final plain = plainRules(rows, alphabet: abc);
-      final tiles = [
-        for (var r = 0; r < rows.length; r++)
-          [
-            for (var i = 0; i < n; i++)
-              found.consistent
-                  ? found.forced[r * n + i] ?? plain.tile(r, i)
-                  : plain.tile(r, i),
-          ],
-      ];
-      return BlindFacts._(rows, tiles, {
-        ...plain.letters,
-        if (found.consistent) ...found.letters(ids, abc),
-      }, exact: false);
-    }
+    final plain = BlindObvious(rows, alphabet: abc);
+    // what the search proved (all of it when it ran to its end), and what
+    // the obvious rules say, which is true too
+    final proved = [
+      for (var r = 0; r < rows.length; r++)
+        [
+          for (var i = 0; i < n; i++)
+            (found.consistent ? found.forced[r * n + i] : null) ??
+                plain.tiles[r][i],
+        ],
+    ];
+    final shown = level == BlindLevel.exact ? proved : plain.tiles;
     return BlindFacts._(
       rows,
-      [
-        for (var r = 0; r < rows.length; r++)
-          [for (var i = 0; i < n; i++) found.forced[r * n + i]],
-      ],
-      found.letters(ids, abc),
-      exact: true,
-      solver: solver,
-      base: base,
+      shown,
+      level == BlindLevel.exact
+          ? {...plain.letters, if (found.consistent) ...found.letters(ids, abc)}
+          : plain.letters,
+      exact: done,
+      level: level,
+      all: proved,
+      obvious: plain,
+      alphabet: abc,
+      solver: done ? solver : null,
+      base: done ? base : null,
     );
   }
 
-  /// The plain rules of the counts, which stand in when the search gives up:
-  /// a guess with no right letter rules all of its letters out; one whose
-  /// right letters are all of its letters has every one of them in the word
-  /// and every other letter out, all green with no yellow, all yellow with no
-  /// green; and guesses that share no letter and whose right letters add up
-  /// to the length rule every other letter out.
-  static BlindFacts plainRules(
+  /// What the obvious rules alone settle of [rows] (see `blind_obvious.dart`):
+  /// what the game colours for the player, and what stands in when the search
+  /// gives up.
+  static BlindFacts obvious(
     List<BlindRow> rows, {
     Iterable<String>? alphabet,
+    BlindLevel level = BlindLevel.obvious,
   }) {
-    final d = <String, Mark>{};
-    final all = <String>{
-      ...?alphabet,
-      for (final r in rows) ...r.word.split(''),
-    };
-    for (final r in rows) {
-      final hit = r.green + r.yellow;
-      if (hit == 0) {
-        for (final ch in r.word.split('')) {
-          d[ch] = Mark.absent;
-        }
-      } else if (hit == r.word.length) {
-        for (final ch in all) {
-          d[ch] = r.word.contains(ch) ? Mark.present : Mark.absent;
-        }
-      }
-    }
-    // guesses that share no letter cannot count the same letter of the word
-    // twice, so when the right letters of such guesses add up to the length,
-    // every letter outside them is out
-    final n = rows.length;
-    if (n >= 2 && n <= 16) {
-      final length = rows.first.word.length;
-      final sets = [for (final r in rows) r.word.split('').toSet()];
-      for (var m = 1; m < 1 << n; m++) {
-        var sum = 0;
-        final union = <String>{};
-        var apart = true;
-        for (var i = 0; i < n; i++) {
-          if ((m >> i) & 1 == 0) continue;
-          if (sets[i].any(union.contains)) {
-            apart = false;
-            break;
-          }
-          union.addAll(sets[i]);
-          sum += rows[i].green + rows[i].yellow;
-        }
-        if (!apart || sum != length) continue;
-        for (final ch in all) {
-          if (!union.contains(ch) && d[ch] != Mark.present) d[ch] = Mark.absent;
-        }
-      }
-    }
-    final tiles = <List<Mark?>>[];
-    for (final r in rows) {
-      final full = r.green + r.yellow == r.word.length;
-      tiles.add([
-        for (var i = 0; i < r.word.length; i++)
-          d[r.word[i]] == Mark.absent
-              ? Mark.absent
-              : full && r.yellow == 0
-              ? Mark.correct
-              : full && r.green == 0 && r.word[i].allMatches(r.word).length == 1
-              ? Mark.present
-              : null,
-      ]);
-    }
-    return BlindFacts._(List.unmodifiable(rows), tiles, d, exact: false);
+    final abc = alphabet?.toList();
+    final plain = BlindObvious(rows, alphabet: abc);
+    return BlindFacts._(
+      List.unmodifiable(rows),
+      plain.tiles,
+      plain.letters,
+      exact: false,
+      level: level,
+      obvious: plain,
+      alphabet: abc,
+    );
   }
 
   /// The red dots of the plain rules: the coloured tiles of a row with more
@@ -372,7 +452,7 @@ abstract final class BlindLogic {
     List<List<Mark?>> pencil,
     List<List<bool>> out,
   ) {
-    Mark? at(int r, int i) => f._tiles[r][i] ?? pencil[r][i];
+    Mark? at(int r, int i) => f._all[r][i] ?? pencil[r][i];
     for (var r = 0; r < f.rows.length; r++) {
       final row = f.rows[r];
       final n = row.word.length;
@@ -1264,8 +1344,9 @@ class _Solver {
     _St base,
     List<List<Mark?>> pencil,
     List<List<bool>> out,
-    int budget,
-  ) {
+    int budget, [
+    List<List<List<int>>>? found,
+  ]) {
     begin(budget);
     // tiles that say the same thing of the secret are one atom
     final index = <int, int>{};
@@ -1354,6 +1435,7 @@ class _Solver {
         live.add(a);
       } else {
         dotted[a] = 1;
+        found?.add([tiles[a]]);
         for (final t in tiles[a]) {
           out[t ~/ n][t % n] = true;
         }
@@ -1439,6 +1521,7 @@ class _Solver {
         } else {
           final c = narrow(const [], false, rest);
           conflicts.add(c);
+          found?.add([for (final a in c) tiles[a]]);
           final core = Uint8List(k);
           for (final a in c) {
             core[a] = 1;

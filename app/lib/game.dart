@@ -1465,12 +1465,15 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       ),
   ];
 
-  /// What a blind game's counts settle outright, marked for the player (with
-  /// the colour logic on): the tiles that can have one colour only, which the
-  /// player cannot change and which carry a small dot, and the letters that
-  /// are in the word, or out of it, whatever it is. Worked out from the
-  /// guesses and their counts alone (never from the words that fit, which
-  /// would give the answer away), once for each guess made.
+  /// What a blind game's counts settle at a glance, marked for the player
+  /// (with the colour logic on): the tiles the obvious rules fix (one guess's
+  /// counts, given the tiles already fixed: `blind_obvious.dart`), which the
+  /// player cannot change and which carry a small dot, and the letters those
+  /// rules put in the word or out of it. What only follows from several
+  /// guesses weighed together is left to the player; the red dots on what
+  /// they pencil are exact all the same. Worked out from the guesses and
+  /// their counts alone (never from the words that fit, which would give the
+  /// answer away), once for each guess made.
   BlindFacts get _facts {
     if (!_assist) return BlindFacts.none;
     // a won game adds nothing to the colours: its last row is all green on
@@ -1479,6 +1482,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     return BlindLogic.settle(
       won && over && rows.isNotEmpty ? rows.sublist(0, rows.length - 1) : rows,
       alphabet: _letters,
+      level: BlindLevel.obvious,
     );
   }
 
