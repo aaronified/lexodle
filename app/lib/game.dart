@@ -1661,7 +1661,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             : '${guesses.length} ${guesses.length == 1 ? 'guess' : 'guesses'}',
       );
     }
-    final triesLeft = '${tries - guesses.length} tries left';
+    final n = tries - guesses.length;
+    final triesLeft = '$n ${n == 1 ? 'try' : 'tries'} left';
     final left = lockdown
         ? '$hearts ${hearts == 1 ? 'heart' : 'hearts'} · $triesLeft'
         : triesLeft;

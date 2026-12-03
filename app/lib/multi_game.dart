@@ -952,7 +952,8 @@ class _MultiGamePageState extends State<MultiGamePage>
       return Text(message, style: TextStyle(color: c.error));
     }
     if (_over) return const SizedBox();
-    final left = '${tries - game.guesses.length} tries left';
+    final n = tries - game.guesses.length;
+    final left = '$n ${n == 1 ? 'try' : 'tries'} left';
     final a = game.active;
     return Caption(
       a == null

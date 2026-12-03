@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- The tries line says "1 try left" on the last try, not "1 tries left" (game, quartet and relay, drill).
+
 - the hints bought never cover the boards, and a board's hints share a row
   The boards leave room under their last row for everything that floats over them, however many hints are bought (the room followed a fixed height before, so a few hints hid the last row). The hints of one board and kind are one row: two greens are one row of five with both letters in place, yellows or greys a row of tiles.
 

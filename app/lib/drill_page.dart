@@ -235,7 +235,7 @@ class _DrillPageState extends State<DrillPage> {
         q.splits
             ? 'which guess splits the last words best?'
             : q.closing
-            ? '${q.triesLeft} tries left (this one included): which guess is '
+            ? '${q.triesLeft} ${q.triesLeft == 1 ? 'try' : 'tries'} left (this one included): which guess is '
                   'most likely to win in time?'
             : 'which guess tells the ${thingOf(appState.mode)} that fit apart best?',
       ),
