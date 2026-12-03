@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/lex.dart';
+import 'package:lexodle/hint_pick.dart';
 import 'package:lexodle/lex_widgets.dart';
 import 'package:lexodle/logic.dart' show Mark;
 import 'package:lexodle/main.dart';
@@ -219,6 +220,61 @@ void main() {
             .length,
         1,
       );
+    });
+
+    testWidgets('the greens of a board are one row, letters in place', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        HintMiniRow.group(
+          kind: HintKind.green,
+          picks: const [
+            HintPick(HintKind.green, 'i', 1),
+            HintPick(HintKind.green, 'h', 4),
+          ],
+        ),
+      );
+      expect(find.byType(MarkTile), findsNWidgets(5));
+      expect(
+        tester
+            .widgetList<MarkTile>(find.byType(MarkTile))
+            .where((t) => t.mark == Mark.correct)
+            .map((t) => t.ch)
+            .toList(),
+        ['i', 'h'],
+      );
+      expect(find.text('in their places'), findsOneWidget);
+    });
+
+    testWidgets('yellows or greys of a board are one row of tiles', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        HintMiniRow.group(
+          kind: HintKind.yellow,
+          picks: const [
+            HintPick(HintKind.yellow, 'a'),
+            HintPick(HintKind.yellow, 'e'),
+          ],
+        ),
+      );
+      expect(find.byType(MarkTile), findsNWidgets(2));
+      expect(find.text('are in the word, somewhere'), findsOneWidget);
+      await show(
+        tester,
+        HintMiniRow.group(
+          kind: HintKind.grey,
+          picks: const [
+            HintPick(HintKind.grey, 'z'),
+            HintPick(HintKind.grey, 'q'),
+            HintPick(HintKind.grey, 'x'),
+          ],
+        ),
+      );
+      expect(find.byType(MarkTile), findsNWidgets(3));
+      expect(find.text('are not in the word'), findsOneWidget);
     });
 
     testWidgets('yellow and grey: one tile and a caption', (tester) async {

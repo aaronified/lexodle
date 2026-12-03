@@ -180,3 +180,27 @@ HintPick? pickHint(
   HintKind.yellow => pickYellow(answer, guesses, taken: taken),
   HintKind.green => pickGreen(answer, guesses, taken: taken),
 };
+
+/// The hints of one board and one kind, shown together in one row.
+class HintGroup {
+  const HintGroup(this.board, this.kind, this.picks);
+  final int board;
+  final HintKind kind;
+  final List<HintPick> picks;
+}
+
+/// [picks] gathered by board and kind, in the order each first came: two
+/// greens of one board are one row with two letters in place, the yellows of a
+/// board one row of tiles, the greys another.
+List<HintGroup> groupHints(Iterable<HintPick> picks) {
+  final out = <HintGroup>[];
+  for (final h in picks) {
+    final i = out.indexWhere((g) => g.board == h.board && g.kind == h.kind);
+    if (i < 0) {
+      out.add(HintGroup(h.board, h.kind, [h]));
+    } else {
+      out[i].picks.add(h);
+    }
+  }
+  return out;
+}

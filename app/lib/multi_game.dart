@@ -346,6 +346,10 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// letter turns. Nothing waits for the flip but the end panel, which comes
   /// when the last tile is round.
   final _flip = RowFlip();
+
+  /// The height of the floating field over the foot of the boards (the tries,
+  /// the hints bought, the pills): the boards leave that much room under them.
+  double _floatH = BoardFloat.room;
   String _flipWord = '';
   Map<String, List<Mark?>>? _quadBefore;
   Map<String, Mark>? _marksBefore;
@@ -975,7 +979,7 @@ class _MultiGamePageState extends State<MultiGamePage>
             8 +
                 (_over
                     ? ResizablePanel.restHeight(context)
-                    : (_trayOpen ? 0 : BoardFloat.room)),
+                    : (_trayOpen ? 0 : _floatH)),
           ),
           child: Column(
             children: [
@@ -1182,6 +1186,9 @@ class _MultiGamePageState extends State<MultiGamePage>
         if (game.isLive(h.board)) h,
     ];
     return BoardFloat(
+      onHeight: (h) {
+        if (mounted && (h - _floatH).abs() > .5) setState(() => _floatH = h);
+      },
       picks: shown.isEmpty
           ? null
           : Padding(
@@ -1192,18 +1199,17 @@ class _MultiGamePageState extends State<MultiGamePage>
                   spacing: 16,
                   runSpacing: 6,
                   children: [
-                    for (final h in shown)
+                    for (final g in groupHints(shown))
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (mode == GameMode.quartet) ...[
-                            Caption('${h.board + 1}'),
+                            Caption('${g.board + 1}'),
                             const SizedBox(width: 6),
                           ],
-                          HintMiniRow(
-                            kind: h.kind,
-                            letter: h.letter,
-                            pos: h.pos,
+                          HintMiniRow.group(
+                            kind: g.kind,
+                            picks: g.picks,
                             length: length,
                           ),
                         ],

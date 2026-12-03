@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'game_timer.dart';
+import 'hint_pick.dart' show HintPick;
 import 'lex.dart';
 import 'store.dart' show Achievement;
 import 'main.dart';
@@ -499,33 +500,49 @@ class _HintHoldRowState extends State<HintHoldRow>
   }
 }
 
-/// A bought hint above the keyboard, in the tile colours and small: a green
-/// hint is a row of five with the letter at [pos], a yellow or grey one a
-/// single tile.
+/// A bought hint above the keyboard, in the tile colours and small: the green
+/// hints of a board are one row of five with their letters in place, the
+/// yellow or grey ones a row of single tiles.
 class HintMiniRow extends StatelessWidget {
   const HintMiniRow({
     super.key,
     required this.kind,
-    required this.letter,
-    this.pos = 0,
+    required String letter,
+    int pos = 0,
     this.length = 5,
-  });
+  }) : letters = const [],
+       _one = (letter, pos);
+
+  /// The hints [picks], all of [kind], in one row.
+  HintMiniRow.group({
+    super.key,
+    required this.kind,
+    required List<HintPick> picks,
+    this.length = 5,
+  }) : letters = [for (final p in picks) (p.letter, p.pos)],
+       _one = null;
+
   final HintKind kind;
-  final String letter;
-  final int pos;
+  final List<(String, int)> letters;
+  final (String, int)? _one;
 
   /// The tiles of a green hint's row: the word's length.
   final int length;
 
   static const _size = 22.0;
 
+  List<(String, int)> get _items => _one == null ? letters : [_one];
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    final items = _items;
+    final many = items.length > 1;
     final caption = switch (kind) {
-      HintKind.green => 'in its place',
-      HintKind.yellow => 'is in the word, somewhere',
-      HintKind.grey => 'is not in the word',
+      HintKind.green => many ? 'in their places' : 'in its place',
+      HintKind.yellow =>
+        many ? 'are in the word, somewhere' : 'is in the word, somewhere',
+      HintKind.grey => many ? 'are not in the word' : 'is not in the word',
     };
     Widget tile(String ch, {Mark? mark}) => ExcludeSemantics(
       child: SizedBox(
@@ -539,14 +556,25 @@ class HintMiniRow extends StatelessWidget {
             for (var i = 0; i < length; i++)
               Padding(
                 padding: EdgeInsets.only(right: i < length - 1 ? 3 : 0),
-                child: i == pos ? tile(letter, mark: Mark.correct) : tile(''),
+                child: items.any((e) => e.$2 == i)
+                    ? tile(
+                        items.firstWhere((e) => e.$2 == i).$1,
+                        mark: Mark.correct,
+                      )
+                    : tile(''),
               ),
           ]
-        : [tile(letter, mark: _markOf(kind))];
+        : [
+            for (var i = 0; i < items.length; i++)
+              Padding(
+                padding: EdgeInsets.only(right: i < items.length - 1 ? 3 : 0),
+                child: tile(items[i].$1, mark: _markOf(kind)),
+              ),
+          ];
     return Semantics(
       label: kind == HintKind.green
-          ? 'hint: $letter, in its place, position ${pos + 1}'
-          : 'hint: $letter $caption',
+          ? 'hint: ${[for (final e in items) '${e.$1} position ${e.$2 + 1}'].join(', ')}, $caption'
+          : 'hint: ${[for (final e in items) e.$1].join(' ')} $caption',
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,

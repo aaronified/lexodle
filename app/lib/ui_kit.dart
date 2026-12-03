@@ -1246,22 +1246,46 @@ class FlatTabBar extends StatelessWidget {
 /// own float shadow), in a field with no background of its own: only a fade of
 /// the page colour so the text reads over the tiles behind it. The boards run
 /// on under it, so they need [BoardFloat.room] below their last row.
-class BoardFloat extends StatelessWidget {
+class BoardFloat extends StatefulWidget {
   const BoardFloat({
     super.key,
     required this.status,
     required this.pills,
     this.picks,
+    this.onHeight,
   });
   final Widget status;
   final Widget pills;
   final Widget? picks;
 
-  /// The room the boards leave under their last row for the float.
+  /// Called with the height of the float whenever it changes (a hint bought
+  /// makes it taller): the page leaves that much room under its boards, so
+  /// nothing of the boards is ever hidden behind it.
+  final ValueChanged<double>? onHeight;
+
+  /// The room the boards leave under their last row until the float has been
+  /// measured.
   static const room = 112.0;
 
   @override
+  State<BoardFloat> createState() => _BoardFloatState();
+}
+
+class _BoardFloatState extends State<BoardFloat> {
+  final _key = GlobalKey();
+  double? _last;
+
+  @override
   Widget build(BuildContext context) {
+    // report the height after the frame, once it is known
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final h =
+          (_key.currentContext?.findRenderObject() as RenderBox?)?.size.height;
+      if (h != null && h != _last) {
+        _last = h;
+        widget.onHeight?.call(h);
+      }
+    });
     final c = Theme.of(context).colorScheme;
     final shadows = [
       Shadow(color: c.surface, blurRadius: 3),
@@ -1274,6 +1298,7 @@ class BoardFloat extends StatelessWidget {
       ),
     ];
     return DecoratedBox(
+      key: _key,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -1291,20 +1316,20 @@ class BoardFloat extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (picks != null) picks!,
+            if (widget.picks != null) widget.picks!,
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 28),
               child: Center(
                 child: DefaultTextStyle.merge(
                   style: TextStyle(color: c.onSurface, shadows: shadows),
-                  child: status,
+                  child: widget.status,
                 ),
               ),
             ),
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: pills,
+              child: widget.pills,
             ),
             const SizedBox(height: 10),
           ],
