@@ -10,6 +10,7 @@ import 'package:lexodle/lex_widgets.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
+import 'package:lexodle/ui_kit.dart' show BoardFloat;
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,6 +62,20 @@ void main() {
       final second = pickGreen('abcd', ['abxx'], taken: [first])!;
       expect({first.pos, second.pos}, {2, 3});
       expect(pickGreen('abcd', ['abxx'], taken: [first, second]), isNull);
+    });
+
+    test('hints of one board and kind are grouped, in the order they came', () {
+      const g1 = HintPick(HintKind.green, 'i', 1);
+      const y = HintPick(HintKind.yellow, 'n');
+      const g2 = HintPick(HintKind.green, 'h', 4);
+      const other = HintPick(HintKind.green, 'e', 0, 2);
+      final groups = groupHints([g1, y, g2, other]);
+      expect(groups.map((g) => (g.board, g.kind, g.picks.length)).toList(), [
+        (0, HintKind.green, 2),
+        (0, HintKind.yellow, 1),
+        (2, HintKind.green, 1),
+      ]);
+      expect(groups.first.picks.map((p) => p.letter), ['i', 'h']);
     });
 
     test('the pick is deterministic', () {
@@ -170,6 +185,31 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('free hint used'), findsNothing);
+    });
+
+    testWidgets('the hints bought never cover the boards: room is left', (
+      tester,
+    ) async {
+      await open(tester);
+      appState.lex.freeHints = 0;
+      appState.lex.balance = 400;
+      for (final k in [HintKind.green, HintKind.yellow, HintKind.grey]) {
+        await tester.tap(find.byType(HintBar));
+        await tester.pump();
+        await hold(tester, k);
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+      }
+      expect(find.byType(HintMiniRow), findsNWidgets(3));
+      final floatH = tester.getSize(find.byType(BoardFloat)).height;
+      expect(floatH, greaterThan(BoardFloat.room + 40));
+      final pad = tester
+          .widget<SingleChildScrollView>(
+            find.byKey(const ValueKey('boards-scroll')),
+          )
+          .padding!
+          .resolve(TextDirection.ltr);
+      // the scroll leaves at least the float's height under the last row
+      expect(pad.bottom, greaterThanOrEqualTo(floatH));
     });
 
     testWidgets('with no free hint it costs lex', (tester) async {

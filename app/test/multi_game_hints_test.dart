@@ -101,6 +101,30 @@ void main() {
     expect(restoreHints(const [], guesses: 0).hinted, isFalse);
   });
 
+  testWidgets('two greens bought for one board are one row of hints', (
+    tester,
+  ) async {
+    await open(tester, GameMode.quartet);
+    await tester.tap(find.byKey(const ValueKey('board-caption-3')));
+    await tester.pump();
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byType(HintBar));
+      await tester.pump();
+      await hold(tester, HintKind.green);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    }
+    // two hints, one row: the letters of board 4 sit in their places together
+    expect(find.byType(HintMiniRow), findsOneWidget);
+    expect(find.text('in their places'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<MarkTile>(find.byType(MarkTile))
+          .where((t) => t.size == 22 && t.mark == Mark.correct)
+          .length,
+      2,
+    );
+  });
+
   testWidgets('a grey hint marks the keys of its board only', (tester) async {
     await open(tester, GameMode.quartet);
     await tester.tap(find.byKey(const ValueKey('board-caption-2')));

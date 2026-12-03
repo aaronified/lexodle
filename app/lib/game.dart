@@ -177,6 +177,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// tile turns. Nothing waits for it but the end panel, which comes when the
   /// last tile is round.
   final _flip = RowFlip();
+
+  /// The height of the floating field over the foot of the boards (the tries,
+  /// the hints bought, the pills): the boards leave that much room under them.
+  double _floatH = BoardFloat.room;
   Map<String, Mark>? _keysBefore;
 
   /// One key for each row of the board, so a row keeps its tiles (and their
@@ -1359,7 +1363,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             8 +
                 (over
                     ? ResizablePanel.restHeight(context)
-                    : (_hintable && _tray ? 0 : BoardFloat.room)),
+                    : (_hintable && _tray ? 0 : _floatH)),
           ),
           child: Center(
             child: Column(
@@ -1856,6 +1860,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   Widget _floating(ColorScheme c) {
     final hintable = _hintable;
     return BoardFloat(
+      onHeight: (h) {
+        if (mounted && (h - _floatH).abs() > .5) setState(() => _floatH = h);
+      },
       picks: _picks.isEmpty
           ? null
           : Padding(
@@ -1866,11 +1873,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                   spacing: 16,
                   runSpacing: 6,
                   children: [
-                    for (final h in _picks)
-                      HintMiniRow(
-                        kind: h.kind,
-                        letter: h.letter,
-                        pos: h.pos,
+                    for (final g in groupHints(_picks))
+                      HintMiniRow.group(
+                        kind: g.kind,
+                        picks: g.picks,
                         length: length,
                       ),
                   ],
