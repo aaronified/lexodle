@@ -10,6 +10,9 @@ it to the version.
 - a hint cannot be undone, and its toast goes with the game
   Buying a hint is final: the toast no longer has an undo, lasts 2 s, and is taken away when the game ends or is left, so it does not stay over the next screen.
 
+- the key popup no longer has a yellow double underline
+  The small popup above a pressed key drew its letter with the double underline of a text that has no Material above it. It sits on a Material now and asks for no decoration.
+
 - blind: a letter a guess has twice is coloured copy by copy
   The colours pencilled on the copies of a doubled letter (elden has two e) belong to that row only: what another row says of that letter at that place no longer carries over to them, so one copy can be green and the other grey, as the counts want. A grey copy does not grey the letter on the keyboard.
 - blind: every tile the counts settle is coloured for you, and fixed
