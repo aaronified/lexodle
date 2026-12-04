@@ -699,10 +699,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   }
 
   /// Whether the word typed (every letter in) is not in the list: its tiles go
-  /// red, as the enter that follows will refuse it.
+  /// red, as the enter that follows will refuse it. Never in lockdown, where
+  /// the enter costs a heart: red would tell before the guess what it costs.
   bool get _typedUnknown {
     try {
-      if (!input.complete) return false;
+      if (lockdown || !input.complete) return false;
       final word = widget.bank.resolve(input.word);
       return !guesses.contains(word) && !widget.bank.valid.contains(word);
     } catch (e) {

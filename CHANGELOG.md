@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Lockdown: a word typed that is not in the list is no longer outlined red before enter (the enter costs a heart, and the red gave it away).
+
 ## 0.15.10
 
 - Learn > master blind: a long press on a key explains it (how many of the words that fit have the letter in place, elsewhere, or not at all, and why the fill is a chance, not a count). A letter that is not certain never fills its key, so a likely word does not look like a sure one.
