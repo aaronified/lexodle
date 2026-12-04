@@ -596,7 +596,7 @@ class HintMiniRow extends StatelessWidget {
 
 /// An achievement a finished game earned, in the game's summary: its icon, its
 /// name and, once lex is unlocked, the lex it paid (nothing when it paid none:
-/// a game with hints, or one already paid that day). Before lex it says what the
+/// a game with hints, or one already paid that day up to that level). Before lex it says what the
 /// achievement asks, as it always did.
 class EarnedRow extends StatelessWidget {
   const EarnedRow(this.a, {super.key});

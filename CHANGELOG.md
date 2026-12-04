@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Lex: an achievement that reaches a higher level the same day now pays the balance (its medal's value less what it already paid that day), instead of nothing.
+
 - Lockdown: a word typed that is not in the list is no longer outlined red before enter (the enter costs a heart, and the red gave it away).
 
 ## 0.15.10
