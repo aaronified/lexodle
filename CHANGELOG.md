@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- The game summary says why an earned achievement paid no lex, in two small dim words where the lex would be: "hint used" or "paid today".
+
 - Lockdown: a word typed that is not in the list is no longer outlined red before enter (the enter costs a heart, and the red gave it away).
 
 ## 0.15.10

@@ -135,6 +135,10 @@ class Lex {
   /// its summary names. Empty when it paid nothing. Not kept between runs.
   final lastPaid = <String, int>{};
 
+  /// Whether the last finished game paid nothing for it had a hint (the other
+  /// reason an achievement pays none is that it was paid already that day).
+  bool lastHinted = false;
+
   /// The day each achievement last paid, per language (`lang|id` -> date): an
   /// achievement pays once a day in a language.
   final _paid = <String, String>{};
@@ -172,6 +176,7 @@ class Lex {
     int? now,
   }) {
     lastPaid.clear();
+    lastHinted = hinted;
     if (hinted) return 0;
     var paid = 0;
     final at = now ?? DateTime.now().millisecondsSinceEpoch;

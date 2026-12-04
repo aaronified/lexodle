@@ -40,6 +40,21 @@ void main() {
     await show(tester, a);
     expect(find.text(a.title), findsOneWidget);
     expect(find.textContaining('+'), findsNothing);
+    // and says why, in two words
+    expect(find.text('paid today'), findsOneWidget);
+  });
+
+  testWidgets('a game with a hint says so where the lex would be', (
+    tester,
+  ) async {
+    appState.lex.veteran = true;
+    final a = achievements.first;
+    appState.lex.lastPaid.clear();
+    appState.lex.lastHinted = true;
+    addTearDown(() => appState.lex.lastHinted = false);
+    await show(tester, a);
+    expect(find.text('hint used'), findsOneWidget);
+    expect(find.text('paid today'), findsNothing);
   });
 
   testWidgets('before lex the row says what the achievement asks', (

@@ -622,6 +622,17 @@ class EarnedRow extends StatelessWidget {
           if (lex && paid > 0) ...[
             const SizedBox(width: 8),
             LexChip(paid, plus: true),
+          ] else if (lex) ...[
+            // nothing paid: the short reason, small and dim, where the chip is
+            const SizedBox(width: 8),
+            Text(
+              appState.lex.lastHinted ? 'hint used' : 'paid today',
+              key: const ValueKey('earned-unpaid'),
+              style: TextStyle(
+                fontSize: 11,
+                color: c.onSurface.withValues(alpha: dimAlpha),
+              ),
+            ),
           ],
         ],
       ),
