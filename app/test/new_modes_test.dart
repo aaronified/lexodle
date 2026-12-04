@@ -365,14 +365,17 @@ void main() {
         }
 
         expect(fill(), isNull);
-        for (final mark in [Mark.correct, Mark.present]) {
+        // crane has one green and no yellow: the cycle passes the yellow by
+        for (final mark in [Mark.correct, Mark.absent]) {
           await tester.tap(find.byKey(const ValueKey('tile-0-2')));
           await tester.pump();
           expect(fill(), markColors(scheme, mark).$1, reason: '$mark');
         }
         // a swipe to the left along the row clears its colours
-        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
-        await tester.pump();
+        for (var t = 0; t < 2; t++) {
+          await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+          await tester.pump();
+        }
         expect(fill(), isNotNull);
         await tester.drag(
           find.byKey(const ValueKey('tile-0-2')),
@@ -383,11 +386,8 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('tile-0-2')));
         await tester.tap(find.byKey(const ValueKey('tile-0-2')));
         await tester.pump();
-        expect(fill(), markColors(scheme, Mark.present).$1);
-        // no rule stands in the way: grey follows yellow, then it clears
-        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
-        await tester.pump();
         expect(fill(), markColors(scheme, Mark.absent).$1);
+        // grey, then it clears
         await tester.tap(find.byKey(const ValueKey('tile-0-2')));
         await tester.pump();
         expect(fill(), isNull);
@@ -421,15 +421,11 @@ void main() {
           of: find.byKey(ValueKey('tile-$r-$i')),
           matching: find.byKey(ValueKey('$kind-dot')),
         );
-        // crane has one green: one pencilled is fine, two cannot both be, and
-        // both get a red dot at once (the row is not coloured through)
+        // crane has one green: one pencilled is fine (the red dots past the
+        // counts are in the pencil tests: a tap passes a full colour by)
         await tester.tap(find.byKey(const ValueKey('tile-0-1')));
         await tester.pump();
         expect(dot('wrong', 0, 1), findsNothing);
-        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
-        await tester.pump();
-        expect(dot('wrong', 0, 1), findsOneWidget);
-        expect(dot('wrong', 0, 2), findsOneWidget);
         expect(dot('wrong', 0, 0), findsNothing);
         // a swipe clears the row, and the dots with it
         await tester.drag(
@@ -523,8 +519,7 @@ void main() {
         expect(fill(3, 4), isNull);
         // the red dots are exact all the same: green then yellow on the m is
         // fine, grey on it cannot be
-        await tester.tap(find.byKey(const ValueKey('tile-3-0')));
-        await tester.pump();
+        // (the cycle passes the green by: the counts have none)
         await tester.tap(find.byKey(const ValueKey('tile-3-0')));
         await tester.pump();
         expect(fill(3, 0), markColors(scheme, Mark.present).$1);
