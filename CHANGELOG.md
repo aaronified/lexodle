@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Blind: the game colours only what one guess's counts settle (with the letters that are out and the greens found) and what the letters together settle. What a guess says is not in a place is no longer carried to the other guesses to colour more tiles; the player colours those, and a red dot still shows a colour that cannot be.
+
 ## 0.15.10
 
 - Learn > master blind: a long press on a key explains it (how many of the words that fit have the letter in place, elsewhere, or not at all, and why the fill is a chance, not a count). A letter that is not certain never fills its key, so a likely word does not look like a sure one.

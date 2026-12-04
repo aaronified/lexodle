@@ -11,19 +11,19 @@
 ///     right letters it still lacks, each of them is right: its letter is in
 ///     the word, and it is yellow when it cannot be green.
 ///  4. IN PLACE. A green tile is its letter at its place, so that letter at
-///     that place is green in every guess and no other letter is there. A
-///     tile that is not green says its letter is not at that place, in every
-///     guess; a guess whose greens are all settled has no other green. When
-///     the tiles of a guess that can still be green are as many as the greens
-///     it still lacks, they are green.
+///     that place is green in every guess and no other letter is green there.
+///     When the tiles of a guess that can still be green are as many as the
+///     greens it still lacks, they are green.
 ///  5. TOGETHER. Guesses that share no letter and whose right letters add up
 ///     to the length of the word hold every letter of it: every other letter
 ///     is out.
 ///
-/// Nothing here weighs two guesses against each other, but for rule 5: what
-/// only follows from the counts of several guesses together is left to the
-/// exact logic (`blind_logic.dart`). Every tile these rules settle, the exact
-/// logic settles too, with the same colour.
+/// So the rules read one guess's counts at a time, with the letters that are
+/// out and the greens found: a tile that is not green in one guess says nothing
+/// of the same letter at that place in another, and rule 5 is the one place
+/// where guesses are added. What only follows from several guesses together
+/// is left to the player, and to the exact logic (`blind_logic.dart`). Every
+/// tile these rules settle, the exact logic settles too, with the same colour.
 library;
 
 import 'blind_logic.dart' show BlindRow;
@@ -66,10 +66,8 @@ class BlindObvious {
   final _outRows = <String, List<int>>{};
   final _in = <String>{};
 
-  /// A letter known at a place (by the row that showed it), and letters known
-  /// not to be at a place.
+  /// A letter known at a place (by the row that showed it).
   final _at = <int, (String, int)>{};
-  final _notAt = <String, int>{};
 
   static String _guess(int r) => 'guess ${r + 1}';
 
@@ -185,16 +183,12 @@ class BlindObvious {
           );
         }
       }
-      bool canGreen(int i) =>
-          !_notAt.containsKey('${word[i]}@$i') &&
-          (_at[i] == null || _at[i]!.$1 == word[i]);
+      // a place a green of another guess holds cannot be green for another
+      // letter; what a guess says is not there is not carried to the others
+      bool canGreen(int i) => _at[i] == null || _at[i]!.$1 == word[i];
       String notHere(int i) {
         final at = _at[i];
-        if (at != null && at.$1 != word[i]) {
-          return 'place ${i + 1} holds ${at.$1} (${_guess(at.$2)})';
-        }
-        return '${word[i]} is not in place ${i + 1} '
-            '(${_guess(_notAt['${word[i]}@$i']!)})';
+        return 'place ${i + 1} holds ${at!.$1} (${_guess(at.$2)})';
       }
 
       var gFix = 0, yFix = 0;
@@ -206,9 +200,10 @@ class BlindObvious {
       }
       final gMiss = row.green - gFix, yMiss = row.yellow - yFix;
       final miss = gMiss + yMiss;
+      // with every green of the guess found, no other tile can be green
       final can = [
         for (final i in open)
-          if (canGreen(i)) i,
+          if (gMiss > 0 && canGreen(i)) i,
       ];
       // counts that contradict what is settled: nothing follows
       if (gMiss < 0 || yMiss < 0 || miss > open.length || gMiss > can.length) {
@@ -281,10 +276,6 @@ class BlindObvious {
         }
       }
       // what the row now says of the places and the letters
-      var greens = 0;
-      for (var i = 0; i < n; i++) {
-        if (t[i] == Mark.correct) greens++;
-      }
       for (var i = 0; i < n; i++) {
         final ch = word[i];
         if (t[i] == Mark.correct) {
@@ -293,11 +284,6 @@ class BlindObvious {
             changed = true;
           }
           _in.add(ch);
-        } else if (t[i] != null || greens == row.green) {
-          if (!_notAt.containsKey('$ch@$i')) {
-            _notAt['$ch@$i'] = r;
-            changed = true;
-          }
         }
         if (t[i] == Mark.present) _in.add(ch);
       }
