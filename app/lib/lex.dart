@@ -139,9 +139,21 @@ class Lex {
   /// reason an achievement pays none is that it was paid already that day).
   bool lastHinted = false;
 
-  /// The day each achievement last paid, per language (`lang|id` -> date): an
-  /// achievement pays once a day in a language.
+  /// The day each achievement last paid, per language (`lang|id` -> `date|lex`,
+  /// or just `date` from before the amount was kept): an achievement pays once
+  /// a day in a language, up to the value of the highest level it reached that
+  /// day.
   final _paid = <String, String>{};
+
+  /// The lex [key] paid on [today]: 0 when it did not, null when it did and
+  /// the amount was not kept (an old save).
+  int? _paidToday(String key, String today) {
+    final p = _paid[key];
+    if (p == null) return 0;
+    final parts = p.split('|');
+    if (parts[0] != today) return 0;
+    return parts.length > 1 ? int.tryParse(parts[1]) : null;
+  }
 
   void _log(int at, int delta, String why, [String lang = '']) {
     ledger.add(LexEntry(at, delta, why, lang));
@@ -166,8 +178,9 @@ class Lex {
   /// Pays for the achievements a finished game of [lang] earned on [today]
   /// (local date, `2026-11-13`) and returns the lex paid. Only the highest
   /// level of each achievement pays, repeats pay in full, an achievement pays
-  /// once a day per language, and a [hinted] game pays nothing (and uses up
-  /// no day).
+  /// once a day per language (a higher level the same day pays the balance:
+  /// its value less what the achievement paid that day), and a [hinted] game
+  /// pays nothing (and uses up no day).
   int earn(
     Iterable<Achievement> earned, {
     required String lang,
@@ -182,9 +195,12 @@ class Lex {
     final at = now ?? DateTime.now().millisecondsSinceEpoch;
     for (final a in topLevels(earned.toList())) {
       final key = '$lang|${a.id}';
-      if (_paid[key] == today) continue;
-      final v = medalValue(a.medal);
-      _paid[key] = today;
+      final before = _paidToday(key, today);
+      if (before == null) continue; // paid today, by an old save: as it was
+      final value = medalValue(a.medal);
+      if (value <= before) continue;
+      final v = value - before;
+      _paid[key] = '$today|$value';
       balance += v;
       paid += v;
       lastPaid[a.id] = (lastPaid[a.id] ?? 0) + v;
