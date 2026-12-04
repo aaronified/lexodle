@@ -7,6 +7,7 @@ it to the version.
 
 ## Unreleased
 
+- Blind: a tap on a tile passes over a colour the row's counts have no room for (green or yellow already placed as many times as the counts say), so a doubled letter goes straight to grey instead of cycling into a red dot.
 - The tries line says "1 try left" on the last try, not "1 tries left" (game, quartet and relay, drill).
 
 - the hints bought never cover the boards, and a board's hints share a row

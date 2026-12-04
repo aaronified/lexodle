@@ -142,16 +142,13 @@ void main() {
     test('the red dots are exact: a colour only the exact logic refuses', () {
       final p = BlindPencil(5);
       // grey on the m of minds: open in the game, and wrong
-      for (var t = 0; t < 3; t++) {
-        expect(p.tap(f, 'minds', 5, 0), isNull);
-      }
+      p.put('minds', 5, 0, Mark.absent);
       expect(p.shown(f, 'minds', 5, 0), Mark.absent);
       expect(p.wrong(f, 5, 0), isTrue);
       expect(p.conflict(f, 5, 0), isEmpty);
       // yellow, its colour, has none
       p.clearRow('minds', 5);
-      p.tap(f, 'minds', 5, 0);
-      p.tap(f, 'minds', 5, 0);
+      p.put('minds', 5, 0, Mark.present);
       expect(p.wrong(f, 5, 0), isFalse);
       // the keys follow what the game fixed: s is not greyed for the player
       expect(p.keyboard(f)['s'], isNull);
