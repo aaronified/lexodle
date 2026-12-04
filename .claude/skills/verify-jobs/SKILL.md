@@ -7,11 +7,15 @@ description: Never trust a background watcher or promise to "check later". Use w
 
 Background jobs (`merge_when_green.sh`, `release_after2.sh`, any `nohup` loop) die when the container restarts. A promise that "a watcher will do it" is worth nothing until checked. The user has had to ask "released?" and "done?" because this was skipped.
 
-## Before saying a job will do something
+## Why watchers fail
 
-1. Start it with `nohup setsid bash <script> > <log> 2>&1 < /dev/null &`.
-2. Check at once that it lives: `pgrep -af <script>`, and read the first lines of its log.
-3. Say what it waits for, in one line.
+A `nohup` shell loop lives in the container. When the container restarts (it does, often, while the user is away) the loop is gone and nothing tells you. So a shell watcher is never the thing that finishes the work.
+
+## What to use instead
+
+- **Wait in the harness:** run the wait with Bash `run_in_background: true` (e.g. `gh run watch ID --exit-status`) and do the next step in the notification it triggers.
+- **Always arm a timer too:** `send_later` (about 10 minutes) with the exact commands to run, naming the PR, branch, version and what to do on green, red or dirty. It is stored on the server and survives restarts. Re-arm it on every wake until the end state is confirmed; delete it when done.
+- Shell scripts (`merge_when_green.sh`, `release_after2.sh`) are only a convenience on top of these, never the plan.
 
 ## At every reply while anything is pending (merge, CI, release)
 
@@ -24,7 +28,7 @@ gh api repos/aaronified/lexodle/commits/BRANCH/check-runs --jq '.check_runs[]|[.
 gh api repos/aaronified/lexodle/releases/latest --jq .tag_name
 ```
 
-- No watcher but the work is not done: do the step yourself now (green and unmerged: squash-merge; main green and release asked for: run `release.yml`), then restart a watcher for what is left.
+- No live watcher, or the clock jumped (a restart) and the work is not done: do the step yourself now (green and unmerged: squash-merge; main green and release asked for: run `release.yml`), then restart a watcher for what is left.
 - `mergeable_state` is `dirty`: merge main into the branch, resolve `CHANGELOG.md` (keep both sides), push, restart CI with `gh workflow run ci.yml --ref BRANCH` and `android.yml`.
 - When a merge changes main, check the other open PRs for new conflicts.
 
