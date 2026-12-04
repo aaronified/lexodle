@@ -119,6 +119,18 @@ void main() {
     },
   );
 
+  testWidgets('a word typed that is not in the list is not marked red', (
+    tester,
+  ) async {
+    // the enter costs a heart: red before it would say so in advance
+    await open(tester);
+    for (final ch in 'qqqq'.split('')) {
+      await typeKey(tester, ch);
+    }
+    expect(find.byWidgetPredicate((w) => w is MarkTile && w.bad), findsNothing);
+    expect(find.bySemanticsLabel('3 hearts left'), findsOneWidget);
+  });
+
   testWidgets('a word that is not in the list costs a heart, not a try', (
     tester,
   ) async {
