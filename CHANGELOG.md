@@ -7,6 +7,7 @@ it to the version.
 
 ## Unreleased
 
+- Blind: the game colours only what one guess's counts settle (with the letters that are out and the greens found) and what the letters together settle. What a guess says is not in a place is no longer carried to the other guesses to colour more tiles; the player colours those, and a red dot still shows a colour that cannot be.
 - Lockdown: a word typed that is not in the list is no longer outlined red before enter (the enter costs a heart, and the red gave it away).
 
 ## 0.15.10

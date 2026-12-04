@@ -108,19 +108,11 @@ void main() {
       );
     });
 
-    test('elden: the first e is green, the second a copy too many', () {
-      expect(show(f, 8), 'gxxxx');
-      expect(
-        f.why(8, 0),
-        'green: l, d and n are out (guesses 2 and 8); guess 9 has 1 in '
-        'place, and only e (place 1) can still be: e is not in place 4 '
-        '(guess 1).',
-      );
-      expect(
-        f.why(8, 3),
-        'grey: the right letter of guess 9 is found (e), so this e is a copy '
-        'too many.',
-      );
+    test('elden: one guess alone does not settle which e is the green', () {
+      // l, d and n are out; the one green is an e, but that the other e is
+      // not green needs guess 1 (e is not in place 4): left to the player
+      expect(show(f, 8), '.xx.x');
+      expect(show(e, 8), 'gxxxx');
     });
 
     test('what takes several guesses weighed together stays open', () {
@@ -156,25 +148,20 @@ void main() {
     });
   });
 
-  test('the game of icing: the c of actor is green', () {
+  test('the game of icing: nothing is chained from guess to guess', () {
     final rows = [
       for (final g in 'tares child young ching chore actor'.split(' '))
         rowOf('icing', g),
     ];
     final f = obvious(rows);
-    // chore has no green, so c and h are not in places 1 and 2: the three
-    // greens of ching are i, n, g; a, t, r are out and place 4 holds the n,
-    // which leaves the c of actor for its green
-    expect(show(f, 3), '..ggg');
-    expect(show(f, 2), 'xxxgg');
-    expect(show(f, 5), 'xgxxx');
-    expect(
-      f.why(5, 1),
-      'green: a, t and r are out (guess 1); guess 6 has 1 in place, and only '
-      'c (place 2) can still be: place 4 holds n (guess 4).',
-    );
-    // the c of ching is yellow by the exact logic only
-    expect(f.tile(3, 0), isNull);
+    // a, t, r are out, and what chore says of c and h (not in places 1 and 2)
+    // is not carried to ching or actor: the three greens of ching are not
+    // found from the counts of one guess
+    expect(show(f, 0), 'xxxxx');
+    expect(show(f, 3), '.....');
+    expect(show(f, 5), 'x.x.x');
+    // the exact logic does chain them
+    expect(exact(rows).tile(5, 1), Mark.correct);
     expect(exact(rows).tile(3, 0), Mark.present);
   });
 
