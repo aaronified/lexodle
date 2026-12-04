@@ -7,6 +7,7 @@ it to the version.
 
 ## Unreleased
 
+- Learn > master blind: a long press on a key explains it (how many of the words that fit have the letter in place, elsewhere, or not at all, and why the fill is a chance, not a count). A letter that is not certain never fills its key, so a likely word does not look like a sure one.
 - Blind: a tap on a tile passes over a colour the row's counts have no room for (green or yellow already placed as many times as the counts say), so a doubled letter goes straight to grey instead of cycling into a red dot.
 - The tries line says "1 try left" on the last try, not "1 tries left" (game, quartet and relay, drill).
 
