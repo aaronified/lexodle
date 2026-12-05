@@ -1311,7 +1311,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         ],
       )?.onBoard(target);
       if (pick == null) {
-        showToast(context, 'nothing left to hint at');
+        showToast(context, noHintText(kind));
         return;
       }
       final bought = appState.buyHint(

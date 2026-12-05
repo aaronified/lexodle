@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- A yellow hint never repeats what the board shows: when every letter of the word has already been guessed (found, or shown yellow), it is refused for free with "every letter of the word is already known" instead of naming a letter already on the board.
+
 ## 0.15.11
 
 - Lex: an achievement that reaches a higher level the same day now pays the balance (its medal's value less what it already paid that day), instead of nothing.

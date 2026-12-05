@@ -50,6 +50,15 @@ void main() {
       expect(pickYellow('shore', ['rosht'])!.letter, 'e');
     });
 
+    test('yellow is null once every letter of the answer has been guessed', () {
+      // deeds: s is green, e and d are shown yellow: nothing new to say
+      expect(pickYellow('deeds', ['tares', 'child', 'takes']), isNull);
+      expect(noHintText(HintKind.yellow), contains('every letter'));
+      expect(noHintText(HintKind.green), 'nothing left to hint at');
+      // with a letter of the answer not yet guessed it is that letter
+      expect(pickYellow('deeds', ['tares', 'bulky'])!.letter, 'd');
+    });
+
     test('green is a place that is not green yet, with its letter', () {
       final p = pickGreen('shore', ['sport'])!;
       expect(p.pos, isNot(0));
