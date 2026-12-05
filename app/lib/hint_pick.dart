@@ -119,8 +119,9 @@ HintPick? pickGrey(
 }
 
 /// A yellow hint: a letter that is in [answer] and not yet found (no green of
-/// it in [guesses]). A letter not yet guessed at all comes first. Null when
-/// every letter of the answer is found or hinted.
+/// it in [guesses]) and not yet guessed at all. Null when every letter of the
+/// answer has been guessed (found, or shown yellow), or hinted: there is
+/// nothing new to say of the letters, the rest is where they go and how many.
 HintPick? pickYellow(
   String answer,
   List<String> guesses, {
@@ -144,7 +145,7 @@ HintPick? pickYellow(
     for (final l in open)
       if (!seen.contains(l)) l,
   ];
-  final l = _choose(fresh.isEmpty ? open : fresh, answer, guesses.length);
+  final l = _choose(fresh, answer, guesses.length);
   return l == null ? null : HintPick(HintKind.yellow, l);
 }
 
@@ -167,6 +168,12 @@ HintPick? pickGreen(
   final i = _choose(options, answer, guesses.length);
   return i == null ? null : HintPick(HintKind.green, answer[i], i);
 }
+
+/// What a hint of [kind] says when there is nothing to reveal (and costs
+/// nothing): for a yellow one, that every letter of the word is known.
+String noHintText(HintKind kind) => kind == HintKind.yellow
+    ? 'every letter of the word is already known'
+    : 'nothing left to hint at';
 
 /// The hint of [kind], or null when there is nothing to reveal.
 HintPick? pickHint(

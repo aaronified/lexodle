@@ -1959,7 +1959,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       if (over) return;
       final pick = pickHint(kind, answer, guesses, _letters, taken: _picks);
       if (pick == null) {
-        showToast(context, 'nothing left to hint at');
+        showToast(context, noHintText(kind));
         return;
       }
       final bought = appState.buyHint(
