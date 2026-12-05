@@ -2002,8 +2002,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         ? (_assist ? _keys() : const {})
         : {
             // once every letter of the word is found the others are grey
-            // (once the row that found them has turned)
-            if (!mastermind && _keysBefore == null)
+            // (once the row that found them has turned); in a mastermind too:
+            // every word that fits what it said has just those letters
+            if (_keysBefore == null)
               for (final l in ruledOut(guesses, marks, length, _letters))
                 l: Mark.absent,
             // a grey hint rules its letter out on the keys too
