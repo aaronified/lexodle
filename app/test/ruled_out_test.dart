@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/logic.dart';
+import 'package:lexodle/modes.dart' show mastermindReply;
 
 void main() {
   const abc = 'abcdefghijklmnopqrstuvwxyz';
@@ -44,4 +47,61 @@ void main() {
     // the second e of sleep is not found yet: four letters of five
     expect(ruled('sleep', ['slate', 'plump']), isEmpty);
   });
+
+  test(
+    'in a mastermind the rule holds: no word that fits has a ruled-out letter',
+    () {
+      final pool = [
+        'grain',
+        'rangi',
+        'argin',
+        'groin',
+        'train',
+        'brain',
+        'drain',
+        'tares',
+        'child',
+        'young',
+        'night',
+        'raise',
+        'stare',
+        'noise',
+        'tonic',
+        'angry',
+        'rainy',
+        'giant',
+        'gains',
+        'signa',
+        'rings',
+        'grins',
+        'sring',
+        'nigra',
+      ];
+      for (var seed = 0; seed < 20; seed++) {
+        final rng = Random(seed);
+        var left = List.of(pool);
+        final guesses = <String>[];
+        final marks = <List<Mark>>[];
+        for (var n = 0; n < 12 && left.isNotEmpty; n++) {
+          final g = pool[rng.nextInt(pool.length)];
+          if (guesses.contains(g)) continue;
+          final m = mastermindReply(left, g, rng);
+          guesses.add(g);
+          marks.add(m);
+          left = filterEligible(left, g, m);
+          final out = ruledOut(guesses, marks, 5, letters);
+          for (final w in left) {
+            for (final l in out) {
+              expect(
+                w.contains(l),
+                isFalse,
+                reason: '$w has $l after $guesses',
+              );
+            }
+          }
+          if (m.every((x) => x == Mark.correct)) break;
+        }
+      }
+    },
+  );
 }

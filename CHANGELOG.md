@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Mastermind: once the guesses have found every letter of the word, the other keys go grey, as in every other mode.
+
 ## 0.15.11
 
 - Lex: an achievement that reaches a higher level the same day now pays the balance (its medal's value less what it already paid that day), instead of nothing.
