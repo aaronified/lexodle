@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.12
+
 - A yellow hint never repeats what the board shows: when every letter of the word has already been guessed (found, or shown yellow), it is refused for free with "every letter of the word is already known" instead of naming a letter already on the board.
 - Mastermind: once the guesses have found every letter of the word, the other keys go grey, as in every other mode.
 
