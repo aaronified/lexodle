@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.11
+
 - Lex: an achievement that reaches a higher level the same day now pays the balance (its medal's value less what it already paid that day), instead of nothing.
 - The game summary says why an earned achievement paid no lex, in two small dim words where the lex would be: "hint used" or "paid today".
 
