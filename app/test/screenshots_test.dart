@@ -7,6 +7,8 @@
 // (PowerShell: $env:LEXODLE_SCREENSHOTS = 1.) The PNGs are written to
 // docs/screenshots/ at the top of the repository. The player is a veteran, so
 // every tab, mode and row is open; each game shows its timer at 1:23.
+import 'choice_helpers.dart';
+
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -567,8 +569,7 @@ void main() {
     await t.pumpWidget(framed(key, const HistoryPage()));
     await t.pumpAndSettle();
     // classic, whose playstyle is the one held
-    await t.tap(find.text('classic').first);
-    await t.pumpAndSettle();
+    await pickChoice(t, 'mode-slider', 'classic');
     await shot(t, key, 'history');
     // the games of the list, each with its link button
     final tiles = find.byWidgetPredicate(
@@ -689,7 +690,7 @@ void main() {
         0,
         0,
         412,
-        t.getRect(find.text('recommended guess')).bottom + 70,
+        t.getRect(find.text('alternatives')).bottom + 70,
       ),
     );
   }, skip: skip != null);

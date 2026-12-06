@@ -41,4 +41,4 @@ The columns taller than the mean are the gamble a risky guess takes. A line spli
 half, where luck is 0; the column you landed in is outlined, named by the guess.
 
 Skill, luck and risk are all worked out from the guesses alone, so they can be worked out again if
-the maths changes (see [History and playstyles](History-and-playstyles)).
+the maths changes (see [History and playstyles](History-and-playstyles)). Games that are not scored (made puzzles and puzzles opened from a link) are left out of the averages and plots.

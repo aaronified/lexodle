@@ -7,15 +7,18 @@ Italiano (`it`), Português (`pt`, Brazil and Portugal), Nederlands (`nl`), Pols
 is looked up in the Wiktionary of its own language (Norsk on no.wiktionary.org, English on
 en.wiktionary.org).
 
+In you, the languages row ticks the languages you play: the ticked ones are the stops of every language slider, and at least one stays ticked.
+
 Each language has its own everything. For the language being played (and the one a page is
-showing, picked with the row of flags):
+showing, picked with the language pill in the top bar):
 
 - the **history**, its overall analysis and its charts;
 - the **playstyle**, read from that language's games, and the styles held there;
 - the **daily streak**, its best, and its calendar;
+- the **reminders**, on or off, with the time the dailies open and the nudge times and days;
 - the **achievements**, with their progress.
 
-Only a few things span languages: the achievements that count languages (bilingual, polyglot, six
+History and the playstyle can also be read for all languages together, from the all stop of the top bar's pill. Only a few things span languages: the achievements that count languages (bilingual, polyglot, six
 tongues, nine tongues), the language-mastery and completionist badges (the top level of
 completionist is the tower of babel) and every learn-mode achievement, which is kept once for you. Every achievement wears the flag of its language; the ones
 that count languages wear the flags of the languages they count.

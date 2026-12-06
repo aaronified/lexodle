@@ -20,10 +20,12 @@ What the app does ask for:
   en.wiktionary.org for English; fr, es, it, pt, ca, ro, de, nl, sv, da, pl, cs, hu, tr and id on
   the edition with that code; Norwegian (nb) on no.wiktionary.org. The answer is looked up as soon
   as a game starts, so the end screen has it (in the mastermind, when one word is left), and when
-  you save a word or retry a saved one. The word looked up is sent; your name, games and guesses
-  are not. A saved word keeps a copy of its entry and opens without a lookup.
+  you save a word or retry a saved one. A lookup that fails is tried again after 4, 12, 30 and 60
+  seconds, while the game goes on. The word looked up is sent (for a form, its root word too); your
+  name, games and guesses are not. A saved word keeps a copy of its entry and opens without a lookup.
 - **English Wikipedia**, at the end of a geography game: the app asks for the place's summary and
-  photo (en.wikipedia.org, and the photo from upload.wikimedia.org). Only the place is asked for,
+  photo (en.wikipedia.org, and the photo from upload.wikimedia.org), and a search by its name when the
+  place has no known page. Only the place is asked for,
   nothing else is sent. The map is drawn in the app.
 - **Pronunciation audio**, from upload.wikimedia.org (Wikimedia Commons), only when you tap the
   speaker.
@@ -41,7 +43,8 @@ told the size. Both are plain requests for a public file; nothing about you or y
 Without them the app works the opening out itself, slower.
 
 Links (learn more, the entry on Wiktionary, a place on Wikipedia, the UPI button) are opened by your
-browser or UPI app only when you tap them. Nothing else leaves the device.
+browser or UPI app only when you tap them. A made puzzle's link goes to Android's share menu only
+when you tap share, and to the app you pick there. Nothing else leaves the device.
 
 ## Permissions (Android)
 

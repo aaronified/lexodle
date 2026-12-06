@@ -15,7 +15,7 @@ flutter run -d chrome
 Packages (`app/pubspec.yaml`): audioplayers (pronunciation), file_picker (backups),
 flutter_local_notifications, flutter_timezone and timezone (reminders), flutter_svg, html
 (Wiktionary pages), http, image_picker (the optional profile photo), ota_update (self-update),
-path_provider, shared_preferences (storage) and url_launcher.
+path_provider, share_plus (the system share menu), shared_preferences (storage) and url_launcher.
 
 ## File map
 
@@ -41,7 +41,16 @@ path_provider, shared_preferences (storage) and url_launcher.
 | `app/lib/precomputed*.dart`, `opening_disk.dart` | The published openings, and the cache of openings kept on the device |
 | `app/lib/update_check.dart`, `update_section.dart`, `auto_backup.dart`, `app_log.dart` | The update check and install, the automatic backups, the log |
 | `app/lib/today_page.dart`, `you_page.dart`, `first_run/` | The tabs, the settings button, and the first-run flow |
-| `app/tools/` | Generators for the word lists, themes, geography, equations and icons, the glyph check, the donate-QR maker, and `live_check.dart` (a live Wiktionary check) |
+| `app/lib/blind_logic.dart`, `blind_obvious.dart`, `blind_solver.dart` | The blind game's colour rules (what the counts settle, the red dots), its obvious colourings, and the blind guess the solver reasons with |
+| `app/lib/master_game.dart`, `master_page.dart`, `guess_page.dart`, `guess_quiz.dart` | How to master (learn): its game and kinds of game, and guess the best (the quiz) |
+| `app/lib/solver_hub.dart`, `solver_exclusions.dart`, `split_plot.dart`, `equation_solver.dart` | The solver page of each mode, the answers it must not know, the plot of how a guess splits the words, and the equations solver |
+| `app/lib/retired_words.dart`, `retired_abbreviations.dart` | The words no daily answers, and the abbreviations that are no guesses (the second is generated) |
+| `app/lib/root_meaning.dart` | The root word a form stands for, read from its meaning (English only) |
+| `app/lib/place_info_view.dart`, `place_map.dart` | The end-of-game place info from English Wikipedia, and the offline locator map |
+| `app/lib/tonal.dart`, `ui_kit.dart`, `motion.dart`, `flip_reveal.dart` | The tonal colour ramps, the shared widgets of the look, the animation times, and the tile flips |
+| `app/lib/page_sheet.dart`, `sheet_language.dart`, `language_switch.dart`, `language_sheet.dart` | The sheets that rise from the bottom, the language the sheet shows, and making a language the one in use |
+| `app/lib/share_text.dart` | Opens the system share menu (share_plus), e.g. for a made puzzle's link |
+| `app/tools/` | Generators for the word lists, themes, geography, equations and icons, the abbreviation lists (`wikt_abbreviations.py` and `build_retired_abbreviations.py`, which write `app/lib/retired_abbreviations.dart`), the glyph check, the donate-QR maker, and `live_check.dart` (a live Wiktionary check) |
 | `docs/paper/` | The maths of skill, luck and risk in bits, with the simulations |
 | `docs/wiki/` | These pages |
 | `docs/screenshots/` | The pictures in the README |
@@ -73,10 +82,10 @@ Actions*. You can also run it by hand from the Actions tab. The `wiki` workflow 
 `docs/wiki` to this wiki.
 
 The **CI** workflow (every pull request and push to `main`, or by hand) runs `dart analyze lib
---no-fatal-warnings`, `flutter test` and the paper's `check_tex.py`. CI and the Pages workflow pin
-Flutter 3.47.9 (`FLUTTER_VERSION` in `ci.yml`, `flutter-version` in `pages.yml`); keep them equal.
-The Android, Release and precompute workflows use the newest stable. The Android workflow builds a
-debug APK on pull requests and pushes to `main`. Pages and the release build take `DAILY_SALT` from
+--no-fatal-warnings`, `flutter test` and the paper's `check_tex.py`. CI, the Pages and the Release workflows pin
+Flutter 3.47.9 (`FLUTTER_VERSION` in `ci.yml`, `flutter-version` in `pages.yml` and `release.yml`); keep them equal.
+The Android and precompute workflows use the newest stable. The Android workflow builds a
+debug APK on pull requests and on pushes to `main` that touch `app/`. Pages, the release build and the Android debug build take `DAILY_SALT` from
 a repository secret.
 
 ## Protecting main: the release deploy key

@@ -42,7 +42,7 @@ does not count. A learn achievement wears the flags of the languages you learned
 completed, kept for good. **Tower of babel** (platinum) is earned once, when you are a completionist in every
 language there is.
 
-The page has an **all** filter beside the flags: every achievement then wears the flag of every
+The language pill at the top of the page has an **all** stop: every achievement then wears the flag of every
 language played, bright where it was earned and dim where not, with the times added up.
 
 **Language mastery** is one achievement with a badge for every language mastered: a classic win at every length
@@ -52,9 +52,12 @@ the language offers and at every tries level of the difficulty grid (8, 6, 4 and
 
 **Lex** is the hint currency (hints are in [How to play](How-to-play)). Earning a medal pays lex:
 bronze 1, silver 2, gold 3, platinum 5. Only the highest level a game earns pays, an achievement
-pays once a day in each language, and a game in which a hint was used pays nothing (your streaks
-are untouched). A **lex chip** at the top right of the page shows your balance; tap it for a
-dropdown with the total earned and this rule. You see lex after your first game. A player who
+pays once a day in each language (one that reaches a higher level the same day pays the balance: its
+medal's value less what it already paid that day), and a game in which a hint was used pays nothing
+(your streaks are untouched). A made or linked puzzle is not scored, so it pays no lex. A **lex
+chip** at the top right of the page shows your balance; tap it for a dropdown with the total earned
+and this rule. You see lex after your first game. The game summary says why an earned achievement
+paid no lex, in two small words: *hint used* or *paid today*. A player who
 already has achievements gets a one-time starting grant of the medal values they hold. The backup
 carries the balance and the ledger.
 
