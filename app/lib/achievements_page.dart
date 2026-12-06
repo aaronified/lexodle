@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'achievement_detail.dart';
 import 'motion.dart';
 
 import 'language_picker.dart';
@@ -734,66 +735,7 @@ GroupRow _achievementRow(
   Widget dim(Widget w) => locked ? Opacity(opacity: .55, child: w) : w;
 
   // a tap lists every level: its name, what it asks, and when it was earned
-  void tap() => showHairlineDialog<void>(
-    context,
-    title: a.family,
-    children: [
-      for (var i = 0; i < a.count; i++)
-        Padding(
-          key: ValueKey('detail-${a.id}-$i'),
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TablerIcon(
-                a.atLevel(i).icon,
-                size: 32,
-                color: i < done ? medalColor(c, a.levels[i].medal) : ghost,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            a.levels[i].name,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          a.levels[i].medal.name,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: medalColor(c, a.levels[i].medal),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      a.atLevel(i).description,
-                      style: const TextStyle(fontSize: 12, height: 1.4),
-                    ),
-                    if (i < done && i < st.dates.length) Caption(st.dates[i]),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      if (a.metric == 'mastered')
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, Routes.mastery);
-          },
-          child: const Text('language by language'),
-        ),
-    ],
-  );
+  void tap() => showAchievementDetail(context, a, st);
   final target = a.targetAt(next.level, languages: languages, words: words);
 
   Widget pips() => Row(

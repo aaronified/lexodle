@@ -143,6 +143,10 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// What the finished game earned.
   List<Achievement> unlocked = [];
 
+  /// What a daily opened again, and already over, earned (see game.dart).
+  Map<String, int>? _earnedPaid;
+  bool _earnedHinted = false;
+
   /// The hints bought in this game, what each revealed (in the same order),
   /// whether the tray of hints is open in place of the keyboard, and the board
   /// a quartet player has picked to hint at (null: the first one still live).
@@ -258,6 +262,24 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// A daily left half played, or finished, comes back as it was, so that
   /// closing the page cannot reroll it. Nothing is recorded again: the game was
   /// counted when it ended.
+  /// A daily opened again after it was played shows what it earned, from the
+  /// history row kept with it.
+  void _loadEarned(String date) {
+    try {
+      final row = appState.history.dailyRow(
+        date,
+        widget.bank.language.code,
+        mode,
+      );
+      if (row == null) return;
+      unlocked = earnedFrom(row.earned);
+      _earnedPaid = paidFrom(row.earned);
+      _earnedHinted = row.hinted;
+    } catch (e) {
+      appLog.w('game', 'earned: ${e.runtimeType}');
+    }
+  }
+
   void _resume() {
     final key = _saveKey;
     if (key == null) return;
@@ -287,6 +309,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       }
       _apply(g, restoring: true);
     }
+    if (_over && d != null) _loadEarned(d.date);
     if (_over || extra == null) return;
     // the hints bought are back, not paid for again
     final back = hintsFromJson(
@@ -1502,7 +1525,12 @@ class _MultiGamePageState extends State<MultiGamePage>
               ),
             const SizedBox(height: 10),
             if (appState.stepOpen('achievements'))
-              for (final a in unlocked) EarnedRow(a),
+              for (final a in unlocked)
+                EarnedRow(
+                  a,
+                  paid: _earnedPaid == null ? null : _earnedPaid![a.id] ?? 0,
+                  hinted: _earnedPaid == null ? null : _earnedHinted,
+                ),
             const Divider(),
             if (_showSummary) ...[
               const SizedBox(height: 10),

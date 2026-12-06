@@ -57,6 +57,44 @@ void main() {
     expect(find.text('paid today'), findsNothing);
   });
 
+  testWidgets('a tap opens the achievement with its levels', (tester) async {
+    appState.lex.veteran = true;
+    final a = achievements.first;
+    await show(tester, a);
+    await tester.tap(find.byKey(ValueKey('earned-${a.id}')));
+    await tester.pumpAndSettle();
+    expect(find.text(a.family), findsOneWidget);
+    for (var i = 0; i < a.count; i++) {
+      expect(find.byKey(ValueKey('detail-${a.id}-$i')), findsOneWidget);
+    }
+  });
+
+  testWidgets('a game opened again shows what it paid, not the last game', (
+    tester,
+  ) async {
+    appState.lex.veteran = true;
+    final a = achievements.first;
+    appState.lex.lastPaid
+      ..clear()
+      ..[a.id] = 9;
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: EarnedRow(a, paid: 2, hinted: false))),
+    );
+    expect(find.text('+2'), findsOneWidget);
+    expect(find.text('+9'), findsNothing);
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: EarnedRow(a, paid: 0, hinted: true))),
+    );
+    expect(find.text('hint used'), findsOneWidget);
+  });
+
+  test('what a game earned is kept with the lex it paid', () {
+    final a = achievements.first;
+    final kept = ['${a.id}:0:3', '${achievements[1].id}:0'];
+    expect(earnedFrom(kept).map((e) => e.id), contains(a.id));
+    expect(paidFrom(kept), {a.id: 3});
+  });
+
   testWidgets('before lex the row says what the achievement asks', (
     tester,
   ) async {
