@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.15.13
+
 - A tap on an earned achievement in the game summary opens its popup: every level with its medal, what it asks, and the day it was earned.
 - A daily opened again after it was played shows what it earned and the lex it paid, as the summary did when it was played (the game row keeps the lex of each level beside it).
 - Docs: the readme, the wiki and every screenshot are brought up to 0.15.12 (the screenshot test's history and solver steps follow the current screens).
