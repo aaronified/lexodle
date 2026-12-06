@@ -7,6 +7,7 @@ it to the version.
 
 ## Unreleased
 
+- Docs: the readme, the wiki and every screenshot are brought up to 0.15.12 (the screenshot test's history and solver steps follow the current screens).
 ## 0.15.12
 
 - A yellow hint never repeats what the board shows: when every letter of the word has already been guessed (found, or shown yellow), it is refused for free with "every letter of the word is already known" instead of naming a letter already on the board.
