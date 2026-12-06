@@ -1812,11 +1812,19 @@ const collectors = <Achievement>[
   ),
 ];
 
+/// The lex each level a game row kept paid (`id:level:lex`; a level with no
+/// third part paid nothing), by achievement id.
+Map<String, int> paidFrom(List<String> kept) => {
+  for (final k in kept)
+    if (k.split(':') case [final id, _, final lex])
+      if (int.tryParse(lex) case final v? when v > 0) id: v,
+};
+
 /// The achievement levels a game row kept (`id:level`), as achievements: one
 /// that is no longer there is left out.
 List<Achievement> earnedFrom(List<String> kept) => topLevels([
   for (final k in kept)
-    if (k.split(':') case [final id, final level])
+    if (k.split(':') case [final id, final level, ...])
       if (achievementById(id) case final a?)
         if (int.tryParse(level) case final i? when i >= 0 && i < a.count)
           a.atLevel(i),
@@ -3833,7 +3841,14 @@ class AppState extends ChangeNotifier {
   /// known after the game was saved), for the history to show.
   void markEarned(int gameId, List<Achievement> earned) {
     if (earned.isEmpty) return;
-    final ids = [for (final a in earned) '${a.id}:${a.level}'];
+    // (with the lex it paid, so the game can say so when it is opened again)
+    final ids = [
+      for (final a in earned)
+        if ((lex.lastPaid[a.id] ?? 0) > 0)
+          '${a.id}:${a.level}:${lex.lastPaid[a.id]}'
+        else
+          '${a.id}:${a.level}',
+    ];
     if (history.setEarned(gameId, ids)) {
       saveHistory();
       notifyListeners();

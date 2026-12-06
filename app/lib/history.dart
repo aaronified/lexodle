@@ -528,6 +528,18 @@ class History {
   /// The guesses of game [id], in order.
   List<GuessRow> guessesOf(int id) => _byGame[id] ?? const [];
 
+  /// The scored game of the daily of [date] in [lang] and [mode], if it is in
+  /// the history (the latest, when there are several).
+  GameRow? dailyRow(String date, String lang, GameMode mode) {
+    for (var i = games.length - 1; i >= 0; i--) {
+      final g = games[i];
+      if (g.daily == date && g.lang == lang && g.mode == mode && !g.unscored) {
+        return g;
+      }
+    }
+    return null;
+  }
+
   GameRow? byId(int id) {
     for (final g in games) {
       if (g.id == id) return g;

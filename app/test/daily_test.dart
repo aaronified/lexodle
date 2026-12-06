@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/daily_streak.dart';
 import 'package:lexodle/game.dart';
+import 'package:lexodle/lex_widgets.dart' show EarnedRow;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
@@ -445,6 +446,7 @@ void main() {
       await appState.load();
       // the settings say something else; the daily ignores them
       appState.setup(lang: 'fr', length: 7, tries: 3);
+      appState.lex.veteran = true;
       dailyClock = () => DateTime(2026, 10, 24, 12);
       final bank = await _bank(tester, 'fr');
       final daily = Daily.of(bank)!;
@@ -497,12 +499,16 @@ void main() {
       expect(entry.guesses, [wrong, daily.answer]);
       expect(entry.won, isTrue);
       final played = appState.stats.played;
+      final earnedRows = find.byType(EarnedRow).evaluate().length;
+      expect(earnedRows, greaterThan(0), reason: 'a first win earns something');
 
       // leaving and coming back shows the finished game, recorded only once
       await tester.pumpWidget(const SizedBox());
       await open();
       await tester.pumpAndSettle();
       expect(find.text('solved in 2 of 6'), findsOneWidget);
+      // with what it earned, as it was
+      expect(find.byType(EarnedRow), findsNWidgets(earnedRows));
       expect(appState.stats.played, played);
       expect(find.text('replay'), findsNothing);
     });

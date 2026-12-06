@@ -3,11 +3,12 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'achievement_detail.dart';
 import 'app_log.dart';
 import 'game_timer.dart';
 import 'hint_pick.dart' show HintPick;
 import 'lex.dart';
-import 'store.dart' show Achievement;
+import 'store.dart' show AchState, Achievement;
 import 'main.dart';
 import 'logic.dart';
 import 'tonal.dart';
@@ -599,42 +600,62 @@ class HintMiniRow extends StatelessWidget {
 /// a game with hints, or one already paid that day up to that level). Before lex it says what the
 /// achievement asks, as it always did.
 class EarnedRow extends StatelessWidget {
-  const EarnedRow(this.a, {super.key});
+  const EarnedRow(this.a, {super.key, this.paid, this.hinted});
   final Achievement a;
+
+  /// The lex it paid and whether the game had a hint, for a game opened again
+  /// (the lex of the game just played when null).
+  final int? paid;
+  final bool? hinted;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final lex = appState.lexUnlocked;
-    final paid = appState.lex.lastPaid[a.id] ?? 0;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          TablerIcon(a.icon, size: 30, color: c.primary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              lex ? a.title : '${a.title}  —  ${a.description}',
-              style: TextStyle(color: c.primary, fontSize: 13),
-            ),
-          ),
-          if (lex && paid > 0) ...[
-            const SizedBox(width: 8),
-            LexChip(paid, plus: true),
-          ] else if (lex) ...[
-            // nothing paid: the short reason, small and dim, where the chip is
-            const SizedBox(width: 8),
-            Text(
-              appState.lex.lastHinted ? 'hint used' : 'paid today',
-              key: const ValueKey('earned-unpaid'),
-              style: TextStyle(
-                fontSize: 11,
-                color: c.onSurface.withValues(alpha: dimAlpha),
+    final paid = this.paid ?? appState.lex.lastPaid[a.id] ?? 0;
+    // a tap opens the achievement: its levels, medals and the days earned
+    void open() {
+      try {
+        showAchievementDetail(context, a, appState.ach[a.id] ?? AchState());
+      } catch (e) {
+        appLog.w('earned', 'detail: ${e.runtimeType}');
+      }
+    }
+
+    return InkWell(
+      key: ValueKey('earned-${a.id}'),
+      onTap: open,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(
+          children: [
+            TablerIcon(a.icon, size: 30, color: c.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                lex ? a.title : '${a.title}  —  ${a.description}',
+                style: TextStyle(color: c.primary, fontSize: 13),
               ),
             ),
+            if (lex && paid > 0) ...[
+              const SizedBox(width: 8),
+              LexChip(paid, plus: true),
+            ] else if (lex) ...[
+              // nothing paid: the short reason, small and dim, where the chip is
+              const SizedBox(width: 8),
+              Text(
+                (hinted ?? appState.lex.lastHinted)
+                    ? 'hint used'
+                    : 'paid today',
+                key: const ValueKey('earned-unpaid'),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: c.onSurface.withValues(alpha: dimAlpha),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

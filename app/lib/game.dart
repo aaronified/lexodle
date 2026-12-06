@@ -269,6 +269,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   bool won = false;
   List<Achievement> unlocked = [];
 
+  /// What a daily opened again, and already over, earned: the lex each paid
+  /// (null when this game was just played) and whether it had a hint.
+  Map<String, int>? _earnedPaid;
+  bool _earnedHinted = false;
+
   /// The review's best picks for each guess, begun the moment it was made.
   var _jobs = JobQueue();
   final _analysis = <Future<Landscape>?>[];
@@ -429,6 +434,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // the replay stops at the limit, the result stays as it was stored
       won = entry.won ?? won;
     }
+    if (over && d != null) _loadEarned(d.date);
     if (over || extra == null) return;
     // the hints bought are back, not paid for again
     final back = hintsFromJson(
@@ -465,6 +471,24 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         'game',
         'the saved notes could not be restored: ${e.runtimeType}',
       );
+    }
+  }
+
+  /// A daily opened again after it was played shows what it earned, from the
+  /// history row kept with it.
+  void _loadEarned(String date) {
+    try {
+      final row = appState.history.dailyRow(
+        date,
+        widget.bank.language.code,
+        mode,
+      );
+      if (row == null) return;
+      unlocked = earnedFrom(row.earned);
+      _earnedPaid = paidFrom(row.earned);
+      _earnedHinted = row.hinted;
+    } catch (e) {
+      appLog.w('game', 'earned: ${e.runtimeType}');
     }
   }
 
@@ -1817,7 +1841,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             Caption('the $_noun was $answer'),
           const SizedBox(height: 10),
           if (appState.stepOpen('achievements'))
-            for (final a in unlocked) EarnedRow(a),
+            for (final a in unlocked)
+              EarnedRow(
+                a,
+                paid: _earnedPaid == null ? null : _earnedPaid![a.id] ?? 0,
+                hinted: _earnedPaid == null ? null : _earnedHinted,
+              ),
           const SizedBox(height: 10),
           const Divider(),
           const SizedBox(height: 10),
