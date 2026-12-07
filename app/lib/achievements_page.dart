@@ -118,12 +118,16 @@ class _AchievementsPageState extends State<AchievementsPage> {
     'blind',
     'equations',
     'mastermind',
+    'geography',
     'streaks',
+    'one time',
   ];
 
   /// The section [a] is listed in: the mode it is about, else its kind.
   static String _sectionOf(Achievement a) {
     if (a.separate) return 'streaks';
+    // a single level that pays its own lex: done once, and hard
+    if (a.count == 1 && a.levels.first.lex != null) return 'one time';
     final mode = a.tag;
     if (mode != null) {
       return switch (mode) {
@@ -133,6 +137,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
         GameMode.blind => 'blind',
         GameMode.equations => 'equations',
         GameMode.mastermind => 'mastermind',
+        GameMode.themed => 'geography',
         _ => 'general',
       };
     }
@@ -821,6 +826,13 @@ GroupRow _achievementRow(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
+      const SizedBox(height: 4),
+      Caption(
+        a.count == 1
+            ? 'pays ${lexValueAt(a, 0)} lex'
+            : 'platinum pays ${lexValueAt(a, a.count - 1)} lex',
+        key: ValueKey('payout-${a.id}'),
+      ),
       if (a.separate) ...[
         const SizedBox(height: 6),
         streakIcons,

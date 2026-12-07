@@ -1,4 +1,5 @@
 import 'medal.dart';
+import 'modes.dart' show GameMode;
 import 'store.dart';
 
 /// Lex, the hint currency (issue #89): earned with achievements, spent on
@@ -40,6 +41,46 @@ int medalValue(Medal m) => switch (m) {
   Medal.platinum => 5,
 };
 
+/// What a mode's achievements pay beyond their medal: the slow, hard modes pay
+/// more (blind and quartet double, relay half as much again).
+double lexMultiplier(GameMode? m) => switch (m) {
+  GameMode.blind || GameMode.quartet => 2,
+  GameMode.relay => 1.5,
+  _ => 1,
+};
+
+/// What [a], at its level, pays in lex: the lex its level names (a one-time
+/// achievement), else its medal's value times its mode's multiplier, rounded.
+int lexValue(Achievement a) {
+  if (a.levels.isEmpty) return medalValue(Medal.bronze);
+  final l = a.levels[a.level];
+  return l.lex ?? (medalValue(l.medal) * lexMultiplier(a.tag)).round();
+}
+
+/// What level [i] of [a] pays.
+int lexValueAt(Achievement a, int i) => lexValue(a.atLevel(i));
+
+/// What every level held would have paid under the old rule: the medal's value
+/// alone, with no multiplier and no one-time lex.
+int heldMedalValue(Iterable<Map<String, AchState>> held) {
+  var total = 0;
+  for (final states in held) {
+    for (final e in states.entries) {
+      final a = achievementById(e.key);
+      final times = e.value.times;
+      if (a == null || times <= 0) continue;
+      if (a.levels.isEmpty) {
+        total += medalValue(Medal.bronze);
+        continue;
+      }
+      for (var i = 0; i < times && i < a.count; i++) {
+        total += medalValue(a.levels[i].medal);
+      }
+    }
+  }
+  return total;
+}
+
 /// The one-time starting grant of a veteran: the sum of the [medalValue] of
 /// every achievement level already held. [held] is the achievement states
 /// (the global ones, and each language's). A level held is one below
@@ -62,7 +103,7 @@ int veteranGrant(Iterable<Map<String, AchState>> held) {
         continue;
       }
       for (var i = 0; i < times && i < a.count; i++) {
-        total += medalValue(a.levels[i].medal);
+        total += lexValueAt(a, i);
       }
     }
   }
@@ -175,6 +216,14 @@ class Lex {
     return true;
   }
 
+  /// Gives [amount] lex for levels the games kept already earned (a rule
+  /// changed, or achievements were added): once, when it is worked out.
+  void backfill(int amount, {int? now}) {
+    if (amount <= 0) return;
+    balance += amount;
+    _log(now ?? DateTime.now().millisecondsSinceEpoch, amount, 'grant');
+  }
+
   /// Pays for the achievements a finished game of [lang] earned on [today]
   /// (local date, `2026-11-13`) and returns the lex paid. Only the highest
   /// level of each achievement pays, repeats pay in full, an achievement pays
@@ -197,7 +246,7 @@ class Lex {
       final key = '$lang|${a.id}';
       final before = _paidToday(key, today);
       if (before == null) continue; // paid today, by an old save: as it was
-      final value = medalValue(a.medal);
+      final value = lexValue(a);
       if (value <= before) continue;
       final v = value - before;
       _paid[key] = '$today|$value';

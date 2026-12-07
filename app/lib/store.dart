@@ -83,7 +83,11 @@ class GameResult {
     this.largest = false,
     this.date = '',
     this.hints = const [],
+    this.ms,
   });
+
+  /// How long the game took, in milliseconds (null when it is not known).
+  final int? ms;
 
   /// The hints used in the game, by kind; a game with any pays no lex (see
   /// lex.dart) but counts for streaks and achievements as ever.
@@ -275,8 +279,12 @@ enum Track {
 /// One step of an achievement: the [medal] it earns and the number its metric
 /// has to reach.
 class Level {
-  const Level(this.medal, this.target, this.name);
+  const Level(this.medal, this.target, this.name, {this.lex});
   final Medal medal;
+
+  /// What it pays in lex when that is not what its medal and mode say (the
+  /// one-time achievements), see [lexValue].
+  final int? lex;
   final int target;
 
   /// What the achievement is called once this level is reached.
@@ -454,6 +462,7 @@ class Achievement {
       track == Track.metric &&
       hit == null &&
       !separate &&
+      !metric.startsWith('once') &&
       !const {
         'completed',
         'mastered',
@@ -482,6 +491,17 @@ class Achievement {
 /// The metrics that count up (they get a progress bar), and those that count
 /// languages (kept once for the player, not per language).
 const _counted = {
+  'beatMedian',
+  'hintFree',
+  'streakThemed',
+  'streakMastermind',
+  'winStreakQuartet',
+  'winStreakRelay',
+  'winStreakLockdown',
+  'winStreakGeo',
+  'winStreakBlind',
+  'winStreakEquation',
+  'winStreakMastermind',
   'collected',
   'saved',
   'noted',
@@ -536,6 +556,20 @@ const _counted = {
   'learnLengths',
   'learnAllThree',
 };
+
+/// The metrics that count runs: the streaks of wins, and of dailies without a
+/// hint, whose levels are each an icon and count the runs that get there.
+const _runMetrics = {
+  'streak',
+  'hintFree',
+  'winStreakQuartet',
+  'winStreakRelay',
+  'winStreakLockdown',
+  'winStreakGeo',
+  'winStreakBlind',
+  'winStreakEquation',
+  'winStreakMastermind',
+};
 const _globalMetrics = {'langs', 'mastered', 'completed', 'fullSet'};
 
 /// The counts the app keeps for the player, whatever the language, which the
@@ -564,6 +598,8 @@ const _lockdownOnly = {GameMode.lockdown};
 const _blindOnly = {GameMode.blind};
 const _equationsOnly = {GameMode.equations};
 const _mastermindOnly = {GameMode.mastermind};
+const _themedOnly = {GameMode.themed};
+final _allModes = GameMode.values.toSet();
 
 /// Every game counts as a game played and won, the two new modes too. The other
 /// achievements that read a word's length or its skill stay with [_anyMode].
@@ -872,7 +908,7 @@ final achievements = <Achievement>[
     (n) => 'win a quartet with an average skill above $n',
     'quartetSkill',
     _lv(
-      [70, 80, 85, 90],
+      [60, 70, 80, 90],
       ['steady four', 'sharp four', 'keen four', 'flawless four'],
     ),
     hit: (r, t) => r.won && r.skills.isNotEmpty && r.avgSkill > t,
@@ -1174,7 +1210,7 @@ final achievements = <Achievement>[
     (n) => 'win a blind game with an average skill above $n',
     'blindSkill',
     _lv(
-      [70, 80, 85, 90],
+      [45, 60, 75, 90],
       ['steady count', 'sharp count', 'keen count', 'flawless count'],
     ),
     hit: (r, t) => r.won && r.skills.isNotEmpty && r.avgSkill > t,
@@ -1589,6 +1625,543 @@ final achievements = <Achievement>[
     ),
     tagIcon: 'bulb',
   ),
+  Achievement.leveled(
+    'quartet_risk',
+    'dice-5',
+    'quartet risk',
+    (n) => 'win a quartet game with an average risk of $n or more',
+    'quartetRisk',
+    _lv(
+      [25, 40, 55, 70],
+      [
+        'quartet dabbler',
+        'quartet risk taker',
+        'quartet daredevil',
+        'quartet all in',
+      ],
+    ),
+    hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
+    mode: GameMode.quartet,
+  ),
+  Achievement.leveled(
+    'relay_risk',
+    'dice-5',
+    'relay race risk',
+    (n) => 'win a relay race game with an average risk of $n or more',
+    'relayRisk',
+    _lv(
+      [25, 40, 55, 70],
+      ['relay dabbler', 'relay risk taker', 'relay daredevil', 'relay all in'],
+    ),
+    hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
+    mode: GameMode.relay,
+  ),
+  Achievement.leveled(
+    'lockdown_risk',
+    'dice-5',
+    'lockdown risk',
+    (n) => 'win a lockdown game with an average risk of $n or more',
+    'lockdownRisk',
+    _lv(
+      [25, 35, 45, 60],
+      [
+        'lockdown dabbler',
+        'lockdown risk taker',
+        'lockdown daredevil',
+        'lockdown all in',
+      ],
+    ),
+    hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
+    mode: GameMode.lockdown,
+  ),
+  Achievement.leveled(
+    'geography_risk',
+    'dice-5',
+    'geography risk',
+    (n) => 'win a geography game with an average risk of $n or more',
+    'geoRisk',
+    _lv(
+      [35, 45, 55, 65],
+      [
+        'geography dabbler',
+        'geography risk taker',
+        'geography daredevil',
+        'geography all in',
+      ],
+    ),
+    hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
+    mode: GameMode.themed,
+  ),
+  Achievement.leveled(
+    'blind_risk',
+    'dice-5',
+    'blind risk',
+    (n) => 'win a blind game with an average risk of $n or more',
+    'blindRisk',
+    _lv(
+      [35, 45, 55, 65],
+      ['blind dabbler', 'blind risk taker', 'blind daredevil', 'blind all in'],
+    ),
+    hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
+    mode: GameMode.blind,
+  ),
+  Achievement.leveled(
+    'equation_risk',
+    'dice-5',
+    'equations risk',
+    (n) => 'win a equations game with an average risk of $n or more',
+    'equationRisk',
+    _lv(
+      [15, 25, 35, 50],
+      [
+        'equation dabbler',
+        'equation risk taker',
+        'equation daredevil',
+        'equation all in',
+      ],
+    ),
+    hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
+    mode: GameMode.equations,
+  ),
+  Achievement.leveled(
+    'mastermind_risk',
+    'dice-5',
+    'mastermind risk',
+    (n) => 'win a mastermind game with an average risk of $n or more',
+    'mastermindRisk',
+    _lv(
+      [15, 25, 35, 45],
+      [
+        'mastermind dabbler',
+        'mastermind risk taker',
+        'mastermind daredevil',
+        'mastermind all in',
+      ],
+    ),
+    hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
+    mode: GameMode.mastermind,
+  ),
+  Achievement.leveled(
+    'quartet_win_streak',
+    'balloon',
+    'quartet win streak',
+    (n) => 'win $n quartet games in a row',
+    'winStreakQuartet',
+    _lv(
+      [3, 7, 15, 30],
+      [
+        'quartet three straight',
+        'quartet seven straight',
+        'quartet fifteen straight',
+        'quartet thirty straight',
+      ],
+    ),
+    separate: true,
+    icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
+    mode: GameMode.quartet,
+  ),
+  Achievement.leveled(
+    'relay_win_streak',
+    'balloon',
+    'relay race win streak',
+    (n) => 'win $n relay race games in a row',
+    'winStreakRelay',
+    _lv(
+      [3, 7, 15, 30],
+      [
+        'relay three straight',
+        'relay seven straight',
+        'relay fifteen straight',
+        'relay thirty straight',
+      ],
+    ),
+    separate: true,
+    icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
+    mode: GameMode.relay,
+  ),
+  Achievement.leveled(
+    'lockdown_win_streak',
+    'balloon',
+    'lockdown win streak',
+    (n) => 'win $n lockdown games in a row',
+    'winStreakLockdown',
+    _lv(
+      [3, 7, 15, 30],
+      [
+        'lockdown three straight',
+        'lockdown seven straight',
+        'lockdown fifteen straight',
+        'lockdown thirty straight',
+      ],
+    ),
+    separate: true,
+    icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
+    mode: GameMode.lockdown,
+  ),
+  Achievement.leveled(
+    'geography_win_streak',
+    'balloon',
+    'geography win streak',
+    (n) => 'win $n geography games in a row',
+    'winStreakGeo',
+    _lv(
+      [3, 7, 15, 30],
+      [
+        'geography three straight',
+        'geography seven straight',
+        'geography fifteen straight',
+        'geography thirty straight',
+      ],
+    ),
+    separate: true,
+    icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
+    mode: GameMode.themed,
+  ),
+  Achievement.leveled(
+    'blind_win_streak',
+    'balloon',
+    'blind win streak',
+    (n) => 'win $n blind games in a row',
+    'winStreakBlind',
+    _lv(
+      [3, 7, 15, 30],
+      [
+        'blind three straight',
+        'blind seven straight',
+        'blind fifteen straight',
+        'blind thirty straight',
+      ],
+    ),
+    separate: true,
+    icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
+    mode: GameMode.blind,
+  ),
+  Achievement.leveled(
+    'equation_win_streak',
+    'balloon',
+    'equations win streak',
+    (n) => 'win $n equations games in a row',
+    'winStreakEquation',
+    _lv(
+      [3, 7, 15, 30],
+      [
+        'equation three straight',
+        'equation seven straight',
+        'equation fifteen straight',
+        'equation thirty straight',
+      ],
+    ),
+    separate: true,
+    icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
+    mode: GameMode.equations,
+  ),
+  Achievement.leveled(
+    'mastermind_win_streak',
+    'balloon',
+    'mastermind win streak',
+    (n) => 'win $n mastermind games in a row',
+    'winStreakMastermind',
+    _lv(
+      [3, 7, 15, 30],
+      [
+        'mastermind three straight',
+        'mastermind seven straight',
+        'mastermind fifteen straight',
+        'mastermind thirty straight',
+      ],
+    ),
+    separate: true,
+    icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
+    mode: GameMode.mastermind,
+  ),
+  Achievement.leveled(
+    'classic_time',
+    'clock',
+    'fastest time',
+    (n) => 'win a game in ${_timeText(n)} or less',
+    'timeClassic',
+    _lv([60, 40, 30, 20], ['brisk', 'swift', 'speedster', 'split second']),
+    hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
+    smaller: true,
+  ),
+  Achievement.leveled(
+    'quartet_time',
+    'clock',
+    'quartet fastest time',
+    (n) => 'win a quartet game in ${_timeText(n)} or less',
+    'timeQuartet',
+    _lv(
+      [180, 135, 100, 70],
+      ['four at pace', 'four at speed', 'four in a flash', 'four at once'],
+    ),
+    hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
+    smaller: true,
+    mode: GameMode.quartet,
+  ),
+  Achievement.leveled(
+    'relay_time',
+    'clock',
+    'relay race fastest time',
+    (n) => 'win a relay race game in ${_timeText(n)} or less',
+    'timeRelay',
+    _lv([165, 110, 90, 60], ['jogger', 'pacer', 'dash', 'anchor leg']),
+    hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
+    smaller: true,
+    mode: GameMode.relay,
+  ),
+  Achievement.leveled(
+    'lockdown_time',
+    'clock',
+    'lockdown fastest time',
+    (n) => 'win a lockdown game in ${_timeText(n)} or less',
+    'timeLockdown',
+    _lv(
+      [60, 40, 30, 20],
+      ['locked in', 'fast lock', 'quick lock', 'lightning lock'],
+    ),
+    hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
+    smaller: true,
+    mode: GameMode.lockdown,
+  ),
+  Achievement.leveled(
+    'geography_time',
+    'clock',
+    'geography fastest time',
+    (n) => 'win a geography game in ${_timeText(n)} or less',
+    'timeGeo',
+    _lv(
+      [120, 90, 60, 40],
+      ['wayfinder', 'trailblazer', 'navigator', 'jet-setter'],
+    ),
+    hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
+    smaller: true,
+    mode: GameMode.themed,
+  ),
+  Achievement.leveled(
+    'blind_time',
+    'clock',
+    'blind fastest time',
+    (n) => 'win a blind game in ${_timeText(n)} or less',
+    'timeBlind',
+    _lv(
+      [300, 210, 150, 100],
+      ['patient ear', 'quick ear', 'swift ear', 'instant ear'],
+    ),
+    hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
+    smaller: true,
+    mode: GameMode.blind,
+  ),
+  Achievement.leveled(
+    'equation_time',
+    'clock',
+    'equations fastest time',
+    (n) => 'win a equations game in ${_timeText(n)} or less',
+    'timeEquation',
+    _lv(
+      [150, 95, 70, 50],
+      ['quick sum', 'fast sum', 'rapid sum', 'instant sum'],
+    ),
+    hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
+    smaller: true,
+    mode: GameMode.equations,
+  ),
+  Achievement.leveled(
+    'mastermind_time',
+    'clock',
+    'mastermind fastest time',
+    (n) => 'win a mastermind game in ${_timeText(n)} or less',
+    'timeMastermind',
+    _lv(
+      [95, 60, 40, 25],
+      ['quick mind', 'fast mind', 'rapid mind', 'instant mind'],
+    ),
+    hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
+    smaller: true,
+    mode: GameMode.mastermind,
+  ),
+  Achievement.leveled(
+    'geography_streak',
+    'campfire',
+    'geography streak',
+    (n) => 'solve the geography daily $n days in a row',
+    'streakThemed',
+    _lv(
+      [3, 10, 30, 100],
+      [
+        'geography kindling',
+        'geography campfire',
+        'geography furnace',
+        'geography phoenix',
+      ],
+    ),
+    hit: (r, t) => r.daily && r.mode == GameMode.themed && r.dailyStreak == t,
+    separate: true,
+    icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
+    mode: GameMode.themed,
+  ),
+  Achievement.leveled(
+    'mastermind_streak',
+    'campfire',
+    'mastermind streak',
+    (n) => 'solve the mastermind daily $n days in a row',
+    'streakMastermind',
+    _lv(
+      [3, 10, 30, 100],
+      [
+        'mastermind kindling',
+        'mastermind campfire',
+        'mastermind furnace',
+        'mastermind phoenix',
+      ],
+    ),
+    hit: (r, t) =>
+        r.daily && r.mode == GameMode.mastermind && r.dailyStreak == t,
+    separate: true,
+    icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
+    mode: GameMode.mastermind,
+  ),
+  Achievement.leveled(
+    'geography_luck',
+    'clover',
+    'geography luck',
+    (n) => 'win a geography game with an average luck of +$n or more',
+    'geoLuck',
+    _lv(
+      [20, 40, 60, 80],
+      ['lucky find', 'charmed find', 'blessed find', 'fated find'],
+    ),
+    hit: (r, t) => r.won && r.luck != null && r.luck! >= t,
+    mode: GameMode.themed,
+  ),
+  Achievement.leveled(
+    'geography_skill',
+    'diamond',
+    'geography skill',
+    (n) => 'win a geography game with an average skill above $n',
+    'geoSkill',
+    _lv(
+      [70, 80, 85, 90],
+      ['steady map', 'sharp map', 'keen map', 'flawless map'],
+    ),
+    hit: (r, t) => r.won && r.skills.isNotEmpty && r.avgSkill > t,
+    strict: true,
+    mode: GameMode.themed,
+  ),
+  Achievement.leveled(
+    'geography_fast',
+    'bolt',
+    'geography speed',
+    (n) => 'win a geography game in $n guesses or fewer',
+    'fastestGeo',
+    _lv([5, 4, 3, 2], ['steady steps', 'good stride', 'long legs', 'teleport']),
+    hit: (r, t) => r.won && r.used <= t,
+    smaller: true,
+    mode: GameMode.themed,
+  ),
+  Achievement.leveled(
+    'beat_median',
+    'flag',
+    'beat your median',
+    (n) => n == 1
+        ? 'win faster than the median of your last 20 wins in that mode'
+        : 'win faster than the median of your last 20 wins in a mode $n times',
+    'beatMedian',
+    _lv(
+      [1, 10, 40, 100],
+      ['ahead of pace', 'pace setter', 'record chaser', 'a league of one'],
+    ),
+  ),
+  Achievement.leveled(
+    'hint_free',
+    'bulb',
+    'hint-free dailies',
+    (n) => 'solve $n dailies in a row without a hint',
+    'hintFree',
+    _lv(
+      [5, 15, 40, 100],
+      ['on my own', 'self reliant', 'unaided', 'no lamp needed'],
+    ),
+    separate: true,
+    icons: const ['bulb', 'sparkles', 'flare', 'butterfly'],
+  ),
+  Achievement.leveled(
+    'once_flawless',
+    'award',
+    'flawless run',
+    (n) =>
+        'win a game of 3 guesses or more with every guess at 99 skill or more',
+    'onceFlawless',
+    const [Level(Medal.platinum, 1, 'a perfect run', lex: 10)],
+  ),
+  Achievement.leveled(
+    'once_unlucky',
+    'dice-5',
+    'against the odds',
+    (n) => 'win a game with an average luck of -60 or worse',
+    'onceUnlucky',
+    const [Level(Medal.platinum, 1, 'against the odds', lex: 10)],
+  ),
+  Achievement.leveled(
+    'once_roller',
+    'dice-5',
+    'high roller',
+    (n) => 'win a game with an average risk of 75 or more',
+    'onceRoller',
+    const [Level(Medal.platinum, 1, 'high roller', lex: 15)],
+  ),
+  Achievement.leveled(
+    'once_lightning',
+    'bolt',
+    'lightning',
+    (n) => 'win a game in 15 seconds or less',
+    'onceLightning',
+    const [Level(Medal.platinum, 1, 'lightning', lex: 15)],
+  ),
+  Achievement.leveled(
+    'once_third_eye',
+    'flare',
+    'third eye',
+    (n) => 'win a blind game in 3 guesses or fewer',
+    'onceThirdEye',
+    const [Level(Medal.platinum, 1, 'third eye', lex: 20)],
+    mode: GameMode.blind,
+  ),
+  Achievement.leveled(
+    'once_four',
+    'crown',
+    'four at once',
+    (n) => 'win a quartet in 6 guesses or fewer',
+    'onceFour',
+    const [Level(Medal.platinum, 1, 'four at once', lex: 15)],
+    mode: GameMode.quartet,
+  ),
+  Achievement.leveled(
+    'once_baton',
+    'trophy',
+    'baton pass',
+    (n) => 'win a relay race in 6 guesses or fewer',
+    'onceBaton',
+    const [Level(Medal.platinum, 1, 'baton pass', lex: 15)],
+    mode: GameMode.relay,
+  ),
+  Achievement.leveled(
+    'once_mind',
+    'sparkles',
+    'mind reader',
+    (n) => 'win a mastermind game in 3 guesses or fewer',
+    'onceMind',
+    const [Level(Medal.platinum, 1, 'mind reader', lex: 15)],
+    mode: GameMode.mastermind,
+  ),
+  Achievement.leveled(
+    'once_equation',
+    'diamond',
+    'two to solve',
+    (n) => 'win an equations game in 2 guesses or fewer',
+    'onceEquation',
+    const [Level(Medal.platinum, 1, 'two to solve', lex: 20)],
+    mode: GameMode.equations,
+  ),
 ];
 
 /// The learn achievements of [m]: the same for every mode, each counted on its
@@ -1780,6 +2353,13 @@ List<Achievement> _learnOf(GameMode m) {
   ];
 }
 
+/// A time in seconds as a person says it: `45 seconds`, `2:15`, `5 minutes`.
+String _timeText(int n) => n < 60
+    ? '$n seconds'
+    : n % 60 == 0
+    ? '${n ~/ 60} minutes'
+    : '${n ~/ 60}:${(n % 60).toString().padLeft(2, '0')}';
+
 /// Bronze, silver, gold and platinum levels at these targets.
 List<Level> _lv(List<int> targets, List<String> names) => [
   for (final (i, t) in targets.indexed) Level(Medal.values[i], t, names[i]),
@@ -1947,6 +2527,56 @@ Metric _fastest(Set<GameMode> modes) => Metric(
 Metric _dailyStreak(GameMode mode) => Metric({
   mode,
 }, (st, r) => r.daily ? _best(st.value, r.dailyStreak.toDouble()) : st.value);
+
+/// Wins in a row in [modes]; a loss starts again.
+Metric _winStreak(Set<GameMode> modes) => Metric(modes, (st, r) {
+  st.progress = r.won ? st.progress + 1 : 0;
+  return _best(st.value, st.progress.toDouble());
+});
+
+/// The fewest seconds a win took, in [modes].
+Metric _fastestTime(Set<GameMode> modes) => Metric(modes, (st, r) {
+  final ms = r.ms;
+  if (!r.won || ms == null || ms <= 0) return st.value;
+  final secs = ms / 1000;
+  return st.value == 0 || secs < st.value ? secs : st.value;
+});
+
+/// Wins faster than the median of the last [_medianWindow] wins in the same
+/// mode (at least [_medianNeeds] of them to compare with): `seen` keeps those
+/// times as `mode:n:seconds`.
+const _medianWindow = 20;
+const _medianNeeds = 5;
+final _beatMedian = Metric(_allModes, (st, r) {
+  final ms = r.ms;
+  if (!r.won || ms == null || ms <= 0) return st.value;
+  final secs = ms / 1000;
+  final tag = '${r.mode.name}:';
+  final mine = <(int, double)>[];
+  for (final e in st.seen) {
+    if (!e.startsWith(tag)) continue;
+    final p = e.substring(tag.length).split(':');
+    final n = int.tryParse(p.first),
+        t = p.length > 1 ? double.tryParse(p[1]) : null;
+    if (n != null && t != null) mine.add((n, t));
+  }
+  mine.sort((a, b) => a.$1.compareTo(b.$1));
+  var value = st.value;
+  if (mine.length >= _medianNeeds) {
+    final times = [for (final e in mine) e.$2]..sort();
+    final mid = times.length ~/ 2;
+    final median = times.length.isOdd
+        ? times[mid]
+        : (times[mid - 1] + times[mid]) / 2;
+    if (secs < median) value += 1;
+  }
+  final next = mine.isEmpty ? 0 : mine.last.$1 + 1;
+  st.seen.add('$tag$next:${secs.toStringAsFixed(1)}');
+  if (mine.length + 1 > _medianWindow) {
+    st.seen.remove('$tag${mine.first.$1}:${mine.first.$2.toStringAsFixed(1)}');
+  }
+  return value;
+});
 
 /// The modes that have a daily.
 final _dailyModes = {
@@ -2126,6 +2756,58 @@ final metrics = <String, Metric>{
         ? st.value
         : (st.value == 0 || r.used < st.value ? r.used.toDouble() : st.value),
   ),
+  'quartetRisk': _most(_quartetOnly, (r) => r.won ? r.risk : null),
+  'winStreakQuartet': _winStreak(_quartetOnly),
+  'relayRisk': _most(_relayOnly, (r) => r.won ? r.risk : null),
+  'winStreakRelay': _winStreak(_relayOnly),
+  'lockdownRisk': _most(_lockdownOnly, (r) => r.won ? r.risk : null),
+  'winStreakLockdown': _winStreak(_lockdownOnly),
+  'geoRisk': _most(_themedOnly, (r) => r.won ? r.risk : null),
+  'winStreakGeo': _winStreak(_themedOnly),
+  'blindRisk': _most(_blindOnly, (r) => r.won ? r.risk : null),
+  'winStreakBlind': _winStreak(_blindOnly),
+  'equationRisk': _most(_equationsOnly, (r) => r.won ? r.risk : null),
+  'winStreakEquation': _winStreak(_equationsOnly),
+  'mastermindRisk': _most(_mastermindOnly, (r) => r.won ? r.risk : null),
+  'winStreakMastermind': _winStreak(_mastermindOnly),
+  'timeClassic': _fastestTime(_classicOnly),
+  'timeQuartet': _fastestTime(_quartetOnly),
+  'timeRelay': _fastestTime(_relayOnly),
+  'timeLockdown': _fastestTime(_lockdownOnly),
+  'timeGeo': _fastestTime(_themedOnly),
+  'timeBlind': _fastestTime(_blindOnly),
+  'timeEquation': _fastestTime(_equationsOnly),
+  'timeMastermind': _fastestTime(_mastermindOnly),
+  'streakThemed': _dailyStreak(GameMode.themed),
+  'streakMastermind': _dailyStreak(GameMode.mastermind),
+  'geoLuck': _most(_themedOnly, (r) => r.won ? r.luck : null),
+  'geoSkill': _most(
+    _themedOnly,
+    (r) => r.won && r.skills.isNotEmpty ? r.avgSkill : null,
+  ),
+  'fastestGeo': _fastest(_themedOnly),
+  'beatMedian': _beatMedian,
+  'hintFree': Metric(_dailyModes, (st, r) {
+    if (!r.daily) return st.value;
+    st.progress = r.won && !r.hinted ? st.progress + 1 : 0;
+    return _best(st.value, st.progress.toDouble());
+  }),
+  // the one-time ones: counted once, never again (see Achievement.cycles)
+  'onceFlawless': _count(
+    _allModes,
+    (r) => r.won && r.skills.length >= 3 && r.skills.every((s) => s >= 99),
+  ),
+  'onceUnlucky': _count(_allModes, (r) => r.won && (r.luck ?? 0) <= -60),
+  'onceRoller': _count(_allModes, (r) => r.won && (r.risk ?? 0) >= 75),
+  'onceLightning': _count(
+    _allModes,
+    (r) => r.won && r.ms != null && r.ms! > 0 && r.ms! <= 15000,
+  ),
+  'onceThirdEye': _count(_blindOnly, (r) => r.won && r.used <= 3),
+  'onceFour': _count(_quartetOnly, (r) => r.won && r.used <= 6),
+  'onceBaton': _count(_relayOnly, (r) => r.won && r.used <= 6),
+  'onceMind': _count(_mastermindOnly, (r) => r.won && r.used <= 3),
+  'onceEquation': _count(_equationsOnly, (r) => r.won && r.used <= 2),
   for (final p in playstyles) 'style_${p.id}': _style(p.id),
   'styleChanges': _count(_anyMode, (r) => r.styleChanged),
   'stylesWorn': Metric(
@@ -2401,7 +3083,7 @@ List<Achievement> advanceAchievements(
     // a game that does what a level asks counts again, once it is earned, and
     // is an unlock again; a streak counts the runs that get to each level
     final hit = a.hit;
-    final run = a.metric == 'streak';
+    final run = _runMetrics.contains(a.metric);
     if (hit != null || run) {
       ensureHits(a, st);
       for (var i = 0; i < st.times && i < a.count; i++) {
@@ -4161,9 +4843,21 @@ class AppState extends ChangeNotifier {
       // the achievements were changed to levels: once, work them all out again
       // from the games kept. The flag is kept with the rest; without it (a
       // first start of this version, or it was lost) it is done again.
-      if ((p.getInt('achievementsVersion') ?? 0) < achievementsVersion) {
+      final keptVersion = p.getInt('achievementsVersion') ?? 0;
+      if (keptVersion < achievementsVersion) {
         try {
+          // a player with lex already has what their games earned under the
+          // new rules (new achievements, new levels, the modes that pay more)
+          // given, once, less what the old rules paid for the levels held
+          final paidBefore = lex.activated && keptVersion >= 4
+              ? heldMedalValue([_globalAch, ..._langAch.values])
+              : null;
           rebuildAchievements();
+          if (paidBefore != null) {
+            final now = veteranGrant([_globalAch, ..._langAch.values]);
+            lex.backfill(now - paidBefore);
+            _saveLex();
+          }
           _w(
             'achievementsVersion',
             p.setInt('achievementsVersion', achievementsVersion),
@@ -4299,7 +4993,7 @@ class AppState extends ChangeNotifier {
 
   /// The version of the achievements kept: when it is older than this, they are
   /// worked out again from the games kept (see [rebuildAchievements]).
-  static const achievementsVersion = 4;
+  static const achievementsVersion = 5;
 
   /// Works every achievement out again from the games kept, oldest first, as
   /// if each had just been played: what was earned, on which day, and how far
@@ -4353,6 +5047,8 @@ class AppState extends ChangeNotifier {
         dailyStreak: streak,
         style: last ? styleIdOf(g.lang, g.mode) : null,
         stylesHeld: last ? stylesHeldOf(g.lang, g.mode).length : 0,
+        ms: g.ms,
+        hints: g.hinted ? const [HintKind.grey] : const [],
       );
       var played = result();
       if (g.daily.isNotEmpty) {

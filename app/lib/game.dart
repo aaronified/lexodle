@@ -1070,6 +1070,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         used: guesses.length,
         won: won,
         largest: largest,
+        ms: _ms,
         skills: [for (final m in metrics) m.skill],
         // (a reply with no chance in it has no luck to average)
         luck: largest ? null : traits.luck,
