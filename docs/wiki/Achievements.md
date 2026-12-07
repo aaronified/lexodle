@@ -1,6 +1,6 @@
 # Achievements
 
-173 achievements with 692 levels in all, saved on your device (nothing is sent anywhere). Open them from **you**; they open at game 3. Every one has a medal:
+211 achievements with 817 levels in all, saved on your device (nothing is sent anywhere). Open them from **you**; they open at game 3. Every one has a medal:
 **bronze**, **silver**, **gold** or **platinum**, and a family of them climbs in difficulty, from
 the easy version to the platinum one.
 
@@ -51,7 +51,7 @@ the language offers and at every tries level of the difficulty grid (8, 6, 4 and
 ## Lex
 
 **Lex** is the hint currency (hints are in [How to play](How-to-play)). Earning a medal pays lex:
-bronze 1, silver 2, gold 3, platinum 5. Only the highest level a game earns pays, an achievement
+bronze 1, silver 2, gold 3, platinum 5; blind and quartet pay double, relay one and a half, and a one-time achievement pays its own lex (the most difficult pay the most). Only the highest level a game earns pays, an achievement
 pays once a day in each language (one that reaches a higher level the same day pays the balance: its
 medal's value less what it already paid that day), and a game in which a hint was used pays nothing
 (your streaks are untouched). A made or linked puzzle is not scored, so it pays no lex. A **lex
@@ -60,6 +60,8 @@ and this rule. You see lex after your first game. The game summary says why an e
 paid no lex, in two small words: *hint used* or *paid today*. A player who
 already has achievements gets a one-time starting grant of the medal values they hold. The backup
 carries the balance and the ledger.
+
+Every row shows what its platinum level pays (a one-time achievement, what it pays). Every mode has luck, skill, risk taking, guess count, win streak, daily streak and time achievements; the **one time** section holds the hardest ones, earned once each.
 
 The three most recent achievements sit on top, with what they paid in lex. The list sorts by
 closest to the next level, by medal, or a to z, and a **history** button at the top right opens the

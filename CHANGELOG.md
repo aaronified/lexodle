@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Docs: the achievement counts (211, 817 levels) and the new lex rules are in the readme and the wiki.
+
 - About 35 new achievements: every mode now has luck, skill, risk taking, guess count, win streak, daily streak and time achievements, plus geography streaks, "beat your median" and a hint-free run, and nine hard one-time achievements that pay extra lex. Lex already earned is granted for them from your history.
 - Lex: blind and quartet pay double, relay one and a half. A game where a hint was used pays no lex.
 - The opening level of several achievements is lower; the platinum level is unchanged and the levels between are evenly spaced, in multiples of 5.
