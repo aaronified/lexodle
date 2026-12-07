@@ -7,7 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- About 35 new achievements: every mode now has luck, skill, risk taking, guess count, win streak, daily streak and time achievements, plus geography streaks, "beat your median" and a hint-free run, and nine hard one-time achievements that pay extra lex. Lex already earned is granted for them from your history.
+- Lex: blind and quartet pay double, relay one and a half. A game where a hint was used pays no lex.
+- The opening level of several achievements is lower; the platinum level is unchanged and the levels between are evenly spaced, in multiples of 5.
+- Every achievement row on the list shows the lex its platinum level pays (a one-time achievement shows what it pays).
 - Blind (the game and the dailies): a red dot marks only what the counts and the coloured tiles show at once, as before for a row with too many greens or yellows. A colour that only a long deduction rules out (a grey on a letter that must be yellow) is no longer given away; the player finds it. Learn > master keeps its exact dots.
+
 ## 0.15.13
 
 - A tap on an earned achievement in the game summary opens its popup: every level with its medal, what it asks, and the day it was earned.

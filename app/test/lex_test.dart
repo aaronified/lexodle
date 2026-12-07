@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/backup.dart';
 import 'package:lexodle/lex.dart';
 import 'package:lexodle/medal.dart';
+import 'package:lexodle/modes.dart';
 import 'package:lexodle/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -246,6 +247,17 @@ void main() {
       );
       expect(b.lexBalance, 3);
       expect(b.lex.activated, isTrue);
+    });
+  });
+
+  group('lex multipliers', () {
+    test('blind and quartet pay double, relay one and a half', () {
+      final a = achievementById('wins')!;
+      expect(lexMultiplier(null), 1);
+      expect(lexMultiplier(GameMode.blind), 2);
+      expect(lexMultiplier(GameMode.quartet), 2);
+      expect(lexMultiplier(GameMode.relay), 1.5);
+      expect(lexValueAt(a, a.count - 1), medalValue(Medal.platinum));
     });
   });
 }

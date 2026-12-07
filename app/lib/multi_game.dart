@@ -695,6 +695,15 @@ class _MultiGamePageState extends State<MultiGamePage>
       : game.steps.map((s) => s.luck).reduce((a, b) => a + b) /
             game.steps.length;
 
+  /// The mean risk of the guesses that had a choice, or null with none.
+  double? get _risk {
+    final ks = [
+      for (final s in game.steps)
+        if (s.risk != null) s.risk!,
+    ];
+    return ks.isEmpty ? null : ks.reduce((a, b) => a + b) / ks.length;
+  }
+
   /// Whether this practice game is already in the history (it is there once).
   bool _practiceListed = false;
 
@@ -722,6 +731,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               word: game.guesses[i],
               skill: game.steps[i].skill,
               luck: game.steps[i].luck,
+              risk: game.steps[i].risk,
             ),
         ],
         ms: _ms,
@@ -756,6 +766,8 @@ class _MultiGamePageState extends State<MultiGamePage>
         mode: mode,
         skills: [for (final s in game.steps) s.skill],
         luck: _luck,
+        risk: _risk,
+        ms: _ms,
         freeRides: game.freeRides,
         lateSingles: game.lateSingles,
         daily: d != null,
@@ -780,6 +792,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               word: game.guesses[i],
               skill: game.steps[i].skill,
               luck: game.steps[i].luck,
+              risk: game.steps[i].risk,
             ),
         ],
         daily: d?.date ?? '',
@@ -806,6 +819,8 @@ class _MultiGamePageState extends State<MultiGamePage>
             mode: mode,
             skills: [for (final s in game.steps) s.skill],
             luck: _luck,
+            risk: _risk,
+            ms: _ms,
             freeRides: game.freeRides,
             lateSingles: game.lateSingles,
             daily: d != null,

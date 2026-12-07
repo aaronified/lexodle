@@ -123,11 +123,13 @@ void main() {
         var levels = 0;
         for (final a in achievements) {
           expect(a.track, Track.metric, reason: a.id);
-          expect(a.count, 4, reason: a.id);
+          // (a one-time achievement is one platinum level that names its lex)
+          final once = a.count == 1 && a.levels.first.lex != null;
+          expect(a.count, once ? 1 : 4, reason: a.id);
           levels += a.count;
           expect(
             a.levels.map((l) => l.medal).toList(),
-            Medal.values,
+            once ? [Medal.platinum] : Medal.values,
             reason: '${a.id} climbs from bronze to platinum',
           );
           for (final i in [for (var i = 0; i < a.count; i++) i]) {
@@ -174,6 +176,16 @@ void main() {
           'streakLockdown',
           'streakBlind',
           'streakEquations',
+          'winStreakQuartet',
+          'winStreakRelay',
+          'winStreakLockdown',
+          'winStreakGeo',
+          'winStreakBlind',
+          'winStreakEquation',
+          'winStreakMastermind',
+          'streakThemed',
+          'streakMastermind',
+          'hintFree',
         ],
       );
       final s = byId('daily_streak');
@@ -635,8 +647,8 @@ void main() {
       expect(st['quartet_spare']!.times, 1);
       expect(
         st['quartet_skill']!.times,
-        2,
-        reason: '85 is above 70 and 80, not above 85',
+        3,
+        reason: '85 is above 60, 70 and 80, not above 85',
       );
     });
 
