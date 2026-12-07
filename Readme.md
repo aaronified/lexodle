@@ -100,7 +100,7 @@
       Lex is the currency of hints. Open the hint tray in any game but mastermind and hold a row to buy a hint: rule
       a letter out, name a letter that is in the word, or place one. A free hint goes first, and
       a hint, once bought, cannot be undone. A game with a hint in it pays no lex, and your streak stays safe. A game played with a hint wears a bulb in the history. Medals
-      on achievements pay lex (bronze 1, silver 2, gold 3, platinum 5), and the chip on the
+      on achievements pay lex (bronze 1, silver 2, gold 3, platinum 5; blind and quartet pay double, relay one and a half), and the chip on the
       achievements page opens what you have earned in total. Classic, lockdown, geography, quartet,
       relay, blind and equations have hints; mastermind does not.
     </td>
@@ -319,7 +319,7 @@
     <td width="40%"><img src="docs/screenshots/features/achievements.png" width="100%" alt="Achievements in English with the lex chip: tiered medals, each with its flag and a bar to the next level"></td>
     <td width="60%">
       <h3>🏅 Achievements, by language</h3>
-      173 achievements, each with four levels (bronze to platinum), each earned in a language and wearing its flag, with an all-languages
+      211 achievements (817 levels; the one-time ones have a single level) (bronze to platinum), each earned in a language and wearing its flag, with an all-languages
       view and a tower of babel for completing every language; the ones that count
       languages wear theirs. Playstyle, streak and history are kept per language too.
       <a href="https://github.com/aaronified/lexodle/wiki/Languages">Languages</a> ·
