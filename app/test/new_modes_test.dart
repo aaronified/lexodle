@@ -517,8 +517,8 @@ void main() {
         expect(fill(3, 0), isNull);
         expect(dot('helper', 3, 4), findsNothing);
         expect(fill(3, 4), isNull);
-        // the red dots are exact all the same: green then yellow on the m is
-        // fine, grey on it cannot be
+        // the game does not give a deduction away: grey on the m, which only
+        // the two guesses weighed together rule out, gets no red dot
         // (the cycle passes the green by: the counts have none)
         await tester.tap(find.byKey(const ValueKey('tile-3-0')));
         await tester.pump();
@@ -527,7 +527,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('tile-3-0')));
         await tester.pump();
         expect(fill(3, 0), markColors(scheme, Mark.absent).$1);
-        expect(dot('wrong', 3, 0), findsOneWidget);
+        expect(dot('wrong', 3, 0), findsNothing);
         await tester.pump(const Duration(seconds: 3));
       },
     );

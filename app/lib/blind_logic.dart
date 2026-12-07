@@ -94,9 +94,11 @@
 ///
 /// What is coloured for the player is a choice of the board ([BlindLevel]):
 /// the game fixes only what the obvious rules settle, the study page all that
-/// the exact search does. The red dots are exact at both levels: a colour
-/// pencilled on a tile that only the exact search settles gets one when it is
-/// not that tile's colour.
+/// the exact search does. The red dots follow the level: in the game they mark
+/// only what the counts and the coloured tiles show at once (more greens or
+/// yellows than a row's counts, a row wholly coloured against them, two greens
+/// at a place), so a colour that only a long deduction rules out is left for
+/// the player to find; on the study page they are exact.
 library;
 
 import 'dart:typed_data';
@@ -221,6 +223,12 @@ class BlindFacts {
                 : pencil[r][i],
         ],
     ];
+    // in the game the dots are the plain ones: what the counts and the
+    // coloured tiles show at once, never what only a deduction rules out
+    if (level == BlindLevel.obvious) {
+      BlindLogic._plainDots(this, p, out, _tiles);
+      return true;
+    }
     // a tile the search settled and the level leaves open: its own colour is
     // true whatever else is pencilled, any other is a conflict of one
     for (var r = 0; r < rows.length; r++) {
@@ -258,7 +266,7 @@ class BlindFacts {
       }
     }
     // (the dots found before the search gave up are true ones: they stay)
-    BlindLogic._plainDots(this, p, out);
+    BlindLogic._plainDots(this, p, out, _all);
     return false;
   }
 
@@ -451,8 +459,9 @@ abstract final class BlindLogic {
     BlindFacts f,
     List<List<Mark?>> pencil,
     List<List<bool>> out,
+    List<List<Mark?>> settled,
   ) {
-    Mark? at(int r, int i) => f._all[r][i] ?? pencil[r][i];
+    Mark? at(int r, int i) => settled[r][i] ?? pencil[r][i];
     for (var r = 0; r < f.rows.length; r++) {
       final row = f.rows[r];
       final n = row.word.length;

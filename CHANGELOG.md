@@ -7,6 +7,7 @@ it to the version.
 
 ## Unreleased
 
+- Blind (the game and the dailies): a red dot marks only what the counts and the coloured tiles show at once, as before for a row with too many greens or yellows. A colour that only a long deduction rules out (a grey on a letter that must be yellow) is no longer given away; the player finds it. Learn > master keeps its exact dots.
 ## 0.15.13
 
 - A tap on an earned achievement in the game summary opens its popup: every level with its medal, what it asks, and the day it was earned.

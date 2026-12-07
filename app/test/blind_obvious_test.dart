@@ -1,6 +1,7 @@
 // The obvious rules of a blind game: what the game itself colours for the
-// player. The exact logic (the study page) fixes more; the red dots are exact
-// at both levels.
+// player. The exact logic (the study page) fixes more, and its red dots are
+// exact; in the game the red dots are the plain ones (counts and coloured
+// tiles), so a colour only a long deduction refuses is left to the player.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/blind_pencil.dart';
 import 'package:lexodle/logic.dart';
@@ -131,13 +132,15 @@ void main() {
       expect(e.letters['s'], Mark.absent);
     });
 
-    test('the red dots are exact: a colour only the exact logic refuses', () {
+    test('the red dots follow the level: a deduction is not given away', () {
       final p = BlindPencil(5);
-      // grey on the m of minds: open in the game, and wrong
+      // grey on the m of minds: open in the game, wrong, but only a deduction
+      // says so: the game leaves it to the player
       p.put('minds', 5, 0, Mark.absent);
       expect(p.shown(f, 'minds', 5, 0), Mark.absent);
-      expect(p.wrong(f, 5, 0), isTrue);
-      expect(p.conflict(f, 5, 0), isEmpty);
+      expect(p.wrong(f, 5, 0), isFalse);
+      // the study page's exact logic colours it itself
+      expect(e.tile(5, 0), Mark.present);
       // yellow, its colour, has none
       p.clearRow('minds', 5);
       p.put('minds', 5, 0, Mark.present);
