@@ -297,6 +297,13 @@ void checkPencils(BlindFacts facts, Oracle o, Random rnd, int times) {
       pencils++;
       if (want.isNotEmpty) conflicting++;
     }
+    if (facts.level == BlindLevel.obvious) {
+      // in the game the dots are the plain ones: never a false alarm (a dot
+      // means no secret realises the pencil), but a conflict only a deduction
+      // shows is left to the player
+      if (got.isNotEmpty) expect(o.holds(pencil), isFalse, reason: what);
+      return;
+    }
     // flagged iff no secret realises the pencil
     expect(got.isNotEmpty, !o.holds(pencil), reason: what);
     // and the dots are the tiles of the minimal conflicts, no more, no less
