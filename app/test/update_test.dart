@@ -217,6 +217,24 @@ void main() {
       expect(appState.latestRelease, isNull);
     });
 
+    test(
+      'a press while the installer is thought open installs again',
+      () async {
+        await appState.load();
+        final installer = FixedApkInstaller(const [InstallEvent.installing()]);
+        final c = UpdateController(
+          check: FixedReleaseCheck(UpdateAvailable(info)),
+          installer: installer,
+        );
+        await c.update();
+        expect(c.step, UpdateStep.installing);
+        // the player cancelled in Android and no word of it reached the app
+        await c.update();
+        expect(c.step, UpdateStep.installing);
+        expect(installer.asked, hasLength(2));
+      },
+    );
+
     test('a failed install says why, and can be tried again', () async {
       await appState.load();
       final installer = FixedApkInstaller(const [
@@ -474,6 +492,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(installer.asked, hasLength(1));
       expect(find.textContaining('Android is installing'), findsOneWidget);
+      // a cancelled installer can be opened again
+      expect(find.text('install again'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const ValueKey('update-install')))
+            .onPressed,
+        isNotNull,
+      );
     });
 
     testWidgets('an offline check says so', (tester) async {

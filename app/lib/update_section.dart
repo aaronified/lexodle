@@ -115,9 +115,7 @@ Future<void> startUpdateFromToast({ScaffoldMessengerState? messenger}) async {
       ),
     );
   final c = UpdateController.shared;
-  if (c.step == UpdateStep.downloading || c.step == UpdateStep.installing) {
-    return;
-  }
+  if (c.step == UpdateStep.downloading) return;
   say('saving a backup, then downloading…');
   final r = await AutoBackup.run(
     appState,
@@ -172,11 +170,7 @@ class UpdateController extends ChangeNotifier {
   /// Looks for a newer version. A check that reached GitHub is remembered (so
   /// an automatic one waits a day); one that could not is not.
   Future<void> checkNow() async {
-    if (step == UpdateStep.checking ||
-        step == UpdateStep.downloading ||
-        step == UpdateStep.installing) {
-      return;
-    }
+    if (step == UpdateStep.checking || step == UpdateStep.downloading) return;
     step = UpdateStep.checking;
     checkFailure = null;
     installFailure = null;
@@ -213,7 +207,9 @@ class UpdateController extends ChangeNotifier {
   /// the download already kept when it is the whole file of that version, else
   /// by downloading it. A download is never made twice.
   Future<void> update() async {
-    if (step == UpdateStep.downloading || step == UpdateStep.installing) return;
+    // (while Android's installer is thought to be open, a press opens it
+    // again: it may have been closed with no word of it reaching the app)
+    if (step == UpdateStep.downloading) return;
     await checkNow();
     final r = release;
     if (step != UpdateStep.available || r == null) return;
@@ -331,6 +327,11 @@ class _UpdateSectionState extends State<UpdateSection>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // the player is in the app, so an installer left open is closed (it may
+    // have been closed while this page was not there to hear of it)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _c.appResumed();
+    });
   }
 
   @override
@@ -399,9 +400,7 @@ class _UpdateSectionState extends State<UpdateSection>
                 ? appState.latestRelease
                 : null);
         final busy =
-            _c.step == UpdateStep.checking ||
-            _c.step == UpdateStep.downloading ||
-            _c.step == UpdateStep.installing;
+            _c.step == UpdateStep.checking || _c.step == UpdateStep.downloading;
         final message = _c.installFailure != null
             ? _installMessage(_c.installFailure!)
             : _c.checkFailure != null
@@ -472,11 +471,14 @@ class _UpdateSectionState extends State<UpdateSection>
                       // a download already made needs no second backup
                       onPressed: busy
                           ? null
-                          : _c.step == UpdateStep.downloaded
+                          : _c.step == UpdateStep.downloaded ||
+                                _c.step == UpdateStep.installing
                           ? _c.update
                           : _backupThenUpdate,
                       child: Text(
-                        _c.step == UpdateStep.downloaded
+                        _c.step == UpdateStep.installing
+                            ? 'install again'
+                            : _c.step == UpdateStep.downloaded
                             ? 'install'
                             : _c.installFailure != null
                             ? 'try again'

@@ -7,6 +7,7 @@ it to the version.
 
 ## Unreleased
 
+- Update: after cancelling Android's installer the buttons are no longer stuck. While the installer is thought open the update button reads "install again" and opens it again with no new download, and opening the settings clears the stale "Android is installing it" note.
 ## 0.16.1
 
 - A day played opens from the streak as it ended, whatever its age: finished dailies are now kept (an unfinished one is still forgotten after a week), and a day from before that is played back from the history.
