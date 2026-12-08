@@ -201,7 +201,10 @@ void main() {
     final g = await tester.startGesture(
       tester.getCenter(find.byKey(const ValueKey('sw-swipe'))),
     );
-    await g.moveBy(const Offset(-70, 0));
+    // (a swipe is many small moves: a tap on a day must not take one)
+    await g.moveBy(const Offset(-30, 0));
+    await tester.pump();
+    await g.moveBy(const Offset(-40, 0));
     await tester.pump();
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('sw-header-mode')).first).dx,
@@ -298,41 +301,42 @@ void main() {
     expect(enabled(tester, 'sw-month-prev'), isFalse);
   });
 
-  testWidgets('a day with a kept game can be opened, the others cannot', (
+  testWidgets('every day up to today opens, a day to come does not', (
     tester,
   ) async {
-    appState.history.add(
-      at: 1,
-      lang: 'en',
-      mode: GameMode.classic,
-      length: 5,
-      tries: 6,
-      pool: 100,
-      answers: const ['crane'],
-      won: true,
-      daily: '2026-11-11',
-      guesses: const [GuessRow(game: 0, n: 0, word: 'crane', skill: 80)],
-    );
-    appState.history.add(
-      at: 2,
-      lang: 'en',
-      mode: GameMode.classic,
-      length: 5,
-      tries: 6,
-      pool: 100,
-      answers: const ['crane'],
-      won: true,
-      daily: '2026-11-12',
-      guesses: const [],
-    );
     await openMonth(tester);
-    // solved with a kept game with guesses: opens
-    expect(find.byKey(const ValueKey('sw-open-2026-11-11')), findsOneWidget);
-    // solved but nothing to review, not played, to come: no
-    expect(find.byKey(const ValueKey('sw-open-2026-11-12')), findsNothing);
-    expect(find.byKey(const ValueKey('sw-open-2026-11-10')), findsNothing);
+    // solved, solved, missed, not played: all open
+    for (final d in ['11', '12', '09', '10']) {
+      expect(find.byKey(ValueKey('sw-open-2026-11-$d')), findsOneWidget);
+    }
+    // to come: no
     expect(find.byKey(const ValueKey('sw-open-2026-11-20')), findsNothing);
-    // a solved day with no game kept at all
-    expect(find.byKey(const ValueKey('sw-open-2026-11-09')), findsNothing);
+  });
+
+  testWidgets('a day missed opens as practice, a day played as it ended', (
+    tester,
+  ) async {
+    final seen = <Object?>[];
+    await tester.binding.setSurfaceSize(const Size(420, 1200));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: SingleChildScrollView(child: StreakWeek())),
+        onGenerateRoute: (s) {
+          seen.add(s.arguments);
+          return MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(),
+            settings: s,
+          );
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sw-month-toggle')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sw-open-2026-11-09')));
+    await tester.pumpAndSettle();
+    final day = seen.single as DailyDay;
+    expect(day.date, '2026-11-09');
+    expect(day.practice, isTrue);
   });
 }

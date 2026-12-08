@@ -7,6 +7,7 @@ import 'main.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart';
 import 'open_review.dart';
+import 'routes.dart' show Routes;
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -132,6 +133,45 @@ class _StreakWeekState extends State<StreakWeek>
       if (mounted) showToast(context, 'could not open that day');
     } finally {
       _opening = false;
+    }
+  }
+
+  /// A tap on a day of the streak: a day played (and still kept) opens its
+  /// game as it ended, an older one its review; a day missed or left unfinished
+  /// opens as practice (nothing counts), and today as the daily itself.
+  Future<void> _tapDay(
+    String lang,
+    GameMode mode,
+    String date,
+    _Mark m,
+    String today,
+  ) async {
+    if (_opening) return;
+    try {
+      final played = m == _Mark.solved || m == _Mark.double || m == _Mark.lost;
+      final navigator = Navigator.of(context);
+      final entry = appState.dailyFor(lang, date, mode);
+      final kept = dailyGamesOf(appState.history, lang, mode)[date];
+      if (played && entry != null && entry.over) {
+        await navigator.pushNamed(
+          Routes.daily,
+          arguments: DailyDay(mode, date),
+        );
+      } else if (played &&
+          kept != null &&
+          appState.history.guessesOf(kept.id).isNotEmpty) {
+        await _openDay(lang, mode, date);
+      } else if (date == today) {
+        await navigator.pushNamed(Routes.daily, arguments: mode);
+      } else {
+        await navigator.pushNamed(
+          Routes.daily,
+          arguments: DailyDay(mode, date, practice: true),
+        );
+      }
+    } catch (e) {
+      appLog.w('streak_week', 'could not open a day: ${e.runtimeType}');
+      if (mounted) showToast(context, 'could not open that day');
     }
   }
 
@@ -532,6 +572,7 @@ class _StreakWeekState extends State<StreakWeek>
               'week',
               date,
               mark: true,
+              onTap: () => _tapDay(lang, mode, date, markOf(date), today),
               top: dim(dailyLetter(date)),
               bottom: withBulb(date, flames('w-$date', markOf(date), 22), 22),
             ),
@@ -569,9 +610,6 @@ class _StreakWeekState extends State<StreakWeek>
       setState(() => _viewing = DateTime.utc(view!.year, view.month + by, 1));
     }
 
-    // the days that have a game to open
-    final kept = _month ? dailyGamesOf(appState.history, lang, mode) : const {};
-
     Widget monthGrid() {
       final d = view;
       if (d == null) return const SizedBox.shrink();
@@ -605,20 +643,12 @@ class _StreakWeekState extends State<StreakWeek>
                       // days still to come have no mark, only their number
                       final past = date.compareTo(today) <= 0;
                       final m = markOf(date);
-                      final game = kept[date];
-                      final canOpen =
-                          past &&
-                          game != null &&
-                          (m == _Mark.solved ||
-                              m == _Mark.double ||
-                              m == _Mark.lost) &&
-                          appState.history.guessesOf(game.id).isNotEmpty;
                       return cell(
                         'month',
                         date,
                         mark: past,
-                        onTap: canOpen
-                            ? () => _openDay(lang, mode, date)
+                        onTap: past
+                            ? () => _tapDay(lang, mode, date, m, today)
                             : null,
                         top: past
                             ? flames('m-$date', markOf(date), 20)

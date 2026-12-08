@@ -435,6 +435,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       won = entry.won ?? won;
     }
     if (over && d != null) _loadEarned(d.date);
+    // a finished blind daily shows the colours it was left with
+    if (over && blind && extra != null) _restoreColours(extra);
     if (over || extra == null) return;
     // the hints bought are back, not paid for again
     final back = hintsFromJson(
@@ -450,18 +452,24 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       _hints = restoreHints(back, guesses: guesses.length);
     }
     // the row, its locks and a blind game's colours as they were left
+    _restoreColours(extra, row: true);
+  }
+
+  /// Puts back a blind game's colours (the pencil and the notes), and with
+  /// [row] the typed row with its locks.
+  void _restoreColours(Map<String, dynamic> extra, {bool row = false}) {
     try {
       final inp = extra['in'];
-      if (inp is Map) input.restore(inp.cast<String, dynamic>());
+      if (row && inp is Map) input.restore(inp.cast<String, dynamic>());
       final pen = extra['p'];
       if (pen is Map) pencil.restore(pen.cast<String, dynamic>());
       final n = extra['n'];
       if (n is List && n.length == notes.length) {
         for (var r = 0; r < notes.length; r++) {
-          final row = n[r] as List;
-          if (row.length != length) continue;
+          final cells = n[r] as List;
+          if (cells.length != length) continue;
           for (var i = 0; i < length; i++) {
-            final v = row[i] as int;
+            final v = cells[i] as int;
             notes[r][i] = v < 0 ? null : Mark.values[v];
           }
         }
@@ -511,7 +519,14 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     final key = _saveKey;
     if (key == null) return;
     if (over) {
-      appState.clearProgress(key);
+      // a blind daily keeps the colours the player pencilled, to show again
+      // when the day is opened later (nothing else of it is kept)
+      final d = _daily;
+      if (blind && d != null && d.date.isNotEmpty) {
+        appState.saveProgress(key, {'p': pencil.toJson(), 'n': _notesJson()});
+      } else {
+        appState.clearProgress(key);
+      }
       return;
     }
     appState.saveProgress(key, {
@@ -526,11 +541,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       'p': pencil.toJson(),
       // the hints bought, so a resumed game keeps them (and is not charged again)
       if (_picks.isNotEmpty) 'hints': hintsToJson(_picks),
-      'n': [
-        for (final row in notes) [for (final m in row) m?.index ?? -1],
-      ],
+      'n': _notesJson(),
     }, ms: _timer.elapsedMs);
   }
+
+  List<List<int>> _notesJson() => [
+    for (final row in notes) [for (final m in row) m?.index ?? -1],
+  ];
 
   /// The messenger the game's toasts (a hint bought) go to, kept to clear them
   /// when the game ends or is left: a toast must not outlive its game.
