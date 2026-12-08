@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.16.0
+
 - Docs: the achievement counts (211, 817 levels) and the new lex rules are in the readme and the wiki.
 
 - About 35 new achievements: every mode now has luck, skill, risk taking, guess count, win streak, daily streak and time achievements, plus geography streaks, "beat your median" and a hint-free run, and nine hard one-time achievements that pay extra lex. Lex already earned is granted for them from your history.
