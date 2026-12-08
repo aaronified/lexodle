@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.16.1
+
 - A day played opens from the streak as it ended, whatever its age: finished dailies are now kept (an unfinished one is still forgotten after a week), and a day from before that is played back from the history.
 - A blind daily opened again later keeps the colours the player had pencilled on its tiles.
 - A tap on a day of the streak (the week or the month) opens it: a day played shows its game as it ended (a day older than a week, its review), and a day missed or left unfinished opens as practice, which counts for no streak, statistics, achievement or lex.
