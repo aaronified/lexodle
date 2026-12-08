@@ -55,7 +55,7 @@ import 'words.dart';
 /// The scores in it are provisional until the review has analysed each step,
 /// which it does itself when no analysis is given.
 GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
-  final answer = g.answers.first;
+  var answer = g.answers.first;
   final blind = g.mode == GameMode.blind;
   final drawn = lawOfGame(bank, g);
   var eligible = drawn.eligible;
@@ -69,6 +69,9 @@ GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
   final befores = <List<String>>[];
   for (var i = 0; i < rows.length; i++) {
     final word = rows[i].word;
+    if (g.mode == GameMode.equations) {
+      answer = settledEquation(answer, word, guesses, marks);
+    }
     final m = evaluate(answer, word, blind: blind);
     final after = filterEligible(eligible, word, m, blind: blind);
     final mastermind = g.mode == GameMode.mastermind;

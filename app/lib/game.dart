@@ -911,6 +911,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               : mastermindReply(eligible, word, _rng));
       if (m.every((x) => x == Mark.correct)) answer = word;
     } else {
+      // an equation that is the answer with only what is commutative moved,
+      // and that every clue so far allows, is the answer
+      if (equations) {
+        answer = settledEquation(answer, word, guesses, marks);
+      }
       m = evaluate(answer, word, blind: blind);
     }
     if (!restoring) _startFlip(Map.of(keyMarks));

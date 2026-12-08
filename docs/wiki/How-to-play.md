@@ -150,7 +150,7 @@ The mode switch goes classic, quartet, relay race, lockdown, blind, equations, m
 true equation with one `=`, a sum on the left and one whole number on the right, read with the usual
 order of operations (no leading zeros, no sign in front of a number, and no lone 0, so `10` is fine).
 The colours work as in classic. It has 6, 7 or 8 tiles and its own tries grid (easy 7, normal 5, hard 4, brutal 3; a fresh install plays 6 until you pick), fewer than a word because a guess can test many numbers at once,
-and no helper. Its guesses are scored for skill and luck and reviewed after the game, as words are (the first, slowest score is worked out on another thread when the game starts and kept for the next game). It has a **daily**: 8 tiles, 5 tries, the same equation in every
+and no helper. A guess that is the answer with only what is commutative moved (`92×6=552` for `6×92=552`, `3+4×5` for `4×5+3`) wins too, when every clue so far allows it, so a try is not lost to the other order. Its guesses are scored for skill and luck and reviewed after the game, as words are (the first, slowest score is worked out on another thread when the game starts and kept for the next game). It has a **daily**: 8 tiles, 5 tries, the same equation in every
 language.
 
 **Mastermind**: no word is chosen. Each guess is answered as a word still possible

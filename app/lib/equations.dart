@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import 'analysis_worker.dart' show warmOpening;
+import 'logic.dart' show Mark, evaluate;
 import 'modes.dart' show GameMode;
 import 'words.dart';
 
@@ -161,4 +162,72 @@ String? equationProblem(String s) {
     (a, b) = norm(a, b);
   }
   return (a, b);
+}
+
+/// The left of [eq] with its terms and factors put in no order: each term is
+/// its sign with the factors multiplied and the factors divided by, each kept
+/// as a sorted list. Two equations with the same form differ only by what is
+/// commutative (`6*92=552` and `92*6=552`, `3+4*5=23` and `4*5+3=23`).
+String? _commutativeForm(String eq) {
+  final sides = eq.split('=');
+  if (sides.length != 2) return null;
+  final tokens = RegExp(r'\d+|[-+*/]').allMatches(sides[0]).map((m) => m[0]!);
+  final t = tokens.toList();
+  if (t.join() != sides[0] || t.length.isEven) return null;
+  final terms = <String>[];
+  var sign = '+';
+  var times = <String>[t[0]];
+  var over = <String>[];
+  void close() {
+    terms.add('$sign${(times..sort()).join(',')}/${(over..sort()).join(',')}');
+  }
+
+  for (var i = 1; i < t.length; i += 2) {
+    final n = t[i + 1];
+    switch (t[i]) {
+      case '*':
+        times.add(n);
+      case '/':
+        over.add(n);
+      default:
+        close();
+        sign = t[i];
+        times = [n];
+        over = [];
+    }
+  }
+  close();
+  return '${(terms..sort()).join(';')}=${sides[1]}';
+}
+
+/// Whether [a] and [b], two different equations, are one another with only
+/// what is commutative moved (the numbers of a sum or of a product in another
+/// order).
+bool commutativeVariant(String a, String b) {
+  if (a == b) return false;
+  final fa = _commutativeForm(a);
+  return fa != null && fa == _commutativeForm(b);
+}
+
+/// The answer of an equations game once [guess] is made: [guess] itself when it
+/// is a commutative variant of [answer] that every earlier clue allows (it is
+/// then as right as the answer, and a player who could not tell the two apart
+/// must not lose a try to the other order), else [answer]. [before] are the
+/// guesses made before it, with the [marks] they were given.
+String settledEquation(
+  String answer,
+  String guess,
+  List<String> before,
+  List<List<Mark>> marks,
+) {
+  if (!commutativeVariant(answer, guess)) return answer;
+  for (var i = 0; i < before.length; i++) {
+    final m = evaluate(guess, before[i]);
+    final seen = marks[i];
+    if (m.length != seen.length) return answer;
+    for (var k = 0; k < m.length; k++) {
+      if (m[k] != seen[k]) return answer;
+    }
+  }
+  return guess;
 }
