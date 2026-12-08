@@ -136,8 +136,7 @@ class _StreakWeekState extends State<StreakWeek>
     }
   }
 
-  /// A tap on a day of the streak: a day played (and still kept) opens its
-  /// game as it ended, an older one its review; a day missed or left unfinished
+  /// A tap on a day of the streak: a day played opens its game as it ended; a day missed or left unfinished
   /// opens as practice (nothing counts), and today as the daily itself.
   Future<void> _tapDay(
     String lang,
@@ -157,10 +156,27 @@ class _StreakWeekState extends State<StreakWeek>
           Routes.daily,
           arguments: DailyDay(mode, date),
         );
-      } else if (played &&
-          kept != null &&
-          appState.history.guessesOf(kept.id).isNotEmpty) {
-        await _openDay(lang, mode, date);
+      } else if (played && kept != null) {
+        // a day played before finished days were kept: played back from the
+        // history, as it ended
+        final words = [
+          for (final r in appState.history.guessesOf(kept.id)) r.word,
+        ];
+        if (words.isEmpty) {
+          await _openDay(lang, mode, date);
+        } else {
+          await navigator.pushNamed(
+            Routes.daily,
+            arguments: DailyDay(
+              mode,
+              date,
+              answers: kept.answers,
+              replay: words,
+              length: kept.length,
+              tries: kept.tries,
+            ),
+          );
+        }
       } else if (date == today) {
         await navigator.pushNamed(Routes.daily, arguments: mode);
       } else {

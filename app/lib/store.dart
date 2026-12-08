@@ -3564,8 +3564,8 @@ class AppState extends ChangeNotifier {
     GameMode mode = GameMode.classic,
   ]) => daily[_dailyEntryKey(lang, date, mode)];
 
-  /// Saves the progress of the daily [lang] has on [date], and forgets days
-  /// more than a week older than it.
+  /// Saves the progress of the daily [lang] has on [date], and forgets the
+  /// unfinished days more than a week older than it.
   void saveDaily(
     String lang,
     String date,
@@ -3579,9 +3579,12 @@ class AppState extends ChangeNotifier {
       won,
       hearts,
     );
+    // a day left unfinished is forgotten after a week; a finished one is kept,
+    // to open again as it ended
     final oldest = dailyShift(date, -7);
     daily.removeWhere(
-      (k, _) => k.substring(k.indexOf('|') + 1).compareTo(oldest) < 0,
+      (k, e) =>
+          !e.over && k.substring(k.indexOf('|') + 1).compareTo(oldest) < 0,
     );
     try {
       _w(
@@ -3619,8 +3622,12 @@ class AppState extends ChangeNotifier {
     progress[key] = ms == null ? state : {...state, 'ms': ms};
     if (key.startsWith('d|')) {
       final oldest = dailyShift(dailyDate(), -7);
+      // (a finished blind daily keeps its colours: it has no guesses kept)
       progress.removeWhere(
-        (k, _) => k.startsWith('d|') && k.split('|')[2].compareTo(oldest) < 0,
+        (k, v) =>
+            k.startsWith('d|') &&
+            v.containsKey('g') &&
+            k.split('|')[2].compareTo(oldest) < 0,
       );
     }
     _writeProgress();
