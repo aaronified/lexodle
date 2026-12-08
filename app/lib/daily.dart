@@ -261,6 +261,16 @@ List<Mark> mastermindDailyReply(
 }
 
 /// Today's (or [date]'s) daily: the date and its answer.
+/// A day of the dailies to open from the streak: the daily of [mode] on [date].
+/// With [practice] it is played again for nothing (a day missed or left
+/// unfinished): no streak, statistics, achievements or lex.
+class DailyDay {
+  const DailyDay(this.mode, this.date, {this.practice = false});
+  final GameMode mode;
+  final String date;
+  final bool practice;
+}
+
 class Daily {
   const Daily(
     this.date,

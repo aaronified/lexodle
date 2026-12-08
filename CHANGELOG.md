@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- A blind daily opened again later keeps the colours the player had pencilled on its tiles.
+- A tap on a day of the streak (the week or the month) opens it: a day played shows its game as it ended (a day older than a week, its review), and a day missed or left unfinished opens as practice, which counts for no streak, statistics, achievement or lex.
 ## 0.16.0
 
 - Docs: the achievement counts (211, 817 levels) and the new lex rules are in the readme and the wiki.

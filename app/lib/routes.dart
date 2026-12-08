@@ -160,14 +160,19 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       // each mode has a daily of its own: the route argument names it, and
       // the mode in view (the free play one) is only the default
       final arg = settings.arguments;
-      final dailyMode = arg is GameMode ? arg : appState.mode;
+      final day = arg is DailyDay ? arg : null;
+      final dailyMode = day != null
+          ? day.mode
+          : arg is GameMode
+          ? arg
+          : appState.mode;
       return page(
         BankGate(
           places: dailyMode == GameMode.themed,
           equations: dailyMode == GameMode.equations,
           builder: (bank) {
             if (dailyMode.multi) {
-              final m = DailyMulti.of(bank, dailyMode);
+              final m = DailyMulti.of(bank, dailyMode, day?.date);
               // (an answer of a day before the words that are no words were
               // taken out is still a guess for that day)
               var b = bank;
@@ -176,15 +181,20 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
               }
               return m == null
                   ? const HomeSwitch()
-                  : MultiGamePage(bank: b, daily: m);
+                  : MultiGamePage(
+                      bank: b,
+                      daily: m,
+                      practice: day?.practice ?? false,
+                    );
             }
-            final d = Daily.of(bank, null, dailyMode);
+            final d = Daily.of(bank, day?.date, dailyMode);
             return d == null
                 ? const HomeSwitch()
                 : GamePage(
                     bank: d.answer.isEmpty ? bank : bank.withWord(d.answer),
                     daily: d,
                     mode: dailyMode,
+                    practice: day?.practice ?? false,
                   );
           },
         ),

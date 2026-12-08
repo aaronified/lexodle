@@ -72,7 +72,7 @@
     <td width="60%">
       <h3>📅 A daily word, in every language</h3>
       Everyone gets the same word on the same date, with no server picking it. Each language has
-      its own streak and calendar (back through the months, and any day with a kept game opens its review), and the day is checked against the hosting server's clock so
+      its own streak and calendar (back through the months; a tap on a day opens it: as it ended if played, as practice if missed), and the day is checked against the hosting server's clock so
       the device date cannot be wound forward.
       <a href="https://github.com/aaronified/lexodle/wiki/Daily-word">How it works</a>.
     </td>
