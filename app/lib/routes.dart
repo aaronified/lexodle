@@ -171,8 +171,19 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
           places: dailyMode == GameMode.themed,
           equations: dailyMode == GameMode.equations,
           builder: (bank) {
+            // a day whose save is gone is played back from the history
+            final back =
+                day != null && day.replay.isNotEmpty && day.answers.isNotEmpty;
             if (dailyMode.multi) {
-              final m = DailyMulti.of(bank, dailyMode, day?.date);
+              final m = back
+                  ? DailyMulti(
+                      day.date,
+                      dailyMode,
+                      day.answers,
+                      length: day.length,
+                      tries: day.tries,
+                    )
+                  : DailyMulti.of(bank, dailyMode, day?.date);
               // (an answer of a day before the words that are no words were
               // taken out is still a guess for that day)
               var b = bank;
@@ -184,17 +195,26 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
                   : MultiGamePage(
                       bank: b,
                       daily: m,
-                      practice: day?.practice ?? false,
+                      practice: back || (day?.practice ?? false),
+                      replay: back ? day.replay : const [],
                     );
             }
-            final d = Daily.of(bank, day?.date, dailyMode);
+            final d = back
+                ? Daily(
+                    day.date,
+                    day.answers.first,
+                    length: day.length,
+                    tries: day.tries,
+                  )
+                : Daily.of(bank, day?.date, dailyMode);
             return d == null
                 ? const HomeSwitch()
                 : GamePage(
                     bank: d.answer.isEmpty ? bank : bank.withWord(d.answer),
                     daily: d,
                     mode: dailyMode,
-                    practice: day?.practice ?? false,
+                    practice: back || (day?.practice ?? false),
+                    replay: back ? day.replay : const [],
                   );
           },
         ),

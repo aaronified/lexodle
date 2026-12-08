@@ -265,10 +265,25 @@ List<Mark> mastermindDailyReply(
 /// With [practice] it is played again for nothing (a day missed or left
 /// unfinished): no streak, statistics, achievements or lex.
 class DailyDay {
-  const DailyDay(this.mode, this.date, {this.practice = false});
+  const DailyDay(
+    this.mode,
+    this.date, {
+    this.practice = false,
+    this.answers = const [],
+    this.replay = const [],
+    this.length = dailyLength,
+    this.tries = dailyTries,
+  });
   final GameMode mode;
   final String date;
   final bool practice;
+
+  /// A day whose save is gone (played before finished days were kept): its
+  /// answers, guesses, length and tries from the history, played back at once.
+  final List<String> answers;
+  final List<String> replay;
+  final int length;
+  final int tries;
 }
 
 class Daily {

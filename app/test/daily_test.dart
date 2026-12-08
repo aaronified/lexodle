@@ -640,6 +640,48 @@ void main() {
       expect(appState.dailyLogOf('fr').containsKey('2026-10-20'), isFalse);
     });
 
+    testWidgets('a day whose save is gone is played back from the history', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1700));
+      await appState.load();
+      appState.setup(lang: 'fr');
+      appState.lex.veteran = true;
+      dailyClock = () => DateTime(2026, 10, 24, 12);
+      final bank = await _bank(tester, 'fr');
+      final daily = Daily.of(bank, '2026-10-02')!;
+      final wrong = bank
+          .answers(dailyLength)
+          .take(dailyAnswers)
+          .firstWhere((w) => w != daily.answer);
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: Routes.daily,
+          onGenerateRoute: (s) => onGenerateRoute(
+            RouteSettings(
+              name: Routes.daily,
+              arguments: DailyDay(
+                GameMode.classic,
+                '2026-10-02',
+                answers: [daily.answer],
+                replay: [wrong, daily.answer],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('solved in 2'), findsOneWidget);
+    });
+
+    test('a finished day is kept past a week, an unfinished one is not', () {
+      appState.saveDaily('fr', '2026-10-01', ['crane'], won: true);
+      appState.saveDaily('fr', '2026-10-02', ['crane']);
+      appState.saveDaily('fr', '2026-10-24', ['crane']);
+      expect(appState.dailyFor('fr', '2026-10-01')?.over, isTrue);
+      expect(appState.dailyFor('fr', '2026-10-02'), isNull);
+    });
+
     testWidgets('a damaged save is ignored rather than breaking the game', (
       tester,
     ) async {
