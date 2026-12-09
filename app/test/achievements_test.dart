@@ -528,4 +528,22 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('lex-drop')), findsNothing);
   });
+
+  test('level texts read well: a count comes before the thing counted', () {
+    for (final a in achievements) {
+      for (var i = 0; i < a.count; i++) {
+        final d = a.atLevel(i).description;
+        for (final bad in [
+          ' times',
+          'race race',
+          'a equation',
+          'equations game',
+          'race game',
+          'quartet game',
+        ]) {
+          expect(d, isNot(contains(bad)), reason: '${a.id} level $i: $d');
+        }
+      }
+    }
+  });
 }

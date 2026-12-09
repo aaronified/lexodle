@@ -648,7 +648,7 @@ final achievements = <Achievement>[
     'last try',
     (n) => n == 1
         ? 'win on your very last try (4+ tries)'
-        : 'win on your very last try $n times',
+        : 'win $n games on your very last try (4+ tries)',
     'lastTry',
     _lv(
       [1, 10, 30, 100],
@@ -880,7 +880,7 @@ final achievements = <Achievement>[
     'last gasp',
     (n) => n == 1
         ? 'win a quartet on your very last try'
-        : 'win a quartet on your very last try $n times',
+        : 'win $n quartets on your very last try',
     'quartetLast',
     _lv(
       [1, 5, 20, 50],
@@ -934,7 +934,7 @@ final achievements = <Achievement>[
     'luckiest man alive',
     (n) => n == 1
         ? 'win a quartet or a relay race with one guess for each word'
-        : 'win a quartet or a relay race with one guess for each word $n times',
+        : 'win $n quartets or relay races with one guess for each word',
     'oneEach',
     _lv(
       [1, 3, 10, 25],
@@ -952,7 +952,7 @@ final achievements = <Achievement>[
     'baton pass',
     (n) => n == 1
         ? 'win a relay race with one guess for each of the last 3 words'
-        : 'win a relay race with one guess for each of the last 3 words $n times',
+        : 'win $n relay races with one guess for each of the last 3 words',
     'relayChain',
     _lv(
       [1, 5, 15, 40],
@@ -966,7 +966,7 @@ final achievements = <Achievement>[
     'domino',
     (n) => n == 1
         ? 'win a quartet with one guess for each of the last 3 words'
-        : 'win a quartet with one guess for each of the last 3 words $n times',
+        : 'win $n quartets with one guess for each of the last 3 words',
     'quartetChain',
     _lv(
       [1, 5, 15, 40],
@@ -992,7 +992,7 @@ final achievements = <Achievement>[
     'photo finish',
     (n) => n == 1
         ? 'win a relay race on your very last try'
-        : 'win a relay race on your very last try $n times',
+        : 'win $n relay races on your very last try',
     'relayLast',
     _lv(
       [1, 5, 20, 50],
@@ -1006,7 +1006,7 @@ final achievements = <Achievement>[
     'free ride',
     (n) => n == 1
         ? 'win a relay race with a word solved the moment it opened'
-        : 'win a relay race with a word solved the moment it opened $n times',
+        : 'win $n relay races with a word solved the moment it opened',
     'relayFree',
     _lv([1, 5, 20, 50], ['free ride', 'easy rider', 'joyride', 'grand tour']),
     mode: GameMode.relay,
@@ -1015,7 +1015,7 @@ final achievements = <Achievement>[
     'relay_fast',
     'bolt',
     'relay race speed',
-    (n) => 'win a relay race race in $n guesses or fewer',
+    (n) => 'win a relay race in $n guesses or fewer',
     'fastestRelay',
     _lv([8, 7, 6, 5], ['steady runner', 'good pace', 'fast legs', 'sprinter']),
     hit: (r, t) => r.won && r.used <= t,
@@ -1067,7 +1067,7 @@ final achievements = <Achievement>[
     'clean sheet',
     (n) => n == 1
         ? 'win a lockdown game with every heart (3 or more hearts)'
-        : 'win a lockdown game with every heart $n times (3 or more hearts)',
+        : 'win $n lockdown games with every heart (3 or more hearts)',
     'lockdownFlawless',
     _lv([1, 5, 20, 50], ['spotless', 'clean sheet', 'untouchable', 'unbroken']),
     mode: GameMode.lockdown,
@@ -1078,7 +1078,7 @@ final achievements = <Achievement>[
     'last heart',
     (n) => n == 1
         ? 'win a lockdown game with one heart left (3 or more hearts)'
-        : 'win a lockdown game with one heart left $n times (3 or more hearts)',
+        : 'win $n lockdown games with one heart left (3 or more hearts)',
     'lockdownLastHeart',
     _lv(
       [1, 5, 15, 40],
@@ -1092,7 +1092,7 @@ final achievements = <Achievement>[
     'sudden death',
     (n) => n == 1
         ? 'win a lockdown game with a single heart'
-        : 'win a lockdown game with a single heart $n times',
+        : 'win $n lockdown games with a single heart',
     'lockdownSudden',
     _lv(
       [1, 5, 15, 40],
@@ -1156,7 +1156,7 @@ final achievements = <Achievement>[
     'quick study',
     (n) => n == 1
         ? 'win a blind game in 5 guesses or fewer'
-        : 'win a blind game in 5 guesses or fewer $n times',
+        : 'win $n blind games in 5 guesses or fewer',
     'blindQuick',
     _lv(
       [1, 5, 20, 50],
@@ -1170,7 +1170,7 @@ final achievements = <Achievement>[
     'blind last try',
     (n) => n == 1
         ? 'win a blind game on your last try'
-        : 'win a blind game on your last try $n times',
+        : 'win $n blind games on your last try',
     'blindLast',
     _lv(
       [1, 5, 15, 40],
@@ -1184,7 +1184,7 @@ final achievements = <Achievement>[
     'blind and brutal',
     (n) => n == 1
         ? 'win a blind game with 6 tries'
-        : 'win a blind game with 6 tries $n times',
+        : 'win $n blind games with 6 tries',
     'blindBrutal',
     _lv(
       [1, 5, 15, 40],
@@ -1234,7 +1234,7 @@ final achievements = <Achievement>[
     'equation_wins',
     'calculator',
     'sum total',
-    (n) => n == 1 ? 'win an equations game' : 'win $n equations games',
+    (n) => n == 1 ? 'win an equation game' : 'win $n equation games',
     'equationWins',
     _lv(
       [1, 10, 50, 200],
@@ -1247,8 +1247,8 @@ final achievements = <Achievement>[
     'bulb',
     'mental arithmetic',
     (n) => n == 1
-        ? 'win an equations game in 4 guesses or fewer'
-        : 'win an equations game in 4 guesses or fewer $n times',
+        ? 'win an equation game in 4 guesses or fewer'
+        : 'win $n equation games in 4 guesses or fewer',
     'equationQuick',
     _lv(
       [1, 5, 20, 50],
@@ -1261,8 +1261,8 @@ final achievements = <Achievement>[
     'hourglass',
     'equal at last',
     (n) => n == 1
-        ? 'win an equations game on your last try'
-        : 'win an equations game on your last try $n times',
+        ? 'win an equation game on your last try'
+        : 'win $n equation games on your last try',
     'equationLast',
     _lv(
       [1, 5, 15, 40],
@@ -1274,7 +1274,7 @@ final achievements = <Achievement>[
     'equation_fast',
     'bolt',
     'equation speed',
-    (n) => 'win an equations game in $n guesses or fewer',
+    (n) => 'win an equation game in $n guesses or fewer',
     'fastestEquation',
     _lv([5, 4, 3, 2], ['quick sum', 'sharp sum', 'fast sum', 'in a flash']),
     hit: (r, t) => r.won && r.used <= t,
@@ -1285,7 +1285,7 @@ final achievements = <Achievement>[
     'equation_skill',
     'diamond',
     'equation skill',
-    (n) => 'win an equations game with an average skill above $n',
+    (n) => 'win an equation game with an average skill above $n',
     'equationSkill',
     _lv(
       [70, 80, 85, 90],
@@ -1299,7 +1299,7 @@ final achievements = <Achievement>[
     'equation_luck',
     'clover',
     'equation luck',
-    (n) => 'win an equations game with an average luck of +$n or more',
+    (n) => 'win an equation game with an average luck of +$n or more',
     'equationLuck',
     _lv(
       [20, 40, 60, 80],
@@ -1313,8 +1313,8 @@ final achievements = <Achievement>[
     'microscope',
     'equations and brutal',
     (n) => n == 1
-        ? 'win an equations game with 3 tries'
-        : 'win an equations game with 3 tries $n times',
+        ? 'win an equation game with 3 tries'
+        : 'win $n equation games with 3 tries',
     'equationBrutal',
     _lv(
       [1, 5, 15, 40],
@@ -1340,7 +1340,7 @@ final achievements = <Achievement>[
     'no place to hide',
     (n) => n == 1
         ? 'win a mastermind game in 4 guesses or fewer'
-        : 'win a mastermind game in 4 guesses or fewer $n times',
+        : 'win $n mastermind games in 4 guesses or fewer',
     'mastermindQuick',
     _lv(
       [1, 5, 15, 40],
@@ -1396,7 +1396,7 @@ final achievements = <Achievement>[
     'against the clock',
     (n) => n == 1
         ? 'win a largest-pool mastermind game in 7 guesses or fewer'
-        : 'win a largest-pool mastermind game in 7 guesses or fewer $n times',
+        : 'win $n largest-pool mastermind games in 7 guesses or fewer',
     'largestQuick',
     _lv(
       [1, 5, 15, 40],
@@ -1629,7 +1629,7 @@ final achievements = <Achievement>[
     'quartet_risk',
     'dice-5',
     'quartet risk',
-    (n) => 'win a quartet game with an average risk of $n or more',
+    (n) => 'win a quartet with an average risk of $n or more',
     'quartetRisk',
     _lv(
       [25, 40, 55, 70],
@@ -1647,7 +1647,7 @@ final achievements = <Achievement>[
     'relay_risk',
     'dice-5',
     'relay race risk',
-    (n) => 'win a relay race game with an average risk of $n or more',
+    (n) => 'win a relay race with an average risk of $n or more',
     'relayRisk',
     _lv(
       [25, 40, 55, 70],
@@ -1709,7 +1709,7 @@ final achievements = <Achievement>[
     'equation_risk',
     'dice-5',
     'equations risk',
-    (n) => 'win a equations game with an average risk of $n or more',
+    (n) => 'win an equation game with an average risk of $n or more',
     'equationRisk',
     _lv(
       [15, 25, 35, 50],
@@ -1745,7 +1745,7 @@ final achievements = <Achievement>[
     'quartet_win_streak',
     'balloon',
     'quartet win streak',
-    (n) => 'win $n quartet games in a row',
+    (n) => 'win $n quartets in a row',
     'winStreakQuartet',
     _lv(
       [3, 7, 15, 30],
@@ -1764,7 +1764,7 @@ final achievements = <Achievement>[
     'relay_win_streak',
     'balloon',
     'relay race win streak',
-    (n) => 'win $n relay race games in a row',
+    (n) => 'win $n relay races in a row',
     'winStreakRelay',
     _lv(
       [3, 7, 15, 30],
@@ -1840,7 +1840,7 @@ final achievements = <Achievement>[
     'equation_win_streak',
     'balloon',
     'equations win streak',
-    (n) => 'win $n equations games in a row',
+    (n) => 'win $n equation games in a row',
     'winStreakEquation',
     _lv(
       [3, 7, 15, 30],
@@ -1888,7 +1888,7 @@ final achievements = <Achievement>[
     'quartet_time',
     'clock',
     'quartet fastest time',
-    (n) => 'win a quartet game in ${_timeText(n)} or less',
+    (n) => 'win a quartet in ${_timeText(n)} or less',
     'timeQuartet',
     _lv(
       [180, 135, 100, 70],
@@ -1902,7 +1902,7 @@ final achievements = <Achievement>[
     'relay_time',
     'clock',
     'relay race fastest time',
-    (n) => 'win a relay race game in ${_timeText(n)} or less',
+    (n) => 'win a relay race in ${_timeText(n)} or less',
     'timeRelay',
     _lv([165, 110, 90, 60], ['jogger', 'pacer', 'dash', 'anchor leg']),
     hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
@@ -1955,7 +1955,7 @@ final achievements = <Achievement>[
     'equation_time',
     'clock',
     'equations fastest time',
-    (n) => 'win a equations game in ${_timeText(n)} or less',
+    (n) => 'win an equation game in ${_timeText(n)} or less',
     'timeEquation',
     _lv(
       [150, 95, 70, 50],
@@ -2063,8 +2063,8 @@ final achievements = <Achievement>[
     'flag',
     'beat your median',
     (n) => n == 1
-        ? 'win faster than the median of your last 20 wins in that mode'
-        : 'win faster than the median of your last 20 wins in a mode $n times',
+        ? 'win a game faster than the median of your last 20 wins in the same mode'
+        : 'win $n games faster than the median of your last 20 wins in the same mode',
     'beatMedian',
     _lv(
       [1, 10, 40, 100],
@@ -2157,7 +2157,7 @@ final achievements = <Achievement>[
     'once_equation',
     'diamond',
     'two to solve',
-    (n) => 'win an equations game in 2 guesses or fewer',
+    (n) => 'win an equation game in 2 guesses or fewer',
     'onceEquation',
     const [Level(Medal.platinum, 1, 'two to solve', lex: 20)],
     mode: GameMode.equations,
