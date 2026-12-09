@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.16.3
+
 - Achievement texts: a level that asks for several games now says so up front ("win 5 mastermind games in 4 guesses or fewer", not "win a mastermind game in 4 guesses or fewer 5 times"), and the grammar is fixed ("an equation game", "relay race", "quartet").
 - Review: a tap on a guess in the table no longer scrolls the page to the top; it stays where it is (back, next and the arrow keys still start the new guess at the top).
 ## 0.16.2
