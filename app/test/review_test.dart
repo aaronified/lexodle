@@ -354,4 +354,67 @@ void main() {
       );
     },
   );
+
+  testWidgets('a tap on a row of the table keeps the page where it is', (
+    tester,
+  ) async {
+    // a screen too short for the page, so that it scrolls
+    await tester.binding.setSurfaceSize(const Size(420, 500));
+    final bank = (await tester.runAsync(
+      () async => WordBank.load(
+        (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+      ),
+    ))!;
+    final pool = bank.answers(5);
+    final answer = pool[3];
+    var eligible = pool;
+    final guesses = [pool[10], pool[20], pool[30]];
+    final marks = <List<Mark>>[], metrics = <GuessMetrics>[];
+    final befores = <List<String>>[];
+    for (final g in guesses) {
+      final m = evaluate(answer, g);
+      final after = filterEligible(eligible, g, m);
+      metrics.add(scoreGuess(eligible, g, after.length));
+      befores.add(eligible);
+      marks.add(m);
+      eligible = after;
+    }
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: ReviewPage(
+          record: GameRecord(
+            bank: bank,
+            length: 5,
+            poolSize: 500,
+            answer: answer,
+            guesses: guesses,
+            marks: marks,
+            metrics: metrics,
+            befores: befores,
+            finalEligible: eligible,
+            won: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 10));
+    final scroll = find.byType(ListView).first;
+    await tester.drag(scroll, const Offset(0, -300));
+    await tester.pump();
+    double offset() => tester
+        .state<ScrollableState>(
+          find.descendant(of: scroll, matching: find.byType(Scrollable)).first,
+        )
+        .position
+        .pixels;
+    final before = offset();
+    expect(before, greaterThan(0));
+    await tester.ensureVisible(find.byKey(const ValueKey('row-2')));
+    await tester.pump();
+    final at = offset();
+    await tester.tap(find.byKey(const ValueKey('row-2')));
+    await tester.pump();
+    expect(offset(), at, reason: 'a tap on a row does not scroll to the top');
+  });
 }
