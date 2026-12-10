@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Settings now looks like its design: flat hairline cards with hairline-separated rows, a pinned chip bar that follows the scroll, the text size track in the look card, and a preview of squished and full rows. The about, data, play and look chips now scroll to their sections (they did nothing before).
+
 ## 0.17.0
 
 - Settings: a new layout with chips to jump to look, play, data and about. New high contrast option (pure ground and text, full-strength edges), a text size (small, normal, large, huge) that applies everywhere, and an option for quartet and relay to keep past rows full size instead of squishing them.
