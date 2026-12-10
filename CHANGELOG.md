@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.16.4
+
 - A day opened from the streak that is played back from the history (its save is gone) now shows the achievements and lex it earned, as the saved days do.
 
 ## 0.16.3
