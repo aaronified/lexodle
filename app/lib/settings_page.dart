@@ -171,7 +171,10 @@ class _SettingsPageState extends State<SettingsPage> {
         GroupRow(
           title: Text(title),
           subtitle: Text(hint),
-          trailing: Switch(key: key, value: value, onChanged: onChanged),
+          trailing: KeyedSubtree(
+            key: key,
+            child: Switch(value: value, onChanged: onChanged),
+          ),
         ),
       ],
     );
