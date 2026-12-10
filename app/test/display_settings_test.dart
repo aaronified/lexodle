@@ -66,4 +66,33 @@ void main() {
     final ctx = tester.element(find.text('settings').first);
     expect(MediaQuery.textScalerOf(ctx).scale(10), 10 * AppState.textScales[3]);
   });
+
+  testWidgets('the switches and the text size track in settings change them', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    await appState.load();
+    addTearDown(() {
+      appState.setContrast(false);
+      appState.setTextSize(1);
+      appState.setSquish(true);
+    });
+    await tester.pumpWidget(const LexodleApp(initialRoute: Routes.settings));
+    await tester.pumpAndSettle();
+    for (final n in ['look', 'play', 'data', 'about']) {
+      expect(find.byKey(ValueKey('settings-chip-$n')), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const ValueKey('contrast-switch')));
+    await tester.pump();
+    expect(appState.contrast, isTrue);
+    await tester.tap(find.byKey(const ValueKey('textsize-2')));
+    await tester.pump();
+    expect(appState.textSize, 2);
+    await tester.tap(find.byKey(const ValueKey('squish-switch')));
+    await tester.pump();
+    expect(appState.squish, isFalse);
+    await tester.tap(find.byKey(const ValueKey('settings-chip-about')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

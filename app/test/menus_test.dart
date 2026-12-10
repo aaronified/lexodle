@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/ui_kit.dart';
 import 'package:lexodle/page_sheet.dart';
 import 'package:lexodle/difficulty.dart';
 import 'package:lexodle/licences_page.dart';
@@ -279,14 +280,32 @@ void main() {
     testWidgets('keeps only what has no other home (updates only on Android)', (
       tester,
     ) async {
-      await home(tester);
+      await home(tester, const Size(420, 3600));
       await tester.tap(find.byTooltip('settings'));
       await tester.pumpAndSettle();
-      expect(find.text('touch'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SectionLabel),
+          matching: find.text('play'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('log'), findsOneWidget);
-      expect(find.text('about'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SectionLabel),
+          matching: find.text('about'),
+        ),
+        findsOneWidget,
+      );
       // theme and backup are open from the first game, support is not
-      expect(find.text('theme'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SectionLabel),
+          matching: find.text('look'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('backup'), findsOneWidget);
       expect(find.text('support lexodle'), findsNothing);
       // what moved to game modes is not here
