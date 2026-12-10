@@ -221,7 +221,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _replay();
     // a day played back from the history shows what it earned then
     if (_over && widget.replay.isNotEmpty && _daily != null) {
-      _loadEarned(_daily!.date);
+      _loadEarned(_daily.date);
     }
     // a game saved past its time limit opens over, and is recorded once
     if (_expired) _runOut(live: false);
@@ -1054,7 +1054,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       // only the row being typed is full size: the others are thin strips, so
       // the boards show at a glance. The row at the same place on a solved or
       // waiting board is open too (blank), so the boards line up
-      final squished = r != game.guesses.length;
+      final squished = appState.squish && r != game.guesses.length;
       final mine = r == _flip.row;
       Widget row = Row(
         mainAxisSize: MainAxisSize.min,

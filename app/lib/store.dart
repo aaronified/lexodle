@@ -3291,6 +3291,48 @@ class AppState extends ChangeNotifier {
   /// the player pencils possible. Off, the player marks whatever they like.
   bool blindAssist = true;
 
+  /// High contrast: pure ground and text, full-strength edges.
+  bool contrast = false;
+
+  /// The text size steps: small, normal, large, huge.
+  static const textScales = [.85, 1.0, 1.15, 1.35];
+
+  /// The text size step chosen (an index of [textScales]); 1 is normal.
+  int textSize = 1;
+
+  /// The factor the text is drawn at.
+  double get textScale => textScales[textSize.clamp(0, textScales.length - 1)];
+
+  /// Quartet and relay race: rows already guessed shrink to thin strips so
+  /// that every board fits. Off, they keep their full size.
+  bool squish = true;
+
+  void setContrast(bool on) {
+    contrast = on;
+    _saveSetting('contrast', () => _prefs?.setBool('contrast', on));
+    notifyListeners();
+  }
+
+  void setTextSize(int i) {
+    textSize = i.clamp(0, textScales.length - 1);
+    _saveSetting('textSize', () => _prefs?.setInt('textSize', textSize));
+    notifyListeners();
+  }
+
+  void setSquish(bool on) {
+    squish = on;
+    _saveSetting('squish', () => _prefs?.setBool('squish', on));
+    notifyListeners();
+  }
+
+  void _saveSetting(String key, Future<bool>? Function() write) {
+    try {
+      _w(key, write());
+    } catch (e) {
+      appLog.w('store', 'could not save $key setting: ${e.runtimeType}');
+    }
+  }
+
   /// Whether presses give a short vibration (on a phone). On until turned off.
   bool haptics = true;
 
@@ -4739,6 +4781,10 @@ class AppState extends ChangeNotifier {
         if (ti != null && ti >= 0 && ti <= maxThemeIndex) _setThemeIndex(ti);
         seenHowTo = p.getBool('seenHowTo') ?? false;
         haptics = p.getBool('haptics') ?? true;
+        contrast = p.getBool('contrast') ?? false;
+        final tsz = p.getInt('textSize');
+        if (tsz != null && tsz >= 0 && tsz < textScales.length) textSize = tsz;
+        squish = p.getBool('squish') ?? true;
         sound = p.getBool('sound') ?? true;
         final hs = p.getInt('hearts');
         if (hs != null && lockdownHearts.any((h) => h.$2 == hs)) hearts = hs;
