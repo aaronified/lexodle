@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- A day opened from the streak that is played back from the history (its save is gone) now shows the achievements and lex it earned, as the saved days do.
+
 ## 0.16.3
 
 - Achievement texts: a level that asks for several games now says so up front ("win 5 mastermind games in 4 guesses or fewer", not "win a mastermind game in 4 guesses or fewer 5 times"), and the grammar is fixed ("an equation game", "relay race", "quartet").

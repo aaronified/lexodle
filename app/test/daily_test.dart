@@ -601,6 +601,62 @@ void main() {
       expect(fill(0, 0), left);
     });
 
+    testWidgets('a blind daily seen later lists what it earned', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1700));
+      await appState.load();
+      appState.setup(lang: 'en', blindAssist: true);
+      appState.lex.veteran = true;
+      dailyClock = () => DateTime(2026, 10, 24, 12);
+      final bank = await _bank(tester, 'en');
+      final daily = Daily.of(bank, null, GameMode.blind)!;
+      Future<void> open() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: GamePage(bank: bank, daily: daily, mode: GameMode.blind),
+            onGenerateRoute: onGenerateRoute,
+          ),
+        );
+        await tester.pump();
+      }
+
+      await open();
+      for (final ch in daily.answer.split('')) {
+        await tester.sendKeyEvent(_key(ch), character: ch);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      final rows = find.byType(EarnedRow).evaluate().length;
+      expect(rows, greaterThan(0), reason: 'a first win earns something');
+      await tester.pumpWidget(const SizedBox());
+      await open();
+      await tester.pumpAndSettle();
+      expect(find.byType(EarnedRow), findsNWidgets(rows));
+
+      // the same day played back from the history (no save left)
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GamePage(
+            bank: bank,
+            daily: daily,
+            mode: GameMode.blind,
+            practice: true,
+            replay: [
+              for (final r in appState.history.guessesOf(
+                appState.history.games.last.id,
+              ))
+                r.word,
+            ],
+          ),
+          onGenerateRoute: onGenerateRoute,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(EarnedRow), findsNWidgets(rows));
+    });
+
     testWidgets('a day of the streak opens as practice: nothing is counted', (
       tester,
     ) async {

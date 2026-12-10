@@ -219,6 +219,10 @@ class _MultiGamePageState extends State<MultiGamePage>
     _reset();
     _resume();
     _replay();
+    // a day played back from the history shows what it earned then
+    if (_over && widget.replay.isNotEmpty && _daily != null) {
+      _loadEarned(_daily!.date);
+    }
     // a game saved past its time limit opens over, and is recorded once
     if (_expired) _runOut(live: false);
     // a game already over when opened shows its time frozen
