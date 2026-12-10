@@ -606,10 +606,10 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
-      appState.setup(lang: 'en', blindAssist: true);
+      appState.setup(lang: 'fr', blindAssist: true);
       appState.lex.veteran = true;
       dailyClock = () => DateTime(2026, 10, 24, 12);
-      final bank = await _bank(tester, 'en');
+      final bank = await _bank(tester, 'fr');
       final daily = Daily.of(bank, null, GameMode.blind)!;
       Future<void> open() async {
         await tester.pumpWidget(
@@ -622,10 +622,17 @@ void main() {
       }
 
       await open();
-      for (final ch in daily.answer.split('')) {
-        await tester.sendKeyEvent(_key(ch), character: ch);
+      final wrong = bank
+          .answers(daily.length)
+          .take(dailyAnswers)
+          .firstWhere((w) => w != daily.answer);
+      for (final w in [wrong, daily.answer]) {
+        for (final ch in w.split('')) {
+          await tester.sendKeyEvent(_key(ch), character: ch);
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
       }
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       final rows = find.byType(EarnedRow).evaluate().length;
       expect(rows, greaterThan(0), reason: 'a first win earns something');
