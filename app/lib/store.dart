@@ -4626,6 +4626,7 @@ class AppState extends ChangeNotifier {
       final good = <Object?>[];
       for (final m in months) {
         final key = historyChunkKey(m);
+        _recoverUnread(p, key, good);
         final s = p.getString(key);
         if (s == null) continue;
         try {
@@ -4642,6 +4643,10 @@ class AppState extends ChangeNotifier {
       }
       final (h, dropped) = History.recover(good);
       skippedRows += dropped;
+      if (recoveredHistory) {
+        recoveredHistory = false;
+        h.markAllDirty();
+      }
       return h;
     }
     final old = p.getString('history');
@@ -4663,6 +4668,30 @@ class AppState extends ChangeNotifier {
     h.markAllDirty(); // moved to months on the next save
     return h;
   }
+
+  /// A month kept as `:unread` because its rows were refused (the lex paid by a
+  /// game was once not allowed in a row, so such rows were dropped when the app
+  /// was opened again): read now, its rows are added back to [good] (a row
+  /// already read is not added twice), and the copy is removed once it reads
+  /// whole.
+  void _recoverUnread(SharedPreferences p, String key, List<Object?> good) {
+    try {
+      final k = '$key:unread';
+      final raw = p.getString(k);
+      if (raw == null) return;
+      final chunk = jsonDecode(raw);
+      History.fromJson(chunk); // whole, or it stays where it is
+      good.add(chunk);
+      _w(k, p.remove(k));
+      recoveredHistory = true;
+    } catch (e) {
+      appLog.w('store', 'unread history stays unread: ${e.runtimeType}');
+    }
+  }
+
+  /// Set when [_readHistory] added back rows from an unread copy: they are
+  /// saved again.
+  bool recoveredHistory = false;
 
   /// Keeps a copy of stored text that could not be read whole, under the same
   /// key with `:unread` added, so that saving what was read does not overwrite
