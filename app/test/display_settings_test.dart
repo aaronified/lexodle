@@ -91,8 +91,34 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('squish-switch')));
     await tester.pump();
     expect(appState.squish, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('every chip scrolls the page to its section', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 800));
+    await appState.load();
+    await tester.pumpWidget(const LexodleApp(initialRoute: Routes.settings));
+    await tester.pumpAndSettle();
+    double offset() => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .last,
+        )
+        .position
+        .pixels;
+    expect(offset(), 0);
     await tester.tap(find.byKey(const ValueKey('settings-chip-about')));
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+    expect(offset(), greaterThan(300), reason: 'about is at the foot');
+    await tester.tap(find.byKey(const ValueKey('settings-chip-play')));
+    await tester.pumpAndSettle();
+    expect(offset(), greaterThan(0));
+    await tester.tap(find.byKey(const ValueKey('settings-chip-look')));
+    await tester.pumpAndSettle();
+    expect(offset(), 0);
   });
 }

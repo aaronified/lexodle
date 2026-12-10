@@ -115,13 +115,14 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    final flat = FlatGroups.on(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(2, first ? 12 : 28, 2, 8),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 12,
-          letterSpacing: 1,
+          fontSize: flat ? 11 : 12,
+          letterSpacing: flat ? 2 : 1,
           color: c.onSurfaceVariant,
         ),
       ),
@@ -203,8 +204,12 @@ class GroupRow {
 /// not by lines: the outer corners are round (the container radius) and the
 /// inner ones nearly square, so the corners stay concentric.
 class GroupedList extends StatelessWidget {
-  const GroupedList({super.key, required this.rows});
+  const GroupedList({super.key, required this.rows, this.bare = false});
   final List<GroupRow> rows;
+
+  /// Inside a [FlatCard] of its own: no edge of its own, just the rows told
+  /// apart by hairlines (only when the groups are flat).
+  final bool bare;
 
   static const _inner = Radius.circular(4);
 
@@ -212,6 +217,22 @@ class GroupedList extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
+    if (FlatGroups.on(context) && bare) {
+      return Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              Divider(height: 1, thickness: 1, color: c.outlineVariant),
+            _flatRow(context, rows[i], c),
+          ],
+        ],
+      );
+    }
+    if (FlatGroups.on(context)) {
+      return FlatCard(
+        children: [for (final r in rows) _flatRow(context, r, c)],
+      );
+    }
     const outer = Radius.circular(radiusContainer);
     final n = rows.length;
     return Column(
@@ -235,6 +256,20 @@ class GroupedList extends StatelessWidget {
     );
   }
 
+  /// A row of a [FlatCard]: no fill of its own, the card's hairlines tell the
+  /// rows apart.
+  Widget _flatRow(BuildContext context, GroupRow r, ColorScheme c) {
+    final body = _body(r, c);
+    return Material(
+      key: r.key,
+      color: r.selected ? c.secondaryContainer : Colors.transparent,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: r.selected ? c.onSecondaryContainer : null),
+        child: r.onTap == null ? body : InkWell(onTap: r.onTap, child: body),
+      ),
+    );
+  }
+
   Widget _row(
     BuildContext context,
     GroupRow r,
@@ -242,7 +277,21 @@ class GroupedList extends StatelessWidget {
     AppTones tones,
     ColorScheme c,
   ) {
-    final body = Padding(
+    final body = _body(r, c);
+    return Material(
+      key: r.key,
+      color: r.selected ? c.secondaryContainer : tones.s1,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: r.selected ? c.onSecondaryContainer : null),
+        child: r.onTap == null ? body : InkWell(onTap: r.onTap, child: body),
+      ),
+    );
+  }
+
+  Widget _body(GroupRow r, ColorScheme c) {
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 40),
@@ -293,16 +342,6 @@ class GroupedList extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
-    return Material(
-      key: r.key,
-      color: r.selected ? c.secondaryContainer : tones.s1,
-      borderRadius: radius,
-      clipBehavior: Clip.antiAlias,
-      child: DefaultTextStyle.merge(
-        style: TextStyle(color: r.selected ? c.onSecondaryContainer : null),
-        child: r.onTap == null ? body : InkWell(onTap: r.onTap, child: body),
       ),
     );
   }
@@ -1334,6 +1373,48 @@ class _BoardFloatState extends State<BoardFloat> {
             const SizedBox(height: 10),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Settings draws its groups flat: one hairline card per group, rows told apart
+/// by hairlines, no fills. Any [GroupedList] or [SectionLabel] below it follows.
+class FlatGroups extends InheritedWidget {
+  const FlatGroups({super.key, required super.child});
+
+  /// Whether the groups below are drawn flat.
+  static bool on(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FlatGroups>() != null;
+
+  @override
+  bool updateShouldNotify(FlatGroups old) => false;
+}
+
+/// A hairline card (radius 6) of [children], with a hairline between them.
+class FlatCard extends StatelessWidget {
+  const FlatCard({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final line = BorderSide(color: c.outlineVariant);
+    return Container(
+      decoration: BoxDecoration(
+        color: tonesOf(context).s1,
+        border: Border.fromBorderSide(line),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              Divider(height: 1, thickness: 1, color: c.outlineVariant),
+            children[i],
+          ],
+        ],
       ),
     );
   }

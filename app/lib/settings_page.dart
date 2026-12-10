@@ -73,301 +73,448 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  /// The section the chips mark as in view (the last one whose top has passed
+  /// the head of the page).
+  String _inView = 'look';
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_spy);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _spy() {
+    try {
+      final box = context.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) return;
+      final top = box.localToGlobal(Offset.zero).dy;
+      var now = 'look';
+      for (final n in const ['look', 'play', 'data', 'about']) {
+        final r = _keys[n]!.currentContext?.findRenderObject() as RenderBox?;
+        if (r != null &&
+            r.attached &&
+            r.localToGlobal(Offset.zero).dy <= top + 160) {
+          now = n;
+        }
+      }
+      if (now != _inView) setState(() => _inView = now);
+    } catch (e) {
+      appLog.w('settings', 'scroll spy failed ${e.runtimeType}');
+    }
+  }
+
+  /// The segmented track of the look card: the chosen one is the green.
+  Widget _seg(
+    ColorScheme c, {
+    required List<(String, bool, VoidCallback, Key)> items,
+    double? Function(int)? fontSize,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(left: i == 0 ? 0 : 4),
+                child: InkWell(
+                  key: items[i].$4,
+                  borderRadius: BorderRadius.circular(radiusInner),
+                  onTap: items[i].$3,
+                  child: Container(
+                    height: 42,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: items[i].$2
+                          ? c.secondaryContainer
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(radiusInner),
+                    ),
+                    child: Text(
+                      items[i].$1,
+                      style: TextStyle(
+                        fontSize: fontSize?.call(i),
+                        fontWeight: items[i].$2 ? FontWeight.bold : null,
+                        color: items[i].$2
+                            ? c.onSecondaryContainer
+                            : c.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// A row of a flat card with a switch.
+  Widget _switchRow(
+    ColorScheme c,
+    String title,
+    String hint,
+    Key key,
+    bool value,
+    ValueChanged<bool>? onChanged,
+  ) {
+    return GroupedList(
+      bare: true,
+      rows: [
+        GroupRow(
+          title: Text(title),
+          subtitle: Text(hint),
+          trailing: KeyedSubtree(
+            key: key,
+            child: Switch(value: value, onChanged: onChanged),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Two boards as the squish switch leaves them: past rows thin or full.
+  Widget _squishPreview(ColorScheme c, AppTones tones) {
+    Widget board(List<Color> marks) {
+      Widget row(double h, List<Color> m) => Padding(
+        padding: const EdgeInsets.only(bottom: 3),
+        child: Row(
+          children: [
+            for (var i = 0; i < 5; i++)
+              Expanded(
+                child: Container(
+                  height: h,
+                  margin: EdgeInsets.only(right: i < 4 ? 3 : 0),
+                  decoration: BoxDecoration(
+                    color: i < m.length ? m[i] : c.outlineVariant,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+      final h = appState.squish ? 15.0 : 26.0;
+      return Expanded(
+        child: Column(
+          children: [
+            row(h, marks),
+            row(h, marks.reversed.toList()),
+            row(26, const []),
+          ],
+        ),
+      );
+    }
+
+    final g = c.secondary, y = c.tertiary, n = c.outlineVariant;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
+        children: [
+          board([g, n, y, n, n]),
+          const SizedBox(width: 10),
+          board([y, n, n, g, n]),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
     return PageSheet(
       title: 'settings',
-      child: ListenableBuilder(
-        listenable: appState,
-        builder: (context, _) {
-          final dark = appState.themeMode == ThemeMode.dark;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-            children: [
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  children: [
-                    for (final name in const ['look', 'play', 'data', 'about'])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InkWell(
-                          key: ValueKey('settings-chip-$name'),
-                          borderRadius: BorderRadius.circular(999),
-                          onTap: () => _jump(name),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: c.outline),
+      child: FlatGroups(
+        child: ListenableBuilder(
+          listenable: appState,
+          builder: (context, _) {
+            final dark = appState.themeMode == ThemeMode.dark;
+            return Column(
+              children: [
+                // the chips stay in view above the page
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: c.outlineVariant)),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    child: Row(
+                      children: [
+                        for (final name in const [
+                          'look',
+                          'play',
+                          'data',
+                          'about',
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: InkWell(
+                              key: ValueKey('settings-chip-$name'),
                               borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(name),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (appState.stepOpen('theme')) ...[
-                KeyedSubtree(
-                  key: _keys['look'],
-                  child: const SectionLabel('look', first: true),
-                ),
-                // a tonal track; the chosen one is the green
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: tones.s1,
-                    borderRadius: BorderRadius.circular(radiusElement),
-                  ),
-                  child: Row(
-                    children: [
-                      for (final (m, label) in const [
-                        (ThemeMode.light, 'light'),
-                        (ThemeMode.dark, 'dark'),
-                        (ThemeMode.system, 'system'),
-                      ])
-                        Expanded(
-                          child: InkWell(
-                            key: ValueKey('theme-$label'),
-                            borderRadius: BorderRadius.circular(radiusInner),
-                            onTap: () => appState.setup(
-                              themeMode: m,
-                              black: m == ThemeMode.dark && appState.blackTheme,
-                            ),
-                            child: Container(
-                              height: 40,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: appState.themeMode == m
-                                    ? c.secondaryContainer
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(
-                                  radiusInner,
+                              onTap: () => _jump(name),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 6,
                                 ),
-                              ),
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  fontWeight: appState.themeMode == m
-                                      ? FontWeight.bold
+                                decoration: BoxDecoration(
+                                  color: _inView == name
+                                      ? c.secondaryContainer
                                       : null,
-                                  color: appState.themeMode == m
-                                      ? c.onSecondaryContainer
-                                      : c.onSurface,
+                                  border: Border.all(
+                                    color: _inView == name
+                                        ? c.secondaryContainer
+                                        : c.outline,
+                                  ),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  name,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: _inView == name
+                                        ? FontWeight.bold
+                                        : null,
+                                    color: _inView == name
+                                        ? c.onSecondaryContainer
+                                        : c.onSurface,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                GroupedList(
-                  rows: [
-                    GroupRow(
-                      title: const Text('true black'),
-                      subtitle: const Text(
-                        'for OLED screens: pure #000000 when dark',
-                      ),
-                      trailing: KeyedSubtree(
-                        key: const ValueKey('black-switch'),
-                        child: Switch(
-                          value: appState.blackTheme,
-                          onChanged: dark
-                              ? (on) => appState.setup(
-                                  themeMode: ThemeMode.dark,
-                                  black: on,
-                                )
-                              : null,
-                        ),
-                      ),
-                    ),
-                    GroupRow(
-                      title: const Text('high contrast'),
-                      subtitle: const Text(
-                        'full-strength text, hard borders, no grey',
-                      ),
-                      trailing: Switch(
-                        key: const ValueKey('contrast-switch'),
-                        value: appState.contrast,
-                        onChanged: appState.setContrast,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                // a tonal track, as the theme one: the chosen size is the green
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: tones.s1,
-                    borderRadius: BorderRadius.circular(radiusElement),
-                  ),
-                  child: Row(
-                    children: [
-                      for (final (i, label) in const [
-                        (0, 'small'),
-                        (1, 'normal'),
-                        (2, 'large'),
-                        (3, 'huge'),
-                      ])
-                        Expanded(
-                          child: InkWell(
-                            key: ValueKey('textsize-$i'),
-                            borderRadius: BorderRadius.circular(radiusInner),
-                            onTap: () => appState.setTextSize(i),
-                            child: Container(
-                              height: 40,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: appState.textSize == i
-                                    ? c.secondaryContainer
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(
-                                  radiusInner,
-                                ),
-                              ),
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  fontWeight: appState.textSize == i
-                                      ? FontWeight.bold
-                                      : null,
-                                  color: appState.textSize == i
-                                      ? c.onSecondaryContainer
-                                      : c.onSurface,
-                                ),
-                              ),
-                            ),
+                Expanded(
+                  // a plain column, so every section is built and a chip can
+                  // always scroll to it
+                  child: SingleChildScrollView(
+                    controller: _scroll,
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (appState.stepOpen('theme')) ...[
+                          KeyedSubtree(
+                            key: _keys['look'],
+                            child: const SectionLabel('look', first: true),
                           ),
+                          FlatCard(
+                            children: [
+                              _seg(
+                                c,
+                                items: [
+                                  for (final (m, label) in const [
+                                    (ThemeMode.light, 'light'),
+                                    (ThemeMode.dark, 'dark'),
+                                    (ThemeMode.system, 'system'),
+                                  ])
+                                    (
+                                      label,
+                                      appState.themeMode == m,
+                                      () => appState.setup(
+                                        themeMode: m,
+                                        black:
+                                            m == ThemeMode.dark &&
+                                            appState.blackTheme,
+                                      ),
+                                      ValueKey('theme-$label'),
+                                    ),
+                                ],
+                              ),
+                              _switchRow(
+                                c,
+                                'true black',
+                                'pure #000000 when dark, for oled screens',
+                                const ValueKey('black-switch'),
+                                appState.blackTheme,
+                                dark
+                                    ? (on) => appState.setup(
+                                        themeMode: ThemeMode.dark,
+                                        black: on,
+                                      )
+                                    : null,
+                              ),
+                              _switchRow(
+                                c,
+                                'high contrast',
+                                'full-strength text, hard borders, no grey',
+                                const ValueKey('contrast-switch'),
+                                appState.contrast,
+                                appState.setContrast,
+                              ),
+                              _seg(
+                                c,
+                                items: [
+                                  for (var i = 0; i < 4; i++)
+                                    (
+                                      const [
+                                        'small',
+                                        'normal',
+                                        'large',
+                                        'huge',
+                                      ][i],
+                                      appState.textSize == i,
+                                      () => appState.setTextSize(i),
+                                      ValueKey('textsize-$i'),
+                                    ),
+                                ],
+                                fontSize: (i) =>
+                                    const [12.0, 14.0, 16.0, 19.0][i],
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  12,
+                                ),
+                                child: Text(
+                                  'text size applies everywhere.',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: c.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                        KeyedSubtree(
+                          key: _keys['play'],
+                          child: const SectionLabel('play'),
                         ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'text size applies everywhere.',
-                  style: TextStyle(fontSize: 13, color: c.onSurfaceVariant),
-                ),
-              ],
-              KeyedSubtree(
-                key: _keys['play'],
-                child: const SectionLabel('play'),
-              ),
-              GroupedList(
-                rows: [
-                  GroupRow(
-                    title: const Text('vibrate on press'),
-                    subtitle: const Text('a tap of feedback on phones.'),
-                    trailing: Switch(
-                      key: const ValueKey('haptics-switch'),
-                      value: appState.haptics,
-                      onChanged: (on) {
-                        appState.setHaptics(on);
-                        // so the player feels what was just turned on
-                        if (on) Haptics.fire(Haptic.submit);
-                      },
+                        FlatCard(
+                          children: [
+                            GroupedList(
+                              bare: true,
+                              rows: [
+                                GroupRow(
+                                  title: const Text('vibrate on press'),
+                                  subtitle: const Text(
+                                    'a tap of feedback on phones',
+                                  ),
+                                  trailing: Switch(
+                                    key: const ValueKey('haptics-switch'),
+                                    value: appState.haptics,
+                                    onChanged: (on) {
+                                      appState.setHaptics(on);
+                                      // so the player feels what was just turned on
+                                      if (on) Haptics.fire(Haptic.submit);
+                                    },
+                                  ),
+                                ),
+                                GroupRow(
+                                  title: const Text('sound'),
+                                  subtitle: const Text(
+                                    'the crack of a heart in lockdown',
+                                  ),
+                                  trailing: Switch(
+                                    key: const ValueKey('sound-switch'),
+                                    value: appState.sound,
+                                    onChanged: (on) {
+                                      appState.setSound(on);
+                                      if (on) Sounds.crack();
+                                    },
+                                  ),
+                                ),
+                                if (appState.stepOpen('reminders'))
+                                  GroupRow(
+                                    key: const ValueKey(
+                                      'settings-row-reminders',
+                                    ),
+                                    title: const Text('reminders'),
+                                    subtitle: const Text(
+                                      'a ping when your dailies open',
+                                    ),
+                                    onTap: () =>
+                                        _push(context, Routes.reminders),
+                                  ),
+                                GroupRow(
+                                  title: const Text('squish past rows'),
+                                  subtitle: const Text(
+                                    'quartet and relay: guessed rows shrink to thin strips',
+                                  ),
+                                  trailing: Switch(
+                                    key: const ValueKey('squish-switch'),
+                                    value: appState.squish,
+                                    onChanged: appState.setSquish,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            _squishPreview(c, tones),
+                          ],
+                        ),
+                        // the first of the data sections carries the data chip's key
+                        if (appState.stepOpen('backup')) ...[
+                          KeyedSubtree(
+                            key: _keys['data'],
+                            child: const SectionLabel('backup'),
+                          ),
+                          const _BackupSection(),
+                        ],
+                        if (updatesSupported) ...[
+                          KeyedSubtree(
+                            key: appState.stepOpen('backup')
+                                ? null
+                                : _keys['data'],
+                            child: const SectionLabel('updates'),
+                          ),
+                          const UpdateSection(),
+                        ],
+                        if (PrecomputedLocal.supported) ...[
+                          const SectionLabel('faster openings'),
+                          const PrecomputedSection(),
+                        ],
+                        const SectionLabel('log'),
+                        const LogSection(),
+                        if (appState.stepOpen('support')) ...[
+                          const SectionLabel('support lexodle'),
+                          const DonateSection(),
+                        ],
+                        KeyedSubtree(
+                          key: _keys['about'],
+                          child: const SectionLabel('about'),
+                        ),
+                        GroupedList(
+                          rows: [
+                            if (appState.stepOpen("what's new"))
+                              GroupRow(
+                                key: const ValueKey('settings-row-whatsnew'),
+                                title: const Text("what's new"),
+                                subtitle: const Text(
+                                  'what changed in this version',
+                                ),
+                                onTap: () => _showChanges(context),
+                              ),
+                            GroupRow(
+                              key: const ValueKey('licences-button'),
+                              title: const Text('about and licences'),
+                              onTap: () =>
+                                  Navigator.pushNamed(context, Routes.about),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  GroupRow(
-                    title: const Text('sound'),
-                    subtitle: const Text('the crack of a heart in lockdown.'),
-                    trailing: Switch(
-                      key: const ValueKey('sound-switch'),
-                      value: appState.sound,
-                      onChanged: (on) {
-                        appState.setSound(on);
-                        if (on) Sounds.crack();
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              if (appState.stepOpen('reminders')) ...[
-                const SizedBox(height: 12),
-                GroupedList(
-                  rows: [
-                    GroupRow(
-                      key: const ValueKey('settings-row-reminders'),
-                      title: const Text('reminders'),
-                      subtitle: const Text('a ping when your dailies open'),
-                      onTap: () => _push(context, Routes.reminders),
-                    ),
-                  ],
                 ),
               ],
-              const SizedBox(height: 12),
-              GroupedList(
-                rows: [
-                  GroupRow(
-                    title: const Text('squish past rows'),
-                    subtitle: const Text(
-                      'quartet and relay: guessed rows shrink to thin strips',
-                    ),
-                    trailing: Switch(
-                      key: const ValueKey('squish-switch'),
-                      value: appState.squish,
-                      onChanged: appState.setSquish,
-                    ),
-                  ),
-                ],
-              ),
-              // the first of the data sections carries the data chip's key
-              if (appState.stepOpen('backup')) ...[
-                KeyedSubtree(
-                  key: _keys['data'],
-                  child: const SectionLabel('backup'),
-                ),
-                const _BackupSection(),
-              ],
-              if (updatesSupported) ...[
-                KeyedSubtree(
-                  key: appState.stepOpen('backup') ? null : _keys['data'],
-                  child: const SectionLabel('updates'),
-                ),
-                const UpdateSection(),
-              ],
-              if (PrecomputedLocal.supported) ...[
-                const SectionLabel('faster openings'),
-                const PrecomputedSection(),
-              ],
-              const SectionLabel('log'),
-              const LogSection(),
-              if (appState.stepOpen('support')) ...[
-                const SectionLabel('support lexodle'),
-                const DonateSection(),
-              ],
-              KeyedSubtree(
-                key: _keys['about'],
-                child: const SectionLabel('about'),
-              ),
-              GroupedList(
-                rows: [
-                  if (appState.stepOpen("what's new"))
-                    GroupRow(
-                      key: const ValueKey('settings-row-whatsnew'),
-                      title: const Text("what's new"),
-                      subtitle: const Text('what changed in this version'),
-                      onTap: () => _showChanges(context),
-                    ),
-                  GroupRow(
-                    key: const ValueKey('licences-button'),
-                    title: const Text('about and licences'),
-                    onTap: () => Navigator.pushNamed(context, Routes.about),
-                  ),
-                ],
-              ),
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
