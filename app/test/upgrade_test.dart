@@ -74,6 +74,61 @@ void main() {
       );
     });
 
+    test('a game that paid lex is read back, and one dropped before is too', () async {
+      // the lex a game paid is kept with what it earned (`id:level:lex`); such
+      // rows were once refused on opening, kept only as an unread copy
+      final prefs = fixture();
+      final chunk = jsonDecode(prefs['history:2026-10'] as String) as Map;
+      final games = chunk['games'] as List;
+      final guesses = chunk['guesses'] as List;
+      final id = 500;
+      games.add([
+        id,
+        1,
+        'en',
+        0,
+        5,
+        6,
+        3000,
+        ['crane'],
+        1,
+        '',
+        4,
+        'a',
+        0,
+        ['first_win:0:25'],
+      ]);
+      guesses.add(
+        GuessRow(game: id, n: 0, word: 'crane', skill: 90, luck: 0).toRow(),
+      );
+      final withLex = jsonEncode(chunk);
+      // saved by this release: read
+      prefs['history:2026-10'] = withLex;
+      SharedPreferences.setMockInitialValues(prefs);
+      var s = AppState();
+      await s.load();
+      expect(s.history.byId(id)?.earned, ['first_win:0:25']);
+      // dropped by an earlier release: the month without it, the copy with it
+      final without = jsonDecode(withLex) as Map;
+      (without['games'] as List).removeLast();
+      (without['guesses'] as List).removeLast();
+      final back = fixture();
+      back['history:2026-10'] = jsonEncode(without);
+      back['history:2026-10:unread'] = withLex;
+      SharedPreferences.setMockInitialValues(back);
+      s = AppState();
+      await s.load();
+      expect(s.history.byId(id)?.earned, ['first_win:0:25']);
+      expect(s.history.games, hasLength(7));
+      expect(s.history.guessesOf(id), hasLength(1));
+      final p = await SharedPreferences.getInstance();
+      expect(
+        p.getString('history:2026-10:unread'),
+        isNull,
+        reason: 'recovered',
+      );
+    });
+
     test(
       'a month that is not even JSON is kept aside, the others are read',
       () async {

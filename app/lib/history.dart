@@ -226,13 +226,15 @@ class GameRow {
     if (hinted) 'hinted': true,
   };
 
-  /// The earned levels of a saved row: a list of `id:level`, kept as it is when
-  /// it is one, a [FormatException] for anything else.
+  /// The earned levels of a saved row: a list of `id:level`, or `id:level:lex`
+  /// with the lex it paid, kept as it is when it is one, a [FormatException]
+  /// for anything else.
   static List<String> _earnedOf(Object? e) {
     if (e == null) return const [];
     if (e is! List || e.length > 60) throw const FormatException('earned');
     for (final x in e) {
-      if (x is! String || !RegExp(r'^[a-z0-9_]{1,40}:[0-3]$').hasMatch(x)) {
+      if (x is! String ||
+          !RegExp(r'^[a-z0-9_]{1,40}:[0-3](:[0-9]{1,7})?$').hasMatch(x)) {
         throw const FormatException('earned');
       }
     }
@@ -710,12 +712,16 @@ class History {
         continue;
       }
       final gs = raw['games'], rs = raw['guesses'];
+      // (a game read from an earlier chunk keeps the guesses it came with: its
+      // twin in a later one, from an unread copy, adds none)
+      final added = <int>{};
       if (gs is List) {
         for (final g in gs) {
           try {
             final row = GameRow.fromAny(g);
             if (ids.add(row.id)) {
               games.add(row);
+              added.add(row.id);
             } else {
               dropped++;
             }
@@ -727,7 +733,8 @@ class History {
       if (rs is List) {
         for (final r in rs) {
           try {
-            guesses.add(GuessRow.fromAny(r));
+            final row = GuessRow.fromAny(r);
+            if (added.contains(row.game)) guesses.add(row);
           } catch (_) {
             dropped++;
           }

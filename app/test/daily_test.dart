@@ -601,7 +601,7 @@ void main() {
       expect(fill(0, 0), left);
     });
 
-    testWidgets('a blind daily seen later lists what it earned', (
+    testWidgets('a daily opened again by its route lists what it earned', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
@@ -611,17 +611,24 @@ void main() {
       dailyClock = () => DateTime(2026, 10, 24, 12);
       final bank = await _bank(tester, 'fr');
       final daily = Daily.of(bank, null, GameMode.blind)!;
-      Future<void> open() async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: GamePage(bank: bank, daily: daily, mode: GameMode.blind),
-            onGenerateRoute: onGenerateRoute,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              key: const ValueKey('go'),
+              onPressed: () => Navigator.pushNamed(
+                context,
+                Routes.daily,
+                arguments: GameMode.blind,
+              ),
+              child: const Text('go'),
+            ),
           ),
-        );
-        await tester.pump();
-      }
-
-      await open();
+          onGenerateRoute: onGenerateRoute,
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('go')));
+      await tester.pumpAndSettle();
       final wrong = bank
           .answers(daily.length)
           .take(dailyAnswers)
@@ -635,9 +642,13 @@ void main() {
       }
       await tester.pumpAndSettle();
       final rows = find.byType(EarnedRow).evaluate().length;
-      expect(rows, greaterThan(0), reason: 'a first win earns something');
-      await tester.pumpWidget(const SizedBox());
-      await open();
+      expect(rows, greaterThan(0));
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.pop();
+      await tester.pumpAndSettle();
+      // the app is closed and opened again
+      await tester.runAsync(() => appState.load());
+      await tester.tap(find.byKey(const ValueKey('go')));
       await tester.pumpAndSettle();
       expect(find.byType(EarnedRow), findsNWidgets(rows));
 
