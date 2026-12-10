@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.1
+
 - Fixed: a game that paid lex was refused when the app was opened again, so it left the history (and a reopened daily showed no achievements). Those games are read again, and the ones already dropped are restored from the copy the app kept.
 
 - Settings now looks like its design: flat hairline cards with hairline-separated rows, a pinned chip bar that follows the scroll, the text size track in the look card, and a preview of squished and full rows. The about, data, play and look chips now scroll to their sections (they did nothing before).
