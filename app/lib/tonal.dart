@@ -207,8 +207,27 @@ class AppTones extends ThemeExtension<AppTones> {
 
   final Color s1, s2, s3, line, faint;
 
-  /// The tones of [g].
-  factory AppTones.of(Ground g) => switch (g) {
+  /// The tones of [g]; with [contrast] the edges are full strength and the
+  /// fills stay close to the page.
+  factory AppTones.of(Ground g, {bool contrast = false}) => contrast
+      ? (g == Ground.cream
+            ? AppTones(
+                s1: Tonal.neutral(97),
+                s2: Tonal.neutral(90),
+                s3: Tonal.neutral(85),
+                line: Tonal.neutral(0),
+                faint: Tonal.neutral(20),
+              )
+            : AppTones(
+                s1: Tonal.neutral(10),
+                s2: Tonal.neutral(15),
+                s3: Tonal.neutral(20),
+                line: Tonal.neutral(100),
+                faint: Tonal.neutral(85),
+              ))
+      : _tones(g);
+
+  static AppTones _tones(Ground g) => switch (g) {
     Ground.black => AppTones(
       s1: Tonal.neutral(15),
       s2: Tonal.neutral(20),
@@ -266,19 +285,26 @@ AppTones tonesOf(BuildContext context) =>
 /// The [ColorScheme] of [g]: the page, the text, and the roles each family plays:
 /// pink acts (primary), green selects (secondary container) and is the right
 /// place, red is a mistake, yellow the right letter in the wrong place.
-ColorScheme schemeOf(Ground g) {
+ColorScheme schemeOf(Ground g, {bool contrast = false}) {
   final dark = g != Ground.cream;
-  final t = AppTones.of(g);
-  final bg = switch (g) {
-    Ground.black => Tonal.neutral(0),
-    Ground.night => Tonal.neutral(15),
-    Ground.cream => Tonal.neutral(98),
-  };
-  final text = dark ? Tonal.neutral(95) : Tonal.neutral(10);
-  final dim = dark ? Tonal.neutral(70) : Tonal.neutral(40);
+  final t = AppTones.of(g, contrast: contrast);
+  // high contrast: pure ground, pure text, and no dim grey
+  final bg = contrast
+      ? Tonal.neutral(dark ? 0 : 100)
+      : switch (g) {
+          Ground.black => Tonal.neutral(0),
+          Ground.night => Tonal.neutral(15),
+          Ground.cream => Tonal.neutral(98),
+        };
+  final text = contrast
+      ? Tonal.neutral(dark ? 100 : 0)
+      : (dark ? Tonal.neutral(95) : Tonal.neutral(10));
+  final dim = contrast ? text : (dark ? Tonal.neutral(70) : Tonal.neutral(40));
   return ColorScheme(
     brightness: dark ? Brightness.dark : Brightness.light,
-    primary: dark ? Tonal.pink(80) : Tonal.pink(40),
+    primary: contrast
+        ? (dark ? Tonal.pink(90) : Tonal.pink(30))
+        : (dark ? Tonal.pink(80) : Tonal.pink(40)),
     onPrimary: dark ? Tonal.pink(20) : Tonal.pink(95),
     primaryContainer: dark ? Tonal.pink(30) : Tonal.pink(90),
     onPrimaryContainer: dark ? Tonal.pink(90) : Tonal.pink(20),
@@ -305,7 +331,7 @@ ColorScheme schemeOf(Ground g) {
     surfaceContainerHigh: t.s2,
     surfaceContainerHighest: t.s1,
     outline: t.line,
-    outlineVariant: t.s2,
+    outlineVariant: contrast ? t.line : t.s2,
     shadow: Tonal.neutral(0),
     scrim: Tonal.neutral(0),
     inverseSurface: text,

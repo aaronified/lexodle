@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Settings: a new layout with chips to jump to look, play, data and about. New high contrast option (pure ground and text, full-strength edges), a text size (small, normal, large, huge) that applies everywhere, and an option for quartet and relay to keep past rows full size instead of squishing them.
+
 ## 0.16.4
 
 - A day opened from the streak that is played back from the history (its save is gone) now shows the achievements and lex it earned, as the saved days do.

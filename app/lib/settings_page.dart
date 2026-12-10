@@ -21,14 +21,38 @@ import 'ui.dart';
 import 'ui_kit.dart';
 import 'wiki_links.dart';
 
-/// The settings page: theme, touch, reminders, backup, updates, log, support,
+/// The settings page: look, play, reminders, backup, updates, log, support,
 /// what's new, and the way to about and licences. Each section has its caption,
 /// its controls and at most one short line, and opens with its step of the
 /// ladder. Changes apply and are saved as they are made. It is a route of its
 /// own ([Routes.settings]), so it has an address like every other screen. The
 /// game options are in [Routes.gameModes].
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  /// One key per section, for the chips at the top to scroll to.
+  final _keys = {
+    for (final n in const ['look', 'play', 'data', 'about']) n: GlobalKey(),
+  };
+
+  /// Scrolls to a section by its chip. A section that is not on the page (its
+  /// step is closed, or its feature is off) is logged and left where it is.
+  Future<void> _jump(String name) async {
+    try {
+      final ctx = _keys[name]!.currentContext!;
+      await Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 250),
+      );
+    } catch (e) {
+      appLog.w('settings', 'scroll failed ${e.runtimeType}');
+    }
+  }
 
   /// The changelog again, whatever was seen.
   Future<void> _showChanges(BuildContext context) async {
@@ -62,8 +86,39 @@ class SettingsPage extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
             children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    for (final name in const ['look', 'play', 'data', 'about'])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: InkWell(
+                          key: ValueKey('settings-chip-$name'),
+                          borderRadius: BorderRadius.circular(999),
+                          onTap: () => _jump(name),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.outline),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(name),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               if (appState.stepOpen('theme')) ...[
-                const SectionLabel('theme', first: true),
+                KeyedSubtree(
+                  key: _keys['look'],
+                  child: const SectionLabel('look', first: true),
+                ),
                 // a tonal track; the chosen one is the green
                 Container(
                   padding: const EdgeInsets.all(4),
@@ -135,10 +190,78 @@ class SettingsPage extends StatelessWidget {
                         ),
                       ),
                     ),
+                    GroupRow(
+                      title: const Text('high contrast'),
+                      subtitle: const Text(
+                        'full-strength text, hard borders, no grey',
+                      ),
+                      trailing: Switch(
+                        key: const ValueKey('contrast-switch'),
+                        value: appState.contrast,
+                        onChanged: appState.setContrast,
+                      ),
+                    ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                // a tonal track, as the theme one: the chosen size is the green
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: tones.s1,
+                    borderRadius: BorderRadius.circular(radiusElement),
+                  ),
+                  child: Row(
+                    children: [
+                      for (final (i, label) in const [
+                        (0, 'small'),
+                        (1, 'normal'),
+                        (2, 'large'),
+                        (3, 'huge'),
+                      ])
+                        Expanded(
+                          child: InkWell(
+                            key: ValueKey('textsize-$i'),
+                            borderRadius: BorderRadius.circular(radiusInner),
+                            onTap: () => appState.setTextSize(i),
+                            child: Container(
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: appState.textSize == i
+                                    ? c.secondaryContainer
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(
+                                  radiusInner,
+                                ),
+                              ),
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  fontWeight: appState.textSize == i
+                                      ? FontWeight.bold
+                                      : null,
+                                  color: appState.textSize == i
+                                      ? c.onSecondaryContainer
+                                      : c.onSurface,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'text size applies everywhere.',
+                  style: TextStyle(fontSize: 13, color: c.onSurfaceVariant),
+                ),
               ],
-              const SectionLabel('touch'),
+              KeyedSubtree(
+                key: _keys['play'],
+                child: const SectionLabel('play'),
+              ),
               GroupedList(
                 rows: [
                   GroupRow(
@@ -181,12 +304,35 @@ class SettingsPage extends StatelessWidget {
                   ],
                 ),
               ],
+              const SizedBox(height: 12),
+              GroupedList(
+                rows: [
+                  GroupRow(
+                    title: const Text('squish past rows'),
+                    subtitle: const Text(
+                      'quartet and relay: guessed rows shrink to thin strips',
+                    ),
+                    trailing: Switch(
+                      key: const ValueKey('squish-switch'),
+                      value: appState.squish,
+                      onChanged: appState.setSquish,
+                    ),
+                  ),
+                ],
+              ),
+              // the first of the data sections carries the data chip's key
               if (appState.stepOpen('backup')) ...[
-                const SectionLabel('backup'),
+                KeyedSubtree(
+                  key: _keys['data'],
+                  child: const SectionLabel('backup'),
+                ),
                 const _BackupSection(),
               ],
               if (updatesSupported) ...[
-                const SectionLabel('updates'),
+                KeyedSubtree(
+                  key: appState.stepOpen('backup') ? null : _keys['data'],
+                  child: const SectionLabel('updates'),
+                ),
                 const UpdateSection(),
               ],
               if (PrecomputedLocal.supported) ...[
@@ -199,7 +345,10 @@ class SettingsPage extends StatelessWidget {
                 const SectionLabel('support lexodle'),
                 const DonateSection(),
               ],
-              const SectionLabel('about'),
+              KeyedSubtree(
+                key: _keys['about'],
+                child: const SectionLabel('about'),
+              ),
               GroupedList(
                 rows: [
                   if (appState.stepOpen("what's new"))
