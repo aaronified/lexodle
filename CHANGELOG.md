@@ -7,6 +7,7 @@ it to the version.
 
 ## Unreleased
 
+- Blind games: a colour you set on a tile changes no other tile (it used to spread to the same letter in other rows). A mismatch between tiles is told by the red dot, as before. Games saved earlier open with their colours as they were.
 - Fixed: tapping the settings cog again while settings was open stacked another settings page on top; one back now closes it.
 
 ## 0.17.1

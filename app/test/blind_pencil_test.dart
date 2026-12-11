@@ -234,26 +234,63 @@ void main() {
       expect(p.shown(f, 'ozeeq', 1, 3), Mark.present);
     });
 
-    test('a green is the letter at its place: it shows in every row', () {
+    test('a colour on one tile changes no other tile', () {
       final f = BlindLogic.settle([
         const BlindRow('eagle', 1, 1),
         const BlindRow('ether', 1, 1),
         const BlindRow('eject', 1, 1),
       ]);
       final p = BlindPencil(5);
-      // green on the first e of eagle (a doubled letter)
       tap(p, f, 0, 0);
       expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
-      expect(p.shown(f, 'ether', 1, 0), Mark.correct);
-      expect(p.shown(f, 'eject', 2, 0), Mark.correct);
-      // not on the other copies
-      expect(p.shown(f, 'eagle', 0, 4), isNull);
-      expect(p.shown(f, 'ether', 1, 2), isNull);
-      // and a tap on any of them moves all of them on
-      tap(p, f, 1, 0);
-      expect(p.shown(f, 'eagle', 0, 0), isNull);
-      expect(p.shown(f, 'ether', 1, 0), Mark.present);
+      // the same letter at the same place, in the other rows: left alone
+      expect(p.shown(f, 'ether', 1, 0), isNull);
       expect(p.shown(f, 'eject', 2, 0), isNull);
+      // and a tap on one of them moves only that one
+      tap(p, f, 1, 0);
+      expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
+      expect(p.shown(f, 'ether', 1, 0), Mark.correct);
+      tap(p, f, 1, 0);
+      expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
+      expect(p.shown(f, 'ether', 1, 0), Mark.present);
+    });
+
+    test('colours that cannot be true together are told by red dots', () {
+      final f = BlindLogic.settle([
+        const BlindRow('eagle', 1, 1),
+        const BlindRow('ether', 1, 1),
+      ]);
+      final p = BlindPencil(5);
+      // the e at place 0 is green in one row and grey in the other: the word
+      // cannot have both
+      p.put('eagle', 0, 0, Mark.correct);
+      p.put('ether', 1, 0, Mark.absent);
+      expect(p.wrong(f, 0, 0) || p.wrong(f, 1, 0), isTrue);
+      // nothing else changed colour
+      expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
+      expect(p.shown(f, 'ether', 1, 0), Mark.absent);
+    });
+
+    test('a save of the colours comes back, and an older one is read', () {
+      final f = BlindLogic.settle([const BlindRow('eagle', 1, 1)]);
+      final p = BlindPencil(5);
+      tap(p, f, 0, 0);
+      tap(p, f, 0, 0);
+      tap(p, f, 0, 0);
+      tap(p, f, 0, 0);
+      final q = BlindPencil(5)..restore(p.toJson());
+      expect(q.shown(f, 'eagle', 0, 0), p.shown(f, 'eagle', 0, 0));
+      // an older save kept green by letter and place
+      final old = BlindPencil(5)
+        ..restore({
+          'g': {
+            'e': [0],
+          },
+        });
+      expect(old.shown(f, 'eagle', 0, 0), Mark.correct);
+      // a tap replaces it, and the tile stays as the player left it
+      tap(old, f, 0, 0);
+      expect(old.shown(f, 'eagle', 0, 0), Mark.present);
     });
 
     test('green on one copy and grey on the other fit the counts', () {
