@@ -15,7 +15,7 @@ Open **history** from the you tab (it opens at game 5; its line shows your plays
 language. Under it, a row of modes limits everything below to one mode (**all**, the default,
 adds up every mode). It has:
 
-- the time of each game, beside its result in the list of games (games played before the timer have none);
+- the time of each game, beside its result in the list of games (games played before the timer have none). The time of each guess is saved with the game and shown in its review;
 - an **overall** analysis of every game, however many (games, won, skill, risk, luck, guesses
   to win);
 - **how play changed**: a line each for skill, luck and risk over the last 50 days, 50 weeks (rolling

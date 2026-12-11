@@ -545,11 +545,12 @@ void main() {
       pool: 3000,
       answers: [answer],
       won: true,
+      ms: 142000,
       draw: Draw.sigmoid, // how a game is drawn by default
     );
     final rows = [
       for (final (i, w) in [first, second, answer].indexed)
-        GuessRow(game: 999, n: i, word: w),
+        GuessRow(game: 999, n: i, word: w, ms: const [21400, 38000, 71000][i]),
     ];
     final record = replayClassic(bank, game, rows);
     await t.pumpWidget(framed(key, ReviewPage(record: record)));
