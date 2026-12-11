@@ -100,4 +100,14 @@ void main() {
     expect(formatElapsed(3723000), '1:02:03');
     expect(formatElapsed(-5), '0:00');
   });
+
+  test('formatStepTime', () {
+    expect(formatStepTime(0), '0s');
+    expect(formatStepTime(21400), '21s');
+    expect(formatStepTime(99000), '99s');
+    expect(formatStepTime(100000), '2m');
+    expect(formatStepTime(99 * 60000), '99m');
+    expect(formatStepTime(100 * 60000), '2h');
+    expect(formatStepTime(-5), '0s');
+  });
 }

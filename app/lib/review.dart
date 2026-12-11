@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'analysis_worker.dart';
 import 'behaviour_popup.dart';
 import 'earned_rows.dart';
+import 'game_timer.dart' show formatElapsed, formatStepTime;
 import 'history.dart';
 import 'logic.dart';
 import 'playstyle.dart';
@@ -70,8 +71,13 @@ class GameRecord {
     this.luckless = false,
     this.earned = const [],
     this.ms,
+    this.stepMs = const [],
     this.unscored = false,
   });
+
+  /// How long each step took in milliseconds (null for one not known); empty
+  /// when none is.
+  final List<int?> stepMs;
 
   /// Whether the game was practice: it has no skill, luck or risk to show.
   final bool unscored;
@@ -319,6 +325,8 @@ class _ReviewPageState extends State<ReviewPage> {
                           const SizedBox(height: 6),
                           _pills(c),
                         ],
+                        if (r.ms != null)
+                          Caption('time ${formatElapsed(r.ms!)}'),
                         EarnedInGame(r.earned),
                         const SizedBox(height: 16),
                         _board(c),
@@ -468,7 +476,11 @@ class _ReviewPageState extends State<ReviewPage> {
   /// The board with the table beside it. Guesses after the current step stay
   /// blank, so stepping through gives nothing away.
   Widget _board(ColorScheme c) {
-    const wordsW = 36.0, skillW = 32.0, riskW = 46.0, typeW = 30.0;
+    const wordsW = 36.0,
+        skillW = 32.0,
+        riskW = 46.0,
+        timeW = 34.0,
+        typeW = 30.0;
     const gap = 2.0;
     const padX = 8.0, padY = 7.0;
     final head = TextStyle(
@@ -503,7 +515,14 @@ class _ReviewPageState extends State<ReviewPage> {
     return LayoutBuilder(
       builder: (context, box) {
         final area =
-            box.maxWidth - wordsW - skillW - riskW - typeW - 8 - padX * 2;
+            box.maxWidth -
+            wordsW -
+            skillW -
+            riskW -
+            timeW -
+            typeW -
+            8 -
+            padX * 2;
         // a blind row has two count squares after its tiles, 8 from them
         final tile = r.blind
             ? min(30.0, (area - gap * (r.length + 1) - 8) / (r.length + 2))
@@ -543,6 +562,15 @@ class _ReviewPageState extends State<ReviewPage> {
                       key: const ValueKey('head-risk'),
                       textAlign: TextAlign.right,
                       style: head.copyWith(color: riskColor(c)),
+                    ),
+                  ),
+                  SizedBox(
+                    width: timeW,
+                    child: Text(
+                      'time',
+                      key: const ValueKey('head-time'),
+                      textAlign: TextAlign.right,
+                      style: head,
                     ),
                   ),
                   SizedBox(
@@ -630,11 +658,21 @@ class _ReviewPageState extends State<ReviewPage> {
                       ],
                       const Spacer(),
                       if (i <= step)
-                        ..._rowCells(c, i, wordsW, skillW, riskW, typeW, cell)
+                        ..._rowCells(
+                          c,
+                          i,
+                          wordsW,
+                          skillW,
+                          riskW,
+                          timeW,
+                          typeW,
+                          cell,
+                        )
                       else ...[
                         SizedBox(width: wordsW, child: cell('–', dimmed: true)),
                         SizedBox(width: skillW, child: cell('–', dimmed: true)),
                         SizedBox(width: riskW, child: cell('–', dimmed: true)),
+                        SizedBox(width: timeW, child: cell('–', dimmed: true)),
                         SizedBox(width: typeW, child: cell('–', dimmed: true)),
                       ],
                     ],
@@ -659,6 +697,7 @@ class _ReviewPageState extends State<ReviewPage> {
     double wordsW,
     double skillW,
     double riskW,
+    double timeW,
     double typeW,
     Widget Function(String, {bool strong, bool dimmed, Color? color, Key? key})
     cell,
@@ -712,6 +751,17 @@ class _ReviewPageState extends State<ReviewPage> {
               ),
             ],
           ),
+        ),
+      ),
+      // the time the step took, in seconds, minutes or hours
+      SizedBox(
+        width: timeW,
+        child: cell(
+          i < r.stepMs.length && r.stepMs[i] != null
+              ? formatStepTime(r.stepMs[i]!)
+              : '–',
+          dimmed: true,
+          key: ValueKey('time-$i'),
         ),
       ),
       // the type of the guess, its own column: tap it for what it is. The tap

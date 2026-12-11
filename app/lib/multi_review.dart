@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'earned_rows.dart';
+import 'game_timer.dart' show formatElapsed, formatStepTime;
 import 'logic.dart';
 import 'modes.dart';
 import 'multi_analysis.dart';
@@ -29,8 +30,13 @@ class MultiRecord {
     this.daily = false,
     this.earned = const [],
     this.ms,
+    this.stepMs = const [],
     this.unscored = false,
   });
+
+  /// How long each step took in milliseconds (null for one not known); empty
+  /// when none is.
+  final List<int?> stepMs;
 
   /// Whether the game was practice: it has no skill or luck to show.
   final bool unscored;
@@ -176,6 +182,8 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                       padding: const EdgeInsets.fromLTRB(19, 4, 19, 16),
                       children: [
                         _progress(c, n),
+                        if (r.ms != null)
+                          Caption('time ${formatElapsed(r.ms!)}'),
                         EarnedInGame(widget.record.earned),
                         if (r.unscored) ...[
                           const SizedBox(height: 14),
@@ -191,6 +199,10 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                         ),
                         const SizedBox(height: 4),
                         Caption(s.guess),
+                        if (step < r.stepMs.length && r.stepMs[step] != null)
+                          Caption(
+                            'step time ${formatStepTime(r.stepMs[step]!)}',
+                          ),
                         const SizedBox(height: 16),
                         _guessList(c, dim),
                         const SizedBox(height: 18),

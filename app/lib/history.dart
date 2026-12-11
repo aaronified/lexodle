@@ -316,7 +316,12 @@ class GuessRow {
     this.fresh = 0,
     this.fits = false,
     this.greens = 0,
+    this.ms,
   });
+
+  /// How long the step took in milliseconds of play (from the guess before it,
+  /// or the start); null when not known (a game saved before it was kept).
+  final int? ms;
 
   /// The [GameRow.id] it belongs to, and its place in the game from 0.
   final int game;
@@ -361,6 +366,25 @@ class GuessRow {
     fresh: fresh,
     fits: fits,
     greens: greens,
+    ms: ms,
+  );
+
+  /// This row with [ms] as the time of its step.
+  GuessRow withMs(int? ms) => GuessRow(
+    game: game,
+    n: n,
+    word: word,
+    skill: skill,
+    luck: luck,
+    risk: risk,
+    before: before,
+    after: after,
+    gain: gain,
+    rank: rank,
+    fresh: fresh,
+    fits: fits,
+    greens: greens,
+    ms: ms,
   );
 
   /// The row as saved, a list in this order (null for no risk or rank).
@@ -378,13 +402,16 @@ class GuessRow {
     fresh,
     fits ? 1 : 0,
     greens,
+    // (a fourteenth, the time of the step, when it is known)
+    if (ms != null) ms,
   ];
 
   /// Reads a row as [toRow] wrote it, or the older list or map an earlier
   /// version wrote (those are stale, and worked out again).
   static GuessRow fromAny(Object? raw) {
     if (raw is Map) return fromJson(raw.cast<String, dynamic>());
-    if (raw is! List || (raw.length != 9 && raw.length != 13)) {
+    if (raw is! List ||
+        (raw.length != 9 && raw.length != 13 && raw.length != 14)) {
       throw const FormatException('guess');
     }
     return fromJson({
@@ -393,7 +420,7 @@ class GuessRow {
       'w': raw[2],
       's': raw[3],
       'l': raw[4],
-      if (raw.length == 13) ...{
+      if (raw.length >= 13) ...{
         'r': raw[5],
         'b': raw[6],
         'a': raw[7],
@@ -402,6 +429,7 @@ class GuessRow {
         'f': raw[10],
         't': raw[11],
         'e': raw[12],
+        if (raw.length == 14) 'ms': raw[13],
       } else ...{
         // the first nine: daring, risk in bits, then the pool sizes
         'b': raw[7],
@@ -424,6 +452,7 @@ class GuessRow {
     'f': fresh,
     't': fits ? 1 : 0,
     'e': greens,
+    'ms': ?ms,
   };
 
   static GuessRow fromJson(Map<String, dynamic> j) {
@@ -447,6 +476,7 @@ class GuessRow {
       fresh: j['f'] == null ? 0 : _int(j['f'], 0, 12),
       fits: j['t'] == 1,
       greens: j['e'] == null ? 0 : _int(j['e'], 0, 12),
+      ms: j['ms'] == null ? null : _int(j['ms'], 0, _maxMs),
     );
   }
 }

@@ -271,89 +271,86 @@ void main() {
     },
   );
 
-  testWidgets(
-    'the table has a risk column, a number where there was a choice',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(420, 1700));
-      final bank = (await tester.runAsync(
-        () async => WordBank.load(
-          (await WordBank.languages()).firstWhere((l) => l.code == 'fr'),
+  testWidgets('the table has a risk column, a number where there was a choice', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1700));
+    final bank = (await tester.runAsync(
+      () async => WordBank.load(
+        (await WordBank.languages()).firstWhere((l) => l.code == 'fr'),
+      ),
+    ))!;
+    final pool = bank.answers(4);
+    final answer = pool[3];
+    var eligible = pool;
+    // two guesses that are words from the list (so they could have been the
+    // answer) with tries left, and then the answer itself
+    final guesses = [pool[10], pool[20], answer];
+    final marks = <List<Mark>>[], metrics = <GuessMetrics>[];
+    final befores = <List<String>>[];
+    for (var i = 0; i < guesses.length; i++) {
+      final g = guesses[i];
+      final m = evaluate(answer, g);
+      final after = filterEligible(eligible, g, m);
+      metrics.add(
+        scoreGuess(
+          eligible,
+          g,
+          after.length,
+          triesLeft: 6 - i,
+          solved: g == answer,
         ),
-      ))!;
-      final pool = bank.answers(4);
-      final answer = pool[3];
-      var eligible = pool;
-      // two guesses that are words from the list (so they could have been the
-      // answer) with tries left, and then the answer itself
-      final guesses = [pool[10], pool[20], answer];
-      final marks = <List<Mark>>[], metrics = <GuessMetrics>[];
-      final befores = <List<String>>[];
-      for (var i = 0; i < guesses.length; i++) {
-        final g = guesses[i];
-        final m = evaluate(answer, g);
-        final after = filterEligible(eligible, g, m);
-        metrics.add(
-          scoreGuess(
-            eligible,
-            g,
-            after.length,
-            triesLeft: 6 - i,
-            solved: g == answer,
+      );
+      befores.add(eligible);
+      marks.add(m);
+      eligible = after;
+    }
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: ReviewPage(
+          record: GameRecord(
+            bank: bank,
+            length: 4,
+            poolSize: 500,
+            answer: answer,
+            guesses: guesses,
+            marks: marks,
+            metrics: metrics,
+            befores: befores,
+            finalEligible: eligible,
+            won: true,
           ),
-        );
-        befores.add(eligible);
-        marks.add(m);
-        eligible = after;
-      }
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildTheme(Brightness.dark),
-          home: ReviewPage(
-            record: GameRecord(
-              bank: bank,
-              length: 4,
-              poolSize: 500,
-              answer: answer,
-              guesses: guesses,
-              marks: marks,
-              metrics: metrics,
-              befores: befores,
-              finalEligible: eligible,
-              won: true,
-            ),
-          ),
         ),
-      );
-      await tester.pump(const Duration(seconds: 10)); // the analysis lands
-      expect(find.byKey(const ValueKey('head-risk')), findsOneWidget);
-      // the first guess was made with a choice and a risk worked out: its row
-      // shows a whole number in that column (words, skill, risk)
-      final row = find.byKey(const ValueKey('row-0'));
-      final texts = tester
-          .widgetList<Text>(
-            find.descendant(of: row, matching: find.byType(Text)),
-          )
-          .map((t) => t.data ?? '')
-          .skip(4) // the four letters of the guess
-          .toList();
-      // words left, skill, risk; the type is an icon, or a dot when the guess
-      // was counted as none
-      expect(
-        texts,
-        hasLength(4),
-        reason: 'words left, skill, risk, and the dot of a guess with no type',
-      );
-      expect(int.tryParse(texts[2]), isNotNull, reason: 'risk: ${texts[2]}');
-      expect(find.byKey(const ValueKey('head-type')), findsOneWidget);
-      expect(
-        find.descendant(
-          of: row,
-          matching: find.byKey(const ValueKey('type-0')),
-        ),
-        findsOneWidget,
-      );
-    },
-  );
+      ),
+    );
+    await tester.pump(const Duration(seconds: 10)); // the analysis lands
+    expect(find.byKey(const ValueKey('head-risk')), findsOneWidget);
+    // the first guess was made with a choice and a risk worked out: its row
+    // shows a whole number in that column (words, skill, risk)
+    final row = find.byKey(const ValueKey('row-0'));
+    final texts = tester
+        .widgetList<Text>(find.descendant(of: row, matching: find.byType(Text)))
+        .map((t) => t.data ?? '')
+        .skip(4) // the four letters of the guess
+        .toList();
+    // words left, skill, risk, time; the type is an icon, or a dot when the guess
+    // was counted as none
+    expect(
+      texts,
+      hasLength(5),
+      reason:
+          'words left, skill, risk, time, and the dot of a guess with no type',
+    );
+    expect(int.tryParse(texts[2]), isNotNull, reason: 'risk: ${texts[2]}');
+    expect(find.byKey(const ValueKey('head-type')), findsOneWidget);
+    expect(find.byKey(const ValueKey('head-time')), findsOneWidget);
+    expect(find.byKey(const ValueKey('time-0')), findsOneWidget);
+    expect(
+      find.descendant(of: row, matching: find.byKey(const ValueKey('type-0'))),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a tap on a row of the table keeps the page where it is', (
     tester,

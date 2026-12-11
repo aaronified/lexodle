@@ -118,6 +118,7 @@ GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
     luckless: g.largest,
     earned: earnedFrom(g.earned),
     ms: g.ms,
+    stepMs: [for (final r in rows) r.ms],
     unscored: g.unscored,
   );
 }
@@ -149,6 +150,7 @@ MultiRecord replayMulti(WordBank bank, GameRow g, List<GuessRow> rows) {
     daily: g.daily.isNotEmpty,
     earned: earnedFrom(g.earned),
     ms: g.ms,
+    stepMs: [for (final r in rows) r.ms],
     unscored: g.unscored,
   );
 }
@@ -191,7 +193,12 @@ Future<List<GuessRow>> rescoreClassic(
       blind: rec.blind,
     );
     if (key != null) opening?[key] = land;
-    out.add(guessRowOf(i, rec.metrics[i].withLandscape(land)));
+    out.add(
+      guessRowOf(
+        i,
+        rec.metrics[i].withLandscape(land),
+      ).withMs(i < rows.length ? rows[i].ms : null),
+    );
   }
   return out;
 }
@@ -221,6 +228,7 @@ Future<List<GuessRow>> rescoreMulti(
         word: rec.guesses[i],
         skill: step.skill,
         luck: step.luck,
+        ms: i < rows.length ? rows[i].ms : null,
       ),
     );
   }
