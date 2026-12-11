@@ -284,6 +284,23 @@ class _MultiGamePageState extends State<MultiGamePage>
       unlocked = earnedFrom(row.earned);
       _earnedPaid = paidFrom(row.earned);
       _earnedHinted = row.hinted;
+      final ms = row.ms;
+      if (ms != null) _timer.restore(ms);
+      // the time of each step, from the rows kept with the game
+      final rows = [...appState.history.guessesOf(row.id)]
+        ..sort((x, y) => x.n.compareTo(y.n));
+      if (rows.length == _stepEnds.length) {
+        var t = 0;
+        for (var i = 0; i < rows.length; i++) {
+          final m = rows[i].ms;
+          if (m == null) {
+            _stepEnds[i] = null;
+          } else {
+            t += m;
+            _stepEnds[i] = t;
+          }
+        }
+      }
     } catch (e) {
       appLog.w('game', 'earned: ${e.runtimeType}');
     }
@@ -612,7 +629,10 @@ class _MultiGamePageState extends State<MultiGamePage>
     setState(() => input.lockAll(greens));
     Haptics.fire(Haptic.lock);
     _save();
-    showToast(context, 'all greens are locked');
+    showToast(
+      context,
+      greens.isEmpty ? 'no greens to lock' : 'all greens are locked',
+    );
   }
 
   /// Erases the row being typed (a swipe from right to left over it, or shift

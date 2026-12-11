@@ -54,7 +54,7 @@ void main() {
     await tester.pump(Duration(milliseconds: ms));
     await tester.tapAt(b);
     await tester.pump(const Duration(milliseconds: 400));
-    final locked = find.text('all greens are locked').evaluate().isNotEmpty;
+    final locked = find.textContaining('lock').evaluate().isNotEmpty;
     return locked;
   }
 

@@ -372,7 +372,10 @@ class _LearnPageState extends State<LearnPage> {
     ];
     setState(() => input.lockAll(greens));
     Haptics.fire(Haptic.lock);
-    showToast(context, 'all greens are locked');
+    showToast(
+      context,
+      greens.isEmpty ? 'no greens to lock' : 'all greens are locked',
+    );
   }
 
   late final _keys = TypingKeys(
