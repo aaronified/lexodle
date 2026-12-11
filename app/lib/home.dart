@@ -13,6 +13,7 @@ import 'main.dart';
 import 'mode_wheel.dart';
 import 'modes.dart' show Draw, GameMode;
 import 'routes.dart';
+import 'settings_button.dart' show openSettings;
 import 'store.dart' show Achievement, achievements;
 import 'ui.dart';
 import 'update_check.dart' show appVersion;
@@ -563,10 +564,7 @@ class _HomePageState extends State<HomePage> {
                                               ),
                                             ),
                                             onPressed: () =>
-                                                Navigator.pushNamed(
-                                                  context,
-                                                  Routes.settings,
-                                                ),
+                                                openSettings(context),
                                           ),
                                         ],
                                       ),
