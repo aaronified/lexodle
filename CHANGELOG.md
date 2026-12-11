@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A finished daily opened again shows its time
+  Opening a finished daily from the today page showed time 0:00, here and in the review. It now shows the time the game took, and the time of each step.
+
 ## 0.17.4
 
 - Settings: every section has its own chip and card

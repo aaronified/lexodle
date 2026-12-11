@@ -44,7 +44,7 @@ class GameTimer extends ChangeNotifier with WidgetsBindingObserver {
   static Duration _systemNow() => _watch.elapsed;
 
   final Duration Function() _now;
-  final int _base;
+  int _base;
   int _banked = 0;
   Duration? _since;
   Timer? _ticker;
@@ -68,6 +68,14 @@ class GameTimer extends ChangeNotifier with WidgetsBindingObserver {
     if (running || _stopped || _disposed) return;
     _started = true;
     _go();
+  }
+
+  /// Sets the time of a game finished earlier and opened again (its time was
+  /// kept with its history row, not with the saved game).
+  void restore(int ms) {
+    if (running || ms <= 0) return;
+    _base = ms;
+    _banked = 0;
   }
 
   /// Ends it for good: the time is frozen.
