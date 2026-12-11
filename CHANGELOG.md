@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.3
+
 - The screen stays on while a game is going on (Android)
   It stays on for three minutes after your last move, so thinking about a guess no longer dims it; after that the phone's own timeout applies again. It goes back to normal at once when the game is over or left.
 - Downloads go on when you leave the app (Android), and a dropped connection is tried again
