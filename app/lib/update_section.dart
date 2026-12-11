@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'apk_install.dart';
 import 'auto_backup.dart';
+import 'download_keeper.dart';
 import 'main.dart';
 import 'ui.dart' show toastDuration;
 import 'ui_kit.dart';
@@ -152,9 +153,15 @@ class UpdateController extends ChangeNotifier {
   /// toast starts shows in the settings.
   static final shared = UpdateController();
 
-  UpdateController({ReleaseCheck? check, ApkInstaller? installer})
-    : _check = check ?? GitHubReleaseCheck(),
-      _installer = installer ?? platformInstaller();
+  UpdateController({
+    ReleaseCheck? check,
+    ApkInstaller? installer,
+    this.redownloadWait = const Duration(seconds: 2),
+  }) : _check = check ?? GitHubReleaseCheck(),
+       _installer = installer ?? platformInstaller();
+
+  /// The wait before a dropped download starts again; doubled the second time.
+  final Duration redownloadWait;
 
   final ReleaseCheck _check;
   final ApkInstaller _installer;
@@ -225,10 +232,28 @@ class UpdateController extends ChangeNotifier {
     step = UpdateStep.downloading;
     percent = 0;
     notifyListeners();
-    await _follow(
-      _installer.install(r.apkUrl, fileName: r.apkName, sha256: r.sha256),
-      r,
-    );
+    // the service keeps the download going when the player leaves the app; a
+    // download whose connection drops starts again, twice, a few seconds later
+    await DownloadKeeper.run('downloading the update', () async {
+      for (var attempt = 1; ; attempt++) {
+        await _follow(
+          _installer.install(r.apkUrl, fileName: r.apkName, sha256: r.sha256),
+          r,
+        );
+        if (installFailure != InstallFailure.download ||
+            attempt >= 3 ||
+            _disposed) {
+          return;
+        }
+        appLog.w('update', 'download dropped: try $attempt of 3');
+        await Future<void>.delayed(redownloadWait * attempt);
+        if (_disposed) return;
+        installFailure = null;
+        step = UpdateStep.downloading;
+        percent = 0;
+        notifyListeners();
+      }
+    });
   }
 
   /// Whether the file kept as [r]'s APK is the whole download of that version:
@@ -260,6 +285,7 @@ class UpdateController extends ChangeNotifier {
         if (k != null) _downloaded = (version: r.version, size: k.size);
       } else {
         percent = e.percent ?? percent;
+        DownloadKeeper.progress(percent / 100);
       }
       if (!_disposed) notifyListeners();
     }

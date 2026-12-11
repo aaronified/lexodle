@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'download_keeper.dart';
 import 'main.dart';
 import 'precomputed.dart';
 import 'precomputed_local.dart';
@@ -57,12 +58,17 @@ class _PrecomputedSectionState extends State<PrecomputedSection> {
       _done = 0;
       _note = null;
     });
-    final ok = await PrecomputedLocal.download(
-      m,
-      lists,
-      onProgress: (d) {
-        if (mounted) setState(() => _done = d);
-      },
+    // the service keeps the download going when the player leaves the app
+    final ok = await DownloadKeeper.run(
+      'downloading openings',
+      () => PrecomputedLocal.download(
+        m,
+        lists,
+        onProgress: (d) {
+          DownloadKeeper.progress(d);
+          if (mounted) setState(() => _done = d);
+        },
+      ),
     );
     if (!mounted) return;
     setState(() {

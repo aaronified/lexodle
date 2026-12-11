@@ -5,6 +5,7 @@ import 'package:lexodle/background.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lexodle/changelog.dart';
+import 'package:lexodle/download_keeper.dart';
 import 'package:lexodle/flip_reveal.dart';
 import 'package:lexodle/precomputed.dart';
 import 'package:lexodle/sounds.dart';
@@ -25,6 +26,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   showWhatsNew = false;
   // nothing is published in a test
   precomputedClient = () => MockClient((_) async => http.Response('', 404));
+  // no foreground service in a test
+  DownloadKeeper.enabled = false;
   Sounds.enabled = false;
   // the boards' flips are over at once, unless a test turns them on
   Flips.instant = true;

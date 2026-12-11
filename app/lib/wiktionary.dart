@@ -5,6 +5,8 @@ import 'package:html/dom.dart' show Element, Text;
 import 'package:html/parser.dart' as html;
 import 'package:http/http.dart' as http;
 
+import 'net_retry.dart';
+
 import 'app_log.dart';
 import 'wikt/ca.dart';
 import 'wikt/es.dart';
@@ -712,7 +714,10 @@ class Wiktionary {
         'origin': '*',
       },
     );
-    final r = await _client.get(uri).timeout(const Duration(seconds: 12));
+    final r = await retryDropped(
+      () => _client.get(uri).timeout(const Duration(seconds: 12)),
+      tag: 'wiktionary',
+    );
     return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
   }
 

@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import 'net_retry.dart';
+
 /// Where the precomputed openings are published: the `precomputed` branch,
 /// written by the precompute workflow (see docs/wiki/Developing.md). The web
 /// app reads them from here as it needs them; the phone downloads the ones the
@@ -86,9 +88,12 @@ http.Client Function() precomputedClient = http.Client.new;
 Future<http.Response?> _get(String path) async {
   final client = precomputedClient();
   try {
-    final r = await client
-        .get(Uri.parse('$precomputedBase$path'))
-        .timeout(const Duration(seconds: 30));
+    final r = await retryDropped(
+      () => client
+          .get(Uri.parse('$precomputedBase$path'))
+          .timeout(const Duration(seconds: 30)),
+      tag: 'precomputed',
+    );
     return r.statusCode == 200 ? r : null;
   } catch (_) {
     return null;

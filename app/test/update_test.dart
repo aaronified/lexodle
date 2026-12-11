@@ -191,6 +191,36 @@ void main() {
     });
 
     test(
+      'a download whose connection drops starts again, twice at most',
+      () async {
+        await appState.load();
+        final installer = _DroppingInstaller(drops: 2);
+        final c = UpdateController(
+          check: FixedReleaseCheck(UpdateAvailable(info)),
+          installer: installer,
+          redownloadWait: const Duration(milliseconds: 1),
+        );
+        await c.checkNow();
+        await c.update();
+        expect(installer.asked, 3, reason: 'two drops, then the download');
+        expect(c.step, UpdateStep.installing);
+        expect(c.installFailure, isNull);
+
+        final never = _DroppingInstaller(drops: 99);
+        final d = UpdateController(
+          check: FixedReleaseCheck(UpdateAvailable(info)),
+          installer: never,
+          redownloadWait: const Duration(milliseconds: 1),
+        );
+        await d.checkNow();
+        await d.update();
+        expect(never.asked, 3, reason: 'three tries, no more');
+        expect(d.step, UpdateStep.available);
+        expect(d.installFailure, InstallFailure.download);
+      },
+    );
+
+    test(
       'an update checks again first, for the newest and its checksum',
       () async {
         await appState.load();
@@ -647,4 +677,33 @@ void main() {
       });
     });
   });
+}
+
+/// An installer whose first [drops] downloads lose their connection.
+class _DroppingInstaller implements ApkInstaller {
+  _DroppingInstaller({required this.drops});
+
+  final int drops;
+  int asked = 0;
+
+  @override
+  Stream<InstallEvent> install(
+    String url, {
+    required String fileName,
+    String? sha256,
+  }) => Stream<InstallEvent>.value(
+    ++asked <= drops
+        ? const InstallEvent.failed(InstallFailure.download)
+        : const InstallEvent.installing(),
+  );
+
+  @override
+  Future<({int size, String? sha256})?> kept(String fileName) async => null;
+
+  @override
+  Stream<InstallEvent> installFile(String fileName) =>
+      const Stream<InstallEvent>.empty();
+
+  @override
+  Future<void> cancel() async {}
 }
