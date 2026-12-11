@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -38,6 +39,13 @@ class MainActivity : FlutterActivity() {
                         call.argument<Int>("percent") ?: 0,
                     )
                     "stop" -> DownloadService.stop(applicationContext)
+                    // the screen stays on while a game is going on
+                    "screenOn" -> runOnUiThread {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    "screenOff" -> runOnUiThread {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
                     else -> {
                         result.notImplemented()
                         return@setMethodCallHandler
