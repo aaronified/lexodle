@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.4
+
 - Settings: every section has its own chip and card
   Backup, updates, faster openings, log, support and about are separate sections, each a hairline card like look and play, with a chip of its own. The chip row scrolls, fades at the edge that has more, and keeps the marked chip in view.
 - Settings: the chip you tap stays marked
