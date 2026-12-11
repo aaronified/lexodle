@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Fixed: tapping the settings cog again while settings was open stacked another settings page on top; one back now closes it.
+
 ## 0.17.1
 
 - Fixed: a game that paid lex was refused when the app was opened again, so it left the history (and a reopened daily showed no achievements). Those games are read again, and the ones already dropped are restored from the copy the app kept.
