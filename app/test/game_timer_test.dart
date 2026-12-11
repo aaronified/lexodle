@@ -24,6 +24,15 @@ void main() {
     expect(t.running, isFalse);
   });
 
+  test('a finished game opened again shows the time it took', () {
+    t.restore(326000);
+    t.stop();
+    pass(60);
+    expect(t.elapsedMs, 326000);
+    t.restore(0); // nothing to restore: unchanged
+    expect(t.elapsedMs, 326000);
+  });
+
   test('start, pause, resume and stop', () {
     t.start();
     pass(3);

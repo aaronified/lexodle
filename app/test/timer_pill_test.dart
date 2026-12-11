@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/daily.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/lex_widgets.dart';
 import 'package:lexodle/main.dart';
@@ -183,5 +184,48 @@ void main() {
     await key(tester, 'a');
     await wait(tester, 3);
     expect(shown(tester), '0:12');
+  });
+
+  testWidgets('a daily opened again after it ended shows the time it took', (
+    tester,
+  ) async {
+    await open(tester);
+    final words = bank
+        .guessable(4)
+        .where((w) => w.runes.every((r) => r < 128))
+        .take(3)
+        .toList();
+    final daily = Daily('2026-12-12', words.last, length: 4, tries: 3);
+    Future<void> show() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GamePage(
+            key: UniqueKey(),
+            bank: bank,
+            random: Random(7),
+            daily: daily,
+            clock: () => now,
+          ),
+          onGenerateRoute: onGenerateRoute,
+        ),
+      );
+      await tester.pump();
+    }
+
+    await show();
+    await key(tester, words[0][0]);
+    await wait(tester, 12);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    for (final w in words) {
+      await guess(tester, w);
+    }
+    await tester.pumpAndSettle();
+    expect(appState.history.games.single.ms, 12000);
+    await wait(tester, 30);
+    await show();
+    await tester.pumpAndSettle();
+    expect(find.text('time 0:12'), findsOneWidget);
   });
 }
