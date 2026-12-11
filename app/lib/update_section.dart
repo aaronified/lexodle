@@ -517,6 +517,7 @@ class _UpdateSectionState extends State<UpdateSection>
             ),
             const SizedBox(height: 12),
             GroupedList(
+              bare: true,
               rows: [
                 GroupRow(
                   title: const Text('also back up to downloads'),

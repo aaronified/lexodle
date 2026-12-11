@@ -73,7 +73,13 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('backup'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SectionLabel),
+        matching: find.text('backup'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text("what's new"), findsOneWidget);
     games(1);
     await show(tester, newUi: true);
