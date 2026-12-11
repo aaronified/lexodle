@@ -326,7 +326,10 @@ class _ReviewPageState extends State<ReviewPage> {
                           _pills(c),
                         ],
                         if (r.ms != null)
-                          Caption('time ${formatElapsed(r.ms!)}'),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Caption('time ${formatElapsed(r.ms!)}'),
+                          ),
                         EarnedInGame(r.earned),
                         const SizedBox(height: 16),
                         _board(c),

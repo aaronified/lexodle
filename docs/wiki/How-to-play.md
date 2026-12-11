@@ -24,9 +24,13 @@ the pages they open (not of a game or a lesson).
 - **You** has your profile card (avatar, name and games played), the streak week (swipe between
   modes), **achievements** (with the lex balance), **friends** (not built yet), **mode settings**,
   **history** (with your playstyle), **languages**, the **solver** and **diy**.
-- **Settings** has theme (light, dark or system, and true black), touch (vibrate on press, sound),
-  reminders, backup, updates (Android), faster openings (phone), the log, support, what's new and
-  about and licences. Each opens at its step (see below).
+- **Settings** has four chips at the top (look, play, data, about) that scroll to their section. **Look**
+  has the theme (light, dark or system), true black, high contrast (full-strength text, hard borders, no
+  grey) and the text size (small, normal, large or huge, which applies everywhere). **Play** has touch
+  (vibrate on press, sound), reminders, and *squish past rows* (quartet and relay: guessed rows shrink to
+  thin strips; off keeps them full size). **Data** has backup, updates (Android), faster openings (phone)
+  and the log; **about** has support, what's new and licences. Each opens at its step (see below). The
+  settings button opens one page: a second tap while it is open adds no second page.
 
 Free play uses the settings of **mode settings** (difficulty, shared letters, word draw, helper and
 each mode's own), which you change per mode without switching to it. The daily never changes.
@@ -113,7 +117,9 @@ many letters are right and in place (green) and how many are right elsewhere (ye
 it has 10 tries by default (14, 10, 8 or 6) and works in every language. A **colour logic** setting (on by default) marks what the counts settle, and greys the keyboard once every letter is found; off, you mark everything. The two counts are as big as
 the tiles, and a tap on a letter of a guess you have made pencils a colour on it (green, yellow, grey,
 then none, passing over any colour the row's counts have no room for) to keep track of what you have
-worked out; nothing scores by those notes. A red dot on a tile shows a colour that cannot be true.
+worked out; nothing scores by those notes. Each tile keeps its own colour: pencilling one tile never
+changes another, even the same letter in another row. A red dot on a tile shows a colour that cannot be
+true, so a mismatch between tiles is told by the dot and left for you to settle.
 **Make your own** (the **diy** row
 in you, in every mode but mastermind) lets you type a word (in the language's word list; four words for a quartet or a
 relay race, an equation, a place), choose the language, the length, the tries or the hearts, and a
@@ -169,7 +175,9 @@ The **helper** setting chooses what the game tells you while you play: *off*, *s
 *skill + luck*, or *full help* (which adds how many possible words remain). Once the letters found (green or yellow, a repeated letter counting as often as one guess showed it) make up the whole word, the other keys go grey, in every mode. When a game ends, from your second game on, the game over screen gives
 **skill**, **luck** and **risk** with a line on each; once every mode is open it adds the full
 maths and a **review** button. The **review** steps through your guesses one at a time (buttons, the progress bar, or the arrow
-keys). Each step shows the board with a table of skill, luck, words left and info gained; your
+keys). The top of the review says how long the whole game took. Each step shows the board with a table of
+skill, luck, risk, words left and info gained, and the **time** that step took (seconds up to 99s, then rounded
+minutes, then rounded hours; a dash for a guess saved before the times were kept); your
 guess beside the best picks at that point; how the guess divided the pool of possible words,
 against the pool you landed in; and a short reading of the step. Your guess can be a valid word
 that the game never uses as an answer; the review says so, and nothing more.
@@ -199,8 +207,9 @@ chose is still waiting.
 
 Every game has a timer, a pill with a clock left of the keyboard (`m:ss`). It starts at the first
 key you press and stops when the game ends. It does not count the time the app is in the
-background, and a game you resume keeps its time. The history shows the time of each game beside
-its result. Games played before have no time.
+background, and a game you resume keeps its time. The game over screen shows the time of the game
+(`time m:ss`) under its title, as does its review, which also gives the time of each step. The history
+shows the time of each game beside its result. Games played before have no time, and no step times.
 
 ## Touch
 
