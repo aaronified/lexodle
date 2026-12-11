@@ -6,30 +6,29 @@ import 'logic.dart' show Mark;
 export 'blind_logic.dart' show BlindFacts, BlindLevel, BlindLogic, BlindRow;
 
 /// The colours a player of a blind game pencils on the tiles of the guesses.
-/// The player is free to pencil anything: only what the counts settle
-/// outright is coloured for them (a dotted tile they cannot change, see
-/// [BlindFacts]), and the tiles whose colours cannot be true together carry
-/// red dots (see [wrong]). What a colour says of the word, and which colours
-/// conflict, is the business of `blind_logic.dart`; here is where they are
-/// kept, and how a colour on one tile shows on the others.
+/// The player is free to pencil anything, tile by tile: a colour set on one
+/// tile never changes another. Only what the counts settle outright is
+/// coloured for them (a dotted tile they cannot change, see [BlindFacts]), and
+/// the tiles whose colours cannot be true together carry red dots (see
+/// [wrong]): that is how a mismatch between tiles is told. What a colour says
+/// of the word, and which colours conflict, is the business of
+/// `blind_logic.dart`; here is where they are kept.
 ///
-/// How the colours are kept (and saved):
-///
-///  * green, by letter and place: the word has that letter there, so every
-///    tile of the letter at that place is green, in every row;
-///  * yellow of a letter its guess has once, by letter and place: the letter
-///    is in the word and not there, which is so in every row that has the
-///    letter once;
-///  * grey of a letter its guess has once, by letter: the letter is not in
-///    the word, at any place of any such row;
-///  * yellow and grey of a copy of a letter its guess has twice or more, by
-///    row and place (`e#7` is the e of row 7, `e#7@3` its copy at place 3):
-///    a copy is yellow or grey by how many copies that guess has, which says
-///    nothing of another row.
+/// A game saved by an older version coloured by letter and place (a green was
+/// on every tile of the letter at that place, a grey on every tile of the
+/// letter); those colours are read back as they were, under the tiles' own,
+/// which a tap replaces.
 class BlindPencil {
   BlindPencil(this.length);
 
   final int length;
+
+  /// The player's own colours, by tile (`row:place`); a tile cleared on
+  /// purpose is kept as null, so that a colour an older save left under it
+  /// does not come back.
+  final _tiles = <String, Mark?>{};
+
+  // what an older save coloured by letter and place (see above)
   final green = <String, Set<int>>{};
   final yellow = <String, Set<int>>{};
   final grey = <String>{};
@@ -41,6 +40,7 @@ class BlindPencil {
   List<List<bool>> _dots = const [];
 
   void clear() {
+    _tiles.clear();
     green.clear();
     yellow.clear();
     grey.clear();
@@ -48,6 +48,10 @@ class BlindPencil {
   }
 
   Map<String, dynamic> toJson() => {
+    't': {
+      for (final e in _tiles.entries)
+        e.key: e.value == null ? -1 : e.value!.index,
+    },
     'g': {for (final e in green.entries) e.key: e.value.toList()},
     'y': {for (final e in yellow.entries) e.key: e.value.toList()},
     'x': grey.toList(),
@@ -60,6 +64,10 @@ class BlindPencil {
   /// which is read as grey on each copy not otherwise coloured.
   void restore(Map<String, dynamic> j) {
     clear();
+    for (final e in (j['t'] as Map? ?? {}).entries) {
+      final v = e.value as int;
+      _tiles[e.key as String] = v < 0 ? null : Mark.values[v];
+    }
     for (final e in (j['g'] as Map? ?? {}).entries) {
       green[e.key as String] = {for (final i in e.value) i as int};
     }
@@ -94,6 +102,14 @@ class BlindPencil {
 
   /// The player's own colour on tile [i] of [word], the guess of row [row].
   Mark? own(String word, int row, int i) {
+    final t = '$row:$i';
+    if (_tiles.containsKey(t)) return _tiles[t];
+    return _legacy(word, row, i);
+  }
+
+  /// The colour an older save left on a tile, by letter and place.
+  Mark? _legacy(String word, int row, int i) {
+    if (green.isEmpty && yellow.isEmpty && grey.isEmpty) return null;
     final ch = word[i];
     if (_greenAt(ch, i)) return Mark.correct;
     final key = keyOf(word, row, i);
@@ -190,53 +206,7 @@ class BlindPencil {
   void put(String word, int row, int i, Mark? m) => _set(word, row, i, m);
 
   void _set(String word, int row, int p, Mark? m) {
-    final ch = word[p];
-    final key = keyOf(word, row, p);
-    // the green of the letter at this place, under whatever key
-    for (final k in green.keys.toList()) {
-      if (_letterOf(k) != ch) continue;
-      green[k]!.remove(p);
-      if (green[k]!.isEmpty) green.remove(k);
-    }
-    void unyellow(String k) {
-      final ys = yellow[k];
-      if (ys == null) return;
-      ys.remove(p);
-      if (ys.isEmpty) yellow.remove(k);
-    }
-
-    unyellow(key);
-    if (key != ch) {
-      // one grey for all the copies of the row (an older save): each copy
-      // that showed it keeps its own
-      if (grey.remove(key)) {
-        for (var j = 0; j < word.length; j++) {
-          if (j == p || word[j] != ch) continue;
-          if (_greenAt(ch, j) || (yellow[key]?.contains(j) ?? false)) continue;
-          grey.add('$key@$j');
-        }
-      }
-      grey.remove('$key@$p');
-    } else if (m != Mark.absent) {
-      grey.remove(ch);
-    }
-    switch (m) {
-      case null:
-        break;
-      case Mark.correct:
-        // the letter is there: no tile of it at this place is yellow or grey
-        for (final k in yellow.keys.toList()) {
-          if (_letterOf(k) == ch) unyellow(k);
-        }
-        grey.removeWhere(
-          (g) => g.endsWith('@$p') && _letterOf(g) == ch && g.contains('#'),
-        );
-        (green[ch] ??= {}).add(p);
-      case Mark.present:
-        (yellow[key] ??= {}).add(p);
-      case Mark.absent:
-        grey.add(key == ch ? ch : '$key@$p');
-    }
+    _tiles['$row:$p'] = m;
     _rev++;
   }
 
