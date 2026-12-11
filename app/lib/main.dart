@@ -35,12 +35,16 @@ const _radius = BorderRadius.all(Radius.circular(radiusElement));
 const _font = 'JetBrainsMono';
 
 /// The theme for [b]; [black] is the dark one on true black (for OLED screens).
-ThemeData buildTheme(Brightness b, {bool black = false}) {
+ThemeData buildTheme(
+  Brightness b, {
+  bool black = false,
+  bool contrast = false,
+}) {
   final ground = b == Brightness.light
       ? Ground.cream
       : (black ? Ground.black : Ground.night);
-  final scheme = schemeOf(ground);
-  final tones = AppTones.of(ground);
+  final scheme = schemeOf(ground, contrast: contrast);
+  final tones = AppTones.of(ground, contrast: contrast);
   const shape = RoundedRectangleBorder(borderRadius: _radius);
   const container = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(radiusContainer)),
@@ -62,13 +66,16 @@ ThemeData buildTheme(Brightness b, {bool black = false}) {
     dialogTheme: DialogThemeData(
       backgroundColor: tones.s1,
       surfaceTintColor: Colors.transparent,
+      shadowColor: scheme.shadow,
+      elevation: 12,
       shape: container,
     ),
     // a sheet is the page colour, raised by a shadow, rounded at the top
-    bottomSheetTheme: const BottomSheetThemeData(
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: null,
       surfaceTintColor: Colors.transparent,
-      elevation: 8,
+      shadowColor: scheme.shadow,
+      elevation: 16,
       showDragHandle: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(radiusSheet)),
@@ -77,6 +84,8 @@ ThemeData buildTheme(Brightness b, {bool black = false}) {
     popupMenuTheme: PopupMenuThemeData(
       color: tones.s1,
       surfaceTintColor: Colors.transparent,
+      shadowColor: scheme.shadow,
+      elevation: 8,
       shape: container,
     ),
     fontFamily: _font,
@@ -282,8 +291,12 @@ class LexodleApp extends StatelessWidget {
         scaffoldMessengerKey: appMessengerKey,
         navigatorKey: appNavigatorKey,
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light),
-        darkTheme: buildTheme(Brightness.dark, black: appState.blackTheme),
+        theme: buildTheme(Brightness.light, contrast: appState.contrast),
+        darkTheme: buildTheme(
+          Brightness.dark,
+          black: appState.blackTheme,
+          contrast: appState.contrast,
+        ),
         themeMode: appState.themeMode,
         initialRoute: initialRoute,
         // a mouse drags a list as a finger does
@@ -292,8 +305,13 @@ class LexodleApp extends StatelessWidget {
         // up and down scroll whatever the mouse is over, on every screen
         // and a press anywhere gives a short vibration on a phone
         // and Alt held shows the shortcuts and gestures
-        builder: (context, child) => ShortcutsOverlay(
-          child: TapHaptics(child: ArrowScroll(child: child!)),
+        builder: (context, child) => MediaQuery.withClampedTextScaling(
+          // the text size chosen in settings, on top of the device's
+          minScaleFactor: appState.textScale,
+          maxScaleFactor: appState.textScale,
+          child: ShortcutsOverlay(
+            child: TapHaptics(child: ArrowScroll(child: child!)),
+          ),
         ),
         onGenerateRoute: onGenerateRoute,
         onGenerateInitialRoutes: onGenerateInitialRoutes,

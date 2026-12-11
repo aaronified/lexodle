@@ -2,8 +2,8 @@
 
 ## Solver
 
-The **solver** (open it from the **solver** row of you, from game 6; it is not offered in blind, themed or equations) helps with a game you are playing
-elsewhere. It uses the same settings as the game: the language, the letters and the difficulty
+The **solver** (open it from the **solver** row of you, from game 6; it works in every mode) helps with a game you are playing
+elsewhere. Its own settings sheet picks the mode, the language and the length, for the solver alone, and leaves the game's settings as they are; the difficulty and the tries are the game's
 (the answer is one of the words of the chosen pool, and it counts the tries). Type each guess, tap
 its tiles to match the colours the game showed (grey, yellow, green), and add it. It lists the
 words still possible, most likely first, and recommends the next guess: the word that leaves the
@@ -12,7 +12,7 @@ game accepts.
 
 The advice follows the tries left: with two left it picks the guess most likely to solve it by the
 last try (the most groups, weighted by how common each word is), and with one left only the
-likeliest word that fits, since nothing else can win. Tap a word to use it as the next guess.
+likeliest word that fits, since nothing else can win. Tap a word to use it as the next guess. Each round also offers five alternative guesses with the words expected to be left; tap one to see how the words that fit would split by colour, a bar for each group. Every solver leaves out the answers of your games in progress and of today's dailies you have not finished.
 Guesses are scored over every word the game accepts, and the answer is looked for among all of
 them; the *word draw* setting in mode settings (sigmoid curve, every word, by frequency) sets how
 much likelier commoner words are taken to be.
@@ -28,7 +28,7 @@ in the colours that board showed for each of them; any row can be corrected by t
 ## Learn mode
 
 **Learn** is a tab (from game 1; until game 24 it holds only a how to play for each open mode, a short lesson of the rules and the screen). From game 24 the learn home holds a strategy
-guide for the mode, the how-to-play lesson, the opening and the styles lessons, five drills
+guide for the mode, the how-to-play lesson, the opening and the styles lessons (for classic, blind and mastermind also how to master and guess the best, a quiz of four guesses), five drills
 (read the clue, practise a word, choose the best, closing, three words) and *my words*. Each drill
 shows how it has been going in the language and length you chose (a row of blocks for the skill of
 the last twelve, and the last result), and the home shows the days in a row you have learned something. What
@@ -38,7 +38,7 @@ you do there is kept on the phone, in backups, apart from the game history.
 guess at each step. Guess as usual; after each guess it gives the skill of the guess and the best
 guesses there were, and the words that still fit the clues are listed at the bottom (the 120 most
 common; tap one to use it). It uses the language, length and pool you set, has no tries, is not
-scored and is not kept in the history. Solve the word and start another.
+scored and is not kept in the history. Solve the word and start another. In mastermind it shows no answer: the opponent replies as in the game, and each guess is judged by its split.
 
 **Why a guess scored as it did.** Tap the line under a guess. It says how the guess split the
 words that fitted (the groups, the biggest group, the words expected to be left and the bits),
@@ -47,6 +47,8 @@ that the best guess could itself have been the answer.
 
 **Hint.** Before you guess, the hint button gives the best guess in three steps: its first letter,
 then the word (tap it to use it), then why it is the best. Each press is one step.
+
+**How to master** (classic, blind and mastermind) is a game with a hidden word, with every number to hand. In blind, a long press on a key explains it: how many of the words that fit have the letter in place, elsewhere, or not at all, and why the fill is a chance, not a count. A letter that is not certain never fills its key, so a likely word does not look like a sure one. A swipe left along a row clears its colours.
 
 **Undo** takes the last guess back, with the words that fitted before it, so you can try another.
 
@@ -78,13 +80,13 @@ offered. It is not scored and not kept in the history.
 offered and the right one is the guess most likely to win in time. Each is graded by the exact
 chance, worked out over what could follow, so a word that cannot be the answer but splits the rest
 (so that the next guess is nearly sure) can beat a word that fits. It says for each: whether it can
-be right now, how it splits the rest, and the chance it wins within the tries. Ten positions make a
+be right now, how it splits the rest, and the chance it wins within the tries. In mastermind, which has no fixed word and no tries, closing asks which guess splits the last words best instead, with no win chances. Ten positions make a
 round.
 
 **The opening** is a lesson, not a quiz: the best first guess for your language and length, how it
-splits the words, and the first guesses nearly as good (tap one to compare). Below it, the twelve
-likeliest colours the first guess can show; for each, the best second guess and about how many words
-are left after it. Tap an outcome for the other good second guesses and the words that fit it. The
+splits the words, and the first guesses nearly as good (tap one to compare). Below it, the five
+likeliest replies to the first guess, with how much of the words each covers; for each, the best second guess and about how many words
+are left after it, and the best third guess after that. Tap an outcome for the other good second guesses and the words that fit it, or any other colours you set or draw by chance. The
 second guesses are worked out one outcome at a time, so the list fills in.
 
 **Three words** asks for three words to play first, whatever the answer. The better the colours of
@@ -101,7 +103,7 @@ that fits every clue. A wrong pick shows the colours it would have given. Ten to
 choose the best, closing and read the clue the keys 1 to 4 choose, and enter goes on.
 
 Every learn page works in every mode, on the words of the mode in view (the equations, the places,
-or the words of the language), and its address names the mode (`#/equations/learn/free`).
+or the words of the language), and its address names the mode (`#/equations/learn/free`). A learn page keeps its game when a popup opens over it.
 
 **Achievements.** Learning earns [achievements](Achievements): words practised well, flawless
 words, rounds and perfect rounds of the drills and of read the clue, sets of three words, words found with no hint, learning in several languages and at several word lengths, a streak of days, and a full

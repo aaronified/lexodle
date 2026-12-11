@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +10,7 @@ import 'keyboard.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'master_game.dart';
+import 'swipe_clear.dart';
 import 'ui.dart';
 import 'words.dart';
 
@@ -56,6 +58,95 @@ class _MasterPageState extends State<MasterPage> {
       ? 'learn · how to master'
       : 'learn · how to master ${widget.kind.name}';
 
+  /// The reason of the colour on tile [i] of blind guess [r], in a dialog.
+  void _why(int r, int i) {
+    if (!mounted) return;
+    try {
+      final ch = game.rows[r].word[i];
+      showHairlineDialog<void>(
+        context,
+        title: '$ch · guess ${r + 1}, place ${i + 1}',
+        children: [
+          Text(
+            _blindWhy(r, i),
+            key: const ValueKey('tile-why'),
+            style: const TextStyle(fontSize: 13, height: 1.5),
+          ),
+        ],
+      );
+    } catch (e) {
+      appLog.w('learn', 'could not explain a tile: ${e.runtimeType}');
+    }
+  }
+
+  /// Why key [ch] is coloured as it is, in a dialog (a long press).
+  void _keyWhy(String ch) {
+    if (!mounted) return;
+    try {
+      showHairlineDialog<void>(
+        context,
+        title: '$ch · the key',
+        children: [
+          Text(
+            _keyText(ch),
+            key: const ValueKey('key-why'),
+            style: const TextStyle(fontSize: 13, height: 1.5),
+          ),
+        ],
+      );
+    } catch (e) {
+      appLog.w('learn', 'could not explain a key: ${e.runtimeType}');
+    }
+  }
+
+  String _keyText(String ch) {
+    try {
+      final pool = game.pool;
+      final p = pool.length;
+      if (game.deduced[ch] == Mark.absent) {
+        return 'grey: the counts of the guesses rule $ch out. none of the '
+            '${_n(p)} words that fit has it.';
+      }
+      final places = <int>{};
+      var guessed = false;
+      for (final r in game.rows) {
+        for (var i = 0; i < r.word.length; i++) {
+          if (r.word[i] == ch) {
+            guessed = true;
+            places.add(i);
+          }
+        }
+      }
+      if (!guessed) {
+        final k = _count(pool, (x) => x.contains(ch));
+        return 'not guessed yet: ${_n(k)} of the ${_n(p)} words that fit have '
+            '$ch.';
+      }
+      final green = _count(pool, (x) => places.any((i) => x[i] == ch));
+      final yellow = _count(
+        pool,
+        (x) => [
+          for (var i = 0; i < x.length; i++)
+            if (x[i] == ch && !places.contains(i)) i,
+        ].isNotEmpty,
+      );
+      final none = _count(pool, (x) => !x.contains(ch));
+      final (g, y) = game.keyChances[ch] ?? (0.0, 0.0);
+      final where = [for (final i in places.toList()..sort()) '${i + 1}'];
+      return 'of the ${_n(p)} words that fit: ${_n(green)} have $ch in a place '
+          'it was guessed (${_and(where)}): the green part of the key. '
+          '${_n(yellow)} have a copy of it somewhere else: the yellow part '
+          '(a word can be in both). ${_n(none)} lack it.\n\n'
+          'the key fills by chance, not by count: a word counts as often as '
+          'it is used, so the green part is ${_pc(g)} and the yellow '
+          '${_pc(y)}. while a word that fits lacks the letter, the key never '
+          'fills to the top.';
+    } catch (e) {
+      appLog.w('learn', 'could not explain a key: ${e.runtimeType}');
+      return 'no explanation.';
+    }
+  }
+
   void _toast(String text) {
     if (!mounted) return;
     try {
@@ -73,6 +164,20 @@ class _MasterPageState extends State<MasterPage> {
       appLog.w('learn', 'could not play a guess: ${e.runtimeType}');
     }
   }
+
+  /// A swipe left along a blind row clears the colours pencilled on it.
+  Widget _swipeRow(int r, Widget row) => game.blind
+      ? SwipeClear(
+          onClear: () {
+            try {
+              game.clearRow(r);
+            } catch (e) {
+              appLog.w('learn', 'could not clear a row: ${e.runtimeType}');
+            }
+          },
+          child: row,
+        )
+      : row;
 
   void _tap(int row, int i) {
     try {
@@ -243,39 +348,51 @@ class _MasterPageState extends State<MasterPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (var r = 0; r < game.rows.length; r++)
-              row(
-                [
-                  for (var i = 0; i < length; i++)
-                    blind
-                        ? _BlindTile(
-                            game.rows[r].word[i],
-                            mark: game.shownAt(r, i),
-                            helper: game.helperAt(r, i),
-                            size: size,
-                            onTap: () => _tap(r, i),
-                          )
-                        : MarkTile(
-                            game.rows[r].word[i],
-                            mark: game.rows[r].marks[i],
+              _swipeRow(
+                r,
+                row(
+                  [
+                    for (var i = 0; i < length; i++)
+                      blind
+                          ? _BlindTile(
+                              game.rows[r].word[i],
+                              key: ValueKey('blind-$r-$i'),
+                              mark: game.shownAt(r, i),
+                              // every colour has its reason behind a dot: on
+                              // a tile the counts set, it is the helper's dot
+                              helper: false,
+                              fixed: game.helperAt(r, i),
+                              wrong: game.wrongAt(r, i),
+                              size: size,
+                              onTap: () => _tap(r, i),
+                              infoKey: ValueKey('info-$r-$i'),
+                              onInfo: game.shownAt(r, i) == null
+                                  ? null
+                                  : () => _why(r, i),
+                            )
+                          : MarkTile(
+                              game.rows[r].word[i],
+                              mark: game.rows[r].marks[i],
+                              size: size,
+                            ),
+                  ],
+                  counts: blind
+                      ? [
+                          MarkTile(
+                            '${game.rows[r].green}',
+                            key: ValueKey('count-green-$r'),
+                            mark: Mark.correct,
                             size: size,
                           ),
-                ],
-                counts: blind
-                    ? [
-                        MarkTile(
-                          '${game.rows[r].green}',
-                          key: ValueKey('count-green-$r'),
-                          mark: Mark.correct,
-                          size: size,
-                        ),
-                        MarkTile(
-                          '${game.rows[r].yellow}',
-                          key: ValueKey('count-yellow-$r'),
-                          mark: Mark.present,
-                          size: size,
-                        ),
-                      ]
-                    : const [],
+                          MarkTile(
+                            '${game.rows[r].yellow}',
+                            key: ValueKey('count-yellow-$r'),
+                            mark: Mark.present,
+                            size: size,
+                          ),
+                        ]
+                      : const [],
+                ),
               ),
             if (!game.done)
               row(
@@ -314,6 +431,7 @@ class _MasterPageState extends State<MasterPage> {
             }
           : game.keyMarks,
       chances: blind ? game.keyChances : const {},
+      onInfo: blind ? _keyWhy : null,
     );
   }
 
@@ -731,9 +849,10 @@ class _MasterPageState extends State<MasterPage> {
     final intro = game.blind
         ? 'a blind guess gives two counts: green, how many of its letters are '
               'in place, and yellow, how many are in the word elsewhere. the '
-              'colours are worked out from them: a count of 0 rules every '
-              'letter out, a total of ${game.length} puts every letter in, and '
-              'a guess with all its right letters marked rules out the rest.'
+              'colours are worked out from them: a tile is coloured for you '
+              'when the counts leave it one colour, and each coloured tile has '
+              'a small i to tap for its reason. a tile still open shows how '
+              'the words that fit split.'
         : 'green: the letter is here. yellow: it is in the word, but not here. '
               'grey: it is not in the word (or no more copies than the '
               'coloured ones). each tile cuts the words that fit.';
@@ -842,66 +961,101 @@ class _MasterPageState extends State<MasterPage> {
               'lack it.';
       }
     }
-    // blind: the colours are not shown, so the reason is worked from the counts
-    // and the pencil
-    final hit = row.green + row.yellow;
-    final len = game.length;
-    final d = game.deduced;
-    final pm = game.shownAt(r, i);
-    final key = '$ch@$i';
-    final fx = game.forced[key];
-    final rows = game.rows;
-    if (d[ch] == Mark.absent) {
-      final z = rows.indexWhere(
-        (x) => x.green + x.yellow == 0 && x.word.contains(ch),
-      );
-      final full = rows.indexWhere(
-        (x) => x.green + x.yellow == len && !x.word.contains(ch),
-      );
-      if (z >= 0)
-        return 'grey: guess ${z + 1} found no right letter, so $ch is out.';
-      if (full >= 0) {
-        return 'grey: guess ${full + 1} has all $len right letters, and $ch '
-            'is not among them.';
+    return _blindWhy(r, i);
+  }
+
+  static const _colour = {
+    Mark.correct: 'green',
+    Mark.present: 'yellow',
+    Mark.absent: 'grey',
+  };
+
+  /// a, b and c.
+  static String _and(List<String> xs) => xs.length <= 1
+      ? xs.join()
+      : '${xs.sublist(0, xs.length - 1).join(', ')} and ${xs.last}';
+
+  /// The colour tile [i] of [guess] has when the word is [word].
+  static Mark _markOf(String word, String guess, int i) {
+    final ch = guess[i];
+    if (word[i] == ch) return Mark.correct;
+    if (ch.allMatches(guess).length == 1) {
+      return word.contains(ch) ? Mark.present : Mark.absent;
+    }
+    return evaluate(word, guess)[i];
+  }
+
+  /// Why tile [i] of blind guess [r] has its colour, or what it can still
+  /// be: the colours are not shown, so the reason is worked from the counts
+  /// (a tile they settle), the pencil (a tile the player marked) or the words
+  /// that fit (a tile still open).
+  String _blindWhy(int r, int i) {
+    try {
+      final row = game.rows[r];
+      final ch = row.word[i];
+      final facts = game.facts;
+      final fx = facts.tile(r, i);
+      if (fx != null) {
+        // the obvious rules say it in a sentence; what only the exact logic
+        // settles is shown by the fewest guesses that already force it
+        final why = facts.why(r, i);
+        if (why != null) return why;
+        final from = [for (final x in facts.forcingRows(r, i)) '${x + 1}'];
+        if (from.isEmpty) {
+          return '${_colour[fx]}: the counts of the guesses leave this tile '
+              'no other colour.';
+        }
+        return '${_colour[fx]}: forced by '
+            '${from.length == 1 ? 'guess ${from[0]} alone' : 'guesses ${_and(from)} together'}: '
+            'no string of letters that fits '
+            '${from.length == 1 ? 'its counts' : 'those counts'} gives this '
+            'tile another colour.';
       }
-      return 'grey: the counts of the guesses together rule $ch out (guesses '
-          'that share no letter add up to $len right letters, so the rest is '
-          'out).';
+      final pool = game.pool;
+      final pm = game.shownAt(r, i);
+      if (pm != null) {
+        final mine = 'you marked $ch ${_colour[pm]}';
+        if (game.wrongAt(r, i)) {
+          final with_ = game.conflictAt(r, i);
+          if (with_ == null) {
+            return '$mine. red dot: the colours pencilled do not fit the '
+                'counts.';
+          }
+          if (with_.isEmpty) {
+            return '$mine. red dot: it cannot be. no string of letters that '
+                'fits the counts gives this tile that colour.';
+          }
+          final others = [
+            for (final (q, j) in with_)
+              'the ${_colour[game.shownAt(q, j)] ?? 'marked'} '
+                  '${game.rows[q].word[j]} of guess ${q + 1}',
+          ];
+          return '$mine. red dot: it cannot be true together with '
+              '${_and(others)}. no string of letters that fits the counts '
+              'gives them all.';
+        }
+        final k = _count(pool, (x) => _markOf(x, row.word, i) == pm);
+        return k == 0
+            ? '$mine. it fits the counts, but none of the '
+                  '${_n(pool.length)} words that fit agrees.'
+            : '$mine. it can be: ${_n(k)} of the ${_n(pool.length)} words '
+                  'that fit agree (${_pc(k / pool.length)}).';
+      }
+      final here = _count(pool, (x) => x[i] == ch);
+      final elsewhere = _count(
+        pool,
+        (x) => _markOf(x, row.word, i) == Mark.present,
+      );
+      final none = pool.length - here - elsewhere;
+      final twice = ch.allMatches(row.word).length > 1;
+      return 'not settled: of the ${_n(pool.length)} words that fit, '
+          '${_n(here)} have $ch in place ${i + 1} (green), ${_n(elsewhere)} '
+          'have ${twice ? 'a copy for it' : 'it'} elsewhere (yellow), '
+          '${_n(none)} ${twice ? 'have none left for it' : 'lack it'} (grey).';
+    } catch (e) {
+      appLog.w('learn', 'could not explain a tile: ${e.runtimeType}');
+      return 'no explanation.';
     }
-    if (game.pencil.soft.contains(ch) && pm == Mark.absent && fx == null) {
-      return 'grey: guess ${r + 1} has its $hit right '
-          '${hit == 1 ? 'letter' : 'letters'} marked, so the rest of it is '
-          'out, $ch too. mark $ch instead and the other mark stands down.';
-    }
-    if (fx == Mark.absent) {
-      return 'grey: ${hit == 0 ? 'no right letter in the guess' : 'every letter of the word is found'}, '
-          'so $ch is out. set by the helper.';
-    }
-    if (fx == Mark.present) {
-      return 'yellow: guess ${r + 1} has '
-          '${hit == len ? 'every letter in the word' : '$ch in the word'} and '
-          'no green, so $ch is in the word but not in place ${i + 1}. set by '
-          'the helper.';
-    }
-    if (fx == Mark.correct) {
-      return 'green: guess ${r + 1} has no yellow, so every right letter is in '
-          'place, $ch too. set by the helper.';
-    }
-    if (game.pencil.softTiles.containsKey(key)) {
-      return '${pm == Mark.correct ? 'green' : 'yellow'}: it follows from the '
-          'counts and your marks.';
-    }
-    if (pm == Mark.correct) return 'green: you marked $ch in place ${i + 1}.';
-    if (pm == Mark.present) {
-      return 'yellow: you marked $ch in the word, not in place ${i + 1}.';
-    }
-    if (pm == Mark.absent) return 'grey: you marked $ch out.';
-    final here = _count(game.pool, (x) => x[i] == ch);
-    final elsewhere = _count(game.pool, (x) => x.contains(ch) && x[i] != ch);
-    final none = _count(game.pool, (x) => !x.contains(ch));
-    return 'not settled: of the ${_n(game.pool.length)} words that fit, '
-        '${_n(here)} have $ch in place ${i + 1} (green), ${_n(elsewhere)} have '
-        'it elsewhere (yellow), ${_n(none)} lack it (grey).';
   }
 
   /// The marks of a guess as text: letters g, y, x, or the two counts in blind.
@@ -966,18 +1120,141 @@ class _Pill extends StatelessWidget {
 class _BlindTile extends StatelessWidget {
   const _BlindTile(
     this.ch, {
+    super.key,
     required this.mark,
     required this.helper,
+    this.fixed = false,
+    this.wrong = false,
     required this.size,
     this.onTap,
+    this.onInfo,
+    this.infoKey,
   });
   final String ch;
   final Mark? mark;
   final bool helper;
+
+  /// Whether the counts set the colour: its info dot is the helper's dot.
+  final bool fixed;
+  final bool wrong;
   final double size;
   final VoidCallback? onTap;
 
+  /// Opens why the tile has its colour: the tile then carries an info dot.
+  final VoidCallback? onInfo;
+  final Key? infoKey;
+
   @override
-  Widget build(BuildContext context) =>
-      MarkTile(ch, mark: mark, size: size, onTap: onTap, helper: helper);
+  Widget build(BuildContext context) {
+    final tile = MarkTile(
+      ch,
+      mark: mark,
+      size: size,
+      onTap: onTap,
+      helper: helper,
+      wrong: wrong,
+    );
+    final m = mark;
+    if (onInfo == null || m == null) return tile;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        children: [
+          tile,
+          Positioned(
+            top: 0,
+            right: 0,
+            child: _TileInfoDot(
+              key: infoKey,
+              mark: m,
+              fixed: fixed,
+              tile: size,
+              onOpen: onInfo!,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The small round "i" in the corner of a coloured tile of a blind board: it
+/// opens why the tile has its colour. The info dot of the app (`PlaceDot`,
+/// `InfoDot`), at the size of a tile's corner: solid on a tile the counts
+/// set, where it stands for the helper's dot, faint on one the player marked.
+class _TileInfoDot extends StatefulWidget {
+  const _TileInfoDot({
+    super.key,
+    required this.mark,
+    required this.fixed,
+    required this.tile,
+    required this.onOpen,
+  });
+  final Mark mark;
+  final bool fixed;
+  final double tile;
+  final VoidCallback onOpen;
+
+  @override
+  State<_TileInfoDot> createState() => _TileInfoDotState();
+}
+
+class _TileInfoDotState extends State<_TileInfoDot> {
+  Offset? _down;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final (fill, fg) = markColors(c, widget.mark);
+    final dot = (widget.tile * .28).clamp(8.0, 12.0);
+    // a target larger than the dot, and never more than the tile's corner
+    final hit = min(widget.tile * .55, dot + 12);
+    return Semantics(
+      button: true,
+      label: 'why this colour',
+      // a Listener, as the place dot of a themed row: it does not wait for
+      // any other gesture, and standing over the tile it keeps the tap from
+      // changing the tile's colour
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (e) => _down = e.position,
+        onPointerUp: (e) {
+          final d = _down;
+          _down = null;
+          if (d != null && (e.position - d).distance <= kTouchSlop) {
+            widget.onOpen();
+          }
+        },
+        onPointerCancel: (_) => _down = null,
+        child: SizedBox(
+          width: hit,
+          height: hit,
+          child: Align(
+            alignment: Alignment.topRight,
+            child: Container(
+              margin: const EdgeInsets.only(top: 2, right: 2),
+              width: dot,
+              height: dot,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: fg.withValues(alpha: widget.fixed ? .7 : .25),
+              ),
+              child: Text(
+                'i',
+                style: TextStyle(
+                  fontSize: dot * .7,
+                  height: 1,
+                  fontStyle: FontStyle.italic,
+                  fontWeight: FontWeight.bold,
+                  color: widget.fixed ? fill : fg,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

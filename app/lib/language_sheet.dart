@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'language_switch.dart';
 import 'main.dart';
@@ -17,6 +19,7 @@ List<ChoiceItem<String>> languageItems(
     ChoiceItem<String>(
       value: code,
       label: code,
+      pill: (languages[code]?.name ?? code).toLowerCase(),
       name: languages[code]?.name ?? code,
       sub:
           languages[code] == null ||
@@ -69,6 +72,7 @@ Future<void> showLanguagesChooser(BuildContext context) async {
     if (!context.mounted) return;
     await showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => _LanguagesChooser(langs: langs),

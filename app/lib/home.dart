@@ -13,6 +13,7 @@ import 'main.dart';
 import 'mode_wheel.dart';
 import 'modes.dart' show Draw, GameMode;
 import 'routes.dart';
+import 'settings_button.dart' show openSettings;
 import 'store.dart' show Achievement, achievements;
 import 'ui.dart';
 import 'update_check.dart' show appVersion;
@@ -197,16 +198,7 @@ class _HomePageState extends State<HomePage> {
     final mode = appState.mode;
     final (:label, :count, :at, :next) = _drawChoice(mode);
     void tap() {
-      final t = next();
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 3),
-            content: Text(t),
-          ),
-        );
+      showToast(context, next());
     }
 
     return InkWell(
@@ -572,10 +564,7 @@ class _HomePageState extends State<HomePage> {
                                               ),
                                             ),
                                             onPressed: () =>
-                                                Navigator.pushNamed(
-                                                  context,
-                                                  Routes.settings,
-                                                ),
+                                                openSettings(context),
                                           ),
                                         ],
                                       ),

@@ -2,6 +2,9 @@ import 'app_shell.dart';
 
 import 'package:flutter/material.dart';
 
+import 'flip_reveal.dart';
+import 'motion.dart';
+
 import 'achievements_page.dart';
 import 'clue_page.dart';
 import 'daily.dart';
@@ -30,6 +33,7 @@ import 'multi_review.dart';
 import 'review.dart';
 import 'game_modes_dialog.dart';
 import 'playstyle_card.dart';
+import 'page_sheet.dart';
 import 'puzzle.dart';
 import 'reminders_page.dart';
 import 'settings_page.dart';
@@ -136,7 +140,10 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
     arguments: settings.arguments,
   );
   Route<dynamic> page(Widget w) =>
-      MaterialPageRoute<void>(settings: s, builder: (_) => w);
+      AppPageRoute<void>(settings: s, builder: (_) => w);
+  // a sheet from the bottom, up to just below the top bar
+  Route<dynamic> sheet(Widget w) =>
+      PageSheetRoute<void>(settings: s, builder: (_) => w);
   switch (name) {
     case Routes.play:
       return page(
@@ -153,14 +160,30 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       // each mode has a daily of its own: the route argument names it, and
       // the mode in view (the free play one) is only the default
       final arg = settings.arguments;
-      final dailyMode = arg is GameMode ? arg : appState.mode;
+      final day = arg is DailyDay ? arg : null;
+      final dailyMode = day != null
+          ? day.mode
+          : arg is GameMode
+          ? arg
+          : appState.mode;
       return page(
         BankGate(
           places: dailyMode == GameMode.themed,
           equations: dailyMode == GameMode.equations,
           builder: (bank) {
+            // a day whose save is gone is played back from the history
+            final back =
+                day != null && day.replay.isNotEmpty && day.answers.isNotEmpty;
             if (dailyMode.multi) {
-              final m = DailyMulti.of(bank, dailyMode);
+              final m = back
+                  ? DailyMulti(
+                      day.date,
+                      dailyMode,
+                      day.answers,
+                      length: day.length,
+                      tries: day.tries,
+                    )
+                  : DailyMulti.of(bank, dailyMode, day?.date);
               // (an answer of a day before the words that are no words were
               // taken out is still a guess for that day)
               var b = bank;
@@ -169,15 +192,29 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
               }
               return m == null
                   ? const HomeSwitch()
-                  : MultiGamePage(bank: b, daily: m);
+                  : MultiGamePage(
+                      bank: b,
+                      daily: m,
+                      practice: back || (day?.practice ?? false),
+                      replay: back ? day.replay : const [],
+                    );
             }
-            final d = Daily.of(bank, null, dailyMode);
+            final d = back
+                ? Daily(
+                    day.date,
+                    day.answers.first,
+                    length: day.length,
+                    tries: day.tries,
+                  )
+                : Daily.of(bank, day?.date, dailyMode);
             return d == null
                 ? const HomeSwitch()
                 : GamePage(
                     bank: d.answer.isEmpty ? bank : bank.withWord(d.answer),
                     daily: d,
                     mode: dailyMode,
+                    practice: back || (day?.practice ?? false),
+                    replay: back ? day.replay : const [],
                   );
           },
         ),
@@ -193,9 +230,9 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         puzzle == null ? const HomeSwitch() : PuzzleGate(puzzle: puzzle),
       );
     case Routes.history:
-      return page(const HistoryPage());
+      return sheet(const HistoryPage());
     case Routes.words:
-      return page(const WordsPage());
+      return page(const WordsPage(back: true));
     case Routes.collected:
       final ref = settings.arguments;
       return page(
@@ -291,7 +328,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
     case Routes.solver:
       return page(const SolverHubPage());
     case Routes.achievements:
-      return page(const AchievementsPage());
+      return sheet(const AchievementsPage());
     case Routes.mastery:
       return page(const MasteryPage());
     case Routes.howTo:
@@ -299,17 +336,17 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         HowToPage(onboarding: settings.arguments == onboardingArgument),
       );
     case Routes.settings:
-      return page(const SettingsPage());
+      return sheet(const SettingsPage());
     case Routes.modeSettings:
-      return page(const ModeSettingsPage());
+      return sheet(const ModeSettingsPage());
     case Routes.gameModes:
       return _dialog(s, const GameModesDialog());
     case Routes.playstyle:
-      return page(const PlaystylePage());
+      return sheet(const PlaystylePage());
     case Routes.reminders:
-      return page(const RemindersPage());
+      return sheet(const RemindersPage());
     case Routes.about:
-      return page(const LicencesPage(about: aboutText));
+      return sheet(const LicencesPage(about: aboutText));
     case Routes.firstGame:
       return practiceRoute();
     default:
@@ -386,7 +423,7 @@ Route<void> _dialog(RouteSettings settings, Widget dialog) =>
     RawDialogRoute<void>(
       settings: settings,
       barrierLabel: 'close',
-      transitionDuration: const Duration(milliseconds: 150),
+      transitionDuration: Flips.instant ? Duration.zero : Motion.dialog,
       pageBuilder: (context, _, _) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.maybePop(context),
@@ -415,20 +452,42 @@ Widget learnGate({
 }) => BankGate(
   equations: appState.mode == GameMode.equations,
   places: appState.mode == GameMode.themed,
-  builder: (bank) => Builder(
+  builder: (bank) => _LearnTitle(page: page, child: builder(bank)),
+);
+
+/// Names the tab for the learn page on top, and keeps the page's state whether
+/// it is on top or not. A popup opened over the page takes it off the top, and
+/// the page must not be rebuilt from nothing then (it was: its game was reset
+/// whenever a dialog opened or closed), so the page sits under a global key
+/// that follows it in and out of the [Title].
+class _LearnTitle extends StatefulWidget {
+  const _LearnTitle({required this.page, required this.child});
+  final String? page;
+  final Widget child;
+
+  @override
+  State<_LearnTitle> createState() => _LearnTitleState();
+}
+
+class _LearnTitleState extends State<_LearnTitle> {
+  final _key = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final page = KeyedSubtree(key: _key, child: widget.child);
     // only the page on top names the tab: the pages under it (a learn page
     // under the guide) are built later, when their words have come, and would
     // otherwise rename it
-    builder: (context) => (ModalRoute.of(context)?.isCurrent ?? true)
-        ? Title(
-            // the tab says where you are: classic/learn, equations/learn/opening
-            title: '${appState.mode.name}/learn${page == null ? '' : '/$page'}',
-            color: Theme.of(context).colorScheme.surface,
-            child: builder(bank),
-          )
-        : builder(bank),
-  ),
-);
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return page;
+    return Title(
+      // the tab says where you are: classic/learn, equations/learn/opening
+      title:
+          '${appState.mode.name}/learn${widget.page == null ? '' : '/${widget.page}'}',
+      color: Theme.of(context).colorScheme.surface,
+      child: page,
+    );
+  }
+}
 
 class BankGate extends StatefulWidget {
   const BankGate({

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
+import 'achievement_detail.dart';
+import 'motion.dart';
+
 import 'language_picker.dart';
-import 'language_switch.dart';
 import 'lex.dart';
 import 'lex_widgets.dart' show LexChip;
 import 'main.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart' show GameMode;
+import 'page_sheet.dart';
+import 'sheet_language.dart';
 import 'routes.dart';
 import 'store.dart';
 import 'settings_button.dart';
@@ -36,7 +40,7 @@ class AchievementsPage extends StatefulWidget {
 }
 
 class _AchievementsPageState extends State<AchievementsPage> {
-  String _lang = appState.lang;
+  String get _lang => sheetLanguage.selected;
   Map<String, Language> _langs = {};
   Medal? _medal;
 
@@ -114,12 +118,16 @@ class _AchievementsPageState extends State<AchievementsPage> {
     'blind',
     'equations',
     'mastermind',
+    'geography',
     'streaks',
+    'one time',
   ];
 
   /// The section [a] is listed in: the mode it is about, else its kind.
   static String _sectionOf(Achievement a) {
     if (a.separate) return 'streaks';
+    // a single level that pays its own lex: done once, and hard
+    if (a.count == 1 && a.levels.first.lex != null) return 'one time';
     final mode = a.tag;
     if (mode != null) {
       return switch (mode) {
@@ -129,6 +137,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
         GameMode.blind => 'blind',
         GameMode.equations => 'equations',
         GameMode.mastermind => 'mastermind',
+        GameMode.themed => 'geography',
         _ => 'general',
       };
     }
@@ -201,160 +210,136 @@ class _AchievementsPageState extends State<AchievementsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: ListenableBuilder(
-              listenable: appState,
-              builder: (context, _) {
-                final all = _lang == allLanguages;
-                final codes = appState.playedLanguages.toList()..sort();
-                final s = _record(all ? null : _lang);
-                final mine = all ? _merged(codes) : appState.achOf(_lang);
-                final won = appState.stats.langsWon.toList()..sort();
-                final learned = {
-                  for (final e in appState.learnLog.events) e.language,
-                }.toList()..sort();
-                final shown = _shown(
-                  mine,
-                  languages: _langs.length,
-                  words: all ? 0 : appState.wordsOf(_lang),
-                );
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    PageHeader(
-                      text: 'achievements',
-                      back: true,
-                      info: appState.lexUnlocked
-                          ? InkResponse(
-                              key: const ValueKey('lex-chip'),
-                              onTap: () => setState(() => _lexOpen = !_lexOpen),
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  minWidth: 44,
-                                  minHeight: 44,
-                                ),
-                                child: Center(
-                                  child: LexChip(appState.lexBalance),
-                                ),
-                              ),
-                            )
-                          : null,
-                      actions: [
-                        IconButton(
-                          key: const ValueKey('achievement-history'),
-                          tooltip: 'history',
-                          icon: TablerIcon(
-                            'clock',
-                            size: 22,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => _HistoryPage(
-                                () => _lang == allLanguages
-                                    ? _merged(
-                                        appState.playedLanguages.toList()
-                                          ..sort(),
-                                      )
-                                    : appState.achOf(_lang),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+    return SheetLanguageScope(
+      child: ListenableBuilder(
+        listenable: Listenable.merge([appState, sheetLanguage]),
+        builder: (context, _) {
+          final all = _lang == allLanguages;
+          final codes = appState.playedLanguages.toList()..sort();
+          final s = _record(all ? null : _lang);
+          final mine = all ? _merged(codes) : appState.achOf(_lang);
+          final won = appState.stats.langsWon.toList()..sort();
+          final learned = {
+            for (final e in appState.learnLog.events) e.language,
+          }.toList()..sort();
+          final shown = _shown(
+            mine,
+            languages: _langs.length,
+            words: all ? 0 : appState.wordsOf(_lang),
+          );
+          return PageSheet(
+            title: 'achievements',
+            trailing: [
+              if (appState.lexUnlocked)
+                InkResponse(
+                  key: const ValueKey('lex-chip'),
+                  onTap: () => setState(() => _lexOpen = !_lexOpen),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
                     ),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                        children: [
-                          if (appState.lexUnlocked && _lexOpen) ...[
-                            const _LexDrop(),
-                            const SizedBox(height: 16),
-                          ],
-                          LanguagePicker(
-                            codes: languageStops(codes),
-                            languages: _langs,
-                            selected: _lang,
-                            showAll: true,
-                            onSelect: (code) => setState(() => _lang = code),
+                    child: Center(child: LexChip(appState.lexBalance)),
+                  ),
+                ),
+              IconButton(
+                key: const ValueKey('achievement-history'),
+                tooltip: 'history',
+                icon: TablerIcon(
+                  'clock',
+                  size: 22,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                onPressed: () => Navigator.of(context).push(
+                  AppPageRoute<void>(
+                    builder: (_) => _HistoryPage(
+                      () => _lang == allLanguages
+                          ? _merged(appState.playedLanguages.toList()..sort())
+                          : appState.achOf(_lang),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                    children: [
+                      if (appState.lexUnlocked && _lexOpen) ...[
+                        const _LexDrop(),
+                        const SizedBox(height: 16),
+                      ],
+                      TonalCard(
+                        child: StatsStrip([
+                          ('${s.played}', 'played', null),
+                          ('${s.wins}', 'won', null),
+                          ('${s.streak}', 'streak', null),
+                          ('${s.best}', 'best', null),
+                        ]),
+                      ),
+                      _Recent(mine, DateTime.now(), all ? null : _lang),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(2, 20, 2, 8),
+                        child: Caption(
+                          '${achievements.fold(0, (n, a) => n + (mine[a.id]?.times ?? 0))} of '
+                          '$levelCount levels earned '
+                          '${all ? 'in any language' : 'in $_lang'}',
+                        ),
+                      ),
+                      ChoiceSlider<Medal?>(
+                        id: 'achievements-medal',
+                        compact: true,
+                        selected: _medal,
+                        onChanged: (m) => setState(() => _medal = m),
+                        items: [
+                          ChoiceItem<Medal?>(
+                            value: null,
+                            label: 'all ${_earnedAt(mine, null)}/$levelCount',
                           ),
-                          const SizedBox(height: 12),
-                          TonalCard(
-                            child: StatsStrip([
-                              ('${s.played}', 'played', null),
-                              ('${s.wins}', 'won', null),
-                              ('${s.streak}', 'streak', null),
-                              ('${s.best}', 'best', null),
-                            ]),
-                          ),
-                          _Recent(mine, DateTime.now(), all ? null : _lang),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(2, 20, 2, 8),
-                            child: Caption(
-                              '${achievements.fold(0, (n, a) => n + (mine[a.id]?.times ?? 0))} of '
-                              '$levelCount levels earned '
-                              '${all ? 'in any language' : 'in $_lang'}',
+                          for (final m in Medal.values)
+                            ChoiceItem<Medal?>(
+                              value: m,
+                              label:
+                                  '${m.name} ${_earnedAt(mine, m)}/'
+                                  '${achievements.length}',
                             ),
-                          ),
-                          ChoiceSlider<Medal?>(
-                            id: 'achievements-medal',
-                            compact: true,
-                            selected: _medal,
-                            onChanged: (m) => setState(() => _medal = m),
-                            items: [
-                              ChoiceItem<Medal?>(
-                                value: null,
-                                label:
-                                    'all ${_earnedAt(mine, null)}/$levelCount',
-                              ),
-                              for (final m in Medal.values)
-                                ChoiceItem<Medal?>(
-                                  value: m,
-                                  label:
-                                      '${m.name} ${_earnedAt(mine, m)}/'
-                                      '${achievements.length}',
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              const Caption('sort'),
-                              for (final o in _sorts)
-                                _SortPill(
-                                  o,
-                                  on: _sort == o,
-                                  onTap: () => setState(
-                                    () => _sort = _sort == o ? null : o,
-                                  ),
-                                ),
-                            ],
-                          ),
-                          ..._list(
-                            context,
-                            shown,
-                            mine,
-                            all: all,
-                            codes: codes,
-                            learned: learned,
-                            won: won,
-                          ),
                         ],
                       ),
-                    ),
-                  ],
-                );
-              },
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Caption('sort'),
+                          for (final o in _sorts)
+                            _SortPill(
+                              o,
+                              on: _sort == o,
+                              onTap: () =>
+                                  setState(() => _sort = _sort == o ? null : o),
+                            ),
+                        ],
+                      ),
+                      ..._list(
+                        context,
+                        shown,
+                        mine,
+                        all: all,
+                        codes: codes,
+                        learned: learned,
+                        won: won,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -376,7 +361,8 @@ class _AchievementsPageState extends State<AchievementsPage> {
     for (final a in shown) {
       (groups[_sort == null ? _sectionOf(a) : ''] ??= []).add(a);
     }
-    final out = <Widget>[];
+    // a sort has no section label to open the list: its own gap instead
+    final out = <Widget>[if (_sort != null) const SizedBox(height: 16)];
     for (final e in groups.entries) {
       if (_sort == null) out.add(SectionLabel(e.key));
       final rows = [
@@ -703,6 +689,7 @@ class _SortPill extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Center(
+              widthFactor: 1,
               child: Text(
                 label,
                 style: TextStyle(
@@ -753,66 +740,7 @@ GroupRow _achievementRow(
   Widget dim(Widget w) => locked ? Opacity(opacity: .55, child: w) : w;
 
   // a tap lists every level: its name, what it asks, and when it was earned
-  void tap() => showHairlineDialog<void>(
-    context,
-    title: a.family,
-    children: [
-      for (var i = 0; i < a.count; i++)
-        Padding(
-          key: ValueKey('detail-${a.id}-$i'),
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TablerIcon(
-                a.atLevel(i).icon,
-                size: 32,
-                color: i < done ? medalColor(c, a.levels[i].medal) : ghost,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            a.levels[i].name,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          a.levels[i].medal.name,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: medalColor(c, a.levels[i].medal),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      a.atLevel(i).description,
-                      style: const TextStyle(fontSize: 12, height: 1.4),
-                    ),
-                    if (i < done && i < st.dates.length) Caption(st.dates[i]),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      if (a.metric == 'mastered')
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, Routes.mastery);
-          },
-          child: const Text('language by language'),
-        ),
-    ],
-  );
+  void tap() => showAchievementDetail(context, a, st);
   final target = a.targetAt(next.level, languages: languages, words: words);
 
   Widget pips() => Row(
@@ -898,6 +826,13 @@ GroupRow _achievementRow(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
+      const SizedBox(height: 4),
+      Caption(
+        a.count == 1
+            ? 'pays ${lexValueAt(a, 0)} lex'
+            : 'platinum pays ${lexValueAt(a, a.count - 1)} lex',
+        key: ValueKey('payout-${a.id}'),
+      ),
       if (a.separate) ...[
         const SizedBox(height: 6),
         streakIcons,

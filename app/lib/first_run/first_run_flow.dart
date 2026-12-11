@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../motion.dart';
+
 import '../app_log.dart';
 import '../main.dart' show appState;
 import '../modes.dart';
@@ -101,7 +103,7 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
 
   void _push(Widget page) {
     try {
-      _nav.currentState?.push(MaterialPageRoute<void>(builder: (_) => page));
+      _nav.currentState?.push(AppPageRoute<void>(builder: (_) => page));
     } catch (e) {
       appLog.w('first-run', 'navigation failed ${e.runtimeType}');
     }
@@ -163,7 +165,7 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
   Widget build(BuildContext context) => Navigator(
     key: _nav,
     initialRoute: _start,
-    onGenerateRoute: (settings) => MaterialPageRoute<void>(
+    onGenerateRoute: (settings) => AppPageRoute<void>(
       settings: settings,
       builder: (_) => _screen(settings.name ?? _language),
     ),
@@ -173,7 +175,7 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
 /// The first game played again from the you tab: it ends back there.
 Route<void> practiceRoute({
   FirstRunScreens screens = const FirstRunScreens(),
-}) => MaterialPageRoute<void>(
+}) => AppPageRoute<void>(
   settings: const RouteSettings(name: '/first-game'),
   builder: (context) {
     void back() {

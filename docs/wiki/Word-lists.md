@@ -73,6 +73,8 @@ download), then `python3 tools/build_themes.py`.
   [LibreOffice](https://github.com/LibreOffice/dictionaries)
 - Place names of geography: [GeoNames](https://www.geonames.org/) (CC BY 4.0), ranked by the
   English Wikipedia page views of a day (CC0); `tools/build_geography.py` builds `assets/geography/places.tsv`
+- Land outline of the geography map: Natural Earth 110m land (public domain), as TopoJSON from the
+  npm package world-atlas (ISC), `assets/geography/land-110m.json`
 - Definitions, IPA, synonyms and antonyms: [Wiktionary](https://www.wiktionary.org), each language
   in its own edition (en, fr, es, it, pt, ca, ro, de, nl, sv, da, no, pl, cs, hu, tr, id), CC BY-SA 4.0
 - Pronunciation audio: Wikimedia Commons recordings linked from those entries, under the licence
@@ -85,3 +87,5 @@ download), then `python3 tools/build_themes.py`.
 Roman numerals (xviii, xiii) are left out of every list: a dictionary accepts them, but they are not words to guess or to set as a daily.
 
 Swear words and slurs are left out of every list too (a short hand-picked list per language, `tools/swears.py`, made after going through the hits of the LDNOOBW lists, CC BY 4.0). Ordinary words that such lists also catch (`comer`, `hård`, `sexy`) and anatomy words (`penis`, `nipple`) stay. Taking words out shifts which word a day picks.
+
+Abbreviations, initialisms and acronyms are no words to guess: the English Wiktionary shows nothing but an abbreviation, an initialism or an acronym for 1,044 words across the 17 languages (`app/lib/retired_abbreviations.dart`). From 27 November 2026 they are no guesses, no free play answers and no daily answers; a word that is a clipping of a longer word (condo, corgi) stays. From 25 November 2026 no daily draws an English word spelt as it is said, with its final g dropped (comin, goin, and the others in `app/lib/retired_words.dart`), as its answer; earlier dailies keep their words.

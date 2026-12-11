@@ -9,6 +9,222 @@ it to the version.
 
 - collected words: a lighter bookmark on every tile
   Each tile of the collected grid carried a full button with a tooltip and a listener of its own. A tile has a light bookmark now, and the grid draws about a quarter faster.
+- Blind games: a colour you set on a tile changes no other tile (it used to spread to the same letter in other rows). A mismatch between tiles is told by the red dot, as before. Games saved earlier open with their colours as they were.
+- Fixed: tapping the settings cog again while settings was open stacked another settings page on top; one back now closes it.
+
+## 0.17.1
+
+- Fixed: a game that paid lex was refused when the app was opened again, so it left the history (and a reopened daily showed no achievements). Those games are read again, and the ones already dropped are restored from the copy the app kept.
+
+- Settings now looks like its design: flat hairline cards with hairline-separated rows, a pinned chip bar that follows the scroll, the text size track in the look card, and a preview of squished and full rows. The about, data, play and look chips now scroll to their sections (they did nothing before).
+
+## 0.17.0
+
+- Settings: a new layout with chips to jump to look, play, data and about. New high contrast option (pure ground and text, full-strength edges), a text size (small, normal, large, huge) that applies everywhere, and an option for quartet and relay to keep past rows full size instead of squishing them.
+
+## 0.16.4
+
+- A day opened from the streak that is played back from the history (its save is gone) now shows the achievements and lex it earned, as the saved days do.
+
+## 0.16.3
+
+- Achievement texts: a level that asks for several games now says so up front ("win 5 mastermind games in 4 guesses or fewer", not "win a mastermind game in 4 guesses or fewer 5 times"), and the grammar is fixed ("an equation game", "relay race", "quartet").
+- Review: a tap on a guess in the table no longer scrolls the page to the top; it stays where it is (back, next and the arrow keys still start the new guess at the top).
+## 0.16.2
+
+- Equations: a guess that is the answer with only what is commutative moved (the numbers of a product or of a sum in another order) wins, when every clue so far allows it. `92×6=552` wins for `6×92=552` if the clues did not tell them apart, so a try is not lost to the other order. Subtraction and division are never swapped. Reviews and replays follow the same rule.
+- Update: after cancelling Android's installer the buttons are no longer stuck. While the installer is thought open the update button reads "install again" and opens it again with no new download, and opening the settings clears the stale "Android is installing it" note.
+## 0.16.1
+
+- A day played opens from the streak as it ended, whatever its age: finished dailies are now kept (an unfinished one is still forgotten after a week), and a day from before that is played back from the history.
+- A blind daily opened again later keeps the colours the player had pencilled on its tiles.
+- A tap on a day of the streak (the week or the month) opens it: a day played shows its game as it ended (a day older than a week, its review), and a day missed or left unfinished opens as practice, which counts for no streak, statistics, achievement or lex.
+## 0.16.0
+
+- Docs: the achievement counts (211, 817 levels) and the new lex rules are in the readme and the wiki.
+
+- About 35 new achievements: every mode now has luck, skill, risk taking, guess count, win streak, daily streak and time achievements, plus geography streaks, "beat your median" and a hint-free run, and nine hard one-time achievements that pay extra lex. Lex already earned is granted for them from your history.
+- Lex: blind and quartet pay double, relay one and a half. A game where a hint was used pays no lex.
+- The opening level of several achievements is lower; the platinum level is unchanged and the levels between are evenly spaced, in multiples of 5.
+- Every achievement row on the list shows the lex its platinum level pays (a one-time achievement shows what it pays).
+- Blind (the game and the dailies): a red dot marks only what the counts and the coloured tiles show at once, as before for a row with too many greens or yellows. A colour that only a long deduction rules out (a grey on a letter that must be yellow) is no longer given away; the player finds it. Learn > master keeps its exact dots.
+
+## 0.15.13
+
+- A tap on an earned achievement in the game summary opens its popup: every level with its medal, what it asks, and the day it was earned.
+- A daily opened again after it was played shows what it earned and the lex it paid, as the summary did when it was played (the game row keeps the lex of each level beside it).
+- Docs: the readme, the wiki and every screenshot are brought up to 0.15.12 (the screenshot test's history and solver steps follow the current screens).
+## 0.15.12
+
+- A yellow hint never repeats what the board shows: when every letter of the word has already been guessed (found, or shown yellow), it is refused for free with "every letter of the word is already known" instead of naming a letter already on the board.
+- Mastermind: once the guesses have found every letter of the word, the other keys go grey, as in every other mode.
+
+## 0.15.11
+
+- Lex: an achievement that reaches a higher level the same day now pays the balance (its medal's value less what it already paid that day), instead of nothing.
+- The game summary says why an earned achievement paid no lex, in two small dim words where the lex would be: "hint used" or "paid today".
+
+- Blind: the game colours only what one guess's counts settle (with the letters that are out and the greens found) and what the letters together settle. What a guess says is not in a place is no longer carried to the other guesses to colour more tiles; the player colours those, and a red dot still shows a colour that cannot be.
+- Lockdown: a word typed that is not in the list is no longer outlined red before enter (the enter costs a heart, and the red gave it away).
+
+## 0.15.10
+
+- Learn > master blind: a long press on a key explains it (how many of the words that fit have the letter in place, elsewhere, or not at all, and why the fill is a chance, not a count). A letter that is not certain never fills its key, so a likely word does not look like a sure one.
+- Blind: a tap on a tile passes over a colour the row's counts have no room for (green or yellow already placed as many times as the counts say), so a doubled letter goes straight to grey instead of cycling into a red dot.
+- The tries line says "1 try left" on the last try, not "1 tries left" (game, quartet and relay, drill).
+
+- the hints bought never cover the boards, and a board's hints share a row
+  The boards leave room under their last row for everything that floats over them, however many hints are bought (the room followed a fixed height before, so a few hints hid the last row). The hints of one board and kind are one row: two greens are one row of five with both letters in place, yellows or greys a row of tiles.
+
+## 0.15.9
+
+- the learn pages keep their game when a popup opens
+  A learn page (how to master, the opening, the sequence, guess the best, the styles) was rebuilt from nothing each time a popup opened or closed over it, so how to master lost its game. It keeps its state now.
+
+## 0.15.8
+
+- a hint cannot be undone, and its toast goes with the game
+  Buying a hint is final: the toast no longer has an undo and is taken away when the game ends or is left, so it does not stay over the next screen.
+- toasts stay a shorter, even time
+  Every toast goes through one rule: 1.5 s, and 40 ms more for each letter past 25, never over 3 s (they were 2, 3 and 4 s, and the default 4 s for the saved word and link copied ones). The update toast, which has a link and a close, stays 10 s instead of 15.
+
+- the key popup no longer has a yellow double underline
+  The small popup above a pressed key drew its letter with the double underline of a text that has no Material above it. It sits on a Material now and asks for no decoration.
+
+- blind: a letter a guess has twice is coloured copy by copy
+  The colours pencilled on the copies of a doubled letter (elden has two e) belong to that row only: what another row says of that letter at that place no longer carries over to them, so one copy can be green and the other grey, as the counts want. A grey copy does not grey the letter on the keyboard.
+- blind: the game colours what is obvious for you, and fixes it
+  A tile is coloured and dotted when one guess's counts settle it, given the tiles already fixed: a guess with no right letter rules its letters out; a guess whose open tiles are as many as its missing right letters has them all right; one whose right letters are all found greys the rest; a green is the letter at its place in every guess, and a guess with no green left says where its letters are not. With b, l, i out, the m and p of blimp (two right letters, none in place) are yellow; the first e of elden is green and the second grey. What takes several guesses weighed together is left to you. It never looks at the word list, so it cannot give the answer away.
+- learn: the blind master game colours all that the counts settle
+  In learn, the blind game fixes every tile that can have one colour only, whatever the word (worked out from the counts of all the guesses together), and still shows how the words that fit split on the tiles left open.
+- learn: every colour of the blind master game has an i that says why
+  A coloured tile carries a small info dot: tap it to read the reason. A tile the counts set says which guesses settle it and how; one you marked says how many of the words that fit agree, or, with a red dot, which of your colours it cannot be true with.
+- blind: red dots go on the colours that cannot be true together, at once
+  Two greens pencilled in a guess that has one, two letters green at one place, a yellow in a guess with no yellow, a colour that another guess rules out: the tiles that take part in the conflict get the red dot, as soon as it arises and on those tiles only (not on the whole row).
+- blind: a green is the letter at its place, in every row
+  A green pencilled on a letter shows on every tile of that letter at that place, also on a guess that has the letter twice; the yellow and the grey of a copy of a doubled letter stay on their own tile.
+- blind: the keys show what the board shows and what the counts settle
+  A key is green or yellow when a tile of its letter is, grey when the counts rule the letter out, and never grey when they put it in the word.
+
+## 0.15.7
+
+- no animation holds the game up: a row turns in under half a second
+  A guess turns its tiles in 0.43 s (0.25 s a tile, 0.045 s apart; a long word is still done in 0.45 s) instead of 1.6 s, and nothing waits for it: the next letters are typed while it turns, the keys take their colours tile by tile, a new guess ends the flips still running, and the end panel comes the moment the last tile is round. The rows of a game with several tries really turn now (they did not, and the keys and the panel waited 1.6 s for nothing).
+- blind rows show two blank boxes that flip to their counts
+  Every row of a blind game has its two greyed boxes from the start; when a guess is made both counts flip like a tile (0.25 s), at once with the first letter, to their number in green and yellow.
+- a typed letter pops its tile, and the small moves are quicker
+  A letter pops its tile (0.12 s); a refused enter shakes the row for 0.3 s, a broken heart falls in 0.42 s instead of 0.9 s, a quartet row opens in 0.25 s with its colours at once, sheets and pages come in 0.24 s and leave in 0.2 s, and the end panel rises in 0.24 s. Reduced motion shows everything where it ends.
+- a letter nobody tried stays a plain key on the quartet keyboard
+  A solved board's part is grey only on the keys that were tried; an untried letter (j, f, k) is not greyed at all.
+- a solved quartet board keeps its open row in line with the others
+  The row at the guess just made is open (blank) on a solved board too, and on a relay board that waits, so the boards line up.
+
+- failed dictionary lookups are tried again while the game goes on
+  The answers are looked up in Wiktionary in the background from the start of the game; one that fails (the network, or a request to slow down) is tried again after 4, 12, 30 and 60 seconds, so the entries are ready and kept when the game ends instead of starting to look up then.
+
+## 0.15.6
+
+- guesses flip their tiles over, and a word not in the list goes red
+  A guess turns its tiles over one after the other (every tile takes the same time, the last too), then the keys and the end panel follow; in blind the letters flip and the two counts flip in after them, and a tap on a pencilled tile flips it to its next colour. Reduced motion skips the flips. A typed word that is not in the list turns red once every letter is in, and a refused enter shakes the row a little.
+- quartet and relay squish the rows other than the one to type
+  Only the row being typed is full size; the other rows of a board are thin strips with their colours, so all four boards show at a glance. A row opens when it is its turn and closes when the guess is made.
+
+## 0.15.5
+
+- quartet and relay float their tries and pills over the boards too
+  The tries left, the hints bought, the timer and the hint pill float over the foot of the boards of a quartet and a relay race, as in the other modes, with the same shadows. The keyboard stays solid below.
+
+- a solved quartet board is grey on the keyboard
+  The part of every key that belongs to a solved board is grey, whether the letter was tried or not, so only the boards still to solve show colour.
+
+## 0.15.4
+
+- a bulb marks the games and dailies played with a hint
+  A game played with a hint wears a bulb before its skill in the history, a daily done with one wears it before its flame on the today page, and the day of the streak week gets a bulb badge on its flame. The streak itself is safe, as ever.
+
+- red dots on two greens at one place
+  Two different letters pencilled green at the same place of the word each get a red dot (a place has one letter), as a row whose colours exceed its counts does.
+
+## 0.15.3
+
+- locking the greens keeps the letters typed in the open cells
+  The double tap on the counts that locks the pencilled greens no longer wipes the letters typed in the other cells of the row.
+
+- swipe left along a blind row to clear its colours
+  The swipe that clears the row being typed now also clears the colours pencilled on a submitted blind row (in the game and in the learn page's blind game), except the tiles the counts settled.
+
+- red dots show as soon as a row has more colours than its counts
+  A row with more greens or yellows pencilled than its counts say gets the red dots at once, not only when every tile is coloured. Tiles the counts settled (dotted) never get one.
+
+## 0.15.2
+
+- the game screen floats its tries and pills over the boards
+  The tries left (plain text with a deep shadow), the timer and the hint pill float over the foot of the boards, each pill with its own shadow, in one transparent field above the keyboard. The boards run on beneath, and the keyboard stays solid.
+- achievements: the sort pills fit their words and keep a gap
+  The sort pills shrink to their words and sit in the row of the sort label, and a sorted list keeps a gap above it where the section label used to be.
+- blind colours only what the counts settle
+  The colour logic is gone apart from the dotted tiles the counts settle outright (a letter ruled out, a row with every letter right). Everything else is yours to colour, with no rule stopping a tap. When every tile of a row is coloured but the greens and yellows do not match its counts, its coloured tiles get red dots.
+- hints in every mode
+  The hint bar shows in blind, equations and lockdown as in classic and quartet (mastermind has no fixed word to hint at).
+
+## 0.15.1
+
+- blind is an eye off, the knight has an eye
+  Blind's icon is Tabler's eye off, in place of the magnifier with a question mark (which stays for the read the clue lesson and the detective playstyle). The knight, the icon of the relay race, the maverick playstyle and an avatar, has an eye: a dot in its head.
+
+- mastermind is a brain
+  The ghost is the brain everywhere the mode's icon shows: the mode slider, the daily tile, the learn pages and the mastermind wins achievement. The player's default avatar is still the ghost.
+
+- saved words keep the entry of their root word
+  A word that is a form of another ("goves: plural of gove") now looks up the root and keeps its entry with the saved word, so the meaning of the root shows under the sense and opens without a connection. Words saved before are filled in the first time they are opened.
+
+- the end screen names the word in the row of its pronunciation
+  The "the word was ..." line is gone. The word leads the row of its pronunciation and listen button, and the bookmark that saves it is at the right end of the same row. While the entry loads, or when there is none, the row is the word and the bookmark alone.
+
+- quartet: a key nobody tried is a plain key
+  A letter ruled out on one board (because that board's letters were all found) was drawn as a grey quarter, the same grey as a letter you guessed that was absent, so an untried key looked tried. A key now shows only what the guesses marked; the whole key goes grey once every board still in play has ruled the letter out, as in the other modes. A grey hint still shows on the board it was bought for.
+
+- the game summary names the lex an achievement paid
+  Each earned achievement row is its icon, its name and the lex it paid (+5), instead of its description. A game with hints, or an achievement already paid that day, shows no number. Before lex is unlocked the row says what the achievement asks, as before.
+
+- classic is a target
+  The puzzle piece is a target wherever classic's icon shows: the mode slider, the daily tile, and the how to play row of the learn page (which now wears the icon of the mode it is for).
+
+- the sheets can be dragged by their handle
+  The handle at the top of settings, history, achievements and the other sheets now pulls the sheet down: a drag of a third of its height, or a fling, closes it, and a short drag settles it back. The target is the width of the sheet and 44 high, much more than the drawn handle.
+
+## 0.15.0
+
+- you: the player is the hero of the page
+  A large avatar with the name and "113 games · since 2026-09-02", on a card of its own, replaces the player chip. The streak card carries the numbers of the mode on show (streak, best, won, skill) above the week. The rows say something: achievements shows its medals (7 bronze · 2 silver · 1 gold), history the last game, the playstyle is a row of its own, languages shows the ticked flags, and mode settings just says it is for free play.
+
+- reminders are per language
+  Each language has its own reminders: on or off, the time the dailies open, the nudge times and days. While the reminders sheet is open, the pill in the top bar picks the language you are editing, and a notification names only that language's dailies. The reminders you had become those of the language you were using.
+
+- history, achievements and the playstyle take the top bar's language pill
+  While one of these sheets is open, the pill in the top bar is its language choice: it has an all stop, and all is where it starts. The sheets no longer carry a language slider of their own, and choosing a language there does not change the language of the app. History and the playstyle can now be read for all languages together.
+
+- settings, mode settings, history, achievements, reminders, what's new and about open as sheets from the bottom
+  Each rises to just below the top bar, which stays on show and live (the language pill and the cog work while a sheet is open), and has its own top bar with the title and a close button. Reminders, what's new and about open on top of settings as sheets of their own. What the daily always uses is no longer a list on the mode settings page: one info button in its top bar opens it as a sheet.
+
+- the language slider is the top bar
+  The title row is gone from today, words, learn and you: a small round pill with the language's full name takes its place, as wide as the longest name the app shows, with the settings cog at its right. The top bar has no background: the pill and the cog float on shadows, and a strong shadow from the top edge of the screen darkens what scrolls under them. Words puts its tabs under the bar and the sort button beside the search field; you moves the player chip into the page; today shows the date on the "your dailies" line, and its free play strip floats over the list with no background.
+
+- frosted tab bar
+  The bottom tab bar is frosted glass, and the pages scroll under it.
+
+## 0.14.4
+
+- quartet: keys no board has marked are outlined
+  A key greyed on one board only was drawn as a filled key, so it looked tried. It is outlined like any untried key, and filled only once every board has marked it.
+
+- words: no back arrow on the tab
+  The arrow showed when any screen lay under the tab. It shows only when words is opened as a screen of its own.
+
+- today: all done at the foot of the list, free play in the slider
+  The all done line is the last row of the scrolled area. The slider says free play under every mode, and floats on a soft shadow, like its play button. Dialogs, sheets, menus and the key popups have a deeper shadow too.
+
+## 0.14.3
 
 - words: the lists scroll smoothly
   Both lists built every row at once, however long: the collected grid was drawn whole, and with the all stop that was every word of every language. The rows are built as they scroll into view now.

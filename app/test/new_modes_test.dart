@@ -223,7 +223,7 @@ void main() {
       await open(tester, GameMode.blind, bank, 'prism', 10);
       await guess(tester, 'prism');
       expect(find.text('solved in 1 of 10'), findsOneWidget);
-      // the panel rises in 0.3 seconds
+      // the panel rises in 0.24 seconds (at once in a test)
       await tester.pump(const Duration(milliseconds: 400));
       final handle = find.byKey(const ValueKey('panel-handle'));
       expect(handle, findsOneWidget);
@@ -365,13 +365,29 @@ void main() {
         }
 
         expect(fill(), isNull);
-        for (final mark in [Mark.correct, Mark.present]) {
+        // crane has one green and no yellow: the cycle passes the yellow by
+        for (final mark in [Mark.correct, Mark.absent]) {
           await tester.tap(find.byKey(const ValueKey('tile-0-2')));
           await tester.pump();
           expect(fill(), markColors(scheme, mark).$1, reason: '$mark');
         }
-        // crane has one right letter and it is marked: grey would leave none
-        // of the other four to be it, so grey is passed over and it clears
+        // a swipe to the left along the row clears its colours
+        for (var t = 0; t < 2; t++) {
+          await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+          await tester.pump();
+        }
+        expect(fill(), isNotNull);
+        await tester.drag(
+          find.byKey(const ValueKey('tile-0-2')),
+          const Offset(-120, 0),
+        );
+        await tester.pump();
+        expect(fill(), isNull);
+        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+        await tester.pump();
+        expect(fill(), markColors(scheme, Mark.absent).$1);
+        // grey, then it clears
         await tester.tap(find.byKey(const ValueKey('tile-0-2')));
         await tester.pump();
         expect(fill(), isNull);
@@ -387,6 +403,132 @@ void main() {
               .data,
           '1',
         );
+      },
+    );
+
+    testWidgets(
+      'blind: the counts fix tiles (a dot), a pencil that cannot be gets red dots',
+      (tester) async {
+        final bank = (await tester.runAsync(
+          () async => WordBank.load(
+            (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+          ),
+        ))!;
+        await open(tester, GameMode.blind, bank, 'prism', 10);
+        appState.setup(blindAssist: true);
+        await guess(tester, 'crane');
+        Finder dot(String kind, int r, int i) => find.descendant(
+          of: find.byKey(ValueKey('tile-$r-$i')),
+          matching: find.byKey(ValueKey('$kind-dot')),
+        );
+        // crane has one green: one pencilled is fine (the red dots past the
+        // counts are in the pencil tests: a tap passes a full colour by)
+        await tester.tap(find.byKey(const ValueKey('tile-0-1')));
+        await tester.pump();
+        expect(dot('wrong', 0, 1), findsNothing);
+        expect(dot('wrong', 0, 0), findsNothing);
+        // a swipe clears the row, and the dots with it
+        await tester.drag(
+          find.byKey(const ValueKey('tile-0-2')),
+          const Offset(-120, 0),
+        );
+        await tester.pump();
+        expect(dot('wrong', 0, 1), findsNothing);
+        expect(dot('wrong', 0, 2), findsNothing);
+        // vouch has no right letter: its tiles are grey, dotted and fixed
+        await guess(tester, 'vouch');
+        final scheme = Theme.of(tester.element(find.byType(GamePage)))
+            .colorScheme;
+        Color? fill(int r, int i) =>
+            (tester
+                        .widget<Container>(
+                          find
+                              .descendant(
+                                of: find.byKey(ValueKey('tile-$r-$i')),
+                                matching: find.byType(Container),
+                              )
+                              .first,
+                        )
+                        .decoration
+                    as BoxDecoration)
+                .color;
+        expect(dot('helper', 1, 0), findsOneWidget);
+        expect(fill(1, 0), markColors(scheme, Mark.absent).$1);
+        await tester.tap(find.byKey(const ValueKey('tile-1-0')));
+        await tester.pump();
+        expect(fill(1, 0), markColors(scheme, Mark.absent).$1);
+        // the c of crane is the c of vouch: out, so grey and fixed too
+        expect(dot('helper', 0, 0), findsOneWidget);
+        expect(fill(0, 0), markColors(scheme, Mark.absent).$1);
+        // a swipe along a row leaves what the counts fixed
+        await tester.drag(
+          find.byKey(const ValueKey('tile-1-2')),
+          const Offset(-120, 0),
+        );
+        await tester.pump();
+        expect(fill(1, 0), markColors(scheme, Mark.absent).$1);
+        await tester.pump(const Duration(seconds: 3));
+      },
+    );
+
+    testWidgets(
+      'blind: the game fixes what is obvious, and leaves the rest open',
+      (tester) async {
+        final bank = (await tester.runAsync(
+          () async => WordBank.load(
+            (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+          ),
+        ))!;
+        await open(tester, GameMode.blind, bank, 'empty', 10);
+        appState.setup(blindAssist: true);
+        for (final w in ['child', 'blink', 'blimp', 'minds']) {
+          await guess(tester, w);
+        }
+        final scheme = Theme.of(tester.element(find.byType(GamePage)))
+            .colorScheme;
+        Finder dot(String kind, int r, int i) => find.descendant(
+          of: find.byKey(ValueKey('tile-$r-$i')),
+          matching: find.byKey(ValueKey('$kind-dot')),
+        );
+        Color? fill(int r, int i) =>
+            (tester
+                        .widget<Container>(
+                          find
+                              .descendant(
+                                of: find.byKey(ValueKey('tile-$r-$i')),
+                                matching: find.byType(Container),
+                              )
+                              .first,
+                        )
+                        .decoration
+                    as BoxDecoration)
+                .color;
+        // blimp: b, l, i are out (child and blink have no right letter), so
+        // its two right letters are m and p, and with no green both are
+        // yellow: fixed for the player, by the obvious rules
+        for (final i in [3, 4]) {
+          expect(dot('helper', 2, i), findsOneWidget);
+          expect(fill(2, i), markColors(scheme, Mark.present).$1);
+        }
+        // minds has one right letter, m or s. that it is the m (blimp put m
+        // in the word) takes two guesses weighed together: the game leaves
+        // both tiles to the player
+        expect(dot('helper', 3, 0), findsNothing);
+        expect(fill(3, 0), isNull);
+        expect(dot('helper', 3, 4), findsNothing);
+        expect(fill(3, 4), isNull);
+        // the game does not give a deduction away: grey on the m, which only
+        // the two guesses weighed together rule out, gets no red dot
+        // (the cycle passes the green by: the counts have none)
+        await tester.tap(find.byKey(const ValueKey('tile-3-0')));
+        await tester.pump();
+        expect(fill(3, 0), markColors(scheme, Mark.present).$1);
+        expect(dot('wrong', 3, 0), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('tile-3-0')));
+        await tester.pump();
+        expect(fill(3, 0), markColors(scheme, Mark.absent).$1);
+        expect(dot('wrong', 3, 0), findsNothing);
+        await tester.pump(const Duration(seconds: 3));
       },
     );
 

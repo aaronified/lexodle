@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
+import 'package:lexodle/flip_reveal.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/guess_input.dart';
 import 'package:lexodle/logic.dart';
@@ -118,16 +119,34 @@ void main() {
     },
   );
 
+  testWidgets('a word typed that is not in the list is not marked red', (
+    tester,
+  ) async {
+    // the enter costs a heart: red before it would say so in advance
+    await open(tester);
+    for (final ch in 'qqqq'.split('')) {
+      await typeKey(tester, ch);
+    }
+    expect(find.byWidgetPredicate((w) => w is MarkTile && w.bad), findsNothing);
+    expect(find.bySemanticsLabel('3 hearts left'), findsOneWidget);
+  });
+
   testWidgets('a word that is not in the list costs a heart, not a try', (
     tester,
   ) async {
+    // the heart is seen to break: the animations are on for this test
+    Flips.instant = false;
+    addTearDown(() => Flips.instant = true);
     await open(tester);
     await guess(tester, 'qqqq');
     expect(find.text('not in the word list'), findsOneWidget);
     expect(find.bySemanticsLabel('2 hearts left'), findsOneWidget);
     expect(heartState(tester, 2), 'breaking');
     // (the hearts left throb for good, so nothing ever settles: wait by time)
-    await tester.pump(const Duration(seconds: 2));
+    // the heart has fallen apart within half a second
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(heartState(tester, 2), 'breaking');
+    await tester.pump(const Duration(milliseconds: 250));
     expect(heartState(tester, 2), 'lost');
     // the tries are untouched: a bad word is not a guess
     await tester.sendKeyEvent(LogicalKeyboardKey.backspace);

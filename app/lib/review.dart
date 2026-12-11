@@ -152,10 +152,11 @@ class _ReviewPageState extends State<ReviewPage> {
   late int step = widget.initialStep.clamp(0, r.guesses.length - 1);
   final _scroll = ScrollController();
 
-  /// Goes to guess [i], and back to the top of the page, as a new page.
-  void _go(int i) {
+  /// Goes to guess [i], and back to the top of the page, as a new page; a tap on
+  /// a row of the table keeps the page where it is ([top] false).
+  void _go(int i, {bool top = true}) {
     setState(() => step = i);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (top && _scroll.hasClients) _scroll.jumpTo(0);
   }
 
   @override
@@ -561,7 +562,7 @@ class _ReviewPageState extends State<ReviewPage> {
               InkWell(
                 key: ValueKey('row-$i'),
                 borderRadius: BorderRadius.circular(6),
-                onTap: () => _go(i),
+                onTap: () => _go(i, top: false),
                 child: Container(
                   decoration: BoxDecoration(
                     color: i == step

@@ -10,6 +10,7 @@ import 'package:lexodle/lex_widgets.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
+import 'package:lexodle/ui_kit.dart' show BoardFloat;
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,6 +50,15 @@ void main() {
       expect(pickYellow('shore', ['rosht'])!.letter, 'e');
     });
 
+    test('yellow is null once every letter of the answer has been guessed', () {
+      // deeds: s is green, e and d are shown yellow: nothing new to say
+      expect(pickYellow('deeds', ['tares', 'child', 'takes']), isNull);
+      expect(noHintText(HintKind.yellow), contains('every letter'));
+      expect(noHintText(HintKind.green), 'nothing left to hint at');
+      // with a letter of the answer not yet guessed it is that letter
+      expect(pickYellow('deeds', ['tares', 'bulky'])!.letter, 'd');
+    });
+
     test('green is a place that is not green yet, with its letter', () {
       final p = pickGreen('shore', ['sport'])!;
       expect(p.pos, isNot(0));
@@ -63,6 +73,20 @@ void main() {
       expect(pickGreen('abcd', ['abxx'], taken: [first, second]), isNull);
     });
 
+    test('hints of one board and kind are grouped, in the order they came', () {
+      const g1 = HintPick(HintKind.green, 'i', 1);
+      const y = HintPick(HintKind.yellow, 'n');
+      const g2 = HintPick(HintKind.green, 'h', 4);
+      const other = HintPick(HintKind.green, 'e', 0, 2);
+      final groups = groupHints([g1, y, g2, other]);
+      expect(groups.map((g) => (g.board, g.kind, g.picks.length)).toList(), [
+        (0, HintKind.green, 2),
+        (0, HintKind.yellow, 1),
+        (2, HintKind.green, 1),
+      ]);
+      expect(groups.first.picks.map((p) => p.letter), ['i', 'h']);
+    });
+
     test('the pick is deterministic', () {
       final a = pickHint(HintKind.grey, 'shore', ['crane'], abc)!;
       final b = pickHint(HintKind.grey, 'shore', ['crane'], abc)!;
@@ -73,11 +97,15 @@ void main() {
   group('game screen', () {
     late WordBank bank;
 
-    Future<void> open(WidgetTester tester, {bool unlocked = true}) async {
+    Future<void> open(
+      WidgetTester tester, {
+      bool unlocked = true,
+      GameMode mode = GameMode.classic,
+    }) async {
       SharedPreferences.setMockInitialValues({'seenHowTo': true});
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
-      appState.setup(lang: 'fr', length: 4, tries: 6, mode: GameMode.classic);
+      appState.setup(lang: 'fr', length: 4, tries: 6, mode: mode);
       appState.lex.veteran = unlocked;
       appState.lex.balance = 100;
       appState.lex.freeHints = 1;
@@ -110,6 +138,11 @@ void main() {
       expect(find.byType(HintBar), findsNothing);
     });
 
+    testWidgets('a blind game has the hint bar too', (tester) async {
+      await open(tester, mode: GameMode.blind);
+      expect(find.byType(HintBar), findsOneWidget);
+    });
+
     testWidgets('the bar shows, and the tray swaps with the keyboard', (
       tester,
     ) async {
@@ -130,9 +163,7 @@ void main() {
       expect(find.byType(HintHoldRow), findsNothing);
     });
 
-    testWidgets('a free hint goes first, and undo takes it back', (
-      tester,
-    ) async {
+    testWidgets('a free hint goes first, and there is no undo', (tester) async {
       await open(tester);
       await tester.tap(find.byType(HintBar));
       await tester.pump();
@@ -143,11 +174,51 @@ void main() {
       expect(find.byType(HintMiniRow), findsOneWidget);
       expect(find.text('free hint used'), findsOneWidget);
 
+      // a hint is spent: the toast offers no undo
+      expect(find.text('undo'), findsNothing);
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('undo'));
+      expect(appState.freeHints, 0);
+      expect(find.byType(HintMiniRow), findsOneWidget);
+    });
+
+    testWidgets('the toast of a hint goes with the game', (tester) async {
+      await open(tester);
+      await tester.tap(find.byType(HintBar));
       await tester.pump();
-      expect(appState.freeHints, 1);
-      expect(find.byType(HintMiniRow), findsNothing);
+      await hold(tester, HintKind.yellow);
+      expect(find.text('free hint used'), findsOneWidget);
+      // the game is left (the page goes): its toast does not stay on the next
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('today'))),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('free hint used'), findsNothing);
+    });
+
+    testWidgets('the hints bought never cover the boards: room is left', (
+      tester,
+    ) async {
+      await open(tester);
+      appState.lex.freeHints = 0;
+      appState.lex.balance = 400;
+      for (final k in [HintKind.green, HintKind.yellow, HintKind.grey]) {
+        await tester.tap(find.byType(HintBar));
+        await tester.pump();
+        await hold(tester, k);
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+      }
+      expect(find.byType(HintMiniRow), findsNWidgets(3));
+      final floatH = tester.getSize(find.byType(BoardFloat)).height;
+      expect(floatH, greaterThan(BoardFloat.room + 40));
+      final pad = tester
+          .widget<SingleChildScrollView>(
+            find.byKey(const ValueKey('boards-scroll')),
+          )
+          .padding!
+          .resolve(TextDirection.ltr);
+      // the scroll leaves at least the float's height under the last row
+      expect(pad.bottom, greaterThanOrEqualTo(floatH));
     });
 
     testWidgets('with no free hint it costs lex', (tester) async {

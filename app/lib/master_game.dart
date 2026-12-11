@@ -89,8 +89,10 @@ class MasterGame extends ChangeNotifier {
 
   /// The pencil of a blind game, and what the counts settle for it.
   late BlindPencil pencil;
-  Map<String, Mark> deduced = const {};
-  Map<String, Mark> forced = const {};
+  BlindFacts facts = BlindFacts.none;
+
+  /// The letters the counts settle: in the word, or out of it.
+  Map<String, Mark> get deduced => facts.letters;
 
   /// The analysis of the words that fit now (the best guesses for skill, the
   /// riskiest, H*); null while it is worked out.
@@ -107,8 +109,7 @@ class MasterGame extends ChangeNotifier {
     last = null;
     pool = List.of(words);
     pencil = BlindPencil(length);
-    deduced = const {};
-    forced = const {};
+    facts = BlindFacts.none;
     landscape = null;
     answer = adversary ? null : (fixed ?? _drawWord());
     _refreshPencil();
@@ -318,29 +319,42 @@ class MasterGame extends ChangeNotifier {
   /// The letters of the guesses made.
   Set<String> get letters => {for (final r in rows) ...r.word.split('')};
 
+  /// The study page colours all that the counts settle: the exact logic.
   void _refreshPencil() {
     if (!blind) return;
-    final r = blindRows;
-    deduced = BlindPencil.deduce(r, letters);
-    pencil.refreshSoft(r, deduced);
-    forced = pencil.forcedTiles(r, deduced);
+    facts = BlindLogic.settle(blindRows, level: BlindLevel.exact);
   }
+
+  /// The pencilled tiles that tile [i] of guess [row] cannot be true together
+  /// with (see [BlindPencil.conflict]).
+  List<(int, int)>? conflictAt(int row, int i) =>
+      blind ? pencil.conflict(facts, row, i) : null;
 
   /// The colour shown on tile [i] of guess [row] in a blind game: what the
   /// helper settled, then the player's own marks. Null: none.
-  Mark? shownAt(int row, int i) =>
-      pencil.shown(rows[row].word[i], i, deduced, forced);
+  Mark? shownAt(int row, int i) => pencil.shown(facts, rows[row].word, row, i);
 
   /// Whether the helper set the colour of that tile (it cannot be changed).
-  bool helperAt(int row, int i) =>
-      forced.containsKey('${rows[row].word[i]}@$i');
+  bool helperAt(int row, int i) => facts.tile(row, i) != null;
 
-  /// A tap on a tile of a blind game: the next colour that keeps the rules.
+  /// Whether tile [i] of guess [row] carries a red dot: its colour takes part
+  /// in a conflict with the counts or with other pencilled colours.
+  bool wrongAt(int row, int i) => blind && pencil.wrong(facts, row, i);
+
+  /// Clears the colours pencilled on guess [row] of a blind game (a swipe),
+  /// except those the counts settled.
+  void clearRow(int row) {
+    if (!blind) return;
+    pencil.clearRow(rows[row].word, row);
+    _refreshPencil();
+    notifyListeners();
+  }
+
+  /// A tap on a tile of a blind game: the next colour, free.
   /// Returns why it could not change, or null.
   String? tapTile(int row, int i) {
     if (!blind) return null;
-    final r = blindRows;
-    final why = pencil.tap(rows[row].word[i], i, r, deduced, forced);
+    final why = pencil.tap(facts, rows[row].word, row, i);
     _refreshPencil();
     notifyListeners();
     return why;

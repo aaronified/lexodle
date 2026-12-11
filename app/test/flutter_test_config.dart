@@ -5,6 +5,7 @@ import 'package:lexodle/background.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lexodle/changelog.dart';
+import 'package:lexodle/flip_reveal.dart';
 import 'package:lexodle/precomputed.dart';
 import 'package:lexodle/sounds.dart';
 import 'package:lexodle/store.dart';
@@ -17,12 +18,16 @@ import 'package:lexodle/wiktionary.dart';
 /// clock is the only one a test can wait on.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   prefetchDefinitions = false;
+  // a failed lookup made ahead of time is not tried again in a test
+  Wiktionary.prefetchRetries = const [];
   analyseWhilePlaying = false;
   analyseOffMainThread = false;
   showWhatsNew = false;
   // nothing is published in a test
   precomputedClient = () => MockClient((_) async => http.Response('', 404));
   Sounds.enabled = false;
+  // the boards' flips are over at once, unless a test turns them on
+  Flips.instant = true;
   // a player who never chose gets the new look; the tests drive the old home
   // unless one turns the new look on itself
   AppState.newUiDefault = false;

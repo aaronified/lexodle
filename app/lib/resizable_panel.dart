@@ -4,6 +4,9 @@ import 'dart:math';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
+import 'motion.dart';
+
 import 'package:flutter/physics.dart';
 
 /// The panel over a finished game. The boards behind it never move: they are
@@ -51,7 +54,7 @@ class _ResizablePanelState extends State<ResizablePanel>
 
   late final AnimationController _rise = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 300),
+    duration: Motion.panel,
   );
 
   late final AnimationController _fling = AnimationController.unbounded(
@@ -144,7 +147,7 @@ class _ResizablePanelState extends State<ResizablePanel>
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    if (MediaQuery.disableAnimationsOf(context)) _rise.value = 1;
+    if (Motion.off(context)) _rise.value = 1;
     return LayoutBuilder(
       builder: (context, box) {
         final screen = MediaQuery.sizeOf(context).height;
@@ -251,10 +254,7 @@ class _ResizablePanelState extends State<ResizablePanel>
                 ],
               ),
               child: SizeTransition(
-                sizeFactor: CurvedAnimation(
-                  parent: _rise,
-                  curve: Curves.easeOutCubic,
-                ),
+                sizeFactor: CurvedAnimation(parent: _rise, curve: Motion.enter),
                 alignment: Alignment.bottomCenter,
                 child: SizedBox(
                   key: const ValueKey('over-panel'),

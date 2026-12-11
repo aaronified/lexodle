@@ -245,13 +245,26 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     setState(() => input.lockAll(greens));
   });
 
+  /// What the counts of a blind game settle at a glance: the colour logic of
+  /// the game, at its level (the obvious rules).
+  /// A game found adds nothing: its last row is green on its own.
+  BlindFacts _facts(LessonGame g) {
+    final rows = g.blindRows;
+    final found = rows.isNotEmpty && rows.last.green == g.length;
+    return BlindLogic.settle(
+      found ? rows.sublist(0, rows.length - 1) : rows,
+      alphabet: _bank!.letters,
+      level: BlindLevel.obvious,
+    );
+  }
+
   void _pencil(int r, int i) => _guard('pencil a letter', () {
     final g = _game;
     if (g == null || g.done) return;
     final row = g.boards[0][r];
-    final deduced = BlindPencil.deduce(g.blindRows, _bank!.letters);
+    final facts = _facts(g);
     setState(() {
-      final why = g.pencil.tap(row.word[i], i, g.blindRows, deduced);
+      final why = g.pencil.tap(facts, row.word, r, i);
       _message = why == null ? '' : '$why.';
     });
   });
@@ -484,9 +497,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       onLockGreens: () => _lockGreens(0),
       onPencil: blind ? _pencil : null,
       fixAt: _invalid != null ? _fix?.index : null,
-      deduced: blind
-          ? BlindPencil.deduce(g.blindRows, _bank!.letters)
-          : const {},
+      facts: blind ? _facts(g) : null,
     );
   }
 
@@ -564,10 +575,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       case GameMode.relay:
         marks = g.keyMarks(g.active);
       case GameMode.blind:
-        marks = g.pencil.keyboard(
-          BlindPencil.deduce(g.blindRows, bank.letters),
-          bank.letters,
-        );
+        marks = g.pencil.keyboard(_facts(g));
       case GameMode.equations:
         marks = g.keyMarks(0);
       default:

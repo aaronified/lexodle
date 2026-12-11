@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/backup.dart';
 import 'package:lexodle/lex.dart';
 import 'package:lexodle/medal.dart';
+import 'package:lexodle/modes.dart';
 import 'package:lexodle/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,10 +54,34 @@ void main() {
       int earn(String lang, String day, Achievement a) =>
           l.earn([a], lang: lang, today: day, hinted: false);
       expect(earn('en', '2026-11-13', wins(2)), 3);
-      expect(earn('en', '2026-11-13', wins(3)), 0); // same day, same language
+      expect(earn('en', '2026-11-13', wins(2)), 0); // same level, same day
+      expect(earn('en', '2026-11-13', wins(1)), 0); // a lower one, same day
       expect(earn('fr', '2026-11-13', wins(2)), 3); // another language
       expect(earn('en', '2026-11-14', wins(2)), 3); // next day, full again
       expect(l.balance, 9);
+    });
+
+    test('a higher level the same day pays the balance', () {
+      final l = Lex();
+      int earn(Achievement a, [String day = 'd']) =>
+          l.earn([a], lang: 'en', today: day, hinted: false);
+      expect(earn(wins(0)), 1); // bronze
+      expect(earn(wins(2)), 2); // gold 3, 1 paid
+      expect(earn(wins(3)), 2); // platinum 5, 3 paid
+      expect(earn(wins(3)), 0);
+      expect(l.balance, 5); // the platinum, once
+      expect(l.lastPaid, isEmpty);
+      // the next day is a new day
+      expect(earn(wins(1), 'e'), 2);
+    });
+
+    test('a day paid by an old save (no amount kept) pays no balance', () {
+      final l = Lex.fromJson({
+        'balance': 0,
+        'paid': {'en|${wins(0).id}': 'd'},
+      });
+      expect(l.earn([wins(3)], lang: 'en', today: 'd', hinted: false), 0);
+      expect(l.earn([wins(3)], lang: 'en', today: 'e', hinted: false), 5);
     });
 
     test('a hinted game pays nothing and uses up no day', () {
@@ -88,7 +113,7 @@ void main() {
       expect([for (final k in HintKind.values) k.price], [10, 25, 50]);
     });
 
-    test('spending, refusal when short, and undo before the next guess', () {
+    test('spending, and refusal when short', () {
       final l = Lex()..balance = 30;
       final g = GameHints();
       expect(l.spend(g, HintKind.green, guesses: 0), isNull); // 50 > 30
@@ -98,15 +123,9 @@ void main() {
       expect(l.balance, 5);
       expect(g.hinted, isTrue);
       expect(g.kinds, [HintKind.yellow]);
-      expect(l.refund(g, guesses: 3), isFalse); // a guess was made since
-      expect(l.balance, 5);
-      expect(l.refund(g, guesses: 2), isTrue);
-      expect(l.balance, 30);
-      expect(g.hinted, isFalse);
-      expect(l.refund(g, guesses: 2), isFalse); // nothing left to undo
     });
 
-    test('a free hint costs no lex, and is given back by an undo', () {
+    test('a free hint costs no lex', () {
       final l = Lex();
       expect(l.freeHints, 1);
       final g = GameHints();
@@ -115,9 +134,6 @@ void main() {
       expect(l.balance, 0);
       expect(g.hinted, isTrue); // the game still pays 0 lex
       expect(l.spend(g, HintKind.grey, guesses: 0, free: true), isNull);
-      expect(l.refund(g, guesses: 0), isTrue);
-      expect(l.freeHints, 1);
-      expect(g.hinted, isFalse);
     });
 
     test('the state buys, saves and restores a hint', () async {
@@ -129,8 +145,6 @@ void main() {
       final again = AppState();
       await again.load();
       expect(again.lexBalance, 15);
-      expect(s.undoHint(g, guesses: 1), isTrue);
-      expect(s.lexBalance, 40);
     });
   });
 
@@ -233,6 +247,17 @@ void main() {
       );
       expect(b.lexBalance, 3);
       expect(b.lex.activated, isTrue);
+    });
+  });
+
+  group('lex multipliers', () {
+    test('blind and quartet pay double, relay one and a half', () {
+      final a = achievementById('wins')!;
+      expect(lexMultiplier(null), 1);
+      expect(lexMultiplier(GameMode.blind), 2);
+      expect(lexMultiplier(GameMode.quartet), 2);
+      expect(lexMultiplier(GameMode.relay), 1.5);
+      expect(lexValueAt(a, a.count - 1), medalValue(Medal.platinum));
     });
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/ui_kit.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,15 +34,22 @@ void main() {
     await show(tester, newUi: true);
     expect(find.byKey(const ValueKey('new-look')), findsNothing);
     final order = [
-      'theme',
-      'touch',
+      'look',
+      'play',
       'backup',
       'updates',
       'log',
       'support lexodle',
       'about',
     ];
-    double top(String t) => tester.getTopLeft(find.text(t)).dy;
+    double top(String t) => tester
+        .getTopLeft(
+          find.descendant(
+            of: find.byType(SectionLabel),
+            matching: find.text(t),
+          ),
+        )
+        .dy;
     for (var i = 1; i < order.length; i++) {
       expect(top(order[i]), greaterThan(top(order[i - 1])), reason: order[i]);
     }
@@ -58,7 +66,13 @@ void main() {
     games(0);
     await show(tester, newUi: true);
     expect(reminders(), findsNothing);
-    expect(find.text('theme'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SectionLabel),
+        matching: find.text('look'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('backup'), findsOneWidget);
     expect(find.text("what's new"), findsOneWidget);
     games(1);

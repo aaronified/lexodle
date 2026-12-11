@@ -97,6 +97,20 @@ class MultiStep {
   /// Its luck, weighted the same way.
   double get luck => _mean((m) => m.luck);
 
+  /// Its risk, weighted the same way over the boards that had a choice to take
+  /// a risk on; null when none had.
+  double? get risk {
+    var sum = 0.0, weights = 0.0;
+    for (final b in boards) {
+      final k = b.metrics.risk;
+      if (k == null) continue;
+      final w = boardWeight(b.metrics.before);
+      sum += w * k;
+      weights += w;
+    }
+    return weights == 0 ? null : sum / weights;
+  }
+
   int get solvedNow => boards.where((b) => b.solved).length;
 
   /// Whether every board's skill is measured against its real best guess; false

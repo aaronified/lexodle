@@ -1,15 +1,18 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/hint_pick.dart';
 import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/lex.dart';
 import 'package:lexodle/lex_widgets.dart';
+import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
 import 'package:lexodle/routes.dart';
+import 'package:lexodle/ui.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -98,6 +101,30 @@ void main() {
     expect(restoreHints(const [], guesses: 0).hinted, isFalse);
   });
 
+  testWidgets('two greens bought for one board are one row of hints', (
+    tester,
+  ) async {
+    await open(tester, GameMode.quartet);
+    await tester.tap(find.byKey(const ValueKey('board-caption-3')));
+    await tester.pump();
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byType(HintBar));
+      await tester.pump();
+      await hold(tester, HintKind.green);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    }
+    // two hints, one row: the letters of board 4 sit in their places together
+    expect(find.byType(HintMiniRow), findsOneWidget);
+    expect(find.text('in their places'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<MarkTile>(find.byType(MarkTile))
+          .where((t) => t.size == 22 && t.mark == Mark.correct)
+          .length,
+      2,
+    );
+  });
+
   testWidgets('a grey hint marks the keys of its board only', (tester) async {
     await open(tester, GameMode.quartet);
     await tester.tap(find.byKey(const ValueKey('board-caption-2')));
@@ -159,5 +186,46 @@ void main() {
     expect(find.byType(MultiGamePage), findsOneWidget);
     expect(find.byType(HintMiniRow), findsNothing);
     expect(find.byType(HintBar), findsOneWidget);
+  });
+
+  testWidgets('a solved board is grey on every key of the quartet keyboard', (
+    tester,
+  ) async {
+    await open(tester, GameMode.quartet);
+    Future<void> word(String w) async {
+      for (final ch in w.split('')) {
+        await tester.sendKeyEvent(
+          LogicalKeyboardKey(ch.codeUnitAt(0)),
+          character: ch,
+        );
+        await tester.pump();
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    }
+
+    // one guess saves the game, with the words
+    await word('tares');
+    final answers = (appState.progressFor(key(GameMode.quartet))!['a'] as List)
+        .cast<String>();
+    // solving board 1 (unless the first guess already did)
+    if (answers[0] != 'tares') await word(answers[0]);
+    // the first part of a key that was tried is grey, whether the letter is in
+    // the word or not; a letter nobody tried is a plain key
+    final grey = markColors(
+      Theme.of(tester.element(find.byType(MultiGamePage))).colorScheme,
+      Mark.absent,
+    ).$1;
+    for (final l in ['t', answers[0][0]]) {
+      final paint = tester.widget<CustomPaint>(find.byKey(ValueKey('quad-$l')));
+      expect((paint.painter as QuadPainter).colors[0], grey, reason: l);
+    }
+    expect(find.byKey(const ValueKey('quad-j')), findsNothing);
+    // every board has its open row at the same place, the solved one too, so
+    // they line up
+    final openRows = find.byWidgetPredicate(
+      (w) => w is MarkTile && w.squished == false,
+    );
+    expect(openRows, findsNWidgets(4 * 5));
   });
 }

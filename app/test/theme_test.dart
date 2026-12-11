@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/ui_kit.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/settings_page.dart';
@@ -164,11 +165,15 @@ void main() {
 
     testWidgets('it is chosen on the settings page and kept', (tester) async {
       await tester.binding.setSurfaceSize(const Size(420, 2200));
-      await tester.pumpWidget(
-        const MaterialApp(home: SettingsPage()),
-      );
+      await tester.pumpWidget(const MaterialApp(home: SettingsPage()));
       await tester.pumpAndSettle();
-      expect(find.text('theme'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SectionLabel),
+          matching: find.text('look'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('system'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('theme-light')));
       await tester.pumpAndSettle();

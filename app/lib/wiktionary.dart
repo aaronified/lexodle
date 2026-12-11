@@ -5,6 +5,7 @@ import 'package:html/dom.dart' show Element, Text;
 import 'package:html/parser.dart' as html;
 import 'package:http/http.dart' as http;
 
+import 'app_log.dart';
 import 'wikt/ca.dart';
 import 'wikt/es.dart';
 import 'wikt/it.dart';
@@ -103,6 +104,7 @@ class WordInfo {
     this.synonyms = const [],
     this.antonyms = const [],
     this.etymology = '',
+    this.roots = const {},
   });
   final String url;
   final List<String> ipa;
@@ -114,7 +116,23 @@ class WordInfo {
   /// The first paragraph of the etymology, shortened.
   final String etymology;
 
+  /// The entries of the words this one is a form of ("plural of gove"), by the
+  /// root word, kept with a saved word so that they open without a connection.
+  final Map<String, WordInfo> roots;
+
   bool get isEmpty => blocks.isEmpty && ipa.isEmpty;
+
+  /// This entry with [roots] as the entries of its root words.
+  WordInfo withRoots(Map<String, WordInfo> roots) => WordInfo(
+    url: url,
+    ipa: ipa,
+    audio: audio,
+    blocks: blocks,
+    synonyms: synonyms,
+    antonyms: antonyms,
+    etymology: etymology,
+    roots: roots,
+  );
 
   /// The entry as it is kept in a saved word: everything that is shown.
   Map<String, dynamic> toJson() => {
@@ -125,6 +143,8 @@ class WordInfo {
     if (synonyms.isNotEmpty) 'syn': synonyms,
     if (antonyms.isNotEmpty) 'ant': antonyms,
     if (etymology.isNotEmpty) 'etym': etymology,
+    if (roots.isNotEmpty)
+      'roots': {for (final e in roots.entries) e.key: e.value.toJson()},
   };
 
   static WordInfo fromJson(Map<String, dynamic> j) => WordInfo(
@@ -138,6 +158,14 @@ class WordInfo {
     synonyms: [for (final s in j['syn'] ?? []) s as String],
     antonyms: [for (final s in j['ant'] ?? []) s as String],
     etymology: j['etym'] as String? ?? '',
+    roots: {
+      if (j['roots'] is Map)
+        for (final e in (j['roots'] as Map).entries)
+          if (e.key is String && e.value is Map)
+            e.key as String: WordInfo.fromJson(
+              (e.value as Map).cast<String, dynamic>(),
+            ),
+    },
   );
 }
 
@@ -709,10 +737,33 @@ class Wiktionary {
     return _cache[key] = run;
   }
 
+  /// How long a failed prefetch waits before it tries again, one wait for each
+  /// try (the network may be down for a while, or Wikimedia may have asked us
+  /// to slow down). Empty: no retries, as in the tests.
+  static List<Duration> prefetchRetries = const [
+    Duration(seconds: 4),
+    Duration(seconds: 12),
+    Duration(seconds: 30),
+    Duration(seconds: 60),
+  ];
+
   /// Starts a lookup now for a word that may be wanted later, such as the
-  /// answer of the game being played. Never throws.
-  void prefetch(String word, String lang, String section) {
-    lookup(word, lang, section).then<void>((_) {}, onError: (_) {});
+  /// answer of the game being played, and keeps it in the cache for the end
+  /// screen. A failed one is tried again in the background after a wait (see
+  /// [prefetchRetries]), so the entry is there when the game ends. Never
+  /// throws.
+  void prefetch(String word, String lang, String section, {int attempt = 0}) {
+    lookup(word, lang, section).then<void>(
+      (_) {},
+      onError: (Object e) {
+        appLog.w('wikt', 'prefetch failed: ${e.runtimeType}');
+        if (attempt >= prefetchRetries.length) return;
+        Future<void>.delayed(
+          prefetchRetries[attempt],
+          () => prefetch(word, lang, section, attempt: attempt + 1),
+        );
+      },
+    );
   }
 
   Future<WordInfo?> _fetch(String word, String lang, String section) async {

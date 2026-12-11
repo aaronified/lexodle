@@ -1,8 +1,13 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'settings_button.dart';
+import 'sheet_language.dart';
 import 'tonal.dart';
 import 'ui.dart';
 
@@ -110,13 +115,14 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    final flat = FlatGroups.on(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(2, first ? 12 : 28, 2, 8),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 12,
-          letterSpacing: 1,
+          fontSize: flat ? 11 : 12,
+          letterSpacing: flat ? 2 : 1,
           color: c.onSurfaceVariant,
         ),
       ),
@@ -198,8 +204,12 @@ class GroupRow {
 /// not by lines: the outer corners are round (the container radius) and the
 /// inner ones nearly square, so the corners stay concentric.
 class GroupedList extends StatelessWidget {
-  const GroupedList({super.key, required this.rows});
+  const GroupedList({super.key, required this.rows, this.bare = false});
   final List<GroupRow> rows;
+
+  /// Inside a [FlatCard] of its own: no edge of its own, just the rows told
+  /// apart by hairlines (only when the groups are flat).
+  final bool bare;
 
   static const _inner = Radius.circular(4);
 
@@ -207,6 +217,22 @@ class GroupedList extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
+    if (FlatGroups.on(context) && bare) {
+      return Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              Divider(height: 1, thickness: 1, color: c.outlineVariant),
+            _flatRow(context, rows[i], c),
+          ],
+        ],
+      );
+    }
+    if (FlatGroups.on(context)) {
+      return FlatCard(
+        children: [for (final r in rows) _flatRow(context, r, c)],
+      );
+    }
     const outer = Radius.circular(radiusContainer);
     final n = rows.length;
     return Column(
@@ -230,6 +256,20 @@ class GroupedList extends StatelessWidget {
     );
   }
 
+  /// A row of a [FlatCard]: no fill of its own, the card's hairlines tell the
+  /// rows apart.
+  Widget _flatRow(BuildContext context, GroupRow r, ColorScheme c) {
+    final body = _body(r, c);
+    return Material(
+      key: r.key,
+      color: r.selected ? c.secondaryContainer : Colors.transparent,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: r.selected ? c.onSecondaryContainer : null),
+        child: r.onTap == null ? body : InkWell(onTap: r.onTap, child: body),
+      ),
+    );
+  }
+
   Widget _row(
     BuildContext context,
     GroupRow r,
@@ -237,7 +277,21 @@ class GroupedList extends StatelessWidget {
     AppTones tones,
     ColorScheme c,
   ) {
-    final body = Padding(
+    final body = _body(r, c);
+    return Material(
+      key: r.key,
+      color: r.selected ? c.secondaryContainer : tones.s1,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: r.selected ? c.onSecondaryContainer : null),
+        child: r.onTap == null ? body : InkWell(onTap: r.onTap, child: body),
+      ),
+    );
+  }
+
+  Widget _body(GroupRow r, ColorScheme c) {
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 40),
@@ -288,16 +342,6 @@ class GroupedList extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
-    return Material(
-      key: r.key,
-      color: r.selected ? c.secondaryContainer : tones.s1,
-      borderRadius: radius,
-      clipBehavior: Clip.antiAlias,
-      child: DefaultTextStyle.merge(
-        style: TextStyle(color: r.selected ? c.onSecondaryContainer : null),
-        child: r.onTap == null ? body : InkWell(onTap: r.onTap, child: body),
       ),
     );
   }
@@ -384,6 +428,7 @@ class ChoiceItem<T> {
     this.sub,
     this.name,
     this.popupLeading,
+    this.pill,
   });
 
   final T value;
@@ -401,6 +446,10 @@ class ChoiceItem<T> {
   /// What leads the row in the popup when it is not the slider's [leading]
   /// (a bigger flag).
   final Widget? popupLeading;
+
+  /// The text in a [ChoiceSlider.pill] when it is not the label (a language's
+  /// full name, lower case).
+  final String? pill;
 }
 
 /// A tick box at the right of a row: filled green with a check when on.
@@ -513,6 +562,7 @@ Future<T?> showPickerSheet<T>(
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
+  sheetAnimationStyle: sheetMotion(context),
   useSafeArea: true,
   builder: (sheet) {
     final c = Theme.of(sheet).colorScheme;
@@ -607,7 +657,21 @@ class ChoiceSlider<T> extends StatefulWidget {
     this.onTapName,
     this.title = 'choose',
     this.footer,
+    this.caption,
+    this.float = false,
+    this.pill = false,
   });
+
+  /// A small line under every name in the bar (what the slider is for).
+  final String? caption;
+
+  /// Whether the bar floats: a soft shadow under it.
+  final bool float;
+
+  /// The slider as a small round pill for the top bar: 44 high, fully round, the
+  /// full name of the choice, floating on the top bar's shadows. It is as wide
+  /// as its parent makes it ([pillWidth] in a [TopBar]).
+  final bool pill;
 
   /// Called when the name in the middle is tapped; without it a tap opens the
   /// popup list of the choices.
@@ -758,20 +822,38 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
         ],
         Flexible(
           child: Text(
-            item.label,
+            widget.pill ? (item.pill ?? item.label) : item.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              fontSize: widget.pill ? 15 : 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
     );
-    if (!tap) return row;
+    final cap = widget.caption;
+    final shown = cap == null
+        ? row
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              row,
+              Text(
+                cap,
+                maxLines: 1,
+                style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+              ),
+            ],
+          );
+    if (!tap) return shown;
     return InkWell(
       key: ValueKey('${widget.id}-name'),
       borderRadius: BorderRadius.circular(radiusElement),
       onTap: widget.onTapName ?? _openPicker,
-      child: row,
+      child: shown,
     );
   }
 
@@ -792,8 +874,8 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
         enabled: on,
         excludeSemantics: true,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: widget.pill ? 36 : 44,
+          height: widget.pill ? 40 : 44,
           child: IconButton(
             key: key,
             padding: EdgeInsets.zero,
@@ -808,13 +890,16 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
 
     final bar = Container(
       key: ValueKey(id),
-      height: widget.compact ? 48 : 52,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      height: widget.pill ? 44 : (widget.compact ? 48 : 52),
+      padding: EdgeInsets.symmetric(horizontal: widget.pill ? 2 : 4),
       decoration: BoxDecoration(
         color: tones.s1,
         borderRadius: BorderRadius.circular(
-          widget.compact ? radiusElement : radiusContainer,
+          widget.pill ? 22 : (widget.compact ? radiusElement : radiusContainer),
         ),
+        boxShadow: widget.pill
+            ? topBarShadow(context)
+            : (widget.float ? stripShadow(context) : null),
       ),
       child: Row(
         children: [
@@ -924,6 +1009,170 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
   }
 }
 
+/// The soft shadow of a control that floats over the page: dark and wide on a
+/// dark page, lighter on a light one.
+List<BoxShadow> floatShadow(BuildContext context) {
+  final theme = Theme.of(context);
+  final dark = theme.brightness == Brightness.dark;
+  return [
+    BoxShadow(
+      color: theme.colorScheme.shadow.withValues(alpha: dark ? .55 : .16),
+      blurRadius: 16,
+      offset: const Offset(0, 4),
+    ),
+  ];
+}
+
+/// The shadows of the free play strip: a darker one above, a soft one, and a
+/// long one below in the page colour so the dots under it read over the list.
+List<BoxShadow> stripShadow(BuildContext context) {
+  final theme = Theme.of(context);
+  final dark = theme.brightness == Brightness.dark;
+  final c = theme.colorScheme;
+  return [
+    BoxShadow(
+      color: c.shadow.withValues(alpha: dark ? .75 : .24),
+      blurRadius: 24,
+      spreadRadius: -6,
+      offset: const Offset(0, -12),
+    ),
+    BoxShadow(
+      color: c.shadow.withValues(alpha: dark ? .55 : .16),
+      blurRadius: 16,
+      offset: const Offset(0, 4),
+    ),
+    BoxShadow(
+      color: c.surface.withValues(alpha: .92),
+      blurRadius: 26,
+      spreadRadius: 8,
+      offset: const Offset(0, 34),
+    ),
+  ];
+}
+
+/// The shadows of the top bar's pill and cog: a small soft one and a short one
+/// below in the page colour, lighter than the strip's.
+List<BoxShadow> topBarShadow(BuildContext context) {
+  final theme = Theme.of(context);
+  final dark = theme.brightness == Brightness.dark;
+  final c = theme.colorScheme;
+  return [
+    BoxShadow(
+      color: c.shadow.withValues(alpha: (dark ? .55 : .16) * .55),
+      blurRadius: 8,
+      offset: const Offset(0, 2),
+    ),
+    BoxShadow(
+      color: c.surface.withValues(alpha: .7),
+      blurRadius: 12,
+      spreadRadius: -2,
+      offset: const Offset(0, 10),
+    ),
+  ];
+}
+
+/// The width of the language pill: the full name of the longest language the
+/// app has (Nederlands, 10 characters) with its flag and both arrows.
+const pillWidth = 204.0;
+
+/// What a page's list leaves clear at the top for the [TopBar] it scrolls under:
+/// 16 above the row, 48 for the row, 8 below.
+const topBarInset = 72.0;
+
+/// The top bar of the tab screens and the sheets: no background. The [slider]
+/// (a [ChoiceSlider] pill, [pillWidth] wide) on the left and, at the right, the
+/// [trailing] widgets and the settings cog float on shadows; a strong shadow
+/// from the very top of the screen darkens what scrolls under them. The page
+/// puts it over its list with [UnderTopBar].
+class TopBar extends StatelessWidget {
+  const TopBar({
+    super.key,
+    required this.slider,
+    this.trailing = const [],
+    this.settings = true,
+  });
+
+  final Widget slider;
+  final List<Widget> trailing;
+  final bool settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final edge = theme.colorScheme.shadow.withValues(alpha: dark ? .88 : .34);
+    return SizedBox(
+      height: topBarInset - 8,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // the strong shadow at the top edge of the screen
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: 110,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: const ValueKey('top-edge-shadow'),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      edge,
+                      edge.withValues(alpha: edge.a * .45),
+                      Colors.transparent,
+                    ],
+                    stops: const [0, .45, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: pillWidth,
+                  // a history, achievements or playstyle sheet takes the pill
+                  // over as its language choice, with an all stop
+                  child: ListenableBuilder(
+                    listenable: sheetLanguage,
+                    builder: (context, _) => sheetLanguage.active
+                        ? const SheetLanguagePill()
+                        : slider,
+                  ),
+                ),
+                const Spacer(),
+                ...trailing,
+                if (settings) const SettingsButton(floating: true),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// [child] filling the page with [bar] floating over its top: the child's list
+/// starts [topBarInset] down and scrolls under the bar.
+class UnderTopBar extends StatelessWidget {
+  const UnderTopBar({super.key, required this.bar, required this.child});
+  final Widget bar;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(child: child),
+      Positioned(left: 0, right: 0, top: 0, child: bar),
+    ],
+  );
+}
+
 /// The bar at the foot of the shell: flat, on the page colour, a hairline above
 /// it; the tab on show is bold with a 2 pixel line in the accent on the hairline.
 /// [icons] gives each tab its outlined and its filled icon.
@@ -944,81 +1193,228 @@ class FlatTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.outlineVariant)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 62,
-          child: Row(
-            children: [
-              for (var i = 0; i < ids.length; i++)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: i == selected,
-                    label: ids[i],
-                    excludeSemantics: true,
-                    child: InkWell(
-                      key: ValueKey('tab-${ids[i]}-button'),
-                      onTap: () => onSelect(i),
-                      child: Stack(
-                        alignment: Alignment.topCenter,
-                        children: [
-                          if (i == selected)
-                            Positioned(
-                              top: -1,
-                              left: 14,
-                              right: 14,
-                              child: Container(
-                                height: 2,
-                                decoration: BoxDecoration(
-                                  color: c.primary,
-                                  borderRadius: BorderRadius.circular(1),
-                                ),
-                              ),
-                            ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 9),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  i == selected
-                                      ? icons[ids[i]]!.$2
-                                      : icons[ids[i]]!.$1,
-                                  size: 24,
-                                  color: i == selected
-                                      ? c.onSurface
-                                      : c.onSurfaceVariant,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  ids[i],
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    letterSpacing: .5,
-                                    fontWeight: i == selected
-                                        ? FontWeight.w700
-                                        : null,
-                                    color: i == selected
-                                        ? c.onSurface
-                                        : c.onSurfaceVariant,
+    // frosted glass: the page scrolls under it (the shell extends the body)
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.surface.withValues(alpha: .58),
+            border: Border(top: BorderSide(color: c.outlineVariant)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 62,
+              child: Row(
+                children: [
+                  for (var i = 0; i < ids.length; i++)
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: i == selected,
+                        label: ids[i],
+                        excludeSemantics: true,
+                        child: InkWell(
+                          key: ValueKey('tab-${ids[i]}-button'),
+                          onTap: () => onSelect(i),
+                          child: Stack(
+                            alignment: Alignment.topCenter,
+                            children: [
+                              if (i == selected)
+                                Positioned(
+                                  top: -1,
+                                  left: 14,
+                                  right: 14,
+                                  child: Container(
+                                    height: 2,
+                                    decoration: BoxDecoration(
+                                      color: c.primary,
+                                      borderRadius: BorderRadius.circular(1),
+                                    ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 9),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      i == selected
+                                          ? icons[ids[i]]!.$2
+                                          : icons[ids[i]]!.$1,
+                                      size: 24,
+                                      color: i == selected
+                                          ? c.onSurface
+                                          : c.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      ids[i],
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        letterSpacing: .5,
+                                        fontWeight: i == selected
+                                            ? FontWeight.w700
+                                            : null,
+                                        color: i == selected
+                                            ? c.onSurface
+                                            : c.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// What floats over the foot of the boards of a game, above the keyboard: the
+/// hints bought ([picks]), the [status] (the tries left, plain text with a deep
+/// shadow) and under it the [pills] (the timer and the hint pill, each with its
+/// own float shadow), in a field with no background of its own: only a fade of
+/// the page colour so the text reads over the tiles behind it. The boards run
+/// on under it, so they need [BoardFloat.room] below their last row.
+class BoardFloat extends StatefulWidget {
+  const BoardFloat({
+    super.key,
+    required this.status,
+    required this.pills,
+    this.picks,
+    this.onHeight,
+  });
+  final Widget status;
+  final Widget pills;
+  final Widget? picks;
+
+  /// Called with the height of the float whenever it changes (a hint bought
+  /// makes it taller): the page leaves that much room under its boards, so
+  /// nothing of the boards is ever hidden behind it.
+  final ValueChanged<double>? onHeight;
+
+  /// The room the boards leave under their last row until the float has been
+  /// measured.
+  static const room = 112.0;
+
+  @override
+  State<BoardFloat> createState() => _BoardFloatState();
+}
+
+class _BoardFloatState extends State<BoardFloat> {
+  final _key = GlobalKey();
+  double? _last;
+
+  @override
+  Widget build(BuildContext context) {
+    // report the height after the frame, once it is known
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final h =
+          (_key.currentContext?.findRenderObject() as RenderBox?)?.size.height;
+      if (h != null && h != _last) {
+        _last = h;
+        widget.onHeight?.call(h);
+      }
+    });
+    final c = Theme.of(context).colorScheme;
+    final shadows = [
+      Shadow(color: c.surface, blurRadius: 3),
+      Shadow(color: c.surface, blurRadius: 10),
+      Shadow(color: c.shadow.withValues(alpha: .9), blurRadius: 3),
+      Shadow(
+        color: c.shadow.withValues(alpha: .85),
+        blurRadius: 10,
+        offset: const Offset(0, 2),
+      ),
+    ];
+    return DecoratedBox(
+      key: _key,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            c.surface.withValues(alpha: 0),
+            c.surface.withValues(alpha: .7),
+            c.surface.withValues(alpha: .94),
+          ],
+          stops: const [0, .3, .62],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.picks != null) widget.picks!,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 28),
+              child: Center(
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: c.onSurface, shadows: shadows),
+                  child: widget.status,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: widget.pills,
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Settings draws its groups flat: one hairline card per group, rows told apart
+/// by hairlines, no fills. Any [GroupedList] or [SectionLabel] below it follows.
+class FlatGroups extends InheritedWidget {
+  const FlatGroups({super.key, required super.child});
+
+  /// Whether the groups below are drawn flat.
+  static bool on(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FlatGroups>() != null;
+
+  @override
+  bool updateShouldNotify(FlatGroups old) => false;
+}
+
+/// A hairline card (radius 6) of [children], with a hairline between them.
+class FlatCard extends StatelessWidget {
+  const FlatCard({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final line = BorderSide(color: c.outlineVariant);
+    return Container(
+      decoration: BoxDecoration(
+        color: tonesOf(context).s1,
+        border: Border.fromBorderSide(line),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              Divider(height: 1, thickness: 1, color: c.outlineVariant),
+            children[i],
+          ],
+        ],
       ),
     );
   }

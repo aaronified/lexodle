@@ -1,4 +1,5 @@
 import 'medal.dart';
+import 'modes.dart' show GameMode;
 import 'store.dart';
 
 /// Lex, the hint currency (issue #89): earned with achievements, spent on
@@ -40,6 +41,46 @@ int medalValue(Medal m) => switch (m) {
   Medal.platinum => 5,
 };
 
+/// What a mode's achievements pay beyond their medal: the slow, hard modes pay
+/// more (blind and quartet double, relay half as much again).
+double lexMultiplier(GameMode? m) => switch (m) {
+  GameMode.blind || GameMode.quartet => 2,
+  GameMode.relay => 1.5,
+  _ => 1,
+};
+
+/// What [a], at its level, pays in lex: the lex its level names (a one-time
+/// achievement), else its medal's value times its mode's multiplier, rounded.
+int lexValue(Achievement a) {
+  if (a.levels.isEmpty) return medalValue(Medal.bronze);
+  final l = a.levels[a.level];
+  return l.lex ?? (medalValue(l.medal) * lexMultiplier(a.tag)).round();
+}
+
+/// What level [i] of [a] pays.
+int lexValueAt(Achievement a, int i) => lexValue(a.atLevel(i));
+
+/// What every level held would have paid under the old rule: the medal's value
+/// alone, with no multiplier and no one-time lex.
+int heldMedalValue(Iterable<Map<String, AchState>> held) {
+  var total = 0;
+  for (final states in held) {
+    for (final e in states.entries) {
+      final a = achievementById(e.key);
+      final times = e.value.times;
+      if (a == null || times <= 0) continue;
+      if (a.levels.isEmpty) {
+        total += medalValue(Medal.bronze);
+        continue;
+      }
+      for (var i = 0; i < times && i < a.count; i++) {
+        total += medalValue(a.levels[i].medal);
+      }
+    }
+  }
+  return total;
+}
+
 /// The one-time starting grant of a veteran: the sum of the [medalValue] of
 /// every achievement level already held. [held] is the achievement states
 /// (the global ones, and each language's). A level held is one below
@@ -62,7 +103,7 @@ int veteranGrant(Iterable<Map<String, AchState>> held) {
         continue;
       }
       for (var i = 0; i < times && i < a.count; i++) {
-        total += medalValue(a.levels[i].medal);
+        total += lexValueAt(a, i);
       }
     }
   }
@@ -77,8 +118,7 @@ class HintPurchase {
   /// Paid with a free hint, not lex.
   final bool free;
 
-  /// How many guesses the game had when it was taken: it can be undone only
-  /// while the game still has this many.
+  /// How many guesses the game had when it was taken.
   final int guesses;
 }
 
@@ -132,9 +172,29 @@ class Lex {
 
   final ledger = <LexEntry>[];
 
-  /// The day each achievement last paid, per language (`lang|id` -> date): an
-  /// achievement pays once a day in a language.
+  /// What the last finished game paid for each achievement (by id): the lex
+  /// its summary names. Empty when it paid nothing. Not kept between runs.
+  final lastPaid = <String, int>{};
+
+  /// Whether the last finished game paid nothing for it had a hint (the other
+  /// reason an achievement pays none is that it was paid already that day).
+  bool lastHinted = false;
+
+  /// The day each achievement last paid, per language (`lang|id` -> `date|lex`,
+  /// or just `date` from before the amount was kept): an achievement pays once
+  /// a day in a language, up to the value of the highest level it reached that
+  /// day.
   final _paid = <String, String>{};
+
+  /// The lex [key] paid on [today]: 0 when it did not, null when it did and
+  /// the amount was not kept (an old save).
+  int? _paidToday(String key, String today) {
+    final p = _paid[key];
+    if (p == null) return 0;
+    final parts = p.split('|');
+    if (parts[0] != today) return 0;
+    return parts.length > 1 ? int.tryParse(parts[1]) : null;
+  }
 
   void _log(int at, int delta, String why, [String lang = '']) {
     ledger.add(LexEntry(at, delta, why, lang));
@@ -156,11 +216,20 @@ class Lex {
     return true;
   }
 
+  /// Gives [amount] lex for levels the games kept already earned (a rule
+  /// changed, or achievements were added): once, when it is worked out.
+  void backfill(int amount, {int? now}) {
+    if (amount <= 0) return;
+    balance += amount;
+    _log(now ?? DateTime.now().millisecondsSinceEpoch, amount, 'grant');
+  }
+
   /// Pays for the achievements a finished game of [lang] earned on [today]
   /// (local date, `2026-11-13`) and returns the lex paid. Only the highest
   /// level of each achievement pays, repeats pay in full, an achievement pays
-  /// once a day per language, and a [hinted] game pays nothing (and uses up
-  /// no day).
+  /// once a day per language (a higher level the same day pays the balance:
+  /// its value less what the achievement paid that day), and a [hinted] game
+  /// pays nothing (and uses up no day).
   int earn(
     Iterable<Achievement> earned, {
     required String lang,
@@ -168,16 +237,22 @@ class Lex {
     required bool hinted,
     int? now,
   }) {
+    lastPaid.clear();
+    lastHinted = hinted;
     if (hinted) return 0;
     var paid = 0;
     final at = now ?? DateTime.now().millisecondsSinceEpoch;
     for (final a in topLevels(earned.toList())) {
       final key = '$lang|${a.id}';
-      if (_paid[key] == today) continue;
-      final v = medalValue(a.medal);
-      _paid[key] = today;
+      final before = _paidToday(key, today);
+      if (before == null) continue; // paid today, by an old save: as it was
+      final value = lexValue(a);
+      if (value <= before) continue;
+      final v = value - before;
+      _paid[key] = '$today|$value';
       balance += v;
       paid += v;
+      lastPaid[a.id] = (lastPaid[a.id] ?? 0) + v;
       _log(at, v, 'earn:${a.id}:${a.level}', lang);
     }
     return paid;
@@ -208,25 +283,6 @@ class Lex {
     final p = HintPurchase(kind, free, guesses);
     game._bought.add(p);
     return p;
-  }
-
-  /// Undoes the last hint of [game] and gives back what it cost, allowed only
-  /// while the game still has the guesses it had then (no guess since). False
-  /// when it cannot be undone.
-  bool refund(GameHints game, {required int guesses, int? now}) {
-    if (game._bought.isEmpty || game._bought.last.guesses != guesses) {
-      return false;
-    }
-    final p = game._bought.removeLast();
-    final at = now ?? DateTime.now().millisecondsSinceEpoch;
-    if (p.free) {
-      freeHints++;
-      _log(at, 0, 'refund-free:${p.kind.name}');
-    } else {
-      balance += p.kind.price;
-      _log(at, p.kind.price, 'refund:${p.kind.name}');
-    }
-    return true;
   }
 
   Map<String, dynamic> toJson() => {

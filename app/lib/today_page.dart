@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'choose_dailies_sheet.dart';
 import 'clock.dart';
 import 'daily.dart';
 import 'first_run/mode_lesson_page.dart';
 import 'ladder.dart';
+import 'open_review.dart' show dailyGamesOf;
 import 'main.dart';
 import 'mode_wheel.dart';
 import 'modes.dart';
@@ -20,13 +23,22 @@ import 'ui_kit.dart';
 enum _State { progress, fresh, solved, lost }
 
 class _Row {
-  const _Row(this.mode, this.state, this.tries, this.streak);
+  const _Row(
+    this.mode,
+    this.state,
+    this.tries,
+    this.streak, [
+    this.hinted = false,
+  ]);
   final GameMode mode;
   final _State state;
 
   /// The guesses used so far (in progress) or taken (solved), when known.
   final int? tries;
   final int streak;
+
+  /// Whether the daily was done with a hint: a bulb before the flame.
+  final bool hinted;
 }
 
 /// The look of one daily: colours and words, for a row or a tile.
@@ -145,116 +157,145 @@ class TodayPage extends StatelessWidget {
     final next = pending.isEmpty ? null : pending.first;
 
     final date = _date(today);
-    return Column(
-      children: [
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              // the tiles share the free height, but never less than they need to
-              // read: with many dailies the list scrolls (128 holds the icon, the
-              // name and the state line with room around them)
-              final n = (rows.length + 1) ~/ 2;
-              final free = box.maxHeight - 268 - 8 * (n - 1);
-              final tileHeight = n == 0
-                  ? 128.0
-                  : (free / n).clamp(128.0, 148.0).toDouble();
-              return ListView(
-                key: const ValueKey('today-list'),
-                padding: const EdgeInsets.only(bottom: 16),
+    return LayoutBuilder(
+      builder: (context, box) {
+        // the tiles share the free height, but never less than they need to
+        // read: with many dailies the list scrolls (128 holds the icon, the
+        // name and the state line with room around them)
+        final n = (rows.length + 1) ~/ 2;
+        final free = box.maxHeight - 244 - 8 * (n - 1);
+        final tileHeight = n == 0
+            ? 128.0
+            : (free / n).clamp(128.0, 148.0).toDouble();
+        // the list scrolls under the top bar and under the free play
+        // strip, which float over it
+        final inset = MediaQuery.paddingOf(context).bottom;
+        final list = ListView(
+          key: const ValueKey('today-list'),
+          padding: EdgeInsets.only(top: topBarInset, bottom: 104 + inset),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PageHeader(
-                    text: 'today',
-                    info: Text(
-                      date,
-                      key: const ValueKey('today-date'),
-                      style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: LanguageBar(),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '$done of ${rows.length}',
-                                    key: const ValueKey('today-count'),
-                                    style: const TextStyle(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    rows.length == 1
-                                        ? 'daily done today'
-                                        : 'dailies done today',
-                                    style: TextStyle(fontSize: 13, color: dim),
-                                  ),
-                                ],
+                            Text(
+                              '$done of ${rows.length}',
+                              key: const ValueKey('today-count'),
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            if (canChoose) ...[
-                              _switch(context, [
-                                _switchButton(
-                                  context,
-                                  key: const ValueKey('today-choose'),
-                                  icon: 'adjustments-horizontal',
-                                  label: 'choose, sort and more dailies',
-                                  selected: false,
-                                  onTap: () => _choose(context),
-                                ),
-                              ]),
-                              const SizedBox(width: 8),
-                            ],
-                            _switch(context, [
-                              _switchButton(
-                                context,
-                                key: const ValueKey('today-view-list'),
-                                icon: 'list',
-                                label: 'list',
-                                selected: !appState.todayTiles,
-                                onTap: () => appState.setTodayTiles(false),
-                              ),
-                              _switchButton(
-                                context,
-                                key: const ValueKey('today-view-tiles'),
-                                icon: 'layout-grid',
-                                label: 'tiles',
-                                selected: appState.todayTiles,
-                                onTap: () => appState.setTodayTiles(true),
-                              ),
-                            ]),
+                            const SizedBox(height: 2),
+                            Text(
+                              rows.length == 1
+                                  ? 'daily done today'
+                                  : 'dailies done today',
+                              style: TextStyle(fontSize: 13, color: dim),
+                            ),
                           ],
                         ),
-                        const SectionLabel('your dailies'),
-                        if (appState.todayTiles)
-                          _tiles(context, rows, tileHeight)
-                        else
-                          GroupedList(
-                            rows: [for (final r in rows) _groupRow(context, r)],
+                      ),
+                      if (canChoose) ...[
+                        _switch(context, [
+                          _switchButton(
+                            context,
+                            key: const ValueKey('today-choose'),
+                            icon: 'adjustments-horizontal',
+                            label: 'choose, sort and more dailies',
+                            selected: false,
+                            onTap: () => _choose(context),
                           ),
-                        if (newPlayer) ..._cards(context, lang),
+                        ]),
+                        const SizedBox(width: 8),
                       ],
-                    ),
+                      _switch(context, [
+                        _switchButton(
+                          context,
+                          key: const ValueKey('today-view-list'),
+                          icon: 'list',
+                          label: 'list',
+                          selected: !appState.todayTiles,
+                          onTap: () => appState.setTodayTiles(false),
+                        ),
+                        _switchButton(
+                          context,
+                          key: const ValueKey('today-view-tiles'),
+                          icon: 'layout-grid',
+                          label: 'tiles',
+                          selected: appState.todayTiles,
+                          onTap: () => appState.setTodayTiles(true),
+                        ),
+                      ]),
+                    ],
                   ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Expanded(child: SectionLabel('your dailies')),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(2, 28, 2, 8),
+                        child: Text(
+                          date,
+                          key: const ValueKey('today-date'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            letterSpacing: 1,
+                            color: c.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (appState.todayTiles)
+                    _tiles(context, rows, tileHeight)
+                  else
+                    GroupedList(
+                      rows: [for (final r in rows) _groupRow(context, r)],
+                    ),
+                  if (newPlayer) ..._cards(context, lang),
+                  // all done: the last row of the scrolled area
+                  if (next == null) ...[
+                    const SizedBox(height: 16),
+                    Center(
+                      child: Text(
+                        'all done · the next dailies open in ${_untilNext()}',
+                        key: const ValueKey('today-all-done'),
+                        style: TextStyle(fontSize: 12, color: dim),
+                      ),
+                    ),
+                  ],
                 ],
-              );
-            },
-          ),
-        ),
-        _bottomBar(context, c, next),
-      ],
+              ),
+            ),
+          ],
+        );
+        return Stack(
+          children: [
+            Positioned.fill(child: list),
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: TopBar(slider: LanguageBar(pill: true)),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: inset,
+              child: _bottomBar(context, c),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -420,6 +461,10 @@ class TodayPage extends StatelessWidget {
                         ' · ',
                         style: TextStyle(fontSize: 11, color: look.dim),
                       ),
+                      if (r.hinted) ...[
+                        TablerIcon('bulb', size: 12, color: yellowOf(c)),
+                        const SizedBox(width: 6),
+                      ],
                       TablerIcon('flame', size: 12, color: look.flame),
                       Text(
                         ' ${r.streak}',
@@ -488,7 +533,18 @@ class TodayPage extends StatelessWidget {
           ? e?.guesses.length
           : null,
       appState.dailyStreakFor(lang, m),
+      _hintedToday(lang, today, m),
     );
+  }
+
+  /// Whether the daily of [m] on [today] was played with a hint.
+  static bool _hintedToday(String lang, String today, GameMode m) {
+    try {
+      return dailyGamesOf(appState.history, lang, m)[today]?.hinted ?? false;
+    } catch (e) {
+      appLog.w('today', 'could not read the hints: ${e.runtimeType}');
+      return false;
+    }
   }
 
   /// `thu 13 nov`, from `2026-11-13`.
@@ -543,6 +599,10 @@ class TodayPage extends StatelessWidget {
             )
           else ...[
             Text(' · ', style: TextStyle(fontSize: 13, color: look.dim)),
+            if (r.hinted) ...[
+              TablerIcon('bulb', size: 14, color: yellowOf(c)),
+              const SizedBox(width: 6),
+            ],
             TablerIcon('flame', size: 14, color: look.flame),
             Text(
               ' ${r.streak}',
@@ -653,7 +713,7 @@ class TodayPage extends StatelessWidget {
   Future<void> _openLesson(BuildContext context, GameMode mode) async {
     try {
       await Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        AppPageRoute<void>(
           builder: (ctx) => ModeLessonPage(
             mode: mode,
             onDone: () {
@@ -705,16 +765,6 @@ class TodayPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(2, 0, 2, 6),
-            child: Text(
-              'free play',
-              style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -722,6 +772,8 @@ class TodayPage extends StatelessWidget {
                 child: ChoiceSlider<GameMode>(
                   id: 'free-play',
                   title: 'free play',
+                  caption: 'free play',
+                  float: true,
                   compact: true,
                   items: [
                     for (final m in open)
@@ -746,27 +798,33 @@ class TodayPage extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               // the name opens the list of modes, so the game starts from here
-              SizedBox(
-                width: 48,
-                height: 48,
-                child: FilledButton(
-                  key: const ValueKey('free-play-start'),
-                  style: FilledButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(48, 48),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(radiusElement),
+                  boxShadow: floatShadow(context),
+                ),
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: FilledButton(
+                    key: const ValueKey('free-play-start'),
+                    style: FilledButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () {
+                      try {
+                        if (shown != appState.mode) appState.setup(mode: shown);
+                      } catch (e) {
+                        appLog.w(
+                          'today',
+                          'could not set the mode: ${e.runtimeType}',
+                        );
+                      }
+                      _freePlay(context);
+                    },
+                    child: const Icon(Icons.play_arrow),
                   ),
-                  onPressed: () {
-                    try {
-                      if (shown != appState.mode) appState.setup(mode: shown);
-                    } catch (e) {
-                      appLog.w(
-                        'today',
-                        'could not set the mode: ${e.runtimeType}',
-                      );
-                    }
-                    _freePlay(context);
-                  },
-                  child: const Icon(Icons.play_arrow),
                 ),
               ),
             ],
@@ -776,28 +834,14 @@ class TodayPage extends StatelessWidget {
     );
   }
 
-  Widget _bottomBar(BuildContext context, ColorScheme c, _Row? next) {
-    final allDone = next == null;
+  Widget _bottomBar(BuildContext context, ColorScheme c) {
     return Container(
       key: const ValueKey('today-bar'),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: BoxDecoration(color: c.surface),
+      // no background: the strip floats on its shadows over the list
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          if (allDone) ...[
-            Text(
-              'all done · the next dailies open in ${_untilNext()}',
-              key: const ValueKey('today-all-done'),
-              style: TextStyle(
-                fontSize: 12,
-                color: c.onSurface.withValues(alpha: dimAlpha),
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-          _modeButton(context),
-        ],
+        children: [_modeButton(context)],
       ),
     );
   }

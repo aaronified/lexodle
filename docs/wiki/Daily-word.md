@@ -8,7 +8,10 @@ the rest have almost none. The curve is at half at the 3,000th word and is the s
 language, however short its list (a short list most likely means an incomplete one):
 `chance = 1000 / (1 + exp((rank - 3000) / 125))`, in whole numbers so that every device draws the same
 word. Before that date the pick was one of the 3,000 commonest words, each equally likely, and those
-days keep that draw. Every word of the list is a valid guess in a daily, whatever the date.
+days keep that draw. Every word of the list is a valid guess in a daily, whatever the date, except
+the abbreviations and respellings (intnl, gonna and the like): from 2026-11-27 those are no guesses
+at all, and they are never a daily's word. Sixty English words spelt without a final g (comin, goin)
+are never a daily's word from 2026-11-25, though they stay valid guesses; earlier days keep their word.
 
 A word is not picked again within 90 days: each day's pick is redrawn if it was a daily in the last
 90 days, replayed from a fixed start date (2026-10-26, and 2026-10-30 for the curve), so it depends
@@ -23,11 +26,12 @@ with an earlier one with a 10% chance, and a word with a letter twice counts as 
 2026-10-31 the words shared none, which favoured words with a letter twice). The **lockdown** daily
 is a single word with 6 tries and 5 hearts. The **blind** daily is a single word with 10 tries,
 played by the counts alone. The **equations** daily is one 8-tile equation with 5 tries, the same in
-every language. The **mastermind** daily has no word and no limit on guesses: what it says to each
+every language. The **mastermind** daily has no word and 6 guesses (it is missed if none of them is
+all green): what it says to each
 guess is drawn from the date, the language, the number of the guess and the guess itself (from the
 pool of words still possible, as in the random pool), so everyone who makes the same guesses gets
 the same replies, and the daily always uses random pools. The **geography** daily (English only) is
-one five-letter place name with 6 tries, drawn on the places' own curve by the date. Today lists the dailies you chose (**choose dailies**, from game 4); each row plays that mode's daily, and the bottom button plays the next one not done. The others sit under **more dailies**. Each mode has its own streak, calendar and best. It is saved as you go, so closing the page
+one five-letter place name with 6 tries, drawn on the places' own curve by the date. Today lists the dailies you chose (from game 4, in the choose sheet opened from today's count row); each row plays that mode's daily. The ones you hid are in the same sheet, where you can still play them. Each mode has its own streak, calendar and best. It is saved as you go, so closing the page
 cannot reroll it, and it is played once a day.
 
 - **The day** is the calendar date in India (IST, UTC+5:30) for everyone, so the dailies change at the same instant all over the world (18:30 UTC). Today shows the time left.
@@ -40,7 +44,7 @@ cannot reroll it, and it is played once a day.
   still be edited by the person who owns it.
 - **The streak** counts the days in a row on which a daily was solved **in that language and mode**: each
   language and each mode has its own streak and its own calendar (see [Languages](Languages)). A day not played
-  yet does not break it; a day missed does. Today shows each daily with its mode icon in a square (green solved, yellow in progress, red when missed) and a flame with its streak. The you tab has a streak card that swipes between modes: the last seven days, today last, with a green flame for a solved day (two for a double fire), a skull for a lost one and a dim flame for a day not played, and a month view. A **double fire** is a daily solved in three guesses or
+  yet does not break it; a day missed does. Today shows each daily with its mode icon in a square (green solved, yellow in progress, red when missed) and a flame with its streak. The you tab has a streak card that swipes between modes: the last seven days, today last, with a green flame for a solved day (two for a double fire), a skull for a lost one and a dim flame for a day not played, and a month view whose arrows go back through the months. A tap on any day up to today opens it: a day played opens as it ended (a finished day is kept, with a blind one's colours; one from before that is played back from the history), and a day missed or left unfinished opens as practice (no streak, statistics, achievements or lex). A **double fire** is a daily solved in three guesses or
   fewer, or with every guess at 80 skill or more.
 
 ## Sharing a puzzle
@@ -56,7 +60,7 @@ ordinary games (every mode) and for a shared puzzle already open. It offers two 
 `https://aaronified.github.io/lexodle/#/puzzle?l=en&m=classic&n=5&t=6&w=<hash>&g=crane.slate`
 
 Whoever opens a link plays it as **practice** (in the app on Android, in a browser elsewhere), with only the colours and the tries left:
-it is never saved or counted (no streak, calendar, history, statistics or achievements). The app finds
+it is never saved or counted (no streak, calendar, statistics or achievements), and it is listed in the history marked *not scored*. The app finds
 the word by hashing the words of that length in the language until one matches; a hash is a disguise,
 not a secret, since anyone can do the same. A link with a damaged hash, or a language or mode the app
 does not know, opens the home page instead. On Android the link opens the app itself; elsewhere it opens the web app.

@@ -3,12 +3,17 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'achievement_detail.dart';
 import 'app_log.dart';
 import 'game_timer.dart';
+import 'hint_pick.dart' show HintPick;
 import 'lex.dart';
+import 'store.dart' show AchState, Achievement;
+import 'main.dart';
 import 'logic.dart';
 import 'tonal.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show floatShadow;
 
 /// The widgets of lex and hints (issue #93): pure, they take values and
 /// callbacks and never touch the app state.
@@ -37,8 +42,17 @@ Mark _markOf(HintKind k) => switch (k) {
 /// yellow. 28px high, no border. [big] is the page's large balance. [joined]
 /// squares its left corners, to sit against the hint part of a [HintBar].
 class LexChip extends StatelessWidget {
-  const LexChip(this.n, {super.key, this.big = false, this.joined = false});
+  const LexChip(
+    this.n, {
+    super.key,
+    this.big = false,
+    this.joined = false,
+    this.plus = false,
+  });
   final int n;
+
+  /// Shows the number as a gain: +5.
+  final bool plus;
   final bool big;
   final bool joined;
 
@@ -80,7 +94,7 @@ class LexChip extends StatelessWidget {
           TablerIcon('diamond', size: big ? 24 : 16, color: y),
           SizedBox(width: big ? 8 : 5),
           Text(
-            '$n',
+            plus ? '+$n' : '$n',
             style: TextStyle(
               fontSize: big ? 26 : 14,
               height: 1,
@@ -132,50 +146,56 @@ class HintBar extends StatelessWidget {
           height: 44,
           child: Align(
             alignment: Alignment.centerRight,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: tonesOf(context).s1,
-                    borderRadius: BorderRadius.horizontal(
-                      left: const Radius.circular(20),
-                      right: n == null
-                          ? const Radius.circular(20)
-                          : Radius.zero,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TablerIcon('bulb', size: 16, color: c.onSurfaceVariant),
-                      const SizedBox(width: 6),
-                      Text(
-                        'hint',
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1,
-                          color: c.onSurfaceVariant,
-                        ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: floatShadow(context),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: tonesOf(context).s1,
+                      borderRadius: BorderRadius.horizontal(
+                        left: const Radius.circular(20),
+                        right: n == null
+                            ? const Radius.circular(20)
+                            : Radius.zero,
                       ),
-                      if (free > 0) ...[
-                        const SizedBox(width: 8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TablerIcon('bulb', size: 16, color: c.onSurfaceVariant),
+                        const SizedBox(width: 6),
                         Text(
-                          '$free free',
+                          'hint',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 13,
                             height: 1,
-                            color: c.onSurface.withValues(alpha: dimAlpha),
+                            color: c.onSurfaceVariant,
                           ),
                         ),
+                        if (free > 0) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            '$free free',
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1,
+                              color: c.onSurface.withValues(alpha: dimAlpha),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                if (n != null) LexChip(n, joined: true),
-              ],
+                  if (n != null) LexChip(n, joined: true),
+                ],
+              ),
             ),
           ),
         ),
@@ -226,6 +246,7 @@ class TimerPill extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: tonesOf(context).s1,
                   borderRadius: BorderRadius.circular(20),
+                  boxShadow: floatShadow(context),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -480,33 +501,49 @@ class _HintHoldRowState extends State<HintHoldRow>
   }
 }
 
-/// A bought hint above the keyboard, in the tile colours and small: a green
-/// hint is a row of five with the letter at [pos], a yellow or grey one a
-/// single tile.
+/// A bought hint above the keyboard, in the tile colours and small: the green
+/// hints of a board are one row of five with their letters in place, the
+/// yellow or grey ones a row of single tiles.
 class HintMiniRow extends StatelessWidget {
   const HintMiniRow({
     super.key,
     required this.kind,
-    required this.letter,
-    this.pos = 0,
+    required String letter,
+    int pos = 0,
     this.length = 5,
-  });
+  }) : letters = const [],
+       _one = (letter, pos);
+
+  /// The hints [picks], all of [kind], in one row.
+  HintMiniRow.group({
+    super.key,
+    required this.kind,
+    required List<HintPick> picks,
+    this.length = 5,
+  }) : letters = [for (final p in picks) (p.letter, p.pos)],
+       _one = null;
+
   final HintKind kind;
-  final String letter;
-  final int pos;
+  final List<(String, int)> letters;
+  final (String, int)? _one;
 
   /// The tiles of a green hint's row: the word's length.
   final int length;
 
   static const _size = 22.0;
 
+  List<(String, int)> get _items => _one == null ? letters : [_one];
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    final items = _items;
+    final many = items.length > 1;
     final caption = switch (kind) {
-      HintKind.green => 'in its place',
-      HintKind.yellow => 'is in the word, somewhere',
-      HintKind.grey => 'is not in the word',
+      HintKind.green => many ? 'in their places' : 'in its place',
+      HintKind.yellow =>
+        many ? 'are in the word, somewhere' : 'is in the word, somewhere',
+      HintKind.grey => many ? 'are not in the word' : 'is not in the word',
     };
     Widget tile(String ch, {Mark? mark}) => ExcludeSemantics(
       child: SizedBox(
@@ -520,14 +557,25 @@ class HintMiniRow extends StatelessWidget {
             for (var i = 0; i < length; i++)
               Padding(
                 padding: EdgeInsets.only(right: i < length - 1 ? 3 : 0),
-                child: i == pos ? tile(letter, mark: Mark.correct) : tile(''),
+                child: items.any((e) => e.$2 == i)
+                    ? tile(
+                        items.firstWhere((e) => e.$2 == i).$1,
+                        mark: Mark.correct,
+                      )
+                    : tile(''),
               ),
           ]
-        : [tile(letter, mark: _markOf(kind))];
+        : [
+            for (var i = 0; i < items.length; i++)
+              Padding(
+                padding: EdgeInsets.only(right: i < items.length - 1 ? 3 : 0),
+                child: tile(items[i].$1, mark: _markOf(kind)),
+              ),
+          ];
     return Semantics(
       label: kind == HintKind.green
-          ? 'hint: $letter, in its place, position ${pos + 1}'
-          : 'hint: $letter $caption',
+          ? 'hint: ${[for (final e in items) '${e.$1} position ${e.$2 + 1}'].join(', ')}, $caption'
+          : 'hint: ${[for (final e in items) e.$1].join(' ')} $caption',
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -542,6 +590,72 @@ class HintMiniRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// An achievement a finished game earned, in the game's summary: its icon, its
+/// name and, once lex is unlocked, the lex it paid (nothing when it paid none:
+/// a game with hints, or one already paid that day up to that level). Before lex it says what the
+/// achievement asks, as it always did.
+class EarnedRow extends StatelessWidget {
+  const EarnedRow(this.a, {super.key, this.paid, this.hinted});
+  final Achievement a;
+
+  /// The lex it paid and whether the game had a hint, for a game opened again
+  /// (the lex of the game just played when null).
+  final int? paid;
+  final bool? hinted;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final lex = appState.lexUnlocked;
+    final paid = this.paid ?? appState.lex.lastPaid[a.id] ?? 0;
+    // a tap opens the achievement: its levels, medals and the days earned
+    void open() {
+      try {
+        showAchievementDetail(context, a, appState.ach[a.id] ?? AchState());
+      } catch (e) {
+        appLog.w('earned', 'detail: ${e.runtimeType}');
+      }
+    }
+
+    return InkWell(
+      key: ValueKey('earned-${a.id}'),
+      onTap: open,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(
+          children: [
+            TablerIcon(a.icon, size: 30, color: c.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                lex ? a.title : '${a.title}  —  ${a.description}',
+                style: TextStyle(color: c.primary, fontSize: 13),
+              ),
+            ),
+            if (lex && paid > 0) ...[
+              const SizedBox(width: 8),
+              LexChip(paid, plus: true),
+            ] else if (lex) ...[
+              // nothing paid: the short reason, small and dim, where the chip is
+              const SizedBox(width: 8),
+              Text(
+                (hinted ?? appState.lex.lastHinted)
+                    ? 'hint used'
+                    : 'paid today',
+                key: const ValueKey('earned-unpaid'),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: c.onSurface.withValues(alpha: dimAlpha),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

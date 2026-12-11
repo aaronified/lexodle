@@ -2,323 +2,458 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/blind_pencil.dart';
 import 'package:lexodle/logic.dart';
 
+/// A row with the counts [secret] gives [guess].
+BlindRow rowOf(String secret, String guess) {
+  final m = evaluate(secret, guess);
+  return BlindRow(
+    guess,
+    m.where((x) => x == Mark.correct).length,
+    m.where((x) => x == Mark.present).length,
+  );
+}
+
+/// Taps tile [i] of row [r] [times] times.
+void tap(BlindPencil p, BlindFacts f, int r, int i, [int times = 1]) {
+  for (var t = 0; t < times; t++) {
+    p.tap(f, f.rows[r].word, r, i);
+  }
+}
+
+/// Pencils [m] on tile [i] of row [r], past the counts if need be.
+void put(BlindPencil p, BlindFacts f, int r, int i, Mark? m) =>
+    p.put(f.rows[r].word, r, i, m);
+
+/// The red dots of row [r].
+List<bool> dots(BlindPencil p, BlindFacts f, int r) => [
+  for (var i = 0; i < f.rows[r].word.length; i++) p.wrong(f, r, i),
+];
+
 void main() {
-  const none = <String, Mark>{};
-
-  test('a letter green elsewhere starts yellow, then green beside it', () {
+  test('a tap cycles green, yellow, grey, none, when the counts have room', () {
     final p = BlindPencil(5);
-    final rows = [const BlindRow('abcde', 1, 0), const BlindRow('xxaxa', 2, 0)];
-    p.tap('a', 0, rows, none);
-    expect(p.shown('a', 0, none), Mark.correct);
-    p.tap('a', 2, rows, none);
-    expect(p.shown('a', 2, none), Mark.present);
-    expect(p.shown('a', 0, none), Mark.correct);
-    // the rows allow two greens: both stay
-    p.tap('a', 2, rows, none);
-    expect(p.shown('a', 2, none), Mark.correct);
-    expect(p.shown('a', 0, none), Mark.correct);
-    expect(p.keyboard(none)['a'], Mark.correct);
+    final f = BlindLogic.settle([const BlindRow('abcde', 1, 1)]);
+    expect(p.tap(f, 'abcde', 0, 0), isNull);
+    expect(p.shown(f, 'abcde', 0, 0), Mark.correct);
+    tap(p, f, 0, 0);
+    expect(p.shown(f, 'abcde', 0, 0), Mark.present);
+    tap(p, f, 0, 0);
+    expect(p.shown(f, 'abcde', 0, 0), Mark.absent);
+    tap(p, f, 0, 0);
+    expect(p.shown(f, 'abcde', 0, 0), isNull);
   });
 
-  test('when two greens cannot fit, the earlier one turns yellow', () {
-    final p = BlindPencil(3);
-    // one guess with a at both places and one green: only one can be green
-    final rows = [const BlindRow('aab', 1, 1)];
-    p.tap('a', 0, rows, none);
-    p.tap('a', 1, rows, none);
-    expect(p.shown('a', 1, none), Mark.present);
-    p.tap('a', 1, rows, none);
-    expect(p.shown('a', 1, none), Mark.correct);
-    expect(p.shown('a', 0, none), Mark.present);
-  });
-
-  test('once every letter is found the rest of the keyboard is grey', () {
-    final p = BlindPencil(2);
-    final rows = [const BlindRow('ab', 1, 0), const BlindRow('cd', 0, 1)];
-    const letters = ['a', 'b', 'c', 'd', 'e'];
-    p.tap('a', 0, rows, none);
-    expect(p.keyboard(none, letters)['e'], isNull);
-    p.tap('c', 0, rows, none);
-    final k = p.keyboard(none, letters);
-    expect(k['e'], Mark.absent);
-    expect(k['b'], Mark.absent);
-    expect(k['a'], Mark.correct);
-  });
-
-  test('no more letters than the length are in the word', () {
-    final p = BlindPencil(2);
-    final rows = [const BlindRow('ab', 2, 0), const BlindRow('cx', 2, 0)];
-    p.tap('a', 0, rows, none);
-    p.tap('b', 1, rows, none);
-    // a third letter cannot be green (a is there); yellow fits only if b
-    // stands down, which is the one mark in the way
-    expect(p.tap('c', 0, rows, none), isNull);
-    expect(p.shown('c', 0, none), Mark.present);
-    expect(p.shown('b', 1, none), isNull);
-    expect(p.shown('a', 0, none), Mark.correct);
-  });
-
-  test('two letters are not green in one position', () {
-    final p = BlindPencil(3);
-    final rows = [const BlindRow('abc', 2, 0), const BlindRow('xbz', 2, 0)];
-    p.tap('a', 0, rows, none);
-    final why = p.tap('x', 0, rows, none);
-    // green is passed over, yellow is taken: no refusal
-    expect(why, isNull);
-    expect(p.shown('x', 0, none), Mark.present);
-  });
-
-  test('yellow in every other position leaves only green', () {
-    final p = BlindPencil(3);
-    final rows = [
-      const BlindRow('abc', 1, 1),
-      const BlindRow('bac', 1, 1),
-      const BlindRow('bca', 1, 1),
-    ];
-    p.tap('a', 0, rows, none);
-    p.tap('a', 0, rows, none);
-    p.tap('a', 1, rows, none);
-    p.tap('a', 1, rows, none);
-    expect(p.yellow['a'], {0, 1});
-    expect(p.tap('a', 2, rows, none), isNull);
-    expect(p.shown('a', 2, none), Mark.correct);
-    // yellow and grey are passed over
-    final why = p.tap('a', 2, rows, none);
-    // yellow and grey are passed over, so it clears: no refusal
-    expect(why, isNull);
-    expect(p.shown('a', 2, none), isNull);
-  });
-
-  test('a letter that is yellow cannot be grey', () {
+  test('a tap passes over a colour the counts have no room for', () {
     final p = BlindPencil(5);
-    final rows = [const BlindRow('abcde', 1, 1), const BlindRow('xaxxx', 1, 1)];
-    p.tap('a', 0, rows, none);
-    p.tap('a', 0, rows, none);
-    expect(p.shown('a', 0, none), Mark.present);
-    // yellow -> grey is allowed only when this was its one mark
-    p.tap('a', 1, rows, none);
-    p.tap('a', 1, rows, none);
-    // grey is passed over and the tile clears
-    expect(p.tap('a', 1, rows, none), isNull);
-    expect(p.grey, isEmpty);
+    // one green and no yellow: after the green, the next tile cannot be
+    // green or yellow, so it goes straight to grey
+    final f = BlindLogic.settle([const BlindRow('abcde', 1, 0)]);
+    tap(p, f, 0, 0);
+    expect(p.shown(f, 'abcde', 0, 0), Mark.correct);
+    tap(p, f, 0, 1);
+    expect(p.shown(f, 'abcde', 0, 1), Mark.absent);
+    tap(p, f, 0, 1);
+    expect(p.shown(f, 'abcde', 0, 1), isNull);
+    // the green itself: its own colour does not count against it, and yellow
+    // is passed over (no yellow in the counts)
+    tap(p, f, 0, 0);
+    expect(p.shown(f, 'abcde', 0, 0), Mark.absent);
   });
 
-  test('a row cannot show more than its counts', () {
-    final p = BlindPencil(3);
-    final rows = [const BlindRow('abc', 0, 1)];
-    final why = p.tap('a', 0, rows, none);
-    expect(why, isNull);
-    expect(p.shown('a', 0, none), Mark.present);
-  });
-
-  test('the counts settle letters', () {
-    final out = BlindPencil.deduce([
-      const BlindRow('crane', 0, 0),
-    ], 'abcdefg'.split(''));
-    expect(out.keys.toSet(), {'c', 'r', 'a', 'n', 'e'});
-    expect(out.values.toSet(), {Mark.absent});
-    final all = BlindPencil.deduce([
-      const BlindRow('abcde', 3, 2),
-    ], 'abcdefg'.split(''));
-    expect(all['a'], Mark.present);
-    expect(all['f'], Mark.absent);
+  test('a letter twice: with the counts met, the other copy goes to grey', () {
+    // calls against clean: c green, a and the first l yellow, the second l
+    // grey (the secret has one l); the player has c, a, and the first l
+    final rows = [const BlindRow('calls', 1, 2)];
+    final f = BlindLogic.settle(rows);
     final p = BlindPencil(5);
-    expect(
-      p.tap('f', 0, [const BlindRow('abcde', 3, 2)], all),
-      'ruled out by the counts',
-    );
+    tap(p, f, 0, 0); // c: green
+    tap(p, f, 0, 1, 2); // a: green is full, so yellow, then grey... first tap
+    // the first tap on a passes the full green and lands on yellow
+    p.clearRow('calls', 0);
+    tap(p, f, 0, 0);
+    tap(p, f, 0, 1);
+    tap(p, f, 0, 2);
+    expect(p.shown(f, 'calls', 0, 0), Mark.correct);
+    expect(p.shown(f, 'calls', 0, 1), Mark.present);
+    expect(p.shown(f, 'calls', 0, 2), Mark.present);
+    // the second l: greens and yellows are full, so the first tap is grey
+    tap(p, f, 0, 3);
+    expect(p.shown(f, 'calls', 0, 3), Mark.absent);
+    expect(p.wrong(f, 0, 3), isFalse);
   });
 
-  test('guesses with no letter in common settle the rest together', () {
-    const letters = 'abcdefghijklmnopqrstuvwxyz';
-    // tares has 3 right letters, found 2: five letters, all of them known
-    final out = BlindPencil.deduce([
-      const BlindRow('tares', 0, 3),
-      const BlindRow('found', 0, 2),
-    ], letters.split(''));
-    for (final ch in letters.split('')) {
-      if ('taresfound'.contains(ch)) {
-        expect(out[ch], isNull, reason: ch);
-      } else {
-        expect(out[ch], Mark.absent, reason: ch);
-      }
-    }
-    // guesses that share a letter may count it twice: nothing is settled
-    final shared = BlindPencil.deduce([
-      const BlindRow('tares', 0, 3),
-      const BlindRow('stand', 0, 2),
-    ], letters.split(''));
-    expect(shared, isEmpty);
-    // not enough yet: 3 and 1 make 4 of 5
-    final short = BlindPencil.deduce([
-      const BlindRow('tares', 0, 3),
-      const BlindRow('found', 0, 1),
-    ], letters.split(''));
-    expect(short, isEmpty);
-    // three guesses can add up too, with a guess that found nothing
-    final three = BlindPencil.deduce([
+  test('a colour past the counts can be pencilled: it gets a red dot', () {
+    final p = BlindPencil(5);
+    final f = BlindLogic.settle([const BlindRow('abxxx', 0, 1)]);
+    put(p, f, 0, 0, Mark.correct);
+    put(p, f, 0, 1, Mark.correct);
+    expect(p.shown(f, 'abxxx', 0, 0), Mark.correct);
+    expect(p.shown(f, 'abxxx', 0, 1), Mark.correct);
+    expect(p.keyboard(f)['a'], Mark.correct);
+    // no green in this guess: each of the two cannot be, on its own
+    expect(dots(p, f, 0), [true, true, false, false, false]);
+  });
+
+  test('the second copy of a letter is grey when one right letter is all', () {
+    // one right letter, not in place: if it is the a, the first a takes the
+    // yellow; if not, the a is out. the second a is grey either way
+    final f = BlindLogic.settle([const BlindRow('aaxyz', 0, 1)]);
+    expect(f.tile(0, 0), isNull);
+    expect(f.tile(0, 1), Mark.absent);
+    // and it does not grey the key: the letter may be in the word
+    expect(BlindPencil(5).keyboard(f)['a'], isNull);
+  });
+
+  test('the counts rule letters out: grey, dotted, and fixed', () {
+    final f = BlindLogic.settle([const BlindRow('crane', 0, 0)]);
+    final p = BlindPencil(5);
+    expect(f.tile(0, 0), Mark.absent);
+    expect(p.shown(f, 'crane', 0, 0), Mark.absent);
+    expect(p.tap(f, 'crane', 0, 0), isNotNull);
+    expect(p.shown(f, 'crane', 0, 0), Mark.absent);
+    expect(p.wrong(f, 0, 0), isFalse);
+    expect(p.keyboard(f)['c'], Mark.absent);
+  });
+
+  test('a row with every letter right settles its tiles', () {
+    final all = BlindLogic.settle([const BlindRow('abcde', 5, 0)]);
+    expect(all.tile(0, 2), Mark.correct);
+    final off = BlindLogic.settle([const BlindRow('abcde', 0, 5)]);
+    expect(off.tile(0, 4), Mark.present);
+    expect(BlindPencil(5).keyboard(off)['e'], Mark.present);
+  });
+
+  test('a letter the counts only put in the word is left to the player', () {
+    final f = BlindLogic.settle([const BlindRow('abcde', 1, 4)]);
+    final p = BlindPencil(5);
+    expect([for (var i = 0; i < 5; i++) f.tile(0, i)], everyElement(isNull));
+    expect(p.shown(f, 'abcde', 0, 0), isNull);
+    // the key says it is in the word
+    expect(f.letters['a'], Mark.present);
+    expect(p.keyboard(f)['a'], Mark.present);
+  });
+
+  test('guesses that share no letter rule out the rest', () {
+    final f = BlindLogic.settle([
       const BlindRow('tares', 0, 3),
       const BlindRow('found', 0, 2),
       const BlindRow('lymph', 0, 0),
-    ], letters.split(''));
-    expect(three['z'], Mark.absent);
-    expect(three['l'], Mark.absent);
+    ], alphabet: 'tareslymphfoundz'.split(''));
+    expect(f.letters['z'], Mark.absent);
+    expect(f.letters['l'], Mark.absent);
+    expect(BlindPencil(5).keyboard(f)['z'], Mark.absent);
   });
 
-  test('the helper colours only what no other colour can be, and it stays', () {
-    // crane has 0 in place and 2 right: no tile of it can be green
-    final rows = [const BlindRow('crane', 0, 2), const BlindRow('abcde', 0, 5)];
-    final d = BlindPencil.deduce(rows, 'abcdefg'.split(''));
-    final p0 = BlindPencil(5);
-    final f = p0.forcedTiles(rows, d);
-    // abcde has all five letters in the word, none in place: every tile yellow
-    expect(f['a@0'], Mark.present);
-    expect(f['e@4'], Mark.present);
+  test('a row coloured against its counts is dotted; one that fits is not', () {
+    final f = BlindLogic.settle([const BlindRow('abcde', 1, 1)]);
     final p = BlindPencil(5);
-    expect(p.shown('a', 0, d, f), Mark.present);
-    // a forced tile cannot be changed
-    expect(p.tap('a', 0, rows, d, f), 'set by the helper');
-    expect(p.shown('a', 0, d, f), Mark.present);
-    // a letter the counts only put in the word is left to the player
-    final one = [const BlindRow('abcde', 1, 4)];
-    final d1 = BlindPencil.deduce(one, 'abcdefg'.split(''));
-    final f1 = BlindPencil(5).forcedTiles(one, d1);
-    expect(f1, isEmpty);
-    expect(p.shown('a', 0, d1, f1), isNull);
+    tap(p, f, 0, 0);
+    expect(dots(p, f, 0), everyElement(isFalse));
+    // one green, then yellows: the second yellow is one too many, and the
+    // dots are on the yellows (any two of them conflict), not on the green
+    put(p, f, 0, 1, Mark.present);
+    expect(dots(p, f, 0), everyElement(isFalse));
+    put(p, f, 0, 2, Mark.present);
+    expect(dots(p, f, 0), [false, true, true, false, false]);
+    put(p, f, 0, 3, Mark.present);
+    put(p, f, 0, 4, Mark.present);
+    expect(dots(p, f, 0), [false, true, true, true, true]);
+    // grey three of them: one green, one yellow, three grey fits
+    for (final i in [2, 3, 4]) {
+      tap(p, f, 0, i);
+    }
+    expect(dots(p, f, 0), everyElement(isFalse));
   });
 
-  test(
-    'a row with nothing in place or nothing elsewhere settles its tiles',
-    () {
-      final rows = [const BlindRow('abcde', 5, 0)];
-      final d = BlindPencil.deduce(rows, 'abcdefg'.split(''));
-      final f = BlindPencil(5).forcedTiles(rows, d);
-      expect(f['c@2'], Mark.correct);
-    },
-  );
-
-  test('once every letter is found, the others are grey in every place', () {
-    final rows = [const BlindRow('abcde', 2, 3), const BlindRow('vwxyz', 0, 0)];
+  test('more greens than the counts say is dotted at once', () {
+    final f = BlindLogic.settle([const BlindRow('chits', 1, 2)]);
     final p = BlindPencil(5);
-    final d = BlindPencil.deduce(rows, 'abcdefghvwxyz'.split(''));
-    // abcde has all five: f, g, h are out by the counts already; vwxyz zero
-    final f = p.forcedTiles(rows, d);
-    expect(f['v@0'], Mark.absent);
-    // a guess whose letters are only found by pencil
-    final p2 = BlindPencil(2);
-    final r2 = [const BlindRow('ab', 1, 0), const BlindRow('cd', 0, 1)];
-    p2.tap('a', 0, r2, const {});
-    p2.tap('c', 0, r2, const {});
-    final f2 = p2.forcedTiles(r2, const {});
-    expect(f2['b@1'], Mark.absent);
-    expect(f2['d@1'], Mark.absent);
-    expect(f2['a@0'], isNull);
+    tap(p, f, 0, 2);
+    expect(dots(p, f, 0), everyElement(isFalse));
+    put(p, f, 0, 3, Mark.correct);
+    expect(dots(p, f, 0), [false, false, true, true, false]);
   });
 
-  test(
-    'marking the other letter swaps a yellow when only one can be right',
-    () {
-      // tares has one right letter: t or s, not both
-      final p = BlindPencil(5);
-      final rows = [const BlindRow('tares', 0, 1)];
-      p.tap('t', 0, rows, none);
-      expect(p.shown('t', 0, none), Mark.present);
-      // one tap: s takes the yellow and t is unmarked
-      expect(p.tap('s', 4, rows, none), isNull);
-      expect(p.shown('s', 4, none), Mark.present);
-      expect(p.shown('t', 0, none), isNull);
-    },
-  );
-
-  test('no swap when more than one mark stands in the way', () {
+  test('clearing a row takes its colours, not the counts\' fixed tiles', () {
+    final f = BlindLogic.settle([
+      const BlindRow('abcde', 1, 1),
+      const BlindRow('fghij', 0, 0),
+    ]);
     final p = BlindPencil(5);
-    final rows = [const BlindRow('tares', 0, 2)];
-    p.tap('t', 0, rows, none);
-    p.tap('a', 1, rows, none);
-    expect(p.shown('t', 0, none), Mark.present);
-    expect(p.shown('a', 1, none), Mark.present);
-    // a third yellow could replace either: nothing is guessed for the player,
-    // and s takes the next colour that fits
-    p.tap('s', 4, rows, none);
-    expect(p.shown('t', 0, none), Mark.present);
-    expect(p.shown('a', 1, none), Mark.present);
-    expect(p.shown('s', 4, none), Mark.absent);
+    tap(p, f, 0, 0);
+    tap(p, f, 0, 1);
+    p.clearRow('abcde', 0);
+    expect(p.shown(f, 'abcde', 0, 0), isNull);
+    expect(p.shown(f, 'abcde', 0, 1), isNull);
+    // what the counts settled is theirs, not the pencil's
+    p.clearRow('fghij', 1);
+    expect(p.shown(f, 'fghij', 1, 2), Mark.absent);
   });
 
-  test(
-    'once a guess has all its right letters marked, the rest of it is grey',
-    () {
-      final p = BlindPencil(5);
-      final rows = [const BlindRow('tares', 0, 1)];
-      p.tap('t', 0, rows, none);
-      p.refreshSoft(rows, none);
-      expect(p.soft, {'a', 'r', 'e', 's'});
-      expect(p.shown('a', 1, none), Mark.absent);
-      expect(p.keyboard(none)['s'], Mark.absent);
-      expect(p.keyboard(none)['t'], Mark.present);
-      // tapping a grey one takes the yellow and t stands down
-      expect(p.tap('s', 4, rows, none), isNull);
-      p.refreshSoft(rows, none);
-      expect(p.shown('s', 4, none), Mark.present);
-      expect(p.shown('t', 0, none), Mark.absent);
-      expect(p.soft, {'t', 'a', 'r', 'e'});
-      // unmarking the yellow lets the greys go
-      p.tap('s', 4, rows, none);
-      p.refreshSoft(rows, none);
-      expect(p.shown('s', 4, none), isNull);
-      expect(p.soft, isEmpty);
-    },
-  );
+  test('two letters green at one place both get a red dot', () {
+    final f = BlindLogic.settle([
+      const BlindRow('child', 1, 2),
+      const BlindRow('chart', 1, 0),
+    ]);
+    final p = BlindPencil(5);
+    tap(p, f, 0, 2);
+    expect(p.wrong(f, 0, 2), isFalse);
+    tap(p, f, 1, 2);
+    expect(p.wrong(f, 0, 2), isTrue);
+    expect(p.wrong(f, 1, 2), isTrue);
+    // nothing else is dotted
+    expect(dots(p, f, 0).where((d) => d).length, 1);
+    expect(dots(p, f, 1).where((d) => d).length, 1);
+  });
 
-  test(
-    'the reverse: with four letters of a guess out, the fifth is the right one',
-    () {
+  test('the pencil is saved and restored', () {
+    final f = BlindLogic.settle([const BlindRow('abcde', 1, 0)]);
+    final p = BlindPencil(5);
+    tap(p, f, 0, 0);
+    final q = BlindPencil(5)..restore(p.toJson());
+    expect(q.shown(f, 'abcde', 0, 0), Mark.correct);
+  });
+
+  group('a letter the guess has twice', () {
+    // the word is e____ (one e, at the start); tares has e at 3 (yellow: it is
+    // in the word, not there) and elden has 1 green and no yellow
+    const tares = BlindRow('tares', 0, 2);
+    const elden = BlindRow('elden', 1, 0);
+
+    test('the yellow of another row does not carry to its copies', () {
+      final f = BlindLogic.settle([tares, const BlindRow('ozeeq', 0, 2)]);
+      expect(f.tile(1, 3), isNull);
       final p = BlindPencil(5);
-      final rows = [const BlindRow('tares', 0, 1)];
-      p.grey.addAll(['a', 'r', 'e', 's']);
-      p.refreshSoft(rows, none);
-      expect(p.softIn, {'t'});
-      // no green in the guess, so t is yellow there
-      expect(p.shown('t', 0, none), Mark.present);
-      expect(p.keyboard(none)['t'], Mark.present);
-      // and t can no longer be pencilled grey
-      expect(
-        p.tap('t', 0, rows, none),
-        'follows from the counts and your marks',
+      tap(p, f, 0, 3);
+      expect(p.shown(f, 'tares', 0, 3), Mark.present);
+      expect(BlindPencil.keyOf('ozeeq', 1, 3), 'e#1');
+      expect(p.shown(f, 'ozeeq', 1, 3), isNull);
+      // and the yellow of a copy stays on its row
+      put(p, f, 1, 3, Mark.present);
+      p.clearRow('tares', 0);
+      expect(p.shown(f, 'tares', 0, 3), isNull);
+      expect(p.shown(f, 'ozeeq', 1, 3), Mark.present);
+    });
+
+    test('a colour on one tile changes no other tile', () {
+      final f = BlindLogic.settle([
+        const BlindRow('eagle', 1, 1),
+        const BlindRow('ether', 1, 1),
+        const BlindRow('eject', 1, 1),
+      ]);
+      final p = BlindPencil(5);
+      tap(p, f, 0, 0);
+      expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
+      // the same letter at the same place, in the other rows: left alone
+      expect(p.shown(f, 'ether', 1, 0), isNull);
+      expect(p.shown(f, 'eject', 2, 0), isNull);
+      // and a tap on one of them moves only that one
+      tap(p, f, 1, 0);
+      expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
+      expect(p.shown(f, 'ether', 1, 0), Mark.correct);
+      tap(p, f, 1, 0);
+      expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
+      expect(p.shown(f, 'ether', 1, 0), Mark.present);
+    });
+
+    test('colours that cannot be true together are told by red dots', () {
+      final f = BlindLogic.settle([
+        const BlindRow('eagle', 1, 1),
+        const BlindRow('ether', 1, 1),
+      ]);
+      final p = BlindPencil(5);
+      // the e at place 0 is green in one row and grey in the other: the word
+      // cannot have both
+      p.put('eagle', 0, 0, Mark.correct);
+      p.put('ether', 1, 0, Mark.absent);
+      expect(p.wrong(f, 0, 0) || p.wrong(f, 1, 0), isTrue);
+      // nothing else changed colour
+      expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
+      expect(p.shown(f, 'ether', 1, 0), Mark.absent);
+    });
+
+    test('a save of the colours comes back, and an older one is read', () {
+      final f = BlindLogic.settle([const BlindRow('eagle', 1, 1)]);
+      final p = BlindPencil(5);
+      tap(p, f, 0, 0);
+      tap(p, f, 0, 0);
+      tap(p, f, 0, 0);
+      tap(p, f, 0, 0);
+      final q = BlindPencil(5)..restore(p.toJson());
+      expect(q.shown(f, 'eagle', 0, 0), p.shown(f, 'eagle', 0, 0));
+      // an older save kept green by letter and place
+      final old = BlindPencil(5)
+        ..restore({
+          'g': {
+            'e': [0],
+          },
+        });
+      expect(old.shown(f, 'eagle', 0, 0), Mark.correct);
+      // a tap replaces it, and the tile stays as the player left it
+      tap(old, f, 0, 0);
+      expect(old.shown(f, 'eagle', 0, 0), Mark.present);
+    });
+
+    test('green on one copy and grey on the other fit the counts', () {
+      final f = BlindLogic.settle([elden]);
+      final p = BlindPencil(5);
+      tap(p, f, 0, 0);
+      tap(p, f, 0, 3, 3);
+      expect(p.shown(f, 'elden', 0, 0), Mark.correct);
+      expect(p.shown(f, 'elden', 0, 3), Mark.absent);
+      for (final i in [1, 2, 4]) {
+        tap(p, f, 0, i, 3);
+      }
+      expect(dots(p, f, 0), everyElement(isFalse));
+    });
+
+    test('a yellow on the second copy is dotted: the guess has no yellow', () {
+      final f = BlindLogic.settle([elden]);
+      final p = BlindPencil(5);
+      tap(p, f, 0, 0);
+      put(p, f, 0, 3, Mark.present);
+      expect(p.shown(f, 'elden', 0, 3), Mark.present);
+      // the yellow cannot be; the green can
+      expect(dots(p, f, 0), [false, false, false, true, false]);
+    });
+
+    test('a grey copy does not grey the letter on the keyboard', () {
+      final f = BlindLogic.settle([elden]);
+      final p = BlindPencil(5);
+      tap(p, f, 0, 0);
+      tap(p, f, 0, 3, 3);
+      expect(p.shown(f, 'elden', 0, 3), Mark.absent);
+      expect(p.keyboard(f)['e'], Mark.correct);
+      // a lone grey copy (nothing else known of e) leaves the key alone
+      final q = BlindPencil(5);
+      tap(q, f, 0, 3, 3);
+      expect(q.keyboard(f)['e'], isNull);
+      // and the other copy is not coloured by it
+      expect(q.shown(f, 'elden', 0, 0), isNull);
+    });
+
+    test('clearing the row takes its copies', () {
+      final f = BlindLogic.settle([elden]);
+      final p = BlindPencil(5);
+      tap(p, f, 0, 0);
+      tap(p, f, 0, 3, 3);
+      p.clearRow('elden', 0);
+      expect(p.shown(f, 'elden', 0, 0), isNull);
+      expect(p.shown(f, 'elden', 0, 3), isNull);
+      expect(p.grey, isEmpty);
+    });
+
+    test('the counts fix the copies: the one in place, the one too many', () {
+      final f = BlindLogic.settle([
+        const BlindRow('child', 0, 0),
+        tares,
+        const BlindRow('blink', 0, 0),
+        elden,
+      ]);
+      // l, d, n are out, so the green of elden is an e; tares has no green,
+      // so the e is not at its place there: the first e is the green one
+      expect(f.tile(3, 0), Mark.correct);
+      expect(f.tile(3, 3), Mark.absent);
+      expect(f.tile(1, 3), Mark.present);
+      final p = BlindPencil(5);
+      expect(p.tap(f, 'elden', 3, 3), isNotNull);
+      expect(p.keyboard(f)['e'], Mark.correct);
+    });
+
+    test('a game saved before the copies had each their grey still opens', () {
+      // as saved by the version before: the green of a copy under its row,
+      // and one grey for all the copies of the row
+      final old = {
+        'g': {
+          'e#0': [0],
+          'a': [1],
+        },
+        'y': {
+          'e#2': [3],
+          's': [4],
+        },
+        'x': ['e#0', 'q'],
+      };
+      final f = BlindLogic.settle([
+        const BlindRow('geese', 1, 1),
+        const BlindRow('eagle', 1, 1),
+        const BlindRow('speed', 0, 2),
+      ]);
+      final p = BlindPencil(5)..restore(old);
+      // the green e at place 0 is the letter at its place, in every row
+      expect(p.own('eagle', 1, 0), Mark.correct);
+      // the other copies of geese (row 0) are grey, as they were shown
+      expect(p.own('geese', 0, 1), Mark.absent);
+      expect(p.own('geese', 0, 2), Mark.absent);
+      expect(p.own('geese', 0, 4), Mark.absent);
+      expect(p.own('speed', 2, 3), Mark.present);
+      expect(p.own('speed', 2, 2), isNull);
+      expect(p.own('eagle', 1, 1), Mark.correct);
+      // a tap on one copy moves that copy alone
+      tap(p, f, 0, 1);
+      expect(p.own('geese', 0, 1), isNull);
+      expect(p.own('geese', 0, 2), Mark.absent);
+      expect(p.own('geese', 0, 4), Mark.absent);
+      // and it is saved and read back the same
+      final q = BlindPencil(5)..restore(p.toJson());
+      expect(q.own('geese', 0, 1), isNull);
+      expect(q.own('geese', 0, 2), Mark.absent);
+      expect(q.own('eagle', 1, 0), Mark.correct);
+    });
+  });
+
+  group('real games', () {
+    test('empty: m and p are yellow and fixed, the keys follow', () {
+      final rows = [
+        for (final g
+            in 'tares child young blimp ramen minds glide blink elden'.split(
+              ' ',
+            ))
+          rowOf('empty', g),
+      ];
+      final f = BlindLogic.settle(
+        rows,
+        alphabet: 'abcdefghijklmnopqrstuvwxyz'.split(''),
       );
-    },
-  );
+      expect(f.exact, isTrue);
+      final p = BlindPencil(5);
+      expect(p.shown(f, 'blimp', 3, 3), Mark.present);
+      expect(p.shown(f, 'blimp', 3, 4), Mark.present);
+      expect(p.tap(f, 'blimp', 3, 3), isNotNull);
+      expect(p.shown(f, 'elden', 8, 0), Mark.correct);
+      expect(p.shown(f, 'elden', 8, 3), Mark.absent);
+      final keys = p.keyboard(f);
+      expect(keys['m'], Mark.present);
+      expect(keys['p'], Mark.present);
+      expect(keys['e'], Mark.correct);
+      for (final ch in 'childbnk'.split('')) {
+        expect(keys[ch], Mark.absent, reason: ch);
+      }
+      // the yellow of the e of tares is the counts' own: no clash with elden
+      expect(p.shown(f, 'tares', 0, 3), Mark.present);
+      for (var r = 0; r < rows.length; r++) {
+        expect(dots(p, f, r), everyElement(isFalse));
+      }
+    });
 
-  test('a letter that can be in one place only is green there', () {
-    // every letter is right, none in place: each has one place left
-    final rows = [const BlindRow('abc', 0, 3), const BlindRow('bca', 0, 3)];
-    final d = BlindPencil.deduce(rows, 'abc'.split(''));
-    final f = BlindPencil(3).forcedTiles(rows, d);
-    expect(f['a@1'], Mark.correct);
-    expect(f['b@2'], Mark.correct);
-    expect(f['c@0'], Mark.correct);
-  });
-
-  test('a green place makes the other right letters there yellow', () {
-    final p = BlindPencil(3);
-    final rows = [const BlindRow('abc', 1, 2)];
-    final d = BlindPencil.deduce(rows, 'abc'.split(''));
-    p.tap('a', 0, rows, d);
-    p.refreshSoft(rows, d);
-    expect(p.shown('a', 0, d), Mark.correct);
-    // the one green is placed: the other two right letters are yellow
-    expect(p.shown('b', 1, d), Mark.present);
-    expect(p.shown('c', 2, d), Mark.present);
-    expect(p.tap('b', 1, rows, d), 'follows from the counts and your marks');
-  });
-
-  test('as many places as greens settle the greens', () {
-    // a b c with two greens and one yellow, c ruled out in place by x@2 green
-    final rows = [const BlindRow('abc', 2, 1), const BlindRow('xyc', 1, 1)];
-    final d = BlindPencil.deduce(rows, 'abcxy'.split(''));
-    final f = BlindPencil(3).forcedTiles(rows, d);
-    // abc has all its letters right; with 2 green and 1 yellow the colours are
-    // not settled by the counts alone
-    expect(f['a@0'], isNull);
+    test('icing: the c of actor is green and fixed, its o grey', () {
+      final rows = [
+        for (final g in 'tares child young ching chore actor'.split(' '))
+          rowOf('icing', g),
+      ];
+      final f = BlindLogic.settle(
+        rows,
+        alphabet: 'abcdefghijklmnopqrstuvwxyz'.split(''),
+      );
+      final p = BlindPencil(5);
+      expect(p.shown(f, 'actor', 5, 1), Mark.correct);
+      // a yellow cannot be pencilled on the o: it is out, and fixed
+      expect(p.shown(f, 'actor', 5, 3), Mark.absent);
+      expect(p.tap(f, 'actor', 5, 3), isNotNull);
+      expect(p.shown(f, 'actor', 5, 3), Mark.absent);
+      // the i of child and of ching are green: the a of another guess at
+      // that place cannot be
+      expect(p.shown(f, 'child', 1, 2), Mark.correct);
+      expect(p.shown(f, 'ching', 3, 2), Mark.correct);
+    });
   });
 }

@@ -4,6 +4,7 @@ import 'app_log.dart';
 import 'main.dart';
 import 'store.dart' show topLevels;
 import 'ui.dart';
+import 'root_meaning.dart';
 import 'wiktionary.dart';
 import 'words.dart';
 
@@ -33,9 +34,7 @@ class _SaveWordButtonState extends State<SaveWordButton> {
 
   void _snack(String text) {
     try {
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(text)));
+      showToast(context, text);
     } catch (e) {
       appLog.w('saveword', 'could not show a message: ${e.runtimeType}');
     }
@@ -70,6 +69,8 @@ class _SaveWordButtonState extends State<SaveWordButton> {
         info = null;
       }
       if (info != null && info.isEmpty) info = null;
+      // a form of another word ("plural of gove") keeps the root's entry too
+      if (info != null) info = await withRoots(info, word, widget.language);
       final earned = topLevels(appState.saveWord(code, word, info));
       if (!mounted) return;
       // what saving earned (the keeper's levels, say) is told with it

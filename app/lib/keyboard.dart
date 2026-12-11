@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 import 'app_log.dart';
 import 'equations.dart' show faceOf;
 import 'swipe_clear.dart' show CursorDrag;
@@ -9,6 +11,7 @@ import 'haptics.dart';
 import 'logic.dart';
 import 'tonal.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show floatShadow;
 
 /// The widest screen that counts as a phone: below it the keyboard is bigger.
 const phoneWidth = 600.0;
@@ -33,7 +36,11 @@ class LetterKeyboard extends StatelessWidget {
     this.onCursor,
     this.chances = const {},
     this.popups = true,
+    this.onInfo,
   });
+
+  /// A long press on a letter key asks why it is coloured as it is.
+  final void Function(String letter)? onInfo;
 
   /// Per letter, the chance that a copy is in place (green) and that a copy is
   /// in the word and not yet in place (yellow): the key shows them as one
@@ -128,6 +135,10 @@ class LetterKeyboard extends StatelessWidget {
       // a single letter, digit or sign shows a popup; enter, delete, the space and
       // the words on the action keys do not
       final popup = popups && label.length == 1 && label != '_' && drag == null;
+      final info = onInfo;
+      final long = info != null && label.length == 1 && drag == null
+          ? () => info(label)
+          : null;
       // each press has its own feel (see [Haptic])
       void press() {
         Haptics.fire(feel);
@@ -163,6 +174,7 @@ class LetterKeyboard extends StatelessWidget {
               popupFg: c.onSurface,
               child: InkWell(
                 onTap: press,
+                onLongPress: long,
                 borderRadius: BorderRadius.circular(radiusInner),
                 child: _ChanceKey(
                   label: label,
@@ -183,6 +195,7 @@ class LetterKeyboard extends StatelessWidget {
       if (colors != null) (fill, fg) = colors;
       final button = InkWell(
         onTap: press,
+        onLongPress: long,
         borderRadius: BorderRadius.circular(radiusInner),
         child: Container(
           height: space ? 50 : keyHeight,
@@ -407,7 +420,7 @@ class _PressState extends State<_Press> {
       final top = at.dy - _popupHeight - _gap;
       final label = _label(widget.child);
       if (label == null) return;
-      final still = MediaQuery.disableAnimationsOf(context);
+      final still = Motion.off(context);
       _entry = OverlayEntry(
         builder: (_) => Positioned(
           left: left,
@@ -415,9 +428,7 @@ class _PressState extends State<_Press> {
           child: IgnorePointer(
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: still ? 1 : 0, end: 1),
-              duration: still
-                  ? Duration.zero
-                  : const Duration(milliseconds: 110),
+              duration: still ? Duration.zero : Motion.keyPopup,
               curve: Curves.easeOut,
               builder: (context, t, child) => Opacity(
                 opacity: t,
@@ -434,13 +445,20 @@ class _PressState extends State<_Press> {
                 decoration: BoxDecoration(
                   color: widget.popupFill,
                   borderRadius: BorderRadius.circular(radiusElement),
+                  boxShadow: floatShadow(context),
                 ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: widget.popupFg,
+                // (a Material above the letter: an overlay has none, and a text
+                // with none draws the yellow double underline of a missing one)
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: widget.popupFg,
+                      decoration: TextDecoration.none,
+                    ),
                   ),
                 ),
               ),
@@ -490,14 +508,14 @@ class _PressState extends State<_Press> {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.disableAnimationsOf(context);
+    final still = Motion.off(context);
     return Listener(
       onPointerDown: _on,
       onPointerUp: _off,
       onPointerCancel: _off,
       child: AnimatedScale(
         scale: _down ? .93 : 1,
-        duration: still ? Duration.zero : const Duration(milliseconds: 90),
+        duration: still ? Duration.zero : Motion.keyPress,
         curve: Curves.easeOut,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -546,24 +564,35 @@ class _QuadKey extends StatelessWidget {
     final halo = ink == c.surface ? c.onSurface : c.surface;
     // the key's fill is the tonal one, so a key the boards have all greyed (or
     // left clear) still stands out from the page, with no shadow or edge
+    // a quarter no board has marked is untried: the key is outlined like any
+    // untried key, and filled only when every board has marked it
+    final untried = colors.any((x) => x == null);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: base,
+        color: untried ? null : base,
         borderRadius: BorderRadius.circular(radiusInner),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radiusInner),
-        child: SizedBox(
-          height: height,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              CustomPaint(
-                key: ValueKey('quad-$label'),
-                painter: QuadPainter(colors),
-              ),
-              Center(child: _HaloText(label, ink, halo)),
-            ],
+      position: DecorationPosition.background,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: untried ? Border.all(color: tonesOf(context).line) : null,
+          borderRadius: BorderRadius.circular(radiusInner),
+        ),
+        position: DecorationPosition.foreground,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radiusInner),
+          child: SizedBox(
+            height: height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CustomPaint(
+                  key: ValueKey('quad-$label'),
+                  painter: QuadPainter(colors),
+                ),
+                Center(child: _HaloText(label, ink, halo)),
+              ],
+            ),
           ),
         ),
       ),
@@ -592,6 +621,15 @@ class _ChanceKey extends StatelessWidget {
     var g = green.clamp(0.0, 1.0), y = yellow.clamp(0.0, 1.0);
     if (g + y > 1) {
       final k = 1 / (g + y);
+      g *= k;
+      y *= k;
+    }
+    // a letter that is not certain never fills its key: a strip is left, so a
+    // likely word (the chances weigh the words by how common they are) does not
+    // look like a sure one
+    const unsure = .88;
+    if (g + y < .999 && g + y > unsure) {
+      final k = unsure / (g + y);
       g *= k;
       y *= k;
     }

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/daily_streak.dart';
 import 'package:lexodle/game.dart';
+import 'package:lexodle/lex_widgets.dart' show EarnedRow;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
@@ -445,6 +446,7 @@ void main() {
       await appState.load();
       // the settings say something else; the daily ignores them
       appState.setup(lang: 'fr', length: 7, tries: 3);
+      appState.lex.veteran = true;
       dailyClock = () => DateTime(2026, 10, 24, 12);
       final bank = await _bank(tester, 'fr');
       final daily = Daily.of(bank)!;
@@ -487,8 +489,8 @@ void main() {
         find.textContaining('the next word comes at midnight in India'),
         findsOneWidget,
       );
-      // the answer is said as the answer, not left bare
-      expect(find.text('the word was ${daily.answer}'), findsOneWidget);
+      // the answer is named at the head of its entry
+      expect(find.text(daily.answer), findsOneWidget);
 
       // two guesses is a double fire, and the day is logged
       expect(appState.dailyLog['2026-10-24'], dailyDouble);
@@ -497,12 +499,16 @@ void main() {
       expect(entry.guesses, [wrong, daily.answer]);
       expect(entry.won, isTrue);
       final played = appState.stats.played;
+      final earnedRows = find.byType(EarnedRow).evaluate().length;
+      expect(earnedRows, greaterThan(0), reason: 'a first win earns something');
 
       // leaving and coming back shows the finished game, recorded only once
       await tester.pumpWidget(const SizedBox());
       await open();
       await tester.pumpAndSettle();
       expect(find.text('solved in 2 of 6'), findsOneWidget);
+      // with what it earned, as it was
+      expect(find.byType(EarnedRow), findsNWidgets(earnedRows));
       expect(appState.stats.played, played);
       expect(find.text('replay'), findsNothing);
     });
@@ -530,6 +536,224 @@ void main() {
       );
       await tester.pump();
       expect(find.textContaining('5 tries left'), findsOneWidget);
+    });
+
+    testWidgets('a blind daily seen later keeps the colours it was left with', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1700));
+      await appState.load();
+      appState.setup(lang: 'en', blindAssist: true);
+      appState.lex.veteran = true;
+      dailyClock = () => DateTime(2026, 10, 24, 12);
+      final bank = await _bank(tester, 'en');
+      final daily = Daily.of(bank, null, GameMode.blind)!;
+      Future<void> open() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: GamePage(bank: bank, daily: daily, mode: GameMode.blind),
+            onGenerateRoute: onGenerateRoute,
+          ),
+        );
+        await tester.pump();
+      }
+
+      Color? fill(int r, int i) =>
+          (tester
+                      .widget<Container>(
+                        find
+                            .descendant(
+                              of: find.byKey(ValueKey('tile-$r-$i')),
+                              matching: find.byType(Container),
+                            )
+                            .first,
+                      )
+                      .decoration
+                  as BoxDecoration)
+              .color;
+
+      Future<void> type(String w) async {
+        for (final ch in w.split('')) {
+          await tester.sendKeyEvent(_key(ch), character: ch);
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+      }
+
+      await open();
+      final wrong = bank
+          .answers(dailyLength)
+          .take(dailyAnswers)
+          .firstWhere((w) => w != daily.answer);
+      await type(wrong);
+      // the player colours a tile of the first row, then solves the day
+      await tester.tap(find.byKey(const ValueKey('tile-0-0')));
+      await tester.pump();
+      final left = fill(0, 0);
+      expect(left, isNotNull);
+      await type(daily.answer);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('solved in 2'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('solved in 2'), findsOneWidget);
+      expect(fill(0, 0), left);
+    });
+
+    testWidgets('a daily opened again by its route lists what it earned', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1700));
+      await appState.load();
+      appState.setup(lang: 'fr', blindAssist: true);
+      appState.lex.veteran = true;
+      dailyClock = () => DateTime(2026, 10, 24, 12);
+      final bank = await _bank(tester, 'fr');
+      final daily = Daily.of(bank, null, GameMode.blind)!;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              key: const ValueKey('go'),
+              onPressed: () => Navigator.pushNamed(
+                context,
+                Routes.daily,
+                arguments: GameMode.blind,
+              ),
+              child: const Text('go'),
+            ),
+          ),
+          onGenerateRoute: onGenerateRoute,
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('go')));
+      await tester.pumpAndSettle();
+      final wrong = bank
+          .answers(daily.length)
+          .take(dailyAnswers)
+          .firstWhere((w) => w != daily.answer);
+      for (final w in [wrong, daily.answer]) {
+        for (final ch in w.split('')) {
+          await tester.sendKeyEvent(_key(ch), character: ch);
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      final rows = find.byType(EarnedRow).evaluate().length;
+      expect(rows, greaterThan(0));
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.pop();
+      await tester.pumpAndSettle();
+      // the app is closed and opened again
+      await tester.runAsync(() => appState.load());
+      await tester.tap(find.byKey(const ValueKey('go')));
+      await tester.pumpAndSettle();
+      expect(find.byType(EarnedRow), findsNWidgets(rows));
+
+      // the same day played back from the history (no save left)
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GamePage(
+            bank: bank,
+            daily: daily,
+            mode: GameMode.blind,
+            practice: true,
+            replay: [
+              for (final r in appState.history.guessesOf(
+                appState.history.games.last.id,
+              ))
+                r.word,
+            ],
+          ),
+          onGenerateRoute: onGenerateRoute,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(EarnedRow), findsNWidgets(rows));
+    });
+
+    testWidgets('a day of the streak opens as practice: nothing is counted', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1700));
+      await appState.load();
+      appState.setup(lang: 'fr');
+      appState.lex.veteran = true;
+      dailyClock = () => DateTime(2026, 10, 24, 12);
+      final bank = await _bank(tester, 'fr');
+      final daily = Daily.of(bank, '2026-10-20')!;
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: Routes.daily,
+          onGenerateRoute: (s) => s.name == Routes.daily
+              ? onGenerateRoute(
+                  RouteSettings(
+                    name: Routes.daily,
+                    arguments: const DailyDay(
+                      GameMode.classic,
+                      '2026-10-20',
+                      practice: true,
+                    ),
+                  ),
+                )
+              : onGenerateRoute(s),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2026-10-20'), findsOneWidget);
+      for (final ch in daily.answer.split('')) {
+        await tester.sendKeyEvent(_key(ch), character: ch);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('solved in 1'), findsOneWidget);
+      expect(appState.dailyFor('fr', '2026-10-20'), isNull);
+      expect(appState.dailyLogOf('fr').containsKey('2026-10-20'), isFalse);
+    });
+
+    testWidgets('a day whose save is gone is played back from the history', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1700));
+      await appState.load();
+      appState.setup(lang: 'fr');
+      appState.lex.veteran = true;
+      dailyClock = () => DateTime(2026, 10, 24, 12);
+      final bank = await _bank(tester, 'fr');
+      final daily = Daily.of(bank, '2026-10-02')!;
+      final wrong = bank
+          .answers(dailyLength)
+          .take(dailyAnswers)
+          .firstWhere((w) => w != daily.answer);
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: Routes.daily,
+          onGenerateRoute: (s) => onGenerateRoute(
+            RouteSettings(
+              name: Routes.daily,
+              arguments: DailyDay(
+                GameMode.classic,
+                '2026-10-02',
+                answers: [daily.answer],
+                replay: [wrong, daily.answer],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('solved in 2'), findsOneWidget);
+    });
+
+    test('a finished day is kept past a week, an unfinished one is not', () {
+      appState.saveDaily('fr', '2026-10-01', ['crane'], won: true);
+      appState.saveDaily('fr', '2026-10-02', ['crane']);
+      appState.saveDaily('fr', '2026-10-24', ['crane']);
+      expect(appState.dailyFor('fr', '2026-10-01')?.over, isTrue);
+      expect(appState.dailyFor('fr', '2026-10-02'), isNull);
     });
 
     testWidgets('a damaged save is ignored rather than breaking the game', (

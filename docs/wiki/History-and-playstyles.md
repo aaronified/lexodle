@@ -11,7 +11,7 @@ finishing a game rewrites one month, not the whole record. The history is in the
 
 ## The history page
 
-Open **history** from the you tab (it opens at game 5; its line shows your playstyle; a settings button is top right). A row of flags picks the language (see [Languages](Languages)); the page is about that
+Open **history** from the you tab (it opens at game 5; its line shows your playstyle; a settings button is top right). The language pill at the top picks the language (see [Languages](Languages)), or all for every language together; the page is about that
 language. Under it, a row of modes limits everything below to one mode (**all**, the default,
 adds up every mode). It has:
 
@@ -21,13 +21,13 @@ adds up every mode). It has:
 - **how play changed**: a line each for skill, luck and risk over the last 50 days, 50 weeks (rolling
   seven-day windows ending today) or 50 months, with a gap where nothing was played. Tap
   or drag along it to pick a period and see its games, its numbers, the change on the last period
-  you played. Luck is drawn about the middle
+  you played. The chart opens on the range you last chose. Luck is drawn about the middle
   line, which is a luck of 0; see [Skill, luck and risk](Skill-luck-and-risk);
 - the games, newest first: **the last ten, and "load 10 more" as you need them**. Each opens its
   review, rebuilt from the guesses alone. A game that earned [achievements](Achievements) shows
   a strip of their icons on its row (the first four and how many more), and its review lists them
   under "earned in this game". They are kept with the game (in the backup too); a game from
-  before that was kept shows none.
+  before that was kept shows none. A game played with a hint wears a bulb before its skill, and a practice game (a made puzzle, or one opened from a link) is listed with a "not scored" tag: it counts as no game played and gives no streak, medal, lex or playstyle.
 
 ## Playstyles
 
@@ -62,6 +62,8 @@ your habit. The playstyle page shows the share of each behaviour (in its own col
 and the exact rules behind the info dot. The thresholds come from simulated players of the six
 styles played through the app's own maths (paper, Playstyles); they are **not measured on people
 yet**, so treat the style as a first reading.
+
+In mastermind, which has no fixed word, a guess that fits every clue is a closer only with two words left, when nothing else can win; before that, a top split is a prober.
 
 ## When saved data cannot be read
 

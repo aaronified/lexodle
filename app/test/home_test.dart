@@ -72,9 +72,9 @@ void main() {
       expect(appState.draw, Draw.sigmoid);
       await tester.pump(const Duration(milliseconds: 600));
       // the toast goes away by itself
-      await tester.pump(const Duration(seconds: 4));
-      await tester.pump(const Duration(seconds: 4));
-      await tester.pumpAndSettle();
+      for (var t = 0; t < 4000; t += 50) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
       expect(find.byType(SnackBar), findsNothing);
     });
   });
@@ -261,7 +261,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('history-button')));
       await tester.pumpAndSettle();
       expect(find.byType(HistoryPage), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('header-back')));
+      await tester.tap(find.byKey(const ValueKey('sheet-close')));
       await tester.pumpAndSettle();
       expect(find.byType(HistoryPage), findsNothing);
     });

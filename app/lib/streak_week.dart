@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'analysis.dart' show summarise;
 import 'app_log.dart';
 import 'daily.dart';
 import 'main.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart';
 import 'open_review.dart';
+import 'routes.dart' show Routes;
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -131,6 +133,61 @@ class _StreakWeekState extends State<StreakWeek>
       if (mounted) showToast(context, 'could not open that day');
     } finally {
       _opening = false;
+    }
+  }
+
+  /// A tap on a day of the streak: a day played opens its game as it ended; a day missed or left unfinished
+  /// opens as practice (nothing counts), and today as the daily itself.
+  Future<void> _tapDay(
+    String lang,
+    GameMode mode,
+    String date,
+    _Mark m,
+    String today,
+  ) async {
+    if (_opening) return;
+    try {
+      final played = m == _Mark.solved || m == _Mark.double || m == _Mark.lost;
+      final navigator = Navigator.of(context);
+      final entry = appState.dailyFor(lang, date, mode);
+      final kept = dailyGamesOf(appState.history, lang, mode)[date];
+      if (played && entry != null && entry.over) {
+        await navigator.pushNamed(
+          Routes.daily,
+          arguments: DailyDay(mode, date),
+        );
+      } else if (played && kept != null) {
+        // a day played before finished days were kept: played back from the
+        // history, as it ended
+        final words = [
+          for (final r in appState.history.guessesOf(kept.id)) r.word,
+        ];
+        if (words.isEmpty) {
+          await _openDay(lang, mode, date);
+        } else {
+          await navigator.pushNamed(
+            Routes.daily,
+            arguments: DailyDay(
+              mode,
+              date,
+              answers: kept.answers,
+              replay: words,
+              length: kept.length,
+              tries: kept.tries,
+            ),
+          );
+        }
+      } else if (date == today) {
+        await navigator.pushNamed(Routes.daily, arguments: mode);
+      } else {
+        await navigator.pushNamed(
+          Routes.daily,
+          arguments: DailyDay(mode, date, practice: true),
+        );
+      }
+    } catch (e) {
+      appLog.w('streak_week', 'could not open a day: ${e.runtimeType}');
+      if (mounted) showToast(context, 'could not open that day');
     }
   }
 
@@ -310,6 +367,38 @@ class _StreakWeekState extends State<StreakWeek>
     );
   }
 
+  /// One number of the card's strip with its small label under it.
+  Widget _stat(
+    ColorScheme c,
+    String value,
+    String label,
+    Key key, {
+    Color? color,
+  }) => Expanded(
+    flex: 2,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          key: key,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: c.onSurface.withValues(alpha: dimAlpha),
+          ),
+        ),
+      ],
+    ),
+  );
+
   /// The content of the card for one mode, in the two parts that move with the
   /// finger: the mode's name, the streak line and the week (top), and the month with its legend
   /// (bottom). The month button between them stays where it is.
@@ -318,6 +407,12 @@ class _StreakWeekState extends State<StreakWeek>
     final log = appState.dailyLogOf(lang, mode);
     final streak = appState.dailyStreakFor(lang, mode);
     final best = appState.dailyBestOf(lang, mode);
+    // what is won and how well it is played, in this language and mode
+    final h = appState.history;
+    final played = summarise(h, [
+      for (final g in h.scoredGames)
+        if (g.lang == lang && g.mode == mode) g,
+    ]);
 
     var underWay = false;
     try {
@@ -350,6 +445,44 @@ class _StreakWeekState extends State<StreakWeek>
       _Mark.lost => 'not solved',
       _Mark.none => 'not played',
     };
+
+    // the days of the week a hint was used on, from the games kept
+    final hintedDays = <String>{};
+    try {
+      for (final e in dailyGamesOf(appState.history, lang, mode).entries) {
+        if (e.value.hinted) hintedDays.add(e.key);
+      }
+    } catch (e) {
+      appLog.w('streak_week', 'could not read the hints: ${e.runtimeType}');
+    }
+
+    /// [flame] with a small bulb on its corner when a hint was used that day.
+    Widget withBulb(String date, Widget flame, double size) {
+      if (!hintedDays.contains(date)) return flame;
+      final d = size * .6;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          flame,
+          Positioned(
+            right: -d * .45,
+            bottom: -d * .2,
+            child: Container(
+              key: ValueKey('sw-bulb-$date'),
+              width: d,
+              height: d,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: tonesOf(context).s2,
+              ),
+              child: Center(
+                child: TablerIcon('bulb', size: d * .7, color: yellowOf(c)),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
 
     Widget flames(String id, _Mark m, double size) {
       final color = colorOf(m);
@@ -455,8 +588,9 @@ class _StreakWeekState extends State<StreakWeek>
               'week',
               date,
               mark: true,
+              onTap: () => _tapDay(lang, mode, date, markOf(date), today),
               top: dim(dailyLetter(date)),
-              bottom: flames('w-$date', markOf(date), 22),
+              bottom: withBulb(date, flames('w-$date', markOf(date), 22), 22),
             ),
           ),
       ],
@@ -492,9 +626,6 @@ class _StreakWeekState extends State<StreakWeek>
       setState(() => _viewing = DateTime.utc(view!.year, view.month + by, 1));
     }
 
-    // the days that have a game to open
-    final kept = _month ? dailyGamesOf(appState.history, lang, mode) : const {};
-
     Widget monthGrid() {
       final d = view;
       if (d == null) return const SizedBox.shrink();
@@ -528,20 +659,12 @@ class _StreakWeekState extends State<StreakWeek>
                       // days still to come have no mark, only their number
                       final past = date.compareTo(today) <= 0;
                       final m = markOf(date);
-                      final game = kept[date];
-                      final canOpen =
-                          past &&
-                          game != null &&
-                          (m == _Mark.solved ||
-                              m == _Mark.double ||
-                              m == _Mark.lost) &&
-                          appState.history.guessesOf(game.id).isNotEmpty;
                       return cell(
                         'month',
                         date,
                         mark: past,
-                        onTap: canOpen
-                            ? () => _openDay(lang, mode, date)
+                        onTap: past
+                            ? () => _tapDay(lang, mode, date, m, today)
                             : null,
                         top: past
                             ? flames('m-$date', markOf(date), 20)
@@ -617,26 +740,28 @@ class _StreakWeekState extends State<StreakWeek>
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               const Expanded(
+                flex: 3,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Caption('day streak'),
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'best $best',
-                    key: const ValueKey('sw-streak-best'),
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: c.onSurface.withValues(alpha: dimAlpha),
-                    ),
-                  ),
-                ],
+              _stat(c, '$best', 'best', const ValueKey('sw-streak-best')),
+              _stat(
+                c,
+                played.isEmpty ? '–' : '${played.winRate.round()}%',
+                'won',
+                const ValueKey('sw-won'),
+              ),
+              _stat(
+                c,
+                played.scored == 0 ? '–' : '${played.skill.round()}',
+                'skill',
+                const ValueKey('sw-skill'),
+                color: skillColor(c),
               ),
             ],
           ),

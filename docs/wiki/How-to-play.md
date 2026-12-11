@@ -13,16 +13,17 @@ how many games you have played (see below). A settings button sits top right of 
 the pages they open (not of a game or a lesson).
 
 - **Today** lists your dailies, each with its mode icon in a square (green when solved, yellow in
-  progress, a red icon when missed), its state and its streak, and **choose dailies**. At the
-  bottom one button, **free play · mode**, starts a free game of the mode shown; swipe it or use
-  its arrows to change the mode when more than one is open. A new player sees one intro card at a
-  time for what just opened.
+  progress, a red icon when missed), its state and its streak. Its count row has a **choose, sort
+  and more dailies** button (the sheet that shows, hides, orders and plays them). At the bottom, a
+  **free play** strip shows every open mode, with a play button beside it that starts a free game
+  of the mode shown; swipe the strip or tap a neighbour to change the mode when more than one is
+  open (it goes round). A new player sees one intro card at a time for what just opened.
 - **Words** is [my words](#modes) (from game 9).
 - **Learn** holds a how to play for each open mode; from game 24 it holds the strategy guides,
   drills and the opening too (see [Solver and learn mode](Solver-and-learn-mode)).
-- **You** has your profile chip, the streak week (swipe between modes), **achievements** (with the
-  lex balance), **friends** (not built yet), **mode settings**, **history** (with your playstyle),
-  **language**, the **solver** and **diy**.
+- **You** has your profile card (avatar, name and games played), the streak week (swipe between
+  modes), **achievements** (with the lex balance), **friends** (not built yet), **mode settings**,
+  **history** (with your playstyle), **languages**, the **solver** and **diy**.
 - **Settings** has theme (light, dark or system, and true black), touch (vibrate on press, sound),
   reminders, backup, updates (Android), faster openings (phone), the log, support, what's new and
   about and licences. Each opens at its step (see below).
@@ -55,9 +56,10 @@ it from the start):
 | 24 | learn in full: drills for every mode |
 
 Today shows what just opened as a **new** card (a mode's card offers its lesson) and what is next.
-You pick which dailies are yours with **choose dailies** (from game 4), a sheet with a switch for
-each mode; the rest sit under **more dailies**. The language is chosen on the first launch and
-changed in the **language** row of you.
+You pick which dailies are yours with the choose button on today (from game 4): a sheet with a
+switch for each mode, a handle to put them in your own order, and a play button on each one you
+hid. The language is chosen on the first launch and changed in the **languages** row of you (tick
+the ones you play) or with the language pill at the top of each tab.
 
 | Setting    | Options |
 | ---------- | ------- |
@@ -104,16 +106,20 @@ for quartet, relay race, blind and geography (equations and mastermind have none
 
 Every mode is one stop on the mode switch of today's free play button and of mode settings: classic, quartet, relay race, lockdown, blind, equations, mastermind and (English only) geography. **Geography** is a classic game whose words are place names, in English only: countries, cities, rivers, mountains,
 lakes, bays and the like, with spaces left out (`riodejaneiro`). Only place names are valid guesses,
-and every guess has a small *i* that says what the place is and links to its Wikipedia page. The
+and every guess has a small *i* that says what the place is and links to its Wikipedia page. The answer's end screen gives its Wikipedia extract, its photo and a map. The
 *word draw* chooses between *well known* places (drawn on a curve by how much their Wikipedia page
 is read) and all places. Other themes (mythology, history, mathematics) are planned and hidden for now. **Blind** tells only how
 many letters are right and in place (green) and how many are right elsewhere (yellow), never which;
 it has 10 tries by default (14, 10, 8 or 6) and works in every language. A **colour logic** setting (on by default) marks what the counts settle, and greys the keyboard once every letter is found; off, you mark everything. The two counts are as big as
 the tiles, and a tap on a letter of a guess you have made pencils a colour on it (green, yellow, grey,
-then none) to keep track of what you have worked out; nothing scores by those notes. **Make your own** (the **diy** row
-in you, in every mode but mastermind) lets you type a word (four words for a quartet or a
-relay race, an equation, a place), choose the language, the tries or the hearts, and gives a link
-that anyone can open to play your word as practice; nothing is saved or counted. The word is only
+then none, passing over any colour the row's counts have no room for) to keep track of what you have
+worked out; nothing scores by those notes. A red dot on a tile shows a colour that cannot be true.
+**Make your own** (the **diy** row
+in you, in every mode but mastermind) lets you type a word (in the language's word list; four words for a quartet or a
+relay race, an equation, a place), choose the language, the length, the tries or the hearts, and a
+time limit (1 min, 5 min or none), and gives a link
+that anyone can open to play your word as practice; it is listed in the history as not scored, and
+nothing else is saved or counted. The word is only
 lightly disguised in the link (four digits a letter), not secret. The app opens these links itself
 on Android. Blind and geography have a daily of their own (see [Daily word](Daily-word)); a diy game has none.
 
@@ -144,13 +150,13 @@ The mode switch goes classic, quartet, relay race, lockdown, blind, equations, m
 true equation with one `=`, a sum on the left and one whole number on the right, read with the usual
 order of operations (no leading zeros, no sign in front of a number, and no lone 0, so `10` is fine).
 The colours work as in classic. It has 6, 7 or 8 tiles and its own tries grid (easy 7, normal 5, hard 4, brutal 3; a fresh install plays 6 until you pick), fewer than a word because a guess can test many numbers at once,
-and no helper. Its guesses are scored for skill and luck and reviewed after the game, as words are (the first, slowest score is worked out on another thread when the game starts and kept for the next game). It has a **daily**: 8 tiles, 5 tries, the same equation in every
+and no helper. A guess that is the answer with only what is commutative moved (`92×6=552` for `6×92=552`, `3+4×5` for `4×5+3`) wins too, when every clue so far allows it, so a try is not lost to the other order. Its guesses are scored for skill and luck and reviewed after the game, as words are (the first, slowest score is worked out on another thread when the game starts and kept for the next game). It has a **daily**: 8 tiles, 5 tries, the same equation in every
 language.
 
 **Mastermind**: no word is chosen. Each guess is answered as a word still possible
 would answer it, and you win by guessing the word that is left. It uses the word list of the
-language and the length you chose, and there are no tries to run out of, so the guesses are the
-score. The *pool choice* decides the reply: *random* draws one of the words still possible, so the
+language and the length you chose, and in free play there are no tries to run out of (the daily
+allows 6 guesses), so the guesses are the score. The *pool choice* decides the reply: *random* draws one of the words still possible, so the
 reply that keeps the most words is the likeliest; *largest* always gives the reply that keeps the
 most words, with no chance in it, so it can be worked out (ties go to the fewest greens, then the
 fewest yellows, and all green only when nothing else is left). There is no helper. Each guess is scored for skill against the words still possible, and
@@ -160,7 +166,7 @@ the game is reviewed against the word it settled on, which fits every reply.
 ## The helper and the review
 
 The **helper** setting chooses what the game tells you while you play: *off*, *skill only*,
-*skill + luck*, or *full help* (which adds how many possible words remain). When a game ends, from your second game on, the game over screen gives
+*skill + luck*, or *full help* (which adds how many possible words remain). Once the letters found (green or yellow, a repeated letter counting as often as one guess showed it) make up the whole word, the other keys go grey, in every mode. When a game ends, from your second game on, the game over screen gives
 **skill**, **luck** and **risk** with a line on each; once every mode is open it adds the full
 maths and a **review** button. The **review** steps through your guesses one at a time (buttons, the progress bar, or the arrow
 keys). Each step shows the board with a table of skill, luck, words left and info gained; your
@@ -174,17 +180,19 @@ The **daily** never shows the helper, whatever the setting is: only the tries le
 
 **Lex** is the hint currency. The hint pill beside the keyboard (with your lex balance) opens three hints: *rule one out* (a letter
 that is not in the word) costs 10 lex, *a letter that is in* 25, and *a letter in its place* 50.
-Hold a row until its bar fills to buy it; undo works until your next guess. The hint shows above
-the keyboard. You start with one free hint. A game in which you used a hint pays no lex, and your
-streak is safe. Hints are in classic, lockdown, geography, quartet and relay race (not blind,
-equations or mastermind). Medals pay lex: see [Achievements](Achievements). You see lex after your
+Hold a row until its bar fills to buy it; buying is final, with no undo. The hint shows above
+the keyboard. A *letter that is in* hint is refused for no lex when every letter of the word is
+already known (found, or shown yellow), and the game says so. You start with one free hint. A game
+in which you used a hint pays no lex, and your streak is safe. A game or daily played with a hint
+wears a bulb in the history and on today. Hints are in every mode but mastermind, which has no fixed
+word to hint at. Medals pay lex: see [Achievements](Achievements). You see lex after your
 first game.
 
 ## Mode settings and reminders
 
 In you, **mode settings** changes the free play settings of any open mode (from game 6), without
 switching to it (a daily always uses fixed settings). **Reminders**, in the settings (from game 2,
-phone app only), pings you when the dailies open, and up to two nudges a day while a daily you
+phone app only, and each language has its own), pings you when the dailies open, and up to two nudges a day while a daily you
 chose is still waiting.
 
 ## The timer
@@ -199,12 +207,14 @@ its result. Games played before have no time.
 On a phone the on-screen keyboard has bigger keys, and every press gives a short vibration, each with
 its own feel: a light tap for a letter, a click for backspace, a medium tap for enter and for the
 buttons, a heavy knock for a word that is not allowed, a double knock for a win and a long buzz for a
-loss. A press that is only a scroll gives nothing. The settings have a switch ("vibrate on press") to turn
+loss. A press that is only a scroll gives nothing. A pressed key sinks under the finger, and a letter
+key shows its letter in a small popup above it, so the finger does not hide it. The settings have a switch ("vibrate on press") to turn
 it off, and one for sound. Phones only; it does nothing on a desktop or the web.
 
-When a game ends, the answer's pronunciation (IPA and audio), meaning, synonyms and antonyms are
-fetched from the [Wiktionary](https://www.wiktionary.org) of the word's language, with a link to the full entry. If
-Wiktionary has no entry or is unreachable, the game carries on without it.
+From the start of a game, the answer's pronunciation (IPA and audio), meaning, synonyms and antonyms
+are fetched from the [Wiktionary](https://www.wiktionary.org) of the word's language, with a link to
+the full entry, so they are ready when it ends; a failed lookup is tried again while the game goes
+on. If Wiktionary has no entry or is unreachable, the game carries on without it.
 
 See [Skill, luck and risk](Skill-luck-and-risk) for what the numbers mean.
 
