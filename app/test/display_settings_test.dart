@@ -121,4 +121,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(offset(), 0);
   });
+
+  testWidgets(
+    'the chip tapped is the marked one, even for a short last section',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 800));
+      await appState.load();
+      await tester.pumpWidget(const LexodleApp(initialRoute: Routes.settings));
+      await tester.pumpAndSettle();
+      bool marked(String n) =>
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(ValueKey('settings-chip-$n')),
+                  matching: find.text(n),
+                ),
+              )
+              .style
+              ?.fontWeight ==
+          FontWeight.bold;
+      expect(marked('look'), isTrue);
+      await tester.tap(find.byKey(const ValueKey('settings-chip-about')));
+      await tester.pumpAndSettle();
+      expect(marked('about'), isTrue, reason: 'not stuck on data');
+      expect(marked('data'), isFalse);
+      // a drag by hand gives the marking back to where the page is
+      await tester.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, 600),
+      );
+      await tester.pumpAndSettle();
+      expect(marked('about'), isFalse);
+    },
+  );
 }
