@@ -644,13 +644,11 @@ class _FadingRowState extends State<_FadingRow> {
       blendMode: BlendMode.dstIn,
       shaderCallback: (r) {
         final f = r.width <= 0 ? 0.0 : 28 / r.width;
+        // only the alpha matters to the mask
+        final solid = Theme.of(context).colorScheme.onSurface;
+        final clear = solid.withAlpha(0);
         return LinearGradient(
-          colors: const [
-            Color(0x00000000),
-            Color(0xFF000000),
-            Color(0xFF000000),
-            Color(0x00000000),
-          ],
+          colors: [clear, solid, solid, clear],
           stops: [0, _left ? f : 0, _right ? 1 - f : 1, 1],
         ).createShader(r);
       },

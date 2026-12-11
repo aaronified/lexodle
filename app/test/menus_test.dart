@@ -290,7 +290,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('log'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SectionLabel),
+          matching: find.text('log'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.descendant(
           of: find.byType(SectionLabel),
@@ -306,7 +312,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('backup'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SectionLabel),
+          matching: find.text('backup'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('support lexodle'), findsNothing);
       // what moved to game modes is not here
       for (final gone in [
@@ -330,7 +342,14 @@ void main() {
       await tester.tap(find.byTooltip('settings'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('about-text')), findsNothing);
-      expect(find.text('updates'), findsOneWidget, reason: 'built, not lazy');
+      expect(
+        find.descendant(
+          of: find.byType(SectionLabel),
+          matching: find.text('updates'),
+        ),
+        findsOneWidget,
+        reason: 'built, not lazy',
+      );
       // not prose: the buttons, the captions, the live status lines and the
       // values (the version, the UPI id)
       const notProse = {

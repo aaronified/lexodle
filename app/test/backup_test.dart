@@ -8,6 +8,7 @@ import 'package:lexodle/backup.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/settings_page.dart';
 import 'package:lexodle/reminders.dart';
+import 'package:lexodle/ui_kit.dart' show SectionLabel;
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/saved_words.dart';
 import 'package:lexodle/store.dart';
@@ -477,7 +478,13 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      expect(find.text('backup'), findsOneWidget); // the caption
+      expect(
+        find.descendant(
+          of: find.byType(SectionLabel),
+          matching: find.text('backup'),
+        ),
+        findsOneWidget,
+      ); // the caption
       await tester.tap(byKey('backup-download'));
       await tester.pumpAndSettle();
       expect(io.saved.length, 1);
