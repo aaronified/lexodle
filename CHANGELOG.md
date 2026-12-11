@@ -7,8 +7,8 @@ it to the version.
 
 ## Unreleased
 
-- Two one-off achievements folded into their top tier
-  Mind reader (mastermind in 3) and two to solve (equations in 2) asked for what the top tier of mastermind speed (blink) and of equation speed (in a flash) already did. They are gone, and those two top tiers now pay 20 lex, as these wins are very lucky. What was earned stays paid.
+- Four one-off achievements folded into their tiers
+  Mind reader, two to solve, third eye and lightning asked for what a tier already did, only stricter. They are gone. The top tier of mastermind speed, equation speed, blind speed and fastest time now pays 10 lex before its mode's multiplier (20 in blind), as these wins are very lucky. Every other tier pays 1, 2, 3 and 5. What was earned stays paid.
 
 ## 0.17.4
 
