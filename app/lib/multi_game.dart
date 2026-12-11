@@ -313,6 +313,17 @@ class _MultiGamePageState extends State<MultiGamePage>
       }
       _apply(g, restoring: true);
     }
+    // the time of each step, as it was saved
+    try {
+      final sm = extra?['sm'];
+      if (sm is List && sm.length == _stepEnds.length) {
+        for (var i = 0; i < sm.length; i++) {
+          _stepEnds[i] = sm[i] is int ? sm[i] as int : null;
+        }
+      }
+    } catch (e) {
+      appLog.w('multi', 'step times: ${e.runtimeType}');
+    }
     if (_over && d != null) _loadEarned(d.date);
     if (_over || extra == null) return;
     // the hints bought are back, not paid for again
@@ -365,6 +376,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       'g': game.guesses,
       'in': input.toJson(),
       if (_picks.isNotEmpty) 'hints': hintsToJson(_picks),
+      'sm': _stepEnds,
     }, ms: _timer.elapsedMs);
   }
 
@@ -638,12 +650,26 @@ class _MultiGamePageState extends State<MultiGamePage>
     setState(() => _apply(word));
   }
 
+  /// The time the game had counted when each guess was made, in milliseconds
+  /// (null for one replayed from a save that did not keep it).
+  final _stepEnds = <int?>[];
+
+  /// How long step [i] took: from the guess before it, or the start.
+  int? _stepMs(int i) {
+    if (i >= _stepEnds.length) return null;
+    final end = _stepEnds[i];
+    final start = i == 0 ? 0 : _stepEnds[i - 1];
+    if (end == null || start == null || end < start) return null;
+    return end - start;
+  }
+
   /// Plays [word], which has been checked. [restoring] replays a saved daily
   /// guess: it is not saved or recorded again.
   void _apply(String word, {bool restoring = false}) {
     final solvedBefore = game.solvedCount;
     if (!restoring) _startFlip(word);
     game.guess(word);
+    _stepEnds.add(restoring ? null : _timer.elapsedMs);
     // nothing is kept once the game is over: no letter stays locked. Nor in a
     // relay race when a target is solved: the next one is a new word, and the
     // locks were for the last. In a quartet the same, when a board is solved
@@ -736,6 +762,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               skill: game.steps[i].skill,
               luck: game.steps[i].luck,
               risk: game.steps[i].risk,
+              ms: _stepMs(i),
             ),
         ],
         ms: _ms,
@@ -797,6 +824,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               skill: game.steps[i].skill,
               luck: game.steps[i].luck,
               risk: game.steps[i].risk,
+              ms: _stepMs(i),
             ),
         ],
         daily: d?.date ?? '',
@@ -870,6 +898,8 @@ class _MultiGamePageState extends State<MultiGamePage>
     analysis: List.of(_analysis),
     kind: drawKindOf(draw, daily: _daily?.date ?? ''),
     daily: _daily != null && _daily.date.isNotEmpty,
+    ms: _over ? _ms : null,
+    stepMs: [for (var i = 0; i < game.steps.length; i++) _stepMs(i)],
     unscored: widget.practice,
   );
 
@@ -1534,6 +1564,7 @@ class _MultiGamePageState extends State<MultiGamePage>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (_timeUp) const Caption('time is up'),
+            Caption('time ${formatElapsed(_ms)}'),
             if (_daily != null)
               Caption(
                 widget.practice

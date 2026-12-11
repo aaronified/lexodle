@@ -13,6 +13,17 @@ String formatElapsed(int ms) {
   return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$s' : '$m:$s';
 }
 
+/// The time of one step of a game, short: seconds up to 99 (`21s`), then
+/// rounded minutes up to 99 (`2m`), then rounded hours (`2h`).
+String formatStepTime(int ms) {
+  final ms0 = ms < 0 ? 0 : ms;
+  final s = (ms0 / 1000).round();
+  if (s <= 99) return '${s}s';
+  final m = (ms0 / 60000).round();
+  if (m <= 99) return '${m}m';
+  return '${(ms0 / 3600000).round()}h';
+}
+
 /// The time a game has been played: from the first key until it is over, not
 /// counting the time the app is out of the foreground. It starts from the time
 /// a resumed game had already counted.

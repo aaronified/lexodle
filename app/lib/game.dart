@@ -424,6 +424,17 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       if (over || g.length != length || !widget.bank.valid.contains(g)) break;
       _apply(g, restoring: true, given: savedMarks?[i]);
     }
+    // the time of each step, as it was saved
+    try {
+      final sm = extra?['sm'];
+      if (sm is List && sm.length == _stepEnds.length) {
+        for (var i = 0; i < sm.length; i++) {
+          _stepEnds[i] = sm[i] is int ? sm[i] as int : null;
+        }
+      }
+    } catch (e) {
+      appLog.w('game', 'step times: ${e.runtimeType}');
+    }
     // the hearts lost to words that are not in the list are not in the guesses
     final left = entry?.hearts ?? extra?['h'];
     if (lockdown && left is int && left >= 0 && left <= heartsTotal) {
@@ -546,6 +557,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // the hints bought, so a resumed game keeps them (and is not charged again)
       if (_picks.isNotEmpty) 'hints': hintsToJson(_picks),
       'n': _notesJson(),
+      'sm': _stepEnds,
     }, ms: _timer.elapsedMs);
   }
 
@@ -892,6 +904,19 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (!Motion.off(context)) _nudge.forward(from: 0);
   }
 
+  /// The time the game had counted when each guess was made, in milliseconds
+  /// (null for one replayed from a save that did not keep it).
+  final _stepEnds = <int?>[];
+
+  /// How long step [i] took: from the guess before it, or the start.
+  int? _stepMs(int i) {
+    if (i >= _stepEnds.length) return null;
+    final end = _stepEnds[i];
+    final start = i == 0 ? 0 : _stepEnds[i - 1];
+    if (end == null || start == null || end < start) return null;
+    return end - start;
+  }
+
   /// Plays [word], which has been checked. [restoring] replays a saved daily
   /// guess: it is not saved or recorded again.
   void _apply(String word, {bool restoring = false, List<Mark>? given}) {
@@ -924,6 +949,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
     if (!restoring) _startFlip(Map.of(keyMarks));
     guesses.add(word);
+    _stepEnds.add(restoring ? null : _timer.elapsedMs);
     marks.add(m);
     if (blind) notes.add(List.filled(length, null));
     for (var i = 0; i < length; i++) {
@@ -1052,7 +1078,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         answers: [word],
         won: won,
         guesses: [
-          for (var i = 0; i < metrics.length; i++) guessRowOf(i, metrics[i]),
+          for (var i = 0; i < metrics.length; i++)
+            guessRowOf(i, metrics[i]).withMs(_stepMs(i)),
         ],
         draw: draw,
         largest: largest,
@@ -1128,7 +1155,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           answers: [answer],
           won: won,
           guesses: [
-            for (var i = 0; i < metrics.length; i++) guessRowOf(i, metrics[i]),
+            for (var i = 0; i < metrics.length; i++)
+              guessRowOf(i, metrics[i]).withMs(_stepMs(i)),
           ],
           daily: d?.date ?? '',
           draw: draw,
@@ -1778,6 +1806,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     weights: _law,
     analysis: List.of(_analysis),
     luckless: largest,
+    ms: over ? _ms : null,
+    stepMs: [for (var i = 0; i < guesses.length; i++) _stepMs(i)],
     unscored: widget.practice,
   );
 
@@ -1853,6 +1883,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         children: [
           const SizedBox(height: 6),
           if (_timeUp) const Caption('time is up'),
+          Caption('time ${formatElapsed(_ms)}'),
           if (_daily != null)
             Caption(
               widget.practice
