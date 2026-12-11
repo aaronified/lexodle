@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'net_retry.dart';
+
 /// The version of this build. Kept in step with `version:` in pubspec.yaml: a
 /// test fails when they differ, and the release workflow refuses a tag that
 /// does not match the pubspec.
@@ -146,15 +148,21 @@ class GitHubReleaseCheck implements ReleaseCheck {
   @override
   Future<CheckResult> check() async {
     try {
-      final r = await _client
-          .get(
-            Uri.https('api.github.com', '/repos/$releaseRepo/releases/latest'),
-            headers: {
-              'Accept': 'application/vnd.github+json',
-              'User-Agent': 'lexodle/$appVersion',
-            },
-          )
-          .timeout(timeout);
+      final r = await retryDropped(
+        () => _client
+            .get(
+              Uri.https(
+                'api.github.com',
+                '/repos/$releaseRepo/releases/latest',
+              ),
+              headers: {
+                'Accept': 'application/vnd.github+json',
+                'User-Agent': 'lexodle/$appVersion',
+              },
+            )
+            .timeout(timeout),
+        tag: 'update',
+      );
       if (r.statusCode == 403 || r.statusCode == 429) {
         return const CheckFailed(CheckFailure.rateLimited);
       }

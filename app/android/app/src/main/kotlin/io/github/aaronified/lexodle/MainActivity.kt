@@ -22,6 +22,32 @@ import java.security.MessageDigest
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // the service that keeps a download going when the app is left
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "io.github.aaronified.lexodle/keepalive",
+        ).setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "start" -> DownloadService.start(
+                        applicationContext,
+                        call.argument<String>("title") ?: "downloading",
+                    )
+                    "progress" -> DownloadService.progress(
+                        applicationContext,
+                        call.argument<Int>("percent") ?: 0,
+                    )
+                    "stop" -> DownloadService.stop(applicationContext)
+                    else -> {
+                        result.notImplemented()
+                        return@setMethodCallHandler
+                    }
+                }
+                result.success(null)
+            } catch (e: Exception) {
+                result.error("keepalive", e.message, null)
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "io.github.aaronified.lexodle/files",

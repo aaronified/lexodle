@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Downloads go on when you leave the app (Android), and a dropped connection is tried again
+  The openings and the update download under a foreground service with a progress notification, so Android no longer stops them when the app is left. A connection that drops (a lookup, the update check, an opening, the update download) is tried again a few seconds before giving up: three tries, the update download three too.
 ## 0.17.2
 
 - collected words: a lighter bookmark on every tile
