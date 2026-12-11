@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Locking greens says so when there are none
+  A double tap on the guesses with no green found yet now says "no greens to lock" instead of "all greens are locked".
 ## 0.17.4
 
 - Settings: every section has its own chip and card

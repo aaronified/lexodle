@@ -612,7 +612,10 @@ class _MultiGamePageState extends State<MultiGamePage>
     setState(() => input.lockAll(greens));
     Haptics.fire(Haptic.lock);
     _save();
-    showToast(context, 'all greens are locked');
+    showToast(
+      context,
+      greens.isEmpty ? 'no greens to lock' : 'all greens are locked',
+    );
   }
 
   /// Erases the row being typed (a swipe from right to left over it, or shift
