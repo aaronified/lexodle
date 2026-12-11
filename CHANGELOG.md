@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Locking greens says so when there are none
+  A double tap on the guesses with no green found yet now says "no greens to lock" instead of "all greens are locked".
 - A finished daily opened again shows its time
   Opening a finished daily from the today page showed time 0:00, here and in the review. It now shows the time the game took, and the time of each step.
 

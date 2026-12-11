@@ -771,7 +771,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     setState(() => input.lockAll(greens));
     Haptics.fire(Haptic.lock);
     _save();
-    showToast(context, 'all greens are locked');
+    showToast(
+      context,
+      greens.isEmpty ? 'no greens to lock' : 'all greens are locked',
+    );
   }
 
   void _move(int by) {
