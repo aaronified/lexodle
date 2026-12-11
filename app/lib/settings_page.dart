@@ -43,6 +43,13 @@ class _SettingsPageState extends State<SettingsPage> {
   /// Scrolls to a section by its chip. A section that is not on the page (its
   /// step is closed, or its feature is off) is logged and left where it is.
   Future<void> _jump(String name) async {
+    // the chip tapped is the one marked, even when the page cannot scroll far
+    // enough to bring a short last section to the top (it stays marked until
+    // the player scrolls by hand)
+    setState(() {
+      _pinned = name;
+      _inView = name;
+    });
     try {
       final ctx = _keys[name]!.currentContext!;
       await Scrollable.ensureVisible(
@@ -76,6 +83,9 @@ class _SettingsPageState extends State<SettingsPage> {
   /// The section the chips mark as in view (the last one whose top has passed
   /// the head of the page).
   String _inView = 'look';
+
+  /// The chip tapped, kept marked until the player scrolls by hand.
+  String? _pinned;
   final _scroll = ScrollController();
 
   @override
@@ -91,6 +101,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _spy() {
+    if (_pinned != null) return;
     try {
       final box = context.findRenderObject() as RenderBox?;
       if (box == null || !box.hasSize) return;
@@ -299,215 +310,224 @@ class _SettingsPageState extends State<SettingsPage> {
                 Expanded(
                   // a plain column, so every section is built and a chip can
                   // always scroll to it
-                  child: SingleChildScrollView(
-                    controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (appState.stepOpen('theme')) ...[
-                          KeyedSubtree(
-                            key: _keys['look'],
-                            child: const SectionLabel('look', first: true),
-                          ),
-                          FlatCard(
-                            children: [
-                              _seg(
-                                c,
-                                items: [
-                                  for (final (m, label) in const [
-                                    (ThemeMode.light, 'light'),
-                                    (ThemeMode.dark, 'dark'),
-                                    (ThemeMode.system, 'system'),
-                                  ])
-                                    (
-                                      label,
-                                      appState.themeMode == m,
-                                      () => appState.setup(
-                                        themeMode: m,
-                                        black:
-                                            m == ThemeMode.dark &&
-                                            appState.blackTheme,
+                  child: NotificationListener<ScrollStartNotification>(
+                    onNotification: (n) {
+                      // a drag by hand hands the marking back to the scroll
+                      if (n.dragDetails != null && _pinned != null) {
+                        _pinned = null;
+                      }
+                      return false;
+                    },
+                    child: SingleChildScrollView(
+                      controller: _scroll,
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (appState.stepOpen('theme')) ...[
+                            KeyedSubtree(
+                              key: _keys['look'],
+                              child: const SectionLabel('look', first: true),
+                            ),
+                            FlatCard(
+                              children: [
+                                _seg(
+                                  c,
+                                  items: [
+                                    for (final (m, label) in const [
+                                      (ThemeMode.light, 'light'),
+                                      (ThemeMode.dark, 'dark'),
+                                      (ThemeMode.system, 'system'),
+                                    ])
+                                      (
+                                        label,
+                                        appState.themeMode == m,
+                                        () => appState.setup(
+                                          themeMode: m,
+                                          black:
+                                              m == ThemeMode.dark &&
+                                              appState.blackTheme,
+                                        ),
+                                        ValueKey('theme-$label'),
                                       ),
-                                      ValueKey('theme-$label'),
-                                    ),
-                                ],
-                              ),
-                              _switchRow(
-                                c,
-                                'true black',
-                                'pure #000000 when dark, for oled screens',
-                                const ValueKey('black-switch'),
-                                appState.blackTheme,
-                                dark
-                                    ? (on) => appState.setup(
-                                        themeMode: ThemeMode.dark,
-                                        black: on,
-                                      )
-                                    : null,
-                              ),
-                              _switchRow(
-                                c,
-                                'high contrast',
-                                'full-strength text, hard borders, no grey',
-                                const ValueKey('contrast-switch'),
-                                appState.contrast,
-                                appState.setContrast,
-                              ),
-                              _seg(
-                                c,
-                                items: [
-                                  for (var i = 0; i < 4; i++)
-                                    (
-                                      const [
-                                        'small',
-                                        'normal',
-                                        'large',
-                                        'huge',
-                                      ][i],
-                                      appState.textSize == i,
-                                      () => appState.setTextSize(i),
-                                      ValueKey('textsize-$i'),
-                                    ),
-                                ],
-                                fontSize: (i) =>
-                                    const [12.0, 14.0, 16.0, 19.0][i],
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  12,
-                                  16,
-                                  12,
+                                  ],
                                 ),
-                                child: Text(
-                                  'text size applies everywhere.',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: c.onSurfaceVariant,
-                                  ),
+                                _switchRow(
+                                  c,
+                                  'true black',
+                                  'pure #000000 when dark, for oled screens',
+                                  const ValueKey('black-switch'),
+                                  appState.blackTheme,
+                                  dark
+                                      ? (on) => appState.setup(
+                                          themeMode: ThemeMode.dark,
+                                          black: on,
+                                        )
+                                      : null,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        KeyedSubtree(
-                          key: _keys['play'],
-                          child: const SectionLabel('play'),
-                        ),
-                        FlatCard(
-                          children: [
-                            GroupedList(
-                              bare: true,
-                              rows: [
-                                GroupRow(
-                                  title: const Text('vibrate on press'),
-                                  subtitle: const Text(
-                                    'a tap of feedback on phones',
-                                  ),
-                                  trailing: Switch(
-                                    key: const ValueKey('haptics-switch'),
-                                    value: appState.haptics,
-                                    onChanged: (on) {
-                                      appState.setHaptics(on);
-                                      // so the player feels what was just turned on
-                                      if (on) Haptics.fire(Haptic.submit);
-                                    },
-                                  ),
+                                _switchRow(
+                                  c,
+                                  'high contrast',
+                                  'full-strength text, hard borders, no grey',
+                                  const ValueKey('contrast-switch'),
+                                  appState.contrast,
+                                  appState.setContrast,
                                 ),
-                                GroupRow(
-                                  title: const Text('sound'),
-                                  subtitle: const Text(
-                                    'the crack of a heart in lockdown',
-                                  ),
-                                  trailing: Switch(
-                                    key: const ValueKey('sound-switch'),
-                                    value: appState.sound,
-                                    onChanged: (on) {
-                                      appState.setSound(on);
-                                      if (on) Sounds.crack();
-                                    },
-                                  ),
+                                _seg(
+                                  c,
+                                  items: [
+                                    for (var i = 0; i < 4; i++)
+                                      (
+                                        const [
+                                          'small',
+                                          'normal',
+                                          'large',
+                                          'huge',
+                                        ][i],
+                                        appState.textSize == i,
+                                        () => appState.setTextSize(i),
+                                        ValueKey('textsize-$i'),
+                                      ),
+                                  ],
+                                  fontSize: (i) =>
+                                      const [12.0, 14.0, 16.0, 19.0][i],
                                 ),
-                                if (appState.stepOpen('reminders'))
-                                  GroupRow(
-                                    key: const ValueKey(
-                                      'settings-row-reminders',
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    12,
+                                    16,
+                                    12,
+                                  ),
+                                  child: Text(
+                                    'text size applies everywhere.',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: c.onSurfaceVariant,
                                     ),
-                                    title: const Text('reminders'),
-                                    subtitle: const Text(
-                                      'a ping when your dailies open',
-                                    ),
-                                    onTap: () =>
-                                        _push(context, Routes.reminders),
-                                  ),
-                                GroupRow(
-                                  title: const Text('squish past rows'),
-                                  subtitle: const Text(
-                                    'quartet and relay: guessed rows shrink to thin strips',
-                                  ),
-                                  trailing: Switch(
-                                    key: const ValueKey('squish-switch'),
-                                    value: appState.squish,
-                                    onChanged: appState.setSquish,
                                   ),
                                 ),
                               ],
                             ),
-                            _squishPreview(c, tones),
                           ],
-                        ),
-                        // the first of the data sections carries the data chip's key
-                        if (appState.stepOpen('backup')) ...[
                           KeyedSubtree(
-                            key: _keys['data'],
-                            child: const SectionLabel('backup'),
+                            key: _keys['play'],
+                            child: const SectionLabel('play'),
                           ),
-                          const _BackupSection(),
-                        ],
-                        if (updatesSupported) ...[
-                          KeyedSubtree(
-                            key: appState.stepOpen('backup')
-                                ? null
-                                : _keys['data'],
-                            child: const SectionLabel('updates'),
-                          ),
-                          const UpdateSection(),
-                        ],
-                        if (PrecomputedLocal.supported) ...[
-                          const SectionLabel('faster openings'),
-                          const PrecomputedSection(),
-                        ],
-                        const SectionLabel('log'),
-                        const LogSection(),
-                        if (appState.stepOpen('support')) ...[
-                          const SectionLabel('support lexodle'),
-                          const DonateSection(),
-                        ],
-                        KeyedSubtree(
-                          key: _keys['about'],
-                          child: const SectionLabel('about'),
-                        ),
-                        GroupedList(
-                          rows: [
-                            if (appState.stepOpen("what's new"))
-                              GroupRow(
-                                key: const ValueKey('settings-row-whatsnew'),
-                                title: const Text("what's new"),
-                                subtitle: const Text(
-                                  'what changed in this version',
-                                ),
-                                onTap: () => _showChanges(context),
+                          FlatCard(
+                            children: [
+                              GroupedList(
+                                bare: true,
+                                rows: [
+                                  GroupRow(
+                                    title: const Text('vibrate on press'),
+                                    subtitle: const Text(
+                                      'a tap of feedback on phones',
+                                    ),
+                                    trailing: Switch(
+                                      key: const ValueKey('haptics-switch'),
+                                      value: appState.haptics,
+                                      onChanged: (on) {
+                                        appState.setHaptics(on);
+                                        // so the player feels what was just turned on
+                                        if (on) Haptics.fire(Haptic.submit);
+                                      },
+                                    ),
+                                  ),
+                                  GroupRow(
+                                    title: const Text('sound'),
+                                    subtitle: const Text(
+                                      'the crack of a heart in lockdown',
+                                    ),
+                                    trailing: Switch(
+                                      key: const ValueKey('sound-switch'),
+                                      value: appState.sound,
+                                      onChanged: (on) {
+                                        appState.setSound(on);
+                                        if (on) Sounds.crack();
+                                      },
+                                    ),
+                                  ),
+                                  if (appState.stepOpen('reminders'))
+                                    GroupRow(
+                                      key: const ValueKey(
+                                        'settings-row-reminders',
+                                      ),
+                                      title: const Text('reminders'),
+                                      subtitle: const Text(
+                                        'a ping when your dailies open',
+                                      ),
+                                      onTap: () =>
+                                          _push(context, Routes.reminders),
+                                    ),
+                                  GroupRow(
+                                    title: const Text('squish past rows'),
+                                    subtitle: const Text(
+                                      'quartet and relay: guessed rows shrink to thin strips',
+                                    ),
+                                    trailing: Switch(
+                                      key: const ValueKey('squish-switch'),
+                                      value: appState.squish,
+                                      onChanged: appState.setSquish,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            GroupRow(
-                              key: const ValueKey('licences-button'),
-                              title: const Text('about and licences'),
-                              onTap: () =>
-                                  Navigator.pushNamed(context, Routes.about),
+                              _squishPreview(c, tones),
+                            ],
+                          ),
+                          // the first of the data sections carries the data chip's key
+                          if (appState.stepOpen('backup')) ...[
+                            KeyedSubtree(
+                              key: _keys['data'],
+                              child: const SectionLabel('backup'),
                             ),
+                            const _BackupSection(),
                           ],
-                        ),
-                      ],
+                          if (updatesSupported) ...[
+                            KeyedSubtree(
+                              key: appState.stepOpen('backup')
+                                  ? null
+                                  : _keys['data'],
+                              child: const SectionLabel('updates'),
+                            ),
+                            const UpdateSection(),
+                          ],
+                          if (PrecomputedLocal.supported) ...[
+                            const SectionLabel('faster openings'),
+                            const PrecomputedSection(),
+                          ],
+                          const SectionLabel('log'),
+                          const LogSection(),
+                          if (appState.stepOpen('support')) ...[
+                            const SectionLabel('support lexodle'),
+                            const DonateSection(),
+                          ],
+                          KeyedSubtree(
+                            key: _keys['about'],
+                            child: const SectionLabel('about'),
+                          ),
+                          GroupedList(
+                            rows: [
+                              if (appState.stepOpen("what's new"))
+                                GroupRow(
+                                  key: const ValueKey('settings-row-whatsnew'),
+                                  title: const Text("what's new"),
+                                  subtitle: const Text(
+                                    'what changed in this version',
+                                  ),
+                                  onTap: () => _showChanges(context),
+                                ),
+                              GroupRow(
+                                key: const ValueKey('licences-button'),
+                                title: const Text('about and licences'),
+                                onTap: () =>
+                                    Navigator.pushNamed(context, Routes.about),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

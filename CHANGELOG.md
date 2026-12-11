@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Settings: the chip you tap stays marked
+  Tapping about marked data, because the short last section cannot reach the top of the page. The chip tapped is marked until you scroll by hand.
+
 ## 0.17.3
 
 - The screen stays on while a game is going on (Android)
