@@ -10,6 +10,7 @@ import 'flip_reveal.dart';
 import 'daily_intro.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
+import 'screen_awake.dart';
 import 'guess_input.dart';
 import 'help.dart';
 import 'swipe_clear.dart';
@@ -226,7 +227,11 @@ class _MultiGamePageState extends State<MultiGamePage>
     // a game saved past its time limit opens over, and is recorded once
     if (_expired) _runOut(live: false);
     // a game already over when opened shows its time frozen
-    if (_over) _timer.stop();
+    if (_over) {
+      _timer.stop();
+    } else {
+      ScreenAwake.poke();
+    }
     _timer.addListener(_tick);
     _introduce();
   }
@@ -505,6 +510,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
+    ScreenAwake.release();
     _nudge.dispose();
     _flip.stop();
     _focus.dispose();
@@ -558,6 +564,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   void _type(String ch) {
     if (_over) return;
     _timer.start();
+    ScreenAwake.poke();
     setState(() {
       if (input.type(ch, _letters) >= 0) message = '';
     });
@@ -566,6 +573,7 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   void _back() {
     if (_over) return;
+    ScreenAwake.poke();
     setState(() {
       if (input.back() >= 0) message = '';
     });
@@ -625,6 +633,7 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   void _submit() {
     if (_over) return;
+    ScreenAwake.poke();
     if (!input.complete) {
       Haptics.fire(Haptic.reject);
       _shakeRow();
@@ -777,6 +786,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// final only once every guess has been analysed, so that is waited for.
   void _finish() {
     _timer.stop();
+    ScreenAwake.release();
     _clearToasts();
     // practice is listed in the history and nothing else
     if (widget.practice) {

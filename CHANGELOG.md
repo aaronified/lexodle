@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- The screen stays on while a game is going on (Android)
+  It stays on for three minutes after your last move, so thinking about a guess no longer dims it; after that the phone's own timeout applies again. It goes back to normal at once when the game is over or left.
 - Downloads go on when you leave the app (Android), and a dropped connection is tried again
   The openings and the update download under a foreground service with a progress notification, so Android no longer stops them when the app is left. A connection that drops (a lookup, the update check, an opening, the update download) is tried again a few seconds before giving up: three tries, the update download three too.
 

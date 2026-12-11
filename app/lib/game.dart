@@ -14,6 +14,7 @@ import 'daily_intro.dart';
 import 'equations.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
+import 'screen_awake.dart';
 import 'hearts.dart';
 import 'modes.dart';
 import 'motion.dart';
@@ -309,7 +310,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     // a game saved past its time limit opens over, and is recorded once
     if (_expired) _runOut(live: false);
     // a game already over when opened shows its time frozen
-    if (over) _timer.stop();
+    if (over) {
+      _timer.stop();
+    } else {
+      ScreenAwake.poke();
+    }
     _timer.addListener(_tick);
     _introduce();
   }
@@ -594,6 +599,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
+    ScreenAwake.release();
     _rumble.dispose();
     _nudge.dispose();
     _flip.stop();
@@ -660,6 +666,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   void _type(String ch) {
     if (over) return;
     _timer.start();
+    ScreenAwake.poke();
     setState(() {
       if (input.type(ch, _letters) >= 0) message = '';
     });
@@ -681,6 +688,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   void _back() {
     if (over) return;
+    ScreenAwake.poke();
     setState(() {
       if (input.back() >= 0) message = '';
     });
@@ -771,6 +779,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   void _submit() {
     if (over) return;
+    ScreenAwake.poke();
     if (!input.complete) {
       Haptics.fire(Haptic.reject);
       _shakeRow();
@@ -1095,6 +1104,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// is final only once every guess has been analysed, so that is waited for.
   void _finish() {
     _timer.stop();
+    ScreenAwake.release();
     _clearToasts();
     // practice is listed in the history and nothing else
     if (widget.practice) {

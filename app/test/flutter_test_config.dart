@@ -8,6 +8,7 @@ import 'package:lexodle/changelog.dart';
 import 'package:lexodle/download_keeper.dart';
 import 'package:lexodle/flip_reveal.dart';
 import 'package:lexodle/precomputed.dart';
+import 'package:lexodle/screen_awake.dart';
 import 'package:lexodle/sounds.dart';
 import 'package:lexodle/store.dart';
 import 'package:lexodle/wiktionary.dart';
@@ -28,6 +29,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   precomputedClient = () => MockClient((_) async => http.Response('', 404));
   // no foreground service in a test
   DownloadKeeper.enabled = false;
+  ScreenAwake.enabled = false;
   Sounds.enabled = false;
   // the boards' flips are over at once, unless a test turns them on
   Flips.instant = true;
