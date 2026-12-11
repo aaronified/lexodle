@@ -79,7 +79,7 @@ void main() {
     });
     await tester.pumpWidget(const LexodleApp(initialRoute: Routes.settings));
     await tester.pumpAndSettle();
-    for (final n in ['look', 'play', 'data', 'about']) {
+    for (final n in ['look', 'play', 'log', 'about']) {
       expect(find.byKey(ValueKey('settings-chip-$n')), findsOneWidget);
     }
     await tester.tap(find.byKey(const ValueKey('contrast-switch')));
@@ -111,12 +111,21 @@ void main() {
         .position
         .pixels;
     expect(offset(), 0);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('settings-chip-about')),
+    );
     await tester.tap(find.byKey(const ValueKey('settings-chip-about')));
     await tester.pumpAndSettle();
     expect(offset(), greaterThan(300), reason: 'about is at the foot');
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('settings-chip-play')),
+    );
     await tester.tap(find.byKey(const ValueKey('settings-chip-play')));
     await tester.pumpAndSettle();
     expect(offset(), greaterThan(0));
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('settings-chip-look')),
+    );
     await tester.tap(find.byKey(const ValueKey('settings-chip-look')));
     await tester.pumpAndSettle();
     expect(offset(), 0);
@@ -141,10 +150,17 @@ void main() {
               ?.fontWeight ==
           FontWeight.bold;
       expect(marked('look'), isTrue);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('settings-chip-about')),
+      );
       await tester.tap(find.byKey(const ValueKey('settings-chip-about')));
       await tester.pumpAndSettle();
-      expect(marked('about'), isTrue, reason: 'not stuck on data');
-      expect(marked('data'), isFalse);
+      expect(
+        marked('about'),
+        isTrue,
+        reason: 'not stuck on an earlier section',
+      );
+      expect(marked('log'), isFalse);
       // a drag by hand gives the marking back to where the page is
       await tester.drag(
         find.byType(SingleChildScrollView).last,

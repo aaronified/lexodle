@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_log.dart';
-import 'ui_kit.dart';
 
 /// Where donations go. Change these with `tools/make_donate_qr.py`, which draws
 /// the QR code bundled in `assets/donate/upi-qr.svg` from the same two values.
@@ -64,60 +63,58 @@ class _DonateSectionState extends State<DonateSection> {
       children: [
         Text('free, no ads. chip in by UPI if you like it.', style: dim),
         const SizedBox(height: 8),
-        TonalCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // the code carries its own white ground and quiet border (a QR
-              // code is dark on light whatever the theme), so no colour is
-              // chosen here
-              ClipRRect(
-                key: const ValueKey('donate-qr'),
-                borderRadius: BorderRadius.circular(6),
-                child: SvgPicture.asset(
-                  'assets/donate/upi-qr.svg',
-                  width: 140,
-                  height: 140,
-                  semanticsLabel: 'UPI QR code for $upiId',
-                ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // the code carries its own white ground and quiet border (a QR
+            // code is dark on light whatever the theme), so no colour is
+            // chosen here
+            ClipRRect(
+              key: const ValueKey('donate-qr'),
+              borderRadius: BorderRadius.circular(6),
+              child: SvgPicture.asset(
+                'assets/donate/upi-qr.svg',
+                width: 140,
+                height: 140,
+                semanticsLabel: 'UPI QR code for $upiId',
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: SelectableText(
-                      upiId,
-                      key: const ValueKey('donate-id'),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: SelectableText(
+                    upiId,
+                    key: const ValueKey('donate-id'),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  IconButton(
-                    key: const ValueKey('donate-copy'),
-                    tooltip: 'copy the UPI ID',
-                    onPressed: _copy,
-                    icon: const Icon(Icons.copy, size: 18),
-                  ),
-                ],
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(upiName, style: dim),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const ValueKey('donate-pay'),
-                  onPressed: _pay,
-                  child: const Text('pay with a UPI app'),
                 ),
-              ),
-              if (_note.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(_note, key: const ValueKey('donate-note'), style: dim),
+                IconButton(
+                  key: const ValueKey('donate-copy'),
+                  tooltip: 'copy the UPI ID',
+                  onPressed: _copy,
+                  icon: const Icon(Icons.copy, size: 18),
+                ),
               ],
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(upiName, style: dim),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: const ValueKey('donate-pay'),
+                onPressed: _pay,
+                child: const Text('pay with a UPI app'),
+              ),
+            ),
+            if (_note.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(_note, key: const ValueKey('donate-note'), style: dim),
             ],
-          ),
+          ],
         ),
       ],
     );

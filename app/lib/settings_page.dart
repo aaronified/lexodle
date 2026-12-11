@@ -36,9 +36,17 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   /// One key per section, for the chips at the top to scroll to.
-  final _keys = {
-    for (final n in const ['look', 'play', 'data', 'about']) n: GlobalKey(),
-  };
+  static const _names = [
+    'look',
+    'play',
+    'backup',
+    'updates',
+    'openings',
+    'log',
+    'support',
+    'about',
+  ];
+  final _keys = {for (final n in _names) n: GlobalKey()};
 
   /// Scrolls to a section by its chip. A section that is not on the page (its
   /// step is closed, or its feature is off) is logged and left where it is.
@@ -50,6 +58,7 @@ class _SettingsPageState extends State<SettingsPage> {
       _pinned = name;
       _inView = name;
     });
+    _reveal(name);
     try {
       final ctx = _keys[name]!.currentContext!;
       await Scrollable.ensureVisible(
@@ -84,6 +93,37 @@ class _SettingsPageState extends State<SettingsPage> {
   /// the head of the page).
   String _inView = 'look';
 
+  /// Whether a section is on the page now (a closed step or an unsupported
+  /// feature leaves its section, and so its chip, out).
+  bool _present(String n) => switch (n) {
+    'look' => appState.stepOpen('theme'),
+    'backup' => appState.stepOpen('backup'),
+    'updates' => updatesSupported,
+    'openings' => PrecomputedLocal.supported,
+    'support' => appState.stepOpen('support'),
+    _ => true,
+  };
+
+  /// One key per chip, to bring the marked one into view in the row.
+  final _chipKeys = {for (final n in _names) n: GlobalKey()};
+
+  /// Scrolls the chip row so the marked chip is in view.
+  void _reveal(String name) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        final ctx = _chipKeys[name]?.currentContext;
+        if (ctx == null || !ctx.mounted) return;
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 200),
+        );
+      } catch (e) {
+        appLog.w('settings', 'chip reveal failed ${e.runtimeType}');
+      }
+    });
+  }
+
   /// The chip tapped, kept marked until the player scrolls by hand.
   String? _pinned;
   final _scroll = ScrollController();
@@ -107,7 +147,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (box == null || !box.hasSize) return;
       final top = box.localToGlobal(Offset.zero).dy;
       var now = 'look';
-      for (final n in const ['look', 'play', 'data', 'about']) {
+      for (final n in _names.where(_present)) {
         final r = _keys[n]!.currentContext?.findRenderObject() as RenderBox?;
         if (r != null &&
             r.attached &&
@@ -115,7 +155,10 @@ class _SettingsPageState extends State<SettingsPage> {
           now = n;
         }
       }
-      if (now != _inView) setState(() => _inView = now);
+      if (now != _inView) {
+        setState(() => _inView = now);
+        _reveal(now);
+      }
     } catch (e) {
       appLog.w('settings', 'scroll spy failed ${e.runtimeType}');
     }
@@ -255,18 +298,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   decoration: BoxDecoration(
                     border: Border(bottom: BorderSide(color: c.outlineVariant)),
                   ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
+                  child: _FadingRow(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                     child: Row(
                       children: [
-                        for (final name in const [
-                          'look',
-                          'play',
-                          'data',
-                          'about',
-                        ])
+                        for (final name in _names.where(_present))
                           Padding(
+                            key: _chipKeys[name],
                             padding: const EdgeInsets.only(right: 8),
                             child: InkWell(
                               key: ValueKey('settings-chip-$name'),
@@ -476,32 +514,38 @@ class _SettingsPageState extends State<SettingsPage> {
                               _squishPreview(c, tones),
                             ],
                           ),
-                          // the first of the data sections carries the data chip's key
                           if (appState.stepOpen('backup')) ...[
                             KeyedSubtree(
-                              key: _keys['data'],
+                              key: _keys['backup'],
                               child: const SectionLabel('backup'),
                             ),
-                            const _BackupSection(),
+                            const _SectionCard(child: _BackupSection()),
                           ],
                           if (updatesSupported) ...[
                             KeyedSubtree(
-                              key: appState.stepOpen('backup')
-                                  ? null
-                                  : _keys['data'],
+                              key: _keys['updates'],
                               child: const SectionLabel('updates'),
                             ),
-                            const UpdateSection(),
+                            const _SectionCard(child: UpdateSection()),
                           ],
                           if (PrecomputedLocal.supported) ...[
-                            const SectionLabel('faster openings'),
-                            const PrecomputedSection(),
+                            KeyedSubtree(
+                              key: _keys['openings'],
+                              child: const SectionLabel('faster openings'),
+                            ),
+                            const _SectionCard(child: PrecomputedSection()),
                           ],
-                          const SectionLabel('log'),
-                          const LogSection(),
+                          KeyedSubtree(
+                            key: _keys['log'],
+                            child: const SectionLabel('log'),
+                          ),
+                          const _SectionCard(child: LogSection()),
                           if (appState.stepOpen('support')) ...[
-                            const SectionLabel('support lexodle'),
-                            const DonateSection(),
+                            KeyedSubtree(
+                              key: _keys['support'],
+                              child: const SectionLabel('support lexodle'),
+                            ),
+                            const _SectionCard(child: DonateSection()),
                           ],
                           KeyedSubtree(
                             key: _keys['about'],
@@ -545,6 +589,90 @@ String _plural(int n, String one) => '$n ${n == 1 ? one : '${one}s'}';
 /// Download everything that is saved as a file, or restore it from one. On the
 /// web this is the persistent storage: the browser's own can be cleared at any
 /// time, and a file can be moved to another device.
+/// A sideways scroller whose edges fade where more lies beyond.
+class _FadingRow extends StatefulWidget {
+  const _FadingRow({required this.child, required this.padding});
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  State<_FadingRow> createState() => _FadingRowState();
+}
+
+class _FadingRowState extends State<_FadingRow> {
+  final _c = ScrollController();
+  bool _left = false;
+  bool _right = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _c.addListener(_measure);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _measure() {
+    try {
+      if (!_c.hasClients) return;
+      final p = _c.position;
+      final l = p.pixels > 1;
+      final r = p.pixels < p.maxScrollExtent - 1;
+      if (l != _left || r != _right) {
+        setState(() {
+          _left = l;
+          _right = r;
+        });
+      }
+    } catch (e) {
+      appLog.w('settings', 'chip fade failed ${e.runtimeType}');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // re-measure when the row's size changes (text size, rotation)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _measure();
+    });
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) {
+        final f = r.width <= 0 ? 0.0 : 28 / r.width;
+        // only the alpha matters to the mask
+        final solid = Theme.of(context).colorScheme.onSurface;
+        final clear = solid.withAlpha(0);
+        return LinearGradient(
+          colors: [clear, solid, solid, clear],
+          stops: [0, _left ? f : 0, _right ? 1 - f : 1, 1],
+        ).createShader(r);
+      },
+      child: SingleChildScrollView(
+        controller: _c,
+        scrollDirection: Axis.horizontal,
+        padding: widget.padding,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// One section of the page: a hairline card around its contents.
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FlatCard(
+    children: [Padding(padding: const EdgeInsets.all(12), child: child)],
+  );
+}
+
 class _BackupSection extends StatefulWidget {
   const _BackupSection();
 
