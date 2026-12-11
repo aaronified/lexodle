@@ -1,0 +1,230 @@
+<title>lexodle settings sections</title>
+<meta name="claude:search" content="Mockup of the lexodle word game settings screen: one section for each of look, play, backup, updates, faster openings, log, support and about, each a hairline card, with a scrollable edge-masked chip row. Mobile settings page, dark and light themes, monospace lowercase.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: one sheet; a sticky header with section chips; each section is one hairline card of rows (title + hint left, control right). The app's look: JetBrains Mono, lowercase, flat, pink accent on olive-black (dark) or cream (light). */
+:root {
+  --bg: #fefbe8; --fg: #1d1d11; --dim: #6c6b5e; --outline: #7c7a62; --outlinev: #cac8ae;
+  --primary: #8c4b84; --onprimary: #ffffff; --sel: #dfe8cf; --onsel: #1f2e17; --card: #f6f2dc; --good: #2e7d32;
+  --font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --fs: 14px; --bw: 1px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141409; --fg: #e6e3d1; --dim: #9e9c8d; --outline: #949279; --outlinev: #494833;
+  --primary: #f6b0ea; --onprimary: #4f1c4c; --sel: #2d3a25; --onsel: #d6e6c9; --card: #1b1b0f; --good: #5cb85c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #141409; --fg: #e6e3d1; --dim: #9e9c8d; --outline: #949279; --outlinev: #494833;
+  --primary: #f6b0ea; --onprimary: #4f1c4c; --sel: #2d3a25; --onsel: #d6e6c9; --card: #1b1b0f; --good: #5cb85c; color-scheme: dark; }
+/* high contrast: full-strength text, hard borders, no dim greys */
+:root[data-contrast="on"] { --bw: 2px; --dim: var(--fg); --outlinev: var(--outline); --outline: var(--fg); --card: var(--bg); }
+:root[data-contrast="on"][data-eff="dark"] { --bg: #000; --fg: #fff; --primary: #ffc2f4; --sel: #fff; --onsel: #000; }
+:root[data-contrast="on"][data-eff="light"] { --bg: #fff; --fg: #000; --primary: #5b1654; --sel: #000; --onsel: #fff; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: var(--fs); line-height: 1.45; text-transform: lowercase;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.app { max-width: 480px; margin: 0 auto; padding-bottom: 48px; }
+header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; padding-top: 12px; border-bottom: var(--bw) solid var(--outlinev); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.top { display: flex; align-items: center; }
+h1 { flex: 1; margin: 0; font-size: 1.7em; font-weight: 700; }
+.x { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--fg); font: inherit; font-size: 1.6em; cursor: pointer; }
+.chips { display: flex; gap: 8px; padding: 8px 0 12px; overflow-x: auto; scrollbar-width: none; }
+.chip { flex: none; padding: 6px 14px; border: var(--bw) solid var(--outline); border-radius: 999px; background: none; color: var(--fg); font: inherit; font-size: .9em; cursor: pointer; }
+.chip.on { background: var(--sel); color: var(--onsel); border-color: var(--sel); font-weight: 700; }
+section { padding-top: 28px; scroll-margin-top: 110px; }
+.cap { font-size: .8em; letter-spacing: 2px; color: var(--dim); margin: 0 0 8px 2px; }
+.group { border: var(--bw) solid var(--outlinev); border-radius: 6px; background: var(--card); overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; width: 100%; background: none; border: 0; border-top: var(--bw) solid var(--outlinev); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.row:first-child { border-top: 0; }
+.row .t { flex: 1; min-width: 0; }
+.row .t b { display: block; font-weight: 700; }
+.row .t span { display: block; color: var(--dim); font-size: .86em; margin-top: 2px; }
+.row .go { color: var(--dim); font-size: 1.3em; }
+.row.off { opacity: .5; pointer-events: none; }
+.sw { width: 44px; height: 24px; border-radius: 12px; border: 2px solid var(--outline); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; top: 4px; left: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--outline); transition: left .12s; }
+.sw.on { background: var(--primary); border-color: var(--primary); } .sw.on::after { left: 22px; background: var(--onprimary); }
+.seg { display: flex; padding: 4px; gap: 4px; border-bottom: var(--bw) solid var(--outlinev); }
+.seg button { flex: 1; height: 42px; border: 0; border-radius: 4px; background: none; color: var(--fg); font: inherit; cursor: pointer; }
+.seg button.on { background: var(--sel); color: var(--onsel); font-weight: 700; }
+.sizes button { font-weight: 700; }
+.preview { padding: 12px 14px; border-top: var(--bw) solid var(--outlinev); color: var(--dim); }
+.preview b { color: var(--fg); }
+.btns { display: flex; gap: 8px; padding: 10px; }
+.btn { flex: 1; min-height: 48px; border: var(--bw) solid var(--outline); border-radius: 4px; background: none; color: var(--primary); font: inherit; font-weight: 700; letter-spacing: 1px; cursor: pointer; }
+.btn.solid { background: var(--primary); color: var(--onprimary); border-color: var(--primary); }
+.ver { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 14px; border-bottom: var(--bw) solid var(--outlinev); }
+.ver b { font-size: 1.1em; } .ver span { color: var(--good); font-size: .86em; }
+.boards { display: flex; gap: 10px; padding: 12px 14px 14px; border-top: var(--bw) solid var(--outlinev); }
+.bd { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.bd i { display: flex; gap: 3px; height: 15px; }
+.bd i u { flex: 1; border-radius: 2px; background: var(--outlinev); text-decoration: none; }
+.bd i u.g { background: var(--good); } .bd i u.y { background: #d9a800; }
+.bd.full i { height: 26px; }
+.bd small { color: var(--dim); font-size: .75em; margin-top: 4px; }
+.foot { margin-top: 28px; color: var(--dim); font-size: .8em; text-align: center; }
+.toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 4px; transition: .15s; z-index: 20; max-width: calc(100% - 32px); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* the chip row scrolls, and fades at the edge that has more behind it */
+.chips { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+.chips.more-l { --fl: 28px; } .chips.more-r { --fr: 28px; }
+.txt { padding: 12px 14px 0; color: var(--dim); margin: 0; }
+.txt a { color: var(--primary); text-decoration: underline; cursor: pointer; }
+.split { display: flex; gap: 8px; padding: 0 10px 10px; }
+.qr { display: block; margin: 14px auto 8px; width: 176px; height: 176px; padding: 10px; background: #fff; border-radius: 8px; }
+.qr svg { display: block; width: 100%; height: 100%; }
+.id { display: flex; align-items: center; gap: 8px; padding: 6px 14px 0; font-weight: 700; }
+.id span { flex: 1; } .id button { background: none; border: 0; color: var(--dim); font: inherit; font-size: 1.2em; cursor: pointer; }
+</style>
+<div class="app">
+  <header>
+    <div class="top"><h1>settings</h1><button class="x" id="close" aria-label="close">×</button></div>
+    <nav class="chips" id="chips" aria-label="sections">
+      <button class="chip on" data-to="look">look</button>
+      <button class="chip" data-to="play">play</button>
+      <button class="chip" data-to="backup">backup</button>
+      <button class="chip" data-to="updates">updates</button>
+      <button class="chip" data-to="openings">openings</button>
+      <button class="chip" data-to="log">log</button>
+      <button class="chip" data-to="support">support</button>
+      <button class="chip" data-to="about">about</button>
+    </nav>
+  </header>
+
+  <section id="look">
+    <p class="cap">look</p>
+    <div class="group">
+      <div class="seg" id="theme" role="group" aria-label="theme">
+        <button data-v="light">light</button><button data-v="dark" class="on">dark</button><button data-v="system">system</button>
+      </div>
+      <button class="row" id="black" role="switch" aria-checked="false"><div class="t"><b>true black</b><span>pure #000000 when dark, for oled screens</span></div><i class="sw"></i></button>
+      <button class="row" id="contrast" role="switch" aria-checked="false"><div class="t"><b>high contrast</b><span>full-strength text, hard borders, no grey</span></div><i class="sw"></i></button>
+      <div class="seg sizes" id="size" role="group" aria-label="text size" style="border-top:var(--bw) solid var(--outlinev);border-bottom:0">
+        <button data-v="12" style="font-size:12px">small</button><button data-v="14" class="on" style="font-size:14px">normal</button><button data-v="16" style="font-size:16px">large</button><button data-v="19" style="font-size:19px">huge</button>
+      </div>
+      <div class="preview"><b>text size</b> applies everywhere. <span id="sample">tares: two of a, r, e are in the word.</span></div>
+    </div>
+  </section>
+
+  <section id="play">
+    <p class="cap">play</p>
+    <div class="group">
+      <button class="row sw-row" role="switch" aria-checked="true"><div class="t"><b>vibrate on press</b><span>a tap of feedback on phones</span></div><i class="sw on"></i></button>
+      <button class="row sw-row" role="switch" aria-checked="true"><div class="t"><b>sound</b><span>the crack of a heart in lockdown</span></div><i class="sw on"></i></button>
+      <button class="row" data-toast="reminders remain as they are"><div class="t"><b>reminders</b><span>a ping when your dailies open</span></div><span class="go">›</span></button>
+      <button class="row" id="squish" role="switch" aria-checked="true"><div class="t"><b>squish past rows</b><span>quartet and relay: guessed rows shrink to thin strips</span></div><i class="sw on"></i></button>
+      <div class="boards" aria-hidden="true">
+        <div class="bd"><i><u class="g"></u><u></u><u class="y"></u><u></u><u></u></i><i><u></u><u class="g"></u><u></u><u></u><u class="y"></u></i><i style="height:26px"><u></u><u></u><u></u><u></u><u></u></i><small id="bl">squished: all boards fit</small></div>
+        <div class="bd"><i><u class="y"></u><u></u><u></u><u class="g"></u><u></u></i><i><u></u><u></u><u class="g"></u><u></u><u class="y"></u></i><i style="height:26px"><u></u><u></u><u></u><u></u><u></u></i><small>&nbsp;</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="backup">
+    <p class="cap">backup</p>
+    <div class="group">
+      <p class="txt">your progress lives on this device. keep a copy. <a data-toast="learn more remains as it is">learn more ›</a></p>
+      <div class="btns"><button class="btn" data-toast="backup remains as it is">download</button><button class="btn" data-toast="backup remains as it is">upload</button></div>
+      <div class="btns" style="padding-top:0"><button class="btn" data-toast="backup remains as it is">save a backup to downloads</button></div>
+    </div>
+  </section>
+
+  <section id="updates">
+    <p class="cap">updates</p>
+    <div class="group">
+      <div class="ver"><b>version 0.17.3</b></div>
+      <p class="txt" style="padding-bottom:0">check for a new version. <a data-toast="learn more remains as it is">learn more ›</a></p>
+      <div class="btns"><button class="btn" data-toast="updates remain as they are">check for updates</button></div>
+      <button class="row sw-row" role="switch" aria-checked="true"><div class="t"><b>also back up to downloads</b><span>a copy outside the app, kept after any update</span></div><i class="sw on"></i></button>
+      <button class="row sw-row" role="switch" aria-checked="true"><div class="t"><b>check automatically</b><span>at every launch, with a toast if one is out</span></div><i class="sw on"></i></button>
+    </div>
+  </section>
+
+  <section id="openings">
+    <p class="cap">faster openings</p>
+    <div class="group">
+      <p class="txt" style="padding-bottom:12px">the first guess of every list, scored ahead: nothing waits.</p>
+      <button class="row" data-toast="downloads remain as they are"><div class="t"><b>english</b><span>download 2.9 mb</span></div><span class="go">›</span></button>
+    </div>
+  </section>
+
+  <section id="log">
+    <p class="cap">log</p>
+    <div class="group">
+      <p class="txt">what the app did, to send with a problem report.</p>
+      <p class="txt" style="padding-bottom:12px">9 lines since this start</p>
+      <div class="btns"><button class="btn" data-toast="the log remains as it is">view this run</button></div>
+      <div class="split"><button class="btn" data-toast="the log remains as it is">export this run</button><button class="btn" data-toast="the log remains as it is">export everything</button></div>
+    </div>
+  </section>
+
+  <section id="support">
+    <p class="cap">support lexodle</p>
+    <div class="group">
+      <p class="txt">free, no ads. chip in by upi if you like it.</p>
+      <div class="qr" id="qr" aria-hidden="true"></div>
+      <div class="id"><span>das.arani@pingpay</span><button aria-label="copy" data-toast="copied">⧉</button></div>
+      <p class="txt" style="padding-top:2px">Arani Das</p>
+      <div class="btns"><button class="btn solid" data-toast="support remains as it is">pay with a upi app</button></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <p class="cap">about</p>
+    <div class="group">
+      <button class="row" data-toast="what's new remains as it is"><div class="t"><b>what's new</b><span>what changed in this version</span></div><span class="go">›</span></button>
+      <button class="row" data-toast="about remains as it is"><div class="t"><b>about and licences</b></div><span class="go">›</span></button>
+    </div>
+    <p class="foot">lexodle 0.17.3</p>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const R = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const mq = matchMedia('(prefers-color-scheme: dark)');
+let theme = 'dark', black = false, contrast = false;
+function apply() {
+  const dark = theme === 'dark' || (theme === 'system' && mq.matches);
+  R.dataset.theme = dark ? 'dark' : 'light';
+  R.dataset.eff = dark ? 'dark' : 'light';
+  R.dataset.contrast = contrast ? 'on' : 'off';
+  if (dark && black && !contrast) { R.style.setProperty('--bg', '#000'); R.style.setProperty('--card', '#0b0b06'); }
+  else { R.style.removeProperty('--bg'); R.style.removeProperty('--card'); }
+  $('#black').classList.toggle('off', !dark);
+}
+let timer; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(timer); timer = setTimeout(() => e.classList.remove('show'), 1800); }
+function flip(row, on) { row.setAttribute('aria-checked', on); row.querySelector('.sw').classList.toggle('on', on); }
+$$('#theme button').forEach(b => b.onclick = () => { theme = b.dataset.v; $$('#theme button').forEach(x => x.classList.toggle('on', x === b)); apply(); });
+$('#black').onclick = () => { black = !black; flip($('#black'), black); apply(); };
+$('#contrast').onclick = () => { contrast = !contrast; flip($('#contrast'), contrast); apply(); };
+$$('#size button').forEach(b => b.onclick = () => { R.style.setProperty('--fs', b.dataset.v + 'px'); $$('#size button').forEach(x => x.classList.toggle('on', x === b)); });
+$$('.sw-row').forEach(r => r.onclick = () => flip(r, r.getAttribute('aria-checked') !== 'true'));
+$('#squish').onclick = () => {
+  const on = $('#squish').getAttribute('aria-checked') !== 'true'; flip($('#squish'), on);
+  $$('.boards .bd i').forEach(i => { if (i.style.height !== '26px') i.style.height = on ? '' : '26px'; });
+  $('#bl').textContent = on ? 'squished: all boards fit' : 'full size: the page scrolls';
+};
+$$('[data-toast]').forEach(b => b.onclick = () => toast(b.dataset.toast));
+$('#close').onclick = () => toast('settings closes here');
+mq.addEventListener?.('change', apply);
+// a stand-in for the qr code (the app draws the real one)
+(function () { let s = '<svg viewBox="0 0 25 25" shape-rendering="crispEdges">', x = 7;
+  const eye = (a, b) => { s += `<rect x="${a}" y="${b}" width="7" height="7" fill="#000"/><rect x="${a+1}" y="${b+1}" width="5" height="5" fill="#fff"/><rect x="${a+2}" y="${b+2}" width="3" height="3" fill="#000"/>`; };
+  for (let i = 0; i < 25; i++) for (let j = 0; j < 25; j++) { x = (x * 73 + 11) % 101; const inEye = (i < 8 && j < 8) || (i < 8 && j > 16) || (i > 16 && j < 8); if (!inEye && x % 2) s += `<rect x="${j}" y="${i}" width="1" height="1" fill="#000"/>`; }
+  eye(0, 0); eye(18, 0); eye(0, 18); $('#qr').innerHTML = s + '</svg>'; })();
+// the chip row: the marked chip is kept in view, and the row fades at the edge with more behind it
+const row = $('#chips');
+function edges() { row.classList.toggle('more-l', row.scrollLeft > 4); row.classList.toggle('more-r', row.scrollLeft + row.clientWidth < row.scrollWidth - 4); }
+row.addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges); edges();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mark(id) { $$('.chip').forEach(c => { const on = c.dataset.to === id; c.classList.toggle('on', on); if (on) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); }); }
+let pinned = null;
+$$('.chip').forEach(c => c.onclick = () => { pinned = c.dataset.to; mark(pinned); $('#' + pinned).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+addEventListener('wheel', () => pinned = null, { passive: true }); addEventListener('touchmove', () => pinned = null, { passive: true });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !pinned) mark(e.target.id); }), { rootMargin: '-120px 0px -65% 0px' });
+$$('section').forEach(s => io.observe(s)); apply();
+</script>
