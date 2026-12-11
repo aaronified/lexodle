@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.2
+
 - collected words: a lighter bookmark on every tile
   Each tile of the collected grid carried a full button with a tooltip and a listener of its own. A tile has a light bookmark now, and the grid draws about a quarter faster.
 - Added: the time a game took is on its end screen (also in the review and the history), and each step of the review shows the time that guess took, in seconds, minutes or hours. Games played before show a dash for the steps.
