@@ -355,7 +355,7 @@ void main() {
       game(j)[1] = -1;
       refuses(j, 'a time before the epoch');
       j = good();
-      guess(j).add(1);
+      guess(j).addAll([1, 1]);
       refuses(j, 'a guess row that is too long');
       j = good();
       guess(j)[3] = 500;
@@ -976,4 +976,16 @@ void main() {
       expect(rowsOf.first.risk, isNotNull, reason: 'the analysis had landed');
     });
   });
+
+  test(
+    'a guess keeps the time its step took, and one saved without it reads',
+    () {
+      const g = GuessRow(game: 0, n: 0, word: 'slate', skill: 90, ms: 21400);
+      expect(GuessRow.fromAny(g.toRow())!.ms, 21400);
+      expect(GuessRow.fromJson(g.toJson())!.ms, 21400);
+      const old = GuessRow(game: 0, n: 0, word: 'slate', skill: 90);
+      expect(old.toRow().length, 13);
+      expect(GuessRow.fromAny(old.toRow())!.ms, isNull);
+    },
+  );
 }

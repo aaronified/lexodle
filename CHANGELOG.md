@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Added: the time a game took is on its end screen (also in the review and the history), and each step of the review shows the time that guess took, in seconds, minutes or hours. Games played before show a dash for the steps.
+
 ## 0.17.1
 
 - Fixed: a game that paid lex was refused when the app was opened again, so it left the history (and a reopened daily showed no achievements). Those games are read again, and the ones already dropped are restored from the copy the app kept.
