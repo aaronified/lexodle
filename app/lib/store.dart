@@ -1276,7 +1276,11 @@ final achievements = <Achievement>[
     'equation speed',
     (n) => 'win an equation game in $n guesses or fewer',
     'fastestEquation',
-    _lv([5, 4, 3, 2], ['quick sum', 'sharp sum', 'fast sum', 'in a flash']),
+    _lv(
+      [5, 4, 3, 2],
+      ['quick sum', 'sharp sum', 'fast sum', 'in a flash'],
+      topLex: 20,
+    ),
     hit: (r, t) => r.won && r.used <= t,
     smaller: true,
     mode: GameMode.equations,
@@ -1421,7 +1425,11 @@ final achievements = <Achievement>[
     'mastermind speed',
     (n) => 'win a mastermind game in $n guesses or fewer',
     'fastestMastermind',
-    _lv([6, 5, 4, 3], ['swift catch', 'sharp catch', 'fast catch', 'blink']),
+    _lv(
+      [6, 5, 4, 3],
+      ['swift catch', 'sharp catch', 'fast catch', 'blink'],
+      topLex: 20,
+    ),
     hit: (r, t) => r.won && r.used <= t,
     smaller: true,
     mode: GameMode.mastermind,
@@ -2144,24 +2152,6 @@ final achievements = <Achievement>[
     const [Level(Medal.platinum, 1, 'baton pass', lex: 15)],
     mode: GameMode.relay,
   ),
-  Achievement.leveled(
-    'once_mind',
-    'sparkles',
-    'mind reader',
-    (n) => 'win a mastermind game in 3 guesses or fewer',
-    'onceMind',
-    const [Level(Medal.platinum, 1, 'mind reader', lex: 15)],
-    mode: GameMode.mastermind,
-  ),
-  Achievement.leveled(
-    'once_equation',
-    'diamond',
-    'two to solve',
-    (n) => 'win an equation game in 2 guesses or fewer',
-    'onceEquation',
-    const [Level(Medal.platinum, 1, 'two to solve', lex: 20)],
-    mode: GameMode.equations,
-  ),
 ];
 
 /// The learn achievements of [m]: the same for every mode, each counted on its
@@ -2361,8 +2351,14 @@ String _timeText(int n) => n < 60
     : '${n ~/ 60}:${(n % 60).toString().padLeft(2, '0')}';
 
 /// Bronze, silver, gold and platinum levels at these targets.
-List<Level> _lv(List<int> targets, List<String> names) => [
-  for (final (i, t) in targets.indexed) Level(Medal.values[i], t, names[i]),
+List<Level> _lv(List<int> targets, List<String> names, {int? topLex}) => [
+  for (final (i, t) in targets.indexed)
+    Level(
+      Medal.values[i],
+      t,
+      names[i],
+      lex: i == targets.length - 1 ? topLex : null,
+    ),
 ];
 
 /// How many levels there are to earn in all.
@@ -2806,8 +2802,6 @@ final metrics = <String, Metric>{
   'onceThirdEye': _count(_blindOnly, (r) => r.won && r.used <= 3),
   'onceFour': _count(_quartetOnly, (r) => r.won && r.used <= 6),
   'onceBaton': _count(_relayOnly, (r) => r.won && r.used <= 6),
-  'onceMind': _count(_mastermindOnly, (r) => r.won && r.used <= 3),
-  'onceEquation': _count(_equationsOnly, (r) => r.won && r.used <= 2),
   for (final p in playstyles) 'style_${p.id}': _style(p.id),
   'styleChanges': _count(_anyMode, (r) => r.styleChanged),
   'stylesWorn': Metric(

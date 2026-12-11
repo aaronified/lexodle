@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Two one-off achievements folded into their top tier
+  Mind reader (mastermind in 3) and two to solve (equations in 2) asked for what the top tier of mastermind speed (blink) and of equation speed (in a flash) already did. They are gone, and those two top tiers now pay 20 lex, as these wins are very lucky. What was earned stays paid.
+
 ## 0.17.4
 
 - Settings: every section has its own chip and card
