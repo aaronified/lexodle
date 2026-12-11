@@ -54,7 +54,8 @@ double lexMultiplier(GameMode? m) => switch (m) {
 int lexValue(Achievement a) {
   if (a.levels.isEmpty) return medalValue(Medal.bronze);
   final l = a.levels[a.level];
-  return l.lex ?? (medalValue(l.medal) * lexMultiplier(a.tag)).round();
+  return l.lex ??
+      ((l.base ?? medalValue(l.medal)) * lexMultiplier(a.tag)).round();
 }
 
 /// What level [i] of [a] pays.

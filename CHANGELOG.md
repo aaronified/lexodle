@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Four one-off achievements folded into their tiers
+  Mind reader, two to solve, third eye and lightning asked for what a tier already did, only stricter. They are gone. The top tier of mastermind speed, equation speed, blind speed and fastest time now pays 10 lex before its mode's multiplier (20 in blind), as these wins are very lucky. Every other tier pays 1, 2, 3 and 5. What was earned stays paid.
 - Locking greens says so when there are none
   A double tap on the guesses with no green found yet now says "no greens to lock" instead of "all greens are locked".
 - A finished daily opened again shows its time
