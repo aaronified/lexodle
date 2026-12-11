@@ -8,6 +8,7 @@ it to the version.
 ## Unreleased
 
 - Added: the time a game took is on its end screen (also in the review and the history), and each step of the review shows the time that guess took, in seconds, minutes or hours. Games played before show a dash for the steps.
+- Fixed: tapping the settings cog again while settings was open stacked another settings page on top; one back now closes it.
 
 ## 0.17.1
 

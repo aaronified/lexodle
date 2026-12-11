@@ -6,6 +6,24 @@ import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show topBarShadow;
 
+/// Opens the settings page, once: while it is the page on top, another tap on
+/// a settings button does nothing, instead of stacking another one over it.
+Future<void> openSettings(BuildContext context) async {
+  try {
+    final navigator = Navigator.of(context);
+    Route<dynamic>? top;
+    // (a predicate that says yes at once pops nothing: it only shows the top)
+    navigator.popUntil((r) {
+      top = r;
+      return true;
+    });
+    if (top?.settings.name == Routes.settings) return;
+    await navigator.pushNamed(Routes.settings);
+  } catch (e) {
+    appLog.w('settings', 'could not open: ${e.runtimeType}');
+  }
+}
+
 /// The settings button, top right of every tab and secondary page (the game
 /// screens and the tutorials have their own corner buttons).
 class SettingsButton extends StatelessWidget {
@@ -21,13 +39,7 @@ class SettingsButton extends StatelessWidget {
       key: const ValueKey('settings-button'),
       tooltip: 'settings',
       icon: TablerIcon('settings', size: 24, color: c.onSurface),
-      onPressed: () {
-        try {
-          Navigator.pushNamed(context, Routes.settings);
-        } catch (e) {
-          appLog.w('settings', 'could not open: ${e.runtimeType}');
-        }
-      },
+      onPressed: () => openSettings(context),
     );
     if (!floating) return button;
     return Container(
