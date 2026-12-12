@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/daily.dart';
 import 'package:lexodle/words.dart';
 
 void main() {
@@ -7,6 +8,12 @@ void main() {
   test(
     'the English keyboard has a to z only, and accents are typed plain',
     () async {
+      dailyClock = () => DateTime.utc(2026, 12, 14, 6);
+      WordBank.clearCache();
+      addTearDown(() {
+        dailyClock = DateTime.now;
+        WordBank.clearCache();
+      });
       final langs = await WordBank.languages();
       final en = await WordBank.load(langs.firstWhere((l) => l.code == 'en'));
       for (final n in [4, 5, 6, 7, 8]) {
@@ -31,4 +38,17 @@ void main() {
       expect(fr.resolve('ecole'), 'ecole');
     },
   );
+  test('before 14 dec 2026 the pools keep the loan words', () async {
+    dailyClock = () => DateTime.utc(2026, 12, 13, 6);
+    WordBank.clearCache();
+    addTearDown(() {
+      dailyClock = DateTime.now;
+      WordBank.clearCache();
+    });
+    final langs = await WordBank.languages();
+    final en = await WordBank.load(langs.firstWhere((l) => l.code == 'en'));
+    expect(en.valid, contains('aperçu'));
+    final de = await WordBank.load(langs.firstWhere((l) => l.code == 'de'));
+    expect(de.letters(5), contains('é'));
+  });
 }

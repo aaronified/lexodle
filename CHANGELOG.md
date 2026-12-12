@@ -9,7 +9,7 @@ it to the version.
 
 - Typing naive counts as naïve when that is the answer, and the earlier guesses are marked as if it were plain
 
-- From 14 December no daily has a word with a letter its language has no key for, and those words leave guesses and free play
+- From 14 December 2026 the pools hold only words a language's keyboard can type: no daily answer, guess or free-play word has a letter outside its language's own
 
 ## 0.17.5
 

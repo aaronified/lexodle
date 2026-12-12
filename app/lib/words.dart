@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'modes.dart' show Draw;
 import 'own_letters.dart';
-import 'retired_words.dart' show removedWords;
+import 'retired_words.dart' show ownLettersOnly, removedWords;
 
 class Language {
   const Language(
@@ -187,7 +187,11 @@ class WordBank {
   Set<String> letters(int length) => {
     for (final w in _words[length] ?? const <String>[])
       for (final ch in w.split(''))
-        if (anyChar || ownLetter(language.code, ch)) ch,
+        if (anyChar ||
+            (ownLettersOnly()
+                ? ownLetter(language.code, ch)
+                : language.code != 'en' || ownLetter('en', ch)))
+          ch,
   };
 
   Map<String, String>? _folds;
@@ -224,6 +228,9 @@ class WordBank {
   }
 
   static final _cache = <String, WordBank>{};
+
+  /// Forgets the loaded banks, so the next load reads the lists again (tests).
+  static void clearCache() => _cache.clear();
   static List<Language>? _languages;
 
   /// The languages, once they have been loaded (null before).
@@ -270,8 +277,9 @@ class WordBank {
     // and the words with a letter the language has no key for
     final out = {
       ...removedWords(lang.code),
-      for (final w in valid)
-        if (!ownWord(lang.code, w)) w,
+      if (ownLettersOnly())
+        for (final w in valid)
+          if (!ownWord(lang.code, w)) w,
     };
     if (out.isEmpty || !valid.any(out.contains)) {
       return _cache[lang.code] = full;

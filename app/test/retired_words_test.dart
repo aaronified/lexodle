@@ -11,6 +11,10 @@ void main() {
   abbreviationsMain();
   laterMain();
   late WordBank en;
+  tearDown(() {
+    dailyClock = DateTime.now;
+    WordBank.clearCache();
+  });
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -213,6 +217,8 @@ void laterMain() {
   test(
     'from 14 dec no language draws a loan letter, and has a key for each',
     () async {
+      dailyClock = () => DateTime.utc(2026, 12, 14, 6);
+      WordBank.clearCache();
       for (final l in await WordBank.languages()) {
         final bank = await WordBank.load(l);
         for (var len = 4; len <= 8; len++) {

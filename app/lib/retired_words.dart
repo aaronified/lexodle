@@ -1,3 +1,4 @@
+import 'daily.dart' show dailyDate;
 import 'own_letters.dart';
 import 'retired_abbreviations.dart';
 
@@ -43,6 +44,10 @@ const retiredEnglishLater = <String>{
 /// for (naïve, café in English; see [ownLetters]) as its answer. Earlier
 /// dailies keep the draw they had.
 const dailyRetireFromAccented = '2026-12-14';
+
+/// Whether the pools hold only the words a language's keyboard can type: from
+/// [dailyRetireFromAccented], on the calendar of the daily.
+bool ownLettersOnly() => dailyDate().compareTo(dailyRetireFromAccented) >= 0;
 
 /// Whether [word] may not be the answer of the daily of [date] in the language
 /// [code]: the g-dropped English words from [dailyRetireFrom]; from
