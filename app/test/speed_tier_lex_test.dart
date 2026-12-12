@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/lex.dart';
+import 'package:lexodle/medal.dart';
 import 'package:lexodle/store.dart';
 
 void main() {
@@ -17,8 +18,27 @@ void main() {
         expect(a.count, 4, reason: id);
         expect(lexValueAt(a, a.count - 1), top, reason: id);
       }
-      final plain = achievementById('relay_fast')!;
-      expect(lexValueAt(plain, 3), (5 * 1.5).round());
+      // a level that is rare in real play pays more than its medal
+      final luck = achievementById('luck')!;
+      expect(lexValueAt(luck, 3), 10);
+      expect(lexValueAt(luck, 0), 1);
+      final relay = achievementById('relay_fast')!;
+      expect(lexValueAt(relay, 3), (11 * 1.5).round());
+      // every level pays at least its medal and never less than the one below
+      for (final a in achievements) {
+        var last = 0;
+        for (var i = 0; i < a.count; i++) {
+          final v = lexValueAt(a, i);
+          if (a.levels[i].lex != null) continue;
+          expect(v, greaterThanOrEqualTo(last), reason: '${a.id} $i');
+          expect(
+            v,
+            greaterThanOrEqualTo(medalValue(a.levels[i].medal)),
+            reason: '${a.id} $i',
+          );
+          last = v;
+        }
+      }
       final eq = achievementById('equation_fast')!;
       expect([for (var i = 0; i < 3; i++) lexValueAt(eq, i)], [1, 2, 3]);
     },

@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Lex follows how rare a level is
+  A level that real play rarely reaches pays more than its medal (1, 2, 3, 5 at the least, 20 at the most), measured over 330 games: the one-shot and top-tier wins pay the most. Levels the measure has no games for keep the medal's lex.
 - Four one-off achievements folded into their tiers
   Mind reader, two to solve, third eye and lightning asked for what a tier already did, only stricter. They are gone. The top tier of mastermind speed, equation speed, blind speed and fastest time now pays 10 lex before its mode's multiplier (20 in blind), as these wins are very lucky. Every other tier pays 1, 2, 3 and 5. What was earned stays paid.
 - Locking greens says so when there are none
