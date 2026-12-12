@@ -7,9 +7,9 @@ it to the version.
 
 ## Unreleased
 
-- Typing naive counts as naïve (and cafe as café) when that is the answer, and the earlier guesses are marked as if it were plain
+- Typing naive counts as naïve when that is the answer, and the earlier guesses are marked as if it were plain
 
-- From 14 December no English daily has an accented word as its answer
+- From 14 December no daily has a word with a letter its language has no key for, and those words leave guesses and free play
 
 ## 0.17.5
 

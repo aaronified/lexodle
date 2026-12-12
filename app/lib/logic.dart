@@ -41,25 +41,16 @@ Set<String> ruledOut(
   };
 }
 
-/// [w] without the accents of the letters English borrows (café is cafe).
-String plainSpelling(String w) {
-  const from = 'àáâãäåāçćčèéêëēìíîïīñńòóôõöøōùúûüūýÿžśšł';
-  const to = 'aaaaaaaccceeeeeiiiiinnooooooouuuuuyyzssl';
-  final b = StringBuffer();
-  for (final ch in w.split('')) {
-    final i = from.indexOf(ch);
-    b.write(i < 0 ? ch : to[i]);
-  }
-  return b.toString();
-}
+/// [w] as it is scored: `naïve` is `naive`, the one English word whose plain
+/// spelling is a word too, so the keyboard (a to z) could not type it.
+String plainSpelling(String w) => w == 'naïve' ? 'naive' : w;
 
 /// Two-pass scoring: greens first, then yellows limited by remaining counts.
 /// With [blind] the marks are only counted: the same marks, greens first, then
 /// yellows, then absents, so two guesses with as many right and as many
 /// elsewhere give the same marks whichever letters they are on.
 ///
-/// With [plain] an accent counts for nothing (naïve is naive): the English
-/// keyboard has none, so an accented answer is scored as its plain spelling.
+/// With [plain] (English) `naïve` is scored as `naive`.
 List<Mark> evaluate(
   String target,
   String guess, {

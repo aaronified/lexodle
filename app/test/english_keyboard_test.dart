@@ -16,17 +16,18 @@ void main() {
           reason: '$n letters',
         );
       }
-      // an accented word whose plain spelling is not a word is typed plain
-      expect(en.valid, contains('aperçu'));
-      expect(en.valid, isNot(contains('apercu')));
-      expect(en.resolve('apercu'), 'aperçu');
+      // a word with a letter the keyboard has no key for is in no pool
+      expect(en.valid, isNot(contains('aperçu')));
+      expect(en.valid, isNot(contains('naïve')));
+      expect(en.valid, contains('naive'));
       // when the plain spelling is a word, that is what is typed
       expect(en.resolve('cafe'), 'cafe');
       expect(en.resolve('crane'), 'crane');
       expect(en.resolve('zzzzz'), 'zzzzz');
-      // other languages keep their own letters
+      // other languages keep their own letters, and no others
       final fr = await WordBank.load(langs.firstWhere((l) => l.code == 'fr'));
-      expect(fr.letters(5).any((c) => !RegExp('^[a-z]\$').hasMatch(c)), isTrue);
+      expect(fr.letters(5), contains('é'));
+      expect(fr.letters(5), isNot(contains('ñ')));
       expect(fr.resolve('ecole'), 'ecole');
     },
   );

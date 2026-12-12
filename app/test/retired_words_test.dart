@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/logic.dart';
+import 'package:lexodle/own_letters.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/retired_abbreviations.dart';
 import 'package:lexodle/retired_words.dart';
@@ -178,7 +179,6 @@ void laterMain() {
     expect(en.resolve('naive', answers: ['naïve']), 'naïve');
     expect(en.resolve('naive', answers: ['naive']), 'naive');
     expect(en.resolve('naive'), 'naive');
-    expect(en.resolve('cafe', answers: ['café']), 'café');
     expect(en.resolve('child', answers: ['naïve']), 'child');
   });
 
@@ -209,4 +209,26 @@ void laterMain() {
     expect(m('naïve', 'knave', plain: true), 'appcc');
     expect(Board('naïve', plain: true).apply('naive'), isTrue);
   });
+
+  test(
+    'from 14 dec no language draws a loan letter, and has a key for each',
+    () async {
+      for (final l in await WordBank.languages()) {
+        final bank = await WordBank.load(l);
+        for (var len = 4; len <= 8; len++) {
+          for (final ch in bank.letters(len)) {
+            expect(ownLetter(l.code, ch), isTrue, reason: '${l.code} $ch');
+          }
+          for (final w in bank.guessable(len)) {
+            expect(ownWord(l.code, w), isTrue, reason: '${l.code} $w');
+          }
+        }
+        for (final w in bank.daily.answers(5).take(3000)) {
+          if (!ownWord(l.code, w)) {
+            expect(retiredAnswer(l.code, w, '2026-12-14'), isTrue, reason: w);
+          }
+        }
+      }
+    },
+  );
 }

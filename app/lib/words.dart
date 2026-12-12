@@ -3,8 +3,8 @@ import 'dart:math' show exp, max;
 
 import 'package:flutter/services.dart';
 
-import 'logic.dart' show plainSpelling;
 import 'modes.dart' show Draw;
+import 'own_letters.dart';
 import 'retired_words.dart' show removedWords;
 
 class Language {
@@ -187,10 +187,8 @@ class WordBank {
   Set<String> letters(int length) => {
     for (final w in _words[length] ?? const <String>[])
       for (final ch in w.split(''))
-        if (anyChar || language.code != 'en' || _plain.hasMatch(ch)) ch,
+        if (anyChar || ownLetter(language.code, ch)) ch,
   };
-
-  static final _plain = RegExp('[a-z]');
 
   Map<String, String>? _folds;
 
@@ -198,13 +196,12 @@ class WordBank {
   /// typed without it: `cafe` is `café` when `cafe` is not itself a word. Any
   /// other typed word is itself.
   ///
-  /// When one of the [answers] is that accented word, the plain spelling is the
-  /// answer even if it is a word itself (`naive` is `naïve`): the keyboard has
-  /// no accent, so the answer could not be typed otherwise.
+  /// When one of the [answers] is `naïve`, `naive` is it, though a word itself:
+  /// the keyboard has no accent, so the answer could not be typed otherwise.
   String resolve(String typed, {Iterable<String> answers = const []}) {
     if (anyChar || language.code != 'en') return typed;
     for (final a in answers) {
-      if (a != typed && _fold(a) == typed) return a;
+      if (a == 'naïve' && typed == 'naive') return a;
     }
     if (valid.contains(typed)) return typed;
     final folds = _folds ??= {
@@ -215,7 +212,16 @@ class WordBank {
     return folds[typed] ?? typed;
   }
 
-  static String _fold(String w) => plainSpelling(w);
+  static String _fold(String w) {
+    const from = 'àáâãäåāçćčèéêëēìíîïīñńòóôõöøōùúûüūýÿžśšł';
+    const to = 'aaaaaaaccceeeeeiiiiinnooooooouuuuuyyzssl';
+    final b = StringBuffer();
+    for (final ch in w.split('')) {
+      final i = from.indexOf(ch);
+      b.write(i < 0 ? ch : to[i]);
+    }
+    return b.toString();
+  }
 
   static final _cache = <String, WordBank>{};
   static List<Language>? _languages;
@@ -261,7 +267,12 @@ class WordBank {
     final full = WordBank._(lang, words, weights, valid);
     // the words that are only abbreviations or respellings are no guesses and
     // no free play answers: a copy of the lists without them
-    final out = removedWords(lang.code);
+    // and the words with a letter the language has no key for
+    final out = {
+      ...removedWords(lang.code),
+      for (final w in valid)
+        if (!ownWord(lang.code, w)) w,
+    };
     if (out.isEmpty || !valid.any(out.contains)) {
       return _cache[lang.code] = full;
     }
