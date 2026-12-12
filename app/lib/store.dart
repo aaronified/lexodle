@@ -1503,6 +1503,7 @@ final achievements = <Achievement>[
         'fifteen in a row',
         'thirty in a row',
       ],
+      bases: [5, 15, 20, 25],
     ),
     separate: true,
     icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
@@ -1513,8 +1514,15 @@ final achievements = <Achievement>[
     'daily streak',
     (n) => 'solve the daily $n days in a row',
     'streakClassic',
-    _lv([3, 14, 60, 365], ['kindling', 'bonfire', 'forge', 'eternal flame']),
-    hit: (r, t) => r.daily && r.mode == GameMode.classic && r.dailyStreak == t,
+    _lv(
+      [3, 14, 60, 365],
+      ['kindling', 'bonfire', 'forge', 'eternal flame'],
+      bases: [5, 15, 20, 25],
+    ),
+    hit: (r, t) =>
+        r.daily &&
+        r.mode == GameMode.classic &&
+        _cycle(r.dailyStreak, 365) == t,
     separate: true,
     icons: const ['candle', 'flame', 'flare', 'sparkles'],
   ),
@@ -1532,8 +1540,12 @@ final achievements = <Achievement>[
         'quartet furnace',
         'quartet phoenix',
       ],
+      bases: [5, 15, 20, 25],
     ),
-    hit: (r, t) => r.daily && r.mode == GameMode.quartet && r.dailyStreak == t,
+    hit: (r, t) =>
+        r.daily &&
+        r.mode == GameMode.quartet &&
+        _cycle(r.dailyStreak, 100) == t,
     separate: true,
     icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
     mode: GameMode.quartet,
@@ -1547,8 +1559,10 @@ final achievements = <Achievement>[
     _lv(
       [3, 10, 30, 100],
       ['relay kindling', 'relay campfire', 'relay furnace', 'relay phoenix'],
+      bases: [5, 15, 20, 25],
     ),
-    hit: (r, t) => r.daily && r.mode == GameMode.relay && r.dailyStreak == t,
+    hit: (r, t) =>
+        r.daily && r.mode == GameMode.relay && _cycle(r.dailyStreak, 100) == t,
     separate: true,
     icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
     mode: GameMode.relay,
@@ -1567,8 +1581,12 @@ final achievements = <Achievement>[
         'lockdown furnace',
         'lockdown phoenix',
       ],
+      bases: [5, 15, 20, 25],
     ),
-    hit: (r, t) => r.daily && r.mode == GameMode.lockdown && r.dailyStreak == t,
+    hit: (r, t) =>
+        r.daily &&
+        r.mode == GameMode.lockdown &&
+        _cycle(r.dailyStreak, 100) == t,
     separate: true,
     icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
     mode: GameMode.lockdown,
@@ -1582,8 +1600,10 @@ final achievements = <Achievement>[
     _lv(
       [3, 10, 30, 100],
       ['blind kindling', 'blind campfire', 'blind furnace', 'blind phoenix'],
+      bases: [5, 15, 20, 25],
     ),
-    hit: (r, t) => r.daily && r.mode == GameMode.blind && r.dailyStreak == t,
+    hit: (r, t) =>
+        r.daily && r.mode == GameMode.blind && _cycle(r.dailyStreak, 100) == t,
     separate: true,
     icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
     mode: GameMode.blind,
@@ -1602,9 +1622,12 @@ final achievements = <Achievement>[
         'equations furnace',
         'equations phoenix',
       ],
+      bases: [5, 15, 20, 25],
     ),
     hit: (r, t) =>
-        r.daily && r.mode == GameMode.equations && r.dailyStreak == t,
+        r.daily &&
+        r.mode == GameMode.equations &&
+        _cycle(r.dailyStreak, 100) == t,
     separate: true,
     icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
     mode: GameMode.equations,
@@ -1804,6 +1827,7 @@ final achievements = <Achievement>[
         'quartet fifteen straight',
         'quartet thirty straight',
       ],
+      bases: [5, 15, 20, 25],
     ),
     separate: true,
     icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
@@ -1823,6 +1847,7 @@ final achievements = <Achievement>[
         'relay fifteen straight',
         'relay thirty straight',
       ],
+      bases: [5, 15, 20, 25],
     ),
     separate: true,
     icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
@@ -1842,6 +1867,7 @@ final achievements = <Achievement>[
         'lockdown fifteen straight',
         'lockdown thirty straight',
       ],
+      bases: [5, 15, 20, 25],
     ),
     separate: true,
     icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
@@ -1861,6 +1887,7 @@ final achievements = <Achievement>[
         'geography fifteen straight',
         'geography thirty straight',
       ],
+      bases: [5, 15, 20, 25],
     ),
     separate: true,
     icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
@@ -1880,6 +1907,7 @@ final achievements = <Achievement>[
         'blind fifteen straight',
         'blind thirty straight',
       ],
+      bases: [5, 15, 20, 25],
     ),
     separate: true,
     icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
@@ -1899,6 +1927,7 @@ final achievements = <Achievement>[
         'equation fifteen straight',
         'equation thirty straight',
       ],
+      bases: [5, 15, 20, 25],
     ),
     separate: true,
     icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
@@ -1918,6 +1947,7 @@ final achievements = <Achievement>[
         'mastermind fifteen straight',
         'mastermind thirty straight',
       ],
+      bases: [5, 15, 20, 25],
     ),
     separate: true,
     icons: const ['square-number-3', 'square-number-7', 'balloon', 'diamonds'],
@@ -2052,8 +2082,10 @@ final achievements = <Achievement>[
         'geography furnace',
         'geography phoenix',
       ],
+      bases: [5, 15, 20, 25],
     ),
-    hit: (r, t) => r.daily && r.mode == GameMode.themed && r.dailyStreak == t,
+    hit: (r, t) =>
+        r.daily && r.mode == GameMode.themed && _cycle(r.dailyStreak, 100) == t,
     separate: true,
     icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
     mode: GameMode.themed,
@@ -2072,9 +2104,12 @@ final achievements = <Achievement>[
         'mastermind furnace',
         'mastermind phoenix',
       ],
+      bases: [5, 15, 20, 25],
     ),
     hit: (r, t) =>
-        r.daily && r.mode == GameMode.mastermind && r.dailyStreak == t,
+        r.daily &&
+        r.mode == GameMode.mastermind &&
+        _cycle(r.dailyStreak, 100) == t,
     separate: true,
     icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
     mode: GameMode.mastermind,
@@ -2385,6 +2420,12 @@ String _timeText(int n) => n < 60
     : '${n ~/ 60}:${(n % 60).toString().padLeft(2, '0')}';
 
 /// Bronze, silver, gold and platinum levels at these targets.
+/// A streak counted for the achievements, which start again once the top level
+/// is reached (the streak shown stays as it is): day [top] is the top, the
+/// next day the first of a new run.
+int _cycle(int streak, int top) =>
+    streak <= 0 ? streak : (streak - 1) % top + 1;
+
 List<Level> _lv(List<int> targets, List<String> names, {List<int?>? bases}) => [
   for (final (i, t) in targets.indexed)
     Level(Medal.values[i], t, names[i], base: bases?[i]),
@@ -3112,6 +3153,11 @@ List<Achievement> advanceAchievements(
           if (i < before) earned.add(a.atLevel(i));
         }
       }
+    }
+    // a run that has got to the top level starts again, for these (the streak
+    // shown is another count)
+    if (run && a.metric != 'hintFree' && st.progress >= a.levels.last.target) {
+      st.progress = 0;
     }
   }
   return earned;

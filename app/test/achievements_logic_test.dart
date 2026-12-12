@@ -103,6 +103,30 @@ Achievement byId(String id) => achievements.firstWhere((a) => a.id == id);
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('a win streak starts again once its top level is reached', () {
+    // 33 wins in a row: 3, 7, 15 and 30 are each earned at their game, the
+    // thirty-first game starts a new run, so the third of it earns three again
+    final (states, earned) = play([for (var i = 0; i < 33; i++) game()]);
+    expect(earned[2], contains('streak'));
+    expect(earned[29], contains('streak'));
+    expect(earned[30], isNot(contains('streak')));
+    expect(earned[32], contains('streak'));
+    expect(states['streak']!.hits[0], greaterThanOrEqualTo(1));
+  });
+
+  test('a daily streak starts again for the achievements at its top', () {
+    // the blind daily's top level is 100 days: day 101 is the first of a new
+    // run, so day 103 is a three again
+    final (_, earned) = play([
+      for (var d = 1; d <= 103; d++)
+        multi(GameMode.blind, daily: true, dailyStreak: d),
+    ]);
+    expect(earned[2], contains('blind_streak'));
+    expect(earned[99], contains('blind_streak'));
+    expect(earned[100], isNot(contains('blind_streak')));
+    expect(earned[102], contains('blind_streak'));
+  });
+
   test('stats: a loss resets the streak, the best is kept', () {
     final s = Stats()
       ..record(game())
