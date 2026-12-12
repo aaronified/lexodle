@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
+import 'package:lexodle/logic.dart';
+import 'package:lexodle/own_letters.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/retired_abbreviations.dart';
 import 'package:lexodle/retired_words.dart';
@@ -9,6 +11,10 @@ void main() {
   abbreviationsMain();
   laterMain();
   late WordBank en;
+  tearDown(() {
+    dailyClock = DateTime.now;
+    WordBank.clearCache();
+  });
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -172,4 +178,63 @@ void laterMain() {
       }
     }
   });
+
+  test('the plain spelling is accepted for an accented answer', () {
+    expect(en.resolve('naive', answers: ['naïve']), 'naïve');
+    expect(en.resolve('naive', answers: ['naive']), 'naive');
+    expect(en.resolve('naive'), 'naive');
+    expect(en.resolve('child', answers: ['naïve']), 'child');
+  });
+
+  test('no daily from 14 dec has an accented answer, earlier ones keep it', () {
+    expect(retiredAnswer('en', 'naïve', '2026-12-14'), isTrue);
+    expect(retiredAnswer('en', 'naïve', '2026-12-13'), isFalse);
+    expect(retiredAnswer('en', 'naive', '2026-12-14'), isFalse);
+    expect(retiredAnswer('es', 'niño', '2026-12-14'), isFalse);
+    final plain = RegExp(r'^[a-z]+$');
+    for (var n = 0; n < 300; n++) {
+      final d = dailyShift('2026-12-14', n);
+      expect(plain.hasMatch(Daily.of(en, d, GameMode.classic)!.answer), isTrue);
+      for (final a in DailyMulti.of(en, GameMode.quartet, d)!.answers) {
+        expect(plain.hasMatch(a), isTrue, reason: '$d $a');
+      }
+    }
+  });
+
+  test('with plain an accent counts for nothing in the marks', () {
+    String m(String t, String g, {bool plain = false}) =>
+        evaluate(t, g, plain: plain).map((x) => x.name[0]).join();
+    expect(
+      m('naïve', 'child'),
+      'aacaa'.replaceAll('c', 'a').replaceAll('aaaaa', 'aaaaa'),
+    );
+    expect(m('naïve', 'child', plain: true), 'aacaa');
+    expect(m('naïve', 'naive', plain: true), 'ccccc');
+    expect(m('naïve', 'knave', plain: true), 'appcc');
+    expect(Board('naïve', plain: true).apply('naive'), isTrue);
+  });
+
+  test(
+    'from 14 dec no language draws a loan letter, and has a key for each',
+    () async {
+      dailyClock = () => DateTime.utc(2026, 12, 14, 6);
+      WordBank.clearCache();
+      for (final l in await WordBank.languages()) {
+        final bank = await WordBank.load(l);
+        for (var len = 4; len <= 8; len++) {
+          for (final ch in bank.letters(len)) {
+            expect(ownLetter(l.code, ch), isTrue, reason: '${l.code} $ch');
+          }
+          for (final w in bank.guessable(len)) {
+            expect(ownWord(l.code, w), isTrue, reason: '${l.code} $w');
+          }
+        }
+        for (final w in bank.daily.answers(5).take(3000)) {
+          if (!ownWord(l.code, w)) {
+            expect(retiredAnswer(l.code, w, '2026-12-14'), isTrue, reason: w);
+          }
+        }
+      }
+    },
+  );
 }

@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- Typing naive counts as naïve when that is the answer, and the earlier guesses are marked as if it were plain
+
+- From 14 December 2026 the pools hold only words a language's keyboard can type: no daily answer, guess or free-play word has a letter outside its language's own
+
 ## 0.17.5
 
 - Streaks pay 5, 15, 20 and 25 lex

@@ -1,3 +1,5 @@
+import 'daily.dart' show dailyDate;
+import 'own_letters.dart';
 import 'retired_abbreviations.dart';
 
 /// The first daily that never has a retired word as its answer. Earlier dailies
@@ -38,11 +40,22 @@ const retiredEnglishLater = <String>{
   'dunno', 'lemme', 'gimme', 'yknow', //
 };
 
+/// The first daily that never has a word with a letter its language has no key
+/// for (naïve, café in English; see [ownLetters]) as its answer. Earlier
+/// dailies keep the draw they had.
+const dailyRetireFromAccented = '2026-12-14';
+
+/// Whether the pools hold only the words a language's keyboard can type: from
+/// [dailyRetireFromAccented], on the calendar of the daily.
+bool ownLettersOnly() => dailyDate().compareTo(dailyRetireFromAccented) >= 0;
+
 /// Whether [word] may not be the answer of the daily of [date] in the language
 /// [code]: the g-dropped English words from [dailyRetireFrom]; from
-/// [dailyRetireFromLater] the other English words above and, in every language,
+/// [dailyRetireFromLater] the other English words above, from
+/// [dailyRetireFromAccented] the words with an accent and, in every language,
 /// the words the Wiktionary shows as nothing but an abbreviation.
 bool retiredAnswer(String code, String word, String date) =>
+    (date.compareTo(dailyRetireFromAccented) >= 0 && !ownWord(code, word)) ||
     (code == 'en' &&
         date.compareTo(dailyRetireFrom) >= 0 &&
         retiredEnglish.contains(word)) ||

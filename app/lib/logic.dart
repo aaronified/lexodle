@@ -41,13 +41,24 @@ Set<String> ruledOut(
   };
 }
 
+/// [w] as it is scored: `naïve` is `naive`, the one English word whose plain
+/// spelling is a word too, so the keyboard (a to z) could not type it.
+String plainSpelling(String w) => w == 'naïve' ? 'naive' : w;
+
 /// Two-pass scoring: greens first, then yellows limited by remaining counts.
 /// With [blind] the marks are only counted: the same marks, greens first, then
 /// yellows, then absents, so two guesses with as many right and as many
 /// elsewhere give the same marks whichever letters they are on.
-List<Mark> evaluate(String target, String guess, {bool blind = false}) {
-  final t = target.split('');
-  final g = guess.split('');
+///
+/// With [plain] (English) `naïve` is scored as `naive`.
+List<Mark> evaluate(
+  String target,
+  String guess, {
+  bool blind = false,
+  bool plain = false,
+}) {
+  final t = (plain ? plainSpelling(target) : target).split('');
+  final g = (plain ? plainSpelling(guess) : guess).split('');
   final counts = <String, int>{};
   for (final c in t) {
     counts[c] = (counts[c] ?? 0) + 1;
@@ -79,10 +90,11 @@ List<String> filterEligible(
   String guess,
   List<Mark> marks, {
   bool blind = false,
+  bool plain = false,
 }) {
   return [
     for (final w in words)
-      if (_same(evaluate(w, guess, blind: blind), marks)) w,
+      if (_same(evaluate(w, guess, blind: blind, plain: plain), marks)) w,
   ];
 }
 

@@ -789,7 +789,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   bool get _typedUnknown {
     try {
       if (lockdown || !input.complete) return false;
-      final word = widget.bank.resolve(input.word);
+      final word = widget.bank.resolve(
+        input.word,
+        answers: mastermind ? const [] : [answer],
+      );
       return !guesses.contains(word) && !widget.bank.valid.contains(word);
     } catch (e) {
       appLog.w('game', 'could not check the typed word ${e.runtimeType}');
@@ -810,7 +813,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       );
       return;
     }
-    final word = widget.bank.resolve(input.word);
+    final word = widget.bank.resolve(
+      input.word,
+      answers: mastermind ? const [] : [answer],
+    );
     if (guesses.contains(word)) {
       Haptics.fire(Haptic.reject);
       _shakeRow();
@@ -974,7 +980,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       if (equations) {
         answer = settledEquation(answer, word, guesses, marks);
       }
-      m = evaluate(answer, word, blind: blind);
+      m = evaluate(
+        answer,
+        word,
+        blind: blind,
+        plain: widget.bank.language.code == 'en',
+      );
     }
     if (!restoring) _startFlip(Map.of(keyMarks));
     guesses.add(word);
@@ -987,7 +998,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // correct beats present beats absent
       if (old == null || m[i].index < old.index) keyMarks[k] = m[i];
     }
-    final after = filterEligible(eligible, word, m, blind: blind);
+    final after = filterEligible(
+      eligible,
+      word,
+      m,
+      blind: blind,
+      plain: widget.bank.language.code == 'en',
+    );
     final measured = scoreGuess(
       eligible,
       word,
