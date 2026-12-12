@@ -642,7 +642,11 @@ final achievements = <Achievement>[
     'fastest win',
     (n) => n == 1 ? 'win on the first guess' : 'win in $n guesses or fewer',
     'fastest',
-    _lv([4, 3, 2, 1], ['quick draw', 'sharpshooter', 'two shot', 'one shot']),
+    _lv(
+      [4, 3, 2, 1],
+      ['quick draw', 'sharpshooter', 'two shot', 'one shot'],
+      bases: [null, null, 10, 10],
+    ),
     hit: (r, t) => r.won && r.used <= t,
     smaller: true,
   ),
@@ -680,6 +684,7 @@ final achievements = <Achievement>[
     _lv(
       [60, 75, 90, 95],
       ['no slip', 'clean sheet', 'clean sweep', 'skill issue'],
+      bases: [null, null, 10, 20],
     ),
     hit: (r, t) => r.won && r.skills.isNotEmpty && r.skills.reduce(min) > t,
     strict: true,
@@ -693,6 +698,7 @@ final achievements = <Achievement>[
     _lv(
       [20, 40, 60, 80],
       ['lucky break', 'fortune’s child', 'charmed', 'blessed'],
+      bases: [null, 5, 10, 10],
     ),
     hit: (r, t) => r.won && r.luck != null && r.luck! >= t,
   ),
@@ -702,7 +708,11 @@ final achievements = <Achievement>[
     'average risk',
     (n) => 'win with an average risk of $n or more',
     'bestRisk',
-    _lv([25, 40, 55, 70], ['dabbler', 'risk taker', 'daredevil', 'all in']),
+    _lv(
+      [25, 40, 55, 70],
+      ['dabbler', 'risk taker', 'daredevil', 'all in'],
+      bases: [null, null, null, 20],
+    ),
     hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
   ),
   Achievement.leveled(
@@ -711,7 +721,11 @@ final achievements = <Achievement>[
     'bits',
     (n) => 'gain $n bits or more with one guess',
     'bestBits',
-    _lv([6, 8, 10, 12], ['big bite', 'wide net', 'landslide', 'jackpot']),
+    _lv(
+      [6, 8, 10, 12],
+      ['big bite', 'wide net', 'landslide', 'jackpot'],
+      bases: [null, null, 7, 20],
+    ),
     hit: (r, t) => r.maxBits >= t,
   ),
   Achievement.leveled(
@@ -914,6 +928,7 @@ final achievements = <Achievement>[
     _lv(
       [60, 70, 80, 90],
       ['steady four', 'sharp four', 'keen four', 'flawless four'],
+      bases: [null, 4, 12, 12],
     ),
     hit: (r, t) => r.won && r.skills.isNotEmpty && r.avgSkill > t,
     strict: true,
@@ -1021,7 +1036,11 @@ final achievements = <Achievement>[
     'relay race speed',
     (n) => 'win a relay race in $n guesses or fewer',
     'fastestRelay',
-    _lv([8, 7, 6, 5], ['steady runner', 'good pace', 'fast legs', 'sprinter']),
+    _lv(
+      [8, 7, 6, 5],
+      ['steady runner', 'good pace', 'fast legs', 'sprinter'],
+      bases: [null, 6, 11, 11],
+    ),
     hit: (r, t) => r.won && r.used <= t,
     smaller: true,
     mode: GameMode.relay,
@@ -1049,6 +1068,7 @@ final achievements = <Achievement>[
     _lv(
       [20, 40, 60, 80],
       ['lucky relay', 'charmed relay', 'blessed relay', 'fated relay'],
+      bases: [3, 11, 11, 11],
     ),
     hit: (r, t) => r.won && r.luck != null && r.luck! >= t,
     mode: GameMode.relay,
@@ -1110,7 +1130,11 @@ final achievements = <Achievement>[
     'lockdown speed',
     (n) => 'win a lockdown game in $n guesses or fewer',
     'fastestLockdown',
-    _lv([5, 4, 3, 2], ['quick lock', 'fast lock', 'speed lock', 'master key']),
+    _lv(
+      [5, 4, 3, 2],
+      ['quick lock', 'fast lock', 'speed lock', 'master key'],
+      bases: [null, null, null, 11],
+    ),
     hit: (r, t) => r.won && r.used <= t,
     smaller: true,
     mode: GameMode.lockdown,
@@ -1138,6 +1162,7 @@ final achievements = <Achievement>[
     _lv(
       [20, 40, 60, 80],
       ['lucky lock', 'charmed lock', 'blessed lock', 'fated lock'],
+      bases: [null, null, 6, 11],
     ),
     hit: (r, t) => r.won && r.luck != null && r.luck! >= t,
     mode: GameMode.lockdown,
@@ -1205,7 +1230,7 @@ final achievements = <Achievement>[
     _lv(
       [8, 6, 5, 4],
       ['quick count', 'sharp count', 'fast count', 'blink'],
-      topBase: 10,
+      bases: [null, null, null, 10],
     ),
     hit: (r, t) => r.won && r.used <= t,
     smaller: true,
@@ -1220,6 +1245,7 @@ final achievements = <Achievement>[
     _lv(
       [45, 60, 75, 90],
       ['steady count', 'sharp count', 'keen count', 'flawless count'],
+      bases: [null, null, 4, 14],
     ),
     hit: (r, t) => r.won && r.skills.isNotEmpty && r.avgSkill > t,
     strict: true,
@@ -1234,6 +1260,7 @@ final achievements = <Achievement>[
     _lv(
       [20, 40, 60, 80],
       ['lucky count', 'charmed count', 'blessed count', 'fated count'],
+      bases: [3, 7, 7, 14],
     ),
     hit: (r, t) => r.won && r.luck != null && r.luck! >= t,
     mode: GameMode.blind,
@@ -1287,7 +1314,7 @@ final achievements = <Achievement>[
     _lv(
       [5, 4, 3, 2],
       ['quick sum', 'sharp sum', 'fast sum', 'in a flash'],
-      topBase: 10,
+      bases: [null, null, null, 10],
     ),
     hit: (r, t) => r.won && r.used <= t,
     smaller: true,
@@ -1316,6 +1343,7 @@ final achievements = <Achievement>[
     _lv(
       [20, 40, 60, 80],
       ['lucky sums', 'charmed sums', 'blessed sums', 'fated sums'],
+      bases: [null, 4, 8, 8],
     ),
     hit: (r, t) => r.won && r.luck != null && r.luck! >= t,
     mode: GameMode.equations,
@@ -1384,6 +1412,7 @@ final achievements = <Achievement>[
     _lv(
       [20, 40, 60, 80],
       ['lucky break', 'charmed break', 'blessed break', 'fated break'],
+      bases: [null, 4, 8, 8],
     ),
     hit: (r, t) => r.won && r.luck != null && r.luck! >= t,
     mode: GameMode.mastermind,
@@ -1436,7 +1465,7 @@ final achievements = <Achievement>[
     _lv(
       [6, 5, 4, 3],
       ['swift catch', 'sharp catch', 'fast catch', 'blink'],
-      topBase: 10,
+      bases: [null, null, null, 10],
     ),
     hit: (r, t) => r.won && r.used <= t,
     smaller: true,
@@ -1686,6 +1715,7 @@ final achievements = <Achievement>[
         'lockdown daredevil',
         'lockdown all in',
       ],
+      bases: [null, null, null, 6],
     ),
     hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
     mode: GameMode.lockdown,
@@ -1717,6 +1747,7 @@ final achievements = <Achievement>[
     _lv(
       [35, 45, 55, 65],
       ['blind dabbler', 'blind risk taker', 'blind daredevil', 'blind all in'],
+      bases: [null, null, 4, 14],
     ),
     hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
     mode: GameMode.blind,
@@ -1735,6 +1766,7 @@ final achievements = <Achievement>[
         'equation daredevil',
         'equation all in',
       ],
+      bases: [null, null, null, 8],
     ),
     hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
     mode: GameMode.equations,
@@ -1753,6 +1785,7 @@ final achievements = <Achievement>[
         'mastermind daredevil',
         'mastermind all in',
       ],
+      bases: [null, null, 4, 8],
     ),
     hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
     mode: GameMode.mastermind,
@@ -1899,7 +1932,7 @@ final achievements = <Achievement>[
     _lv(
       [60, 40, 30, 20],
       ['brisk', 'swift', 'speedster', 'split second'],
-      topBase: 10,
+      bases: [null, null, null, 10],
     ),
     hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
     smaller: true,
@@ -1913,6 +1946,7 @@ final achievements = <Achievement>[
     _lv(
       [180, 135, 100, 70],
       ['four at pace', 'four at speed', 'four in a flash', 'four at once'],
+      bases: [null, null, null, 6],
     ),
     hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
     smaller: true,
@@ -1924,7 +1958,11 @@ final achievements = <Achievement>[
     'relay race fastest time',
     (n) => 'win a relay race in ${_timeText(n)} or less',
     'timeRelay',
-    _lv([165, 110, 90, 60], ['jogger', 'pacer', 'dash', 'anchor leg']),
+    _lv(
+      [165, 110, 90, 60],
+      ['jogger', 'pacer', 'dash', 'anchor leg'],
+      bases: [null, null, null, 6],
+    ),
     hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
     smaller: true,
     mode: GameMode.relay,
@@ -1966,6 +2004,7 @@ final achievements = <Achievement>[
     _lv(
       [300, 210, 150, 100],
       ['patient ear', 'quick ear', 'swift ear', 'instant ear'],
+      bases: [null, null, null, 7],
     ),
     hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
     smaller: true,
@@ -2346,14 +2385,9 @@ String _timeText(int n) => n < 60
     : '${n ~/ 60}:${(n % 60).toString().padLeft(2, '0')}';
 
 /// Bronze, silver, gold and platinum levels at these targets.
-List<Level> _lv(List<int> targets, List<String> names, {int? topBase}) => [
+List<Level> _lv(List<int> targets, List<String> names, {List<int?>? bases}) => [
   for (final (i, t) in targets.indexed)
-    Level(
-      Medal.values[i],
-      t,
-      names[i],
-      base: i == targets.length - 1 ? topBase : null,
-    ),
+    Level(Medal.values[i], t, names[i], base: bases?[i]),
 ];
 
 /// How many levels there are to earn in all.

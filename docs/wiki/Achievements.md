@@ -51,7 +51,7 @@ the language offers and at every tries level of the difficulty grid (8, 6, 4 and
 ## Lex
 
 **Lex** is the hint currency (hints are in [How to play](How-to-play)). Earning a medal pays lex:
-bronze 1, silver 2, gold 3, platinum 5; blind and quartet pay double, relay one and a half, and a one-time achievement pays its own lex (the most difficult pay the most). Only the highest level a game earns pays, an achievement
+bronze 1, silver 2, gold 3, platinum 5 at the least. A level that is hard to reach pays more: the lex of a level follows how rarely it is hit (about a quarter of the games it takes to hit it, measured over about 330 real games; never less than the medal, never more than 20, never less than the level below). Then blind and quartet pay double, relay one and a half, and a one-time achievement pays its own lex (the most difficult pay the most). Only the highest level a game earns pays, an achievement
 pays once a day in each language (one that reaches a higher level the same day pays the balance: its
 medal's value less what it already paid that day), and a game in which a hint was used pays nothing
 (your streaks are untouched). A made or linked puzzle is not scored, so it pays no lex. A **lex
