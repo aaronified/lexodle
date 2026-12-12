@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
+import 'package:lexodle/logic.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/retired_abbreviations.dart';
 import 'package:lexodle/retired_words.dart';
@@ -194,5 +195,18 @@ void laterMain() {
         expect(plain.hasMatch(a), isTrue, reason: '$d $a');
       }
     }
+  });
+
+  test('with plain an accent counts for nothing in the marks', () {
+    String m(String t, String g, {bool plain = false}) =>
+        evaluate(t, g, plain: plain).map((x) => x.name[0]).join();
+    expect(
+      m('naïve', 'child'),
+      'aacaa'.replaceAll('c', 'a').replaceAll('aaaaa', 'aaaaa'),
+    );
+    expect(m('naïve', 'child', plain: true), 'aacaa');
+    expect(m('naïve', 'naive', plain: true), 'ccccc');
+    expect(m('naïve', 'knave', plain: true), 'appcc');
+    expect(Board('naïve', plain: true).apply('naive'), isTrue);
   });
 }

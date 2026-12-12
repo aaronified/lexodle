@@ -980,7 +980,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       if (equations) {
         answer = settledEquation(answer, word, guesses, marks);
       }
-      m = evaluate(answer, word, blind: blind);
+      m = evaluate(
+        answer,
+        word,
+        blind: blind,
+        plain: widget.bank.language.code == 'en',
+      );
     }
     if (!restoring) _startFlip(Map.of(keyMarks));
     guesses.add(word);
@@ -993,7 +998,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // correct beats present beats absent
       if (old == null || m[i].index < old.index) keyMarks[k] = m[i];
     }
-    final after = filterEligible(eligible, word, m, blind: blind);
+    final after = filterEligible(
+      eligible,
+      word,
+      m,
+      blind: blind,
+      plain: widget.bank.language.code == 'en',
+    );
     final measured = scoreGuess(
       eligible,
       word,

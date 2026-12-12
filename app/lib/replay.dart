@@ -72,8 +72,9 @@ GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
     if (g.mode == GameMode.equations) {
       answer = settledEquation(answer, word, guesses, marks);
     }
-    final m = evaluate(answer, word, blind: blind);
-    final after = filterEligible(eligible, word, m, blind: blind);
+    final plain = bank.language.code == 'en';
+    final m = evaluate(answer, word, blind: blind, plain: plain);
+    final after = filterEligible(eligible, word, m, blind: blind, plain: plain);
     final mastermind = g.mode == GameMode.mastermind;
     final measured = scoreGuess(
       eligible,
@@ -126,6 +127,7 @@ GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
 /// The record a [MultiReviewPage] shows for the quartet or relay race [g].
 MultiRecord replayMulti(WordBank bank, GameRow g, List<GuessRow> rows) {
   final game = MultiGame(
+    plain: bank.language.code == 'en',
     g.mode,
     g.answers,
     g.tries,

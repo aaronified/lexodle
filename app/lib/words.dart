@@ -3,6 +3,7 @@ import 'dart:math' show exp, max;
 
 import 'package:flutter/services.dart';
 
+import 'logic.dart' show plainSpelling;
 import 'modes.dart' show Draw;
 import 'retired_words.dart' show removedWords;
 
@@ -214,16 +215,7 @@ class WordBank {
     return folds[typed] ?? typed;
   }
 
-  static String _fold(String w) {
-    const from = 'àáâãäåāçćčèéêëēìíîïīñńòóôõöøōùúûüūýÿžśšł';
-    const to = 'aaaaaaaccceeeeeiiiiinnooooooouuuuuyyzssl';
-    final b = StringBuffer();
-    for (final ch in w.split('')) {
-      final i = from.indexOf(ch);
-      b.write(i < 0 ? ch : to[i]);
-    }
-    return b.toString();
-  }
+  static String _fold(String w) => plainSpelling(w);
 
   static final _cache = <String, WordBank>{};
   static List<Language>? _languages;

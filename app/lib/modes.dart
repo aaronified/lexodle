@@ -222,8 +222,9 @@ List<Mark> mastermindLargest(List<String> words, String guess) {
 
 /// One hidden word and what the guesses made so far say about it.
 class Board {
-  Board(this.answer);
+  Board(this.answer, {this.plain = false});
   final String answer;
+  final bool plain;
   final marks = <List<Mark>>[];
 
   /// The guess number that solved it, or null.
@@ -233,8 +234,10 @@ class Board {
 
   /// Applies [guess] to the board; returns whether it solved it.
   bool apply(String guess) {
-    marks.add(evaluate(answer, guess));
-    if (guess == answer) solvedAt = marks.length - 1;
+    marks.add(evaluate(answer, guess, plain: plain));
+    if (guess == answer ||
+        (plain && plainSpelling(guess) == plainSpelling(answer)))
+      solvedAt = marks.length - 1;
     return solved;
   }
 }
@@ -246,6 +249,9 @@ class Board {
 /// possible, and per guess its skill, luck and what it did to each board (see
 /// multi_analysis.dart). Without them it is only the rules of the game.
 class MultiGame {
+  /// Whether an accent counts for nothing (English), see [evaluate].
+  final bool plain;
+
   MultiGame(
     this.mode,
     List<String> answers,
@@ -254,7 +260,8 @@ class MultiGame {
     List<String>? possible,
     this.provisional = false,
     this.weights,
-  }) : boards = [for (final a in answers) Board(a)],
+    this.plain = false,
+  }) : boards = [for (final a in answers) Board(a, plain: plain)],
        _words = words,
        eligible = [
          // the very same list for every board at the start, so the analysis of
@@ -406,7 +413,12 @@ class MultiGame {
     for (final i in live) {
       boards[i].apply(guess);
       if (words != null) {
-        eligible[i] = filterEligible(eligible[i], guess, boards[i].marks.last);
+        eligible[i] = filterEligible(
+          eligible[i],
+          guess,
+          boards[i].marks.last,
+          plain: plain,
+        );
       }
     }
     final stepBoards = [
@@ -440,6 +452,7 @@ class MultiGame {
               eligible[_active],
               g,
               boards[_active].marks.last,
+              plain: plain,
             );
           }
           if (done) break;

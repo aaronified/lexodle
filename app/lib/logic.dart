@@ -41,13 +41,33 @@ Set<String> ruledOut(
   };
 }
 
+/// [w] without the accents of the letters English borrows (café is cafe).
+String plainSpelling(String w) {
+  const from = 'àáâãäåāçćčèéêëēìíîïīñńòóôõöøōùúûüūýÿžśšł';
+  const to = 'aaaaaaaccceeeeeiiiiinnooooooouuuuuyyzssl';
+  final b = StringBuffer();
+  for (final ch in w.split('')) {
+    final i = from.indexOf(ch);
+    b.write(i < 0 ? ch : to[i]);
+  }
+  return b.toString();
+}
+
 /// Two-pass scoring: greens first, then yellows limited by remaining counts.
 /// With [blind] the marks are only counted: the same marks, greens first, then
 /// yellows, then absents, so two guesses with as many right and as many
 /// elsewhere give the same marks whichever letters they are on.
-List<Mark> evaluate(String target, String guess, {bool blind = false}) {
-  final t = target.split('');
-  final g = guess.split('');
+///
+/// With [plain] an accent counts for nothing (naïve is naive): the English
+/// keyboard has none, so an accented answer is scored as its plain spelling.
+List<Mark> evaluate(
+  String target,
+  String guess, {
+  bool blind = false,
+  bool plain = false,
+}) {
+  final t = (plain ? plainSpelling(target) : target).split('');
+  final g = (plain ? plainSpelling(guess) : guess).split('');
   final counts = <String, int>{};
   for (final c in t) {
     counts[c] = (counts[c] ?? 0) + 1;
@@ -79,10 +99,11 @@ List<String> filterEligible(
   String guess,
   List<Mark> marks, {
   bool blind = false,
+  bool plain = false,
 }) {
   return [
     for (final w in words)
-      if (_same(evaluate(w, guess, blind: blind), marks)) w,
+      if (_same(evaluate(w, guess, blind: blind, plain: plain), marks)) w,
   ];
 }
 

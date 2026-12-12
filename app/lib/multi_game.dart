@@ -552,6 +552,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _timeUp = false;
     _practiceListed = false;
     game = MultiGame(
+      plain: widget.bank.language.code == 'en',
       mode,
       answers ??
           _daily?.answers ??

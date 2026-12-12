@@ -169,9 +169,20 @@ class MasterGame extends ChangeNotifier {
     final before = pool;
     final marks = adversary
         ? mastermindReply(before, word, _rng)
-        : evaluate(answer!, word, blind: blind);
+        : evaluate(
+            answer!,
+            word,
+            blind: blind,
+            plain: bank.language.code == 'en',
+          );
     final shown = blind ? _counted(marks) : marks;
-    final after = filterEligible(before, word, shown, blind: blind);
+    final after = filterEligible(
+      before,
+      word,
+      shown,
+      blind: blind,
+      plain: bank.language.code == 'en',
+    );
     // skill is measured against the best guess of the position it was made in
     Landscape? land = landscape;
     try {
