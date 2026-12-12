@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Streaks pay 5, 15, 20 and 25 lex
+  The four levels of every streak (wins in a row, dailies in a row, in every mode) pay 5, 15, 20 and 25 before the mode's multiplier. Once a run reaches the top level it starts again for the achievements, so the levels can be earned again; the streak shown is not touched.
 - Lex follows how rare a level is
   A level that real play rarely reaches pays more than its medal (1, 2, 3, 5 at the least, 20 at the most), measured over 330 games: the one-shot and top-tier wins pay the most. Levels the measure has no games for keep the medal's lex.
 - Four one-off achievements folded into their tiers

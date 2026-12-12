@@ -44,6 +44,20 @@ void main() {
     },
   );
 
+  test('every streak pays 5, 15, 20 and 25 before its mode', () {
+    for (final id in ['streak', 'daily_streak', 'relay_win_streak']) {
+      final a = achievementById(id)!;
+      expect(
+        [for (var i = 0; i < 4; i++) lexValueAt(a, i)],
+        [
+          for (final b in [5, 15, 20, 25])
+            (b * (id.startsWith('relay') ? 1.5 : 1)).round(),
+        ],
+        reason: id,
+      );
+    }
+  });
+
   test('the one-offs that repeated a tier are gone', () {
     for (final id in [
       'once_mind',
