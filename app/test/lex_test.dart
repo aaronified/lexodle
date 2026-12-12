@@ -152,7 +152,7 @@ void main() {
     test('the grant is the medal values of every level held', () {
       final held = {
         'wins': AchState(times: 3), // 1 + 2 + 3
-        'quick': AchState(times: 4), // 1 + 2 + 3 + 5
+        'skill_avg': AchState(times: 4), // 1 + 2 + 3 + 5
         'played': AchState(), // none held
         'gone': AchState(times: 2), // not an achievement any more
       };
