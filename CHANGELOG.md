@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.5
+
 - Streaks pay 5, 15, 20 and 25 lex
   The four levels of every streak (wins in a row, dailies in a row, in every mode) pay 5, 15, 20 and 25 before the mode's multiplier. Once a run reaches the top level it starts again for the achievements, so the levels can be earned again; the streak shown is not touched.
 - Lex follows how rare a level is

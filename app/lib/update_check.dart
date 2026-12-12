@@ -8,7 +8,7 @@ import 'net_retry.dart';
 /// The version of this build. Kept in step with `version:` in pubspec.yaml: a
 /// test fails when they differ, and the release workflow refuses a tag that
 /// does not match the pubspec.
-const appVersion = '0.17.4';
+const appVersion = '0.17.5';
 
 /// The repository the releases come from.
 const releaseRepo = 'aaronified/lexodle';
