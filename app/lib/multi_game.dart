@@ -490,7 +490,10 @@ class _MultiGamePageState extends State<MultiGamePage>
   bool get _typedUnknown {
     try {
       if (!input.complete) return false;
-      final word = widget.bank.resolve(input.word);
+      final word = widget.bank.resolve(
+        input.word,
+        answers: [for (final b in game.boards) b.answer],
+      );
       return !game.guesses.contains(word) && !widget.bank.valid.contains(word);
     } catch (e) {
       appLog.w('multi', 'could not check the typed word ${e.runtimeType}');
@@ -664,7 +667,10 @@ class _MultiGamePageState extends State<MultiGamePage>
       );
       return;
     }
-    final word = widget.bank.resolve(input.word);
+    final word = widget.bank.resolve(
+      input.word,
+      answers: [for (final b in game.boards) b.answer],
+    );
     if (game.guesses.contains(word)) {
       _shakeRow();
       setState(() => message = 'already guessed');

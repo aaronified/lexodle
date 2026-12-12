@@ -196,8 +196,16 @@ class WordBank {
   /// The word a typed one stands for. An English word with an accent can be
   /// typed without it: `cafe` is `café` when `cafe` is not itself a word. Any
   /// other typed word is itself.
-  String resolve(String typed) {
-    if (anyChar || language.code != 'en' || valid.contains(typed)) return typed;
+  ///
+  /// When one of the [answers] is that accented word, the plain spelling is the
+  /// answer even if it is a word itself (`naive` is `naïve`): the keyboard has
+  /// no accent, so the answer could not be typed otherwise.
+  String resolve(String typed, {Iterable<String> answers = const []}) {
+    if (anyChar || language.code != 'en') return typed;
+    for (final a in answers) {
+      if (a != typed && _fold(a) == typed) return a;
+    }
+    if (valid.contains(typed)) return typed;
     final folds = _folds ??= {
       for (final w in valid)
         if (!RegExp(r'^[a-z]+$').hasMatch(w))

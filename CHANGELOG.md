@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- Typing naive counts as naïve (and cafe as café) when that is the answer
+
+- From 14 December no English daily has an accented word as its answer
+
 ## 0.17.5
 
 - Streaks pay 5, 15, 20 and 25 lex

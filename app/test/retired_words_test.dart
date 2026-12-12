@@ -172,4 +172,27 @@ void laterMain() {
       }
     }
   });
+
+  test('the plain spelling is accepted for an accented answer', () {
+    expect(en.resolve('naive', answers: ['naïve']), 'naïve');
+    expect(en.resolve('naive', answers: ['naive']), 'naive');
+    expect(en.resolve('naive'), 'naive');
+    expect(en.resolve('cafe', answers: ['café']), 'café');
+    expect(en.resolve('child', answers: ['naïve']), 'child');
+  });
+
+  test('no daily from 14 dec has an accented answer, earlier ones keep it', () {
+    expect(retiredAnswer('en', 'naïve', '2026-12-14'), isTrue);
+    expect(retiredAnswer('en', 'naïve', '2026-12-13'), isFalse);
+    expect(retiredAnswer('en', 'naive', '2026-12-14'), isFalse);
+    expect(retiredAnswer('es', 'niño', '2026-12-14'), isFalse);
+    final plain = RegExp(r'^[a-z]+$');
+    for (var n = 0; n < 300; n++) {
+      final d = dailyShift('2026-12-14', n);
+      expect(plain.hasMatch(Daily.of(en, d, GameMode.classic)!.answer), isTrue);
+      for (final a in DailyMulti.of(en, GameMode.quartet, d)!.answers) {
+        expect(plain.hasMatch(a), isTrue, reason: '$d $a');
+      }
+    }
+  });
 }

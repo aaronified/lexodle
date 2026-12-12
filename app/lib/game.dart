@@ -789,7 +789,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   bool get _typedUnknown {
     try {
       if (lockdown || !input.complete) return false;
-      final word = widget.bank.resolve(input.word);
+      final word = widget.bank.resolve(
+        input.word,
+        answers: mastermind ? const [] : [answer],
+      );
       return !guesses.contains(word) && !widget.bank.valid.contains(word);
     } catch (e) {
       appLog.w('game', 'could not check the typed word ${e.runtimeType}');
@@ -810,7 +813,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       );
       return;
     }
-    final word = widget.bank.resolve(input.word);
+    final word = widget.bank.resolve(
+      input.word,
+      answers: mastermind ? const [] : [answer],
+    );
     if (guesses.contains(word)) {
       Haptics.fire(Haptic.reject);
       _shakeRow();
