@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.6
+
 - Typing naive counts as naïve when that is the answer, and the earlier guesses are marked as if it were plain
 
 - From 14 December 2026 the pools hold only words a language's keyboard can type: no daily answer, guess or free-play word has a letter outside its language's own
