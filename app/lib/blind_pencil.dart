@@ -186,7 +186,17 @@ class BlindPencil {
         final ch = word[i];
         final m = shown(facts, word, r, i);
         if (m == null) continue;
-        if (m == Mark.absent && keyOf(word, r, i) != ch) continue;
+        if (m == Mark.absent && keyOf(word, r, i) != ch) {
+          // a grey copy of a doubled letter says nothing of the letter, unless
+          // every copy of it in the guess is grey: then it is out
+          var all = true;
+          for (var j = 0; j < word.length; j++) {
+            if (word[j] == ch && shown(facts, word, r, j) != Mark.absent) {
+              all = false;
+            }
+          }
+          if (!all) continue;
+        }
         final old = out[ch];
         if (old == null || m.index < old.index) out[ch] = m;
       }
