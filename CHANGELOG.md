@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Red dots on blind tiles follow the laws of one letter: grey in one guess and yellow or green in another, or green at a place and grey or yellow there elsewhere; a tile with no colour counts as the colour the logic proves
+
 ## 0.17.6
 
 - Typing naive counts as naïve when that is the answer, and the earlier guesses are marked as if it were plain

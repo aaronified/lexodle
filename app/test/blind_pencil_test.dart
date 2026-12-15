@@ -205,6 +205,52 @@ void main() {
     expect(dots(p, f, 1).where((d) => d).length, 1);
   });
 
+  test('a letter cannot be grey in one guess and yellow in another', () {
+    final f = BlindLogic.settle([
+      const BlindRow('child', 0, 1),
+      const BlindRow('loads', 1, 2),
+    ]);
+    final p = BlindPencil(5);
+    put(p, f, 0, 3, Mark.present); // the l of child: in the word
+    expect(p.wrong(f, 0, 3), isFalse);
+    put(p, f, 1, 0, Mark.absent); // the l of loads: out of it
+    expect(p.wrong(f, 0, 3), isTrue);
+    expect(p.wrong(f, 1, 0), isTrue);
+    // another letter's grey is no clash
+    put(p, f, 1, 4, Mark.absent);
+    expect(p.wrong(f, 1, 4), isFalse);
+  });
+
+  test(
+    'a letter green at a place cannot be grey or yellow there elsewhere',
+    () {
+      final f = BlindLogic.settle([
+        const BlindRow('abcde', 1, 1),
+        const BlindRow('afghi', 1, 1),
+      ]);
+      final p = BlindPencil(5);
+      put(p, f, 0, 0, Mark.correct);
+      expect(p.wrong(f, 0, 0), isFalse);
+      put(p, f, 1, 0, Mark.present);
+      expect(p.wrong(f, 0, 0), isTrue);
+      expect(p.wrong(f, 1, 0), isTrue);
+    },
+  );
+
+  test('a tile with no colour takes the one the logic proves for the laws', () {
+    // the secret is icing: its c is yellow in ching by the logic alone (the
+    // counts of one guess do not say so), so a grey pencilled on the c of
+    // chore is a red dot though no tile of c is coloured
+    final f = BlindLogic.settle([
+      for (final g in 'tares child young ching chore actor'.split(' '))
+        rowOf('icing', g),
+    ], level: BlindLevel.obvious);
+    expect(f.tile(3, 0), isNull);
+    final p = BlindPencil(5);
+    put(p, f, 4, 0, Mark.absent);
+    expect(p.wrong(f, 4, 0), isTrue);
+  });
+
   test('the pencil is saved and restored', () {
     final f = BlindLogic.settle([const BlindRow('abcde', 1, 0)]);
     final p = BlindPencil(5);
