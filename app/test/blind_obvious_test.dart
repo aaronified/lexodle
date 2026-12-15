@@ -134,11 +134,11 @@ void main() {
 
     test('the red dots follow the level: a deduction is not given away', () {
       final p = BlindPencil(5);
-      // grey on the m of minds: open in the game, wrong, but only a deduction
-      // says so: the game leaves it to the player
+      // grey on the m of minds: open in the game, and wrong. The m of blimp is
+      // yellow on the board, so a letter grey and yellow is a red dot at once
       p.put('minds', 5, 0, Mark.absent);
       expect(p.shown(f, 'minds', 5, 0), Mark.absent);
-      expect(p.wrong(f, 5, 0), isFalse);
+      expect(p.wrong(f, 5, 0), isTrue);
       // the study page's exact logic colours it itself
       expect(e.tile(5, 0), Mark.present);
       // yellow, its colour, has none

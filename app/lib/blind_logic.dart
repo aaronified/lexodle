@@ -452,6 +452,63 @@ abstract final class BlindLogic {
     );
   }
 
+  /// Whether the colour [m] of tile [i] of guess [r] cannot be true with the
+  /// colours of the other tiles of the same letter (the laws of one letter):
+  ///
+  ///  * a letter is in the word or out of it: when every copy of it in a guess
+  ///    is grey it is out, so no tile of it in any guess is green or yellow;
+  ///  * a letter green at a place is the letter of that place: the same letter
+  ///    at that place in another guess is green too, never grey or yellow.
+  ///
+  /// A tile with no colour set is read as the colour the logic proves for it.
+  static bool _letterClash(
+    BlindFacts f,
+    Mark? Function(int r, int i) at,
+    int r,
+    int i,
+    Mark m,
+  ) {
+    final x = f.rows[r].word[i];
+    bool allOut(int q) {
+      final w = f.rows[q].word;
+      var any = false;
+      for (var j = 0; j < w.length; j++) {
+        if (w[j] != x) continue;
+        if (at(q, j) != Mark.absent) return false;
+        any = true;
+      }
+      return any;
+    }
+
+    if (m == Mark.absent) {
+      if (allOut(r)) {
+        for (var q = 0; q < f.rows.length; q++) {
+          final w = f.rows[q].word;
+          for (var j = 0; j < w.length; j++) {
+            if (w[j] == x &&
+                (at(q, j) == Mark.correct || at(q, j) == Mark.present)) {
+              return true;
+            }
+          }
+        }
+      }
+    } else {
+      for (var q = 0; q < f.rows.length; q++) {
+        if (q != r && allOut(q)) return true;
+      }
+    }
+    for (var q = 0; q < f.rows.length; q++) {
+      if (q == r || f.rows[q].word[i] != x) continue;
+      final o = at(q, i);
+      if (m == Mark.correct
+          ? (o != null && o != Mark.correct)
+          : o == Mark.correct) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// The red dots of the plain rules: the coloured tiles of a row with more
   /// greens or yellows than its counts, or wholly coloured and not matching
   /// them, and greens of two letters at one place.
@@ -462,6 +519,8 @@ abstract final class BlindLogic {
     List<List<Mark?>> settled,
   ) {
     Mark? at(int r, int i) => settled[r][i] ?? pencil[r][i];
+    // a tile with no colour of its own takes the one the logic proves for it
+    Mark? atOrLogic(int r, int i) => at(r, i) ?? f._all[r][i];
     for (var r = 0; r < f.rows.length; r++) {
       final row = f.rows[r];
       final n = row.word.length;
@@ -487,7 +546,8 @@ abstract final class BlindLogic {
                 f.rows[q].word[i] != row.word[i] && at(q, i) == Mark.correct;
           }
         }
-        if (bad || clash) out[r][i] = true;
+        if (bad || clash || _letterClash(f, atOrLogic, r, i, m))
+          out[r][i] = true;
       }
     }
   }
