@@ -377,6 +377,15 @@ void main() {
       expect(q.shown(f, 'elden', 0, 0), isNull);
     });
 
+    test('both copies grey: the letter is grey on the keyboard', () {
+      final f = BlindLogic.settle([const BlindRow('savvy', 2, 0)]);
+      final p = BlindPencil(5);
+      put(p, f, 0, 2, Mark.absent);
+      expect(p.keyboard(f)['v'], isNull);
+      put(p, f, 0, 3, Mark.absent);
+      expect(p.keyboard(f)['v'], Mark.absent);
+    });
+
     test('clearing the row takes its copies', () {
       final f = BlindLogic.settle([elden]);
       final p = BlindPencil(5);
