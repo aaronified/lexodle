@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.7
+
 - A doubled letter with every copy grey in a guess is grey on the blind keyboard
 
 - Red dots on blind tiles follow the laws of one letter: grey in one guess and yellow or green in another, or green at a place and grey or yellow there elsewhere; a tile with no colour counts as the colour the logic proves
