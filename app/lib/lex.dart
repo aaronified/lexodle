@@ -30,6 +30,10 @@ const startingFreeHints = 1;
 /// once; a new player sees it after the first game (see AppState.lexUnlocked).
 const lexUnlockGames = 10;
 
+/// The most lex a player can hold: what would take the balance past it is not
+/// paid.
+const lexMaxBalance = 250;
+
 /// The most ledger lines kept (the oldest go first), to bound what is saved.
 const lexLedgerCap = 500;
 
@@ -197,6 +201,15 @@ class Lex {
     return parts.length > 1 ? int.tryParse(parts[1]) : null;
   }
 
+  /// Adds up to [amount] to the balance, as far as [lexMaxBalance] allows, and
+  /// returns what was added.
+  int _credit(int amount) {
+    final room = lexMaxBalance - balance;
+    final got = amount < room ? amount : (room < 0 ? 0 : room);
+    balance += got;
+    return got;
+  }
+
   void _log(int at, int delta, String why, [String lang = '']) {
     ledger.add(LexEntry(at, delta, why, lang));
     if (ledger.length > lexLedgerCap) {
@@ -210,9 +223,9 @@ class Lex {
     if (activated) return false;
     activated = true;
     this.veteran = veteran;
-    if (grant > 0) {
-      balance += grant;
-      _log(now ?? DateTime.now().millisecondsSinceEpoch, grant, 'grant');
+    final got = grant > 0 ? _credit(grant) : 0;
+    if (got > 0) {
+      _log(now ?? DateTime.now().millisecondsSinceEpoch, got, 'grant');
     }
     return true;
   }
@@ -221,8 +234,10 @@ class Lex {
   /// changed, or achievements were added): once, when it is worked out.
   void backfill(int amount, {int? now}) {
     if (amount <= 0) return;
-    balance += amount;
-    _log(now ?? DateTime.now().millisecondsSinceEpoch, amount, 'grant');
+    final got = _credit(amount);
+    if (got > 0) {
+      _log(now ?? DateTime.now().millisecondsSinceEpoch, got, 'grant');
+    }
   }
 
   /// Pays for the achievements a finished game of [lang] earned on [today]
@@ -251,10 +266,12 @@ class Lex {
       if (value <= before) continue;
       final v = value - before;
       _paid[key] = '$today|$value';
-      balance += v;
-      paid += v;
-      lastPaid[a.id] = (lastPaid[a.id] ?? 0) + v;
-      _log(at, v, 'earn:${a.id}:${a.level}', lang);
+      final got = _credit(v);
+      if (got == 0)
+        continue; // the balance is full: the day is used, nothing paid
+      paid += got;
+      lastPaid[a.id] = (lastPaid[a.id] ?? 0) + got;
+      _log(at, got, 'earn:${a.id}:${a.level}', lang);
     }
     return paid;
   }
@@ -301,7 +318,9 @@ class Lex {
     final l = Lex();
     if (j is! Map) return l;
     final b = j['balance'], f = j['free'];
-    if (b is int && b >= 0) l.balance = b;
+    if (b is int && b >= 0) {
+      l.balance = b > lexMaxBalance ? lexMaxBalance : b;
+    }
     if (f is int && f >= 0) l.freeHints = f;
     l.activated = j['activated'] == true;
     l.veteran = j['veteran'] == true;
