@@ -6,6 +6,7 @@ import 'package:html/parser.dart' as html;
 import 'package:http/http.dart' as http;
 
 import 'net_retry.dart';
+import 'root_meaning.dart' show rootsOf;
 
 import 'app_log.dart';
 import 'wikt/ca.dart';
@@ -754,18 +755,36 @@ class Wiktionary {
 
   /// Starts a lookup now for a word that may be wanted later, such as the
   /// answer of the game being played, and keeps it in the cache for the end
-  /// screen. A failed one is tried again in the background after a wait (see
+  /// screen, and the entries of the root words it names (at most three). A failed one is tried again in the background after a wait (see
   /// [prefetchRetries]), so the entry is there when the game ends. Never
   /// throws.
-  void prefetch(String word, String lang, String section, {int attempt = 0}) {
+  void prefetch(
+    String word,
+    String lang,
+    String section, {
+    int attempt = 0,
+    bool roots = true,
+  }) {
     lookup(word, lang, section).then<void>(
-      (_) {},
+      (info) {
+        // a form of another word ("plural of gove"): the root's entry is
+        // fetched now too, so its meaning is under the sense at once
+        if (!roots || info == null) return;
+        try {
+          for (final r in rootsOf(info, word).take(3)) {
+            prefetch(r, lang, section, roots: false);
+          }
+        } catch (e) {
+          appLog.w('wikt', 'root prefetch failed: ${e.runtimeType}');
+        }
+      },
       onError: (Object e) {
         appLog.w('wikt', 'prefetch failed: ${e.runtimeType}');
         if (attempt >= prefetchRetries.length) return;
         Future<void>.delayed(
           prefetchRetries[attempt],
-          () => prefetch(word, lang, section, attempt: attempt + 1),
+          () =>
+              prefetch(word, lang, section, attempt: attempt + 1, roots: roots),
         );
       },
     );

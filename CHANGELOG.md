@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- The root word of an answer that is a form of another word ("plural of gove") is fetched from Wiktionary during the game, right after the answer's own entry, so its meaning is there when the game ends
+
 - Docs: wiki page on blind auto-colouring, settings sections, letters of a language, lex; screenshots retaken
 
 - Docs: every screenshot is one phone screen in a Samsung Galaxy S25 Ultra frame (appscreen, credited in the readme), plus a hero image
