@@ -9,6 +9,8 @@ it to the version.
 
 - Blind games: at the end the board shows the real colours, and a tile whose pencilled colour was wrong has a red edge and a soft glow
 
+- Lex: the balance is capped at 250; what would go past it is not paid, and a saved balance above it comes down to 250
+
 - Blind games: a tile with no colour carries a small grey, yellow or green dot when its letter is coloured on another tile; the blind lesson and help teach it with the auto-colour rules
 
 - The root word of an answer that is a form of another word ("plural of gove") is fetched from Wiktionary during the game, right after the answer's own entry, so its meaning is there when the game ends
