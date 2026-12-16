@@ -24,12 +24,16 @@ the pages they open (not of a game or a lesson).
 - **You** has your profile card (avatar, name and games played), the streak week (swipe between
   modes), **achievements** (with the lex balance), **friends** (not built yet), **mode settings**,
   **history** (with your playstyle), **languages**, the **solver** and **diy**.
-- **Settings** has four chips at the top (look, play, data, about) that scroll to their section. **Look**
-  has the theme (light, dark or system), true black, high contrast (full-strength text, hard borders, no
-  grey) and the text size (small, normal, large or huge, which applies everywhere). **Play** has touch
-  (vibrate on press, sound), reminders, and *squish past rows* (quartet and relay: guessed rows shrink to
-  thin strips; off keeps them full size). **Data** has backup, updates (Android), faster openings (phone)
-  and the log; **about** has support, what's new and licences. Each opens at its step (see below). The
+- **Settings** has eight sections, each a hairline card with a chip of its own in a row at the top: look,
+  play, backup, updates, openings, log, support and about. A tap on a chip scrolls to its section and the
+  chip stays marked until you scroll by hand; the row scrolls too and fades at the edge that has more.
+  **Look** has the theme (light, dark or system), true black, high contrast (full-strength text, hard
+  borders, no grey) and the text size (small, normal, large or huge, which applies everywhere). **Play**
+  has touch (vibrate on press, sound), reminders, and *squish past rows* (quartet and relay: guessed rows
+  shrink to thin strips; off keeps them full size). **Backup** saves and restores everything; **updates**
+  (Android) checks for a new version; **openings** downloads the faster openings (phone); **log** is the
+  app's log; **support** and **about** have the donation button, what's new and licences. A chip is
+  missing when its section does not apply on your device. Each opens at its step (see below). The
   settings button opens one page: a second tap while it is open adds no second page.
 
 Free play uses the settings of **mode settings** (difficulty, shared letters, word draw, helper and
@@ -73,8 +77,10 @@ the ones you play) or with the language pill at the top of each tab.
 
 The helper, shared letters, word draw, pool choice and colour logic are sliders (one value at a time): use the arrows, swipe or drag (the value slides and fades
 with your finger), scroll sideways or hold shift and scroll the wheel, or click one and use the
-arrow keys. Type on a keyboard or use the on-screen one, which adds each language's accented
-letters. The up and down arrow keys scroll whatever the mouse is over, as the wheel does.
+arrow keys. Type on a keyboard or use the on-screen one, which adds the letters the language itself has
+(ñ in Spanish, ø in Danish, ğ in Turkish) and no others. English has a to z only: *naive* is accepted for
+*naïve* when that is the answer, and an accented English word is otherwise typed plain (see
+[Word lists](Word-lists)). The up and down arrow keys scroll whatever the mouse is over, as the wheel does.
 
 ## Blanks
 
@@ -114,12 +120,13 @@ and every guess has a small *i* that says what the place is and links to its Wik
 *word draw* chooses between *well known* places (drawn on a curve by how much their Wikipedia page
 is read) and all places. Other themes (mythology, history, mathematics) are planned and hidden for now. **Blind** tells only how
 many letters are right and in place (green) and how many are right elsewhere (yellow), never which;
-it has 10 tries by default (14, 10, 8 or 6) and works in every language. A **colour logic** setting (on by default) marks what the counts settle, and greys the keyboard once every letter is found; off, you mark everything. The two counts are as big as
+it has 10 tries by default (14, 10, 8 or 6) and works in every language. A **colour logic** setting (on by default) marks what the counts settle, and greys the keyboard once every letter is found; off, you mark everything (the rules are in [Blind auto-colouring](Blind-colouring)). The two counts are as big as
 the tiles, and a tap on a letter of a guess you have made pencils a colour on it (green, yellow, grey,
 then none, passing over any colour the row's counts have no room for) to keep track of what you have
 worked out; nothing scores by those notes. Each tile keeps its own colour: pencilling one tile never
 changes another, even the same letter in another row. A red dot on a tile shows a colour that cannot be
-true, so a mismatch between tiles is told by the dot and left for you to settle.
+true: more greens than the row's counts, two letters green at one place, a letter grey in one guess and
+yellow or green in another, or a green and a grey of one letter at one place. A mismatch between tiles is told by the dot and left for you to settle.
 **Make your own** (the **diy** row
 in you, in every mode but mastermind) lets you type a word (in the language's word list; four words for a quartet or a
 relay race, an equation, a place), choose the language, the length, the tries or the hearts, and a

@@ -44,6 +44,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/blind_logic.dart`, `blind_obvious.dart`, `blind_solver.dart` | The blind game's colour rules (what the counts settle, the red dots), its obvious colourings, and the blind guess the solver reasons with |
 | `app/lib/master_game.dart`, `master_page.dart`, `guess_page.dart`, `guess_quiz.dart` | How to master (learn): its game and kinds of game, and guess the best (the quiz) |
 | `app/lib/solver_hub.dart`, `solver_exclusions.dart`, `split_plot.dart`, `equation_solver.dart` | The solver page of each mode, the answers it must not know, the plot of how a guess splits the words, and the equations solver |
+| `app/lib/own_letters.dart` | The letters each language has beyond a to z, and the words made of them |
 | `app/lib/retired_words.dart`, `retired_abbreviations.dart` | The words no daily answers, and the abbreviations that are no guesses (the second is generated) |
 | `app/lib/root_meaning.dart` | The root word a form stands for, read from its meaning (English only) |
 | `app/lib/place_info_view.dart`, `place_map.dart` | The end-of-game place info from English Wikipedia, and the offline locator map |

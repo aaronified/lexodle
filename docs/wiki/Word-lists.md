@@ -43,6 +43,18 @@ either collection, and a frequency-only list let names and abbreviations in.
 `app/assets/words/SOURCES.md` lists every dictionary and the licence it states; only the filtered
 word lists are shipped.
 
+## The letters of a language
+
+A language's keyboard has a to z and the letters the language itself has: `app/lib/own_letters.dart`
+lists them (á é í ó ú ü ñ for Spanish, ä ö ü ß for German, ą ć ę ł ń ó ś ź ż for Polish, and so on;
+English and Indonesian have none). A word with any other letter is a loan with no key to type it
+(*café* in German, *ñ* in French). From **14 December 2026** the pools hold only words a language's
+keyboard can type: no daily answer, no guess and no free-play word has a letter outside its language's
+own, and the keyboard shows only those letters. Before that date nothing changes, so a daily drawn
+earlier keeps its word. English has the largest share (287 words of 4 to 8 letters, *aperçu*, *café*,
+*naïve*); the other languages lose between none and 46 (German). The one English word whose plain spelling
+is a word too, *naïve*, is accepted when typed as *naive*, and its earlier guesses are marked as if it were plain.
+
 ## The pool
 
 The difficulty grid has no word pool: the answer can be any word of the chosen length, drawn by

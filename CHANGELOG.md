@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- Docs: wiki page on blind auto-colouring, settings sections, letters of a language, lex; screenshots retaken
+
 ## 0.17.7
 
 - A doubled letter with every copy grey in a guess is grey on the blind keyboard

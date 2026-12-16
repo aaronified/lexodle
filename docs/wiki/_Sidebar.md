@@ -4,6 +4,7 @@ Playing
 - [How to play](How-to-play)
 - [Daily word](Daily-word)
 - [Solver and learn mode](Solver-and-learn-mode)
+- [Blind auto-colouring](Blind-colouring)
 
 Your play
 - [Skill, luck and risk](Skill-luck-and-risk)
