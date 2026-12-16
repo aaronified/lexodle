@@ -334,6 +334,7 @@ class MarkTile extends StatelessWidget {
     this.fixed = false,
     this.helper = false,
     this.wrong = false,
+    this.seen,
     this.bad = false,
     this.squished,
   });
@@ -356,6 +357,10 @@ class MarkTile extends StatelessWidget {
 
   /// Whether the row's colours do not match its counts: a red dot.
   final bool wrong;
+
+  /// For a tile of a blind game with no colour: the colour its letter has on
+  /// another tile, as a small dot in the corner (grey, yellow or green).
+  final Mark? seen;
 
   /// Whether the typed word is not in the list: its letters and edge red.
   final bool bad;
@@ -452,6 +457,20 @@ class MarkTile extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: c.error,
+                      ),
+                    ),
+                  ),
+                if (seen != null && mark == null)
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Container(
+                      key: const ValueKey('seen-dot'),
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: markColors(c, seen!).$1,
                       ),
                     ),
                   ),

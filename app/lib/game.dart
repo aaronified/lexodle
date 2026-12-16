@@ -1462,6 +1462,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                           r < marks.length &&
                           !(won && over && r == guesses.length - 1) &&
                           pencil.wrong(facts, r, i),
+                      seen:
+                          blind &&
+                              _assist &&
+                              r < marks.length &&
+                              !(won && over && r == guesses.length - 1)
+                          ? pencil.seen(facts, guesses[r], r, i)
+                          : null,
                       locked: r == guesses.length && input.isLocked(i),
                       fixed: r == guesses.length && input.isFixed(i),
                       onTap: r == guesses.length && !over
@@ -1728,6 +1735,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     bool fixed = false,
     bool helper = false,
     bool wrong = false,
+    Mark? seen,
     bool bad = false,
     Key? key,
     VoidCallback? onTap,
@@ -1746,6 +1754,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       fixed: fixed,
       helper: helper,
       wrong: wrong,
+      seen: seen,
       bad: bad,
     );
     if (flip == null) return face(m);

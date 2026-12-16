@@ -352,6 +352,11 @@ class MasterGame extends ChangeNotifier {
   /// in a conflict with the counts or with other pencilled colours.
   bool wrongAt(int row, int i) => blind && pencil.wrong(facts, row, i);
 
+  /// The colour the letter of that tile has on another tile, for a tile with
+  /// no colour (a small dot). Null: none.
+  Mark? seenAt(int row, int i) =>
+      blind ? pencil.seen(facts, rows[row].word, row, i) : null;
+
   /// Clears the colours pencilled on guess [row] of a blind game (a swipe),
   /// except those the counts settled.
   void clearRow(int row) {

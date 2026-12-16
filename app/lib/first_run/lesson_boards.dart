@@ -27,6 +27,7 @@ class LessonTile extends StatelessWidget {
     this.fixed = false,
     this.helper = false,
     this.wrong = false,
+    this.seen,
     this.onTap,
   });
 
@@ -38,6 +39,9 @@ class LessonTile extends StatelessWidget {
   /// A blind game: the counts set this colour (a small dot), or the colour
   /// pencilled cannot be true (a red dot).
   final bool helper, wrong;
+
+  /// A blind game, a tile with no colour: the colour its letter has elsewhere.
+  final Mark? seen;
   final VoidCallback? onTap;
 
   @override
@@ -51,6 +55,7 @@ class LessonTile extends StatelessWidget {
     fixed: fixed,
     helper: helper,
     wrong: wrong,
+    seen: seen,
   );
 }
 
@@ -128,6 +133,9 @@ class LessonBoard extends StatelessWidget {
                   helper: blind && facts?.tile(r, i) != null,
                   wrong:
                       blind && facts != null && game.pencil.wrong(facts!, r, i),
+                  seen: blind && facts != null
+                      ? game.pencil.seen(facts!, row.word, r, i)
+                      : null,
                   size: tile,
                   key: ValueKey('tile-$r-$i'),
                   onTap: blind && onPencil != null

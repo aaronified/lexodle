@@ -363,6 +363,7 @@ class _MasterPageState extends State<MasterPage> {
                               helper: false,
                               fixed: game.helperAt(r, i),
                               wrong: game.wrongAt(r, i),
+                              seen: game.seenAt(r, i),
                               size: size,
                               onTap: () => _tap(r, i),
                               infoKey: ValueKey('info-$r-$i'),
@@ -1125,6 +1126,7 @@ class _BlindTile extends StatelessWidget {
     required this.helper,
     this.fixed = false,
     this.wrong = false,
+    this.seen,
     required this.size,
     this.onTap,
     this.onInfo,
@@ -1137,6 +1139,7 @@ class _BlindTile extends StatelessWidget {
   /// Whether the counts set the colour: its info dot is the helper's dot.
   final bool fixed;
   final bool wrong;
+  final Mark? seen;
   final double size;
   final VoidCallback? onTap;
 
@@ -1153,6 +1156,7 @@ class _BlindTile extends StatelessWidget {
       onTap: onTap,
       helper: helper,
       wrong: wrong,
+      seen: seen,
     );
     final m = mark;
     if (onInfo == null || m == null) return tile;

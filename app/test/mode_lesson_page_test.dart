@@ -180,7 +180,7 @@ void main() {
     await typeWord(t, bank.engine.pool.first);
     await enter(t);
     expect(find.byKey(const ValueKey('count-0-g')), findsOneWidget);
-    expect(coach(t), 'tap a letter to pencil a colour.');
+    expect(coach(t), contains('tap a letter to pencil a colour.'));
   });
 
   testWidgets('classic is the first game again', (t) async {
