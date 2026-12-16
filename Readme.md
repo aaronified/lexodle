@@ -31,6 +31,10 @@
   <a href="docs/paper">The maths</a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="Three phones: a quartet in French, a classic daily in play, and the today tab" width="100%">
+</p>
+
 ---
 
 <table>
@@ -235,7 +239,7 @@
       these links itself.
     </td>
     <td width="30%"><img src="docs/screenshots/features/share.png" width="100%" alt="The link button of a game, with its two choices"></td>
-    <td width="30%"><img src="docs/screenshots/features/share-history.png" width="100%" alt="The history: a link button beside each past game"></td>
+    <td width="30%"><img src="docs/screenshots/history.png" width="100%" alt="The history: a link button beside each past game"></td>
   </tr>
 </table>
 
@@ -267,7 +271,7 @@
 
 <table>
   <tr>
-    <td width="40%"><img src="docs/screenshots/features/history.png" width="100%" alt="The overall numbers, a line chart of skill, luck and risk over 50 weeks, and the playstyle card under it"></td>
+    <td width="40%"><img src="docs/screenshots/history.png" width="100%" alt="The overall numbers, a line chart of skill, luck and risk over 50 weeks, and the playstyle card under it"></td>
     <td width="60%">
       <h3>📈 A history that explains your play</h3>
       Every game is kept, however many, with its time and a chart over the last 50 days, weeks or months of skill,
@@ -363,5 +367,5 @@ deploy ([developing](https://github.com/aaronified/lexodle/wiki/Developing)); th
 
 Words from [wordfreq](https://github.com/rspeer/wordfreq) filtered with Hunspell dictionaries;
 meanings, pronunciation, origins and synonyms from the [Wiktionary](https://www.wiktionary.org) of each language (CC BY-SA 4.0; saved copies too) and pronunciation recordings from Wikimedia Commons under their own licences; place names from [GeoNames](https://www.geonames.org/) (CC BY 4.0); JetBrains Mono; [Tabler](https://tabler.io/icons)
-icons; [Twemoji](https://github.com/jdecked/twemoji) flags. Licences are in
+icons; [Twemoji](https://github.com/jdecked/twemoji) flags; the phone frames of the screenshots are made with [appscreen](https://github.com/yuzu-hub/appscreen) (MIT) and its 3D model of the Samsung Galaxy S25 Ultra by [mistJS](https://sketchfab.com/mistjs) on Sketchfab (CC BY 4.0). Licences are in
 [the wiki](https://github.com/aaronified/lexodle/wiki/Word-lists#credits-and-licences) and the code is under [LICENSE](LICENSE).

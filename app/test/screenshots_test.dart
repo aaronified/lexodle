@@ -29,7 +29,6 @@ import 'package:lexodle/collection.dart';
 import 'package:lexodle/geography.dart';
 import 'package:lexodle/learn_guide.dart' show ModeGuidePage;
 import 'package:lexodle/game.dart';
-import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/language_sheet.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/history_page.dart';
@@ -132,11 +131,6 @@ void main() {
           (await WordBank.languages()).firstWhere((l) => l.code == code),
         ),
       ))!;
-
-  /// The screen down to the keyboard, which is left out of the pictures that
-  /// are not about it: the top of the keyboard is where the picture ends.
-  Rect aboveKeyboard(WidgetTester t) =>
-      Rect.fromLTRB(0, 0, 412, t.getRect(find.byType(LetterKeyboard)).top);
 
   /// A phone-sized window, and the app's state as the screenshots want it: a
   /// player a few weeks in, with a streak, a playstyle and some games.
@@ -272,38 +266,15 @@ void main() {
 
   /// Draws what is on screen, once its assets have been read, to a PNG.
   ///
-  /// With [crop], a rectangle of the screen in logical pixels, only that part:
-  /// the pictures of the README's feature list show the feature, not the page.
-  Future<void> shot(
-    WidgetTester t,
-    GlobalKey key,
-    String name, {
-    Rect? crop,
-  }) async {
+  /// Every picture is the whole screen of a phone (412 by 860, twice that in
+  /// pixels): the framing of it in a phone is done afterwards (see
+  /// docs/screenshots/frame).
+  Future<void> shot(WidgetTester t, GlobalKey key, String name) async {
     // the icons are SVG assets, read with real file IO
     await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
     await t.pump();
     final boundary = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
-    var image = (await t.runAsync(() => boundary.toImage(pixelRatio: 2)))!;
-    if (crop != null) {
-      final r = Rect.fromLTRB(
-        crop.left * 2,
-        crop.top * 2,
-        min(crop.right * 2, image.width.toDouble()),
-        min(crop.bottom * 2, image.height.toDouble()),
-      );
-      final recorder = ui.PictureRecorder();
-      ui.Canvas(recorder).drawImageRect(
-        image,
-        r,
-        Rect.fromLTWH(0, 0, r.width, r.height),
-        ui.Paint(),
-      );
-      image = await recorder.endRecording().toImage(
-        r.width.round(),
-        r.height.round(),
-      );
-    }
+    final image = (await t.runAsync(() => boundary.toImage(pixelRatio: 2)))!;
     final data = (await t.runAsync(
       () => image.toByteData(format: ui.ImageByteFormat.png),
     ))!;
@@ -394,7 +365,7 @@ void main() {
   testWidgets('the you tab', (t) async {
     await prepare(t);
     seedToday();
-    t.view.physicalSize = const Size(412, 1000) * 2;
+    t.view.physicalSize = phone * 2;
     final key = await shell(t, 'you');
     await shot(t, key, 'you');
   }, skip: skip != null);
@@ -443,7 +414,7 @@ void main() {
     await played(t);
     await shot(t, key, 'game');
     // the feature list shows the board, not the keyboard
-    await shot(t, key, 'features/game', crop: aboveKeyboard(t));
+    await shot(t, key, 'features/game');
   }, skip: skip != null);
 
   testWidgets('a quartet', (t) async {
@@ -461,7 +432,7 @@ void main() {
     }
     await played(t);
     await shot(t, key, 'quartet');
-    await shot(t, key, 'features/quartet', crop: aboveKeyboard(t));
+    await shot(t, key, 'features/quartet');
   }, skip: skip != null);
 
   testWidgets('a lockdown game', (t) async {
@@ -528,7 +499,7 @@ void main() {
       await t.pump();
     }
     await played(t);
-    await shot(t, key, 'lockdown', crop: aboveKeyboard(t));
+    await shot(t, key, 'lockdown');
   }, skip: skip != null);
 
   testWidgets('the review of a game', (t) async {
@@ -564,42 +535,13 @@ void main() {
 
   testWidgets('the history, with a playstyle', (t) async {
     await prepare(t);
-    // taller than a phone, so the chart and the first games are both in it
-    t.view.physicalSize = const Size(412, 1500) * 2;
+    t.view.physicalSize = phone * 2;
     final key = GlobalKey();
     await t.pumpWidget(framed(key, const HistoryPage()));
     await t.pumpAndSettle();
     // classic, whose playstyle is the one held
     await pickChoice(t, 'mode-slider', 'classic');
     await shot(t, key, 'history');
-    // the games of the list, each with its link button
-    final tiles = find.byWidgetPredicate(
-      (w) =>
-          w.key is ValueKey<String> &&
-          (w.key as ValueKey<String>).value.startsWith('game-'),
-    );
-    final first = t.getRect(tiles.first);
-    final fourth = t.getRect(tiles.at(3));
-    await shot(
-      t,
-      key,
-      'features/share-history',
-      crop: Rect.fromLTRB(0, first.top - 6, 412, fourth.bottom + 6),
-    );
-    // the chart with the overall numbers, and the playstyle on its own (it has
-    // a page of its own now, no longer a card of the history)
-    Rect card(String k) => t.getRect(find.byKey(ValueKey(k)));
-    await shot(
-      t,
-      key,
-      'features/history',
-      crop: Rect.fromLTRB(
-        0,
-        card('overall').top - 12,
-        412,
-        t.getRect(find.byKey(const ValueKey('playstyle-row'))).bottom + 14,
-      ),
-    );
     final style = GlobalKey();
     await t.pumpWidget(
       framed(
@@ -613,22 +555,12 @@ void main() {
       ),
     );
     await t.pump();
-    await shot(
-      t,
-      style,
-      'features/playstyle',
-      crop: Rect.fromLTRB(
-        0,
-        0,
-        412,
-        t.getRect(find.byKey(const ValueKey('profile'))).bottom + 24,
-      ),
-    );
+    await shot(t, style, 'features/playstyle');
   }, skip: skip != null);
 
   testWidgets('the settings, from the theme down', (t) async {
     await prepare(t);
-    t.view.physicalSize = const Size(412, 2000) * 2;
+    t.view.physicalSize = phone * 2;
     final key = GlobalKey();
     await t.pumpWidget(
       RepaintBoundary(
@@ -644,7 +576,7 @@ void main() {
     final bank = await prepare(t);
     analyseWhilePlaying = false;
     final key = GlobalKey();
-    t.view.physicalSize = const Size(412, 1100) * 2;
+    t.view.physicalSize = phone * 2;
     await t.pumpWidget(framed(key, LearnPage(bank: bank, seed: 4)));
     await t.pump();
     for (final w in plain(bank.answers(5)).skip(7).take(1)) {
@@ -653,24 +585,14 @@ void main() {
       await t.pump();
     }
     await t.pump(const Duration(seconds: 20));
-    await shot(t, key, 'learn', crop: aboveKeyboard(t));
-    await shot(
-      t,
-      key,
-      'features/learn',
-      crop: Rect.fromLTRB(
-        0,
-        0,
-        412,
-        t.getTopLeft(find.byKey(const ValueKey('learn-words'))).dy + 150,
-      ),
-    );
+    await shot(t, key, 'learn');
+    await shot(t, key, 'features/learn');
   }, skip: skip != null);
 
   testWidgets('the solver', (t) async {
     final bank = await prepare(t);
     final key = GlobalKey();
-    t.view.physicalSize = const Size(412, 1100) * 2;
+    t.view.physicalSize = phone * 2;
     await t.pumpWidget(framed(key, SolverPage(bank: bank)));
     await t.pump(const Duration(seconds: 2));
     await type(t, 'crane');
@@ -682,53 +604,23 @@ void main() {
     }
     await t.tap(find.text('add guess'));
     await t.pump(const Duration(seconds: 20));
-    await shot(t, key, 'solver', crop: aboveKeyboard(t));
-    await shot(
-      t,
-      key,
-      'features/solver',
-      crop: Rect.fromLTRB(
-        0,
-        0,
-        412,
-        t.getRect(find.text('alternatives')).bottom + 70,
-      ),
-    );
+    await shot(t, key, 'solver');
+    await shot(t, key, 'features/solver');
   }, skip: skip != null);
 
   testWidgets('the achievements, with their flags', (t) async {
     await prepare(t);
     final key = GlobalKey();
-    t.view.physicalSize = const Size(412, 1500) * 2;
+    t.view.physicalSize = phone * 2;
     await t.pumpWidget(framed(key, const AchievementsPage()));
     await t.pump(const Duration(seconds: 1));
     await shot(t, key, 'achievements');
     // just the first three, as the feature list shows
-    await shot(
-      t,
-      key,
-      'features/achievements',
-      crop: Rect.fromLTRB(
-        0,
-        0,
-        412,
-        t.getRect(find.byKey(const ValueKey('quick-row'))).bottom + 10,
-      ),
-    );
+    await shot(t, key, 'features/achievements');
     // the lex chip opens what lex is earned from
     await t.tap(find.byKey(const ValueKey('lex-chip')));
     await t.pumpAndSettle();
-    await shot(
-      t,
-      key,
-      'lex-dropdown',
-      crop: Rect.fromLTRB(
-        0,
-        0,
-        412,
-        t.getRect(find.byKey(const ValueKey('lex-drop'))).bottom + 24,
-      ),
-    );
+    await shot(t, key, 'lex-dropdown');
   }, skip: skip != null);
 
   testWidgets('a blind game, in Indonesian, with a guess pencilled', (t) async {
@@ -772,7 +664,7 @@ void main() {
     }
     await type(t, words[300].substring(0, 2));
     await played(t);
-    await shot(t, key, 'blind', crop: aboveKeyboard(t));
+    await shot(t, key, 'blind');
   }, skip: skip != null);
 
   testWidgets('a themed game: places, with info dots', (t) async {
@@ -803,13 +695,13 @@ void main() {
     await type(t, 'trick');
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     await played(t);
-    await shot(t, key, 'themed', crop: aboveKeyboard(t));
+    await shot(t, key, 'themed');
   }, skip: skip != null);
 
   testWidgets('the choose dailies sheet, every mode open', (t) async {
     await prepare(t);
     seedToday();
-    t.view.physicalSize = const Size(412, 1100) * 2;
+    t.view.physicalSize = phone * 2;
     final key = await shell(t);
     await t.tap(find.byKey(const ValueKey('today-choose')));
     await t.pumpAndSettle();
@@ -819,14 +711,14 @@ void main() {
 
   testWidgets('the learn tab', (t) async {
     await prepare(t);
-    t.view.physicalSize = const Size(412, 1400) * 2;
+    t.view.physicalSize = phone * 2;
     final key = await shell(t, 'learn');
     await shot(t, key, 'learn-tab');
   }, skip: skip != null);
 
   testWidgets('how to play it well, the guide of learn', (t) async {
     await prepare(t);
-    t.view.physicalSize = const Size(412, 1000) * 2;
+    t.view.physicalSize = phone * 2;
     final key = GlobalKey();
     await t.pumpWidget(
       framed(key, const ModeGuidePage(mode: GameMode.classic)),
@@ -863,7 +755,7 @@ void main() {
   testWidgets('sharing a game: the link button and its menu', (t) async {
     final bank = await prepare(t);
     final key = GlobalKey();
-    t.view.physicalSize = const Size(412, 700) * 2;
+    t.view.physicalSize = phone * 2;
     await t.pumpWidget(
       framed(key, GamePage(bank: bank, random: Random(5), clock: clock)),
     );
@@ -876,12 +768,7 @@ void main() {
     }
     await t.tap(find.byKey(const ValueKey('share-puzzle')));
     await t.pumpAndSettle();
-    await shot(
-      t,
-      key,
-      'features/share',
-      crop: const Rect.fromLTRB(0, 0, 412, 330),
-    );
+    await shot(t, key, 'features/share');
   }, skip: skip != null);
 
   testWidgets('a game with the hint tray open', (t) async {
@@ -929,7 +816,7 @@ void main() {
 
   testWidgets('the mode settings', (t) async {
     await prepare(t);
-    t.view.physicalSize = const Size(412, 1300) * 2;
+    t.view.physicalSize = phone * 2;
     final key = GlobalKey();
     await t.pumpWidget(
       RepaintBoundary(
@@ -955,7 +842,7 @@ void main() {
         ],
       ),
     );
-    t.view.physicalSize = const Size(412, 1000) * 2;
+    t.view.physicalSize = phone * 2;
     final key = GlobalKey();
     await t.pumpWidget(
       RepaintBoundary(

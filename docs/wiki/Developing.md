@@ -71,7 +71,12 @@ cd app
 LEXODLE_SCREENSHOTS=1 flutter test test/screenshots_test.dart      # PowerShell: $env:LEXODLE_SCREENSHOTS = 1
 ```
 
-It writes `docs/screenshots/*.png`. A test draws every glyph as a box unless it is given the app's
+It writes one raw phone-screen capture per screen to `docs/screenshots/*.png`. Each is then put in a phone
+frame with [appscreen](https://github.com/yuzu-hub/appscreen) (MIT; the 3D Samsung Galaxy S25 Ultra model is by
+mistJS, CC BY 4.0): serve its folder on port 8765, then run `docs/screenshots/frame/frame.js` (Playwright) on the
+captures, `trim.py` on its output, and `hero.py` for `hero.png`. The scripts say how in their first lines.
+
+A test draws every glyph as a box unless it is given the app's
 fonts, so the harness loads them from files in the repository (`test/support/fonts.dart`). It reads
 nothing from the Flutter SDK, the system or the network, and any test can use it.
 
