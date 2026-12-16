@@ -1415,8 +1415,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         // the colour a tile shows: the counts' or the player's own in blind
         Mark? markAt(int r, int i) => r < marks.length
             ? (blind
-                  ? (won && over && r == guesses.length - 1
-                        ? Mark.correct
+                  ? (over
+                        // the end reveals the real colours
+                        ? _real(r)[i]
                         : _assist
                         ? pencil.shown(facts, guesses[r], r, i)
                         : notes[r][i])
@@ -1459,16 +1460,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                       wrong:
                           blind &&
                           _assist &&
+                          !over &&
                           r < marks.length &&
-                          !(won && over && r == guesses.length - 1) &&
                           pencil.wrong(facts, r, i),
-                      seen:
-                          blind &&
-                              _assist &&
-                              r < marks.length &&
-                              !(won && over && r == guesses.length - 1)
+                      seen: blind && _assist && !over && r < marks.length
                           ? pencil.seen(facts, guesses[r], r, i)
                           : null,
+                      missed: blind && over && _missed(r, i),
                       locked: r == guesses.length && input.isLocked(i),
                       fixed: r == guesses.length && input.isFixed(i),
                       onTap: r == guesses.length && !over
@@ -1580,6 +1578,21 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// logic off the tile takes the next colour of none, green, yellow, grey;
   /// on, the next one that keeps the rules, and a toast says why one was
   /// passed over.
+  /// The real colours of guess [r] of a blind game, tile by tile (what
+  /// [marks] keeps are the counts only).
+  List<Mark> _real(int r) =>
+      evaluate(answer, guesses[r], plain: widget.bank.language.code == 'en');
+
+  /// At the end of a blind game: whether the colour pencilled on tile [i] of
+  /// guess [r] was not the real one (a tile left plain, or one the counts
+  /// coloured, is never missed).
+  bool _missed(int r, int i) {
+    if (r >= marks.length || r >= guesses.length) return false;
+    if (_assist && _facts.tile(r, i) != null) return false;
+    final own = _assist ? pencil.own(guesses[r], r, i) : notes[r][i];
+    return own != null && own != _real(r)[i];
+  }
+
   void _pencil(int r, int i) {
     if (!_assist) {
       setState(() => notes[r][i] = _nextNote(notes[r][i]));
@@ -1736,6 +1749,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     bool helper = false,
     bool wrong = false,
     Mark? seen,
+    bool missed = false,
     bool bad = false,
     Key? key,
     VoidCallback? onTap,
@@ -1755,6 +1769,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       helper: helper,
       wrong: wrong,
       seen: seen,
+      missed: missed,
       bad: bad,
     );
     if (flip == null) return face(m);
