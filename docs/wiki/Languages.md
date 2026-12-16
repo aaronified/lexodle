@@ -7,6 +7,9 @@ Italiano (`it`), Português (`pt`, Brazil and Portugal), Nederlands (`nl`), Pols
 is looked up in the Wiktionary of its own language (Norsk on no.wiktionary.org, English on
 en.wiktionary.org).
 
+Each language's keyboard has a to z and the letters that language itself has, and its word lists hold only words
+made of them (from 14 December 2026; see [Word lists](Word-lists)).
+
 In you, the languages row ticks the languages you play: the ticked ones are the stops of every language slider, and at least one stays ticked.
 
 Each language has its own everything. For the language being played (and the one a page is

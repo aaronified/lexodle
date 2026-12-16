@@ -44,6 +44,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/blind_logic.dart`, `blind_obvious.dart`, `blind_solver.dart` | The blind game's colour rules (what the counts settle, the red dots), its obvious colourings, and the blind guess the solver reasons with |
 | `app/lib/master_game.dart`, `master_page.dart`, `guess_page.dart`, `guess_quiz.dart` | How to master (learn): its game and kinds of game, and guess the best (the quiz) |
 | `app/lib/solver_hub.dart`, `solver_exclusions.dart`, `split_plot.dart`, `equation_solver.dart` | The solver page of each mode, the answers it must not know, the plot of how a guess splits the words, and the equations solver |
+| `app/lib/own_letters.dart` | The letters each language has beyond a to z, and the words made of them |
 | `app/lib/retired_words.dart`, `retired_abbreviations.dart` | The words no daily answers, and the abbreviations that are no guesses (the second is generated) |
 | `app/lib/root_meaning.dart` | The root word a form stands for, read from its meaning (English only) |
 | `app/lib/place_info_view.dart`, `place_map.dart` | The end-of-game place info from English Wikipedia, and the offline locator map |
@@ -70,7 +71,12 @@ cd app
 LEXODLE_SCREENSHOTS=1 flutter test test/screenshots_test.dart      # PowerShell: $env:LEXODLE_SCREENSHOTS = 1
 ```
 
-It writes `docs/screenshots/*.png`. A test draws every glyph as a box unless it is given the app's
+It writes one raw phone-screen capture per screen to `docs/screenshots/*.png`. Each is then put in a phone
+frame with [appscreen](https://github.com/yuzu-hub/appscreen) (MIT; the 3D Samsung Galaxy S25 Ultra model is by
+mistJS, CC BY 4.0): serve its folder on port 8765, then run `docs/screenshots/frame/frame.js` (Playwright) on the
+captures, `trim.py` on its output, and `hero.py` for `hero.png`. The scripts say how in their first lines.
+
+A test draws every glyph as a box unless it is given the app's
 fonts, so the harness loads them from files in the repository (`test/support/fonts.dart`). It reads
 nothing from the Flutter SDK, the system or the network, and any test can use it.
 

@@ -48,7 +48,7 @@ that the best guess could itself have been the answer.
 **Hint.** Before you guess, the hint button gives the best guess in three steps: its first letter,
 then the word (tap it to use it), then why it is the best. Each press is one step.
 
-**How to master** (classic, blind and mastermind) is a game with a hidden word, with every number to hand. In blind, a long press on a key explains it: how many of the words that fit have the letter in place, elsewhere, or not at all, and why the fill is a chance, not a count. A letter that is not certain never fills its key, so a likely word does not look like a sure one. A swipe left along a row clears its colours.
+**How to master** (classic, blind and mastermind) is a game with a hidden word, with every number to hand. In blind, every coloured tile has an *i* that says why, and the red dots are exact (see [Blind auto-colouring](Blind-colouring)); a long press on a key explains it: how many of the words that fit have the letter in place, elsewhere, or not at all, and why the fill is a chance, not a count. A letter that is not certain never fills its key, so a likely word does not look like a sure one. A swipe left along a row clears its colours.
 
 **Undo** takes the last guess back, with the words that fitted before it, so you can try another.
 

@@ -12,6 +12,8 @@ days keep that draw. Every word of the list is a valid guess in a daily, whateve
 the abbreviations and respellings (intnl, gonna and the like): from 2026-11-27 those are no guesses
 at all, and they are never a daily's word. Sixty English words spelt without a final g (comin, goin)
 are never a daily's word from 2026-11-25, though they stay valid guesses; earlier days keep their word.
+From 2026-12-14 no daily's word has a letter its language's keyboard has no key for (*naïve*, *café*; see
+[Word lists](Word-lists)).
 
 A word is not picked again within 90 days: each day's pick is redrawn if it was a daily in the last
 90 days, replayed from a fixed start date (2026-10-26, and 2026-10-30 for the curve), so it depends

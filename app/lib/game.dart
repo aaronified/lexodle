@@ -1602,7 +1602,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// player cannot change and which carry a small dot, and the letters those
   /// rules put in the word or out of it. What only follows from several
   /// guesses weighed together is left to the player; the red dots on what
-  /// they pencil are exact all the same. Worked out from the guesses and
+  /// they pencil are the plain ones (what the counts and the coloured tiles
+  /// show at once, the laws of one letter included). Worked out from the guesses and
   /// their counts alone (never from the words that fit, which would give the
   /// answer away), once for each guess made.
   BlindFacts get _facts {

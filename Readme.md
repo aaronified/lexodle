@@ -31,6 +31,10 @@
   <a href="docs/paper">The maths</a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="Three phones: a quartet in French, a classic daily in play, and the today tab" width="100%">
+</p>
+
 ---
 
 <table>
@@ -100,7 +104,7 @@
       Lex is the currency of hints. Open the hint tray in any game but mastermind and hold a row to buy a hint: rule
       a letter out, name a letter that is in the word, or place one. A free hint goes first, and
       a hint, once bought, cannot be undone. A game with a hint in it pays no lex, and your streak stays safe. A game played with a hint wears a bulb in the history. Medals
-      on achievements pay lex (bronze 1, silver 2, gold 3, platinum 5; blind and quartet pay double, relay one and a half), and the chip on the
+      on achievements pay lex (at least bronze 1, silver 2, gold 3, platinum 5, and more for a level that is rarely reached, up to 20; streaks pay 5, 15, 20 and 25; blind and quartet pay double, relay one and a half), and the chip on the
       achievements page opens what you have earned in total. Classic, lockdown, geography, quartet,
       relay, blind and equations have hints; mastermind does not.
     </td>
@@ -163,11 +167,12 @@
   <tr>
     <td width="60%">
       <h3>⚙ Settings</h3>
-      One button, top right of every tab and secondary page. It holds the theme (first), vibrate and
-      sound, reminders, backup, updates, faster openings, the log, support, what's new and about.
+      One button, top right of every tab and secondary page. Eight sections, each a card with a chip
+      in a row at the top: look (theme first, true black, high contrast, text size), play (vibrate and
+      sound, reminders), backup, updates, faster openings, the log, support and about.
       Each opens at its step of the slow introduction.
     </td>
-    <td width="40%"><img src="docs/screenshots/settings.png" width="100%" alt="The settings page: the theme switch and true black, vibrate and sound, reminders, backup, updates and the rest"></td>
+    <td width="40%"><img src="docs/screenshots/settings.png" width="100%" alt="The settings page: a row of eight chips (look, play, backup, updates, openings, log, support, about) above hairline cards with the theme, true black, high contrast, text size, vibrate and sound, reminders and the rest"></td>
   </tr>
 </table>
 
@@ -216,8 +221,9 @@
       <h3>🔍 Blind</h3>
       A guess shows only how many letters are right and in place, and how many are right elsewhere,
       in every language. Tap a letter of a guess to pencil a colour on it and keep track of what you
-      have worked out. The game colours, with a dot, the tiles that the counts settle by themselves, and a red dot marks colours that cannot be true together. Ten tries by default.
-      <a href="https://github.com/aaronified/lexodle/wiki/How-to-play">The rules</a>.
+      have worked out. The game colours, with a dot, the tiles that the counts settle by themselves, and a red dot marks colours that cannot be true together (a letter grey in one guess and yellow in another, say). Learn mode goes further, colouring every tile the counts force and saying why. Ten tries by default.
+      <a href="https://github.com/aaronified/lexodle/wiki/How-to-play">The rules</a> and
+      <a href="https://github.com/aaronified/lexodle/wiki/Blind-colouring">the colouring</a>.
     </td>
     <td width="40%"><img src="docs/screenshots/blind.png" width="100%" alt="A blind game in Indonesian: the counts as big as the tiles, and colours pencilled on a guess"></td>
   </tr>
@@ -233,7 +239,7 @@
       these links itself.
     </td>
     <td width="30%"><img src="docs/screenshots/features/share.png" width="100%" alt="The link button of a game, with its two choices"></td>
-    <td width="30%"><img src="docs/screenshots/features/share-history.png" width="100%" alt="The history: a link button beside each past game"></td>
+    <td width="30%"><img src="docs/screenshots/history.png" width="100%" alt="The history: a link button beside each past game"></td>
   </tr>
 </table>
 
@@ -265,7 +271,7 @@
 
 <table>
   <tr>
-    <td width="40%"><img src="docs/screenshots/features/history.png" width="100%" alt="The overall numbers, a line chart of skill, luck and risk over 50 weeks, and the playstyle card under it"></td>
+    <td width="40%"><img src="docs/screenshots/history.png" width="100%" alt="The overall numbers, a line chart of skill, luck and risk over 50 weeks, and the playstyle card under it"></td>
     <td width="60%">
       <h3>📈 A history that explains your play</h3>
       Every game is kept, however many, with its time and a chart over the last 50 days, weeks or months of skill,
@@ -361,5 +367,5 @@ deploy ([developing](https://github.com/aaronified/lexodle/wiki/Developing)); th
 
 Words from [wordfreq](https://github.com/rspeer/wordfreq) filtered with Hunspell dictionaries;
 meanings, pronunciation, origins and synonyms from the [Wiktionary](https://www.wiktionary.org) of each language (CC BY-SA 4.0; saved copies too) and pronunciation recordings from Wikimedia Commons under their own licences; place names from [GeoNames](https://www.geonames.org/) (CC BY 4.0); JetBrains Mono; [Tabler](https://tabler.io/icons)
-icons; [Twemoji](https://github.com/jdecked/twemoji) flags. Licences are in
+icons; [Twemoji](https://github.com/jdecked/twemoji) flags; the phone frames of the screenshots are made with [appscreen](https://github.com/yuzu-hub/appscreen) (MIT) and its 3D model of the Samsung Galaxy S25 Ultra by [mistJS](https://sketchfab.com/mistjs) on Sketchfab (CC BY 4.0). Licences are in
 [the wiki](https://github.com/aaronified/lexodle/wiki/Word-lists#credits-and-licences) and the code is under [LICENSE](LICENSE).
