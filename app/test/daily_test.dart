@@ -7,10 +7,12 @@ import 'package:lexodle/daily.dart';
 import 'package:lexodle/daily_streak.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/lex_widgets.dart' show EarnedRow;
+import 'package:lexodle/logic.dart' show evaluate;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/store.dart';
+import 'package:lexodle/ui.dart' show markColors;
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -538,68 +540,76 @@ void main() {
       expect(find.textContaining('5 tries left'), findsOneWidget);
     });
 
-    testWidgets('a blind daily seen later keeps the colours it was left with', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(420, 1700));
-      await appState.load();
-      appState.setup(lang: 'en', blindAssist: true);
-      appState.lex.veteran = true;
-      dailyClock = () => DateTime(2026, 10, 24, 12);
-      final bank = await _bank(tester, 'en');
-      final daily = Daily.of(bank, null, GameMode.blind)!;
-      Future<void> open() async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: GamePage(bank: bank, daily: daily, mode: GameMode.blind),
-            onGenerateRoute: onGenerateRoute,
-          ),
-        );
-        await tester.pump();
-      }
-
-      Color? fill(int r, int i) =>
-          (tester
-                      .widget<Container>(
-                        find
-                            .descendant(
-                              of: find.byKey(ValueKey('tile-$r-$i')),
-                              matching: find.byType(Container),
-                            )
-                            .first,
-                      )
-                      .decoration
-                  as BoxDecoration)
-              .color;
-
-      Future<void> type(String w) async {
-        for (final ch in w.split('')) {
-          await tester.sendKeyEvent(_key(ch), character: ch);
+    testWidgets(
+      'a blind daily seen later shows the real colours it ended with',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(420, 1700));
+        await appState.load();
+        appState.setup(lang: 'en', blindAssist: true);
+        appState.lex.veteran = true;
+        dailyClock = () => DateTime(2026, 10, 24, 12);
+        final bank = await _bank(tester, 'en');
+        final daily = Daily.of(bank, null, GameMode.blind)!;
+        Future<void> open() async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: GamePage(bank: bank, daily: daily, mode: GameMode.blind),
+              onGenerateRoute: onGenerateRoute,
+            ),
+          );
+          await tester.pump();
         }
-        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await tester.pump();
-      }
 
-      await open();
-      final wrong = bank
-          .answers(dailyLength)
-          .take(dailyAnswers)
-          .firstWhere((w) => w != daily.answer);
-      await type(wrong);
-      // the player colours a tile of the first row, then solves the day
-      await tester.tap(find.byKey(const ValueKey('tile-0-0')));
-      await tester.pump();
-      final left = fill(0, 0);
-      expect(left, isNotNull);
-      await type(daily.answer);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('solved in 2'), findsOneWidget);
-      await tester.pumpWidget(const SizedBox());
-      await open();
-      await tester.pumpAndSettle();
-      expect(find.textContaining('solved in 2'), findsOneWidget);
-      expect(fill(0, 0), left);
-    });
+        Color? fill(int r, int i) =>
+            (tester
+                        .widget<Container>(
+                          find
+                              .descendant(
+                                of: find.byKey(ValueKey('tile-$r-$i')),
+                                matching: find.byType(Container),
+                              )
+                              .first,
+                        )
+                        .decoration
+                    as BoxDecoration)
+                .color;
+
+        Future<void> type(String w) async {
+          for (final ch in w.split('')) {
+            await tester.sendKeyEvent(_key(ch), character: ch);
+          }
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pump();
+        }
+
+        await open();
+        final wrong = bank
+            .answers(dailyLength)
+            .take(dailyAnswers)
+            .firstWhere((w) => w != daily.answer);
+        await type(wrong);
+        // the player colours a tile of the first row, then solves the day
+        await tester.tap(find.byKey(const ValueKey('tile-0-0')));
+        await tester.pump();
+        expect(fill(0, 0), isNotNull);
+        await type(daily.answer);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('solved in 2'), findsOneWidget);
+        // the end shows the real colour, whatever was pencilled
+        final scheme = Theme.of(tester.element(find.byType(GamePage)))
+            .colorScheme;
+        final real = markColors(
+          scheme,
+          evaluate(daily.answer, wrong, plain: true)[0],
+        ).$1;
+        expect(fill(0, 0), real);
+        await tester.pumpWidget(const SizedBox());
+        await open();
+        await tester.pumpAndSettle();
+        expect(find.textContaining('solved in 2'), findsOneWidget);
+        expect(fill(0, 0), real);
+      },
+    );
 
     testWidgets('a daily opened again by its route lists what it earned', (
       tester,
