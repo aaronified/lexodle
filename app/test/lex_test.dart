@@ -40,6 +40,26 @@ void main() {
       expect(l.balance, 5);
     });
 
+    test('the balance never goes past the cap', () {
+      final l = Lex()..balance = lexMaxBalance - 2;
+      // a platinum pays 5: only 2 fit
+      expect(l.earn([wins(3)], lang: 'en', today: 'd1', hinted: false), 2);
+      expect(l.balance, lexMaxBalance);
+      expect(l.ledger.last.delta, 2);
+      // full: nothing more is paid, and nothing is logged
+      final n = l.ledger.length;
+      expect(l.earn([wins(3)], lang: 'fr', today: 'd1', hinted: false), 0);
+      expect(l.balance, lexMaxBalance);
+      expect(l.ledger.length, n);
+      l.backfill(40);
+      expect(l.balance, lexMaxBalance);
+    });
+
+    test('a saved balance over the cap is brought down to it', () {
+      final l = Lex.fromJson({'balance': 1392});
+      expect(l.balance, lexMaxBalance);
+    });
+
     test('different achievements in one game each pay', () {
       final l = Lex();
       final q = achievementById('quick')!.atLevel(1);
