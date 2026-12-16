@@ -221,7 +221,7 @@
       <h3>🔍 Blind</h3>
       A guess shows only how many letters are right and in place, and how many are right elsewhere,
       in every language. Tap a letter of a guess to pencil a colour on it and keep track of what you
-      have worked out. The game colours, with a dot, the tiles that the counts settle by themselves, and a red dot marks colours that cannot be true together (a letter grey in one guess and yellow in another, say). Learn mode goes further, colouring every tile the counts force and saying why. Ten tries by default.
+      have worked out. The game colours, with a dot, the tiles that the counts settle by themselves, a plain tile carries a grey, yellow or green dot when its letter is coloured elsewhere, and a red dot marks colours that cannot be true together (a letter grey in one guess and yellow in another, say). Learn mode goes further, colouring every tile the counts force and saying why. Ten tries by default.
       <a href="https://github.com/aaronified/lexodle/wiki/How-to-play">The rules</a> and
       <a href="https://github.com/aaronified/lexodle/wiki/Blind-colouring">the colouring</a>.
     </td>

@@ -142,6 +142,24 @@ class BlindPencil {
     return row < _dots.length && i < _dots[row].length && _dots[row][i];
   }
 
+  BlindFacts? _seenOf;
+  int _seenRev = -1;
+  Map<String, Mark> _seen = const {};
+
+  /// The colour the letter of tile [i] of [word] (the guess of row [row]) has
+  /// somewhere else, for a tile with no colour of its own: the colour of its
+  /// key (green before yellow before grey). Null when the tile is coloured, or
+  /// the letter is coloured nowhere. It says nothing of the tile's own place.
+  Mark? seen(BlindFacts facts, String word, int row, int i) {
+    if (shown(facts, word, row, i) != null) return null;
+    if (!identical(facts, _seenOf) || _seenRev != _rev) {
+      _seenOf = facts;
+      _seenRev = _rev;
+      _seen = keyboard(facts);
+    }
+    return _seen[word[i]];
+  }
+
   BlindFacts? _conflictsOf;
   int _conflictsRev = -1;
   List<List<List<(int, int)>>> _conflicts = const [];

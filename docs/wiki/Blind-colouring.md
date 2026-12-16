@@ -72,6 +72,10 @@ dot** when its colour cannot be true by what is plain on the board:
 The game does not give away a long deduction with a dot: a colour that only a chain of guesses rules
 out is left for you to find.
 
+### Dots on plain tiles
+
+A tile with no colour carries a small dot in the corner when its letter is coloured on another tile: grey if the letter is grey there, yellow if yellow, green if green (green before yellow before grey, as on the key). It only says the letter has a colour somewhere; the plain tile's own place may well be a different one. Learn mode shows the same dots, and the first-run blind lesson and the help sheet teach them with the auto-colour rules.
+
 ## In learn mode
 
 **How to master** has a blind game with a hidden word and every number to hand (see

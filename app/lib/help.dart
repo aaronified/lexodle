@@ -74,6 +74,13 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
         'tap a letter to colour it.',
         'ctrl does it under the cursor.',
       ], crop: 'pencil'),
+    if (blind)
+      const HelpSection('dots', [
+        'the obvious is coloured for you: a small dot.',
+        'a dot on a plain tile: its letter is coloured elsewhere.',
+        'grey, yellow or green, as there.',
+        'a red dot: those colours cannot all be true.',
+      ]),
     const HelpSection('typing', [
       'type, or tap the keys.',
       'tap a tile to move the cursor.',

@@ -511,4 +511,28 @@ void main() {
       expect(p.shown(f, 'ching', 3, 2), Mark.correct);
     });
   });
+
+  test('a plain tile shows the colour its letter has on another tile', () {
+    final p = BlindPencil(5);
+    final f = BlindLogic.settle([
+      const BlindRow('abcde', 1, 1),
+      const BlindRow('afghe', 1, 0),
+    ], level: BlindLevel.obvious);
+    put(p, f, 1, 4, Mark.correct); // the e of the second row is green
+    put(p, f, 0, 1, Mark.absent); // the b of the first is grey
+    // the plain e of the first row: green elsewhere
+    expect(p.seen(f, 'abcde', 0, 4), Mark.correct);
+    // a coloured tile has no seen dot
+    expect(p.seen(f, 'abcde', 0, 1), isNull);
+    // a letter coloured nowhere has none
+    expect(p.seen(f, 'abcde', 0, 3), isNull);
+    // grey elsewhere: grey
+    final g = BlindLogic.settle([
+      const BlindRow('abcde', 1, 1),
+      const BlindRow('zbzzy', 0, 1),
+    ], level: BlindLevel.obvious);
+    final q = BlindPencil(5);
+    put(q, g, 1, 1, Mark.absent);
+    expect(q.seen(g, 'abcde', 0, 1), Mark.absent);
+  });
 }

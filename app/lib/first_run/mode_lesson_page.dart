@@ -387,7 +387,11 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       GameMode.blind =>
         n == 0
             ? 'no colours. you see counts: right place, wrong place.'
-            : 'tap a letter to pencil a colour.',
+            : n == 1
+            ? 'what the counts settle is coloured for you, with a small dot. '
+                  'tap a letter to pencil a colour.'
+            : 'a dot on a plain tile: its letter is coloured somewhere else. '
+                  'grey, yellow or green, as there.',
       GameMode.equations =>
         n == 0
             ? 'find the equation. eight tiles, one = sign. it must be true.'
