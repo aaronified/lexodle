@@ -76,6 +76,10 @@ out is left for you to find.
 
 A tile with no colour carries a small dot in the corner when its letter is coloured on another tile: grey if the letter is grey there, yellow if yellow, green if green (green before yellow before grey, as on the key). It only says the letter has a colour somewhere; the plain tile's own place may well be a different one. Learn mode shows the same dots, and the first-run blind lesson and the help sheet teach them with the auto-colour rules.
 
+### At the end
+
+The finished board shows the real colour of every tile. A tile whose pencilled colour was not the real one has a red edge and a soft red glow; a tile left plain, or pencilled right, does not. The red dots and the plain-tile dots are gone by then.
+
 ## In learn mode
 
 **How to master** has a blind game with a hidden word and every number to hand (see

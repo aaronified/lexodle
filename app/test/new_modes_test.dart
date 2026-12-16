@@ -472,6 +472,46 @@ void main() {
     );
 
     testWidgets(
+      'blind: at the end a wrongly pencilled tile shows the real colour with a red edge',
+      (tester) async {
+        final bank = (await tester.runAsync(
+          () async => WordBank.load(
+            (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+          ),
+        ))!;
+        await open(tester, GameMode.blind, bank, 'prism', 10);
+        appState.setup(blindAssist: true);
+        await guess(tester, 'crane');
+        // crane has no green and one yellow: the first tap on the c is yellow,
+        // and the c is not in prism
+        await tester.tap(find.byKey(const ValueKey('tile-0-0')));
+        await tester.pump();
+        BoxDecoration deco(int r, int i) =>
+            tester
+                    .widget<Container>(
+                      find
+                          .descendant(
+                            of: find.byKey(ValueKey('tile-$r-$i')),
+                            matching: find.byType(Container),
+                          )
+                          .first,
+                    )
+                    .decoration
+                as BoxDecoration;
+        final scheme = Theme.of(tester.element(find.byType(GamePage)))
+            .colorScheme;
+        expect(deco(0, 0).border, isNull, reason: 'not over yet');
+        await guess(tester, 'prism');
+        await tester.pumpAndSettle(const Duration(seconds: 1));
+        // the c shows its real colour (grey) with the red edge
+        expect(deco(0, 0).color, markColors(scheme, Mark.absent).$1);
+        expect((deco(0, 0).border as Border).top.color, scheme.error);
+        // a tile left plain has no red edge
+        expect(deco(0, 1).border, isNull);
+      },
+    );
+
+    testWidgets(
       'blind: the game fixes what is obvious, and leaves the rest open',
       (tester) async {
         final bank = (await tester.runAsync(

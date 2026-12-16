@@ -335,6 +335,7 @@ class MarkTile extends StatelessWidget {
     this.helper = false,
     this.wrong = false,
     this.seen,
+    this.missed = false,
     this.bad = false,
     this.squished,
   });
@@ -362,6 +363,10 @@ class MarkTile extends StatelessWidget {
   /// another tile, as a small dot in the corner (grey, yellow or green).
   final Mark? seen;
 
+  /// The end of a blind game: the colour pencilled here was not the real one;
+  /// the tile shows the real colour with a red edge and a soft red glow.
+  final bool missed;
+
   /// Whether the typed word is not in the list: its letters and edge red.
   final bool bad;
 
@@ -388,6 +393,10 @@ class MarkTile extends StatelessWidget {
     } else if (ch.isNotEmpty && locked) {
       border = lockColor;
       borderWidth = 1;
+    }
+    if (missed && mark != null) {
+      border = c.error;
+      borderWidth = 2;
     }
     if (bad && mark == null) {
       fg = c.error;
@@ -420,7 +429,14 @@ class MarkTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(
               squished == true ? 4 : (size < 30 ? radiusInner : radiusElement),
             ),
-            boxShadow: cursor
+            boxShadow: missed
+                ? [
+                    BoxShadow(
+                      color: c.error.withValues(alpha: dark ? .55 : .4),
+                      blurRadius: 6,
+                    ),
+                  ]
+                : cursor
                 ? [
                     BoxShadow(
                       // a soft edge that stays inside the gap between tiles, so a
