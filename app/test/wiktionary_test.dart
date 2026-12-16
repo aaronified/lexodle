@@ -280,6 +280,34 @@ void main() {
       expect(log.length, requests, reason: 'it was already there');
     });
 
+    test('a prefetch of a form also fetches its root word', () async {
+      const page =
+          '<div class="mw-parser-output"><div class="mw-heading mw-heading2">'
+          '<h2 id="English">English</h2></div><div class="mw-heading '
+          'mw-heading3"><h3 id="Noun">Noun</h3></div><ol><li>plural of '
+          'dekeZ</li></ol></div>';
+      final log = <String>[];
+      final client = MockClient((req) async {
+        final q = req.url.queryParameters;
+        log.add('${q['page']}:${q['prop']}');
+        return http.Response(
+          q['prop'] == 'sections'
+              ? '{"parse":{"sections":[{"line":"English","toclevel":1,'
+                    '"index":"1"}]}}'
+              : '{"parse":{"text":${jsonEncode(page)}}}',
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+      final w = Wiktionary(client: client);
+      w.prefetch('dekezs', 'en', 'English');
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(log.any((l) => l.startsWith('dekeZ:')), isTrue);
+      final requests = log.length;
+      await w.lookup('dekeZ', 'en', 'English');
+      expect(log.length, requests, reason: 'the root was already there');
+    });
+
     test('prefetch never throws, and its result is there for later', () async {
       final (w, log, _) = fake(failFirst: true);
       w.prefetch('maisonF', 'en', 'French'); // fails quietly
