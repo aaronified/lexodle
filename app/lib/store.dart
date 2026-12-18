@@ -2213,7 +2213,7 @@ final achievements = <Achievement>[
     'four at once',
     (n) => 'win a quartet in 6 guesses or fewer',
     'onceFour',
-    const [Level(Medal.platinum, 1, 'six at once', lex: 15)],
+    const [Level(Medal.platinum, 1, 'four in six', lex: 15)],
     mode: GameMode.quartet,
   ),
   Achievement.leveled(
