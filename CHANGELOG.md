@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Mode settings: says what else a setting changes, and why helper is grey
+  The line under the mode said only "shared by classic, quartet ...". It now names what is shared: the word length with every word mode, the tries with classic, quartet, relay race and geography, the shared letters with quartet and relay race. In a mode with no helper, the greyed helper says it is for classic and lockdown.
+
 - Dailies: the change in your own time, and one date format
   The first daily's note and a daily's end screen said the dailies change "at midnight in india"; they now give that instant on the player's own clock ("23:00 your time"). A daily's title and end screen write the date as Today does ("fri 18 dec"), not as 2026-12-18.
 

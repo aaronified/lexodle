@@ -38,7 +38,10 @@ the pages they open (not of a game or a lesson).
   settings button opens one page: a second tap while it is open adds no second page.
 
 Free play uses the settings of **mode settings** (difficulty, shared letters, word draw, helper and
-each mode's own), which you change per mode without switching to it. The daily never changes.
+each mode's own), which you change per mode without switching to it. The word length is one setting
+for every word mode, the tries one for classic, quartet, relay race and geography, and the shared
+letters one for quartet and relay race; the page says so under the mode, and a greyed helper says
+which modes it is for. The daily never changes.
 
 ## Getting started
 
