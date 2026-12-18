@@ -547,17 +547,10 @@ class TodayPage extends StatelessWidget {
     }
   }
 
-  /// `thu 13 nov`, from `2026-11-13`.
+  /// `fri 13 nov`, from `2026-11-13` (see [dailyDateLabel]).
   static String _date(String ymd) {
     try {
-      final p = ymd.split('-').map(int.parse).toList();
-      final d = DateTime.utc(p[0], p[1], p[2]);
-      const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-      const months = [
-        'jan', 'feb', 'mar', 'apr', 'may', 'jun',
-        'jul', 'aug', 'sep', 'oct', 'nov', 'dec', //
-      ];
-      return '${days[d.weekday - 1]} ${d.day} ${months[d.month - 1]}';
+      return dailyDateLabel(ymd);
     } catch (e) {
       appLog.w('today', 'the date could not be shown: ${e.runtimeType}');
       return ymd;

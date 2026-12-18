@@ -36,7 +36,9 @@ the same replies, and the daily always uses random pools. The **geography** dail
 one five-letter place name with 6 tries, drawn on the places' own curve by the date. Today lists the dailies you chose (from game 4, in the choose sheet opened from today's count row; the choice is per word language, and the sheet says so); each row plays that mode's daily. The ones you hid are in the same sheet, where you can still play them. Each mode has its own streak, calendar and best. It is saved as you go, so closing the page
 cannot reroll it, and it is played once a day.
 
-- **The day** is the calendar date in India (IST, UTC+5:30) for everyone, so the dailies change at the same instant all over the world (18:30 UTC). Today shows the time left.
+- **The day** is the calendar date in India (IST, UTC+5:30) for everyone, so the dailies change at the same instant all over the world (18:30 UTC). Today shows the time left;
+  the first daily's note and a daily's end screen give that instant on your own clock (*23:00 your time*
+  in Paris in winter), and a daily's title and end screen write its date as Today does (*fri 18 dec*).
 - **The clock.** So that the device clock cannot be set to another day, the app asks the server it
   is hosted on for the time (the `Date` header of one request, nothing else, no other service)
   when it starts, and again before opening the daily if the last answer is over ten minutes old.

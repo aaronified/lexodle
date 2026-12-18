@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Dailies: the change in your own time, and one date format
+  The first daily's note and a daily's end screen said the dailies change "at midnight in india"; they now give that instant on the player's own clock ("23:00 your time"). A daily's title and end screen write the date as Today does ("fri 18 dec"), not as 2026-12-18.
+
 - Word entries: try a failed lookup again; the bookmark hint fits
   When Wiktionary cannot be reached, an end screen or a collected word offers "try the lookup again", as a saved word's page does. A collected word whose bookmark is already filled no longer says to tap it to keep a copy: it says the copy is kept and that a tap removes it.
 

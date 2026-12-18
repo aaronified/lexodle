@@ -69,6 +69,21 @@ void main() {
       },
     );
 
+    test('the change is told in the player\'s own time', () {
+      final at = DateTime.utc(2026, 12, 18, 9);
+      final local = DateTime.utc(2026, 12, 18, 18, 30).toLocal();
+      String two(int n) => n.toString().padLeft(2, '0');
+      expect(dailyChangeTime(at), '${two(local.hour)}:${two(local.minute)}');
+      expect(dailyChangeTime(at), matches(RegExp(r'^\d\d:\d\d$')));
+    });
+
+    test('one date format: fri 18 dec', () {
+      expect(dailyDateLabel('2026-12-18'), 'fri 18 dec');
+      expect(dailyDateLabel('2026-11-13'), 'fri 13 nov');
+      expect(dailyDateLabel(''), '');
+      expect(dailyDateLabel('nonsense'), 'nonsense');
+    });
+
     test('an instant given in UTC is read on the Indian calendar', () {
       expect(dailyDate(DateTime.utc(2026, 10, 24, 20, 30)), '2026-10-25');
       expect(dailyDate(DateTime.utc(2026, 10, 24, 5, 0)), '2026-10-24');
@@ -464,7 +479,7 @@ void main() {
 
       await open();
       expect(find.text('6 tries left'), findsOneWidget);
-      expect(find.textContaining('2026-10-24'), findsOneWidget);
+      expect(find.textContaining(dailyDateLabel('2026-10-24')), findsOneWidget);
 
       // a wrong word first, then the answer
       final wrong = bank
@@ -486,7 +501,9 @@ void main() {
         reason: 'a daily is played once',
       );
       expect(
-        find.textContaining('the next word comes at midnight in India'),
+        find.textContaining(
+          'the next word comes at ${dailyChangeTime()} your time',
+        ),
         findsOneWidget,
       );
       // the answer is named at the head of its entry
@@ -706,7 +723,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('2026-10-20'), findsOneWidget);
+      expect(find.textContaining(dailyDateLabel('2026-10-20')), findsOneWidget);
       for (final ch in daily.answer.split('')) {
         await tester.sendKeyEvent(_key(ch), character: ch);
       }
