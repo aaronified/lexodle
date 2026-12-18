@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Solver: works on the whole list, and stops at a guess of a game in progress
+  The solvers no longer leave the answers of games in progress out of their lists, which let a guess with every tile green test whether a word was the answer. They work on the whole list from the colours entered, and a row that is a guess of a game not finished yet stops them until that game is over.
+
 ## 0.17.8
 
 - Blind games: at the end the board shows the real colours, and a tile whose pencilled colour was wrong has a red edge and a soft glow
