@@ -244,7 +244,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
                 ),
               IconButton(
                 key: const ValueKey('achievement-history'),
-                tooltip: 'history',
+                tooltip: 'achievement log',
                 icon: TablerIcon(
                   'clock',
                   size: 22,
@@ -1165,7 +1165,7 @@ class _LongRow extends StatelessWidget {
   }
 }
 
-/// The page of the history button: what was earned, and when.
+/// The page of the achievement log button: what was earned, and when.
 class _HistoryPage extends StatelessWidget {
   const _HistoryPage(this.states);
   final Map<String, AchState> Function() states;
@@ -1175,7 +1175,7 @@ class _HistoryPage extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('history'),
+        title: const Text('achievement log'),
         actions: [const SettingsButton()],
       ),
       body: Center(

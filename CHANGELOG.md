@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Achievements: the log of what you earned is the "achievement log"
+  The clock button of achievements and the page it opens were both called "history", like the history page of your games. They are now the achievement log.
+
 - First run asks for a "word language"; language names are lowercase
   The first screen's caption says "word language", since only the word lists change with it. A language's name is lowercase everywhere: the language popup, the languages sheet, home and language mastery wrote it with a capital, as the first screen did not.
 

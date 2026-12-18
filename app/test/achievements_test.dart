@@ -224,8 +224,12 @@ void main() {
     );
     await tester.runAsync(() => Future.delayed(const Duration(seconds: 1)));
     await tester.pump();
+    expect(find.byTooltip('achievement log'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('achievement-history')));
     await tester.pumpAndSettle();
+    // not called history: the history page is another screen
+    expect(find.text('achievement log'), findsOneWidget);
+    expect(find.text('history'), findsNothing);
     expect(find.text('nothing earned yet.'), findsOneWidget);
   });
 

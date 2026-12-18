@@ -64,5 +64,5 @@ carries the balance and the ledger.
 Every row shows what its platinum level pays (a one-time achievement, what it pays). Every mode has luck, skill, risk taking, guess count, win streak, daily streak and time achievements; the **one time** section holds the hardest ones, earned once each.
 
 The three most recent achievements sit on top, with what they paid in lex. The list sorts by
-closest to the next level, by medal, or a to z, and a **history** button at the top right opens the
-log of what you earned.
+closest to the next level, by medal, or a to z, and an **achievement log** button at the top right
+opens the log of what you earned (it is not the history page, which lists your games).
