@@ -87,10 +87,17 @@ void main() {
       expect(groups.first.picks.map((p) => p.letter), ['i', 'h']);
     });
 
-    test('the pick is deterministic', () {
+    test('the pick is a random draw, not a function of the answer', () {
+      hintRandom = Random(1);
       final a = pickHint(HintKind.grey, 'shore', ['crane'], abc)!;
+      hintRandom = Random(1);
       final b = pickHint(HintKind.grey, 'shore', ['crane'], abc)!;
       expect(a.letter, b.letter);
+      final seen = <String>{};
+      for (var i = 0; i < 40; i++) {
+        seen.add(pickHint(HintKind.grey, 'shore', ['crane'], abc)!.letter);
+      }
+      expect(seen.length, greaterThan(1));
     });
   });
 
