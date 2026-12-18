@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Achievements: the counts say what they count
+  A row said "1/4" and "×1" with no words. It now says "1/4 levels", and "done 1×" for how often the top level reached was done.
+
 - Achievements: the log of what you earned is the "achievement log"
   The clock button of achievements and the page it opens were both called "history", like the history page of your games. They are now the achievement log.
 

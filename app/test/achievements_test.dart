@@ -68,6 +68,7 @@ void main() {
         times: 3,
         dates: ['2026-10-01', '2026-10-05', '2026-10-09'],
         value: 2,
+        hits: [1, 1, 2],
       ),
       'wins': AchState(
         times: 2,
@@ -103,11 +104,16 @@ void main() {
     expect(find.byKey(const ValueKey('count-quick')), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('count-quick'))).data,
-      '3/4',
+      '3/4 levels',
     );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('name-quick'))).data,
       'two shot',
+    );
+    // how often the top level reached was done, in words
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('times-quick'))).data,
+      'done 2×',
     );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('name-wins'))).data,
@@ -303,7 +309,7 @@ void main() {
     // the furthest level of any language shows
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('count-quick'))).data,
-      '3/4',
+      '3/4 levels',
     );
     expect(find.textContaining('in any language'), findsOneWidget);
     double opacity(String id, String code) =>

@@ -870,14 +870,15 @@ GroupRow _achievementRow(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '$done/${a.count}',
+              // in words: levels earned, and how often the top one was done
+              '$done/${a.count} levels',
               key: ValueKey('count-${a.id}'),
               style: TextStyle(fontWeight: FontWeight.bold, color: earnedColor),
             ),
             // done again: the games that did what the top level asks
             if (st.hits.length >= done && st.hits[done - 1] >= 1)
               Text(
-                '×${st.hits[done - 1]}',
+                'done ${st.hits[done - 1]}×',
                 key: ValueKey('times-${a.id}'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
