@@ -104,7 +104,13 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
-    // the repository's list is empty: the row says so, not nothing
-    expect(find.text(noChangelogText), findsOneWidget);
+    // the repository's list is empty, so the row says so; the release workflow
+    // fills the list before it runs the tests, and then the row opens it
+    final lines = await tester.runAsync(loadChangelog) ?? const <String>[];
+    if (lines.isEmpty) {
+      expect(find.text(noChangelogText), findsOneWidget);
+    } else {
+      expect(find.byType(ChangelogSheet), findsOneWidget);
+    }
   });
 }
