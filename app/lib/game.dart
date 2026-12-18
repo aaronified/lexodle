@@ -454,8 +454,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (over && d != null) _loadEarned(d.date);
     // a finished blind daily shows the colours it was left with
     if (over && blind && extra != null) _restoreColours(extra);
-    if (over || extra == null) return;
-    // the hints bought are back, not paid for again
+    if (extra == null) return;
+    // the hints bought are back, not paid for again (a finished game shows
+    // them on its board and in its summary)
     final back = hintsFromJson(
       extra['hints'],
       boards: 1,
@@ -466,8 +467,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       _picks
         ..clear()
         ..addAll(back);
-      _hints = restoreHints(back, guesses: guesses.length);
+      if (!over) _hints = restoreHints(back, guesses: guesses.length);
     }
+    if (over) return;
     // the row, its locks and a blind game's colours as they were left
     _restoreColours(extra, row: true);
   }
@@ -575,8 +577,15 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // a blind daily keeps the colours the player pencilled, to show again
       // when the day is opened later (nothing else of it is kept)
       final d = _daily;
+      // a daily also keeps the hints bought, to show them on the board again
       if (blind && d != null && d.date.isNotEmpty) {
-        appState.saveProgress(key, {'p': pencil.toJson(), 'n': _notesJson()});
+        appState.saveProgress(key, {
+          'p': pencil.toJson(),
+          'n': _notesJson(),
+          if (_picks.isNotEmpty) 'hints': hintsToJson(_picks),
+        });
+      } else if (d != null && d.date.isNotEmpty && _picks.isNotEmpty) {
+        appState.saveProgress(key, {'hints': hintsToJson(_picks)});
       } else {
         appState.clearProgress(key);
       }
@@ -1496,6 +1505,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                         : notes[r][i])
                   : marks[r][i])
             : null;
+        // a finished game won: the bulbs of the hints bought on its last row
+        final bulbs = over && won && guesses.isNotEmpty
+            ? hintBulbs(guesses.last, _picks)
+            : const <int, HintKind>{};
         Widget rowAt(int r) => Padding(
           key: _rowKeys.putIfAbsent(r, GlobalKey.new),
           padding: const EdgeInsets.only(bottom: gap),
@@ -1540,6 +1553,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                           ? pencil.seen(facts, guesses[r], r, i)
                           : null,
                       missed: blind && over && _missed(r, i),
+                      hint: r == guesses.length - 1 ? bulbs[i] : null,
                       locked: r == guesses.length && input.isLocked(i),
                       fixed: r == guesses.length && input.isFixed(i),
                       onTap: r == guesses.length && !over
@@ -1823,6 +1837,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     bool wrong = false,
     Mark? seen,
     bool missed = false,
+    HintKind? hint,
     bool bad = false,
     Key? key,
     VoidCallback? onTap,
@@ -1843,6 +1858,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       wrong: wrong,
       seen: seen,
       missed: missed,
+      hint: hint,
       bad: bad,
     );
     if (flip == null) return face(m);
@@ -2043,6 +2059,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           else if (themed && won)
             Caption('the $_noun was $answer'),
           const SizedBox(height: 10),
+          // the hints bought, each with what it gave
+          for (final g in hintLines(_picks)) HintEndLine(g),
           if (appState.stepOpen('achievements'))
             for (final a in unlocked)
               EarnedRow(

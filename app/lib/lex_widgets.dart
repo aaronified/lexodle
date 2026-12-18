@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 import 'achievement_detail.dart';
 import 'app_log.dart';
 import 'game_timer.dart';
-import 'hint_pick.dart' show HintPick;
+import 'equations.dart' show faceOf;
+import 'hint_pick.dart' show HintGroup, HintPick;
 import 'lex.dart';
 import 'store.dart' show AchState, Achievement;
 import 'main.dart';
@@ -590,6 +591,73 @@ class HintMiniRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A hint bought, in a finished game's summary: a small square in the hint's
+/// colour with a bulb, then what it gave: `b in place 1` for a green hint,
+/// `h is in` for a yellow one, the letters ruled out as small grey tiles for
+/// the grey hints of a board. [prefix] names the board in a quartet or a relay
+/// race (`board 2 · `).
+class HintEndLine extends StatelessWidget {
+  const HintEndLine(this.group, {super.key, this.prefix = ''});
+  final HintGroup group;
+  final String prefix;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final (fill, fg) = markColors(c, _markOf(group.kind));
+    final style = TextStyle(
+      fontSize: 13,
+      color: c.onSurface.withValues(alpha: dimAlpha),
+    );
+    final first = group.picks.first;
+    final letters = [for (final p in group.picks) faceOf(p.letter)];
+    final said = switch (group.kind) {
+      HintKind.green => '${letters.first} in place ${first.pos + 1}',
+      HintKind.yellow => '${letters.first} is in',
+      HintKind.grey => 'not in: ${letters.join(' ')}',
+    };
+    return Semantics(
+      label: 'hint: $prefix$said',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(radiusInner),
+              ),
+              child: Icon(Icons.lightbulb, size: 16, color: fg),
+            ),
+            const SizedBox(width: 10),
+            if (group.kind == HintKind.grey) ...[
+              if (prefix.isNotEmpty) Text(prefix, style: style),
+              for (var i = 0; i < group.picks.length; i++)
+                Padding(
+                  padding: EdgeInsets.only(left: i > 0 ? 6 : 0),
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: MarkTile(
+                      group.picks[i].letter,
+                      mark: Mark.absent,
+                      size: 22,
+                    ),
+                  ),
+                ),
+            ] else
+              Flexible(child: Text('$prefix$said', style: style)),
+          ],
+        ),
       ),
     );
   }
