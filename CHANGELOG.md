@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A daily reviewed from the history counts the words left as the game did
+  A daily's review from the history worked over the free game's word list, not the daily's own (which still holds the words since taken out), so its words left could differ from the review at the end of the game (124 against 122). It now uses the daily's list, and an older quartet or relay daily keeps to its 3,000 words, as the game did.
+
 - A lost daily's end sheet shows streak 0, in the daily's own mode
   The end of a single-board daily showed the classic streak of the language set, whatever the mode, so a lost lockdown, blind, geography, equations or mastermind daily could read streak 1. Every daily now shows the streak of its own language and mode as that day left it: 0 on a loss.
 

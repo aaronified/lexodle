@@ -23,6 +23,11 @@ import 'words.dart';
 /// [dailyCurveFrom] is drawn by the curve from the whole list, an earlier one
 /// was one of its 3,000 words each equally likely, and any other game by the
 /// way it was drawn. [key] names the law, for what is kept per law.
+///
+/// The words of a daily are those of the daily's own list ([WordBank.daily],
+/// before the words that are no words were taken out), as the game had them:
+/// the words left of a review must be the same whether it is opened at the end
+/// of the game or from the history.
 ({List<String> eligible, Map<String, int>? law, String key}) lawOfGame(
   WordBank bank,
   GameRow g,
@@ -30,9 +35,10 @@ import 'words.dart';
   if (g.daily.isNotEmpty) {
     return dailyUsesCurve(g.daily)
         ? (
-            eligible: List.of(bank.guessable(g.length)),
+            eligible: List.of(bank.daily.guessable(g.length)),
             law: bank.law(g.length, Draw.sigmoid),
-            key: 's',
+            // not 's': the daily's list is not the free game's
+            key: 'ds',
           )
         : (
             eligible: List.of(bank.daily.answers(g.length).take(dailyAnswers)),
@@ -132,6 +138,10 @@ MultiRecord replayMulti(WordBank bank, GameRow g, List<GuessRow> rows) {
     g.answers,
     g.tries,
     words: bank.guessable(g.length),
+    // an earlier daily's answers were among its 3,000 words, as in the game
+    possible: g.daily.isNotEmpty && !dailyUsesCurve(g.daily)
+        ? bank.daily.answers(g.length).take(dailyAnswers).toList()
+        : null,
     provisional: true,
     weights: lawOfGame(bank, g).law,
   );
