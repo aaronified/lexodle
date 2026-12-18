@@ -319,9 +319,9 @@ class _MultiGamePageState extends State<MultiGamePage>
           const [];
     } else {
       // any other game comes back with the words it was drawn with
-      final a = extra?['a'];
+      final a = extra == null ? null : _savedAnswers(extra);
       if (extra == null ||
-          a is! List ||
+          a == null ||
           a.length != mode.boards ||
           a.any((w) => w is! String || w.length != length)) {
         return;
@@ -374,6 +374,25 @@ class _MultiGamePageState extends State<MultiGamePage>
     }
   }
 
+  /// The words a game that is not a daily was saved with: hashed (`ah`), or in
+  /// plain (`a`) when an older version saved them (they are saved hashed at the
+  /// next save). Null when there are none, or one is no longer in the list.
+  List<Object?>? _savedAnswers(Map<String, dynamic> extra) {
+    try {
+      final h = extra['ah'];
+      if (h is List) {
+        final w = savedAnswersIn(_pool, [for (final x in h) x as String]);
+        if (w == null) appLog.w('multi', 'saved answer not in the list');
+        return w;
+      }
+      final a = extra['a'];
+      return a is List ? a : null;
+    } catch (e) {
+      appLog.w('multi', 'saved answers: ${e.runtimeType}');
+      return null;
+    }
+  }
+
   /// Where this game is kept while it is played, or null when it is not kept (a
   /// practice, a puzzle from a link).
   String? get _saveKey {
@@ -394,8 +413,18 @@ class _MultiGamePageState extends State<MultiGamePage>
       appState.clearProgress(key);
       return;
     }
+    // the words of a game that is not a daily are kept hashed, so they cannot
+    // be read in the saved data; a daily needs none (drawn from the date)
+    List<String>? hashed;
+    if (_daily == null) {
+      try {
+        hashed = [for (final b in game.boards) savedAnswerHash(b.answer)];
+      } catch (e) {
+        appLog.w('multi', 'could not hash the answers: ${e.runtimeType}');
+      }
+    }
     appState.saveProgress(key, {
-      'a': [for (final b in game.boards) b.answer],
+      'ah': ?hashed,
       'g': game.guesses,
       'in': input.toJson(),
       if (_picks.isNotEmpty) 'hints': hintsToJson(_picks),
@@ -495,7 +524,11 @@ class _MultiGamePageState extends State<MultiGamePage>
         input.word,
         answers: [for (final b in game.boards) b.answer],
       );
-      return !game.guesses.contains(word) && !widget.bank.valid.contains(word);
+      // a word added to the list for this game (an answer not in the list)
+      // is red like any other word not in the list: it must not stand out
+      return !game.guesses.contains(word) &&
+          (!widget.bank.valid.contains(word) ||
+              widget.bank.added.contains(word));
     } catch (e) {
       appLog.w('multi', 'could not check the typed word ${e.runtimeType}');
       return false;
@@ -1028,7 +1061,9 @@ class _MultiGamePageState extends State<MultiGamePage>
         appBar: AppBar(
           actions: [
             // the daily is not shared: anyone can open the app and play it
-            if (_daily == null || _daily.date.isEmpty)
+            // nor is a game in play: its link would carry the words, hashed
+            // (a hash anyone can match against the word list)
+            if ((_daily == null || _daily.date.isEmpty) && _over)
               SharePuzzleButton(
                 (withGuesses) => Puzzle.hashed(
                   widget.bank.language.code,
