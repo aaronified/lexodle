@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Achievements: each level name is used by one achievement only
+  Some level names were shared by two achievements (quick sum, fast sum, locked in, clean sheet and others), so a name could not tell them apart. The renamed levels keep their tone and their place in the ladder: daily sweep, on track, lucky strike and others. Only the names change, not what earns them.
+
 - Mode settings: says what else a setting changes, and why helper is grey
   The line under the mode said only "shared by classic, quartet ...". It now names what is shared: the word length with every word mode, the tries with classic, quartet, relay race and geography, the shared letters with quartet and relay race. In a mode with no helper, the greyed helper says it is for classic and lockdown.
 

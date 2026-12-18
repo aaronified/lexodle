@@ -769,7 +769,7 @@ final achievements = <Achievement>[
     'dailyFullDays',
     _lv(
       [1, 7, 30, 100],
-      ['clean sweep', 'sweep week', 'sweep month', 'century sweep'],
+      ['daily sweep', 'sweep week', 'sweep month', 'century sweep'],
     ),
   ),
   Achievement.leveled(
@@ -1094,7 +1094,10 @@ final achievements = <Achievement>[
         ? 'win a lockdown game with every heart (3 or more hearts)'
         : 'win $n lockdown games with every heart (3 or more hearts)',
     'lockdownFlawless',
-    _lv([1, 5, 20, 50], ['spotless', 'clean sheet', 'untouchable', 'unbroken']),
+    _lv(
+      [1, 5, 20, 50],
+      ['spotless', 'clear record', 'untouchable', 'unbroken'],
+    ),
     mode: GameMode.lockdown,
   ),
   Achievement.leveled(
@@ -1204,7 +1207,7 @@ final achievements = <Achievement>[
     'blindLast',
     _lv(
       [1, 5, 15, 40],
-      ['last gasp', 'in the dark', 'by a hair', 'against the dark'],
+      ['last glimpse', 'in the dark', 'by a hair', 'against the dark'],
     ),
     mode: GameMode.blind,
   ),
@@ -1245,7 +1248,7 @@ final achievements = <Achievement>[
     'blindSkill',
     _lv(
       [45, 60, 75, 90],
-      ['steady count', 'sharp count', 'keen count', 'flawless count'],
+      ['steady count', 'sharp tally', 'keen count', 'flawless count'],
       bases: [null, null, 4, 14],
     ),
     hit: (r, t) => r.won && r.skills.isNotEmpty && r.avgSkill > t,
@@ -1314,7 +1317,7 @@ final achievements = <Achievement>[
     'fastestEquation',
     _lv(
       [5, 4, 3, 2],
-      ['quick sum', 'sharp sum', 'fast sum', 'in a flash'],
+      ['nimble sum', 'sharp sum', 'brisk sum', 'in a flash'],
       bases: [null, null, null, 10],
     ),
     hit: (r, t) => r.won && r.used <= t,
@@ -1359,7 +1362,7 @@ final achievements = <Achievement>[
     'equationBrutal',
     _lv(
       [1, 5, 15, 40],
-      ['three and counting', 'no margin', 'hairline sum', 'unerring'],
+      ['three and counting', 'close shave', 'hairline sum', 'unerring'],
     ),
     mode: GameMode.equations,
   ),
@@ -1412,7 +1415,7 @@ final achievements = <Achievement>[
     'mastermindLuck',
     _lv(
       [20, 40, 60, 80],
-      ['lucky break', 'charmed break', 'blessed break', 'fated break'],
+      ['lucky strike', 'charmed break', 'blessed break', 'fated break'],
       bases: [null, 4, 8, 8],
     ),
     hit: (r, t) => r.won && r.luck != null && r.luck! >= t,
@@ -1452,7 +1455,7 @@ final achievements = <Achievement>[
     'largest-pool speed',
     (n) => 'win a largest-pool mastermind game in $n guesses or fewer',
     'fastestLargest',
-    _lv([9, 8, 7, 6], ['steady chase', 'sharp chase', 'swift chase', 'gambit']),
+    _lv([9, 8, 7, 6], ['open chase', 'quick chase', 'swift chase', 'gambit']),
     hit: (r, t) => r.won && r.largest && r.used <= t,
     smaller: true,
     mode: GameMode.mastermind,
@@ -1465,7 +1468,7 @@ final achievements = <Achievement>[
     'fastestMastermind',
     _lv(
       [6, 5, 4, 3],
-      ['swift catch', 'sharp catch', 'fast catch', 'blink'],
+      ['swift catch', 'sharp catch', 'fast catch', 'in a blink'],
       bases: [null, null, null, 10],
     ),
     hit: (r, t) => r.won && r.used <= t,
@@ -2006,7 +2009,7 @@ final achievements = <Achievement>[
     'timeLockdown',
     _lv(
       [60, 40, 30, 20],
-      ['locked in', 'fast lock', 'quick lock', 'lightning lock'],
+      ['on the clock', 'brisk lock', 'swift lock', 'lightning lock'],
     ),
     hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
     smaller: true,
@@ -2049,7 +2052,7 @@ final achievements = <Achievement>[
     'timeEquation',
     _lv(
       [150, 95, 70, 50],
-      ['quick sum', 'fast sum', 'rapid sum', 'instant sum'],
+      ['timed sum', 'speedy sum', 'rapid sum', 'instant sum'],
     ),
     hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
     smaller: true,
@@ -2210,7 +2213,7 @@ final achievements = <Achievement>[
     'four at once',
     (n) => 'win a quartet in 6 guesses or fewer',
     'onceFour',
-    const [Level(Medal.platinum, 1, 'four at once', lex: 15)],
+    const [Level(Medal.platinum, 1, 'four in six', lex: 15)],
     mode: GameMode.quartet,
   ),
   Achievement.leveled(
@@ -2244,7 +2247,7 @@ List<Achievement> _learnOf(GameMode m) {
       metric('learnWords'),
       _lv(
         [1, 10, 50, 200],
-        ['first lesson', 'a good start', 'steady hand', 'long practice'],
+        ['first lesson', 'a good start', 'on track', 'long practice'],
       ),
       mode: m,
       tagIcon: 'bulb',
@@ -2259,7 +2262,7 @@ List<Achievement> _learnOf(GameMode m) {
       metric('learnFlawless'),
       _lv(
         [1, 5, 25, 100],
-        ['flawless', 'clean sheet', 'perfect form', 'never a miss'],
+        ['faultless', 'clean run', 'perfect form', 'never a miss'],
       ),
       mode: m,
       tagIcon: 'bulb',
@@ -2274,7 +2277,7 @@ List<Achievement> _learnOf(GameMode m) {
       metric('learnUnaided'),
       _lv(
         [1, 10, 50, 200],
-        ['unaided', 'no help needed', 'own judgement', 'sure instinct'],
+        ['no crutches', 'no help needed', 'own judgement', 'sure instinct'],
       ),
       mode: m,
       tagIcon: 'bulb',
@@ -2289,7 +2292,7 @@ List<Achievement> _learnOf(GameMode m) {
       metric('learnRounds'),
       _lv(
         [1, 5, 25, 100],
-        ['first round', 'regular', 'dedicated', 'a hundred rounds'],
+        ['first round', 'routine player', 'dedicated', 'a hundred rounds'],
       ),
       mode: m,
       tagIcon: 'bulb',
@@ -2302,7 +2305,10 @@ List<Achievement> _learnOf(GameMode m) {
           ? 'get all ten right in a round of choose the best'
           : 'get all ten right in $n rounds of choose the best',
       metric('learnPerfect'),
-      _lv([1, 5, 25, 100], ['ten of ten', 'sharp eye', 'keen eye', 'unerring']),
+      _lv(
+        [1, 5, 25, 100],
+        ['ten of ten', 'sharp eye', 'keen eye', 'eagle eye'],
+      ),
       mode: m,
       tagIcon: 'bulb',
     ),
