@@ -1,5 +1,7 @@
 import 'dart:math' show max;
 
+import 'app_log.dart';
+
 import 'equations.dart' show faceOf;
 
 import 'package:flutter/material.dart';
@@ -33,11 +35,39 @@ Duration toastDuration(String text) {
   return Duration(milliseconds: ms > 3000 ? 3000 : ms);
 }
 
+/// How opaque a toast's background is: the board behind it shows through a
+/// little. Its text keeps its full colour.
+const toastAlpha = .75;
+
+/// The height of a one-line toast.
+const toastHeight = 48.0;
+
+/// How far a toast must be dragged, in any direction, to be dismissed.
+const toastDragDismiss = 60.0;
+
+/// How far above the top of a screen's keyboard, or of the pills over it, a
+/// toast sits on a screen that has one (see [ToastAnchor]).
+const toastLiftGap = 2.0;
+
+/// The bottom margin of a toast on a screen with no [ToastAnchor] (the floating
+/// snack bar's own).
+const toastFootGap = 10.0;
+
+/// The soft shadow under a toast, drawn only outside it so it does not darken
+/// the see-through background.
+const toastShadow = BoxShadow(
+  color: Color(0x59000000),
+  offset: Offset(0, 3),
+  blurRadius: 8,
+);
+
 /// A floating one-line toast, replacing any that is showing.
 void showToast(BuildContext context, String text) =>
     showToastOn(ScaffoldMessenger.of(context), text);
 
-/// [showToast] on a messenger already in hand (one kept across an await).
+/// [showToast] on a messenger already in hand (one kept across an await). On a
+/// screen with a keyboard it sits above the keyboard (and the pills over it),
+/// so it never covers a key.
 void showToastOn(ScaffoldMessengerState messenger, String text) {
   messenger
     ..clearSnackBars()
@@ -45,9 +75,229 @@ void showToastOn(ScaffoldMessengerState messenger, String text) {
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: toastDuration(text),
-        content: Text(text),
+        // the toast draws its own box, which can be dragged away
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        padding: EdgeInsets.zero,
+        clipBehavior: Clip.none,
+        dismissDirection: DismissDirection.none,
+        margin: EdgeInsets.fromLTRB(
+          15,
+          5,
+          15,
+          ToastAnchor.liftFor(messenger) ?? toastFootGap,
+        ),
+        content: _Toast(text),
       ),
     );
+}
+
+/// Marks the top of what a toast must not cover: the keyboard of a screen, or
+/// the pills that float over it. While one is on the screen in front, a toast
+/// sits [toastLiftGap] above the highest of them instead of at the foot.
+class ToastAnchor extends StatefulWidget {
+  const ToastAnchor({super.key, required this.child});
+  final Widget child;
+
+  static final _anchors = <_ToastAnchorState>[];
+
+  /// The bottom margin that puts a toast of [messenger] just above the anchors
+  /// of the screen in front, or null when that screen has none.
+  static double? liftFor(ScaffoldMessengerState messenger) {
+    double? lift;
+    for (final a in List.of(_anchors)) {
+      try {
+        final l = a._lift(messenger);
+        if (l != null && (lift == null || l > lift)) lift = l;
+      } catch (e) {
+        appLog.w('toast', 'could not place a toast: ${e.runtimeType}');
+      }
+    }
+    return lift;
+  }
+
+  @override
+  State<ToastAnchor> createState() => _ToastAnchorState();
+}
+
+class _ToastAnchorState extends State<ToastAnchor> {
+  @override
+  void initState() {
+    super.initState();
+    ToastAnchor._anchors.add(this);
+  }
+
+  @override
+  void dispose() {
+    ToastAnchor._anchors.remove(this);
+    super.dispose();
+  }
+
+  /// How far above the foot of its scaffold's safe area a toast must stop to
+  /// clear this anchor; null when the anchor is not on the screen in front.
+  double? _lift(ScaffoldMessengerState messenger) {
+    if (!mounted) return null;
+    if (ScaffoldMessenger.maybeOf(context) != messenger) return null;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return null;
+    final box = context.findRenderObject() as RenderBox?;
+    final scaffoldContext = context
+        .findAncestorStateOfType<ScaffoldState>()
+        ?.context;
+    final scaffold = scaffoldContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return null;
+    if (scaffold == null || !scaffold.attached || !scaffold.hasSize) {
+      return null;
+    }
+    // the scaffold floats its toast above the foot of its safe area (the
+    // padding is read where the scaffold is: a SafeArea under it removes it)
+    final top = box.localToGlobal(Offset.zero).dy;
+    final foot =
+        scaffold.localToGlobal(Offset(0, scaffold.size.height)).dy -
+        MediaQuery.viewPaddingOf(scaffoldContext!).bottom;
+    return max(toastFootGap, foot - top + toastLiftGap);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// The box of a toast: its text and a close button, on a see-through ground.
+/// A drag of more than [toastDragDismiss] in any direction dismisses it; a
+/// shorter one lets it spring back.
+class _Toast extends StatefulWidget {
+  const _Toast(this.text);
+  final String text;
+
+  @override
+  State<_Toast> createState() => _ToastState();
+}
+
+class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
+  Offset _offset = Offset.zero;
+  Offset _from = Offset.zero;
+
+  late final _back = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+  )..addListener(_springBack);
+
+  void _springBack() =>
+      setState(() => _offset = Offset.lerp(_from, Offset.zero, _back.value)!);
+
+  @override
+  void dispose() {
+    _back.dispose();
+    super.dispose();
+  }
+
+  void _close(SnackBarClosedReason reason) {
+    try {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar(reason: reason);
+    } catch (e) {
+      appLog.w('toast', 'could not close a toast: ${e.runtimeType}');
+    }
+  }
+
+  void _dragEnd() {
+    if (_offset.distance > toastDragDismiss) {
+      _close(SnackBarClosedReason.swipe);
+      return;
+    }
+    _from = _offset;
+    if (Motion.off(context)) {
+      setState(() => _offset = Offset.zero);
+    } else {
+      _back.forward(from: 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Transform.translate(
+      offset: _offset,
+      child: GestureDetector(
+        key: const ValueKey('toast'),
+        behavior: HitTestBehavior.opaque,
+        // the toast reads as its text and its close button; the drag is for
+        // the eye and the finger (a screen reader dismisses it as a snack bar)
+        excludeFromSemantics: true,
+        onPanStart: (_) => _back.stop(),
+        onPanUpdate: (d) => setState(() => _offset += d.delta),
+        onPanEnd: (_) => _dragEnd(),
+        onPanCancel: _dragEnd,
+        child: CustomPaint(
+          painter: _ToastShadowPainter(),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.inverseSurface.withValues(alpha: toastAlpha),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: toastHeight),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 0, 14),
+                      child: Text(widget.text),
+                    ),
+                  ),
+                  Semantics(
+                    container: true,
+                    button: true,
+                    label: 'close',
+                    excludeSemantics: true,
+                    onTap: () => _close(SnackBarClosedReason.dismiss),
+                    child: GestureDetector(
+                      key: const ValueKey('toast-close'),
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: () => _close(SnackBarClosedReason.dismiss),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 16, 4),
+                        child: Opacity(
+                          opacity: .8,
+                          child: Text(
+                            '×',
+                            style: DefaultTextStyle.of(context).style
+                                .copyWith(fontSize: 18, height: 1),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// [toastShadow] around a toast's box, and none under it.
+class _ToastShadowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(4),
+    );
+    final outside = Path.combine(
+      PathOperation.difference,
+      Path()..addRect((Offset.zero & size).inflate(40)),
+      Path()..addRRect(box),
+    );
+    canvas.save();
+    canvas.clipPath(outside);
+    canvas.drawRRect(box.shift(toastShadow.offset), toastShadow.toPaint());
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_ToastShadowPainter old) => false;
 }
 
 /// The sizes of the one-line choosers (the steppers and the mode button): the

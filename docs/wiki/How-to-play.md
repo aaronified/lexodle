@@ -118,7 +118,8 @@ with how typing, spaces (blanks) and locks work.
 **Classic** is one word. **Lockdown** is one word too, with six tries: a letter in the right place
 locks and stays locked for the rest of the game, and a word that is not in the list costs a heart (10,
 7, 5, 3 or 1 hearts, as you choose; the daily has 5). The hearts break with a rumble and a crack, and
-the last three throb. At no hearts the game is lost. In a **quartet** four words are hidden and every guess is played on all
+the last three throb. A lost heart stays as a cracked red outline, and the game says *not in the word
+list. you lose a heart.* (its lesson says it the same way). At no hearts the game is lost. In a **quartet** four words are hidden and every guess is played on all
 four boards at once (the keyboard splits each key in four, one part per board); a **relay race**
 plays the four boards one after the other, each starting with every earlier guess already
 applied. Quartet and relay race get extra tries (3 and 4), and the *shared letters* setting says
@@ -176,7 +177,7 @@ The mode switch goes classic, quartet, relay race, lockdown, blind, equations, m
 true equation with one `=`, a sum on the left and one whole number on the right, read with the usual
 order of operations (no leading zeros, no sign in front of a number, and no lone 0, so `10` is fine).
 The colours work as in classic. It has 6, 7 or 8 tiles and its own tries grid (easy 7, normal 5, hard 4, brutal 3; a fresh install plays 6 until you pick), fewer than a word because a guess can test many numbers at once,
-and no helper. A guess that is the answer with only what is commutative moved (`92×6=552` for `6×92=552`, `3+4×5` for `4×5+3`) wins too, when every clue so far allows it, so a try is not lost to the other order. Its guesses are scored for skill and luck and reviewed after the game, as words are (the first, slowest score is worked out on another thread when the game starts and kept for the next game). It has a **daily**: 8 tiles, 5 tries, the same equation in every
+and no helper. An equation has no language, so its title shows no flag. A guess that is the answer with only what is commutative moved (`92×6=552` for `6×92=552`, `3+4×5` for `4×5+3`) wins too, when every clue so far allows it, so a try is not lost to the other order. Its guesses are scored for skill and luck and reviewed after the game, as words are (the first, slowest score is worked out on another thread when the game starts and kept for the next game). It has a **daily**: 8 tiles, 5 tries, the same equation in every
 language.
 
 **Mastermind**: no word is chosen. Each guess is answered as a word still possible
@@ -209,7 +210,8 @@ The **daily** never shows the helper, whatever the setting is: only the tries le
 **Lex** is the hint currency. The hint pill beside the keyboard (with your lex balance) opens three hints: *rule one out* (a letter
 that is not in the word) costs 10 lex, *a letter that is in* 25, and *a letter in its place* 50.
 Hold a row until its bar fills to buy it; buying is final, with no undo. The hint shows above
-the keyboard. A *letter that is in* hint is refused for no lex when every letter of the word is
+the keyboard, and its letter's key takes its colour: yellow for *a letter that is in*, green for *a
+letter in its place* (a key a guess has made green stays green), as *rule one out* greys its key. A *letter that is in* hint is refused for no lex when every letter of the word is
 already known (found, or shown yellow), and the game says so. You start with one free hint. A game
 in which you used a hint pays no lex, and your streak is safe. A game or daily played with a hint
 wears a bulb in the history and on today. Hints are in every mode but mastermind, which has no fixed

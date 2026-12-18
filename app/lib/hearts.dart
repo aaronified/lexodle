@@ -7,10 +7,20 @@ import 'motion.dart';
 import 'modes.dart';
 import 'ui.dart';
 
+/// What a word that is not in the list costs in lockdown, said the same way in
+/// the game and in its lesson.
+const lockdownBadWord = 'not in the word list. you lose a heart.';
+
+/// How strongly a lost heart's cracked outline shows.
+const lostHeartAlpha = .75;
+
+/// The stroke of a lost heart's outline and its crack.
+const lostHeartStroke = 1.6;
+
 /// The hearts of a lockdown game: [total] of them, [left] still whole. When a
 /// heart is lost it breaks in two, the halves falling away; when [throbHearts]
-/// or fewer are left, the ones left throb. A lost heart is an outline and does
-/// not move.
+/// or fewer are left, the ones left throb. A lost heart stays in the heart red,
+/// as a cracked outline at [lostHeartAlpha], and does not move.
 class HeartsRow extends StatefulWidget {
   const HeartsRow({super.key, required this.total, required this.left});
   final int total;
@@ -133,7 +143,6 @@ class _HeartsRowState extends State<HeartsRow> with TickerProviderStateMixin {
       ),
       painter: _HeartPainter(
         color: heartColor(c),
-        outline: c.outlineVariant,
         state: breaking
             ? _HeartState.breaking
             : whole
@@ -151,12 +160,11 @@ enum _HeartState { whole, breaking, lost }
 class _HeartPainter extends CustomPainter {
   _HeartPainter({
     required this.color,
-    required this.outline,
     required this.state,
     required this.t,
     required this.scale,
   });
-  final Color color, outline;
+  final Color color;
   final _HeartState state;
   final double t, scale;
 
@@ -172,6 +180,14 @@ class _HeartPainter extends CustomPainter {
     ..cubicTo(22, 12.1, 18.6, 15.2, 13.4, 19.9)
     ..lineTo(12, 21.2)
     ..close();
+
+  /// The crack a lost heart shows, the line the breaking heart splits along.
+  static Path _crack() => Path()
+    ..moveTo(12.4, 4.6)
+    ..lineTo(10, 8.2)
+    ..lineTo(13.6, 11.6)
+    ..lineTo(10.8, 15.6)
+    ..lineTo(12, 20.6);
 
   /// The two halves, cut along a crack.
   static Path _left() => Path()
@@ -200,13 +216,19 @@ class _HeartPainter extends CustomPainter {
     final fill = Paint()..color = color;
     switch (state) {
       case _HeartState.lost:
-        canvas.drawPath(
-          _heart(),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
-            ..color = outline,
+        // the outline and the crack fade together, as one drawing
+        canvas.saveLayer(
+          Offset.zero & const Size(24, 22),
+          Paint()..color = Color.fromRGBO(0, 0, 0, lostHeartAlpha),
         );
+        final line = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = lostHeartStroke
+          ..strokeJoin = StrokeJoin.round
+          ..color = color;
+        canvas.drawPath(_heart(), line);
+        canvas.drawPath(_crack(), line);
+        canvas.restore();
       case _HeartState.whole:
         if (scale != 1) {
           canvas.translate(12, 12);

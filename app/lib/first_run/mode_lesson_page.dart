@@ -354,7 +354,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     if (_invalid != null) {
       return switch (_mode) {
         GameMode.equations => g.whyNot(_invalid!) ?? 'not a true equation.',
-        GameMode.lockdown => 'not a word. you lose a heart.',
+        GameMode.lockdown => lockdownBadWord,
         GameMode.themed => 'not a place name.',
         _ =>
           'not a word.'

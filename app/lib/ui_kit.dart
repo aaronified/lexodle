@@ -1359,9 +1359,12 @@ class _BoardFloatState extends State<BoardFloat> {
               ),
             ),
             const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: widget.pills,
+            // a toast sits above the pills, never over them or the keys
+            ToastAnchor(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: widget.pills,
+              ),
             ),
             const SizedBox(height: 10),
           ],

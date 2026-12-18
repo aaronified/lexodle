@@ -7,9 +7,9 @@ import 'ui.dart';
 import 'words.dart';
 
 /// The title of a game screen, the same in every mode and centred: the flag of
-/// the language, the icon of the mode, and the date of a daily or else the
-/// length and the tries ("5 · 6 tries"). No language name and no word "daily":
-/// the date says it is one.
+/// the language (but for equations, which have none), the icon of the mode,
+/// and the date of a daily or else the length and the tries ("5 · 6 tries").
+/// No language name and no word "daily": the date says it is one.
 Widget gameTitle(
   BuildContext context, {
   required Language language,
@@ -21,8 +21,11 @@ Widget gameTitle(
     mainAxisSize: MainAxisSize.min,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      FlagBadge(language.flag, size: 16),
-      const SizedBox(width: 10),
+      // an equation has no language: its title shows no flag
+      if (mode != GameMode.equations) ...[
+        FlagBadge(language.flag, size: 16),
+        const SizedBox(width: 10),
+      ],
       TablerIcon(modeIconName(mode), size: headerIconSize, color: c.primary),
       const SizedBox(width: 10),
       Flexible(

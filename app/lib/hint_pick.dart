@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'app_log.dart';
 import 'lex.dart';
+import 'logic.dart' show Mark;
 
 /// What a bought hint reveals: [letter], and for a green one its place [pos].
 /// In a quartet or a relay race it is for one [board] (0 in a single game).
@@ -251,6 +252,29 @@ List<HintGroup> groupHints(Iterable<HintPick> picks) {
     } else {
       out[i].picks.add(h);
     }
+  }
+  return out;
+}
+
+/// The keys of [keys] with the letters of the yellow and green hints of
+/// [picks] marked on them too: a yellow hint turns its key yellow, a green one
+/// green. A mark a guess gave is never made worse (green beats yellow, yellow
+/// beats nothing), so a green key never goes back to yellow. Grey hints are
+/// left to the caller, which greys their keys before the guesses' marks.
+Map<String, Mark> withHintedKeys(
+  Map<String, Mark> keys,
+  Iterable<HintPick> picks,
+) {
+  final out = Map.of(keys);
+  for (final h in picks) {
+    final m = switch (h.kind) {
+      HintKind.green => Mark.correct,
+      HintKind.yellow => Mark.present,
+      HintKind.grey => null,
+    };
+    if (m == null) continue;
+    final old = out[h.letter];
+    if (old == null || m.index < old.index) out[h.letter] = m;
   }
   return out;
 }

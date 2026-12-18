@@ -161,6 +161,10 @@ class _MultiGamePageState extends State<MultiGamePage>
   int _fingers = 0;
   bool _closeOnUp = false;
 
+  /// The toast of a hint bought while a finger still holds the tray: it shows
+  /// once the tray has closed, above the keyboard that comes back.
+  String? _trayToast;
+
   /// The analysis of each guess, begun the moment it was made.
   var _jobs = JobQueue();
   final _analysis = <Future<MultiLandscape>?>[];
@@ -607,6 +611,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _picked = null;
     _fingers = 0;
     _closeOnUp = false;
+    _trayToast = null;
     unlocked = [];
     _timeUp = false;
     _practiceListed = false;
@@ -1464,8 +1469,22 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (_fingers == 0 && _closeOnUp) {
       _closeOnUp = false;
       if (mounted) setState(() => _tray = false);
+      final text = _trayToast;
+      _trayToast = null;
+      if (text != null) _toastNextFrame(text);
     }
   }
+
+  /// Shows [text] once the frame being built is laid out: a toast made as the
+  /// hint tray closes then finds the keyboard, and sits above it.
+  void _toastNextFrame(String text) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          if (mounted) showToast(context, text);
+        } catch (e) {
+          appLog.w('hint', 'could not show a toast: ${e.runtimeType}');
+        }
+      });
 
   Widget _trayView(ColorScheme c) {
     final target = _hintFor;
@@ -1551,10 +1570,15 @@ class _MultiGamePageState extends State<MultiGamePage>
           _tray = false;
         }
       });
-      showToast(
-        context,
-        bought.free ? 'free hint used' : 'hint bought · -${kind.price} lex',
-      );
+      final text = bought.free
+          ? 'free hint used'
+          : 'hint bought · -${kind.price} lex';
+      // shown above the keyboard, once the tray has made way for it
+      if (_closeOnUp) {
+        _trayToast = text;
+      } else {
+        _toastNextFrame(text);
+      }
     } catch (e) {
       appLog.w('hint', 'could not buy a hint: ${e.runtimeType}');
     }
