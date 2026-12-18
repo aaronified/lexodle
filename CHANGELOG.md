@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Choose your dailies: says the choice is per language
+  The note at the top of the sheet adds that the choice is for the word language in use, and that each language keeps its own dailies.
+
 - Blind help: says which tiles colour and which move the cursor
   How to play in a blind game said both "tap a letter to colour it" and "tap a tile to move the cursor". It now says a tile of a past guess is coloured and a tile of your row moves the cursor.
 
