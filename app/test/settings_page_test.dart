@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/changelog.dart';
 import 'package:lexodle/ui_kit.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/settings_page.dart';
@@ -103,5 +104,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
+    // the repository's list is empty: the row says so, not nothing
+    expect(find.text(noChangelogText), findsOneWidget);
   });
 }

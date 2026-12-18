@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'daily.dart' show dailyDateLabel;
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart';
 import 'ui.dart';
@@ -37,14 +38,15 @@ Widget gameTitle(
 }
 
 /// What the title says after the icon: the daily's date, or the length and
-/// the tries. [date] is empty for an ordinary game and for a puzzle from a link.
+/// the tries. [date] is empty for an ordinary game and for a puzzle from a link;
+/// a daily's date is shown as Today shows it (`fri 18 dec`).
 String gameTitleText({
   required String date,
   required int length,
   required int tries,
   bool endless = false,
 }) => date.isNotEmpty
-    ? date
+    ? dailyDateLabel(date)
     : endless
     ? '$length · no limit'
     : '$length · $tries tries';

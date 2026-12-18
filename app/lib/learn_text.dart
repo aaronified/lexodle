@@ -70,7 +70,8 @@ class GuessReport {
   bool get trivial => before <= 1;
 }
 
-String _words(num n) => '${_trim(n)} ${thingOf(appState.mode, plural: n != 1)}';
+String _words(num n) =>
+    '${_trim(n)} ${thingOf(appState.learnMode, plural: n != 1)}';
 
 String _trim(num n) {
   if (n == n.roundToDouble()) return n.round().toString();

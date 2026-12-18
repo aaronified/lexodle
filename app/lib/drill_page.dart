@@ -82,7 +82,7 @@ class _DrillPageState extends State<DrillPage> {
           length: length,
           draw: appState.learnDraw,
           rng: _rng,
-          mastermind: appState.mode == GameMode.mastermind,
+          mastermind: appState.learnMode == GameMode.mastermind,
         )
       : buildDrillQuestion(
           bank: widget.bank,
@@ -156,7 +156,7 @@ class _DrillPageState extends State<DrillPage> {
     length,
     List.of(_answers),
     kind: widget.kind,
-    mode: appState.mode,
+    mode: appState.learnMode,
   );
 
   @override
@@ -237,13 +237,13 @@ class _DrillPageState extends State<DrillPage> {
             : q.closing
             ? '${q.triesLeft} ${q.triesLeft == 1 ? 'try' : 'tries'} left (this one included): which guess is '
                   'most likely to win in time?'
-            : 'which guess tells the ${thingOf(appState.mode)} that fit apart best?',
+            : 'which guess tells the ${thingOf(appState.learnMode)} that fit apart best?',
       ),
       const SizedBox(height: 12),
       LayoutBuilder(
         builder: (context, box) {
           const gap = 6.0;
-          final blind = appState.mode == GameMode.blind;
+          final blind = appState.learnMode == GameMode.blind;
           final slots = length + (blind ? 3 : 0);
           final size = min(44.0, (box.maxWidth - gap * (slots - 1)) / slots);
           return Column(
@@ -283,7 +283,7 @@ class _DrillPageState extends State<DrillPage> {
       ),
       const SizedBox(height: 6),
       Text(
-        '$fits ${thingOf(appState.mode, plural: fits != 1)} ${fits == 1 ? 'fits' : 'fit'} the clues',
+        '$fits ${thingOf(appState.learnMode, plural: fits != 1)} ${fits == 1 ? 'fits' : 'fit'} the clues',
         key: const ValueKey('drill-fits'),
         style: dim,
       ),
@@ -384,7 +384,7 @@ class _DrillPageState extends State<DrillPage> {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               '+ ${rest.length} more ${rest.length == 1 ? 'group' : 'groups'}, '
-              '$restWords ${thingOf(appState.mode, plural: restWords != 1)}',
+              '$restWords ${thingOf(appState.learnMode, plural: restWords != 1)}',
               style: dim,
             ),
           ),
@@ -414,7 +414,7 @@ class _DrillPageState extends State<DrillPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${g.words.length} ${thingOf(appState.mode, plural: g.words.length != 1)}'
+                  '${g.words.length} ${thingOf(appState.learnMode, plural: g.words.length != 1)}'
                   ' · chance ${(g.chance * 100).toStringAsFixed(1)}%'
                   ' · ${g.bits.toStringAsFixed(2)} bits'
                   ' · adds ${g.share.toStringAsFixed(2)}',

@@ -451,9 +451,76 @@ void main() {
       );
       final r = replayClassic(bank, row, h.guessesOf(row.id));
       expect(r.weights, same(bank.law(4, Draw.sigmoid)));
-      expect(r.befores.first.length, bank.guessable(4).length);
+      // the daily's own list, as the game had it (#312)
+      expect(r.befores.first.length, bank.daily.guessable(4).length);
       expect(r.kind, DrawKind.curve);
       expect(r.daily, isTrue);
+    });
+
+    test('a daily from history leaves the words the game left (#312)', () {
+      // French has words the dailies keep and the guesses do not: the
+      // review from the history must count them as the game did
+      expect(bank.daily.guessable(4).length, isNot(bank.guessable(4).length));
+      final h = History();
+      final answer = pool[3], guess = pool[5];
+      final row = h.add(
+        at: 1000,
+        lang: 'fr',
+        mode: GameMode.classic,
+        length: 4,
+        tries: 6,
+        pool: bank.answers(4).length,
+        answers: [answer],
+        won: false,
+        daily: dailyCurveFrom,
+        draw: Draw.sigmoid,
+        guesses: [GuessRow(game: 0, n: 0, word: guess, skill: 0, luck: 0)],
+      );
+      final r = replayClassic(bank, row, h.guessesOf(row.id));
+      // what the game itself works out (game.dart: the daily bank's words)
+      final live = filterEligible(
+        bank.daily.guessable(4),
+        guess,
+        evaluate(answer, guess),
+      );
+      expect(r.befores.first, bank.daily.guessable(4));
+      expect(r.afterOf(0), live);
+    });
+
+    test('an old quartet daily keeps to its 3,000 words, as the game', () {
+      final answers = pool.skip(40).take(4).toList();
+      final h = History();
+      final row = h.add(
+        at: 1000,
+        lang: 'fr',
+        mode: GameMode.quartet,
+        length: 4,
+        tries: 9,
+        pool: 500,
+        answers: answers,
+        won: false,
+        daily: '2026-10-20',
+        draw: Draw.frequency,
+        guesses: [GuessRow(game: 0, n: 0, word: pool[5], skill: 0, luck: 0)],
+      );
+      final r = replayMulti(bank, row, h.guessesOf(row.id));
+      final live = MultiGame(
+        GameMode.quartet,
+        answers,
+        9,
+        words: bank.guessable(4),
+        possible: bank.daily.answers(4).take(dailyAnswers).toList(),
+        weights: lawOfGame(bank, row).law,
+      )..guess(pool[5]);
+      List<int> sizes(List<List<String>> l) => [for (final b in l) b.length];
+      expect(
+        sizes(r.steps.first.liveBefore),
+        sizes(live.steps.first.liveBefore),
+      );
+      expect(
+        r.steps.first.liveBefore.first.length,
+        min(dailyAnswers, bank.daily.answers(4).length),
+      );
     });
   });
 }

@@ -3,7 +3,7 @@
 ## Solver
 
 The **solver** (open it from the **solver** row of you, from game 6; it works in every mode) helps with a game you are playing
-elsewhere. Its own settings sheet picks the mode, the language and the length, for the solver alone, and leaves the game's settings as they are; the difficulty and the tries are the game's
+elsewhere. It opens on your free play mode (never on a mode you were only browsing in learn). Its own settings sheet picks the mode, the language and the length, for the solver alone, and leaves the game's settings as they are; the difficulty and the tries are the game's
 (the answer is one of the words of the chosen pool, and it counts the tries). Type each guess, tap
 its tiles to match the colours the game showed (grey, yellow, green), and add it. It lists the
 words still possible, most likely first, and recommends the next guess: the word that leaves the
@@ -31,7 +31,10 @@ in the colours that board showed for each of them; any row can be corrected by t
 guide for the mode, the how-to-play lesson, the opening and the styles lessons (for classic, blind and mastermind also how to master and guess the best, a quiz of four guesses), five drills
 (read the clue, practise a word, choose the best, closing, three words) and *my words*. Each drill
 shows how it has been going in the language and length you chose (a row of blocks for the skill of
-the last twelve, and the last result), and the home shows the days in a row you have learned something. What
+the last twelve, and the last result), and the home shows the days in a row you have learned something.
+The mode pills at the top of learn browse a mode for learn alone: the free play mode, the streak
+card, the playstyle and the solver stay on the mode you play. Learn starts on your free play mode,
+and goes back to it whenever you choose another free play mode. What
 you do there is kept on the phone, in backups, apart from the game history.
 
 **Practise a word** shows you the answer and asks you to find the best

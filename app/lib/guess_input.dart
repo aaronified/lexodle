@@ -17,6 +17,12 @@ import 'package:flutter/services.dart';
 /// A letter can be locked (a double tap on its tile, again to unlock). A locked
 /// letter is not typed over and backspace passes it by; [next] clears the row
 /// for the following guess but leaves the locked letters in place.
+///
+/// Typing passes the locked letters by, so a player who types the whole word,
+/// locked letters too, would push every letter after a locked one a slot along
+/// (`pudgy` with `p` locked became `ppudg`). The locked letters typing has just
+/// passed by are kept: a letter typed next that is the first of them steps
+/// over it instead of being written.
 class GuessInput {
   GuessInput(this.length) : _slots = List.filled(length, '');
 
@@ -31,6 +37,10 @@ class GuessInput {
   /// cannot be unlocked.
   final Set<int> _fixed = {};
   int _cursor = 0;
+
+  /// The locked slots typing passed by to reach the cursor, in order: typing
+  /// the letter of the first steps over it (see [type]).
+  final List<int> _passed = [];
   int _lastTap = -1;
   DateTime _lastTapAt = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -64,8 +74,19 @@ class GuessInput {
 
   /// Types [ch] at the cursor: a letter of [letters], or a blank for a space or
   /// an underscore. Returns the slot written, or -1 when nothing was.
+  ///
+  /// A letter that is the letter of the next locked slot typing passed by
+  /// steps over that slot: nothing is written, and -1 is returned.
   int type(String ch, Set<String> letters) {
     final c = ch == '_' ? blank : ch;
+    if (_passed.isNotEmpty) {
+      final skip = _passed.first;
+      if (isLocked(skip) && _slots[skip] == c) {
+        _passed.removeAt(0);
+        return -1;
+      }
+      _passed.clear();
+    }
     if (_cursor >= length || (c != blank && !letters.contains(c))) return -1;
     var at = _cursor;
     if (isLocked(at)) {
@@ -74,7 +95,17 @@ class GuessInput {
     }
     _slots[at] = c;
     _cursor = _nextOpen(at);
+    _pass(at);
     return at;
+  }
+
+  /// Keeps the locked slots right after [from], up to the cursor, as the ones
+  /// typing passed by.
+  void _pass(int from) {
+    _passed.clear();
+    for (var i = from + 1; i < length && i != _cursor && isLocked(i); i++) {
+      _passed.add(i);
+    }
   }
 
   /// Clears the selected slot, or from an empty one the slot before it. Returns
@@ -88,12 +119,14 @@ class GuessInput {
     if (at < 0) return -1;
     _slots[at] = '';
     _cursor = at;
+    _passed.clear();
     return at;
   }
 
   /// Selects slot [i] (a tap on its tile).
   void select(int i) {
     if (i >= 0 && i < length) _cursor = i;
+    _passed.clear();
   }
 
   /// A tap on tile [i]: selects it, and a second tap on it within [doubleTap]
@@ -140,6 +173,7 @@ class GuessInput {
       _locked.add(i);
     }
     _cursor = _nextOpen(-1);
+    _pass(-1);
     _lastTap = -1;
   }
 
@@ -166,12 +200,20 @@ class GuessInput {
       ..clear()
       ..addAll([for (final i in j['f'] ?? []) i as int]);
     _cursor = ((j['c'] as int?) ?? 0).clamp(0, length);
+    // a row with nothing typed yet starts as next() leaves it
+    _passed.clear();
+    final typed = [
+      for (var i = 0; i < length; i++)
+        if (!isLocked(i) && _slots[i].isNotEmpty) i,
+    ];
+    if (typed.isEmpty) _pass(-1);
     _lastTap = -1;
   }
 
   /// Moves the cursor [by] slots (the arrow keys): -1 left, 1 right. It stops
   /// at the ends, and from the parked position left selects the last slot.
   void move(int by) {
+    _passed.clear();
     if (_cursor >= length) {
       if (by < 0) _cursor = length - 1;
       return;
@@ -185,6 +227,7 @@ class GuessInput {
     _locked.clear();
     _fixed.clear();
     _cursor = 0;
+    _passed.clear();
     _lastTap = -1;
   }
 
@@ -202,6 +245,7 @@ class GuessInput {
     if (_locked.any((i) => !_fixed.contains(i))) any = true;
     _locked.removeWhere((i) => !_fixed.contains(i));
     _cursor = _nextOpen(-1);
+    _pass(-1);
     _lastTap = -1;
     return any;
   }
@@ -216,6 +260,7 @@ class GuessInput {
       _fixed.add(i);
     }
     _cursor = _nextOpen(-1);
+    _pass(-1);
   }
 
   /// Empties the row for the next guess, keeping the locked letters.
@@ -224,6 +269,7 @@ class GuessInput {
       if (!isLocked(i)) _slots[i] = '';
     }
     _cursor = _nextOpen(-1);
+    _pass(-1);
     _lastTap = -1;
   }
 
@@ -235,6 +281,7 @@ class GuessInput {
       _slots[i] = i < word.length ? word[i] : '';
     }
     _cursor = _nextOpen(-1);
+    _passed.clear();
   }
 
   /// The first slot after [from] that is not a letter, else the first anywhere,

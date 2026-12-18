@@ -121,21 +121,22 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
   final full = routeOf(settings.name);
   settings = RouteSettings(name: full, arguments: settings.arguments);
   var name = Uri.tryParse(full)?.path ?? '/';
-  // a learn address names its mode (/equations/learn/free): opening it chooses
-  // that mode, and the page is the same as the plain /learn/free
+  // a learn address names its mode (/equations/learn/free): opening it browses
+  // that mode in learn (the free play mode stays as it is), and the page is the
+  // same as the plain /learn/free
   final segs = name.split('/').where((p) => p.isNotEmpty).toList();
   final named = segs.length >= 2 && segs[1] == 'learn'
       ? GameMode.values.where((m) => m.name == segs[0]).firstOrNull
       : null;
   if (named != null) {
-    if (appState.mode != named) appState.setup(mode: named);
+    appState.setLearnMode(named);
     name = '/${segs.skip(1).join('/')}';
   }
   // the settings keep the name they were opened with, a learn page with its
   // mode in front, so each mode's learn pages have addresses of their own
   final s = RouteSettings(
     name: name == Routes.learn || name.startsWith('${Routes.learn}/')
-        ? '/${appState.mode.name}$name'
+        ? '/${appState.learnMode.name}$name'
         : name,
     arguments: settings.arguments,
   );
@@ -296,14 +297,14 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         ),
       );
     case Routes.learnGuide:
-      return page(ModeGuidePage(mode: appState.mode));
+      return page(ModeGuidePage(mode: appState.learnMode));
     case Routes.learnMaster:
       return page(
         learnGate(
           page: 'master',
           builder: (bank) => MasterPage(
             bank: bank,
-            kind: switch (appState.mode) {
+            kind: switch (appState.learnMode) {
               GameMode.blind => MasterKind.blind,
               GameMode.mastermind => MasterKind.mastermind,
               _ => MasterKind.classic,
@@ -368,7 +369,7 @@ List<Route<dynamic>> onGenerateInitialRoutes(String initialAddress) {
       parts[1] == 'learn' &&
       GameMode.values.any((m) => m.name == parts[0])) {
     final m = GameMode.values.firstWhere((m) => m.name == parts[0]);
-    if (appState.mode != m) appState.setup(mode: m);
+    appState.setLearnMode(m);
     parts = parts.skip(1).toList();
   }
   final query = Uri.tryParse(initial)?.query ?? '';
@@ -450,8 +451,8 @@ Widget learnGate({
   required Widget Function(WordBank bank) builder,
   String? page,
 }) => BankGate(
-  equations: appState.mode == GameMode.equations,
-  places: appState.mode == GameMode.themed,
+  equations: appState.learnMode == GameMode.equations,
+  places: appState.learnMode == GameMode.themed,
   builder: (bank) => _LearnTitle(page: page, child: builder(bank)),
 );
 
@@ -482,7 +483,7 @@ class _LearnTitleState extends State<_LearnTitle> {
     return Title(
       // the tab says where you are: classic/learn, equations/learn/opening
       title:
-          '${appState.mode.name}/learn${widget.page == null ? '' : '/${widget.page}'}',
+          '${appState.learnMode.name}/learn${widget.page == null ? '' : '/${widget.page}'}',
       color: Theme.of(context).colorScheme.surface,
       child: page,
     );

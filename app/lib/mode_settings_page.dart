@@ -52,6 +52,27 @@ String _sharers() {
   return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
 }
 
+/// What else a setting of [mode] changes, in words: the word length is one
+/// setting for every word mode, the tries one for classic, quartet, relay
+/// race and geography, and the shared letters one for quartet and relay race.
+String sharedNote(GameMode mode) {
+  if (mode == GameMode.classic || mode.multi || mode == GameMode.themed) {
+    final tries = _sharers();
+    final parts = [
+      'the word length is one setting for every word mode',
+      if (tries.contains(' and ')) 'the tries one for $tries',
+      if (mode.multi) 'the shared letters one for quartet and relay race',
+    ];
+    return '${parts.join(', ')}: a change here changes them there too';
+  }
+  return 'the word length is one setting for every word mode: a change '
+      'here changes it there too';
+}
+
+/// What the greyed helper says in [mode], where it is not shown.
+String helperOffNote(GameMode mode) =>
+    'not shown in ${mode.label}: the helper is for classic and lockdown';
+
 /// Free play settings of one mode at a time, chosen by a row of pills. It edits
 /// the chosen mode without making it the mode in view. The tries, length,
 /// helper and shared letters are one setting for the app, so a change shows in
@@ -161,9 +182,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
             child: Text(
-              mode == GameMode.classic || mode.multi || mode == GameMode.themed
-                  ? 'shared by ${_sharers()}'
-                  : 'the word length is shared with the other modes',
+              sharedNote(mode),
               key: const ValueKey('shared-note'),
               style: TextStyle(
                 fontSize: 13,
@@ -254,7 +273,15 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
                   child: StepperChoice<Helper>(
                     key: const ValueKey('helper-stepper'),
                     semanticLabel: 'helper',
-                    items: [for (final h in Helper.values) (h, h.label, h.sub)],
+                    // greyed out: the line under it says why
+                    items: [
+                      for (final h in Helper.values)
+                        (
+                          h,
+                          h.label,
+                          _noHelper(mode) ? helperOffNote(mode) : h.sub,
+                        ),
+                    ],
                     selected: appState.helper,
                     onChanged: (h) => appState.setup(helper: h),
                   ),

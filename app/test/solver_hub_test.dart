@@ -107,6 +107,19 @@ void main() {
     await done(tester);
   });
 
+  testWidgets('geography browsed in learn does not open the solver on it', (
+    tester,
+  ) async {
+    // #331: the solver opens on the free play mode, not the one learn shows
+    appState.setLearnMode(GameMode.themed);
+    await show(tester);
+    expect(find.byType(SolverPage), findsOneWidget);
+    expect(find.byKey(const ValueKey('places-5')), findsNothing);
+    await openSheet(tester);
+    expect(modeSwiper(tester).selected, GameMode.classic);
+    await done(tester);
+  });
+
   testWidgets(
     'a mode chosen in the sheet shows its solver, and keeps the mode',
     (tester) async {

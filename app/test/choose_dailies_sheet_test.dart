@@ -54,6 +54,14 @@ void main() {
     expect(appState.dailiesOf('en'), [GameMode.classic]);
   });
 
+  testWidgets('the sheet says the choice is per language', (tester) async {
+    await _open(tester);
+    expect(
+      find.textContaining('each language keeps its own dailies'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the mastermind daily names its tries, not no limit', (
     tester,
   ) async {

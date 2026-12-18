@@ -245,9 +245,28 @@ void main() {
     if (other != GameMode.classic) {
       await pickChoice(tester, 'mode-slider', other.label);
       await tester.pump();
-      expect(appState.mode, other);
+      // browsing a mode in learn leaves the free play mode as it was
+      expect(appState.learnMode, other);
+      expect(appState.mode, GameMode.classic);
       appState.setup(mode: GameMode.classic);
+      expect(appState.learnMode, GameMode.classic);
     }
+  });
+
+  test('browsing geography in learn keeps the free play mode (#265)', () {
+    appState.setup(lang: 'en', mode: GameMode.classic);
+    appState.setLearnMode(GameMode.themed);
+    expect(appState.learnMode, GameMode.themed);
+    expect(appState.mode, GameMode.classic);
+    // a learn address names its mode: it browses, it does not choose
+    onGenerateRoute(const RouteSettings(name: '/blind/learn'));
+    expect(appState.learnMode, GameMode.blind);
+    expect(appState.mode, GameMode.classic);
+    // geography is English only: in another language learn falls back
+    appState.setLearnMode(GameMode.themed);
+    appState.setup(lang: 'fr');
+    expect(appState.learnMode, GameMode.classic);
+    appState.setup(lang: 'en', mode: GameMode.classic);
   });
 
   testWidgets('classic, blind and mastermind show four things', (tester) async {
