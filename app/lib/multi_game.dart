@@ -348,8 +348,9 @@ class _MultiGamePageState extends State<MultiGamePage>
       appLog.w('multi', 'step times: ${e.runtimeType}');
     }
     if (_over && d != null) _loadEarned(d.date);
-    if (_over || extra == null) return;
-    // the hints bought are back, not paid for again
+    if (extra == null) return;
+    // the hints bought are back, not paid for again (a finished game shows
+    // them on its boards and in its summary)
     final back = hintsFromJson(
       extra['hints'],
       boards: mode.boards,
@@ -360,8 +361,9 @@ class _MultiGamePageState extends State<MultiGamePage>
       _picks
         ..clear()
         ..addAll(back);
-      _hints = restoreHints(back, guesses: game.guesses.length);
+      if (!_over) _hints = restoreHints(back, guesses: game.guesses.length);
     }
+    if (_over) return;
     // the row, its locks and its cursor as they were left
     try {
       final inp = extra['in'];
@@ -410,7 +412,13 @@ class _MultiGamePageState extends State<MultiGamePage>
     final key = _saveKey;
     if (key == null) return;
     if (_over) {
-      appState.clearProgress(key);
+      // a daily keeps the hints bought, to show them on its boards again
+      final d = _daily;
+      if (d != null && d.date.isNotEmpty && _picks.isNotEmpty) {
+        appState.saveProgress(key, {'hints': hintsToJson(_picks)});
+      } else {
+        appState.clearProgress(key);
+      }
       return;
     }
     // the words of a game that is not a daily are kept hashed, so they cannot
@@ -1207,6 +1215,13 @@ class _MultiGamePageState extends State<MultiGamePage>
     final b = game.boards[i];
     final live = game.isLive(i);
     final locked = game.isLocked(i);
+    // a finished game: the bulbs of the board's hints on the row that solved it
+    final bulbs = _over && b.solved
+        ? hintBulbs(b.answer, [
+            for (final h in _picks)
+              if (h.board == i) h,
+          ])
+        : const <int, HintKind>{};
     Widget rowAt(int r) {
       final typing = live && r == game.guesses.length;
       // only the row being typed is full size: the others are thin strips, so
@@ -1231,6 +1246,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               locked: typing && input.isLocked(k),
               onTap: typing ? () => _select(k) : null,
               squished: squished,
+              hint: r == b.solvedAt ? bulbs[k] : null,
               bad: typing && _typedUnknown,
               flipDelay: mine ? Flips.delayOf(k, length) : Duration.zero,
               flipDuration: mine ? Flips.tile : Flips.quick,
@@ -1325,6 +1341,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     bool cursor = false,
     bool locked = false,
     bool squished = false,
+    HintKind? hint,
     bool bad = false,
     VoidCallback? onTap,
     Duration flipDelay = Duration.zero,
@@ -1338,6 +1355,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       cursor: cursor,
       locked: locked,
       squished: squished,
+      hint: hint,
       bad: bad,
     );
     // a letter typed pops its tile; a tile turns over when its mark comes (or
@@ -1702,6 +1720,9 @@ class _MultiGamePageState extends State<MultiGamePage>
                           'the next words come at midnight in India',
               ),
             const SizedBox(height: 10),
+            // the hints bought, each with its board and what it gave
+            for (final g in hintLines(_picks))
+              HintEndLine(g, prefix: '${_boardName(g.board)} · '),
             if (appState.stepOpen('achievements'))
               for (final a in unlocked)
                 EarnedRow(
