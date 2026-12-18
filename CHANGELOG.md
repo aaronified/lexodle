@@ -10,6 +10,9 @@ it to the version.
 - Accent keyboards: the space key is balanced and the keys are one height
   The accented letters go beside the space key, the same number on each side (up to 3), and an odd one is tucked into a free place of the letter rows; what does not fit forms one row above, as before. The space key is never wider than before, every key including the space key is 56 px high instead of 58 (the space key was 50), and most accented languages lose a row, so the board shows one more row.
 
+- Achievements: each level name is used by one achievement only
+  Some level names were shared by two achievements (quick sum, fast sum, locked in, clean sheet and others), so a name could not tell them apart. The renamed levels keep their tone and their place in the ladder: daily sweep, on track, lucky strike and others. Only the names change, not what earns them.
+
 - Mode settings: says what else a setting changes, and why helper is grey
   The line under the mode said only "shared by classic, quartet ...". It now names what is shared: the word length with every word mode, the tries with classic, quartet, relay race and geography, the shared letters with quartet and relay race. In a mode with no helper, the greyed helper says it is for classic and lockdown.
 
