@@ -7,12 +7,10 @@ import 'package:lexodle/daily.dart';
 import 'package:lexodle/daily_streak.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/lex_widgets.dart' show EarnedRow;
-import 'package:lexodle/logic.dart' show evaluate;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/store.dart';
-import 'package:lexodle/ui.dart' show markColors;
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
