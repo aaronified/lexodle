@@ -975,7 +975,7 @@ class _MasteryRow extends StatelessWidget {
           SizedBox(
             width: 130,
             child: Text(
-              language.name,
+              language.name.toLowerCase(),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13,

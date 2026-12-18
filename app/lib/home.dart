@@ -169,7 +169,7 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                lang.name,
+                lang.name.toLowerCase(),
                 key: const ValueKey('language-name'),
                 style: const TextStyle(fontSize: 16),
                 overflow: TextOverflow.ellipsis,

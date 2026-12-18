@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- First run asks for a "word language"; language names are lowercase
+  The first screen's caption says "word language", since only the word lists change with it. A language's name is lowercase everywhere: the language popup, the languages sheet, home and language mastery wrote it with a capital, as the first screen did not.
+
 - First game: "skip tutorial" and the guess limit
   The button that ends the first game once its lessons are done says "skip tutorial" (it said "that is enough"), and the last coach line says the first game has no guess limit while a real game has one.
 
