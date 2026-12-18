@@ -3824,6 +3824,12 @@ class AppState extends ChangeNotifier {
   int dailyStreakFor(String l, [GameMode mode = GameMode.classic]) =>
       dailyStreakOf(dailyLogOf(l, mode), dailyDate());
 
+  /// The daily streak in [l] and [mode] as the daily of [date] left it: 0 when
+  /// that daily was lost. A daily with no date is counted as of today.
+  int dailyStreakAt(String l, GameMode mode, String date) => date.isEmpty
+      ? dailyStreakFor(l, mode)
+      : dailyStreakOf(dailyLogOf(l, mode), date);
+
   /// The classic daily streak of the language being played.
   int get dailyStreak => dailyStreakFor(lang);
 

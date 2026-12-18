@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A lost daily's end sheet shows streak 0, in the daily's own mode
+  The end of a single-board daily showed the classic streak of the language set, whatever the mode, so a lost lockdown, blind, geography, equations or mastermind daily could read streak 1. Every daily now shows the streak of its own language and mode as that day left it: 0 on a loss.
+
 - Typing a whole word past a locked letter no longer shifts the rest along
   A letter typed just as the cursor passes a locked letter (a green in lockdown, or a letter you locked), and the same as it, steps over it, so pudgy typed in full with its p locked stays pudgy instead of becoming ppudg. Typing round the locked letters works as before.
 

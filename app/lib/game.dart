@@ -2049,7 +2049,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             Caption(
               widget.practice
                   ? 'not scored'
-                  : 'daily ${_daily.date} · streak ${appState.dailyStreak} · '
+                  : 'daily ${_daily.date} · streak '
+                        '${appState.dailyStreakAt(widget.bank.language.code, mode, _daily.date)} · '
                         'the next word comes at midnight in India',
             ),
           // the answer, said as such; a word is named in the row of its
