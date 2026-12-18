@@ -33,6 +33,7 @@ import 'resizable_panel.dart';
 import 'review_maths.dart' show MeasureBasics;
 import 'review_text.dart';
 import 'routes.dart';
+import 'today_page.dart' show nextDailyOf, openNextDaily;
 import 'save_word_button.dart';
 import 'share_puzzle.dart';
 import 'store.dart';
@@ -1703,6 +1704,20 @@ class _MultiGamePageState extends State<MultiGamePage>
     );
   }
 
+  /// The daily an end sheet's "next daily" opens: the first of the player's
+  /// dailies not done today, as today lists them. None (so no button) when
+  /// every other daily is done, or for a practice game (decision for #308:
+  /// what to offer then is still open).
+  GameMode? _nextDaily() {
+    if (_daily == null || widget.practice) return null;
+    try {
+      return nextDailyOf(appState.lang, dailyDate(), except: mode);
+    } catch (e) {
+      appLog.w('daily', 'could not find the next daily: ${e.runtimeType}');
+      return null;
+    }
+  }
+
   Widget _overPanel(ColorScheme c) {
     return ResizablePanel(
       header: Row(
@@ -1716,7 +1731,8 @@ class _MultiGamePageState extends State<MultiGamePage>
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
-          // a daily is played once: the next words come tomorrow
+          // a daily is played once: the next words come tomorrow, so its
+          // place holds the way on to the next daily not done today
           if (_daily == null)
             OutlinedButton(
               style: OutlinedButton.styleFrom(
@@ -1725,6 +1741,16 @@ class _MultiGamePageState extends State<MultiGamePage>
               ),
               onPressed: _replayFree,
               child: const Text('replay'),
+            )
+          else if (_nextDaily() case final next?)
+            OutlinedButton(
+              key: const ValueKey('next-daily'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+              ),
+              onPressed: () => openNextDaily(context, next),
+              child: const Text('next daily'),
             ),
         ],
       ),
@@ -1748,12 +1774,11 @@ class _MultiGamePageState extends State<MultiGamePage>
             for (final g in hintLines(_picks))
               HintEndLine(g, prefix: '${_boardName(g.board)} · '),
             if (appState.stepOpen('achievements'))
-              for (final a in unlocked)
-                EarnedRow(
-                  a,
-                  paid: _earnedPaid == null ? null : _earnedPaid![a.id] ?? 0,
-                  hinted: _earnedPaid == null ? null : _earnedHinted,
-                ),
+              EarnedFold(
+                unlocked,
+                paid: _earnedPaid,
+                hinted: _earnedPaid == null ? null : _earnedHinted,
+              ),
             const Divider(),
             if (_showSummary) ...[
               const SizedBox(height: 10),

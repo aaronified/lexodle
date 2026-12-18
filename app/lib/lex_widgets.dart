@@ -728,3 +728,106 @@ class EarnedRow extends StatelessWidget {
     );
   }
 }
+
+/// The medals a finished game earned, folded into one row (issue #272): the
+/// lex they paid, how many, their icons and a chevron. A tap opens the list of
+/// [EarnedRow]s under it, and a tap again folds it. It starts folded, so the
+/// word stays in sight when a game earns many. Nothing when none were earned.
+class EarnedFold extends StatefulWidget {
+  const EarnedFold(this.earned, {super.key, this.paid, this.hinted});
+  final List<Achievement> earned;
+
+  /// The lex each paid and whether the game had a hint, for a game opened
+  /// again (the lex of the game just played when null), as in [EarnedRow].
+  final Map<String, int>? paid;
+  final bool? hinted;
+
+  @override
+  State<EarnedFold> createState() => _EarnedFoldState();
+}
+
+class _EarnedFoldState extends State<EarnedFold> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final earned = widget.earned;
+    if (earned.isEmpty) return const SizedBox.shrink();
+    final c = Theme.of(context).colorScheme;
+    final lex = appState.lexUnlocked;
+    var total = 0;
+    for (final a in earned) {
+      total += widget.paid == null
+          ? appState.lex.lastPaid[a.id] ?? 0
+          : widget.paid![a.id] ?? 0;
+    }
+    // the chip carries the lex; with none (before lex, or nothing paid) the
+    // row is just how many
+    final chip = lex && total > 0;
+    final n = earned.length;
+    final count = '$n ${n == 1 ? 'medal' : 'medals'}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          key: const ValueKey('earned-fold'),
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: SizedBox(
+              height: 30,
+              child: Row(
+                children: [
+                  if (chip) ...[
+                    LexChip(total, plus: true),
+                    const SizedBox(width: 10),
+                  ],
+                  Text(
+                    chip ? 'lex · $count' : count,
+                    style: TextStyle(color: c.primary, fontSize: 13),
+                  ),
+                  // the icons take what room is left, shrinking if they must
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final a in earned)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 3),
+                                child: TablerIcon(
+                                  a.icon,
+                                  size: 18,
+                                  color: c.primary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TablerIcon(
+                    _open ? 'chevron-up' : 'chevron-down',
+                    size: 22,
+                    color: c.onSurface.withValues(alpha: dimAlpha),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_open)
+          for (final a in earned)
+            EarnedRow(
+              a,
+              paid: widget.paid == null ? null : widget.paid![a.id] ?? 0,
+              hinted: widget.paid == null ? null : widget.hinted,
+            ),
+      ],
+    );
+  }
+}

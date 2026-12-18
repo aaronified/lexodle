@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- End screen: the medals fold into one row, so the word stays in sight
+  A game can earn five to nine medals, and their list pushed the word below the fold. The end screen of every game (one word, quartet or relay race) now shows them as one row: the lex they paid, how many ("+7 lex · 5 medals") and their icons, with a chevron. A tap opens the list as it was (each row still opens its achievement), and a tap again folds it. It always starts folded.
+
+- Dailies: the end screen has "next daily"
+  A daily's end screen had nothing where free play has "replay". It now has "next daily", which opens the first of your dailies not done today, in the order Today lists them (in place of the game, so back goes where you came from). When every other daily is done, or you play classic only, the button is not shown (what to offer then is still to be decided), and a practice day has none.
+
 - Toasts no longer cover the keyboard; close them with × or a drag
   On a screen with a keyboard (a game, a quartet, a relay race, a lesson, learn) a toast sits just above the timer and hint pills, over the tries-left line, or just above the keys where there are no pills, instead of over the space key. Every toast's background is 75% opaque (its text keeps its colour), it has a × close button on its right, and a drag of more than 60 px in any direction dismisses it.
 
