@@ -89,8 +89,11 @@ class LetterKeyboard extends StatelessWidget {
   final bool enterEnabled;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => _build(context, box.maxWidth < phoneWidth),
+  Widget build(BuildContext context) => ToastAnchor(
+    // a toast sits above the keys, never over them
+    child: LayoutBuilder(
+      builder: (context, box) => _build(context, box.maxWidth < phoneWidth),
+    ),
   );
 
   Widget _build(BuildContext context, bool phone) {

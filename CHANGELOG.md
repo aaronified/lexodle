@@ -7,6 +7,18 @@ it to the version.
 
 ## Unreleased
 
+- Toasts no longer cover the keyboard; close them with × or a drag
+  On a screen with a keyboard (a game, a quartet, a relay race, a lesson, learn) a toast sits just above the timer and hint pills, over the tries-left line, or just above the keys where there are no pills, instead of over the space key. Every toast's background is 75% opaque (its text keeps its colour), it has a × close button on its right, and a drag of more than 60 px in any direction dismisses it.
+
+- Equations: the title shows no language flag
+  An equation has no language, so the title of an equations game (and of its lesson) shows only the calculator and the length or the date.
+
+- Lockdown: a lost heart is clearly visible; one wording for a wrong word
+  A lost heart was a faint outline in the tone of a surface; it now keeps the heart red, as a cracked outline at 75%. A word that is not in the list says "not in the word list. you lose a heart." in the game and in its lesson (the game said only "not in the word list", the lesson "not a word. you lose a heart.").
+
+- Hints: a hinted letter is marked on the keyboard
+  In a one-board game (not blind), a yellow hint turns its letter's key yellow and a green hint turns it green, as a guess would. A colour a guess already gave is never made worse: a green key never goes back to yellow.
+
 - Accent keyboards: the space key is balanced and the keys are one height
   The accented letters go beside the space key, the same number on each side (up to 3), and an odd one is tucked into a free place of the letter rows; what does not fit forms one row above, as before. The space key is never wider than before, every key including the space key is 56 px high instead of 58 (the space key was 50), and most accented languages lose a row, so the board shows one more row.
 

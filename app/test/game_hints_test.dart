@@ -7,9 +7,11 @@ import 'package:lexodle/hint_pick.dart';
 import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/lex.dart';
 import 'package:lexodle/lex_widgets.dart';
+import 'package:lexodle/logic.dart' show Mark;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
+import 'package:lexodle/ui.dart' show toastLiftGap;
 import 'package:lexodle/ui_kit.dart' show BoardFloat;
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -101,6 +103,40 @@ void main() {
     });
   });
 
+  group('hinted keys', () {
+    test('a yellow hint turns its key yellow, a green one green', () {
+      final keys = withHintedKeys(const {}, const [
+        HintPick(HintKind.yellow, 'l'),
+        HintPick(HintKind.green, 'e', 2),
+        HintPick(HintKind.grey, 'z'),
+      ]);
+      expect(keys, {'l': Mark.present, 'e': Mark.correct});
+    });
+
+    test('a key a guess found is never made worse', () {
+      final keys = withHintedKeys(
+        const {'a': Mark.correct, 'b': Mark.present, 'c': Mark.absent},
+        const [
+          HintPick(HintKind.yellow, 'a'),
+          HintPick(HintKind.green, 'b', 1),
+          HintPick(HintKind.yellow, 'd'),
+        ],
+      );
+      expect(keys['a'], Mark.correct);
+      expect(keys['b'], Mark.correct);
+      expect(keys['c'], Mark.absent);
+      expect(keys['d'], Mark.present);
+    });
+
+    test('a green hint never goes back to yellow', () {
+      final keys = withHintedKeys(const {}, const [
+        HintPick(HintKind.green, 'r', 0),
+        HintPick(HintKind.yellow, 'r'),
+      ]);
+      expect(keys['r'], Mark.correct);
+    });
+  });
+
   group('game screen', () {
     late WordBank bank;
 
@@ -137,6 +173,8 @@ void main() {
       await tester.pump();
       await tester.pump(holdDuration + const Duration(milliseconds: 100));
       await g.up();
+      await tester.pump();
+      // the hint's toast comes once the tray has made way for the keyboard
       await tester.pump();
     }
 
@@ -188,6 +226,23 @@ void main() {
       expect(find.byType(HintMiniRow), findsOneWidget);
     });
 
+    testWidgets('the toast of a hint sits above the pills, not on the keys', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byType(HintBar));
+      await tester.pump();
+      await hold(tester, HintKind.yellow);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('free hint used'), findsOneWidget);
+      final toast = tester.getRect(find.byKey(const ValueKey('toast')));
+      final pills = tester.getRect(find.byType(TimerPill));
+      final keys = tester.getRect(find.byType(LetterKeyboard));
+      expect(toast.bottom, lessThanOrEqualTo(keys.top));
+      expect(toast.bottom, lessThanOrEqualTo(pills.top));
+      expect(toast.bottom, greaterThan(pills.top - toastLiftGap - 3));
+    });
+
     testWidgets('the toast of a hint goes with the game', (tester) async {
       await open(tester);
       await tester.tap(find.byType(HintBar));
@@ -227,6 +282,23 @@ void main() {
       // the scroll leaves at least the float's height under the last row
       expect(pad.bottom, greaterThanOrEqualTo(floatH));
     });
+
+    for (final (kind, mark) in [
+      (HintKind.yellow, Mark.present),
+      (HintKind.green, Mark.correct),
+    ]) {
+      testWidgets('a ${kind.name} hint marks its key', (tester) async {
+        await open(tester);
+        Map<String, Mark> marks() =>
+            tester.widget<LetterKeyboard>(find.byType(LetterKeyboard)).marks;
+        expect(marks().values, isNot(contains(mark)));
+        await tester.tap(find.byType(HintBar));
+        await tester.pump();
+        await hold(tester, kind);
+        expect(marks().values.where((m) => m == mark), hasLength(1));
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+      });
+    }
 
     testWidgets('with no free hint it costs lex', (tester) async {
       await open(tester);

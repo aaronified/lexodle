@@ -139,7 +139,10 @@ void main() {
     addTearDown(() => Flips.instant = true);
     await open(tester);
     await guess(tester, 'qqqq');
-    expect(find.text('not in the word list'), findsOneWidget);
+    expect(
+      find.text('not in the word list. you lose a heart.'),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('2 hearts left'), findsOneWidget);
     expect(heartState(tester, 2), 'breaking');
     // (the hearts left throb for good, so nothing ever settles: wait by time)

@@ -170,7 +170,7 @@ void main() {
     expect(coach(t), startsWith('greens lock by themselves'));
     await typeWord(t, 'qqqqq');
     await enter(t);
-    expect(coach(t), 'not a word. you lose a heart.');
+    expect(coach(t), 'not in the word list. you lose a heart.');
   });
 
   testWidgets('equations: a false equation is refused with its reason', (

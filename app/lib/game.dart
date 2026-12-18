@@ -261,6 +261,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   int _fingers = 0;
   bool _closeOnUp = false;
 
+  /// The toast of a hint bought while a finger still holds the tray: it shows
+  /// once the tray has closed, above the keyboard that comes back.
+  String? _trayToast;
+
   /// Whether this game has a known word to hint at, and the player sees lex.
   /// Every mode with a fixed answer has hints; mastermind picks its word as it
   /// goes, so it has nothing to hint at.
@@ -702,6 +706,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _tray = false;
     _fingers = 0;
     _closeOnUp = false;
+    _trayToast = null;
     metrics.clear();
     befores.clear();
     input.clear();
@@ -907,7 +912,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   void _loseHeart() {
     if (hearts <= 0) return;
     hearts--;
-    message = 'not in the word list';
+    message = lockdownBadWord;
     Haptics.fire(Haptic.heartBreak);
     Sounds.crack();
     if (!Motion.off(context)) _rumble.forward(from: 0);
@@ -2163,8 +2168,22 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (_fingers == 0 && _closeOnUp) {
       _closeOnUp = false;
       if (mounted) setState(() => _tray = false);
+      final text = _trayToast;
+      _trayToast = null;
+      if (text != null) _toastNextFrame(text);
     }
   }
+
+  /// Shows [text] once the frame being built is laid out: a toast made as the
+  /// hint tray closes then finds the keyboard, and sits above it.
+  void _toastNextFrame(String text) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          if (mounted) showToast(context, text);
+        } catch (e) {
+          appLog.w('hint', 'could not show a toast: ${e.runtimeType}');
+        }
+      });
 
   Widget _trayView(ColorScheme c) => Flexible(
     child: Listener(
@@ -2232,10 +2251,15 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           _tray = false;
         }
       });
-      showToast(
-        context,
-        bought.free ? 'free hint used' : 'hint bought · -${kind.price} lex',
-      );
+      final text = bought.free
+          ? 'free hint used'
+          : 'hint bought · -${kind.price} lex';
+      // shown above the keyboard, once the tray has made way for it
+      if (_closeOnUp) {
+        _trayToast = text;
+      } else {
+        _toastNextFrame(text);
+      }
     } catch (e) {
       appLog.w('hint', 'could not buy a hint: ${e.runtimeType}');
     }
@@ -2251,7 +2275,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     onCursor: _move,
     marks: blind
         ? (_assist ? _keys() : const {})
-        : {
+        // a yellow or green hint colours its key as a guess would have
+        : withHintedKeys({
             // once every letter of the word is found the others are grey
             // (once the row that found them has turned); in a mastermind too:
             // every word that fits what it said has just those letters
@@ -2262,7 +2287,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             for (final h in _picks)
               if (h.kind == HintKind.grey) h.letter: Mark.absent,
             ..._keysSoFar,
-          },
+          }, _picks),
     onLetter: _type,
     onBlank: () => _type(GuessInput.blank),
     onEnter: _submit,
