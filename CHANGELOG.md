@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- First game: "skip tutorial" and the guess limit
+  The button that ends the first game once its lessons are done says "skip tutorial" (it said "that is enough"), and the last coach line says the first game has no guess limit while a real game has one.
+
 - Choose your dailies: says the choice is per language
   The note at the top of the sheet adds that the choice is for the word language in use, and that each language keeps its own dailies.
 

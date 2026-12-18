@@ -41,7 +41,8 @@ each mode's own), which you change per mode without switching to it. The daily n
 
 ## Getting started
 
-The first launch asks for a language and a theme, then plays a first game with lessons; a screen
+The first launch asks for a language and a theme, then plays a first game with lessons. It has no guess limit (a real game has
+one, and the game says so), and **skip tutorial** ends it once the lessons are done; a screen
 after it says where to play it again: the learn tab, **how to play classic**. After that
 the app opens up one thing at a time, by the number of games you have played (a veteran has all of
 it from the start):
