@@ -141,7 +141,7 @@ class HintBulb extends StatelessWidget {
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = edge
                 ..strokeJoin = StrokeJoin.round
-                ..color = Colors.white,
+                ..color = const Color(0xFFFFFFFF),
               shadows: [Shadow(color: glow, blurRadius: 2.5)],
             ),
           ),
