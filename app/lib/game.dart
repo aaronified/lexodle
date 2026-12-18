@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'analysis_worker.dart';
+import 'answer_lookup.dart';
 import 'app_log.dart';
 import 'background.dart';
 import 'blind_pencil.dart';
@@ -418,10 +419,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       } else {
         if (a is! String || a.length != length) return;
         answer = a;
-        if (prefetchDefinitions && !_noDictionary) {
-          final lang = widget.bank.language;
-          Wiktionary.shared.prefetch(answer, lang.code, lang.wikt);
-        }
       }
     }
     for (final (i, g) in saved.indexed) {
@@ -613,6 +610,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   @override
   void dispose() {
     _clearToasts();
+    _look?.stop();
     _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
@@ -662,6 +660,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     message = '';
     over = won = _timeUp = false;
     _practiceListed = false;
+    _look?.stop();
+    _look = null;
     hearts = heartsTotal;
     unlocked = [];
     // score the opening while the first guess is being chosen
@@ -672,11 +672,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         weights: _law,
         blind: blind,
       );
-    }
-    // look the answer up now, so the end screen has it
-    if (prefetchDefinitions && !_noDictionary) {
-      final lang = widget.bank.language;
-      Wiktionary.shared.prefetch(answer, lang.code, lang.wikt);
     }
   }
 
@@ -1027,11 +1022,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     metrics.add(largest ? measured.withoutLuck() : measured);
     befores.add(eligible);
     eligible = after;
-    // the word is known once one is left: look it up before it is guessed
-    if (mastermind && eligible.length == 1 && prefetchDefinitions) {
-      final lang = widget.bank.language;
-      Wiktionary.shared.prefetch(eligible.first, lang.code, lang.wikt);
-    }
+    _lookAhead();
     // work the guess out now, in the background, one at a time: the best
     // real split (for its skill) and the picks and plots of the review
     final before = befores.last;
@@ -1139,7 +1130,42 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// The finished game counts towards the statistics and achievements. Skill
   /// is final only once every guess has been analysed, so that is waited for.
+  /// Looks the answer up when the game is over; before that only the words the
+  /// clues still allow are looked up (see [AnswerLookup]), because a lookup
+  /// names its word in its address and one made for the answer alone would show
+  /// it to anyone who watches the requests.
+  void _lookupAnswer() {
+    if (!over || !prefetchDefinitions || _noDictionary) return;
+    final look = _look;
+    if (look != null) {
+      look.finish(answer);
+    } else {
+      final lang = widget.bank.language;
+      Wiktionary.shared.prefetch(answer, lang.code, lang.wikt);
+    }
+  }
+
+  /// Starts the look-ahead of the answer's entry once the clues leave only a
+  /// few words that can be it.
+  void _lookAhead() {
+    if (_noDictionary || over || !prefetchDefinitions) return;
+    try {
+      final look = _look ??= AnswerLookup(
+        widget.bank.language.code,
+        widget.bank.language.wikt,
+      );
+      final answers = _answerSet ??= widget.bank.answers(length).toSet();
+      look.offer(eligible.where(answers.contains));
+    } catch (e) {
+      appLog.w('game', 'look-ahead failed: ${e.runtimeType}');
+    }
+  }
+
+  AnswerLookup? _look;
+  Set<String>? _answerSet;
+
   void _finish() {
+    _lookupAnswer();
     _timer.stop();
     ScreenAwake.release();
     _clearToasts();

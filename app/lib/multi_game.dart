@@ -20,6 +20,7 @@ import 'history.dart';
 import 'keyboard.dart';
 import 'lex.dart';
 import 'lex_widgets.dart';
+import 'answer_lookup.dart';
 import 'app_log.dart';
 import 'logic.dart';
 import 'main.dart';
@@ -527,6 +528,9 @@ class _MultiGamePageState extends State<MultiGamePage>
   @override
   void dispose() {
     _clearToasts();
+    for (final l in _looks) {
+      l.stop();
+    }
     _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
@@ -538,6 +542,10 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   void _reset({List<String>? answers}) {
+    for (final l in _looks) {
+      l.stop();
+    }
+    _looks = [];
     _jobs.close(); // work on the last game's guesses is no longer wanted
     _jobs = JobQueue();
     _analysis.clear();
@@ -573,13 +581,6 @@ class _MultiGamePageState extends State<MultiGamePage>
     );
     input.clear();
     message = '';
-    // look the answers up now, one at a time, so the end screen has them
-    if (prefetchDefinitions) {
-      final lang = widget.bank.language;
-      for (final b in game.boards) {
-        Wiktionary.shared.prefetch(b.answer, lang.code, lang.wikt);
-      }
-    }
   }
 
   void _type(String ch) {
@@ -706,6 +707,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (!restoring) _startFlip(word);
     game.guess(word);
     _stepEnds.add(restoring ? null : _timer.elapsedMs);
+    _lookAhead();
     // nothing is kept once the game is over: no letter stays locked. Nor in a
     // relay race when a target is solved: the next one is a new word, and the
     // locks were for the last. In a quartet the same, when a board is solved
@@ -811,7 +813,51 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// The finished game counts towards the achievements of its mode. Skill is
   /// final only once every guess has been analysed, so that is waited for.
+  /// Looks the answers up, once the game is over and not before: a lookup
+  /// names the word in its address, so one made during play would show the
+  /// answers to anyone who watches the requests.
+  void _lookupAnswers() {
+    if (!_over || !prefetchDefinitions) return;
+    final lang = widget.bank.language;
+    for (var i = 0; i < game.boards.length; i++) {
+      final b = game.boards[i];
+      if (i < _looks.length) {
+        _looks[i].finish(b.answer);
+      } else {
+        Wiktionary.shared.prefetch(b.answer, lang.code, lang.wikt);
+      }
+    }
+  }
+
+  /// One look-ahead per board (see [AnswerLookup]): each looks up only the
+  /// words that the clues of its board still allow.
+  var _looks = <AnswerLookup>[];
+  Set<String>? _answerSet;
+
+  void _lookAhead() {
+    if (!prefetchDefinitions || _over) return;
+    try {
+      final lang = widget.bank.language;
+      if (_looks.length != game.boards.length) {
+        for (final l in _looks) {
+          l.stop();
+        }
+        _looks = [
+          for (final _ in game.boards) AnswerLookup(lang.code, lang.wikt),
+        ];
+      }
+      final answers = _answerSet ??= widget.bank.answers(length).toSet();
+      for (var i = 0; i < game.boards.length; i++) {
+        if (game.boards[i].solved || i >= game.eligible.length) continue;
+        _looks[i].offer(game.eligible[i].where(answers.contains));
+      }
+    } catch (e) {
+      appLog.w('game', 'look-ahead failed: ${e.runtimeType}');
+    }
+  }
+
   void _finish() {
+    _lookupAnswers();
     _timer.stop();
     ScreenAwake.release();
     _clearToasts();
