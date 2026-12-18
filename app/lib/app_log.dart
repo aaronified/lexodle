@@ -65,7 +65,7 @@ class AppLog {
       _history = text;
       await _store.writeLog(historyFile, Uint8List.fromList(utf8.encode(text)));
     } catch (e) {
-      add('W', 'log', 'could not read the earlier log: $e');
+      add('W', 'log', 'could not read the earlier log: ${e.runtimeType}');
     }
     add('I', 'app', 'start, version $version');
     await flush();
@@ -144,7 +144,7 @@ class AppLog {
         mime: 'text/plain',
       );
     } catch (e) {
-      add('E', 'log', 'could not export the log: $e');
+      add('E', 'log', 'could not export the log: ${e.runtimeType}');
       return null;
     }
   }
