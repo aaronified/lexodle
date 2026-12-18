@@ -224,7 +224,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('replay'), findsOneWidget);
-    expect(find.text('the word was  $answer'), findsOneWidget);
+    expect(find.text('the word was $answer'), findsOneWidget);
 
     // the end of a game offers a step-by-step review...
     expect(find.text('review'), findsOneWidget);

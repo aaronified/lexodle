@@ -20,9 +20,14 @@ class WordInfoView extends StatefulWidget {
     required this.language,
     this.showWord = false,
     this.trailing,
+    this.wordColor,
   });
   final String word;
   final Language language;
+
+  /// The colour of the word in its row: the end sheet's feedback green when
+  /// the word was found, red when it was missed; the pink when not given.
+  final Color? wordColor;
 
   /// Whether the word leads the pronunciation row (the end screen, where the
   /// word is named there and nowhere else).
@@ -99,7 +104,7 @@ class _WordInfoViewState extends State<WordInfoView> {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: c.primary,
+                    color: widget.wordColor ?? c.primary,
                   ),
                 ),
               ),
@@ -139,6 +144,7 @@ class _WordInfoViewState extends State<WordInfoView> {
         return WordInfoBody(
           info: info,
           word: widget.showWord ? widget.word : null,
+          wordColor: widget.wordColor,
           saved: widget.trailing,
           underSense: (b, s) {
             final root = rootOfSense(s.text, widget.word);
@@ -163,8 +169,12 @@ class WordInfoBody extends StatefulWidget {
     this.underSense,
     this.saved,
     this.word,
+    this.wordColor,
   });
   final WordInfo info;
+
+  /// The colour of [word] (the pink when not given).
+  final Color? wordColor;
 
   /// The word, which leads the pronunciation row, before the pronunciation.
   final String? word;
@@ -286,7 +296,7 @@ class _WordInfoBodyState extends State<WordInfoBody> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: c.primary,
+                      color: widget.wordColor ?? c.primary,
                     ),
                   ),
                 ),

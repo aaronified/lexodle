@@ -230,8 +230,9 @@ void main() {
       await tester.pump();
       expect(find.byKey(const ValueKey('over-panel')), findsOneWidget);
       await tester.pump(const Duration(seconds: 1));
-      for (final w in a) {
-        expect(find.text(w), findsWidgets);
+      // each word a word row, named by its board, green as it was solved
+      for (var i = 0; i < a.length; i++) {
+        expect(find.text('board ${i + 1} · ${a[i]}'), findsOneWidget);
       }
     });
 

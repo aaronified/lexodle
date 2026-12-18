@@ -145,7 +145,7 @@ void main() {
       expect(find.text('time is up'), findsOneWidget);
       expect(find.byType(LetterKeyboard), findsNothing);
       final answer = (tester.state(find.byType(GamePage)) as dynamic).answer;
-      expect(find.textContaining('the word was  $answer'), findsOneWidget);
+      expect(find.textContaining('the word was $answer'), findsOneWidget);
       expect(appState.history.games, hasLength(1));
       final g = appState.history.games.single;
       expect(g.won, isFalse);
