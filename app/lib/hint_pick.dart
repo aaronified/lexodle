@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'app_log.dart';
 import 'lex.dart';
 
@@ -87,17 +89,18 @@ Set<int> _greenPlaces(String answer, Iterable<String> guesses) => {
       if (g[i] == answer[i]) i,
 };
 
-/// A stable choice from [options] (sorted first, so the order of the input
-/// never matters): the same answer and guesses always give the same pick.
-T? _choose<T extends Comparable<Object>>(
-  List<T> options,
-  String answer,
-  int n,
-) {
+/// Where the picks of the hints come from. A pick must not depend on the
+/// answer (a seed made from it would let anyone who knows the rule narrow the
+/// answer down from the hint), so it is a draw: the pick is kept with the game
+/// when it is bought, and is never worked out again.
+Random hintRandom = Random();
+
+/// A random choice from [options] (sorted first, so the draw is over the same
+/// list whatever the order of the input).
+T? _choose<T extends Comparable<Object>>(List<T> options) {
   if (options.isEmpty) return null;
   final sorted = List.of(options)..sort();
-  final seed = answer.codeUnits.fold<int>(n, (a, b) => (a * 31 + b) & 0xFFFFF);
-  return sorted[seed % sorted.length];
+  return sorted[hintRandom.nextInt(sorted.length)];
 }
 
 /// A grey hint: a letter of [letters] that is not in [answer]. Letters already
@@ -114,7 +117,7 @@ HintPick? pickGrey(
     for (final l in letters)
       if (!answer.contains(l) && !seen.contains(l) && !hinted.contains(l)) l,
   ];
-  final l = _choose(options, answer, guesses.length);
+  final l = _choose(options);
   return l == null ? null : HintPick(HintKind.grey, l);
 }
 
@@ -145,7 +148,7 @@ HintPick? pickYellow(
     for (final l in open)
       if (!seen.contains(l)) l,
   ];
-  final l = _choose(fresh, answer, guesses.length);
+  final l = _choose(fresh);
   return l == null ? null : HintPick(HintKind.yellow, l);
 }
 
@@ -165,7 +168,7 @@ HintPick? pickGreen(
     for (var i = 0; i < answer.length; i++)
       if (!greens.contains(i) && !hinted.contains(i)) i,
   ];
-  final i = _choose(options, answer, guesses.length);
+  final i = _choose(options);
   return i == null ? null : HintPick(HintKind.green, answer[i], i);
 }
 

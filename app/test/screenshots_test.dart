@@ -761,11 +761,14 @@ void main() {
     );
     await t.pump();
     final words = plain(bank.answers(5));
-    for (final w in [words[8], words[120]]) {
+    // the link is shared once the game is over
+    final answer = (t.state(find.byType(GamePage)) as dynamic).answer as String;
+    for (final w in [words[8], words[120], answer]) {
       await type(t, w);
       await t.sendKeyEvent(LogicalKeyboardKey.enter);
       await t.pump();
     }
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('share-puzzle')));
     await t.pumpAndSettle();
     await shot(t, key, 'features/share');

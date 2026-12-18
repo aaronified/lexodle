@@ -12,7 +12,7 @@ game accepts.
 
 The advice follows the tries left: with two left it picks the guess most likely to solve it by the
 last try (the most groups, weighted by how common each word is), and with one left only the
-likeliest word that fits, since nothing else can win. Tap a word to use it as the next guess. Each round also offers five alternative guesses with the words expected to be left; tap one to see how the words that fit would split by colour, a bar for each group. Every solver leaves out the answers of your games in progress and of today's dailies you have not finished.
+likeliest word that fits, since nothing else can win. Tap a word to use it as the next guess. Each round also offers five alternative guesses with the words expected to be left; tap one to see how the words that fit would split by colour, a bar for each group. Every solver works on the whole word list, from the colours you enter alone. A row that is a guess of a game you have not finished (a game kept for resuming, or a daily half played) stops it: it lists no word and recommends nothing until that game is over. It never looks at the answer, so it cannot give one away.
 Guesses are scored over every word the game accepts, and the answer is looked for among all of
 them; the *word draw* setting in mode settings (sigmoid curve, every word, by frequency) sets how
 much likelier commoner words are taken to be.

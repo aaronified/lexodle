@@ -17,15 +17,15 @@ import 'multi_solver.dart';
 import 'routes.dart';
 import 'settings_button.dart';
 import 'solver.dart';
-import 'solver_exclusions.dart';
+import 'solver_gate.dart';
 import 'ui.dart';
 import 'words.dart';
 
 /// The page behind the solver: the solver of the mode chosen. The mode, the
 /// language and the length are chosen in the solver settings sheet, and change
 /// only this page, never the mode in view or the saved settings. Every solver
-/// leaves out the answers of games in progress and of dailies not finished (see
-/// [SolverExclusions]).
+/// works on the full list, and stops at a guess of a game in progress (see
+/// [SolverGate]).
 class SolverHubPage extends StatefulWidget {
   const SolverHubPage({super.key});
 
@@ -234,8 +234,8 @@ class _SolverHubPageState extends State<SolverHubPage> {
               ),
               const SizedBox(height: 14),
               Text(
-                'answers of your games in progress and of dailies you have '
-                'not finished are left out.',
+                'a guess from a game in progress stops the solver until that '
+                'game is finished.',
                 style: TextStyle(fontSize: 11, color: dim),
               ),
             ],
@@ -297,7 +297,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
             bank: bank,
             length: n,
             tries: t,
-            excluded: SolverExclusions.equations(n, bank: bank),
+            inPlay: SolverGate.inPlay(),
           ),
         );
       case GameMode.themed:
@@ -312,7 +312,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
             mode: GameMode.themed,
             length: n,
             tries: t,
-            excluded: SolverExclusions.places(bank: bank),
+            inPlay: SolverGate.inPlay(),
           ),
         );
       default:
@@ -326,7 +326,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
   }
 
   Widget _words(GameMode m, WordBank bank, int n, int t) {
-    final excluded = SolverExclusions.words(bank.language.code, n, bank: bank);
+    final inPlay = SolverGate.inPlay();
     switch (m) {
       case GameMode.quartet:
       case GameMode.relay:
@@ -335,25 +335,26 @@ class _SolverHubPageState extends State<SolverHubPage> {
           mode: m,
           length: n,
           tries: t,
-          excluded: excluded,
+          inPlay: inPlay,
         );
       case GameMode.blind:
-        return BlindSolverPage(
-          bank: bank,
-          length: n,
-          tries: t,
-          excluded: excluded,
-        );
+        return BlindSolverPage(bank: bank, length: n, tries: t, inPlay: inPlay);
       case GameMode.mastermind:
-        // no fixed answer to hide; unlimited tries, so a large number
-        return SolverPage(bank: bank, mode: m, length: n, tries: 99);
+        // unlimited tries, so a large number
+        return SolverPage(
+          bank: bank,
+          mode: m,
+          length: n,
+          tries: 99,
+          inPlay: inPlay,
+        );
       default:
         return SolverPage(
           bank: bank,
           mode: m,
           length: n,
           tries: t,
-          excluded: excluded,
+          inPlay: inPlay,
         );
     }
   }

@@ -85,7 +85,12 @@ void main() {
     final hints = saved['hints'] as List;
     expect(hints, hasLength(1));
     expect((hints.single as Map)['b'], 1);
-    final answers = (saved['a'] as List).cast<String>();
+    // (the saved game keeps its words hashed: they are read off the game)
+    final answers = [
+      for (final b
+          in (tester.state(find.byType(MultiGamePage)) as dynamic).game.boards)
+        b.answer as String,
+    ];
     final h = hintsFromJson(
       hints,
       boards: 4,
@@ -204,10 +209,12 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 3));
     }
 
-    // one guess saves the game, with the words
     await word('tares');
-    final answers = (appState.progressFor(key(GameMode.quartet))!['a'] as List)
-        .cast<String>();
+    final answers = [
+      for (final b
+          in (tester.state(find.byType(MultiGamePage)) as dynamic).game.boards)
+        b.answer as String,
+    ];
     // solving board 1 (unless the first guess already did)
     if (answers[0] != 'tares') await word(answers[0]);
     // the first part of a key that was tried is grey, whether the letter is in

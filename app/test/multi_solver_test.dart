@@ -5,6 +5,7 @@ import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_solver.dart';
+import 'package:lexodle/solver_gate.dart';
 import 'package:lexodle/split_plot.dart';
 import 'package:lexodle/ui.dart';
 import 'package:lexodle/words.dart';
@@ -276,28 +277,40 @@ void main() {
       appState.setup(mode: GameMode.classic);
     });
 
-    testWidgets('an excluded word is neither counted nor recommended', (
+    testWidgets('a guess of a game in progress stops it; others do not', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1400));
       appState.setup(lang: 'fr', length: 4, tries: 6, mode: GameMode.quartet);
       final b = await bank(tester);
-      await tester.pumpWidget(MaterialApp(home: MultiSolverPage(bank: b)));
-      await tester.pump(const Duration(seconds: 3));
       final total = b.answers(4).length;
-      expect(find.textContaining('b1 $total'), findsOneWidget);
-      final rec = alts().first;
-
-      await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         MaterialApp(
-          home: MultiSolverPage(bank: b, excluded: {rec}),
+          home: MultiSolverPage(bank: b, inPlay: const {'lien'}),
         ),
       );
       await tester.pump(const Duration(seconds: 3));
-      expect(find.textContaining('b1 ${total - 1}'), findsOneWidget);
-      expect(find.byKey(ValueKey('alt-$rec')), findsNothing);
-      expect(alts().first, isNot(rec));
+      // the whole list on every board
+      expect(find.textContaining('b1 $total'), findsOneWidget);
+      // an unrelated guess: counted from the colours alone
+      await type(tester, 'mais');
+      await tester.tap(find.text('add guess'));
+      await tester.pump(const Duration(seconds: 3));
+      final fit = filterEligible(
+        b.answers(4),
+        'mais',
+        List.filled(4, Mark.absent),
+      ).length;
+      expect(find.textContaining('b1 $fit'), findsOneWidget);
+      expect(find.text(SolverGate.message), findsNothing);
+      expect(alts(), isNotEmpty);
+      // a guess of the game in progress
+      await type(tester, 'lien');
+      await tester.tap(find.text('add guess'));
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text(SolverGate.message), findsOneWidget);
+      expect(find.textContaining('fit:'), findsNothing);
+      expect(alts(), isEmpty);
       appState.setup(mode: GameMode.classic);
     });
 

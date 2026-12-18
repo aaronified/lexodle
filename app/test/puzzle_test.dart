@@ -289,6 +289,16 @@ void main() {
             ),
           ),
         );
+        // nothing is shared while the game is played: the link would carry
+        // the answer, hashed
+        expect(find.byKey(const ValueKey('share-puzzle')), findsNothing);
+        for (final w in ['crane', answer]) {
+          for (final ch in w.split('')) {
+            await tester.sendKeyEvent(_key(ch), character: ch);
+          }
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+        }
         await tester.tap(find.byKey(const ValueKey('share-puzzle')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('share-word')));
@@ -307,22 +317,16 @@ void main() {
           )!.answersIn(bank),
           [answer],
         );
-        // with a guess made, the guesses go in plain
-        for (final ch in 'crane'.split('')) {
-          await tester.sendKeyEvent(_key(ch), character: ch);
-        }
-        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await tester.pumpAndSettle();
+        // with the guesses, they go in plain
         await tester.tap(find.byKey(const ValueKey('share-puzzle')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('share-guesses')));
         await tester.pump();
-        expect(copied, contains('&g=crane'));
-        expect(copied, isNot(contains(answer)));
+        expect(copied, contains('&g=crane.$answer'));
       },
     );
 
-    testWidgets('an ordinary game can be shared, a daily cannot', (
+    testWidgets('an ordinary game can be shared once over, a daily cannot', (
       tester,
     ) async {
       final bank = await english(tester);
@@ -336,6 +340,14 @@ void main() {
         ),
       );
       await tester.pump();
+      expect(find.byKey(const ValueKey('share-puzzle')), findsNothing);
+      final answer =
+          (tester.state(find.byType(GamePage)) as dynamic).answer as String;
+      for (final ch in answer.split('')) {
+        await tester.sendKeyEvent(_key(ch), character: ch);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('share-puzzle')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(

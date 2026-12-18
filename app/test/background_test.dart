@@ -18,7 +18,8 @@ import 'package:lexodle/wiktionary.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// What the game does for the end screen while it is still being played.
+/// What the game does for the end screen: nothing while it is played (a
+/// lookup names the answer), and the lookup as soon as it is over.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -81,7 +82,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('a classic game looks its answer up before the first guess', (
+  testWidgets('a classic game looks its answer up only once it is over', (
     tester,
   ) async {
     await load(tester);
@@ -96,15 +97,20 @@ void main() {
         home: GamePage(bank: bank, random: Random(7)),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 10));
-    await tester.pump(const Duration(milliseconds: 10));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    // a lookup names the word in its address: none while it is being played
+    expect(requested, isEmpty, reason: 'nothing may name the answer in play');
+    await type(tester, answer);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     expect(requested, isNotEmpty);
     expect(requested.first.toLowerCase(), answer.toLowerCase());
   });
 
-  testWidgets('a quartet looks up all four answers, one at a time', (
-    tester,
-  ) async {
+  testWidgets('a quartet looks nothing up while it is played', (tester) async {
     await load(tester);
     appState.setup(mode: GameMode.quartet, share: 10);
     prefetchDefinitions = true;
@@ -116,15 +122,20 @@ void main() {
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
+    expect(requested, isEmpty, reason: 'nothing may name an answer in play');
     final answers = chooseTargets(
       bank.answers(4),
       bank.drawWeights(4, appState.draw),
       4,
       10,
       Random(3),
-    ).map((w) => w.toLowerCase()).toSet();
-    final seen = requested.map((p) => p.toLowerCase()).toSet();
-    expect(seen.containsAll(answers), isTrue, reason: '$seen vs $answers');
+    ).toList();
+    // one board solved, the game still on: still nothing
+    await type(tester, answers.first);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(requested, isEmpty, reason: 'a solved board does not end the game');
   });
 
   testWidgets('the review opens with its picks already worked out', (
