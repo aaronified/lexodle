@@ -6,6 +6,7 @@
 - If an existing screen cannot be replicated faithfully, do not build a variant of it. Show a toast saying it remains as it is.
 - A screen the change touches is built in the mockup: copy it exactly from the code, then apply the change (the game modes screen and the achievements screen for the daily quartet and relay and the tiered achievements). A screen the change does not touch is not built: tapping it shows a toast that it remains as it is (settings, history, how to play, the language popup, the solver, learn).
 - Check mockup numbers against real data (the word lists in `app/assets/words`), not invented examples.
+- Every mockup shows today and proposed for the same screen, and is easy to compare: a swipeable pair (swipe the screen sideways between today and proposed, with a label that says which one is showing), and where the screen varies by mode or language, a slider (or tabs) to pick the mode or language, so one phone is shown at a time instead of a long page of phones. Phones carry the Android status bar and the gesture handle.
 
 ## Environment
 
