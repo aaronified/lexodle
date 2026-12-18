@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'collection.dart';
+import 'main.dart';
 import 'save_word_button.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'word_info.dart';
 import 'words.dart';
+
+/// The line under a collected word: how its entry is had, and what the
+/// bookmark does, by whether it is filled ([saved]).
+String collectedCaption(bool saved) => saved
+    ? 'collected · a copy is kept in my words and opens without a connection. tap the bookmark to remove it.'
+    : 'collected · the entry is looked up as you read it. tap the bookmark to keep a copy that opens without a connection.';
 
 /// A collected word, with its entry fetched as it is looked at. The bookmark
 /// in the header keeps a copy of the entry in the personal dictionary.
@@ -73,6 +80,16 @@ class _CollectedWordPageState extends State<CollectedWordPage> {
     );
   }
 
+  /// Whether the word is in my words (logged, and taken as not, on failure).
+  bool _saved() {
+    try {
+      return appState.isWordSaved(widget.ref.lang, widget.ref.word);
+    } catch (e) {
+      appLog.w('collected', 'could not read the saved words: ${e.runtimeType}');
+      return false;
+    }
+  }
+
   Widget _body(BuildContext context, bool done, Language? language) {
     if (!done) return const SizedBox.shrink();
     if (language == null) {
@@ -92,8 +109,10 @@ class _CollectedWordPageState extends State<CollectedWordPage> {
           ),
         ),
         const SizedBox(height: 10),
-        const Caption(
-          'collected · the entry is looked up as you read it. tap the bookmark to keep a copy that opens without a connection.',
+        // the hint follows the bookmark: once it is filled, a copy is kept
+        ListenableBuilder(
+          listenable: appState,
+          builder: (context, _) => Caption(collectedCaption(_saved())),
         ),
         const SizedBox(height: 12),
         WordInfoView(word: widget.ref.word, language: language),

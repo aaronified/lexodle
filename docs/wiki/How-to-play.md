@@ -154,7 +154,9 @@ remove it. Lost games show the bookmark too. A word is saved even when the looku
 Every answer of a **won** game is also *collected*, like a trophy, in the *collected* tab of My words:
 each word by language (every word of a won quartet or relay race), and the places of geography in
 their own *places* pill; equations are not collected. A collected word keeps no Wiktionary copy, so
-its entry is looked up as you open it; the bookmark on it saves a copy to the dictionary. Wins
+its entry is looked up as you open it (a lookup that fails offers *try the lookup again*, as on an
+end screen); the bookmark on it saves a copy to the dictionary, and once it is filled the line under
+the word says the copy is kept and that a tap removes it. Wins
 already in the history are collected when the achievements are rebuilt. Three achievements follow
 the dictionary: **word collector** (collect 10, 50, 250 different words, and at the top every word of
 the language, per language), **word keeper** (save 5, 25, 100, 500 words) and **annotator** (write a

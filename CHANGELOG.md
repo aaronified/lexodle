@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Word entries: try a failed lookup again; the bookmark hint fits
+  When Wiktionary cannot be reached, an end screen or a collected word offers "try the lookup again", as a saved word's page does. A collected word whose bookmark is already filled no longer says to tap it to keep a copy: it says the copy is kept and that a tap removes it.
+
 - What's new says so when a build has no list of changes
   Only a release carries the list of changes; the web app is built without it, so the row did nothing. It now says "no list of changes comes with this build", and a list that cannot be read is logged.
 
