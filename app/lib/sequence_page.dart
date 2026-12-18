@@ -173,7 +173,7 @@ class _SequencePageState extends State<SequencePage> {
         questions: 1,
         right: skill >= 99 ? 1 : 0,
         avgSkill: skill,
-        mode: appState.mode,
+        mode: appState.learnMode,
       ),
     );
     if (got.isNotEmpty && mounted) setState(() => earned = got);
@@ -214,7 +214,7 @@ class _SequencePageState extends State<SequencePage> {
     clearRow: _clearRow,
     move: _move,
     type: _type,
-    equations: appState.mode == GameMode.equations,
+    equations: appState.learnMode == GameMode.equations,
   );
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) => _keys.handle(e);
@@ -247,7 +247,7 @@ class _SequencePageState extends State<SequencePage> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'three ${thingOf(appState.mode)} · $lang · $length',
+                  'three ${thingOf(appState.learnMode)} · $lang · $length',
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
                 ),
@@ -266,7 +266,7 @@ class _SequencePageState extends State<SequencePage> {
                       padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
                       children: [
                         Caption(
-                          'pick three ${thingOf(appState.mode)} to play first, whatever the '
+                          'pick three ${thingOf(appState.learnMode)} to play first, whatever the '
                           'answer. the more finely the colours of the three '
                           'tell the answers apart, the surer the fourth or '
                           'fifth guess',
@@ -285,7 +285,7 @@ class _SequencePageState extends State<SequencePage> {
                   ),
                   LetterKeyboard(
                     letters: _letters,
-                    numberPad: appState.mode == GameMode.equations,
+                    numberPad: appState.learnMode == GameMode.equations,
                     onLetter: _type,
                     onBlank: () => _type(GuessInput.blank),
                     onCursor: _move,
@@ -378,7 +378,7 @@ class _SequencePageState extends State<SequencePage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'information after each ${thingOf(appState.mode, plural: false)}: '
+          'information after each ${thingOf(appState.learnMode, plural: false)}: '
           '${s.cumulativeBits.map(_bits).join(' → ')} bits, of '
           '${_bits(needed)} needed to know the answer outright',
           key: const ValueKey('sequence-bits'),
@@ -386,12 +386,12 @@ class _SequencePageState extends State<SequencePage> {
         const SizedBox(height: 4),
         Text(
           'the ${s.answers} answers fall into ${s.groups} groups: the biggest '
-          'has ${s.largest} ${thingOf(appState.mode)}, and ${s.alone} answers are alone in theirs',
+          'has ${s.largest} ${thingOf(appState.learnMode)}, and ${s.alone} answers are alone in theirs',
           key: const ValueKey('sequence-groups'),
         ),
         const SizedBox(height: 4),
         Text(
-          'about ${s.expectedLeft.toStringAsFixed(1)} ${thingOf(appState.mode)} left on average '
+          'about ${s.expectedLeft.toStringAsFixed(1)} ${thingOf(appState.learnMode)} left on average '
           'after the three',
           key: const ValueKey('sequence-left'),
         ),
@@ -444,8 +444,8 @@ class _SequencePageState extends State<SequencePage> {
           ),
           Text(
             '${_bits(b.bits)} bits · ${b.groups} groups · the biggest '
-            '${b.largest} ${thingOf(appState.mode)} · about ${b.expectedLeft.toStringAsFixed(1)} '
-            '${thingOf(appState.mode)} left · wins by the fourth guess in ${_pct(b.by4)}, by the '
+            '${b.largest} ${thingOf(appState.learnMode)} · about ${b.expectedLeft.toStringAsFixed(1)} '
+            '${thingOf(appState.learnMode)} left · wins by the fourth guess in ${_pct(b.by4)}, by the '
             'fifth in ${_pct(b.by5)}',
             style: dim,
           ),

@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Browsing a mode in learn no longer changes the free play mode
+  The mode pills of learn (and a learn address with a mode in it) choose the mode for learn alone. The streak card, the playstyle, the solver and the free play bar stay on the mode being played; learn goes back to the free play mode whenever one is chosen.
+
 - Docs: the screenshots show Android's status bar and gesture handle
   Every phone screenshot in the readme and the wiki has the status bar and the gesture handle drawn on it, and the app laid out between them, as on a phone.
 

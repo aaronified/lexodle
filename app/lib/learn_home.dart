@@ -30,7 +30,7 @@ class LearnHomePage extends StatelessWidget {
       listenable: appState,
       builder: (context, _) {
         final c = Theme.of(context).colorScheme;
-        final mode = appState.mode;
+        final mode = appState.learnMode;
         final length = appState.learnLength;
         final log = appState.learnLog;
         final today = DateTime.now().toIso8601String().substring(0, 10);
@@ -86,7 +86,7 @@ class LearnHomePage extends StatelessWidget {
                           onSelect: (m) {
                             if (m == null) return;
                             try {
-                              appState.setup(mode: m);
+                              appState.setLearnMode(m);
                             } catch (e) {
                               appLog.w(
                                 'learn',
@@ -311,14 +311,14 @@ class LearnHomePage extends StatelessWidget {
       kind: kind,
       language: bank.language.code,
       length: appState.learnLength,
-      mode: appState.mode,
+      mode: appState.learnMode,
     );
     final trend = log.recentSkill(
       12,
       kind: kind,
       language: bank.language.code,
       length: appState.learnLength,
-      mode: appState.mode,
+      mode: appState.learnMode,
     );
     final String progress;
     if (mine.isEmpty) {
@@ -327,7 +327,7 @@ class LearnHomePage extends StatelessWidget {
       final last = mine.last;
       final what = switch (kind) {
         LearnKind.free =>
-          'last ${thingOf(appState.mode, plural: false)}: ${last.right} of ${last.questions} guesses the best',
+          'last ${thingOf(appState.learnMode, plural: false)}: ${last.right} of ${last.questions} guesses the best',
         LearnKind.sequence => 'last set',
         _ => 'last round: ${last.right} of ${last.questions} right',
       };
