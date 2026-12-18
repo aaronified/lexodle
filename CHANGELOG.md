@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Settings: the chip of support and about lights up as you read them
+  The short last sections could never scroll up to the head of the page, so the marked chip stayed on log (or support) at the foot. Over the last half screen of scrolling the mark now moves down the page, and at the foot the last section in view is marked.
+
 - A daily reviewed from the history counts the words left as the game did
   A daily's review from the history worked over the free game's word list, not the daily's own (which still holds the words since taken out), so its words left could differ from the review at the end of the game (124 against 122). It now uses the daily's list, and an older quartet or relay daily keeps to its 3,000 words, as the game did.
 
