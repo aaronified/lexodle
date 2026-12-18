@@ -1976,7 +1976,7 @@ final achievements = <Achievement>[
     'timeQuartet',
     _lv(
       [180, 135, 100, 70],
-      ['four at pace', 'four at speed', 'four in a flash', 'four at once'],
+      ['four at pace', 'four at speed', 'four in a flash', 'four in a trice'],
       bases: [null, null, null, 6],
     ),
     hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,

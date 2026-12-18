@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A quartet end sheet no longer shows two rows called four at once
+  The top level of the quartet fastest time is now called four in a trice, so a fast quartet won in six guesses lists it apart from the one-time four at once.
+
 - The solver opens on the free play mode, not on a mode browsed in learn
   Browsing geography in learn used to make the solver open on geography; it now opens on the mode you play (classic until you choose another).
 
