@@ -56,7 +56,8 @@ pays once a day in each language (one that reaches a higher level the same day p
 medal's value less what it already paid that day), and a game in which a hint was used pays nothing
 (your streaks are untouched). The balance holds at most 250 lex: what would go past it is not paid. A made or linked puzzle is not scored, so it pays no lex. A **lex
 chip** at the top right of the page shows your balance; tap it for a dropdown with the total earned
-and this rule. You see lex after your first game. The game summary says why an earned achievement
+and this rule. You see lex after your first game. The game summary folds what a game earned into one row, the lex, how many medals and their icons
+(*+7 lex · 5 medals*); a tap opens the list, and a tap again folds it. In the list, it says why an earned achievement
 paid no lex, in two small words: *hint used* or *paid today*. A player who
 already has achievements gets a one-time starting grant of the medal values they hold. The backup
 carries the balance and the ledger.

@@ -70,6 +70,32 @@ String _untilNext() {
   return '${m ~/ 60}h ${m % 60}m';
 }
 
+/// The first of the player's dailies in [lang] not done on [today] (not
+/// started, or in progress), in the order the today screen lists them, leaving
+/// out [except]: where an end sheet's "next daily" goes (issue #308). Null
+/// when none is left.
+GameMode? nextDailyOf(String lang, String today, {GameMode? except}) {
+  for (final r in TodayPage._rows(lang, today)) {
+    if (r.mode == except) continue;
+    if (r.state == _State.progress || r.state == _State.fresh) return r.mode;
+  }
+  return null;
+}
+
+/// Opens [m]'s daily in place of the screen [context] is on (the game just
+/// finished), asking the clock again if it is stale, as the today screen does.
+Future<void> openNextDaily(BuildContext context, GameMode m) async {
+  try {
+    if (!TrustedClock.isFresh()) {
+      await TrustedClock.sync(timeout: const Duration(milliseconds: 1500));
+    }
+    if (!context.mounted) return;
+    await Navigator.pushReplacementNamed(context, Routes.daily, arguments: m);
+  } catch (e) {
+    appLog.w('today', 'could not open the next daily: ${e.runtimeType}');
+  }
+}
+
 /// The Today tab: the dailies the player chose, each named with its state in
 /// words, the way into choosing them, and one bar with the next thing to do.
 class TodayPage extends StatelessWidget {

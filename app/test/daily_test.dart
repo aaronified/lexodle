@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/daily_streak.dart';
 import 'package:lexodle/game.dart';
-import 'package:lexodle/lex_widgets.dart' show EarnedRow;
+import 'package:lexodle/lex_widgets.dart' show EarnedFold;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
@@ -39,6 +39,10 @@ Future<WordBank> _bank(WidgetTester tester, String code) async =>
         (await WordBank.languages()).firstWhere((l) => l.code == code),
       ),
     ))!;
+
+/// How many medals the end sheet's folded row holds (#272).
+int medals(WidgetTester tester) =>
+    tester.widget<EarnedFold>(find.byType(EarnedFold)).earned.length;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -516,7 +520,7 @@ void main() {
       expect(entry.guesses, [wrong, daily.answer]);
       expect(entry.won, isTrue);
       final played = appState.stats.played;
-      final earnedRows = find.byType(EarnedRow).evaluate().length;
+      final earnedRows = medals(tester);
       expect(earnedRows, greaterThan(0), reason: 'a first win earns something');
 
       // leaving and coming back shows the finished game, recorded only once
@@ -525,7 +529,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('solved in 2 of 6'), findsOneWidget);
       // with what it earned, as it was
-      expect(find.byType(EarnedRow), findsNWidgets(earnedRows));
+      expect(medals(tester), earnedRows);
       expect(appState.stats.played, played);
       expect(find.text('replay'), findsNothing);
     });
@@ -661,7 +665,7 @@ void main() {
         await tester.pump();
       }
       await tester.pumpAndSettle();
-      final rows = find.byType(EarnedRow).evaluate().length;
+      final rows = medals(tester);
       expect(rows, greaterThan(0));
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
       navigator.pop();
@@ -670,7 +674,7 @@ void main() {
       await tester.runAsync(() => appState.load());
       await tester.tap(find.byKey(const ValueKey('go')));
       await tester.pumpAndSettle();
-      expect(find.byType(EarnedRow), findsNWidgets(rows));
+      expect(medals(tester), rows);
 
       // the same day played back from the history (no save left)
       await tester.pumpWidget(const SizedBox());
@@ -692,7 +696,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(EarnedRow), findsNWidgets(rows));
+      expect(medals(tester), rows);
     });
 
     testWidgets('a day of the streak opens as practice: nothing is counted', (
