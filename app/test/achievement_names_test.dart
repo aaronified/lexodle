@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/store.dart';
 
-<<<<<<< HEAD
 /// The achievement a ladder belongs to. The learn ladders are written once
 /// and made for every mode, so `learn_words_quartet` is `learn_words`.
 String familyOf(Achievement a) {
@@ -37,8 +36,8 @@ void main() {
       }
     }
     expect(clashes, isEmpty, reason: 'level names must be unique');
-=======
-void main() {
+  });
+
   test('a quartet earns no two achievements of the same name (#268)', () {
     // a fast win in six guesses earns both the quartet time and four at
     // once: the end sheet must not show two rows with one name
@@ -57,6 +56,5 @@ void main() {
         expect(other, a.id, reason: '"${l.name}" names $other and ${a.id}');
       }
     }
->>>>>>> origin/main
   });
 }
