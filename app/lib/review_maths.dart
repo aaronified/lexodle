@@ -17,11 +17,11 @@ class MeasureHelp {
 
 const measureHelp = <String, MeasureHelp>{
   'skill': MeasureHelp(
-    'Skill is how much a guess is expected to teach you, judged before you '
-        'know the answer. The answer does not change it. 100 means as informative '
+    'skill is how much a guess is expected to teach you, judged before you '
+        'know the answer. the answer does not change it. 100 means as informative '
         'as the best guess available. 0 means the guess tells you nothing.',
-    '8 words are possible. The best guess could split them into 8 groups of '
-        '1, so H* = log₂ 8 = 3 bits. Guess A splits them 4, 2, 1 and 1:\n\n'
+    '8 words are possible. the best guess could split them into 8 groups of '
+        '1, so H* = log₂ 8 = 3 bits. guess A splits them 4, 2, 1 and 1:\n\n'
         'group    chance          bits gained\n'
         '4 words  4 ÷ 8 = 50%     log₂(8 ÷ 4) = 1\n'
         '2 words  2 ÷ 8 = 25%     log₂(8 ÷ 2) = 2\n'
@@ -29,26 +29,26 @@ const measureHelp = <String, MeasureHelp>{
         '1 word   1 ÷ 8 = 12.5%   log₂(8 ÷ 1) = 3\n\n'
         'H = 0.5×1 + 0.25×2 + 0.125×3 + 0.125×3 = 1.75 bits\n'
         'skill = 1.75 ÷ 3 × 100 = 58\n\n'
-        'Think of yes/no questions: a question that splits the options evenly is '
+        'think of yes/no questions: a question that splits the options evenly is '
         'worth more than one that leaves most of them standing.',
     ['skill = H ÷ H* × 100', 'H = Σ q(o) · log₂(N ÷ s(o)),   q(o) = s(o) ÷ N'],
     'o an outcome (a pattern of tiles) · s(o) words that give it · N words '
         'still possible · H* the largest H among all accepted guesses',
   ),
   'luck': MeasureHelp(
-    'Luck is which outcome you actually got. After a guess, the answer sits '
-        'in one group. Some groups are small and teach you a lot. Some are large '
-        'and teach you little. Luck compares your group with every group the '
+    'luck is which outcome you actually got. after a guess, the answer sits '
+        'in one group. some groups are small and teach you a lot. some are large '
+        'and teach you little. luck compares your group with every group the '
         'guess could have given. +100% is the best outcome, −100% the worst, 0% '
         'the middle.',
-    'Same guess A as under skill, H = 1.75 bits.\n\n'
-        'Answer in a group of 1: gain 3 bits\n'
+    'same guess A as under skill, H = 1.75 bits.\n\n'
+        'answer in a group of 1: gain 3 bits\n'
         '  P(less) = 50% + 25% = 75%, P(more) = 0%\n'
         '  luck = +75%, luck in bits = 3 − 1.75 = +1.25\n\n'
-        'Answer in the group of 4: gain 1 bit\n'
+        'answer in the group of 4: gain 1 bit\n'
         '  P(less) = 0%, P(more) = 50%\n'
         '  luck = −50%, luck in bits = 1 − 1.75 = −0.75\n\n'
-        'Luck says nothing about how good the guess was. A poor guess can be '
+        'luck says nothing about how good the guess was. a poor guess can be '
         'lucky and a great guess unlucky.',
     [
       'luck = 100 · [ P(G < g) − P(G > g) ]',
@@ -59,35 +59,35 @@ const measureHelp = <String, MeasureHelp>{
         'got · ε luck in bits, which averages 0 over all answers',
   ),
   'risk': MeasureHelp(
-    'Risk is how much a guess gambles on a lucky tail. A risky guess usually '
-        'gains less than expected, and sometimes gains a lot. A safe guess gains '
-        'about the same whatever the answer. Risk belongs to the guess, not to '
+    'risk is how much a guess gambles on a lucky tail. a risky guess usually '
+        'gains less than expected, and sometimes gains a lot. a safe guess gains '
+        'about the same whatever the answer. risk belongs to the guess, not to '
         'the result: whether the gamble paid off is luck.',
     '8 words are possible.\n\n'
-        'Guess B splits 2 / 2 / 2 / 2\n'
+        'guess B splits 2 / 2 / 2 / 2\n'
         '  every outcome gains 2 bits = H, so D = 0: no risk\n\n'
-        'Guess A splits 4 / 2 / 1 / 1, H = 1.75\n'
+        'guess A splits 4 / 2 / 1 / 1, H = 1.75\n'
         '  P(less) = 50% (the 4), P(more) = 50%, D = 0\n\n'
-        'Guess C splits 5 / 1 / 1 / 1\n'
+        'guess C splits 5 / 1 / 1 / 1\n'
         '  gains 0.68 bits (5 words) or 3 bits (1 word)\n'
         '  H = 5/8 × 0.68 + 3/8 × 3 = 1.55\n'
         '  P(less) = 62.5%, P(more) = 37.5%, D = 25%\n'
         '  if D* = 50%, risk = 25 ÷ 50 × 100 = 50\n\n'
-        'Guess C almost always leaves 5 words. It pays off only when the answer '
+        'guess C almost always leaves 5 words. it pays off only when the answer '
         'is one of the 3 loners.',
     ['D = max{ 0, P(G < H) − P(G > H) }', 'risk = 100 · D ÷ D*'],
     'G the gain of the outcome the unknown answer will give · H = E[G] the '
         'expected gain · D* the largest D among all accepted guesses',
   ),
   'bits': MeasureHelp(
-    'A bit is the information in one yes/no answer with even odds. Each bit '
-        'halves the number of possible words. Finding one word among N takes '
-        'log₂ N bits, however you play. Each guess supplies some of them.',
+    'a bit is the information in one yes/no answer with even odds. each bit '
+        'halves the number of possible words. finding one word among N takes '
+        'log₂ N bits, however you play. each guess supplies some of them.',
     '64 words, a guess leaves 8:  log₂(64 ÷ 8) = 3 bits\n'
         '8 words, a guess leaves 1:   log₂(8 ÷ 1)  = 3 bits\n'
         'total 6 bits = log₂ 64, all the bits needed\n\n'
         '3,000 words need log₂ 3,000 = 11.55 bits\n\n'
-        'Expected gain is what a guess gives on average. The bits it actually '
+        'expected gain is what a guess gives on average. the bits it actually '
         'gives depend on which group the answer is in.',
     [
       'g(t) = log₂( N(t−1) ÷ N(t) )',
@@ -314,30 +314,30 @@ class MeasureBlock extends StatelessWidget {
 /// The info-dot texts of the blocks, from the mockup.
 const blockTips = <String, String>{
   'plot':
-      'Each column is one possible outcome of your guess. Its width is the '
-      'chance of that outcome. Its height is the bits it would gain. The '
-      'area under all the columns is the expected gain, H. The yellow line '
+      'each column is one possible outcome of your guess. its width is the '
+      'chance of that outcome. its height is the bits it would gain. the '
+      'area under all the columns is the expected gain, H. the yellow line '
       'splits the chance in half: the middle outcome, where luck is 0.',
   'skill':
-      'Skill is how many bits the guess is expected to gain, averaged over '
-      'all possible answers, compared with the best guess. Any answer gives '
+      'skill is how many bits the guess is expected to gain, averaged over '
+      'all possible answers, compared with the best guess. any answer gives '
       'the same skill. H* comes from scoring every accepted word as a '
       'guess, so it is not on the plot.',
   'risk':
-      'Risk is how much the guess gambles on the tail. A risky guess usually '
-      'gains less than expected and sometimes much more. A gain of exactly H '
-      'counts for neither side. Risk is scored against the riskiest guess, '
+      'risk is how much the guess gambles on the tail. a risky guess usually '
+      'gains less than expected and sometimes much more. a gain of exactly H '
+      'counts for neither side. risk is scored against the riskiest guess, '
       'as skill is against the best. D* comes from scoring every accepted '
       'word.',
   'luck':
-      'The answer decides luck. Your gain is outlined on the plot. Luck is '
+      'the answer decides luck. your gain is outlined on the plot. luck is '
       'the chance of gaining less than you did minus the chance of gaining '
       'more, from −100% to +100%.',
   'bits':
-      'A game ends when the word is found. Finding one among N words takes '
-      'log₂ N bits, whatever you play. Each guess adds its expected gain '
-      '(blue, your skill), then luck (yellow adds, dashed takes away). The '
-      'thin line shows where the best guess was expected to land. The last '
-      'guess takes everything that is left. Risk is not added: it gauges the '
+      'a game ends when the word is found. finding one among N words takes '
+      'log₂ N bits, whatever you play. each guess adds its expected gain '
+      '(blue, your skill), then luck (yellow adds, dashed takes away). the '
+      'thin line shows where the best guess was expected to land. the last '
+      'guess takes everything that is left. risk is not added: it gauges the '
       'gamble, and whether the gamble paid off is luck.',
 };

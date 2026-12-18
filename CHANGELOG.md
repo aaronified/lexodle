@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Review: the help of skill, luck, risk and bits is lowercase
+  The explanations a pill and an info dot of the review open, and the risk line, are lowercase like the rest of the app; the one-letter names (H, N, guess A) keep their capitals. Nothing is reordered.
+
 - Docs: the screenshots show Android's status bar and gesture handle
   Every phone screenshot in the readme and the wiki has the status bar and the gesture handle drawn on it, and the app laid out between them, as on a phone.
 
