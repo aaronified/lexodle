@@ -170,4 +170,48 @@ void main() {
       expect(marked('about'), isFalse);
     },
   );
+
+  testWidgets('scrolled by hand to the foot, the last sections are marked '
+      '(#336)', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 800));
+    await appState.load();
+    appState.lex.veteran = true; // support is on the page
+    await tester.pumpWidget(const LexodleApp(initialRoute: Routes.settings));
+    await tester.pumpAndSettle();
+    String marked() => [
+      for (final e
+          in find
+              .byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key! as ValueKey<String>).value.startsWith(
+                      'settings-chip-',
+                    ),
+              )
+              .evaluate())
+        if (tester
+                .widget<Text>(
+                  find.descendant(
+                    of: find.byWidget(e.widget),
+                    matching: find.byType(Text),
+                  ),
+                )
+                .style
+                ?.fontWeight ==
+            FontWeight.bold)
+          (e.widget.key! as ValueKey<String>).value.substring(14),
+    ].join(',');
+    expect(marked(), 'look');
+    final page = find.byType(SingleChildScrollView).last;
+    // drag down the page in steps, as a reader does, all the way to the foot
+    for (var i = 0; i < 40; i++) {
+      await tester.drag(page, const Offset(0, -150));
+      await tester.pumpAndSettle();
+    }
+    expect(marked(), 'about', reason: 'not stuck on log at the foot');
+    // and back up a little: an earlier section takes the mark again
+    await tester.drag(page, const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(marked(), isNot('about'));
+  });
 }

@@ -7,6 +7,27 @@ it to the version.
 
 ## Unreleased
 
+- Settings: the chip of support and about lights up as you read them
+  The short last sections could never scroll up to the head of the page, so the marked chip stayed on log (or support) at the foot. Over the last half screen of scrolling the mark now moves down the page, and at the foot the last section in view is marked.
+
+- A daily reviewed from the history counts the words left as the game did
+  A daily's review from the history worked over the free game's word list, not the daily's own (which still holds the words since taken out), so its words left could differ from the review at the end of the game (124 against 122). It now uses the daily's list, and an older quartet or relay daily keeps to its 3,000 words, as the game did.
+
+- A lost daily's end sheet shows streak 0, in the daily's own mode
+  The end of a single-board daily showed the classic streak of the language set, whatever the mode, so a lost lockdown, blind, geography, equations or mastermind daily could read streak 1. Every daily now shows the streak of its own language and mode as that day left it: 0 on a loss.
+
+- Typing a whole word past a locked letter no longer shifts the rest along
+  A letter typed just as the cursor passes a locked letter (a green in lockdown, or a letter you locked), and the same as it, steps over it, so pudgy typed in full with its p locked stays pudgy instead of becoming ppudg. Typing round the locked letters works as before.
+
+- A quartet end sheet no longer shows two rows called four at once
+  The top level of the quartet fastest time is now called four in a trice, so a fast quartet won in six guesses lists it apart from the one-time four at once.
+
+- The solver opens on the free play mode, not on a mode browsed in learn
+  Browsing geography in learn used to make the solver open on geography; it now opens on the mode you play (classic until you choose another).
+
+- Browsing a mode in learn no longer changes the free play mode
+  The mode pills of learn (and a learn address with a mode in it) choose the mode for learn alone. The streak card, the playstyle, the solver and the free play bar stay on the mode being played; learn goes back to the free play mode whenever one is chosen.
+
 - Docs: the screenshots show Android's status bar and gesture handle
   Every phone screenshot in the readme and the wiki has the status bar and the gesture handle drawn on it, and the app laid out between them, as on a phone.
 
