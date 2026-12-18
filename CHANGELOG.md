@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Achievements: each level name is used by one achievement only
+  Some level names were shared by two achievements (quick sum, fast sum, locked in, clean sheet and others), so a name could not tell them apart. The renamed levels keep their tone and their place in the ladder: daily sweep, on track, lucky strike and others. Only the names change, not what earns them.
+
 - Docs: the screenshots show Android's status bar and gesture handle
   Every phone screenshot in the readme and the wiki has the status bar and the gesture handle drawn on it, and the app laid out between them, as on a phone.
 
