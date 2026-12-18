@@ -63,8 +63,8 @@ void main() {
   }
 
   const caption =
-      'answers of your games in progress and of dailies you have not '
-      'finished are left out.';
+      'a guess from a game in progress stops the solver until that game is '
+      'finished.';
 
   testWidgets('a veteran sees one header and every mode in the sheet', (
     tester,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/blind_solver.dart';
 import 'package:lexodle/main.dart';
+import 'package:lexodle/solver_gate.dart';
 import 'package:lexodle/split_plot.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -82,11 +83,12 @@ void main() {
     appState.setup(lang: 'en', length: 5, blindTries: 10);
     await tester.pumpWidget(
       MaterialApp(
-        home: BlindSolverPage(bank: _bank(), excluded: const {'ghost'}),
+        home: BlindSolverPage(bank: _bank(), inPlay: const {'ghost'}),
       ),
     );
     await tester.pump(const Duration(seconds: 2));
-    expect(find.textContaining('7 words fit · 10 tries left'), findsOneWidget);
+    // a game in progress takes nothing out of the list
+    expect(find.textContaining('8 words fit · 10 tries left'), findsOneWidget);
 
     for (final ch in 'crane'.split('')) {
       await tester.tap(find.text(ch).last);
@@ -99,6 +101,25 @@ void main() {
     await tester.tap(find.text('add guess'));
     await tester.pump(const Duration(seconds: 2));
     expect(find.textContaining('2 words fit · 9 tries left'), findsOneWidget);
+  });
+
+  testWidgets('a guess of a game in progress stops it', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    appState.setup(lang: 'en', length: 5, blindTries: 10);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlindSolverPage(bank: _bank(), inPlay: const {'ghost'}),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    for (final ch in 'ghost'.split('')) {
+      await tester.tap(find.text(ch).last);
+    }
+    await tester.tap(find.text('add guess'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text(SolverGate.message), findsOneWidget);
+    expect(find.textContaining('fit'), findsNothing);
+    expect(find.byType(SplitPlot), findsNothing);
   });
 
   testWidgets('alternatives, their plot, use and the lit count', (

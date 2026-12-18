@@ -7,11 +7,17 @@ it to the version.
 
 ## Unreleased
 
-- The answer is no longer looked up while a game is played: only the words the colours still allow are, so the requests show nothing the clues did not (at most ten, in a random order), and the answer's own entry is fetched at the end if it was not among them
+- The answer is looked up without naming it
+  The answer is no longer looked up while a game is played: only the words the colours still allow are, so the requests show nothing the clues did not (at most ten, in a random order), and the answer's own entry is fetched at the end if it was not among them
 
-- A bought hint's pick is a random draw kept with the game, no longer a function of the answer
+- Hint picks no longer depend on the answer
+  A bought hint's pick is a random draw kept with the game, no longer a function of the answer
 
-- The log records only the type of a log read or export error
+- Log errors record only their type
+  The log records only the type of a log read or export error
+
+- Solver: works on the whole list, and stops at a guess of a game in progress
+  The solvers no longer leave the answers of games in progress out of their lists, which let a guess with every tile green test whether a word was the answer. They work on the whole list from the colours entered, and a row that is a guess of a game not finished yet stops them until that game is over.
 
 ## 0.17.8
 

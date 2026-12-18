@@ -9,6 +9,7 @@ import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
 import 'multi_analysis.dart';
+import 'solver_gate.dart';
 import 'split_plot.dart';
 import 'typing_keys.dart';
 import 'ui.dart';
@@ -142,20 +143,20 @@ Mark nextMark(Mark m) => switch (m) {
 /// the next guess for them together (see [analyseMulti]). It follows the
 /// settings: mode, language, letters, difficulty and the tries.
 ///
-/// [excluded] holds answers the solver must not know (see SolverExclusions):
-/// they are neither listed nor recommended. [mode] (quartet or relay) defaults
+/// [inPlay] holds the guesses of the games in progress: a guess that is one of
+/// them stops the solver (see [SolverGate]). [mode] (quartet or relay) defaults
 /// to the mode in view.
 class MultiSolverPage extends StatefulWidget {
   const MultiSolverPage({
     super.key,
     required this.bank,
-    this.excluded = const {},
+    this.inPlay = const {},
     this.mode,
     this.length,
     this.tries,
   });
   final WordBank bank;
-  final Set<String> excluded;
+  final Set<String> inPlay;
   final GameMode? mode;
 
   /// Overrides for this page only; the saved length and tries when null.
@@ -173,10 +174,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
   late final int length = widget.length ?? appState.length;
   late final GameMode mode = widget.mode ?? appState.mode;
   late final int tries = widget.tries ?? triesFor(mode, appState.tries);
-  late final List<String> _answers = [
-    for (final w in widget.bank.answers(length))
-      if (!widget.excluded.contains(w)) w,
-  ];
+  late final List<String> _answers = widget.bank.answers(length);
   late final Set<String> _letters = widget.bank.letters(length);
   late final state = MultiSolverState(
     mode: mode,
@@ -226,6 +224,9 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
     super.dispose();
   }
 
+  /// Whether a guess entered is a guess of a game in progress.
+  bool get _stopped => SolverGate.stops(state.guesses, widget.inPlay);
+
   Future<void> _solve() async {
     final run = ++_run;
     final live = state.live;
@@ -237,7 +238,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
       altSel = 0;
       _splits.clear();
       if (!live.contains(plotBoard)) plotBoard = live.isEmpty ? 0 : live.first;
-      busy = lists.isNotEmpty && lists.every((l) => l.isNotEmpty);
+      busy = !_stopped && lists.isNotEmpty && lists.every((l) => l.isNotEmpty);
     });
     if (!busy) return;
     try {
@@ -259,10 +260,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
       }
       final picks = await recommendMulti(
         lists,
-        multiCandidates(lists, [
-          for (final w in widget.bank.guessable(length))
-            if (!widget.excluded.contains(w)) w,
-        ]),
+        multiCandidates(lists, widget.bank.guessable(length)),
         k: 5,
         weights: _law,
       );
@@ -547,6 +545,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
       });
 
   Widget _result(ColorScheme c) {
+    if (_stopped) return const SolverGateNote();
     final left = state.triesLeft;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     final fit = [

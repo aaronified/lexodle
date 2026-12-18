@@ -9,6 +9,7 @@ import 'haptics.dart';
 import 'keyboard.dart';
 import 'logic.dart';
 import 'main.dart';
+import 'solver_gate.dart';
 import 'split_plot.dart';
 import 'swipe_clear.dart';
 import 'typing_keys.dart';
@@ -19,18 +20,18 @@ import 'words.dart';
 /// tap its tiles to match the colours the game showed, and it narrows the
 /// equations still possible and recommends the best next guess, scored by the
 /// equations expected to be left. [bank] is the equations bank (see
-/// [Equations.load]); [excluded] holds answers the solver must not know (see
-/// SolverExclusions): they are not in its pool.
+/// [Equations.load]); [inPlay] holds the guesses of the games in progress: a
+/// row that is one of them stops the solver (see [SolverGate]).
 class EquationSolverPage extends StatefulWidget {
   const EquationSolverPage({
     super.key,
     required this.bank,
-    this.excluded = const {},
+    this.inPlay = const {},
     this.length,
     this.tries,
   });
   final WordBank bank;
-  final Set<String> excluded;
+  final Set<String> inPlay;
 
   /// Overrides for this page only; the saved length and tries when null.
   final int? length;
@@ -44,11 +45,8 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
   final _focus = FocusNode();
   late final int length = widget.length ?? appState.eqLength;
   late final int tries = widget.tries ?? appState.eqTries;
-  // The equations the answer can be: every one of the length but the excluded.
-  late final List<String> _answers = [
-    for (final w in widget.bank.answers(length))
-      if (!widget.excluded.contains(w)) w,
-  ];
+  // The equations the answer can be: every one of the length.
+  late final List<String> _answers = widget.bank.answers(length);
   late final Set<String> _letters = widget.bank.letters(length);
 
   final history = <(String, List<Mark>)>[];
@@ -81,6 +79,10 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
     super.dispose();
   }
 
+  /// Whether a row entered is a guess of a game in progress.
+  bool get _stopped =>
+      SolverGate.stops([for (final (g, _) in history) g], widget.inPlay);
+
   Future<void> _solve() async {
     final run = ++_run;
     var left = _answers;
@@ -97,6 +99,14 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
       altSel = 0;
       _splits.clear();
     });
+    if (_stopped) {
+      setState(() {
+        rec = null;
+        alts = const [];
+        busy = false;
+      });
+      return;
+    }
     try {
       final candidates = recommendationCandidates(
         left,
@@ -356,6 +366,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
     final n = eligible.length;
     final left = tries - history.length;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
+    if (_stopped) return const SolverGateNote();
     if (n == 0) {
       return Text(
         'no equation matches. check the colours.',

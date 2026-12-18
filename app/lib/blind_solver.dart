@@ -8,6 +8,7 @@ import 'haptics.dart';
 import 'keyboard.dart';
 import 'logic.dart';
 import 'main.dart';
+import 'solver_gate.dart';
 import 'split_plot.dart';
 import 'swipe_clear.dart';
 import 'typing_keys.dart';
@@ -142,18 +143,19 @@ Future<Recommendation?> blindRecommend(
 /// Helps with a blind game played elsewhere: enter each guess and the two
 /// counts the game showed (tap a count to step it up), and it narrows the words
 /// still possible and recommends the best next guess, scored by the words
-/// expected to be left over the count outcomes. [excluded] holds answers the
-/// solver must not know (see SolverExclusions): they are not in its pool.
+/// expected to be left over the count outcomes. [inPlay] holds the guesses of
+/// the games in progress: a row that is one of them stops the solver (see
+/// [SolverGate]).
 class BlindSolverPage extends StatefulWidget {
   const BlindSolverPage({
     super.key,
     required this.bank,
-    this.excluded = const {},
+    this.inPlay = const {},
     this.length,
     this.tries,
   });
   final WordBank bank;
-  final Set<String> excluded;
+  final Set<String> inPlay;
 
   /// Overrides for this page only; the saved length and tries when null.
   final int? length;
@@ -167,10 +169,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
   final _focus = FocusNode();
   late final int length = widget.length ?? appState.length;
   late final int tries = widget.tries ?? appState.blindTries;
-  late final List<String> _answers = [
-    for (final w in widget.bank.answers(length))
-      if (!widget.excluded.contains(w)) w,
-  ];
+  late final List<String> _answers = widget.bank.answers(length);
   late final Set<String> _letters = widget.bank.letters(length);
 
   final history = <BlindGuess>[];
@@ -204,6 +203,10 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
     super.dispose();
   }
 
+  /// Whether a row entered is a guess of a game in progress.
+  bool get _stopped =>
+      SolverGate.stops([for (final (w, _, _) in history) w], widget.inPlay);
+
   Future<void> _solve() async {
     final run = ++_run;
     var left = _answers;
@@ -218,6 +221,14 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
       altSel = 0;
       _splits.clear();
     });
+    if (_stopped) {
+      setState(() {
+        rec = null;
+        alts = const [];
+        busy = false;
+      });
+      return;
+    }
     try {
       final candidates = recommendationCandidates(
         left,
@@ -523,6 +534,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
     final n = eligible.length;
     final left = tries - history.length;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
+    if (_stopped) return const SolverGateNote();
     if (n == 0) {
       return Text(
         'no word matches. check the counts or the list.',
