@@ -199,6 +199,46 @@ class HintGroup {
   final List<HintPick> picks;
 }
 
+/// Where the hints [picks] gave a letter of [word] (the winning word of a
+/// finished board): the place of each tile and the kind of the hint. A green
+/// hint marks only its own place, and only when the word has its letter there;
+/// a yellow one every tile of its letter. A green outranks a yellow on the same
+/// tile; a grey hint marks nothing (its letter is not in the word).
+Map<int, HintKind> hintBulbs(String word, Iterable<HintPick> picks) {
+  final out = <int, HintKind>{};
+  for (final h in picks) {
+    if (h.kind != HintKind.yellow) continue;
+    for (var i = 0; i < word.length; i++) {
+      if (word[i] == h.letter) out[i] = HintKind.yellow;
+    }
+  }
+  for (final h in picks) {
+    if (h.kind != HintKind.green) continue;
+    if (h.pos < word.length && word[h.pos] == h.letter) {
+      out[h.pos] = HintKind.green;
+    }
+  }
+  return out;
+}
+
+/// The lines of the hints [picks] in a finished game's summary, in the order
+/// they were bought: one for each green or yellow hint, and one for the grey
+/// hints of a board (its letters ruled out together, at the place of the first).
+List<HintGroup> hintLines(Iterable<HintPick> picks) {
+  final out = <HintGroup>[];
+  for (final h in picks) {
+    final i = h.kind == HintKind.grey
+        ? out.indexWhere((g) => g.board == h.board && g.kind == HintKind.grey)
+        : -1;
+    if (i < 0) {
+      out.add(HintGroup(h.board, h.kind, [h]));
+    } else {
+      out[i].picks.add(h);
+    }
+  }
+  return out;
+}
+
 /// [picks] gathered by board and kind, in the order each first came: two
 /// greens of one board are one row with two letters in place, the yellows of a
 /// board one row of tiles, the greys another.

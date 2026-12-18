@@ -204,6 +204,14 @@ wears a bulb in the history and on today. Hints are in every mode but mastermind
 word to hint at. Medals pay lex: see [Achievements](Achievements). You see lex after your
 first game.
 
+When the game is over the board shows what your hints gave: a small bulb in the top right corner
+of a tile of the winning word (on a won board only), yellow on every tile of a *letter that is in*,
+green on the tile of a *letter in its place*. The summary under the board lists each hint above the
+achievements: a square in the hint's colour with a bulb, then `b in place 1` or `h is in`, and the
+letters ruled out together as small grey tiles. In a quartet or a relay race each board has its own
+bulbs and each line names its board (`board 2 · `, `word 2 · ` in a relay race). A daily opened again
+shows its hints as it ended; a game with no hint looks as it always did.
+
 ## Mode settings and reminders
 
 In you, **mode settings** changes the free play settings of any open mode (from game 6), without

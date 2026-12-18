@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A finished board shows where your hints gave a letter
+  A bulb sits in the corner of each tile of the winning word a hint gave: yellow for a letter that is in, green for a letter in its place, with a thin white edge and a soft glow. The summary lists each hint bought above the achievements, the letters ruled out as small grey tiles; in a quartet or a relay race each line names its board. A daily opened again shows its hints, and a game with no hint looks as it did.
+
 - Blind games: the finished board keeps the player's own colours
   The end board no longer shows the real colour of every tile: it keeps what the player pencilled or the counts fixed, a tile left plain stays plain, and the winning guess is all green. A pencilled colour that was wrong still has its red edge and soft glow.
 

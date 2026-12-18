@@ -1,8 +1,11 @@
+import 'dart:math' show max;
+
 import 'equations.dart' show faceOf;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'lex.dart' show HintKind;
 import 'logic.dart';
 import 'medal.dart';
 import 'motion.dart';
@@ -86,6 +89,68 @@ Color yellowOf(ColorScheme c) =>
         ? (Tonal.neutral(25), Tonal.neutral(60))
         : (Tonal.neutral(85), Tonal.neutral(45)),
 };
+
+/// The bulb a bought hint leaves on a finished board: a bright yellow for a
+/// yellow hint and a strong green for a green one, the same in both themes,
+/// each with a glow of a darker shade of its own hue (the tile colours are too
+/// soft to read on a green tile). Grey hints leave no bulb on the board.
+const hintBulbYellow = Color(0xFFF6D83C);
+const hintBulbYellowGlow = Color(0xFF8A6A10);
+const hintBulbGreen = Color(0xFF2F8A2A);
+const hintBulbGreenGlow = Color(0xFF1F4A1B);
+
+/// The fill and the glow of the bulb of a hint of [kind] (null for grey).
+(Color fill, Color glow)? hintBulbColors(HintKind kind) => switch (kind) {
+  HintKind.yellow => (hintBulbYellow, hintBulbYellowGlow),
+  HintKind.green => (hintBulbGreen, hintBulbGreenGlow),
+  HintKind.grey => null,
+};
+
+/// A small bulb in a hint's colour, with a thin white edge painted under its
+/// fill and a soft glow of a darker shade of its hue: the mark on a tile of a
+/// finished board where a bought hint gave its letter.
+class HintBulb extends StatelessWidget {
+  const HintBulb(this.kind, {super.key, required this.size});
+  final HintKind kind;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = hintBulbColors(kind);
+    if (colors == null) return const SizedBox.shrink();
+    final (fill, glow) = colors;
+    const icon = Icons.lightbulb;
+    // the edge is 1.6 of the glyph's 24 units (1.3 on the smallest bulbs),
+    // half of it under the fill
+    final edge = (size < 12 ? 1.3 : 1.6) * size / 24;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Text(
+            String.fromCharCode(icon.codePoint),
+            style: TextStyle(
+              inherit: false,
+              fontFamily: icon.fontFamily,
+              package: icon.fontPackage,
+              fontSize: size,
+              height: 1,
+              foreground: Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = edge
+                ..strokeJoin = StrokeJoin.round
+                ..color = Colors.white,
+              shadows: [Shadow(color: glow, blurRadius: 2.5)],
+            ),
+          ),
+          Icon(icon, size: size, color: fill),
+        ],
+      ),
+    );
+  }
+}
 
 /// The edge of a feedback tile: the fill itself, so it shows no edge.
 Color markBorder(ColorScheme c, Mark m) => markColors(c, m).$1;
@@ -336,6 +401,7 @@ class MarkTile extends StatelessWidget {
     this.wrong = false,
     this.seen,
     this.missed = false,
+    this.hint,
     this.bad = false,
     this.squished,
   });
@@ -366,6 +432,11 @@ class MarkTile extends StatelessWidget {
   /// The end of a blind game: the colour pencilled here was not the real one;
   /// the tile shows the real colour with a red edge and a soft red glow.
   final bool missed;
+
+  /// On the winning word of a finished game: the hint (yellow or green) that
+  /// gave this tile's letter, as a small bulb in the corner where the dots of a
+  /// blind game sit. A grey hint shows nothing here.
+  final HintKind? hint;
 
   /// Whether the typed word is not in the list: its letters and edge red.
   final bool bad;
@@ -515,10 +586,30 @@ class MarkTile extends StatelessWidget {
                       color: lockColor,
                     ),
                   ),
+                if (hint != null && hint != HintKind.grey)
+                  _hintBulb(hint!, height),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// The bulb of [kind] in the top right corner: 15 on a full tile (12 on a
+  /// blind game's smaller ones), 10 on the small tiles of a quartet, and in
+  /// the middle of the height of a squished strip [height] high.
+  Widget _hintBulb(HintKind kind, double height) {
+    final small = size < 32 || squished == true;
+    final bulb = small ? 10.0 : (size * .3).clamp(12.0, 16.0).toDouble();
+    final inset = small ? 1.0 : 3.0;
+    return Positioned(
+      top: squished == true ? max(0.0, (height - bulb) / 2) : inset,
+      right: inset,
+      child: HintBulb(
+        kind,
+        key: ValueKey('hint-bulb-${kind.name}'),
+        size: bulb,
       ),
     );
   }
