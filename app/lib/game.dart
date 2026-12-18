@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'analysis_worker.dart';
+import 'answer_lookup.dart';
 import 'app_log.dart';
 import 'background.dart';
 import 'blind_pencil.dart';
@@ -397,7 +398,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       saved = entry?.guesses ?? const [];
     } else {
       // any other game comes back with the answer it was drawn with
-      final a = extra?['a'];
       if (extra == null) return;
       saved = [for (final g in extra['g'] ?? []) g as String];
       if (mastermind) {
@@ -416,12 +416,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           return;
         }
       } else {
-        if (a is! String || a.length != length) return;
+        final a = _savedAnswer(extra);
+        if (a == null || a.length != length) return;
         answer = a;
-        if (prefetchDefinitions && !_noDictionary) {
-          final lang = widget.bank.language;
-          Wiktionary.shared.prefetch(answer, lang.code, lang.wikt);
-        }
       }
     }
     for (final (i, g) in saved.indexed) {
@@ -537,6 +534,25 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
   }
 
+  /// The answer a game that is not a daily was saved with: hashed (`ah`), or in
+  /// plain (`a`) when an older version saved it (it is saved hashed at the next
+  /// save). Null when there is none, or its word is no longer in the list.
+  String? _savedAnswer(Map<String, dynamic> extra) {
+    try {
+      final h = extra['ah'];
+      if (h is String) {
+        final w = savedAnswersIn(_pool, [h])?.first;
+        if (w == null) appLog.w('game', 'saved answer not in the list');
+        return w;
+      }
+      final a = extra['a'];
+      return a is String ? a : null;
+    } catch (e) {
+      appLog.w('game', 'saved answer: ${e.runtimeType}');
+      return null;
+    }
+  }
+
   /// Where this game is kept while it is played, or null when it is not kept (a
   /// practice, a puzzle from a link).
   String? get _saveKey {
@@ -566,8 +582,18 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       }
       return;
     }
+    // the answer of a game that is not a daily is kept hashed, so it cannot be
+    // read in the saved data; a daily needs none (it is drawn from the date)
+    String? hashed;
+    if (_daily == null && !mastermind) {
+      try {
+        hashed = savedAnswerHash(answer);
+      } catch (e) {
+        appLog.w('game', 'could not hash the answer: ${e.runtimeType}');
+      }
+    }
     appState.saveProgress(key, {
-      'a': answer,
+      'ah': ?hashed,
       'g': guesses,
       'h': hearts,
       if (mastermind)
@@ -613,6 +639,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   @override
   void dispose() {
     _clearToasts();
+    _look?.stop();
     _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
@@ -672,6 +699,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     message = '';
     over = won = _timeUp = false;
     _practiceListed = false;
+    _look?.stop();
+    _look = null;
     hearts = heartsTotal;
     unlocked = [];
     // score the opening while the first guess is being chosen
@@ -682,11 +711,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         weights: _law,
         blind: blind,
       );
-    }
-    // look the answer up now, so the end screen has it
-    if (prefetchDefinitions && !_noDictionary) {
-      final lang = widget.bank.language;
-      Wiktionary.shared.prefetch(answer, lang.code, lang.wikt);
     }
   }
 
@@ -803,7 +827,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         input.word,
         answers: mastermind ? const [] : [answer],
       );
-      return !guesses.contains(word) && !widget.bank.valid.contains(word);
+      // a word added to the list for this game (an answer not in the list)
+      // is red like any other word not in the list: it must not stand out
+      return !guesses.contains(word) &&
+          (!widget.bank.valid.contains(word) ||
+              widget.bank.added.contains(word));
     } catch (e) {
       appLog.w('game', 'could not check the typed word ${e.runtimeType}');
       return false;
@@ -1037,11 +1065,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     metrics.add(largest ? measured.withoutLuck() : measured);
     befores.add(eligible);
     eligible = after;
-    // the word is known once one is left: look it up before it is guessed
-    if (mastermind && eligible.length == 1 && prefetchDefinitions) {
-      final lang = widget.bank.language;
-      Wiktionary.shared.prefetch(eligible.first, lang.code, lang.wikt);
-    }
+    _lookAhead();
     // work the guess out now, in the background, one at a time: the best
     // real split (for its skill) and the picks and plots of the review
     final before = befores.last;
@@ -1149,7 +1173,42 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// The finished game counts towards the statistics and achievements. Skill
   /// is final only once every guess has been analysed, so that is waited for.
+  /// Looks the answer up when the game is over; before that only the words the
+  /// clues still allow are looked up (see [AnswerLookup]), because a lookup
+  /// names its word in its address and one made for the answer alone would show
+  /// it to anyone who watches the requests.
+  void _lookupAnswer() {
+    if (!over || !prefetchDefinitions || _noDictionary) return;
+    final look = _look;
+    if (look != null) {
+      look.finish(answer);
+    } else {
+      final lang = widget.bank.language;
+      Wiktionary.shared.prefetch(answer, lang.code, lang.wikt);
+    }
+  }
+
+  /// Starts the look-ahead of the answer's entry once the clues leave only a
+  /// few words that can be it.
+  void _lookAhead() {
+    if (_noDictionary || over || !prefetchDefinitions) return;
+    try {
+      final look = _look ??= AnswerLookup(
+        widget.bank.language.code,
+        widget.bank.language.wikt,
+      );
+      final answers = _answerSet ??= widget.bank.answers(length).toSet();
+      look.offer(eligible.where(answers.contains));
+    } catch (e) {
+      appLog.w('game', 'look-ahead failed: ${e.runtimeType}');
+    }
+  }
+
+  AnswerLookup? _look;
+  Set<String>? _answerSet;
+
   void _finish() {
+    _lookupAnswer();
     _timer.stop();
     ScreenAwake.release();
     _clearToasts();
@@ -1310,7 +1369,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         appBar: AppBar(
           actions: [
             // the daily is not shared: anyone can open the app and play it
-            if ((_daily == null || _daily.date.isEmpty) && !_noDictionary)
+            // nor is a game in play: its link would carry the answer, hashed
+            // (a hash anyone can match against the word list)
+            if ((_daily == null || _daily.date.isEmpty) &&
+                !_noDictionary &&
+                over)
               SharePuzzleButton(
                 (withGuesses) => Puzzle.hashed(
                   widget.bank.language.code,

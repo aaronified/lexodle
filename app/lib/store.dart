@@ -18,6 +18,7 @@ import 'ladder.dart' as ladder show stepOpen, openModes, gamesToOpen;
 import 'lex.dart';
 import 'my_dailies.dart';
 import 'profile.dart';
+import 'puzzle.dart' show savedAnswerHash;
 import 'reminders.dart' show ReminderSettings;
 import 'today_prefs.dart';
 import 'learn_log.dart';
@@ -3743,6 +3744,31 @@ class AppState extends ChangeNotifier {
     if (progress.remove(key) != null) _writeProgress();
   }
 
+  /// Takes the answers an older version kept in plain (`a`) out of [games]:
+  /// a daily needs none (it is drawn from the date), and a game that is not a
+  /// daily keeps them hashed (`ah`, see [savedAnswerHash]). Whether any was.
+  @visibleForTesting
+  static bool hideSavedAnswers(Map<String, Map<String, dynamic>> games) {
+    var changed = false;
+    for (final e in games.entries) {
+      try {
+        final v = e.value;
+        if (!v.containsKey('a')) continue;
+        final a = v.remove('a');
+        changed = true;
+        if (!e.key.startsWith('p|') || v.containsKey('ah')) continue;
+        if (a is String && a.isNotEmpty) {
+          v['ah'] = savedAnswerHash(a);
+        } else if (a is List && a.every((w) => w is String && w.isNotEmpty)) {
+          v['ah'] = [for (final w in a) savedAnswerHash(w as String)];
+        }
+      } catch (err) {
+        appLog.w('store', 'could not hide a saved answer: ${err.runtimeType}');
+      }
+    }
+    return changed;
+  }
+
   void _writeProgress() {
     try {
       _w('progress', _prefs?.setString('progress', jsonEncode(progress)));
@@ -4936,6 +4962,7 @@ class AppState extends ChangeNotifier {
         );
         progress = {};
       }
+      if (hideSavedAnswers(progress)) _writeProgress();
       try {
         // its own guard: a damaged daily must not stop the rest being read
         final dl = p.getString('daily');

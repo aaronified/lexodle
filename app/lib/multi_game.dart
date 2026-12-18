@@ -20,6 +20,7 @@ import 'history.dart';
 import 'keyboard.dart';
 import 'lex.dart';
 import 'lex_widgets.dart';
+import 'answer_lookup.dart';
 import 'app_log.dart';
 import 'logic.dart';
 import 'main.dart';
@@ -318,9 +319,9 @@ class _MultiGamePageState extends State<MultiGamePage>
           const [];
     } else {
       // any other game comes back with the words it was drawn with
-      final a = extra?['a'];
+      final a = extra == null ? null : _savedAnswers(extra);
       if (extra == null ||
-          a is! List ||
+          a == null ||
           a.length != mode.boards ||
           a.any((w) => w is! String || w.length != length)) {
         return;
@@ -373,6 +374,25 @@ class _MultiGamePageState extends State<MultiGamePage>
     }
   }
 
+  /// The words a game that is not a daily was saved with: hashed (`ah`), or in
+  /// plain (`a`) when an older version saved them (they are saved hashed at the
+  /// next save). Null when there are none, or one is no longer in the list.
+  List<Object?>? _savedAnswers(Map<String, dynamic> extra) {
+    try {
+      final h = extra['ah'];
+      if (h is List) {
+        final w = savedAnswersIn(_pool, [for (final x in h) x as String]);
+        if (w == null) appLog.w('multi', 'saved answer not in the list');
+        return w;
+      }
+      final a = extra['a'];
+      return a is List ? a : null;
+    } catch (e) {
+      appLog.w('multi', 'saved answers: ${e.runtimeType}');
+      return null;
+    }
+  }
+
   /// Where this game is kept while it is played, or null when it is not kept (a
   /// practice, a puzzle from a link).
   String? get _saveKey {
@@ -393,8 +413,18 @@ class _MultiGamePageState extends State<MultiGamePage>
       appState.clearProgress(key);
       return;
     }
+    // the words of a game that is not a daily are kept hashed, so they cannot
+    // be read in the saved data; a daily needs none (drawn from the date)
+    List<String>? hashed;
+    if (_daily == null) {
+      try {
+        hashed = [for (final b in game.boards) savedAnswerHash(b.answer)];
+      } catch (e) {
+        appLog.w('multi', 'could not hash the answers: ${e.runtimeType}');
+      }
+    }
     appState.saveProgress(key, {
-      'a': [for (final b in game.boards) b.answer],
+      'ah': ?hashed,
       'g': game.guesses,
       'in': input.toJson(),
       if (_picks.isNotEmpty) 'hints': hintsToJson(_picks),
@@ -494,7 +524,11 @@ class _MultiGamePageState extends State<MultiGamePage>
         input.word,
         answers: [for (final b in game.boards) b.answer],
       );
-      return !game.guesses.contains(word) && !widget.bank.valid.contains(word);
+      // a word added to the list for this game (an answer not in the list)
+      // is red like any other word not in the list: it must not stand out
+      return !game.guesses.contains(word) &&
+          (!widget.bank.valid.contains(word) ||
+              widget.bank.added.contains(word));
     } catch (e) {
       appLog.w('multi', 'could not check the typed word ${e.runtimeType}');
       return false;
@@ -527,6 +561,9 @@ class _MultiGamePageState extends State<MultiGamePage>
   @override
   void dispose() {
     _clearToasts();
+    for (final l in _looks) {
+      l.stop();
+    }
     _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
@@ -548,6 +585,10 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   void _reset({List<String>? answers}) {
+    for (final l in _looks) {
+      l.stop();
+    }
+    _looks = [];
     _jobs.close(); // work on the last game's guesses is no longer wanted
     _jobs = JobQueue();
     _analysis.clear();
@@ -583,13 +624,6 @@ class _MultiGamePageState extends State<MultiGamePage>
     );
     input.clear();
     message = '';
-    // look the answers up now, one at a time, so the end screen has them
-    if (prefetchDefinitions) {
-      final lang = widget.bank.language;
-      for (final b in game.boards) {
-        Wiktionary.shared.prefetch(b.answer, lang.code, lang.wikt);
-      }
-    }
   }
 
   void _type(String ch) {
@@ -716,6 +750,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (!restoring) _startFlip(word);
     game.guess(word);
     _stepEnds.add(restoring ? null : _timer.elapsedMs);
+    _lookAhead();
     // nothing is kept once the game is over: no letter stays locked. Nor in a
     // relay race when a target is solved: the next one is a new word, and the
     // locks were for the last. In a quartet the same, when a board is solved
@@ -821,7 +856,51 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// The finished game counts towards the achievements of its mode. Skill is
   /// final only once every guess has been analysed, so that is waited for.
+  /// Looks the answers up, once the game is over and not before: a lookup
+  /// names the word in its address, so one made during play would show the
+  /// answers to anyone who watches the requests.
+  void _lookupAnswers() {
+    if (!_over || !prefetchDefinitions) return;
+    final lang = widget.bank.language;
+    for (var i = 0; i < game.boards.length; i++) {
+      final b = game.boards[i];
+      if (i < _looks.length) {
+        _looks[i].finish(b.answer);
+      } else {
+        Wiktionary.shared.prefetch(b.answer, lang.code, lang.wikt);
+      }
+    }
+  }
+
+  /// One look-ahead per board (see [AnswerLookup]): each looks up only the
+  /// words that the clues of its board still allow.
+  var _looks = <AnswerLookup>[];
+  Set<String>? _answerSet;
+
+  void _lookAhead() {
+    if (!prefetchDefinitions || _over) return;
+    try {
+      final lang = widget.bank.language;
+      if (_looks.length != game.boards.length) {
+        for (final l in _looks) {
+          l.stop();
+        }
+        _looks = [
+          for (final _ in game.boards) AnswerLookup(lang.code, lang.wikt),
+        ];
+      }
+      final answers = _answerSet ??= widget.bank.answers(length).toSet();
+      for (var i = 0; i < game.boards.length; i++) {
+        if (game.boards[i].solved || i >= game.eligible.length) continue;
+        _looks[i].offer(game.eligible[i].where(answers.contains));
+      }
+    } catch (e) {
+      appLog.w('game', 'look-ahead failed: ${e.runtimeType}');
+    }
+  }
+
   void _finish() {
+    _lookupAnswers();
     _timer.stop();
     ScreenAwake.release();
     _clearToasts();
@@ -992,7 +1071,9 @@ class _MultiGamePageState extends State<MultiGamePage>
         appBar: AppBar(
           actions: [
             // the daily is not shared: anyone can open the app and play it
-            if (_daily == null || _daily.date.isEmpty)
+            // nor is a game in play: its link would carry the words, hashed
+            // (a hash anyone can match against the word list)
+            if ((_daily == null || _daily.date.isEmpty) && _over)
               SharePuzzleButton(
                 (withGuesses) => Puzzle.hashed(
                   widget.bank.language.code,

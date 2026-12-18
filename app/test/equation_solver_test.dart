@@ -4,6 +4,7 @@ import 'package:lexodle/equation_solver.dart';
 import 'package:lexodle/equations.dart' show faceOf;
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
+import 'package:lexodle/solver_gate.dart';
 import 'package:lexodle/split_plot.dart';
 import 'package:lexodle/ui.dart';
 import 'package:lexodle/words.dart';
@@ -61,25 +62,26 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    Set<String> excluded = const {},
+    Set<String> inPlay = const {},
   }) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     appState.setup(eqLength: 6, eqTries: 5);
     await tester.pumpWidget(
       MaterialApp(
-        home: EquationSolverPage(bank: _bank(), excluded: excluded),
+        home: EquationSolverPage(bank: _bank(), inPlay: inPlay),
       ),
     );
     await tester.pump(const Duration(seconds: 2));
   }
 
-  testWidgets('the page starts with the pool minus the excluded', (
-    tester,
-  ) async {
-    await open(tester, excluded: const {'1+9=10'});
-    expect(find.text('6 equations fit · 5 tries left'), findsOneWidget);
-    expect(find.text('alternatives'), findsOneWidget);
-  });
+  testWidgets(
+    'the page starts with the whole pool, a game in progress or not',
+    (tester) async {
+      await open(tester, inPlay: const {'1+9=10'});
+      expect(find.text('7 equations fit · 5 tries left'), findsOneWidget);
+      expect(find.text('alternatives'), findsOneWidget);
+    },
+  );
 
   testWidgets('tapping the tiles to green leaves the one equation', (
     tester,
@@ -104,6 +106,27 @@ void main() {
       find.textContaining('the only equation that fits: 12÷4=3'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a row of a game in progress stops it, all green or not', (
+    tester,
+  ) async {
+    await open(tester, inPlay: const {'12/4=3'});
+    for (final ch in '12/4=3'.split('')) {
+      await tester.tap(find.text(faceOf(ch)).last);
+    }
+    for (var i = 0; i < 6; i++) {
+      final tile = find.byType(MarkTile).at(i);
+      for (var k = 0; k < 3; k++) {
+        if (tester.widget<MarkTile>(tile).mark == Mark.correct) break;
+        await tester.tap(tile);
+        await tester.pump();
+      }
+    }
+    await tester.tap(find.text('add guess'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text(SolverGate.message), findsOneWidget);
+    expect(find.textContaining('fits'), findsNothing);
   });
 
   Finder chips() => find.byWidgetPredicate(

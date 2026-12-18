@@ -10,6 +10,7 @@ import 'logic.dart';
 import 'main.dart';
 import 'app_log.dart';
 import 'modes.dart';
+import 'solver_gate.dart';
 import 'split_plot.dart';
 import 'swipe_clear.dart';
 import 'typing_keys.dart';
@@ -20,20 +21,20 @@ import 'words.dart';
 /// match the colours the game showed, and it narrows the words still possible
 /// and recommends the best next guess. Ported from the original solver_gui.py,
 /// with the recommendation scored by expected words left (the skill measure)
-/// over a wider candidate list. [excluded] holds answers the solver must not
-/// know (see SolverExclusions): they are neither listed nor recommended. The
-/// [mode] (its draw), [length] and [tries] default to the settings.
+/// over a wider candidate list. [inPlay] holds the guesses of the games in
+/// progress: a row that is one of them stops the solver (see [SolverGate]).
+/// The [mode] (its draw), [length] and [tries] default to the settings.
 class SolverPage extends StatefulWidget {
   const SolverPage({
     super.key,
     required this.bank,
-    this.excluded = const {},
+    this.inPlay = const {},
     this.mode,
     this.length,
     this.tries,
   });
   final WordBank bank;
-  final Set<String> excluded;
+  final Set<String> inPlay;
   final GameMode? mode;
   final int? length;
   final int? tries;
@@ -47,12 +48,9 @@ class _SolverPageState extends State<SolverPage> {
   late final int length = widget.length ?? appState.length;
   late final int tries = widget.tries ?? appState.tries;
   late final Draw _draw = appState.drawOf(widget.mode ?? appState.mode);
-  // The words the answer can be: every word of the length but the excluded.
+  // The words the answer can be: every word of the length.
   // Guesses are scored over every word the game accepts too (see _solve).
-  late final List<String> _answers = [
-    for (final w in widget.bank.answers(length))
-      if (!widget.excluded.contains(w)) w,
-  ];
+  late final List<String> _answers = widget.bank.answers(length);
   late final Set<String> _letters = widget.bank.letters(length);
 
   final history = <(String, List<Mark>)>[];
@@ -85,6 +83,10 @@ class _SolverPageState extends State<SolverPage> {
     super.dispose();
   }
 
+  /// Whether a row entered is a guess of a game in progress.
+  bool get _stopped =>
+      SolverGate.stops([for (final (g, _) in history) g], widget.inPlay);
+
   Future<void> _solve() async {
     final run = ++_run;
     var left = _answers;
@@ -97,11 +99,19 @@ class _SolverPageState extends State<SolverPage> {
       altSel = 0;
       _splits.clear();
     });
+    if (_stopped) {
+      setState(() {
+        rec = null;
+        alts = const [];
+        busy = false;
+      });
+      return;
+    }
     try {
-      final candidates = recommendationCandidates(left, [
-        for (final w in widget.bank.guessable(length))
-          if (!widget.excluded.contains(w)) w,
-      ]);
+      final candidates = recommendationCandidates(
+        left,
+        widget.bank.guessable(length),
+      );
       final weights = widget.bank.law(length, _draw);
       // the tries left shape the advice: with two, the guess most likely to
       // solve it in time; with one, only a word that fits
@@ -355,6 +365,7 @@ class _SolverPageState extends State<SolverPage> {
     final n = eligible.length;
     final left = tries - history.length;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
+    if (_stopped) return const SolverGateNote();
     if (n == 0) {
       return Text(
         'no word matches. check the colours or the list.',

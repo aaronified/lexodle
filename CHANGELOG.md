@@ -10,6 +10,27 @@ it to the version.
 - Blind games: the finished board keeps the player's own colours
   The end board no longer shows the real colour of every tile: it keeps what the player pencilled or the counts fixed, a tile left plain stays plain, and the winning guess is all green. A pencilled colour that was wrong still has its red edge and soft glow.
 
+- The answer is looked up without naming it
+  The answer is no longer looked up while a game is played: only the words the colours still allow are, so the requests show nothing the clues did not (at most ten, in a random order), and the answer's own entry is fetched at the end if it was not among them
+
+- Hint picks no longer depend on the answer
+  A bought hint's pick is a random draw kept with the game, no longer a function of the answer
+
+- Log errors record only their type
+  The log records only the type of a log read or export error
+
+- Solver: works on the whole list, and stops at a guess of a game in progress
+  The solvers no longer leave the answers of games in progress out of their lists, which let a guess with every tile green test whether a word was the answer. They work on the whole list from the colours entered, and a row that is a guess of a game not finished yet stops them until that game is over.
+
+- Half-played games no longer keep the answer in plain
+  A game left half played no longer keeps its answer in plain on the device: a free game keeps it hashed, a daily keeps none; older saves are converted when the app opens
+
+- The puzzle link button shows only once the game is over
+  The link button of a free game shows once the game is over: its link carried the answer, hashed, during play
+
+- An added answer turns red like any unlisted word
+  A friend's word (or an old daily answer) that is not in the word list turns red as it is typed, like any word not in the list, so typing no longer gives it away; it still wins when entered
+
 - After the first game: replay it from learn, how to play classic
   It used to point at a help icon on the you tab, which does not replay the game
 

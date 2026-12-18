@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/solver.dart';
+import 'package:lexodle/solver_gate.dart';
 import 'package:lexodle/split_plot.dart';
 import 'package:lexodle/ui.dart';
 import 'package:lexodle/words.dart';
@@ -101,37 +102,88 @@ void main() {
     });
   }
 
-  testWidgets('an excluded word is neither listed nor recommended', (
+  Future<void> addGuess(WidgetTester tester, String word) async {
+    for (final ch in word.split('')) {
+      await tester.sendKeyEvent(
+        LogicalKeyboardKey(ch.codeUnitAt(0)),
+        character: ch,
+      );
+    }
+    await tester.tap(find.text('add guess'));
+    await tester.pump(const Duration(seconds: 2));
+  }
+
+  testWidgets('a row of a game in progress stops the solver, undo frees it', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     appState.setup(lang: 'fr', length: 4, tries: 6);
-    final bank = (await tester.runAsync(
-      () async => WordBank.load(
-        (await WordBank.languages()).firstWhere((l) => l.code == 'fr'),
-      ),
-    ))!;
-    await tester.pumpWidget(MaterialApp(home: SolverPage(bank: bank)));
-    await tester.pump(const Duration(seconds: 2));
-    final total = bank.answers(4).length;
-    expect(find.textContaining('$total words fit'), findsOneWidget);
-    final rec = _altWords(tester).first;
-    final first = bank.answers(4).first;
-
-    await tester.pumpWidget(const SizedBox());
+    final bank = await _bank(tester, 'fr');
     await tester.pumpWidget(
       MaterialApp(
-        home: SolverPage(bank: bank, excluded: {rec, first}),
+        home: SolverPage(bank: bank, inPlay: const {'lien', 'mais'}),
       ),
     );
     await tester.pump(const Duration(seconds: 2));
+    // nothing entered yet: the whole list, as ever
     expect(
-      find.textContaining('${total - {rec, first}.length} words fit'),
+      find.textContaining('${bank.answers(4).length} words fit'),
       findsOneWidget,
     );
-    expect(_altWords(tester), isNot(contains(rec)));
-    expect(_altWords(tester), isNot(contains(first)));
+    // the first guess of that game (a prefix of it)
+    await addGuess(tester, 'lien');
+    expect(find.text(SolverGate.message), findsOneWidget);
+    expect(find.textContaining('fit'), findsNothing);
+    expect(find.text('alternatives'), findsNothing);
+    expect(_chips(), findsNothing);
+    // the rest of it: still stopped
+    await addGuess(tester, 'mais');
+    expect(find.text(SolverGate.message), findsOneWidget);
+    expect(_chips(), findsNothing);
+
+    await tester.tap(find.text('undo'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.text('undo'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text(SolverGate.message), findsNothing);
+    expect(find.text('alternatives'), findsOneWidget);
   });
+
+  testWidgets(
+    'unrelated rows: the same result with a game in progress or not',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 900));
+      appState.setup(lang: 'fr', length: 4, tries: 6);
+      final bank = await _bank(tester, 'fr');
+      final fit = filterEligible(
+        bank.answers(4),
+        'mais',
+        List.filled(4, Mark.absent),
+      ).length;
+
+      Future<(String, List<String>)> run(Set<String> inPlay) async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SolverPage(bank: bank, inPlay: inPlay),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 2));
+        await addGuess(tester, 'mais');
+        final line = tester.widget<Caption>(find.byType(Caption).first).text;
+        return (line, _altWords(tester));
+      }
+
+      final alone = await run(const {});
+      final beside = await run(const {'lien', 'port'});
+      expect(find.text(SolverGate.message), findsNothing);
+      expect(beside.$1, alone.$1);
+      expect(beside.$2, alone.$2);
+      // the count is the true count of the colours entered
+      expect(alone.$1, startsWith('$fit words fit'));
+      expect(alone.$2, isNotEmpty);
+    },
+  );
 
   testWidgets('up to five alternatives, the recommended one first', (
     tester,
