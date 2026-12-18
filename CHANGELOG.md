@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.10
+
 - End screen: quartet and relay race match classic; word rows in green or red
   The end screen of a quartet or a relay race now has the classic one's spacing (a gap above and below each rule) and shows each word as a word row the full width of the panel: the board named first ("board 2 · water", "word 2 · water" in a relay race), the bookmark in sight, and a chevron that opens the word's entry (the bookmark was hidden in a fold). On every end screen the word is green when it was found and red when it was missed (it was pink in a one-word game). A one-word loss says "the word was rubel" with one space, not two.
 
