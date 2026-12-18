@@ -130,7 +130,13 @@ const ladder = <LadderStep>[
     'find the word that fits',
     card: false,
   ),
-  LadderStep(6, StepKind.feature, 'diy', 'make your own daily', card: false),
+  LadderStep(
+    6,
+    StepKind.feature,
+    'diy',
+    'make a puzzle and share a link',
+    card: false,
+  ),
   LadderStep(
     6,
     StepKind.feature,

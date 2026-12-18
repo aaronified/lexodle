@@ -60,7 +60,7 @@ class WordsBanner extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '$n words $list',
+                  '$n ${n == 1 ? 'word' : 'words'} $list',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,

@@ -135,7 +135,9 @@ class DailyStreak extends StatelessWidget {
           Semantics(
             container: true,
             excludeSemantics: true,
-            label: '${mode.label} daily streak: $streak days, best $best',
+            label:
+                '${mode.label} daily streak: $streak '
+                '${streak == 1 ? 'day' : 'days'}, best $best',
             child: Row(
               children: [
                 lostToday

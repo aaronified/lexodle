@@ -137,7 +137,9 @@ void main() {
     expect(appState.isTaught(GameMode.quartet), isFalse);
   });
 
-  testWidgets('"got it" is offered after two guesses, and finishes', (t) async {
+  testWidgets('"got it" is offered after two guesses, and hides the tip', (
+    t,
+  ) async {
     await open(t, GameMode.mastermind);
     expect(find.byKey(const ValueKey('lesson-got-it')), findsNothing);
     final mirror = LessonGame(GameMode.mastermind, bank.engine);
@@ -152,10 +154,15 @@ void main() {
       (t.widget(find.byKey(const ValueKey('lesson-status'))) as Caption).text,
       '${mirror.candidates.length} possible words',
     );
+    final tip = coach(t);
     await t.tap(find.byKey(const ValueKey('lesson-got-it')));
     await t.pump();
-    expect(done, 1);
+    // the lesson goes on: only the tip is gone
+    expect(done, 0);
     expect(appState.isTaught(GameMode.mastermind), isTrue);
+    expect(find.text(tip), findsNothing);
+    expect(find.byKey(const ValueKey('lesson-got-it')), findsNothing);
+    expect(find.text('lesson'), findsOneWidget);
   });
 
   testWidgets('lockdown: a bad word costs a heart and says so', (t) async {

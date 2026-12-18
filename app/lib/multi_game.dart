@@ -537,6 +537,16 @@ class _MultiGamePageState extends State<MultiGamePage>
     super.dispose();
   }
 
+  /// The replay of free play: a new game, its time from zero.
+  void _replayFree() {
+    try {
+      _timer.reset();
+    } catch (e) {
+      appLog.w('timer', 'could not reset the time: ${e.runtimeType}');
+    }
+    setState(_reset);
+  }
+
   void _reset({List<String>? answers}) {
     _jobs.close(); // work on the last game's guesses is no longer wanted
     _jobs = JobQueue();
@@ -1590,7 +1600,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                 minimumSize: const Size(0, 36),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
               ),
-              onPressed: () => setState(_reset),
+              onPressed: _replayFree,
               child: const Text('replay'),
             ),
         ],

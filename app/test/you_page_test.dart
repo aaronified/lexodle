@@ -207,4 +207,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(appState.playLangs, [other]);
   });
+
+  group('the last game line', () {
+    int at(DateTime d) => d.toUtc().millisecondsSinceEpoch;
+    final now = DateTime(2026, 11, 3, 9);
+    String line(DateTime d, {bool won = true, bool endless = false}) =>
+        lastGameLine(
+          at: at(d),
+          won: won,
+          used: 4,
+          tries: 6,
+          endless: endless,
+          now: now,
+        );
+
+    test('today, yesterday, then the date', () {
+      expect(line(DateTime(2026, 11, 3, 0, 5)), 'last: solved in 4/6 · today');
+      expect(
+        line(DateTime(2026, 11, 2, 23)),
+        'last: solved in 4/6 · yesterday',
+      );
+      expect(
+        line(DateTime(2026, 11, 1, 23)),
+        'last: solved in 4/6 · 2026-11-01',
+      );
+      expect(line(DateTime(2026, 11, 3), won: false), 'last: missed · today');
+    });
+
+    test('yesterday is the day before, early in the morning too', () {
+      final early = DateTime(2026, 11, 3, 0, 30);
+      expect(
+        lastGameLine(
+          at: at(DateTime(2026, 11, 2, 1)),
+          won: true,
+          used: 4,
+          tries: 6,
+          endless: false,
+          now: early,
+        ),
+        endsWith('· yesterday'),
+      );
+    });
+
+    test('a free play mastermind has no tries to count against', () {
+      expect(line(now, endless: true), 'last: solved in 4 · today');
+    });
+  });
 }
