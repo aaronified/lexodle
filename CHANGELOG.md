@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- End screen: quartet and relay race match classic; word rows in green or red
+  The end screen of a quartet or a relay race now has the classic one's spacing (a gap above and below each rule) and shows each word as a word row the full width of the panel: the board named first ("board 2 · water", "word 2 · water" in a relay race), the bookmark in sight, and a chevron that opens the word's entry (the bookmark was hidden in a fold). On every end screen the word is green when it was found and red when it was missed (it was pink in a one-word game). A one-word loss says "the word was rubel" with one space, not two.
+
 - End screen: the medals fold into one row, so the word stays in sight
   A game can earn five to nine medals, and their list pushed the word below the fold. The end screen of every game (one word, quartet or relay race) now shows them as one row: the lex they paid, how many ("+7 lex · 5 medals") and their icons, with a chevron. A tap opens the list as it was (each row still opens its achievement), and a tap again folds it. It always starts folded.
 

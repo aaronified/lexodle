@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'background.dart';
 import 'daily.dart';
+import 'end_word_row.dart';
 import 'flip_reveal.dart';
 import 'daily_intro.dart';
 import 'game_header.dart';
@@ -34,13 +35,11 @@ import 'review_maths.dart' show MeasureBasics;
 import 'review_text.dart';
 import 'routes.dart';
 import 'today_page.dart' show nextDailyOf, openNextDaily;
-import 'save_word_button.dart';
 import 'share_puzzle.dart';
 import 'store.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
-import 'word_info.dart';
 import 'words.dart';
 
 /// Quartet and relay race: four boards that share every guess and one pool of
@@ -1754,67 +1753,51 @@ class _MultiGamePageState extends State<MultiGamePage>
             ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 6, bottom: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (_timeUp) const Caption('time is up'),
-            Caption('time ${formatElapsed(_ms)}'),
-            if (_daily != null)
-              Caption(
-                widget.practice
-                    ? 'not scored'
-                    : 'daily ${dailyDateLabel(_daily.date)} · streak '
-                          '${appState.dailyStreakAt(widget.bank.language.code, mode, _daily.date)} · '
-                          'the next words come at ${dailyChangeTime()} your time',
-              ),
+      // the classic panel's rhythm (game.dart): 10 · rule · 10 · summary ·
+      // 10 · rule · 10, then a word row for each board
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 6),
+          if (_timeUp) const Caption('time is up'),
+          Caption('time ${formatElapsed(_ms)}'),
+          if (_daily != null)
+            Caption(
+              widget.practice
+                  ? 'not scored'
+                  : 'daily ${dailyDateLabel(_daily.date)} · streak '
+                        '${appState.dailyStreakAt(widget.bank.language.code, mode, _daily.date)} · '
+                        'the next words come at ${dailyChangeTime()} your time',
+            ),
+          const SizedBox(height: 10),
+          // the hints bought, each with its board and what it gave
+          for (final g in hintLines(_picks))
+            HintEndLine(g, prefix: '${_boardName(g.board)} · '),
+          if (appState.stepOpen('achievements'))
+            EarnedFold(
+              unlocked,
+              paid: _earnedPaid,
+              hinted: _earnedPaid == null ? null : _earnedHinted,
+            ),
+          const SizedBox(height: 10),
+          const Divider(),
+          const SizedBox(height: 10),
+          if (_showSummary) ...[
+            _summary(),
             const SizedBox(height: 10),
-            // the hints bought, each with its board and what it gave
-            for (final g in hintLines(_picks))
-              HintEndLine(g, prefix: '${_boardName(g.board)} · '),
-            if (appState.stepOpen('achievements'))
-              EarnedFold(
-                unlocked,
-                paid: _earnedPaid,
-                hinted: _earnedPaid == null ? null : _earnedHinted,
-              ),
             const Divider(),
-            if (_showSummary) ...[
-              const SizedBox(height: 10),
-              _summary(),
-              const SizedBox(height: 10),
-              const Divider(),
-            ],
-            for (final b in game.boards)
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                childrenPadding: const EdgeInsets.only(bottom: 8),
-                expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                shape: const Border(),
-                collapsedShape: const Border(),
-                title: Text(
-                  b.answer,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: b.solved ? c.secondary : c.error,
-                  ),
-                ),
-                children: [
-                  WordInfoView(
-                    word: b.answer,
-                    language: widget.bank.language,
-                    trailing: appState.stepOpen('my words')
-                        ? SaveWordButton(
-                            word: b.answer,
-                            language: widget.bank.language,
-                          )
-                        : null,
-                  ),
-                ],
-              ),
+            const SizedBox(height: 10),
           ],
-        ),
+          for (var i = 0; i < game.boards.length; i++)
+            EndWordRow(
+              word: game.boards[i].answer,
+              language: widget.bank.language,
+              prefix: '${_boardName(i)} · ',
+              solved: game.boards[i].solved,
+              saveable: appState.stepOpen('my words'),
+            ),
+          const SizedBox(height: 12),
+        ],
       ),
     );
   }

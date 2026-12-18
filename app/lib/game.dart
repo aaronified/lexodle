@@ -2051,7 +2051,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                   ? (_endless
                         ? 'solved in ${guesses.length}'
                         : 'solved in ${guesses.length} of $tries')
-                  : 'the $_noun was  ${equations ? answer.split('').map(faceOf).join() : answer}',
+                  : 'the $_noun was ${equations ? answer.split('').map(faceOf).join() : answer}',
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
@@ -2114,6 +2114,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               word: answer,
               language: widget.bank.language,
               showWord: true,
+              // green when found, red when missed, as every end word row
+              wordColor: won ? c.secondary : c.error,
               trailing: appState.stepOpen('my words')
                   ? SaveWordButton(word: answer, language: widget.bank.language)
                   : null,
