@@ -307,7 +307,7 @@ class _OpeningPageState extends State<OpeningPage> {
       }
       out.add(_level(context, c, dim, k, w));
       if (k == 2) {
-        final thing = thingOf(appState.mode);
+        final thing = thingOf(appState.learnMode);
         out.add(
           Padding(
             padding: const EdgeInsets.only(top: 14),
@@ -344,7 +344,7 @@ class _OpeningPageState extends State<OpeningPage> {
 
   CalcSpec _levelSpec(int k, GroupWalk w) {
     final n = w.words;
-    final thing = thingOf(appState.mode);
+    final thing = thingOf(appState.learnMode);
     final h = w.expectedBits;
     return CalcSpec(
       metric: 'skill',
@@ -508,7 +508,7 @@ class _OpeningPageState extends State<OpeningPage> {
     int k,
     GroupWalk w,
   ) {
-    final thing = thingOf(appState.mode);
+    final thing = thingOf(appState.learnMode);
     final top = w.groups.take(openingReplyCount).toList();
     final cover = _coverOf(w);
     final most = top.isEmpty ? 1.0 : top.first.chance;
@@ -580,7 +580,7 @@ class _OpeningPageState extends State<OpeningPage> {
             const SizedBox(height: 6),
             Text(
               '${g.words.length} '
-              '${thingOf(appState.mode, plural: g.words.length != 1)}'
+              '${thingOf(appState.learnMode, plural: g.words.length != 1)}'
               ' · ${_pc(g.chance)}',
               style: dim.copyWith(fontSize: 12),
             ),

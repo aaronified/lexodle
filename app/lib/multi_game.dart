@@ -1716,7 +1716,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                 widget.practice
                     ? 'not scored'
                     : 'daily ${dailyDateLabel(_daily.date)} · streak '
-                          '${appState.dailyStreakFor(widget.bank.language.code, mode)} · '
+                          '${appState.dailyStreakAt(widget.bank.language.code, mode, _daily.date)} · '
                           'the next words come at ${dailyChangeTime()} your time',
               ),
             const SizedBox(height: 10),

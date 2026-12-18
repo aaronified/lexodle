@@ -141,7 +141,7 @@ class _StylesPageState extends State<StylesPage> {
                 ),
                 const SizedBox(height: 16),
                 Caption(
-                  'the opening · $earlyFrom or more ${thingOf(appState.mode)} possible',
+                  'the opening · $earlyFrom or more ${thingOf(appState.learnMode)} possible',
                 ),
                 const SizedBox(height: 8),
                 for (final b in [
@@ -152,7 +152,7 @@ class _StylesPageState extends State<StylesPage> {
                   _card(c, dim, b, _openingBody(c, dim, b)),
                 const SizedBox(height: 10),
                 Caption(
-                  'the end · $endUpTo or fewer ${thingOf(appState.mode)}, or $endGreens greens known',
+                  'the end · $endUpTo or fewer ${thingOf(appState.learnMode)}, or $endGreens greens known',
                 ),
                 const SizedBox(height: 8),
                 for (final b in [Behaviour.closer, Behaviour.prober])
@@ -161,7 +161,7 @@ class _StylesPageState extends State<StylesPage> {
                 const Caption('between them'),
                 const SizedBox(height: 6),
                 Text(
-                  'from $endUpTo to ${earlyFrom - 1} ${thingOf(appState.mode)}, with under '
+                  'from $endUpTo to ${earlyFrom - 1} ${thingOf(appState.learnMode)}, with under '
                   '$endGreens greens, is the middle game: it counts for '
                   'no habit.',
                   style: dim,
@@ -239,7 +239,7 @@ class _StylesPageState extends State<StylesPage> {
           pos.marks.isEmpty
               ? 'an example, at the start of a game:'
               : 'an example, after ${pos.first} showed these colours '
-                    '(${pos.eligible.length} ${thingOf(appState.mode)} fit):',
+                    '(${pos.eligible.length} ${thingOf(appState.learnMode)} fit):',
           style: dim,
         ),
         if (pos.marks.isNotEmpty) ...[
@@ -263,7 +263,7 @@ class _StylesPageState extends State<StylesPage> {
         ),
         Text(
           '${e.walk.groups.length} groups · about '
-          '${e.walk.expectedLeft.toStringAsFixed(1)} of ${e.walk.words} ${thingOf(appState.mode)} '
+          '${e.walk.expectedLeft.toStringAsFixed(1)} of ${e.walk.words} ${thingOf(appState.learnMode)} '
           'left · the biggest group $top',
           style: dim,
         ),
@@ -304,7 +304,7 @@ class _StylesPageState extends State<StylesPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'an example: $fits ${thingOf(appState.mode)} fit, ${q.triesLeft} tries left',
+          'an example: $fits ${thingOf(appState.learnMode)} fit, ${q.triesLeft} tries left',
           style: dim,
         ),
         const SizedBox(height: 4),
@@ -364,7 +364,7 @@ class _StylesPageState extends State<StylesPage> {
         Text(
           'luck is what the answer did for your guess. the same guess on '
           'different answers lands in different groups: a big group leaves '
-          'many ${thingOf(appState.mode)} (unlucky), a small one few (lucky). you choose the '
+          'many ${thingOf(appState.learnMode)} (unlucky), a small one few (lucky). you choose the '
           'guess, never the answer, so there is nothing to practise: skill '
           'and risk are yours, luck is not. over every answer it averages '
           'exactly nothing.',
@@ -380,7 +380,7 @@ class _StylesPageState extends State<StylesPage> {
               padding: const EdgeInsets.only(bottom: 2),
               child: Text(
                 'in a group of ${r.group.words.length} '
-                '${thingOf(appState.mode, plural: r.group.words.length != 1)} '
+                '${thingOf(appState.learnMode, plural: r.group.words.length != 1)} '
                 '(${(r.group.chance * 100).toStringAsFixed(1)}% of answers): '
                 'luck ${r.luck >= 0 ? '+' : '−'}${r.luck.abs().round()}',
               ),

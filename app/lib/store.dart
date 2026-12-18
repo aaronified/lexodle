@@ -1976,7 +1976,7 @@ final achievements = <Achievement>[
     'timeQuartet',
     _lv(
       [180, 135, 100, 70],
-      ['four at pace', 'four at speed', 'four in a flash', 'four at once'],
+      ['four at pace', 'four at speed', 'four in a flash', 'four in a trice'],
       bases: [null, null, null, 6],
     ),
     hit: (r, t) => r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= t,
@@ -3339,15 +3339,35 @@ class AppState extends ChangeNotifier {
   /// own setting, so it never moves [tries], which the word modes share.
   int eqTries = 5;
 
+  /// The mode browsed in learn, if one was chosen there (see [learnMode]).
+  GameMode? _learnMode;
+
+  /// The mode the learn pages are about. Browsing a mode in learn changes only
+  /// this, never the free play [mode], so the streak card, the playstyle, the
+  /// solver and the free play bar stay on the mode being played. Until a mode
+  /// is browsed (and again once a free play mode is chosen) it is the free play
+  /// mode; geography outside English falls back to it too.
+  GameMode get learnMode {
+    final m = _learnMode ?? mode;
+    return m == GameMode.themed && lang != 'en' ? mode : m;
+  }
+
+  /// Browses [m] in learn, leaving the free play mode as it is.
+  void setLearnMode(GameMode m) {
+    if (_learnMode == m) return;
+    _learnMode = m;
+    notifyListeners();
+  }
+
   /// The chances the learn pages weigh the words by: as the game does, every
   /// equation and every word of the mastermind is as likely as the next.
   Draw get learnDraw =>
-      mode == GameMode.equations || mode == GameMode.mastermind
+      learnMode == GameMode.equations || learnMode == GameMode.mastermind
       ? Draw.equal
-      : draw;
+      : drawOf(learnMode);
 
   /// The length the learn pages work at: the equations have their own.
-  int get learnLength => mode == GameMode.equations ? eqLength : length;
+  int get learnLength => learnMode == GameMode.equations ? eqLength : length;
 
   /// Whether the mastermind always keeps the largest pool, not a random one.
   bool mastermindLargest = false;
@@ -3803,6 +3823,12 @@ class AppState extends ChangeNotifier {
   /// The daily streak in [l] now, in [mode] (see [dailyStreakOf]).
   int dailyStreakFor(String l, [GameMode mode = GameMode.classic]) =>
       dailyStreakOf(dailyLogOf(l, mode), dailyDate());
+
+  /// The daily streak in [l] and [mode] as the daily of [date] left it: 0 when
+  /// that daily was lost. A daily with no date is counted as of today.
+  int dailyStreakAt(String l, GameMode mode, String date) => date.isEmpty
+      ? dailyStreakFor(l, mode)
+      : dailyStreakOf(dailyLogOf(l, mode), date);
 
   /// The classic daily streak of the language being played.
   int get dailyStreak => dailyStreakFor(lang);
@@ -5554,6 +5580,8 @@ class AppState extends ChangeNotifier {
     this.blindAssist = blindAssist ?? this.blindAssist;
     this.helper = helper ?? this.helper;
     this.mode = mode ?? this.mode;
+    // choosing the free play mode brings learn back to it
+    if (mode != null) _learnMode = null;
     // themed wordles are English only
     if (this.lang != 'en' && this.mode == GameMode.themed) {
       this.mode = GameMode.classic;

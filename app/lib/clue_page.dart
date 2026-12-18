@@ -62,7 +62,7 @@ class _CluePageState extends State<CluePage> {
           questions: clueRoundLength,
           right: right,
           avgSkill: 100.0 * right / clueRoundLength,
-          mode: appState.mode,
+          mode: appState.learnMode,
         ),
       );
       setState(() {
@@ -117,11 +117,11 @@ class _CluePageState extends State<CluePage> {
       fontSize: 11,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
-    final blind = appState.mode == GameMode.blind;
+    final blind = appState.learnMode == GameMode.blind;
     final p = picked;
     return [
       Caption(
-        'which ${thingOf(appState.mode, plural: false)} fits every clue?',
+        'which ${thingOf(appState.learnMode, plural: false)} fits every clue?',
       ),
       const SizedBox(height: 12),
       LayoutBuilder(

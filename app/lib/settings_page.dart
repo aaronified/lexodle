@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -145,18 +146,34 @@ class _SettingsPageState extends State<SettingsPage> {
     super.dispose();
   }
 
+  /// How far the page is into its last stretch, 0 to 1 at the foot. The short
+  /// sections at the end (support, about) can never scroll up to the head of
+  /// the page, so the line a section's top must pass moves down from the head
+  /// to the foot of the page over the last half screen of scrolling: at the
+  /// foot, the last section whose caption shows is the one marked.
+  double _toFoot() {
+    if (!_scroll.hasClients) return 0;
+    final p = _scroll.position;
+    if (!p.hasContentDimensions || p.maxScrollExtent <= 0) return 0;
+    // never more than the whole scroll, so the top of the page is always 0
+    final span = min(p.viewportDimension / 2, p.maxScrollExtent);
+    if (span <= 0) return 0;
+    return (1 - (p.maxScrollExtent - p.pixels) / span).clamp(0.0, 1.0);
+  }
+
   void _spy() {
     if (_pinned != null) return;
     try {
       final box = context.findRenderObject() as RenderBox?;
       if (box == null || !box.hasSize) return;
       final top = box.localToGlobal(Offset.zero).dy;
+      final line = top + 160 + _toFoot() * max(0, box.size.height - 48 - 160);
       var now = 'look';
       for (final n in _names.where(_present)) {
         final r = _keys[n]!.currentContext?.findRenderObject() as RenderBox?;
         if (r != null &&
             r.attached &&
-            r.localToGlobal(Offset.zero).dy <= top + 160) {
+            r.localToGlobal(Offset.zero).dy <= line) {
           now = n;
         }
       }

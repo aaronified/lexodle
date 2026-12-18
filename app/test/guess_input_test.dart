@@ -259,6 +259,67 @@ void main() {
       expect(g.isLocked(1), isTrue);
     });
 
+    group('typing the whole word, locked letters too (#279)', () {
+      void typeAll(GuessInput g, String w) {
+        for (final ch in w.split('')) {
+          g.type(ch, letters);
+        }
+      }
+
+      test('a green locked first is stepped over, not pushed along', () {
+        final g = GuessInput(5)..lockFixed([(0, 'p')]);
+        typeAll(g, 'pudgy');
+        expect(g.word, 'pudgy');
+        expect(g.complete, isTrue);
+      });
+
+      test('a green locked in the middle is stepped over too', () {
+        final g = GuessInput(5)..lockFixed([(2, 'd'), (3, 'g')]);
+        typeAll(g, 'pudgy');
+        expect(g.word, 'pudgy');
+      });
+
+      test('skipping the locked letter still works as before', () {
+        final g = GuessInput(5)..lockFixed([(0, 'p')]);
+        typeAll(g, 'udgy');
+        expect(g.word, 'pudgy');
+      });
+
+      test('the same letter again goes in the next slot', () {
+        final g = GuessInput(5)..lockFixed([(1, 'o')]);
+        typeAll(g, 'goofy');
+        expect(g.word, 'goofy');
+      });
+
+      test('a different letter is typed, the lock passed by as before', () {
+        final g = GuessInput(5)..lockFixed([(2, 'd')]);
+        typeAll(g, 'pux');
+        expect(g.slots, ['p', 'u', 'd', 'x', '']);
+      });
+
+      test('a player lock is stepped over the same way', () {
+        final g = typed('crane')..toggleLock(0);
+        g.next();
+        expect(g.type('c', letters), -1);
+        typeAll(g, 'loud');
+        expect(g.word, 'cloud');
+      });
+
+      test('a row put back from a save steps over its greens too', () {
+        final saved = (GuessInput(5)..lockFixed([(0, 'p')])).toJson();
+        final g = GuessInput(5)..restore(saved);
+        typeAll(g, 'pudgy');
+        expect(g.word, 'pudgy');
+      });
+
+      test('a tap elsewhere forgets the letters passed by', () {
+        final g = GuessInput(5)..lockFixed([(0, 'p')]);
+        g.select(1);
+        typeAll(g, 'p');
+        expect(g.slots, ['p', 'p', '', '', '']);
+      });
+    });
+
     test('next keeps every locked letter for the next guess', () {
       final g = typed('crane')
         ..toggleLock(0)

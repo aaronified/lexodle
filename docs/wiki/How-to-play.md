@@ -26,7 +26,9 @@ the pages they open (not of a game or a lesson).
   **history** (with your playstyle), **languages**, the **solver** and **diy**.
 - **Settings** has eight sections, each a hairline card with a chip of its own in a row at the top: look,
   play, backup, updates, openings, log, support and about. A tap on a chip scrolls to its section and the
-  chip stays marked until you scroll by hand; the row scrolls too and fades at the edge that has more.
+  chip stays marked until you scroll by hand; scrolling by hand marks the section you are reading, and at
+  the foot of the page the short last ones (support, about) are marked too. The row scrolls too and fades
+  at the edge that has more.
   **Look** has the theme (light, dark or system), true black, high contrast (full-strength text, hard
   borders, no grey) and the text size (small, normal, large or huge, which applies everywhere). **Play**
   has touch (vibrate on press, sound), reminders, and *squish past rows* (quartet and relay: guessed rows
@@ -101,7 +103,9 @@ submitted, so it never reaches the scoring.
 Double tap a tile to lock its letter, and double tap it again to unlock it. On a keyboard, select a
 tile (click it, or use the arrow keys) and tap the shift key: it locks the letter, and tapping shift
 again unlocks it. Shift held to type a capital does nothing. The next guess starts with the locked
-letters in place, and a locked letter is skipped when you type or press backspace. The how to play
+letters in place, and a locked letter is skipped when you type or press backspace. You can also
+type the whole word, locked letters and all: a letter typed just as the cursor passes a locked one,
+and the same as it, steps over it instead of being written in the next slot. The how to play
 of each mode (in learn, and the help button of a game) shows how they work.
 
 ## Modes
