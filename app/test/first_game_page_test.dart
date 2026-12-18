@@ -196,6 +196,24 @@ void main() {
     expect(done, 1);
   });
 
+  testWidgets('after the lines: no guess limit, and skip tutorial', (t) async {
+    var done = 0;
+    await open(t, onDone: () => done++);
+    await typeWord(t, words.first);
+    await enter(t);
+    await t.tap(find.byKey(const ValueKey('suggestion')));
+    await t.pump();
+    await enter(t);
+    expect(coach(t), startsWith('not sure of a letter'));
+    await t.tap(find.byKey(const ValueKey('first-next')));
+    await t.pump();
+    expect(coach(t), contains('no guess limit here'));
+    expect(find.text('that is enough'), findsNothing);
+    await t.tap(find.text('skip tutorial'));
+    await t.pump();
+    expect(done, 1);
+  });
+
   testWidgets('x calls onClose', (t) async {
     var closed = 0;
     await open(t, onClose: () => closed++);

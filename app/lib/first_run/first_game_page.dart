@@ -402,7 +402,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
         'swipe the row to clear it, locks too. ⌫ deletes one letter and keeps '
             'locks.${kb ? ' keyboard: shift + ⌫.' : ''}',
       5 => 'stuck? tap the lamp. hints cost lex. medals earn lex.',
-      _ => 'now find the word.',
+      _ => 'now find the word. no guess limit here; a real game has one.',
     };
   }
 
@@ -677,7 +677,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
                 key: const ValueKey('first-pass'),
                 style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
                 onPressed: _finish,
-                child: const Text('that is enough'),
+                child: const Text('skip tutorial'),
               ),
           ],
         ),

@@ -44,6 +44,33 @@ void main() {
     expect(find.text('8 tiles, 5 tries'), findsOneWidget);
   });
 
+  test('the shared note says what else a change changes', () {
+    // a veteran: every mode open, so every sharer is named
+    expect(
+      sharedNote(GameMode.classic),
+      'the word length is one setting for every word mode, the tries one for '
+      'classic, quartet, relay race and geography: a change here changes '
+      'them there too',
+    );
+    expect(
+      sharedNote(GameMode.quartet),
+      endsWith(
+        'the shared letters one for quartet and relay race: a change here '
+        'changes them there too',
+      ),
+    );
+    expect(sharedNote(GameMode.blind), startsWith('the word length is one'));
+    expect(
+      helperOffNote(GameMode.themed),
+      'not shown in geography: the helper is for classic and lockdown',
+    );
+  });
+
+  testWidgets('classic shows the shared note', (tester) async {
+    await show(tester);
+    expect(find.text(sharedNote(GameMode.classic)), findsOneWidget);
+  });
+
   testWidgets('a mode that is not the current one is changed in place', (
     tester,
   ) async {

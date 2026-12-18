@@ -82,7 +82,7 @@ class _LearnPageState extends State<LearnPage> {
 
   /// The mastermind has no answer: the opponent replies as one of the words
   /// still possible would, so nothing is shown or named.
-  bool get _mastermind => appState.mode == GameMode.mastermind;
+  bool get _mastermind => appState.learnMode == GameMode.mastermind;
 
   /// In the mastermind a round is this many guesses at most.
   static const int _mastermindGuesses = 5;
@@ -286,7 +286,7 @@ class _LearnPageState extends State<LearnPage> {
         right: reports.where((r) => r.asGoodAsAny).length,
         avgSkill: reports.fold(0.0, (s, r) => s + r.skill) / reports.length,
         hints: hintsUsed,
-        mode: appState.mode,
+        mode: appState.learnMode,
       ),
     );
     if (earned.isNotEmpty) setState(() => _earned = earned);
@@ -385,7 +385,7 @@ class _LearnPageState extends State<LearnPage> {
     move: _move,
     type: _type,
     toggleLock: _toggleLockAtCursor,
-    equations: appState.mode == GameMode.equations,
+    equations: appState.learnMode == GameMode.equations,
   );
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) => _keys.handle(e);
@@ -441,7 +441,7 @@ class _LearnPageState extends State<LearnPage> {
                               ? 'the opponent has no word yet. find the guess '
                                     'that splits the words that fit best'
                               : 'you know the answer. find the guess that cuts '
-                                    'the ${thingOf(appState.mode)} that fit down the most',
+                                    'the ${thingOf(appState.learnMode)} that fit down the most',
                         ),
                         const SizedBox(height: 10),
                         if (!_mastermind)
@@ -567,7 +567,7 @@ class _LearnPageState extends State<LearnPage> {
                   ),
                   LetterKeyboard(
                     letters: _letters,
-                    numberPad: appState.mode == GameMode.equations,
+                    numberPad: appState.learnMode == GameMode.equations,
                     marks: keyMarks,
                     onLetter: _type,
                     onBlank: () => _type(GuessInput.blank),
@@ -683,7 +683,7 @@ class _LearnPageState extends State<LearnPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Caption(
-          '$n ${thingOf(appState.mode, plural: n != 1)} ${n == 1 ? 'fits' : 'fit'} the clues so far',
+          '$n ${thingOf(appState.learnMode, plural: n != 1)} ${n == 1 ? 'fits' : 'fit'} the clues so far',
         ),
         const SizedBox(height: 6),
         Wrap(

@@ -93,7 +93,9 @@ class _ChooseDailiesSheet extends StatelessWidget {
                     child: Text(
                       'the ones you add are on today and in your reminders. a '
                       'daily you hide keeps its streak: it is only off today. '
-                      'you can still play it from here.',
+                      'you can still play it from here. the choice is for '
+                      'the word language in use: each language keeps its '
+                      'own dailies.',
                       style: text.bodySmall?.copyWith(
                         fontSize: 13,
                         height: 1.6,

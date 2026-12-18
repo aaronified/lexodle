@@ -283,7 +283,7 @@ void main() {
     final d = Daily('2026-11-03', 'abcd', length: 4, tries: lockdownTries);
     await open(tester, daily: d);
     expect(find.bySemanticsLabel('$dailyHearts hearts left'), findsOneWidget);
-    expect(find.textContaining('2026-11-03'), findsOneWidget);
+    expect(find.textContaining(dailyDateLabel('2026-11-03')), findsOneWidget);
     await guess(tester, 'qqqq');
     final saved = appState.dailyFor('fr', '2026-11-03', GameMode.lockdown);
     expect(saved?.hearts, dailyHearts - 1);

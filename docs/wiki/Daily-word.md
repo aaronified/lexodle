@@ -33,10 +33,12 @@ all green): what it says to each
 guess is drawn from the date, the language, the number of the guess and the guess itself (from the
 pool of words still possible, as in the random pool), so everyone who makes the same guesses gets
 the same replies, and the daily always uses random pools. The **geography** daily (English only) is
-one five-letter place name with 6 tries, drawn on the places' own curve by the date. Today lists the dailies you chose (from game 4, in the choose sheet opened from today's count row); each row plays that mode's daily. The ones you hid are in the same sheet, where you can still play them. Each mode has its own streak, calendar and best. It is saved as you go, so closing the page
+one five-letter place name with 6 tries, drawn on the places' own curve by the date. Today lists the dailies you chose (from game 4, in the choose sheet opened from today's count row; the choice is per word language, and the sheet says so); each row plays that mode's daily. The ones you hid are in the same sheet, where you can still play them. Each mode has its own streak, calendar and best. It is saved as you go, so closing the page
 cannot reroll it, and it is played once a day.
 
-- **The day** is the calendar date in India (IST, UTC+5:30) for everyone, so the dailies change at the same instant all over the world (18:30 UTC). Today shows the time left.
+- **The day** is the calendar date in India (IST, UTC+5:30) for everyone, so the dailies change at the same instant all over the world (18:30 UTC). Today shows the time left;
+  the first daily's note and a daily's end screen give that instant on your own clock (*23:00 your time*
+  in Paris in winter), and a daily's title and end screen write its date as Today does (*fri 18 dec*).
 - **The clock.** So that the device clock cannot be set to another day, the app asks the server it
   is hosted on for the time (the `Date` header of one request, nothing else, no other service)
   when it starts, and again before opening the daily if the last answer is over ten minutes old.
@@ -46,7 +48,8 @@ cannot reroll it, and it is played once a day.
   still be edited by the person who owns it.
 - **The streak** counts the days in a row on which a daily was solved **in that language and mode**: each
   language and each mode has its own streak and its own calendar (see [Languages](Languages)). A day not played
-  yet does not break it; a day missed does. Today shows each daily with its mode icon in a square (green solved, yellow in progress, red when missed) and a flame with its streak. The you tab has a streak card that swipes between modes: the last seven days, today last, with a green flame for a solved day (two for a double fire), a skull for a lost one and a dim flame for a day not played, and a month view whose arrows go back through the months. A tap on any day up to today opens it: a day played opens as it ended (a finished day is kept, with a blind one's colours; one from before that is played back from the history), and a day missed or left unfinished opens as practice (no streak, statistics, achievements or lex). A **double fire** is a daily solved in three guesses or
+  yet does not break it; a day missed does. The end of a daily shows the streak of its own language and mode as
+  that day left it, so a lost daily shows streak 0. Today shows each daily with its mode icon in a square (green solved, yellow in progress, red when missed) and a flame with its streak. The you tab has a streak card that swipes between modes: the last seven days, today last, with a green flame for a solved day (two for a double fire), a skull for a lost one and a dim flame for a day not played, and a month view whose arrows go back through the months. A tap on any day up to today opens it: a day played opens as it ended (a finished day is kept, with a blind one's colours; one from before that is played back from the history), and a day missed or left unfinished opens as practice (no streak, statistics, achievements or lex). A **double fire** is a daily solved in three guesses or
   fewer, or with every guess at 80 skill or more.
 
 ## Sharing a puzzle

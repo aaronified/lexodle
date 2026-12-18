@@ -36,10 +36,48 @@ class WordInfoView extends StatefulWidget {
 }
 
 class _WordInfoViewState extends State<WordInfoView> {
-  late final Future<WordInfo?> _future = Wiktionary.shared.lookup(
+  late Future<WordInfo?> _future = _lookup();
+
+  Future<WordInfo?> _lookup() => Wiktionary.shared.lookup(
     widget.word,
     widget.language.code,
     widget.language.wikt,
+  );
+
+  /// Looks the word up again after a failure (a failed lookup is not kept,
+  /// so this asks Wiktionary afresh).
+  void _retry() {
+    try {
+      final next = _lookup();
+      setState(() {
+        _future = next;
+      });
+    } catch (e) {
+      appLog.w('wordinfo', 'could not retry the lookup: ${e.runtimeType}');
+    }
+  }
+
+  /// The failure, with the retry a saved word's page has.
+  Widget _failed(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Caption('could not reach wiktionary'),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          key: const ValueKey('wordinfo-retry'),
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 36),
+          ),
+          onPressed: _retry,
+          child: Text(
+            'try the lookup again',
+            style: TextStyle(color: Theme.of(context).colorScheme.primary),
+          ),
+        ),
+      ),
+    ],
   );
 
   /// The word and the bookmark on their own row, for while the entry loads and
@@ -90,7 +128,7 @@ class _WordInfoViewState extends State<WordInfoView> {
         }
         final info = snap.data;
         if (snap.hasError) {
-          return _row(context, const Caption('could not reach wiktionary'));
+          return _row(context, _failed(context));
         }
         if (info == null || info.isEmpty) {
           return _row(

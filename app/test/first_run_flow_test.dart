@@ -208,6 +208,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // the words change with it, not the app
+    expect(find.text('word language'), findsOneWidget);
     expect(find.text('english'), findsOneWidget);
     expect(find.text('deutsch'), findsNothing);
     await tap(tester, '1 more languages');

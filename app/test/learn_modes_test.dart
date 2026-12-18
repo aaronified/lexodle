@@ -206,7 +206,9 @@ void main() {
     appState.lex.veteran = true; // the full learn page is open
     appState.setup(lang: 'en', length: 5, mode: GameMode.classic);
     final routes = onGenerateInitialRoutes('/mastermind/learn/clue');
-    expect(appState.mode, GameMode.mastermind);
+    // learn browses the mode: the free play mode stays as it was (#265)
+    expect(appState.learnMode, GameMode.mastermind);
+    expect(appState.mode, GameMode.classic);
     expect(routes.last.settings.name, '/mastermind/learn/clue');
     // the plain address is the mode in view
     final plain = onGenerateRoute(const RouteSettings(name: '/learn/free'));
