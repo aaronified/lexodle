@@ -1488,8 +1488,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         // the colour a tile shows: the counts' or the player's own in blind
         Mark? markAt(int r, int i) => r < marks.length
             ? (blind
-                  ? (over
-                        // the end reveals the real colours
+                  ? (over && won && r == guesses.length - 1
+                        // the winning guess is all green
                         ? _real(r)[i]
                         : _assist
                         ? pencil.shown(facts, guesses[r], r, i)

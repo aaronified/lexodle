@@ -472,7 +472,7 @@ void main() {
     );
 
     testWidgets(
-      'blind: at the end a wrongly pencilled tile shows the real colour with a red edge',
+      'blind: at the end a wrongly pencilled tile keeps its colour and has a red edge',
       (tester) async {
         final bank = (await tester.runAsync(
           () async => WordBank.load(
@@ -500,14 +500,16 @@ void main() {
                 as BoxDecoration;
         final scheme = Theme.of(tester.element(find.byType(GamePage)))
             .colorScheme;
+        final pencilled = deco(0, 0).color;
         expect(deco(0, 0).border, isNull, reason: 'not over yet');
         await guess(tester, 'prism');
         await tester.pumpAndSettle(const Duration(seconds: 1));
-        // the c shows its real colour (grey) with the red edge
-        expect(deco(0, 0).color, markColors(scheme, Mark.absent).$1);
+        // the c keeps the colour the player gave it, with the red edge
+        expect(deco(0, 0).color, pencilled);
+        expect(pencilled, isNot(markColors(scheme, Mark.absent).$1));
         expect((deco(0, 0).border as Border).top.color, scheme.error);
         // a tile left plain has no red edge
-        expect(deco(0, 1).border, isNull);
+        expect((deco(0, 1).border as Border?)?.top.color, isNot(scheme.error));
       },
     );
 

@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Blind games: the finished board keeps the player's own colours
+  The end board no longer shows the real colour of every tile: it keeps what the player pencilled or the counts fixed, a tile left plain stays plain, and the winning guess is all green. A pencilled colour that was wrong still has its red edge and soft glow.
+
 - The answer is looked up without naming it
   The answer is no longer looked up while a game is played: only the words the colours still allow are, so the requests show nothing the clues did not (at most ten, in a random order), and the answer's own entry is fetched at the end if it was not among them
 
