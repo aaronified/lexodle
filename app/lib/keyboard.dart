@@ -790,7 +790,7 @@ class _HaloText extends StatelessWidget {
 
   var above = 0;
   while (fit(extra.length - above) == null) {
-    above += 10;
+    above = min(above + 10, extra.length);
   }
   final rest = extra.sublist(above);
   final (s, t) = fit(rest.length)!;

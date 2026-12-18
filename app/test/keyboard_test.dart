@@ -255,6 +255,12 @@ void planExtrasTests() {
       final p = planExtras(l(15), 1);
       expect((p.above.length, p.sides.length, p.tucked.length), (10, 4, 1));
     });
+    test('nine and ten letters make one row above, and it ends', () {
+      for (final n in [9, 10]) {
+        final p = planExtras(l(n), 1);
+        expect((p.above.length, p.sides.length, p.tucked.length), (n, 0, 0));
+      }
+    });
     test('an unused base letter gives a second free slot', () {
       final p = planExtras(l(8), 2);
       expect((p.above.length, p.sides.length, p.tucked.length), (0, 6, 2));
