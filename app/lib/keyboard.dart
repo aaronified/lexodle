@@ -98,16 +98,34 @@ class LetterKeyboard extends StatelessWidget {
     final tones = tonesOf(context);
     // on a phone the keys are taller and wider (the keys of the phone's own
     // keyboard are about this size), with the letters bigger
-    final keyHeight = phone ? 58.0 : 46.0;
+    final keyHeight = phone ? 56.0 : 46.0;
     final gap = phone ? 2.0 : 2.5;
     const base = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
     final extra = letters.where((l) => !base.join().contains(l)).toList()
       ..sort();
     final rows = <List<String>>[
       for (final r in base) r.split('').where(letters.contains).toList(),
-      for (var i = 0; i < extra.length; i += 10)
-        extra.sublist(i, min(i + 10, extra.length)),
     ];
+    // The space row: the same number of extra letters on each side of the
+    // space, 0 to 3 (see [planExtras]).
+    var sides = <String>[];
+    if (onBlank == null) {
+      for (var i = 0; i < extra.length; i += 10) {
+        rows.add(extra.sublist(i, min(i + 10, extra.length)));
+      }
+    } else {
+      final free =
+          1 + base.join().split('').where((l) => !letters.contains(l)).length;
+      final plan = planExtras(extra, free);
+      for (var i = 0; i < plan.above.length; i += 10) {
+        rows.add(plan.above.sublist(i, min(i + 10, plan.above.length)));
+      }
+      for (var i = 0; i < plan.tucked.length; i++) {
+        rows[const [1, 0, 2][min(i, 2)]].add(plan.tucked[i]);
+      }
+      sides = plan.sides;
+    }
+    final perSide = sides.length ~/ 2;
     // the enter key, greyed out when it cannot be used
     final enterTap = enterEnabled ? onEnter : () {};
     final enterColors = enterEnabled
@@ -130,7 +148,6 @@ class LetterKeyboard extends StatelessWidget {
       (double, double)? chance,
       Haptic feel = Haptic.key,
       void Function(int by)? drag,
-      bool space = false,
     }) {
       // a single letter, digit or sign shows a popup; enter, delete, the space and
       // the words on the action keys do not
@@ -198,7 +215,7 @@ class LetterKeyboard extends StatelessWidget {
         onLongPress: long,
         borderRadius: BorderRadius.circular(radiusInner),
         child: Container(
-          height: space ? 50 : keyHeight,
+          height: keyHeight,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: fill,
@@ -307,11 +324,7 @@ class LetterKeyboard extends StatelessWidget {
                 ),
                 // the space: a tap is a blank, a drag along it moves the cursor
                 if (onBlank != null)
-                  Row(
-                    children: [
-                      key('_', onBlank!, flex: 4, drag: onCursor, space: true),
-                    ],
-                  ),
+                  Row(children: [key('_', onBlank!, flex: 4, drag: onCursor)]),
               ],
             ),
           ),
@@ -361,9 +374,31 @@ class LetterKeyboard extends StatelessWidget {
           if (onBlank != null)
             Row(
               children: [
-                const Spacer(flex: 20),
-                key('_', onBlank!, flex: 6, drag: onCursor, space: true),
-                const Spacer(flex: 20),
+                // the space is never wider than 6 keys; 3 + 3 letters leave 4
+                if (perSide < 2) Spacer(flex: (10 - 2 * perSide - 6) * 5),
+                for (final l in sides.take(perSide))
+                  key(
+                    faces(l),
+                    () => onLetter(l),
+                    mark: marks[l],
+                    quad: quadMarks[l],
+                    chance: chances[l],
+                  ),
+                key(
+                  '_',
+                  onBlank!,
+                  flex: min(6, 10 - 2 * perSide) / 1,
+                  drag: onCursor,
+                ),
+                for (final l in sides.skip(perSide))
+                  key(
+                    faces(l),
+                    () => onLetter(l),
+                    mark: marks[l],
+                    quad: quadMarks[l],
+                    chance: chances[l],
+                  ),
+                if (perSide < 2) Spacer(flex: (10 - 2 * perSide - 6) * 5),
               ],
             ),
         ],
@@ -734,5 +769,34 @@ class _HaloText extends StatelessWidget {
         Shadow(color: halo.withValues(alpha: .7), blurRadius: 5),
       ],
     ),
+  );
+}
+
+/// Where a language's extra letters (accents) go on the keyboard. The space row
+/// fills first: up to 3 letters on each side of the space. An odd letter left
+/// over is tucked into a free place of the three letter rows (the tenth of the
+/// second row, or the place of a letter the language never uses). When that is
+/// not enough, rows of up to 10 are built above the space row.
+({List<String> above, List<String> sides, List<String> tucked}) planExtras(
+  List<String> extra,
+  int free,
+) {
+  (int, int)? fit(int n) {
+    for (final s in const [6, 4, 2, 0]) {
+      if (s <= n && n - s <= free) return (s, n - s);
+    }
+    return null;
+  }
+
+  var above = 0;
+  while (fit(extra.length - above) == null) {
+    above += 10;
+  }
+  final rest = extra.sublist(above);
+  final (s, t) = fit(rest.length)!;
+  return (
+    above: extra.sublist(0, above),
+    sides: rest.sublist(0, s),
+    tucked: rest.sublist(s),
   );
 }

@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Accent keyboards: the space key is balanced and the keys are one height
+  The accented letters go beside the space key, the same number on each side (up to 3), and an odd one is tucked into a free place of the letter rows; what does not fit forms one row above, as before. The space key is never wider than before, every key including the space key is 56 px high instead of 58 (the space key was 50), and most accented languages lose a row, so the board shows one more row.
+
 - Docs: the screenshots show Android's status bar and gesture handle
   Every phone screenshot in the readme and the wiki has the status bar and the gesture handle drawn on it, and the app laid out between them, as on a phone.
 

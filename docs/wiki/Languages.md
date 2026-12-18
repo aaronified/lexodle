@@ -9,6 +9,7 @@ en.wiktionary.org).
 
 Each language's keyboard has a to z and the letters that language itself has, and its word lists hold only words
 made of them (from 14 December 2026; see [Word lists](Word-lists)).
+The extra letters sit beside the space key, the same number on each side (up to 3); an odd one is tucked into a free place of the letter rows, and what does not fit makes one row above the space key.
 
 In you, the languages row ticks the languages you play: the ticked ones are the stops of every language slider, and at least one stays ticked.
 
