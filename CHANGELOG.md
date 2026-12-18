@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Docs: the screenshots show Android's status bar and gesture handle
+  Every phone screenshot in the readme and the wiki has the status bar and the gesture handle drawn on it, and the app laid out between them, as on a phone.
+
 - Blind games: the finished board keeps the player's own colours
   The end board no longer shows the real colour of every tile: it keeps what the player pencilled or the counts fixed, a tile left plain stays plain, and the winning guess is all green. A pencilled colour that was wrong still has its red edge and soft glow.
 

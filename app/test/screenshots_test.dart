@@ -6,8 +6,11 @@
 //
 // (PowerShell: $env:LEXODLE_SCREENSHOTS = 1.) The PNGs are written to
 // docs/screenshots/ at the top of the repository. The player is a veteran, so
-// every tab, mode and row is open; each game shows its timer at 1:23.
+// every tab, mode and row is open; each game shows its timer at 1:23. Every
+// screen has Android's status bar and gesture handle drawn on it
+// (test/support/system_bars.dart), and the app lays itself out between them.
 import 'choice_helpers.dart';
+import 'support/system_bars.dart';
 
 import 'dart:io';
 import 'dart:math';
@@ -141,6 +144,14 @@ void main() {
   }) async {
     t.view.physicalSize = phone * 2;
     t.view.devicePixelRatio = 2;
+    // Android's bars take the top and the bottom of the screen: the app is
+    // told so, and lays itself out between them
+    const bars = FakeViewPadding(
+      top: systemBarTop * 2,
+      bottom: systemBarBottom * 2,
+    );
+    t.view.padding = bars;
+    t.view.viewPadding = bars;
     addTearDown(t.view.reset);
     _now = Duration.zero;
     SharedPreferences.setMockInitialValues({'seenHowTo': true});
@@ -285,9 +296,16 @@ void main() {
     print('wrote ${file.path} (${file.lengthSync()} bytes)');
   }
 
-  Widget framed(GlobalKey key, Widget home) => RepaintBoundary(
+  /// [app] as a phone shows it, with Android's bars over it (the app is dark,
+  /// so their ink is light), under the boundary [key] the picture is taken of.
+  Widget phoneScreen(GlobalKey key, Widget app) => RepaintBoundary(
     key: key,
-    child: MaterialApp(
+    child: SystemBars(child: app),
+  );
+
+  Widget framed(GlobalKey key, Widget home) => phoneScreen(
+    key,
+    MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.dark),
       darkTheme: buildTheme(Brightness.dark),
@@ -341,7 +359,7 @@ void main() {
     // the tests' config starts on the old home page; the app is always the shell
     appState.newUi = true;
     final key = GlobalKey();
-    await t.pumpWidget(RepaintBoundary(key: key, child: const LexodleApp()));
+    await t.pumpWidget(phoneScreen(key, const LexodleApp()));
     await t.pumpAndSettle();
     if (tab != null) {
       await t.tap(
@@ -563,10 +581,7 @@ void main() {
     t.view.physicalSize = phone * 2;
     final key = GlobalKey();
     await t.pumpWidget(
-      RepaintBoundary(
-        key: key,
-        child: const LexodleApp(initialRoute: Routes.settings),
-      ),
+      phoneScreen(key, const LexodleApp(initialRoute: Routes.settings)),
     );
     await t.pumpAndSettle();
     await shot(t, key, 'settings');
@@ -822,10 +837,7 @@ void main() {
     t.view.physicalSize = phone * 2;
     final key = GlobalKey();
     await t.pumpWidget(
-      RepaintBoundary(
-        key: key,
-        child: const LexodleApp(initialRoute: Routes.modeSettings),
-      ),
+      phoneScreen(key, const LexodleApp(initialRoute: Routes.modeSettings)),
     );
     await t.pumpAndSettle();
     await shot(t, key, 'mode-settings');
@@ -848,10 +860,7 @@ void main() {
     t.view.physicalSize = phone * 2;
     final key = GlobalKey();
     await t.pumpWidget(
-      RepaintBoundary(
-        key: key,
-        child: const LexodleApp(initialRoute: Routes.reminders),
-      ),
+      phoneScreen(key, const LexodleApp(initialRoute: Routes.reminders)),
     );
     await t.pumpAndSettle();
     await shot(t, key, 'reminders');
