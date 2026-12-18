@@ -154,6 +154,49 @@ void main() {
       expect(appState.history.games, hasLength(1));
     });
 
+    testWidgets('replay starts the next game with its time back at the limit', (
+      tester,
+    ) async {
+      await load(tester);
+      await show(tester, limit: const Duration(minutes: 1));
+      await guess(tester, wrong(tester));
+      await wait(tester, 61);
+      await tester.pumpAndSettle();
+      expect(find.text('time is up'), findsOneWidget);
+      await tester.ensureVisible(find.text('replay'));
+      await tester.tap(find.text('replay'));
+      // (a double tap is listened for around it: the tap lands after its wait)
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.byType(LetterKeyboard), findsOneWidget);
+      expect(pillText(tester).data, '1:00');
+      // not counting until the first key, then counting down again
+      await wait(tester, 5);
+      expect(pillText(tester).data, '1:00');
+      await key(tester, 'a');
+      await wait(tester, 7);
+      expect(pillText(tester).data, '0:53');
+    });
+
+    testWidgets('a quartet replay starts its time from zero', (tester) async {
+      await load(tester, mode: GameMode.quartet);
+      await show(tester, limit: const Duration(minutes: 1), multi: true);
+      await key(tester, 'a');
+      await wait(tester, 70);
+      await tester.pumpAndSettle();
+      expect(find.text('time is up'), findsOneWidget);
+      await tester.ensureVisible(find.text('replay'));
+      await tester.tap(find.text('replay'));
+      // (a double tap is listened for around it: the tap lands after its wait)
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.byType(LetterKeyboard), findsOneWidget);
+      expect(pillText(tester).data, '1:00');
+      await key(tester, 'a');
+      await wait(tester, 10);
+      expect(pillText(tester).data, '0:50');
+    });
+
     testWidgets('a saved game past the limit opens over, recorded once', (
       tester,
     ) async {

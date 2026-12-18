@@ -1280,8 +1280,8 @@ class FlatTabBar extends StatelessWidget {
 }
 
 /// What floats over the foot of the boards of a game, above the keyboard: the
-/// hints bought ([picks]), the [status] (the tries left, plain text with a deep
-/// shadow) and under it the [pills] (the timer and the hint pill, each with its
+/// hints bought ([picks]), the [status] (the tries left, plain flat text, with
+/// no glow: only a tight halo in the page colour) and under it the [pills] (the timer and the hint pill, each with its
 /// own float shadow), in a field with no background of its own: only a fade of
 /// the page colour so the text reads over the tiles behind it. The boards run
 /// on under it, so they need [BoardFloat.room] below their last row.
@@ -1326,16 +1326,9 @@ class _BoardFloatState extends State<BoardFloat> {
       }
     });
     final c = Theme.of(context).colorScheme;
-    final shadows = [
-      Shadow(color: c.surface, blurRadius: 3),
-      Shadow(color: c.surface, blurRadius: 10),
-      Shadow(color: c.shadow.withValues(alpha: .9), blurRadius: 3),
-      Shadow(
-        color: c.shadow.withValues(alpha: .85),
-        blurRadius: 10,
-        offset: const Offset(0, 2),
-      ),
-    ];
+    // a tight halo in the page colour: it reads over the tiles behind it, and
+    // shows no blurry glow on the flat page
+    final shadows = [Shadow(color: c.surface, blurRadius: 3)];
     return DecoratedBox(
       key: _key,
       decoration: BoxDecoration(

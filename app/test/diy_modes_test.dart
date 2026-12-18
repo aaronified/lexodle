@@ -301,7 +301,9 @@ void main() {
       await open(tester);
       expect(find.byKey(const ValueKey('mode-filter')), findsNothing);
       expect(choiceShows('mode-slider', 'classic'), isFalse);
-      expect(find.text('make your own'), findsOneWidget);
+      // the page is named diy, as its row in you
+      expect(find.text('diy'), findsOneWidget);
+      expect(find.text('make your own'), findsNothing);
       // the defaults
       expect(on(tester, 'board-classic'), isTrue);
       expect(on(tester, 'rules-classic'), isTrue);

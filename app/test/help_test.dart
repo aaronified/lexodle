@@ -55,6 +55,15 @@ void main() {
       }
     });
 
+    test('mastermind: no limit in free play, the tries of its daily', () {
+      final rules = modeHelp(GameMode.mastermind)
+          .firstWhere((s) => s.heading == 'the rules')
+          .lines
+          .join(' ');
+      expect(rules, contains('no limit in free play'));
+      expect(rules, contains('$mastermindDailyTries tries'));
+    });
+
     test('blind locks by its counts, the others by the guesses', () {
       String locks(GameMode m) =>
           modeHelp(m).firstWhere((s) => s.heading == 'locks').lines.join(' ');

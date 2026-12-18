@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'motion.dart';
 
 import 'app_log.dart';
+import 'daily.dart' show dailyTriesOf;
 import 'ladder.dart';
 import 'main.dart';
 import 'mode_wheel.dart' show modeIconName;
@@ -184,10 +185,15 @@ class _ChooseDailiesSheet extends StatelessWidget {
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     final on = chosen.contains(m);
     final tail = streak > 0 ? ' · streak $streak' : '';
+    // the mode's line is of free play: a daily has its tries (the mastermind
+    // has no limit in free play, and 6 tries in its daily)
+    final about = m.endless
+        ? '${m.sub.split(' · ').first} · ${dailyTriesOf(m)} tries'
+        : m.sub;
     final sub = !open
-        ? '${m.sub} · not open yet'
+        ? '$about · not open yet'
         : on
-        ? '${m.sub}$tail'
+        ? '$about$tail'
         : 'hidden$tail';
     final play = this.play;
     final first = index == 0;

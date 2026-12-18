@@ -476,4 +476,24 @@ void main() {
       expect(w('words'), isNull);
     });
   });
+
+  testWidgets('the status over the boards has no blurry glow', (t) async {
+    await t.pumpWidget(
+      _app(
+        const BoardFloat(
+          status: Text('5 tries left'),
+          pills: SizedBox(height: 44),
+        ),
+      ),
+    );
+    final style = DefaultTextStyle.of(t.element(find.text('5 tries left')))
+        .style;
+    final surface = Theme.of(t.element(find.text('5 tries left')))
+        .colorScheme
+        .surface;
+    for (final s in style.shadows ?? const <Shadow>[]) {
+      expect(s.color, surface);
+      expect(s.blurRadius, lessThanOrEqualTo(3));
+    }
+  });
 }

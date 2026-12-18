@@ -434,12 +434,16 @@ class _WordsPageState extends State<WordsPage> {
         final i = k.indexOf('\t');
         return _saved(k.substring(0, i), k.substring(i + 1));
       }).length;
-      summary = '${won.length} words won · $savedHere saved';
+      summary =
+          '${won.length} ${won.length == 1 ? 'word' : 'words'} won · '
+          '$savedHere saved';
     } else if (sel != 'places') {
       final won = _cKeys(col, sel);
       final savedHere = won.where((w) => _saved(sel, w)).length;
       final name = (_langByCode?[sel]?.name ?? sel).toLowerCase();
-      summary = '${won.length} words won in $name · $savedHere saved here';
+      summary =
+          '${won.length} ${won.length == 1 ? 'word' : 'words'} won in $name · '
+          '$savedHere saved here';
     }
 
     final slider = ChoiceSlider<String>(

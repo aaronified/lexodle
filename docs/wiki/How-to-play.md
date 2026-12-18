@@ -41,7 +41,8 @@ each mode's own), which you change per mode without switching to it. The daily n
 
 ## Getting started
 
-The first launch asks for a language and a theme, then plays a first game with lessons. After that
+The first launch asks for a language and a theme, then plays a first game with lessons; a screen
+after it says where to play it again: the learn tab, **how to play classic**. After that
 the app opens up one thing at a time, by the number of games you have played (a veteran has all of
 it from the start):
 
@@ -127,8 +128,8 @@ worked out; nothing scores by those notes. Each tile keeps its own colour: penci
 changes another, even the same letter in another row. A red dot on a tile shows a colour that cannot be
 true: more greens than the row's counts, two letters green at one place, a letter grey in one guess and
 yellow or green in another, or a green and a grey of one letter at one place. A mismatch between tiles is told by the dot and left for you to settle.
-**Make your own** (the **diy** row
-in you, in every mode but mastermind) lets you type a word (in the language's word list; four words for a quartet or a
+**Diy** (the **diy** row
+in you, and the page of that name, in every mode but mastermind) lets you type a word (in the language's word list; four words for a quartet or a
 relay race, an equation, a place), choose the language, the length, the tries or the hearts, and a
 time limit (1 min, 5 min or none), and gives a link
 that anyone can open to play your word as practice; it is listed in the history as not scored, and
@@ -214,7 +215,8 @@ chose is still waiting.
 
 Every game has a timer, a pill with a clock left of the keyboard (`m:ss`). It starts at the first
 key you press and stops when the game ends. It does not count the time the app is in the
-background, and a game you resume keeps its time. The game over screen shows the time of the game
+background, and a game you resume keeps its time. The replay button at the end of a free play game
+starts the next one with its timer back at 0:00. The game over screen shows the time of the game
 (`time m:ss`) under its title, as does its review, which also gives the time of each step. The history
 shows the time of each game beside its result. Games played before have no time, and no step times.
 

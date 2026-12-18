@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_log.dart';
+import '../daily.dart' show mastermindDailyTries;
 import '../main.dart' show appState;
 import '../mode_wheel.dart';
 import '../modes.dart';
@@ -28,7 +29,9 @@ const _rule = <GameMode, String>{
   GameMode.blind:
       'you see how many letters are right, and how many are elsewhere.',
   GameMode.equations: 'digits and signs are the tiles. a true sum with one =.',
-  GameMode.mastermind: 'no word is chosen. each reply fits a word still possible. no limit on tries.',
+  GameMode.mastermind:
+      'no word is chosen. each reply fits a word still possible. no limit on '
+      'tries in free play; the daily gives you $mastermindDailyTries.',
 };
 
 /// A swipeable card per mode (classic is left out: the player just played it).

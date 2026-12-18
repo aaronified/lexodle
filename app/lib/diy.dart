@@ -631,7 +631,7 @@ class _DiyPageState extends State<DiyPage> {
       onKeyEvent: (_, e) => _keys.handle(e),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('make your own'),
+          title: const Text('diy'),
           actions: [const SettingsButton()],
         ),
         body: SafeArea(

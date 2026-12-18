@@ -27,7 +27,7 @@ in the colours that board showed for each of them; any row can be corrected by t
 
 ## Learn mode
 
-**Learn** is a tab (from game 1; until game 24 it holds only a how to play for each open mode, a short lesson of the rules and the screen). From game 24 the learn home holds a strategy
+**Learn** is a tab (from game 1; until game 24 it holds only a how to play for each open mode, a short lesson of the rules and the screen; from the second guess, **got it** hides the tip shown and the lesson goes on). From game 24 the learn home holds a strategy
 guide for the mode, the how-to-play lesson, the opening and the styles lessons (for classic, blind and mastermind also how to master and guess the best, a quiz of four guesses), five drills
 (read the clue, practise a word, choose the best, closing, three words) and *my words*. Each drill
 shows how it has been going in the language and length you chose (a row of blocks for the skill of

@@ -78,7 +78,8 @@ Future<LessonBank> loadLessonBank(GameMode mode) async {
 /// Learn drills are about playing better). It looks like the real game screen
 /// of the mode, with no guess count and no tries limit. Finishing it marks the
 /// mode taught and calls [onDone] once; the X calls [onDone] once too, without
-/// marking. Nothing else is saved.
+/// marking. Before the end, "got it" only hides the tip shown (and marks the
+/// mode taught): the lesson goes on. Nothing else is saved.
 class ModeLessonPage extends StatefulWidget {
   const ModeLessonPage({super.key, required this.mode, required this.onDone});
 
@@ -105,6 +106,9 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
   LetterFix? _fix;
   String _fixTried = '';
   bool _fixLearned = false;
+
+  /// The tip "got it" hid; a new tip shows again.
+  String? _dismissed;
 
   GameMode get _mode => widget.mode;
 
@@ -521,9 +525,9 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
   }
 
   Widget _coach(ColorScheme c, LessonGame g) {
-    final line = _line;
+    final line = g.done || _line != _dismissed ? _line : '';
     final bad = _invalid != null || _message.isNotEmpty;
-    final gotIt = g.done || g.made >= 2;
+    final gotIt = g.done || (g.made >= 2 && line.isNotEmpty);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
@@ -561,8 +565,10 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
                         style: TextButton.styleFrom(
                           minimumSize: const Size(44, 44),
                         ),
-                        onPressed: () =>
-                            _guard('finish', () => _end(taught: true)),
+                        onPressed: () => _guard('hide the tip', () {
+                          appState.markTaught(_mode);
+                          setState(() => _dismissed = line);
+                        }),
                         child: const Text('got it'),
                       ),
               ),
