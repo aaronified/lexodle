@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Blind games: the finished board keeps the player's own colours
+  The end board no longer shows the real colour of every tile: it keeps what the player pencilled or the counts fixed, a tile left plain stays plain, and the winning guess is all green. A pencilled colour that was wrong still has its red edge and soft glow.
+
 - After the first game: replay it from learn, how to play classic
   It used to point at a help icon on the you tab, which does not replay the game
 

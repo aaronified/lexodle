@@ -78,7 +78,7 @@ A tile with no colour carries a small dot in the corner when its letter is colou
 
 ### At the end
 
-The finished board shows the real colour of every tile. A tile whose pencilled colour was not the real one has a red edge and a soft red glow; a tile left plain, or pencilled right, does not. The red dots and the plain-tile dots are gone by then.
+The finished board keeps the colours the player gave it (pencilled, or fixed by the counts); a tile left plain stays plain, and the winning guess is all green. A tile whose pencilled colour was not the real one has a red edge and a soft red glow. The red dots and the plain-tile dots are gone by then.
 
 ## In learn mode
 

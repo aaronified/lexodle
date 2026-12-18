@@ -541,7 +541,7 @@ void main() {
     });
 
     testWidgets(
-      'a blind daily seen later shows the real colours it ended with',
+      'a blind daily seen later shows the colours the player gave it',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(420, 1700));
         await appState.load();
@@ -591,23 +591,18 @@ void main() {
         // the player colours a tile of the first row, then solves the day
         await tester.tap(find.byKey(const ValueKey('tile-0-0')));
         await tester.pump();
-        expect(fill(0, 0), isNotNull);
+        final own = fill(0, 0);
+        expect(own, isNotNull);
         await type(daily.answer);
         await tester.pumpAndSettle();
         expect(find.textContaining('solved in 2'), findsOneWidget);
-        // the end shows the real colour, whatever was pencilled
-        final scheme = Theme.of(tester.element(find.byType(GamePage)))
-            .colorScheme;
-        final real = markColors(
-          scheme,
-          evaluate(daily.answer, wrong, plain: true)[0],
-        ).$1;
-        expect(fill(0, 0), real);
+        // the end keeps the player's colours
+        expect(fill(0, 0), own);
         await tester.pumpWidget(const SizedBox());
         await open();
         await tester.pumpAndSettle();
         expect(find.textContaining('solved in 2'), findsOneWidget);
-        expect(fill(0, 0), real);
+        expect(fill(0, 0), own);
       },
     );
 
