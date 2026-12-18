@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Blind help: says which tiles colour and which move the cursor
+  How to play in a blind game said both "tap a letter to colour it" and "tap a tile to move the cursor". It now says a tile of a past guess is coloured and a tile of your row moves the cursor.
+
 - Review: the help of skill, luck, risk and bits is lowercase
   The explanations a pill and an info dot of the review open, and the risk line, are lowercase like the rest of the app; the one-letter names (H, N, guess A) keep their capitals. Nothing is reordered.
 

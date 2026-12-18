@@ -73,7 +73,7 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       ]),
     if (blind)
       const HelpSection('pencil', [
-        'tap a letter to colour it.',
+        'tap a tile of a past guess to colour it.',
         'ctrl does it under the cursor.',
       ], crop: 'pencil'),
     if (blind)
@@ -85,7 +85,7 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       ]),
     const HelpSection('typing', [
       'type, or tap the keys.',
-      'tap a tile to move the cursor.',
+      'tap a tile of your row to move the cursor.',
       'drag the space key to move it.',
       'backspace or delete clears a tile.',
     ]),
