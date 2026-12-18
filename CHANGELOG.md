@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Typing a whole word past a locked letter no longer shifts the rest along
+  A letter typed just as the cursor passes a locked letter (a green in lockdown, or a letter you locked), and the same as it, steps over it, so pudgy typed in full with its p locked stays pudgy instead of becoming ppudg. Typing round the locked letters works as before.
+
 - A quartet end sheet no longer shows two rows called four at once
   The top level of the quartet fastest time is now called four in a trice, so a fast quartet won in six guesses lists it apart from the one-time four at once.
 

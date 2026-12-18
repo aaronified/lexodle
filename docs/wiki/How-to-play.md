@@ -95,7 +95,9 @@ submitted, so it never reaches the scoring.
 Double tap a tile to lock its letter, and double tap it again to unlock it. On a keyboard, select a
 tile (click it, or use the arrow keys) and tap the shift key: it locks the letter, and tapping shift
 again unlocks it. Shift held to type a capital does nothing. The next guess starts with the locked
-letters in place, and a locked letter is skipped when you type or press backspace. The how to play
+letters in place, and a locked letter is skipped when you type or press backspace. You can also
+type the whole word, locked letters and all: a letter typed just as the cursor passes a locked one,
+and the same as it, steps over it instead of being written in the next slot. The how to play
 of each mode (in learn, and the help button of a game) shows how they work.
 
 ## Modes
