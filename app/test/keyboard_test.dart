@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/keyboard.dart';
 
 void main() {
+  planExtrasTests();
   chanceKeyTests();
   const latin = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -227,5 +228,42 @@ void chanceKeyTests() {
     expect(fill('a'), lessThan(.9));
     expect(fill('b'), closeTo(1, .01));
     expect(fill('c'), closeTo(.6, .01));
+  });
+}
+
+void planExtrasTests() {
+  List<String> l(int n) =>
+      List.generate(n, (i) => String.fromCharCode(0xe0 + i));
+  group('planExtras', () {
+    test('even counts of 6 or fewer sit beside the space', () {
+      final p = planExtras(l(4), 1);
+      expect((p.above.length, p.sides.length, p.tucked.length), (0, 4, 0));
+    });
+    test('an odd count tucks one letter into the letter rows', () {
+      final p = planExtras(l(5), 1);
+      expect((p.above.length, p.sides.length, p.tucked.length), (0, 4, 1));
+    });
+    test('seven is 3 | 3 and one tucked', () {
+      final p = planExtras(l(7), 1);
+      expect((p.above.length, p.sides.length, p.tucked.length), (0, 6, 1));
+    });
+    test('nine with one free slot builds a row above', () {
+      final p = planExtras(l(9), 1);
+      expect((p.above.length, p.sides.length, p.tucked.length), (9, 0, 0));
+    });
+    test('fifteen is a row of ten, 2 | 2 and one tucked', () {
+      final p = planExtras(l(15), 1);
+      expect((p.above.length, p.sides.length, p.tucked.length), (10, 4, 1));
+    });
+    test('nine and ten letters make one row above, and it ends', () {
+      for (final n in [9, 10]) {
+        final p = planExtras(l(n), 1);
+        expect((p.above.length, p.sides.length, p.tucked.length), (n, 0, 0));
+      }
+    });
+    test('an unused base letter gives a second free slot', () {
+      final p = planExtras(l(8), 2);
+      expect((p.above.length, p.sides.length, p.tucked.length), (0, 6, 2));
+    });
   });
 }
