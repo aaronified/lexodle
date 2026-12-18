@@ -74,7 +74,12 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _showChanges(BuildContext context) async {
     try {
       final lines = await loadChangelog();
-      if (lines.isEmpty || !context.mounted) return;
+      if (!context.mounted) return;
+      // a build with no list (the web app) says so instead of doing nothing
+      if (lines.isEmpty) {
+        showToast(context, noChangelogText);
+        return;
+      }
       showChangelog(context, lines);
     } catch (e) {
       appLog.w('changelog', 'whats new failed ${e.runtimeType}');

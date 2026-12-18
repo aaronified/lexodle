@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- What's new says so when a build has no list of changes
+  Only a release carries the list of changes; the web app is built without it, so the row did nothing. It now says "no list of changes comes with this build", and a list that cannot be read is logged.
+
 - Achievements: the counts say what they count
   A row said "1/4" and "×1" with no words. It now says "1/4 levels", and "done 1×" for how often the top level reached was done.
 

@@ -32,7 +32,8 @@ the pages they open (not of a game or a lesson).
   has touch (vibrate on press, sound), reminders, and *squish past rows* (quartet and relay: guessed rows
   shrink to thin strips; off keeps them full size). **Backup** saves and restores everything; **updates**
   (Android) checks for a new version; **openings** downloads the faster openings (phone); **log** is the
-  app's log; **support** and **about** have the donation button, what's new and licences. A chip is
+  app's log; **support** and **about** have the donation button, what's new (the changes of the
+  installed release; a build with no list, such as the web app, says so) and licences. A chip is
   missing when its section does not apply on your device. Each opens at its step (see below). The
   settings button opens one page: a second tap while it is open adds no second page.
 
