@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'daily.dart' show mastermindDailyTries;
 import 'hearts.dart';
 import 'logic.dart';
 import 'modes.dart';
@@ -54,7 +55,8 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
     GameMode.mastermind => const HelpSection('the rules', [
       'no word is chosen.',
       'each reply fits a word still possible.',
-      'guess the one left. no limit.',
+      'guess the one left.',
+      'no limit in free play. the daily gives $mastermindDailyTries tries.',
     ], crop: 'reply'),
     GameMode.themed => const HelpSection('the rules', [
       'the words are places.',

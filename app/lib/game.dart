@@ -625,6 +625,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  /// The replay of free play: a new game, its time from zero.
+  void _replayFree() {
+    try {
+      _timer.reset();
+    } catch (e) {
+      appLog.w('timer', 'could not reset the time: ${e.runtimeType}');
+    }
+    setState(_reset);
+  }
+
   void _reset() {
     // the mastermind has no answer: it is whichever word is left at the end
     answer = mastermind
@@ -1947,7 +1957,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             ),
           ),
           // a daily is played once: the next word comes tomorrow
-          if (_daily == null) _smallButton('replay', () => setState(_reset)),
+          if (_daily == null) _smallButton('replay', _replayFree),
         ],
       ),
       child: Column(
@@ -2016,7 +2026,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       : _status(c);
 
   /// What floats over the foot of the boards, above the keyboard: the hints
-  /// bought, the status (the tries left, in plain text with a deep shadow), and
+  /// bought, the status (the tries left, in plain flat text), and
   /// under it the timer and the hint pill, each with its own float shadow.
   Widget _floating(ColorScheme c) {
     final hintable = _hintable;

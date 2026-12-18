@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../app_log.dart';
 import '../ui.dart';
 
-/// Tells the player where the first game lives now: the you tab, the help
-/// icon at the top right. Shown after the first game and after any mode
+/// Tells the player where the first game lives now: the learn tab, how to
+/// play classic. Shown after the first game and after any mode
 /// lesson, whichever way it is left. No bottom tab bar.
 class GatewayPage extends StatelessWidget {
   const GatewayPage({super.key, required this.onOkay, required this.onReplay});
@@ -37,7 +37,7 @@ class GatewayPage extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                'open you, then tap the help icon at the top right.',
+                'open learn, then tap how to play classic.',
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.7,
@@ -59,14 +59,17 @@ class GatewayPage extends StatelessWidget {
                 child: Row(
                   children: [
                     const Text(
-                      'you',
+                      'learn',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const Spacer(),
-                    TablerIcon('info-circle', size: 26, color: c.primary),
+                    Text(
+                      'how to play classic',
+                      style: TextStyle(fontSize: 14, color: c.primary),
+                    ),
                   ],
                 ),
               ),

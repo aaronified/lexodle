@@ -19,6 +19,12 @@ void main() {
     expect([okay, replay], [1, 1]);
   });
 
+  testWidgets('gateway points at learn, not a help icon', (t) async {
+    await t.pumpWidget(_wrap(GatewayPage(onOkay: () {}, onReplay: () {})));
+    expect(find.textContaining('how to play classic'), findsWidgets);
+    expect(find.textContaining('help icon'), findsNothing);
+  });
+
   testWidgets('offer buttons fire', (t) async {
     var yes = 0, no = 0;
     await t.pumpWidget(

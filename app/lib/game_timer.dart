@@ -88,6 +88,19 @@ class GameTimer extends ChangeNotifier with WidgetsBindingObserver {
     if (!_disposed) notifyListeners();
   }
 
+  /// Back to zero and not started, for a new game on the same screen (the
+  /// replay of free play): the next key starts it again.
+  void reset() {
+    if (_disposed) return;
+    _halt();
+    _base = 0;
+    _banked = 0;
+    _started = false;
+    _stopped = false;
+    _wasRunning = false;
+    notifyListeners();
+  }
+
   /// Stops counting until [resume] (the app left the foreground).
   void pause() {
     if (!running) return;

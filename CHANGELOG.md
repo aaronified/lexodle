@@ -7,6 +7,28 @@ it to the version.
 
 ## Unreleased
 
+- After the first game: replay it from learn, how to play classic
+  It used to point at a help icon on the you tab, which does not replay the game
+
+- In a mode lesson, got it hides the tip shown; the lesson goes on
+  It used to end the whole lesson; got it at the end still finishes it
+
+- Free play replay starts the next game with its timer back at zero
+  The timer stayed stopped at the last game's time, in single and four-word games
+
+- Mastermind: no limit in free play, 6 tries in the daily, everywhere
+  The tour, the help sheet and choose dailies said no limit for the daily too
+
+- The status line over the boards has no blurry dark glow under it
+
+- Counts read right for one: 1 word saved, 1 word won, a 1 day streak
+
+- Diy is named diy on its page too, not make your own
+  Its step in the ladder says make a puzzle and share a link: a diy game has no daily
+
+- The last game line in you: yesterday by the calendar, mastermind tries
+  Yesterday is the day before, not 24 hours before, so a change of the clocks does not skip it; a free play mastermind reads solved in 7, not 7/7.
+
 ## 0.17.8
 
 - Blind games: at the end the board shows the real colours, and a tile whose pencilled colour was wrong has a red edge and a soft glow

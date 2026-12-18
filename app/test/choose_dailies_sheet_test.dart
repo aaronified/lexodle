@@ -54,6 +54,21 @@ void main() {
     expect(appState.dailiesOf('en'), [GameMode.classic]);
   });
 
+  testWidgets('the mastermind daily names its tries, not no limit', (
+    tester,
+  ) async {
+    appState.myDailies = MyDailies()..add('en', GameMode.mastermind);
+    await _open(tester);
+    expect(
+      find.textContaining(
+        'the word dodges you · $mastermindDailyTries tries',
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('no limit', skipOffstage: false), findsNothing);
+  });
+
   testWidgets('the last daily cannot be switched off', (tester) async {
     await _open(tester);
     await tester.tap(find.byKey(const ValueKey('daily-switch-classic')));

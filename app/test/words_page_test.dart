@@ -507,12 +507,13 @@ void main() {
       appState.refresh();
       await page(tester);
       expect(banner('saved'), findsOneWidget);
-      expect(find.text('1 words saved'), findsOneWidget);
+      expect(find.text('1 word saved'), findsOneWidget);
+      expect(find.text('1 words saved'), findsNothing);
       expect(find.textContaining('next trophy at 5'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('words-tab-collected')));
       await tester.pumpAndSettle();
       expect(banner('collected'), findsOneWidget);
-      expect(find.text('1 words collected'), findsOneWidget);
+      expect(find.text('1 word collected'), findsOneWidget);
       expect(find.textContaining('next trophy at 10'), findsOneWidget);
     });
 

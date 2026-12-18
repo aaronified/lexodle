@@ -55,6 +55,22 @@ void main() {
     expect(t.running, isFalse);
   });
 
+  test('a reset after a finished game counts again from zero', () {
+    t.start();
+    pass(7);
+    t.stop();
+    expect(t.elapsedMs, 7000);
+    t.reset();
+    expect(t.running, isFalse);
+    expect(t.elapsedMs, 0);
+    pass(4);
+    expect(t.elapsedMs, 0); // nothing before the first key
+    t.start();
+    pass(2);
+    expect(t.running, isTrue);
+    expect(t.elapsedMs, 2000);
+  });
+
   test('a resumed game goes on from the time it had', () {
     final r = GameTimer(elapsedMs: 5000, now: now);
     expect(r.elapsedMs, 5000);

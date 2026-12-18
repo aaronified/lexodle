@@ -64,24 +64,20 @@ class _YouPageState extends State<YouPage> {
     ].join(' · ');
   }
 
-  /// The last game, in a line: how it went and when.
+  /// The last game, in a line: how it went and when (see [lastGameLine]).
   String? _lastGame() {
     try {
       final h = appState.history;
       if (h.games.isEmpty) return null;
       final g = h.games.last;
-      final day = DateTime.fromMillisecondsSinceEpoch(g.at);
-      final now = DateTime.now();
-      String two(int v) => v.toString().padLeft(2, '0');
-      final date = DateUtils.isSameDay(day, now)
-          ? 'today'
-          : DateUtils.isSameDay(day, now.subtract(const Duration(days: 1)))
-          ? 'yesterday'
-          : '${day.year}-${two(day.month)}-${two(day.day)}';
-      final how = g.won
-          ? 'solved in ${h.guessesOf(g.id).length}/${g.tries}'
-          : 'missed';
-      return 'last: $how · $date';
+      return lastGameLine(
+        at: g.at,
+        won: g.won,
+        used: h.guessesOf(g.id).length,
+        tries: g.tries,
+        endless: g.mode.endless && g.daily.isEmpty,
+        now: DateTime.now(),
+      );
     } catch (e) {
       appLog.w('you', 'last game failed ${e.runtimeType}');
       return null;
@@ -312,4 +308,33 @@ class _YouPageState extends State<YouPage> {
       onTap: onTap,
     );
   }
+}
+
+/// The last game in a line, "last: solved in 4/6 · today": how it went, and
+/// the local day it ended ([at], in ms since the epoch, UTC) told against
+/// [now]. Yesterday is the calendar day before, not 24 hours before, so a
+/// change of the clocks does not skip it. A free play mastermind ([endless])
+/// has no tries to count against: "solved in 7".
+String lastGameLine({
+  required int at,
+  required bool won,
+  required int used,
+  required int tries,
+  required bool endless,
+  required DateTime now,
+}) {
+  final day = DateTime.fromMillisecondsSinceEpoch(at);
+  final yesterday = DateTime(now.year, now.month, now.day - 1);
+  String two(int v) => v.toString().padLeft(2, '0');
+  final date = DateUtils.isSameDay(day, now)
+      ? 'today'
+      : DateUtils.isSameDay(day, yesterday)
+      ? 'yesterday'
+      : '${day.year}-${two(day.month)}-${two(day.day)}';
+  final how = !won
+      ? 'missed'
+      : endless
+      ? 'solved in $used'
+      : 'solved in $used/$tries';
+  return 'last: $how · $date';
 }
