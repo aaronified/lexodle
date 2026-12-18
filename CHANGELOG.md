@@ -19,6 +19,15 @@ it to the version.
 - Solver: works on the whole list, and stops at a guess of a game in progress
   The solvers no longer leave the answers of games in progress out of their lists, which let a guess with every tile green test whether a word was the answer. They work on the whole list from the colours entered, and a row that is a guess of a game not finished yet stops them until that game is over.
 
+- Half-played games no longer keep the answer in plain
+  A game left half played no longer keeps its answer in plain on the device: a free game keeps it hashed, a daily keeps none; older saves are converted when the app opens
+
+- The puzzle link button shows only once the game is over
+  The link button of a free game shows once the game is over: its link carried the answer, hashed, during play
+
+- An added answer turns red like any unlisted word
+  A friend's word (or an old daily answer) that is not in the word list turns red as it is typed, like any word not in the list, so typing no longer gives it away; it still wins when entered
+
 ## 0.17.8
 
 - Blind games: at the end the board shows the real colours, and a tile whose pencilled colour was wrong has a red edge and a soft glow

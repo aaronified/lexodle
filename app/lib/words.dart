@@ -41,6 +41,7 @@ class WordBank {
     this.curveWidth = defaultCurveWidth,
     this.curveFloor = 1,
     this.anyChar = false,
+    this.added = const {},
   }) : _full = full;
 
   /// The bank before the words that are no words (the abbreviations, the
@@ -89,9 +90,14 @@ class WordBank {
   /// How common each word of [guessable] is, in the same order.
   List<int> guessWeights(int length) => _weights[length] ?? const [];
 
+  /// The words [withWord] put in that the list does not have. The game accepts
+  /// them, but shows them as it shows any word not in the list while they are
+  /// typed, so the one added answer does not stand out.
+  final Set<String> added;
+
   /// This bank with [word] among the words of its length, as a guess and as an
   /// answer, when the list does not have it (a word a friend made up). It is
-  /// last in the order, with the least weight.
+  /// last in the order, with the least weight, and kept in [added].
   WordBank withWord(String word) {
     if (valid.contains(word)) return this;
     final words = {for (final e in _words.entries) e.key: e.value};
@@ -108,6 +114,7 @@ class WordBank {
       curveWidth: curveWidth,
       curveFloor: curveFloor,
       anyChar: anyChar,
+      added: {...added, word},
     );
   }
 

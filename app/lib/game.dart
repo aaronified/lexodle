@@ -398,7 +398,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       saved = entry?.guesses ?? const [];
     } else {
       // any other game comes back with the answer it was drawn with
-      final a = extra?['a'];
       if (extra == null) return;
       saved = [for (final g in extra['g'] ?? []) g as String];
       if (mastermind) {
@@ -417,7 +416,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           return;
         }
       } else {
-        if (a is! String || a.length != length) return;
+        final a = _savedAnswer(extra);
+        if (a == null || a.length != length) return;
         answer = a;
       }
     }
@@ -534,6 +534,25 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
   }
 
+  /// The answer a game that is not a daily was saved with: hashed (`ah`), or in
+  /// plain (`a`) when an older version saved it (it is saved hashed at the next
+  /// save). Null when there is none, or its word is no longer in the list.
+  String? _savedAnswer(Map<String, dynamic> extra) {
+    try {
+      final h = extra['ah'];
+      if (h is String) {
+        final w = savedAnswersIn(_pool, [h])?.first;
+        if (w == null) appLog.w('game', 'saved answer not in the list');
+        return w;
+      }
+      final a = extra['a'];
+      return a is String ? a : null;
+    } catch (e) {
+      appLog.w('game', 'saved answer: ${e.runtimeType}');
+      return null;
+    }
+  }
+
   /// Where this game is kept while it is played, or null when it is not kept (a
   /// practice, a puzzle from a link).
   String? get _saveKey {
@@ -563,8 +582,18 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       }
       return;
     }
+    // the answer of a game that is not a daily is kept hashed, so it cannot be
+    // read in the saved data; a daily needs none (it is drawn from the date)
+    String? hashed;
+    if (_daily == null && !mastermind) {
+      try {
+        hashed = savedAnswerHash(answer);
+      } catch (e) {
+        appLog.w('game', 'could not hash the answer: ${e.runtimeType}');
+      }
+    }
     appState.saveProgress(key, {
-      'a': answer,
+      'ah': ?hashed,
       'g': guesses,
       'h': hearts,
       if (mastermind)
@@ -788,7 +817,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         input.word,
         answers: mastermind ? const [] : [answer],
       );
-      return !guesses.contains(word) && !widget.bank.valid.contains(word);
+      // a word added to the list for this game (an answer not in the list)
+      // is red like any other word not in the list: it must not stand out
+      return !guesses.contains(word) &&
+          (!widget.bank.valid.contains(word) ||
+              widget.bank.added.contains(word));
     } catch (e) {
       appLog.w('game', 'could not check the typed word ${e.runtimeType}');
       return false;
@@ -1326,7 +1359,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         appBar: AppBar(
           actions: [
             // the daily is not shared: anyone can open the app and play it
-            if ((_daily == null || _daily.date.isEmpty) && !_noDictionary)
+            // nor is a game in play: its link would carry the answer, hashed
+            // (a hash anyone can match against the word list)
+            if ((_daily == null || _daily.date.isEmpty) &&
+                !_noDictionary &&
+                over)
               SharePuzzleButton(
                 (withGuesses) => Puzzle.hashed(
                   widget.bank.language.code,

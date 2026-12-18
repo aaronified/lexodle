@@ -113,6 +113,30 @@ String wordHash(String word) {
       hex(dailyHash('lexodle-word-2|$word'));
 }
 
+/// The answer of a game in play as it is saved on the device: hashed (and not
+/// as the link hashes it), so the word is not readable in the saved data at a
+/// glance. The game finds the word back by hashing its words ([savedAnswersIn]).
+String savedAnswerHash(String word) => wordHash('saved|$word');
+
+/// The words of [pool] whose [savedAnswerHash]es are [hashes], in order, or
+/// null when one of them is not there (a word since taken out of the list).
+List<String>? savedAnswersIn(Iterable<String> pool, List<String> hashes) {
+  final want = hashes.toSet();
+  final found = <String, String>{};
+  for (final w in pool) {
+    final h = savedAnswerHash(w);
+    if (want.contains(h)) found.putIfAbsent(h, () => w);
+    if (found.length == want.length) break;
+  }
+  final out = <String>[];
+  for (final h in hashes) {
+    final w = found[h];
+    if (w == null) return null;
+    out.add(w);
+  }
+  return out;
+}
+
 /// The address the links start from: the web app.
 const puzzleBase = TrustedClock.hostUrl;
 
