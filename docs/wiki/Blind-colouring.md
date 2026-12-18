@@ -59,8 +59,9 @@ not, until you find it. A won game adds nothing to the colours.
 
 ### Your pencil and the red dots
 
-A tap on a tile pencils a colour on it (green, yellow, grey, none, passing over any colour the row's
-counts have no room for). Each tile keeps its own colour. In a game a pencilled tile gets a **red
+A tap on a tile of a past guess pencils a colour on it (green, yellow, grey, none, passing over any
+colour the row's counts have no room for); a tap on a tile of the row you are typing moves the cursor
+instead. Each tile keeps its own colour. In a game a pencilled tile gets a **red
 dot** when its colour cannot be true by what is plain on the board:
 
 - a row with more greens or more yellows than its counts, or a row coloured all over that does not match them;

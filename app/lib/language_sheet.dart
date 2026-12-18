@@ -20,7 +20,7 @@ List<ChoiceItem<String>> languageItems(
       value: code,
       label: code,
       pill: (languages[code]?.name ?? code).toLowerCase(),
-      name: languages[code]?.name ?? code,
+      name: (languages[code]?.name ?? code).toLowerCase(),
       sub:
           languages[code] == null ||
               languages[code]!.wikt == languages[code]!.name
@@ -123,7 +123,7 @@ class _LanguagesChooser extends StatelessWidget {
               GroupRow(
                 key: ValueKey('tick-${l.code}'),
                 leading: LeadTile(FlagBadge(l.flag, size: 22)),
-                title: Text(l.name),
+                title: Text(l.name.toLowerCase()),
                 subtitle: _sub(l) == null ? null : Text(_sub(l)!),
                 trailing: TickBox(ticked.contains(l.code)),
                 chevron: false,

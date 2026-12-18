@@ -939,11 +939,11 @@ class _ReviewPageState extends State<ReviewPage> {
         ? ''
         : ' (${land.riskiest.first.word})';
     final side = m.rawRisk > 10
-        ? 'Usually less than expected, with a small chance of much more.'
+        ? 'usually less than expected, with a small chance of much more.'
         : m.rawRisk < -10
-        ? 'Usually more than expected, with a small chance of much less: no '
+        ? 'usually more than expected, with a small chance of much less: no '
               'gamble, so risk is 0.'
-        : 'Less and more than expected are about equally likely, so there is '
+        : 'less and more than expected are about equally likely, so there is '
               'little gamble.';
     final ready = land != null && m.ready;
     final noRisk = m.risk == null;

@@ -64,6 +64,16 @@ void main() {
       expect(rules, contains('$mastermindDailyTries tries'));
     });
 
+    test('blind: a past guess is pencilled, your row moves the cursor', () {
+      String lines(String heading) =>
+          modeHelp(GameMode.blind)
+              .firstWhere((s) => s.heading == heading)
+              .lines
+              .join(' ');
+      expect(lines('pencil'), contains('a tile of a past guess'));
+      expect(lines('typing'), contains('a tile of your row'));
+    });
+
     test('blind locks by its counts, the others by the guesses', () {
       String locks(GameMode m) =>
           modeHelp(m).firstWhere((s) => s.heading == 'locks').lines.join(' ');

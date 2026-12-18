@@ -12,16 +12,20 @@ bool showWhatsNew = true;
 
 /// The summaries of what changed in this version, one per line. The release
 /// workflow writes them into assets/changelog.txt from CHANGELOG.md; the file
-/// is empty in the repository.
+/// is empty in the repository, and so in a build made from it (the web app).
 List<String> parseChangelog(String raw) => [
   for (final l in raw.split('\n'))
     if (l.trim().isNotEmpty) l.trim(),
 ];
 
+/// What "what's new" says when this build carries no list of changes.
+const noChangelogText = 'no list of changes comes with this build';
+
 Future<List<String>> loadChangelog() async {
   try {
     return parseChangelog(await rootBundle.loadString('assets/changelog.txt'));
-  } catch (_) {
+  } catch (e) {
+    appLog.w('changelog', 'could not read the list ${e.runtimeType}');
     return const [];
   }
 }

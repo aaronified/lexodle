@@ -244,7 +244,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
                 ),
               IconButton(
                 key: const ValueKey('achievement-history'),
-                tooltip: 'history',
+                tooltip: 'achievement log',
                 icon: TablerIcon(
                   'clock',
                   size: 22,
@@ -870,14 +870,15 @@ GroupRow _achievementRow(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '$done/${a.count}',
+              // in words: levels earned, and how often the top one was done
+              '$done/${a.count} levels',
               key: ValueKey('count-${a.id}'),
               style: TextStyle(fontWeight: FontWeight.bold, color: earnedColor),
             ),
             // done again: the games that did what the top level asks
             if (st.hits.length >= done && st.hits[done - 1] >= 1)
               Text(
-                '×${st.hits[done - 1]}',
+                'done ${st.hits[done - 1]}×',
                 key: ValueKey('times-${a.id}'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
@@ -975,7 +976,7 @@ class _MasteryRow extends StatelessWidget {
           SizedBox(
             width: 130,
             child: Text(
-              language.name,
+              language.name.toLowerCase(),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13,
@@ -1165,7 +1166,7 @@ class _LongRow extends StatelessWidget {
   }
 }
 
-/// The page of the history button: what was earned, and when.
+/// The page of the achievement log button: what was earned, and when.
 class _HistoryPage extends StatelessWidget {
   const _HistoryPage(this.states);
   final Map<String, AchState> Function() states;
@@ -1175,7 +1176,7 @@ class _HistoryPage extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('history'),
+        title: const Text('achievement log'),
         actions: [const SettingsButton()],
       ),
       body: Center(

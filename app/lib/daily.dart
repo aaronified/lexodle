@@ -66,6 +66,31 @@ String dailyDate([DateTime? now]) => _ymd(
   (now ?? dailyClock()).toUtc().add(const Duration(hours: 5, minutes: 30)),
 );
 
+/// The time on the player's own clock at which the dailies change (midnight
+/// in India, 18:30 UTC), as `23:00`: the date the dailies have now ([now], by
+/// [dailyClock]) is used, so a summer time shift of the device's zone counts.
+String dailyChangeTime([DateTime? now]) {
+  final t = (now ?? dailyClock()).toUtc();
+  final local = DateTime.utc(t.year, t.month, t.day, 18, 30).toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(local.hour)}:${two(local.minute)}';
+}
+
+const _weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const _months = [
+  'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+  'jul', 'aug', 'sep', 'oct', 'nov', 'dec', //
+];
+
+/// A daily's date as the app shows it, `fri 13 nov` from `2026-11-13`: the
+/// one format of Today and the game titles. A malformed [ymd] comes back as
+/// it is.
+String dailyDateLabel(String ymd) {
+  final d = DateTime.tryParse(ymd);
+  if (d == null || ymd.length != 10) return ymd;
+  return '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
+}
+
 /// [date] moved by [days] (negative for earlier), still as `2026-10-24`.
 /// A malformed [date] comes back unchanged.
 String dailyShift(String date, int days) {

@@ -1715,9 +1715,9 @@ class _MultiGamePageState extends State<MultiGamePage>
               Caption(
                 widget.practice
                     ? 'not scored'
-                    : 'daily ${_daily.date} · streak '
+                    : 'daily ${dailyDateLabel(_daily.date)} · streak '
                           '${appState.dailyStreakAt(widget.bank.language.code, mode, _daily.date)} · '
-                          'the next words come at midnight in India',
+                          'the next words come at ${dailyChangeTime()} your time',
               ),
             const SizedBox(height: 10),
             // the hints bought, each with its board and what it gave

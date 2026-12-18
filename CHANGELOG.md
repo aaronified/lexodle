@@ -7,6 +7,39 @@ it to the version.
 
 ## Unreleased
 
+- Mode settings: says what else a setting changes, and why helper is grey
+  The line under the mode said only "shared by classic, quartet ...". It now names what is shared: the word length with every word mode, the tries with classic, quartet, relay race and geography, the shared letters with quartet and relay race. In a mode with no helper, the greyed helper says it is for classic and lockdown.
+
+- Dailies: the change in your own time, and one date format
+  The first daily's note and a daily's end screen said the dailies change "at midnight in india"; they now give that instant on the player's own clock ("23:00 your time"). A daily's title and end screen write the date as Today does ("fri 18 dec"), not as 2026-12-18.
+
+- Word entries: try a failed lookup again; the bookmark hint fits
+  When Wiktionary cannot be reached, an end screen or a collected word offers "try the lookup again", as a saved word's page does. A collected word whose bookmark is already filled no longer says to tap it to keep a copy: it says the copy is kept and that a tap removes it.
+
+- What's new says so when a build has no list of changes
+  Only a release carries the list of changes; the web app is built without it, so the row did nothing. It now says "no list of changes comes with this build", and a list that cannot be read is logged.
+
+- Achievements: the counts say what they count
+  A row said "1/4" and "×1" with no words. It now says "1/4 levels", and "done 1×" for how often the top level reached was done.
+
+- Achievements: the log of what you earned is the "achievement log"
+  The clock button of achievements and the page it opens were both called "history", like the history page of your games. They are now the achievement log.
+
+- First run asks for a "word language"; language names are lowercase
+  The first screen's caption says "word language", since only the word lists change with it. A language's name is lowercase everywhere: the language popup, the languages sheet, home and language mastery wrote it with a capital, as the first screen did not.
+
+- First game: "skip tutorial" and the guess limit
+  The button that ends the first game once its lessons are done says "skip tutorial" (it said "that is enough"), and the last coach line says the first game has no guess limit while a real game has one.
+
+- Choose your dailies: says the choice is per language
+  The note at the top of the sheet adds that the choice is for the word language in use, and that each language keeps its own dailies.
+
+- Blind help: says which tiles colour and which move the cursor
+  How to play in a blind game said both "tap a letter to colour it" and "tap a tile to move the cursor". It now says a tile of a past guess is coloured and a tile of your row moves the cursor.
+
+- Review: the help of skill, luck, risk and bits is lowercase
+  The explanations a pill and an info dot of the review open, and the risk line, are lowercase like the rest of the app; the one-letter names (H, N, guess A) keep their capitals. Nothing is reordered.
+
 - Settings: the chip of support and about lights up as you read them
   The short last sections could never scroll up to the head of the page, so the marked chip stayed on log (or support) at the foot. Over the last half screen of scrolling the mark now moves down the page, and at the foot the last section in view is marked.
 

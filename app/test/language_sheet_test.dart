@@ -40,7 +40,7 @@ void main() {
     expect(find.byKey(const ValueKey('language-sheet')), findsOneWidget);
     for (final l in langs) {
       expect(find.byKey(ValueKey('language-${l.code}')), findsOneWidget);
-      expect(find.text(l.name), findsOneWidget);
+      expect(find.text(l.name.toLowerCase()), findsOneWidget);
       if (l.wikt != l.name) {
         expect(find.text(l.wikt.toLowerCase()), findsOneWidget);
       }

@@ -122,7 +122,51 @@ void main() {
     await settle(tester);
 
     expect(appState.isWordSaved('en', 'clubs'), isTrue);
-    expect(appState.savedWords.find('en', 'clubs')?.info, isNotNull);
+    expect(
+      appState.savedWords.find('en', 'clubs')?.info,
+      isNotNull,
+    ); // the hint no longer asks for a tap on a bookmark already filled
+    expect(find.text(collectedCaption(false)), findsNothing);
+    expect(find.text(collectedCaption(true)), findsOneWidget);
+  });
+
+  testWidgets('a failed lookup can be tried again', (tester) async {
+    var fail = true;
+    final html = File('test/fixtures/en-about.html').readAsStringSync();
+    Wiktionary.shared = Wiktionary(
+      client: MockClient((req) async {
+        if (fail) return http.Response('nope', 500);
+        if (req.url.queryParameters['prop'] == 'sections') {
+          return http.Response(
+            jsonEncode({
+              'parse': {
+                'sections': [
+                  {'line': 'English', 'toclevel': 1, 'index': '1'},
+                ],
+              },
+            }),
+            200,
+          );
+        }
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'parse': {'text': html},
+            }),
+          ),
+          200,
+        );
+      }),
+    );
+    await pumpPage(tester);
+    await settle(tester);
+    expect(find.text('could not reach wiktionary'), findsOneWidget);
+
+    fail = false;
+    await tester.tap(find.byKey(const ValueKey('wordinfo-retry')));
+    await settle(tester);
+    expect(find.text('could not reach wiktionary'), findsNothing);
+    expect(find.text('The snake was coiled about his ankle.'), findsOneWidget);
   });
 
   testWidgets('a failing lookup shows a caption and does not throw', (

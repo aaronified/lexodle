@@ -8,6 +8,7 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_analysis.dart';
 import 'package:lexodle/multi_review.dart';
 import 'package:lexodle/review.dart';
+import 'package:lexodle/review_maths.dart';
 import 'package:lexodle/review_plots.dart';
 import 'package:lexodle/review_text.dart';
 import 'package:lexodle/wiki_links.dart';
@@ -362,7 +363,9 @@ void main() {
           await tester.pumpAndSettle();
           for (final e in find.byType(RichText).evaluate()) {
             final t = (e.widget as RichText).text.toPlainText();
-            if (t.startsWith('$k ')) {
+            // the long help of a measure is not its short explanation
+            if (t.startsWith('$k ') &&
+                !t.startsWith(measureHelp[k]?.intro ?? '\u0000')) {
               fits(t, what: '$k, step $step');
               seen++;
             }

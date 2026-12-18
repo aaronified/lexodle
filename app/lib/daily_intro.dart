@@ -51,7 +51,7 @@ class _DailyIntro extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final lines = [
       'one word a day, the same for everyone.',
-      'it changes at midnight in india (IST).',
+      'it changes at ${dailyChangeTime()} your time (midnight in india).',
       dailyIntroTries(mode),
       'it is logged: it counts for your streak and your history.',
     ];

@@ -34,16 +34,22 @@ the pages they open (not of a game or a lesson).
   has touch (vibrate on press, sound), reminders, and *squish past rows* (quartet and relay: guessed rows
   shrink to thin strips; off keeps them full size). **Backup** saves and restores everything; **updates**
   (Android) checks for a new version; **openings** downloads the faster openings (phone); **log** is the
-  app's log; **support** and **about** have the donation button, what's new and licences. A chip is
+  app's log; **support** and **about** have the donation button, what's new (the changes of the
+  installed release; a build with no list, such as the web app, says so) and licences. A chip is
   missing when its section does not apply on your device. Each opens at its step (see below). The
   settings button opens one page: a second tap while it is open adds no second page.
 
 Free play uses the settings of **mode settings** (difficulty, shared letters, word draw, helper and
-each mode's own), which you change per mode without switching to it. The daily never changes.
+each mode's own), which you change per mode without switching to it. The word length is one setting
+for every word mode, the tries one for classic, quartet, relay race and geography, and the shared
+letters one for quartet and relay race; the page says so under the mode, and a greyed helper says
+which modes it is for. The daily never changes.
 
 ## Getting started
 
-The first launch asks for a language and a theme, then plays a first game with lessons; a screen
+The first launch asks for a word language (the language of the words you guess: the app itself
+stays in English) and a theme, then plays a first game with lessons. It has no guess limit (a real game has
+one, and the game says so), and **skip tutorial** ends it once the lessons are done; a screen
 after it says where to play it again: the learn tab, **how to play classic**. After that
 the app opens up one thing at a time, by the number of games you have played (a veteran has all of
 it from the start):
@@ -155,7 +161,9 @@ remove it. Lost games show the bookmark too. A word is saved even when the looku
 Every answer of a **won** game is also *collected*, like a trophy, in the *collected* tab of My words:
 each word by language (every word of a won quartet or relay race), and the places of geography in
 their own *places* pill; equations are not collected. A collected word keeps no Wiktionary copy, so
-its entry is looked up as you open it; the bookmark on it saves a copy to the dictionary. Wins
+its entry is looked up as you open it (a lookup that fails offers *try the lookup again*, as on an
+end screen); the bookmark on it saves a copy to the dictionary, and once it is filled the line under
+the word says the copy is kept and that a tap removes it. Wins
 already in the history are collected when the achievements are rebuilt. Three achievements follow
 the dictionary: **word collector** (collect 10, 50, 250 different words, and at the top every word of
 the language, per language), **word keeper** (save 5, 25, 100, 500 words) and **annotator** (write a

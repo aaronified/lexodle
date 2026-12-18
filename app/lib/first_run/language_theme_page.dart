@@ -108,7 +108,7 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Caption('language'),
+                    const Caption('word language'),
                     const SizedBox(height: 8),
                     for (final l in shown)
                       Padding(
