@@ -996,7 +996,7 @@ final achievements = <Achievement>[
   ),
   Achievement.leveled(
     'relay_wins',
-    'chess-knight',
+    'arrow-big-right-lines',
     'relay wins',
     (n) => n == 1 ? 'win a relay race' : 'win $n relay races',
     'relayWins',

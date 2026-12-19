@@ -17,6 +17,9 @@ it to the version.
   The app now names itself (lexodle and its version) when it asks Wikimedia,
   as their policy requires; requests without a name were being refused.
 
+- Relay: the mode icon is an arrow, not a knight
+  The relay race's icon is now the filled Tabler arrow (arrow-big-right-lines), in the mode wheel, on today's rows and on the relay wins achievement. The knight stays where it is used for the maverick playstyle and in the profile icon choices.
+
 - First run: a short lex and hints step after your first win
   After "continue" on the first game, one screen says what lex and hints are (grey 10, yellow 25, green 50 lex; the first hint is free; a hinted game pays no lex) and what skill, luck and risk mean, each in a line. The formulas fold under "the maths". Okay goes on to "play it again any time" as before.
 
