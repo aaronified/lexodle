@@ -15,9 +15,10 @@ import 'ui_kit.dart';
 
 /// Opens the sheet where the player chooses their dailies: one row per game
 /// mode with a daily, a switch that shows or hides it on Today, a handle to put
-/// the rows in their own order, and a slider that says how Today is sorted. The
-/// switches apply at once; there is no "done" button. [play] starts a daily the
-/// player has hidden (the sheet closes first); without it no "play" is offered.
+/// the rows in their own order (shown under "my order"), and a segmented control
+/// that says how Today is sorted. The switches apply at once; there is no "done"
+/// button. [play] starts a daily the player has hidden (the sheet closes first);
+/// without it no "play" is offered.
 Future<void> showChooseDailies(
   BuildContext context, {
   Future<void> Function(GameMode)? play,
@@ -91,11 +92,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(19, 0, 19, 12),
                     child: Text(
-                      'the ones you add are on today and in your reminders. a '
-                      'daily you hide keeps its streak: it is only off today. '
-                      'you can still play it from here. the choice is for '
-                      'the word language in use: each language keeps its '
-                      'own dailies.',
+                      'a hidden daily keeps its streak.',
                       style: text.bodySmall?.copyWith(
                         fontSize: 13,
                         height: 1.6,
@@ -104,7 +101,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
                     ),
                   ),
                   caption('sort today by'),
-                  _sortSlider(),
+                  _sortControl(),
                   caption('dailies'),
                   ReorderableListView.builder(
                     shrinkWrap: true,
@@ -130,21 +127,31 @@ class _ChooseDailiesSheet extends StatelessWidget {
     );
   }
 
-  /// The sort slider: one control to choose how Today is sorted.
-  Widget _sortSlider() {
+  /// The sort control: the four sorts side by side, the pick in the green.
+  Widget _sortControl() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
-      child: ChoiceSlider<TodaySort>(
-        id: 'sort',
-        compact: true,
-        items: [
+      child: SegmentedButton<TodaySort>(
+        key: const ValueKey('sort'),
+        showSelectedIcon: false,
+        segments: [
           for (final s in TodaySort.values)
-            ChoiceItem(value: s, label: s.label),
+            ButtonSegment(
+              value: s,
+              label: Text(
+                s.label,
+                key: ValueKey('sort-${s.name}'),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+              ),
+            ),
         ],
-        selected: appState.todaySort,
-        onChanged: (s) {
+        selected: {appState.todaySort},
+        onSelectionChanged: (picked) {
           try {
-            appState.setTodaySort(s);
+            if (picked.isEmpty) return;
+            appState.setTodaySort(picked.first);
           } catch (e) {
             appLog.w(
               'choose-dailies',
@@ -200,6 +207,8 @@ class _ChooseDailiesSheet extends StatelessWidget {
     final play = this.play;
     final first = index == 0;
     final last = index == count - 1;
+    // the handle shows only when today follows the order
+    final handle = appState.todaySort == TodaySort.mine;
     // rows of one group: 2 px apart, round outer corners, near-square inner ones
     const outer = Radius.circular(radiusContainer);
     const inner = Radius.circular(4);
@@ -207,7 +216,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
     return Container(
       key: ValueKey('daily-row-${m.name}'),
       margin: EdgeInsets.only(bottom: last ? 0 : 2),
-      padding: const EdgeInsets.fromLTRB(4, 12, 12, 12),
+      padding: EdgeInsets.fromLTRB(handle ? 4 : 16, 12, 12, 12),
       decoration: BoxDecoration(
         color: tones.s1,
         borderRadius: BorderRadius.only(
@@ -219,18 +228,20 @@ class _ChooseDailiesSheet extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ReorderableDragStartListener(
-            index: index,
-            child: Semantics(
-              label: 'move ${m.label}',
-              child: SizedBox(
-                width: 32,
-                height: 40,
-                child: Icon(Icons.drag_indicator, size: 22, color: dim),
+          if (handle) ...[
+            ReorderableDragStartListener(
+              index: index,
+              child: Semantics(
+                label: 'move ${m.label}',
+                child: SizedBox(
+                  width: 32,
+                  height: 40,
+                  child: Icon(Icons.drag_indicator, size: 22, color: dim),
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 4),
+            const SizedBox(width: 4),
+          ],
           TonalTile(modeIconName(m), color: open ? c.primary : dim),
           const SizedBox(width: 12),
           Expanded(

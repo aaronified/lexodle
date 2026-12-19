@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Choose your dailies: the four sorts in one row; handles only for my order
+  The sheet's sort is now one segmented control (status, my order, name, streak), so every sort is in sight, instead of a slider that showed one at a time. The drag handles show only under "my order", the one sort today follows the order in; under the others the rows get their padding back. The explanation is now one line: "a hidden daily keeps its streak." (#297).
+
+- Words: the language pill says it is a filter
+  The language pill on the words tab (my words and collected) has a "language filter" line under the name, and its popup is titled "filter by language", so it no longer reads as the language switcher of the other tabs (#321).
+
 - First run: every mode on one screen, then learn them or skip
   After the first game, one screen names every other mode (its icon, name and line) and says that the choose-dailies button on today picks which dailies you see and in what order. "learn the modes" opens the tour; "skip" asks first ("skip the modes?") and lists the game on which each mode opens. "skip anyway" goes to today, which then shows the card "more opens as you play".
 
