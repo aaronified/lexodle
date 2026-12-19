@@ -48,7 +48,9 @@ guess's counts, given the tiles already settled, and they are repeated until not
 4. **In place.** A green tile is its letter at its place, so that letter at that place is green in every guess and no other letter is green there. When the tiles that can still be green are as many as the greens the guess still lacks, they are green.
 5. **Together.** Guesses that share no letter and whose right letters add up to the length of the word hold every letter of it, so every other letter is out.
 
-A tile the rules settle carries a small dot and you cannot change it. The letters the rules put in
+A tile the rules settle carries a small dot and you cannot change it. The dot is black in the light
+theme and white in the dark one, whatever the tile's colour (in Learn mode, the *i* on such a tile
+is drawn the same way). The letters the rules put in
 the word or out of it colour the keyboard: a letter that is out is grey, one that is in is never grey.
 A grey copy of a doubled letter says nothing of the letter on the keyboard, unless every copy of it in
 the guess is grey, which puts the letter out.
@@ -75,7 +77,7 @@ out is left for you to find.
 
 ### Dots on plain tiles
 
-A tile with no colour carries a small dot in the corner when its letter is coloured on another tile: grey if the letter is grey there, yellow if yellow, green if green (green before yellow before grey, as on the key). It only says the letter has a colour somewhere; the plain tile's own place may well be a different one. Learn mode shows the same dots, and the first-run blind lesson and the help sheet teach them with the auto-colour rules.
+A tile with no colour carries a small dot in the corner when its letter is coloured on another tile: grey if the letter is grey there, yellow if yellow, green if green (green before yellow before grey, as on the key). It only says the letter has a colour somewhere; the plain tile's own place may well be a different one. Learn mode shows the same dots, and the help sheet teaches them with the auto-colour rules. The blind lesson's first guess always gets 0 right, 0 elsewhere (its word is one that shares no letter with the guess, fixed among those at the second guess), so all five tiles are settled and dotted at once; its coach line then explains each kind of dot the first time the board shows it, with an example tile: a settled dot, then a grey, yellow or green dot on a plain tile.
 
 ### At the end
 

@@ -637,6 +637,11 @@ class TablerIcon extends StatelessWidget {
 /// How long a tile takes to squish or open (a row of a quartet board).
 const squishDuration = Motion.squish;
 
+/// The colour of the dot on a tile the counts settled (the helper's dot):
+/// black in the light theme, white in the dark one, whatever the tile's
+/// colour, so it reads the same on every tile and the lessons can name it.
+Color helperDotColor(ColorScheme c) => c.onSurface;
+
 class MarkTile extends StatelessWidget {
   const MarkTile(
     this.ch, {
@@ -669,7 +674,8 @@ class MarkTile extends StatelessWidget {
   /// Whether this is the slot the next typed letter goes into.
   final bool cursor;
 
-  /// Whether the helper set this colour: a dot in the corner.
+  /// Whether the helper set this colour: a dot in the corner, black in the
+  /// light theme and white in the dark one ([helperDotColor]), on any tile.
   final bool helper;
 
   /// Whether the row's colours do not match its counts: a red dot.
@@ -821,7 +827,7 @@ class MarkTile extends StatelessWidget {
                       height: 5,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: fg.withValues(alpha: .7),
+                        color: helperDotColor(c),
                       ),
                     ),
                   ),

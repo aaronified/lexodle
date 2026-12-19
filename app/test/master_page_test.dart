@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/master_game.dart';
 import 'package:lexodle/master_page.dart';
+import 'package:lexodle/ui.dart' show helperDotColor;
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -114,6 +115,15 @@ void main() {
     for (var i = 0; i < 5; i++) {
       expect(info(0, i), findsOneWidget);
     }
+    // a settled tile's dot is the helper's dot, in its colour
+    final settled = tester.widget<Container>(
+      find.descendant(of: info(0, 0), matching: find.byType(Container)).last,
+    );
+    final scheme = Theme.of(tester.element(info(0, 0))).colorScheme;
+    expect(
+      (settled.decoration! as BoxDecoration).color,
+      helperDotColor(scheme),
+    );
     // crane: the c is out, the rest is open and has no dot
     expect(info(1, 0), findsOneWidget);
     for (var i = 1; i < 5; i++) {

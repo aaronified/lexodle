@@ -80,6 +80,40 @@ class LessonGame {
   static bool _greenAndYellow(String p) =>
       count(p, 'g') >= 1 && count(p, 'y') >= 1;
 
+  /// The words of a blind lesson that share no letter with its first guess:
+  /// row 1 is 0 · 0 against any of them, so the counts settle all its tiles
+  /// at once (every letter is out) and the dot shows from the first guess.
+  /// Emptied once the word is fixed, at the second guess.
+  List<String> _blindCandidates = const [];
+
+  /// Picks the word of a blind lesson. At the first guess [g], the word is the
+  /// first that gives [g] 0 · 0 (any of them does: the row is the same); at
+  /// the second, it is fixed among those as the classic lessons pick (one
+  /// green and one or two yellows for [g]). With no word giving 0 · 0, the
+  /// word is picked at once, as before.
+  void _blindTarget(String g) {
+    if (targets.isEmpty) {
+      final none = [
+        for (final t in engine.pool)
+          if (t != g && Shape.none(patternOf(g, t))) t,
+      ];
+      if (none.isEmpty) {
+        targets.add(engine.pick(g, Shape.classic));
+      } else {
+        targets.add(none.first);
+        _blindCandidates = none;
+      }
+    } else if (_blindCandidates.isNotEmpty) {
+      targets[0] = FirstGameEngine.shapePick(
+        g,
+        _blindCandidates,
+        Shape.classic,
+        const [],
+      );
+      _blindCandidates = const [];
+    }
+  }
+
   LessonRow _row(String guess, String target) =>
       LessonRow(guess, evaluate(target, guess));
 
@@ -130,12 +164,15 @@ class LessonGame {
         ];
         boards[0].add(LessonRow(g, marks));
         if (step.pattern == 'g' * length) done = true;
+      case GameMode.blind:
+        _blindTarget(g);
+        boards[0].add(_row(g, targets[0]));
+        if (g == targets[0]) done = true;
       default:
         if (targets.isEmpty) {
           targets.add(
             engine.pick(g, switch (mode) {
               GameMode.lockdown => Shape.lock,
-              GameMode.blind => Shape.classic,
               _ => Shape.any,
             }),
           );

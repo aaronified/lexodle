@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/first_run/lesson_game.dart';
 import 'package:lexodle/first_run/mode_lesson_page.dart';
+import 'package:lexodle/logic.dart' show Mark;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/ui.dart';
@@ -187,7 +188,94 @@ void main() {
     await typeWord(t, bank.engine.pool.first);
     await enter(t);
     expect(find.byKey(const ValueKey('count-0-g')), findsOneWidget);
-    expect(coach(t), contains('tap a letter to pencil a colour.'));
+    // row 1 is 0 · 0: every tile is settled, with the dot, at once
+    expect(find.byKey(const ValueKey('helper-dot')), findsNWidgets(6));
+    expect(coach(t), startsWith('a dot is worked out for you'));
+  });
+
+  Future<void> tapTile(WidgetTester t, int r, int i, [int times = 1]) async {
+    for (var k = 0; k < times; k++) {
+      await t.tap(find.byKey(ValueKey('tile-$r-$i')));
+      await t.pump();
+    }
+  }
+
+  Finder example() => find.byKey(const ValueKey('coach-example'));
+
+  testWidgets('blind: the coach explains each dot as the board shows it', (
+    t,
+  ) async {
+    await open(t, GameMode.blind);
+    await typeWord(t, 'crane');
+    await enter(t);
+    // five settled tiles, and the sixth dot is the example under the line
+    expect(find.byKey(const ValueKey('helper-dot')), findsNWidgets(6));
+    expect(
+      coach(t),
+      'a dot is worked out for you, for convenience. only basic sums are '
+      'done, so not every tile gets one. a black dot: settled by the counts. '
+      '0 right, 0 elsewhere, so c, r, a, n and e are out.',
+    );
+    final ex = t.widget<MarkTile>(example());
+    expect((ex.ch, ex.mark, ex.helper), ('e', Mark.absent, true));
+
+    await typeWord(t, 'house');
+    await enter(t);
+    expect(
+      coach(t),
+      'e is out by guess 1, so it is grey here too, with the black dot. '
+      'the plain tiles are yours: tap one to pencil a colour.',
+    );
+    expect(example(), findsNothing);
+
+    // the h of house pencilled grey (green, yellow, grey): no dot yet
+    await tapTile(t, 1, 0, 3);
+    expect(find.byKey(const ValueKey('seen-dot')), findsNothing);
+    await typeWord(t, 'ghost');
+    await enter(t);
+    // the h of ghost, and the example tile under the line
+    expect(find.byKey(const ValueKey('seen-dot')), findsNWidgets(2));
+    expect(
+      coach(t),
+      'a grey dot on a plain tile: you marked that letter grey elsewhere on '
+      'this board. h is grey in guess 2.',
+    );
+    final grey = t.widget<MarkTile>(example());
+    expect((grey.ch, grey.mark, grey.seen), ('h', null, Mark.absent));
+
+    // the s of house: green, then yellow, each dot explained when it shows
+    await tapTile(t, 1, 3);
+    expect(
+      coach(t),
+      'a green dot: s is marked green elsewhere on this board, in guess 2.',
+    );
+    await tapTile(t, 1, 3);
+    expect(
+      coach(t),
+      'a yellow dot: s is marked yellow elsewhere on this board, in guess 2. '
+      'grey, yellow or green: as marked there.',
+    );
+    expect(t.widget<MarkTile>(example()).seen, Mark.present);
+  });
+
+  testWidgets('blind: the settled dot is named white in the dark theme', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(420, 1100));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    bank = (await t.runAsync(() => loadLessonBank(GameMode.blind)))!;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(brightness: Brightness.dark),
+        home: ModeLessonPage(mode: GameMode.blind, onDone: () {}),
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await t.pump();
+    }
+    await typeWord(t, 'crane');
+    await enter(t);
+    expect(coach(t), contains('a white dot: settled by the counts.'));
   });
 
   testWidgets('classic is the first game again', (t) async {

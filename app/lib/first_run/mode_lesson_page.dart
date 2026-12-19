@@ -110,6 +110,17 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
   /// The tip "got it" hid; a new tip shows again.
   String? _dismissed;
 
+  /// The blind lesson's line about the dots the board shows, chosen when they
+  /// appear (`{dot}` stands for the colour of a settled dot, named at build),
+  /// and the tile under it that shows the dot explained.
+  String? _dotLine;
+  ({String ch, Mark? mark, bool helper, Mark? seen})? _dotExample;
+
+  /// What the blind lesson has explained: the settled tiles (row, place), and
+  /// the colours of the dots on plain tiles.
+  final _taughtTiles = <(int, int)>{};
+  final _taughtSeen = <Mark>{};
+
   GameMode get _mode => widget.mode;
 
   @override
@@ -270,6 +281,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     setState(() {
       final why = g.pencil.tap(facts, row.word, r, i);
       _message = why == null ? '' : '$why.';
+      if (why == null) _teachDots(g, guessed: false);
     });
   });
 
@@ -302,6 +314,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     setState(() {
       _clearNotes();
       g.guess(word);
+      _teachDots(g, guessed: true);
       if (g.done) return;
       // the typed letters go, the locks stay (a lockdown's are the game's)
       input.next();
@@ -347,6 +360,179 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
 
   // --- the coach ---
 
+  static const _pencilLine =
+      'the plain tiles are yours: tap one to pencil a colour.';
+  static const _dotWhy =
+      'a dot is worked out for you, for convenience. only basic sums are '
+      'done, so not every tile gets one.';
+
+  /// a, b and c.
+  static String _list(Iterable<Object> xs) {
+    final l = [for (final x in xs) '$x'];
+    if (l.length <= 1) return l.join();
+    return '${l.sublist(0, l.length - 1).join(', ')} and ${l.last}';
+  }
+
+  static String _colour(Mark m) => switch (m) {
+    Mark.correct => 'green',
+    Mark.present => 'yellow',
+    Mark.absent => 'grey',
+  };
+
+  /// The colour of a settled dot, as the line names it.
+  String get _dotWord =>
+      Theme.of(context).brightness == Brightness.dark ? 'white' : 'black';
+
+  /// A blind lesson: picks the line about the dots from what the board shows,
+  /// after a guess ([guessed]) or a pencilled colour. A tile newly settled
+  /// comes first, then a dot on a plain tile of a colour not yet explained;
+  /// after a guess with neither, the pencil line.
+  void _teachDots(LessonGame g, {required bool guessed}) {
+    if (_mode != GameMode.blind || g.done) return;
+    try {
+      final facts = _facts(g);
+      final rows = g.boards[0];
+      final fresh = <(int, int)>[
+        for (var r = 0; r < rows.length; r++)
+          for (var i = 0; i < g.length; i++)
+            if (facts.tile(r, i) != null && !_taughtTiles.contains((r, i)))
+              (r, i),
+      ];
+      if (fresh.isNotEmpty) {
+        _settledLine(g, facts, fresh);
+        _taughtTiles.addAll(fresh);
+        return;
+      }
+      for (var r = 0; r < rows.length; r++) {
+        for (var i = 0; i < g.length; i++) {
+          final m = g.pencil.seen(facts, rows[r].word, r, i);
+          if (m == null || _taughtSeen.contains(m)) continue;
+          _seenLine(g, facts, r, i, m);
+          _taughtSeen.add(m);
+          return;
+        }
+      }
+      if (guessed) {
+        _dotLine = _pencilLine;
+        _dotExample = null;
+      }
+    } catch (e) {
+      appLog.w('lesson', 'could not explain the dots: ${e.runtimeType}');
+    }
+  }
+
+  /// The tile [t] settled, in words: its letter, its guess, its colour and
+  /// the rule that settled it.
+  String _settledWhy(LessonGame g, BlindFacts facts, (int, int) t) {
+    final (r, i) = t;
+    final why = facts
+        .why(r, i)
+        ?.replaceFirst(RegExp(r'^(grey|green|yellow): '), '');
+    return 'the ${g.boards[0][r].word[i]} of guess ${r + 1} is '
+        '${_colour(facts.tile(r, i)!)}${why == null ? '.' : ': $why'}';
+  }
+
+  /// The line for the tiles [fresh] the counts have just settled.
+  void _settledLine(LessonGame g, BlindFacts facts, List<(int, int)> fresh) {
+    final rows = g.boards[0];
+    String letters(Iterable<(int, int)> ts) =>
+        _list({for (final (r, i) in ts) rows[r].word[i]});
+    if (_taughtTiles.isEmpty) {
+      // the first dot of the lesson: what a dot is, and this one
+      final r = fresh.first.$1;
+      final row = rows[r];
+      final zero =
+          row.green + row.yellow == 0 &&
+          fresh.length == g.length &&
+          fresh.every((t) => t.$1 == r);
+      final n = {for (final (_, i) in fresh) row.word[i]}.length;
+      final why = zero
+          ? '0 right, 0 elsewhere, so ${letters(fresh)} '
+                '${n == 1 ? 'is' : 'are'} out.'
+          : _settledWhy(g, facts, fresh.first);
+      final (lr, li) = fresh.last;
+      _dotLine = '$_dotWhy a {dot} dot: settled by the counts. $why';
+      _dotExample = (
+        ch: rows[lr].word[li],
+        mark: facts.tile(lr, li),
+        helper: true,
+        seen: null,
+      );
+      return;
+    }
+    // a letter already grey in an earlier guess: the guess it is out by
+    int? outBy((int, int) t) {
+      final (r, i) = t;
+      if (facts.tile(r, i) != Mark.absent) return null;
+      for (final (r2, j)
+          in _taughtTiles.toList()..sort((a, b) => a.$1 - b.$1)) {
+        if (r2 < r &&
+            rows[r2].word[j] == rows[r].word[i] &&
+            facts.tile(r2, j) == Mark.absent) {
+          return r2;
+        }
+      }
+      return null;
+    }
+
+    _dotExample = null;
+    final other = fresh.where((t) => outBy(t) == null).toList();
+    if (other.isNotEmpty) {
+      _dotLine = '${_settledWhy(g, facts, other.first)} the {dot} dot says so.';
+      return;
+    }
+    final from = {for (final t in fresh) outBy(t)! + 1}.toList()..sort();
+    final n = {for (final (r, i) in fresh) rows[r].word[i]}.length;
+    _dotLine =
+        '${letters(fresh)} ${n == 1 ? 'is' : 'are'} out by '
+        '${from.length == 1 ? 'guess' : 'guesses'} ${_list(from)}, so '
+        '${n == 1 ? 'it is' : 'they are'} grey here too, with the {dot} dot. '
+        '$_pencilLine';
+  }
+
+  /// The line for the dot [m] on the plain tile [i] of row [r]: its letter is
+  /// marked that colour elsewhere on the board.
+  void _seenLine(LessonGame g, BlindFacts facts, int r, int i, Mark m) {
+    final rows = g.boards[0];
+    final ch = rows[r].word[i];
+    final col = _colour(m);
+    (int, int)? src;
+    for (var r2 = 0; r2 < rows.length && src == null; r2++) {
+      for (var j = 0; j < g.length; j++) {
+        if ((r2, j) == (r, i) || rows[r2].word[j] != ch) continue;
+        if (g.pencil.shown(facts, rows[r2].word, r2, j) == m) {
+          src = (r2, j);
+          break;
+        }
+      }
+    }
+    final mine = src != null && facts.tile(src.$1, src.$2) == null;
+    final guess = src == null ? '' : 'guess ${src.$1 + 1}';
+    if (_taughtSeen.isEmpty) {
+      _dotLine = src == null
+          ? 'a $col dot on a plain tile: that letter is $col on the keys.'
+          : mine
+          ? 'a $col dot on a plain tile: you marked that letter $col '
+                'elsewhere on this board. $ch is $col in $guess.'
+          : 'a $col dot on a plain tile: that letter is $col elsewhere on '
+                'this board. $ch is $col in $guess.';
+    } else {
+      _dotLine = src == null
+          ? 'a $col dot: $ch is $col on the keys.'
+          : 'a $col dot: $ch is ${mine ? 'marked ' : ''}$col elsewhere on '
+                'this board, in $guess.';
+      if (_taughtSeen.length == 2) {
+        _dotLine = '$_dotLine grey, yellow or green: as marked there.';
+      }
+    }
+    _dotExample = (ch: ch, mark: null, helper: false, seen: m);
+  }
+
+  /// The blind lesson's line about the dots, with the colour of a settled dot
+  /// named for the theme.
+  String get _dotShown =>
+      (_dotLine ?? _pencilLine).replaceAll('{dot}', _dotWord);
+
   /// The one quiet line under the board.
   String get _line {
     final g = _game!;
@@ -391,11 +577,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       GameMode.blind =>
         n == 0
             ? 'no colours. you see counts: right place, wrong place.'
-            : n == 1
-            ? 'what the counts settle is coloured for you, with a small dot. '
-                  'tap a letter to pencil a colour.'
-            : 'a dot on a plain tile: its letter is coloured somewhere else. '
-                  'grey, yellow or green, as there.',
+            : _dotShown,
       GameMode.equations =>
         n == 0
             ? 'find the equation. eight tiles, one = sign. it must be true.'
@@ -528,6 +710,14 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     final line = g.done || _line != _dismissed ? _line : '';
     final bad = _invalid != null || _message.isNotEmpty;
     final gotIt = g.done || (g.made >= 2 && line.isNotEmpty);
+    final ex = _dotExample;
+    final example =
+        _mode == GameMode.blind &&
+        !g.done &&
+        ex != null &&
+        line.isNotEmpty &&
+        !bad &&
+        line == _dotShown;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
@@ -545,6 +735,18 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
                   color: bad
                       ? c.error
                       : c.onSurface.withValues(alpha: dimAlpha),
+                ),
+              ),
+            if (example)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: MarkTile(
+                  ex.ch,
+                  key: const ValueKey('coach-example'),
+                  mark: ex.mark,
+                  size: 28,
+                  helper: ex.helper,
+                  seen: ex.seen,
                 ),
               ),
             if (gotIt)

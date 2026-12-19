@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Blind lesson: the first guess shows the dots, and each dot is explained
+  The blind lesson's first guess now always gets 0 right, 0 elsewhere: its word is one that shares no letter with the guess, fixed among those at the second guess (one green and one or two yellows for it). So all five tiles are settled with the dot at once. The coach line follows what the board shows: what a dot is (worked out for you, basic sums only) and the settled dot, a later settled tile and why, then each plain-tile dot (grey, yellow, green) the first time it appears, each with an example tile.
+
+- Blind: the dot on a settled tile is black (white in the dark theme)
+  The small dot on a tile the counts settled was drawn in the tile's own text colour, faded; it is now black in the light theme and white in the dark one on every tile, in games, the end board, the lesson and Learn mode (where the "i" of a settled tile is drawn the same way). The grey, yellow and green dots on plain tiles keep their colours.
+
 - Quartet: a solved board's keys keep the colours it played
   On the quartet keyboard, a solved board's quarter of each key now shows what its own guesses marked (green, yellow or grey), instead of turning grey on every key marked anywhere. A letter that board never tried stays unmarked, so such a key goes back to a plain outlined key until every board has marked it. The letters on the split keys have a stronger halo (wider, fully opaque outline and a heavier soft shadow), so they read better over yellow, green and grey.
 
