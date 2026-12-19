@@ -183,146 +183,152 @@ class TodayPage extends StatelessWidget {
     final next = pending.isEmpty ? null : pending.first;
 
     final date = _date(today);
-    return LayoutBuilder(
-      builder: (context, box) {
-        // the tiles share the free height, but never less than they need to
-        // read: with many dailies the list scrolls (128 holds the icon, the
-        // name and the state line with room around them)
-        final n = (rows.length + 1) ~/ 2;
-        final free = box.maxHeight - 244 - 8 * (n - 1);
-        final tileHeight = n == 0
-            ? 128.0
-            : (free / n).clamp(128.0, 148.0).toDouble();
-        // the list scrolls under the top bar and under the free play
-        // strip, which float over it
-        final inset = MediaQuery.paddingOf(context).bottom;
-        final list = ListView(
-          key: const ValueKey('today-list'),
-          padding: EdgeInsets.only(top: topBarInset, bottom: 104 + inset),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+    // one 480 column, like words, learn and you; the tab bar is the shell's
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // the tiles share the free height, but never less than they need to
+            // read: with many dailies the list scrolls (128 holds the icon, the
+            // name and the state line with room around them)
+            final n = (rows.length + 1) ~/ 2;
+            final free = box.maxHeight - 244 - 8 * (n - 1);
+            final tileHeight = n == 0
+                ? 128.0
+                : (free / n).clamp(128.0, 148.0).toDouble();
+            // the list scrolls under the top bar and under the free play
+            // strip, which float over it
+            final inset = MediaQuery.paddingOf(context).bottom;
+            final list = ListView(
+              key: const ValueKey('today-list'),
+              padding: EdgeInsets.only(top: topBarInset, bottom: 104 + inset),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '$done of ${rows.length}',
-                              key: const ValueKey('today-count'),
-                              style: const TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w700,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '$done of ${rows.length}',
+                                  key: const ValueKey('today-count'),
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  rows.length == 1
+                                      ? 'daily done today'
+                                      : 'dailies done today',
+                                  style: TextStyle(fontSize: 13, color: dim),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (canChoose) ...[
+                            _switch(context, [
+                              _switchButton(
+                                context,
+                                key: const ValueKey('today-choose'),
+                                icon: 'adjustments-horizontal',
+                                label: 'choose, sort and more dailies',
+                                selected: false,
+                                onTap: () => _choose(context),
+                              ),
+                            ]),
+                            const SizedBox(width: 8),
+                          ],
+                          _switch(context, [
+                            _switchButton(
+                              context,
+                              key: const ValueKey('today-view-list'),
+                              icon: 'list',
+                              label: 'list',
+                              selected: !appState.todayTiles,
+                              onTap: () => appState.setTodayTiles(false),
+                            ),
+                            _switchButton(
+                              context,
+                              key: const ValueKey('today-view-tiles'),
+                              icon: 'layout-grid',
+                              label: 'tiles',
+                              selected: appState.todayTiles,
+                              onTap: () => appState.setTodayTiles(true),
+                            ),
+                          ]),
+                        ],
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Expanded(child: SectionLabel('your dailies')),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(2, 28, 2, 8),
+                            child: Text(
+                              date,
+                              key: const ValueKey('today-date'),
+                              style: TextStyle(
+                                fontSize: 12,
+                                letterSpacing: 1,
+                                color: c.onSurfaceVariant,
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              rows.length == 1
-                                  ? 'daily done today'
-                                  : 'dailies done today',
-                              style: TextStyle(fontSize: 13, color: dim),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (canChoose) ...[
-                        _switch(context, [
-                          _switchButton(
-                            context,
-                            key: const ValueKey('today-choose'),
-                            icon: 'adjustments-horizontal',
-                            label: 'choose, sort and more dailies',
-                            selected: false,
-                            onTap: () => _choose(context),
                           ),
-                        ]),
-                        const SizedBox(width: 8),
+                        ],
+                      ),
+                      if (appState.todayTiles)
+                        _tiles(context, rows, tileHeight)
+                      else
+                        GroupedList(
+                          rows: [for (final r in rows) _groupRow(context, r)],
+                        ),
+                      if (newPlayer) ..._skipCard(context, lang),
+                      if (newPlayer) ..._cards(context, lang),
+                      // all done: the last row of the scrolled area
+                      if (next == null) ...[
+                        const SizedBox(height: 16),
+                        Center(
+                          child: Text(
+                            'all done · the next dailies open in ${_untilNext()}',
+                            key: const ValueKey('today-all-done'),
+                            style: TextStyle(fontSize: 12, color: dim),
+                          ),
+                        ),
                       ],
-                      _switch(context, [
-                        _switchButton(
-                          context,
-                          key: const ValueKey('today-view-list'),
-                          icon: 'list',
-                          label: 'list',
-                          selected: !appState.todayTiles,
-                          onTap: () => appState.setTodayTiles(false),
-                        ),
-                        _switchButton(
-                          context,
-                          key: const ValueKey('today-view-tiles'),
-                          icon: 'layout-grid',
-                          label: 'tiles',
-                          selected: appState.todayTiles,
-                          onTap: () => appState.setTodayTiles(true),
-                        ),
-                      ]),
                     ],
                   ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const Expanded(child: SectionLabel('your dailies')),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(2, 28, 2, 8),
-                        child: Text(
-                          date,
-                          key: const ValueKey('today-date'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            letterSpacing: 1,
-                            color: c.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (appState.todayTiles)
-                    _tiles(context, rows, tileHeight)
-                  else
-                    GroupedList(
-                      rows: [for (final r in rows) _groupRow(context, r)],
-                    ),
-                  if (newPlayer) ..._skipCard(context, lang),
-                  if (newPlayer) ..._cards(context, lang),
-                  // all done: the last row of the scrolled area
-                  if (next == null) ...[
-                    const SizedBox(height: 16),
-                    Center(
-                      child: Text(
-                        'all done · the next dailies open in ${_untilNext()}',
-                        key: const ValueKey('today-all-done'),
-                        style: TextStyle(fontSize: 12, color: dim),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        );
-        return Stack(
-          children: [
-            Positioned.fill(child: list),
-            const Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: TopBar(slider: LanguageBar(pill: true)),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: inset,
-              child: _bottomBar(context, c),
-            ),
-          ],
-        );
-      },
+                ),
+              ],
+            );
+            return Stack(
+              children: [
+                Positioned.fill(child: list),
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: TopBar(slider: LanguageBar(pill: true)),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: inset,
+                  child: _bottomBar(context, c),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -689,7 +695,7 @@ class TodayPage extends StatelessWidget {
   ) {
     return InkWell(
       key: ValueKey('today-new-${s.name}'),
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(radiusContainer),
       onTap: () => _go(context, s),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
@@ -698,7 +704,7 @@ class TodayPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: c.secondaryContainer,
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(radiusContainer),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -795,7 +801,7 @@ class TodayPage extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: c.secondaryContainer,
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(radiusContainer),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

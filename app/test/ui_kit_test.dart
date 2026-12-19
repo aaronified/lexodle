@@ -140,6 +140,31 @@ void main() {
       expect(b('s-prev').onPressed, isNotNull);
     });
 
+    testWidgets('one choice: no arrows, the name centred and still a button', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.binding.setSurfaceSize(const Size(400, 400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        _app(
+          ChoiceSlider<String>(
+            id: 's',
+            items: [items.first],
+            selected: 'one',
+            onChanged: (_) {},
+            onTapName: () => taps++,
+          ),
+        ),
+      );
+      expect(find.byKey(const ValueKey('s-prev')), findsNothing);
+      expect(find.byKey(const ValueKey('s-next')), findsNothing);
+      final bar = tester.getRect(find.byKey(const ValueKey('s')));
+      expect(tester.getCenter(find.text('one')).dx, closeTo(bar.center.dx, 1));
+      await tester.tap(find.byKey(const ValueKey('s-name')));
+      expect(taps, 1);
+    });
+
     testWidgets('a swipe moves it, left for the next', (tester) async {
       var got = 'two';
       await tester.pumpWidget(
