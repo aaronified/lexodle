@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- First run: the language list folds, so start playing is always in sight
+  The first screen shows the chosen language on top and folds the other 16 under one row ("16 more languages") that opens and closes with a tap. "start playing" and "i know how lexodle works" are pinned to the foot of the screen, whatever is open, so there is no scrolling to reach them.
+
+- First game: the colour legend uses the letters of your own guess
+  After the first guess, the legend under the board shows each colour your guess got, with your own letters on it ("e right place · a in the word, wrong place · c r n not in the word"), instead of a fixed example that could contradict your row. A colour your guess did not get is left out.
+
 - Wiktionary lookup works again
   The app now names itself (lexodle and its version) when it asks Wikimedia,
   as their policy requires; requests without a name were being refused.
