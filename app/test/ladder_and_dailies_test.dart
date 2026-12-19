@@ -92,6 +92,11 @@ void main() {
         expect(stepOpen(n, 0), isTrue, reason: n);
       }
       expect(gamesOf('how to play'), 1);
+      // the learn tab comes with the second mode, quartet at 4
+      expect(learnTabGames(), gamesToOpen(GameMode.quartet));
+      expect(learnTabOpen(3), isFalse);
+      expect(learnTabOpen(4), isTrue);
+      expect(learnTabOpen(1 << 20), isTrue);
       expect(stepOpen('how to play', 0), isFalse);
       expect(stepOpen('how to play', 1), isTrue);
       expect(stepOpen('reminders', 1), isFalse);

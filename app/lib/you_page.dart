@@ -4,9 +4,12 @@ import 'achievements_page.dart' show achievementCount;
 import 'app_log.dart';
 import 'language_picker.dart' show LanguageBar;
 import 'language_sheet.dart';
+import 'ladder.dart' show learnTabOpen;
+import 'learn_home.dart' show howToPlayRow;
 import 'lex_widgets.dart' show LexChip;
 import 'main.dart';
 import 'medal.dart';
+import 'modes.dart' show GameMode;
 import 'mode_settings_page.dart' show knownModes;
 import 'profile_sheet.dart';
 import 'routes.dart';
@@ -19,8 +22,8 @@ import 'words.dart';
 
 /// The fourth tab: the player chip and the settings cog, the week's streak, and
 /// the doors to the achievements, history, the modes, the solver, diy, the
-/// language and friends, in three groups. A new player sees a door once enough
-/// games are played.
+/// language and friends, in three groups, then how to play classic until the
+/// learn tab shows. A new player sees a door once enough games are played.
 class YouPage extends StatefulWidget {
   const YouPage({super.key});
 
@@ -196,6 +199,15 @@ class _YouPageState extends State<YouPage> {
               onTap: () => showToast(context, 'coming in an upcoming release'),
             ),
         ];
+        // how to play classic, until a second mode opens the learn tab
+        final learn = <GroupRow>[
+          if (appState.stepOpen('how to play') && !learnTabOpen(appState.level))
+            howToPlayRow(
+              context,
+              GameMode.classic,
+              key: const ValueKey('you-row-how-to-play'),
+            ),
+        ];
         return SafeArea(
           bottom: false,
           child: Center(
@@ -227,6 +239,10 @@ class _YouPageState extends State<YouPage> {
                     if (you.isNotEmpty) ...[
                       const SectionLabel('you'),
                       GroupedList(rows: you),
+                    ],
+                    if (learn.isNotEmpty) ...[
+                      const SectionLabel('learn'),
+                      GroupedList(rows: learn),
                     ],
                   ],
                 ),

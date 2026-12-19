@@ -43,17 +43,28 @@ void main() {
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.byType(TodayPage), findsOneWidget);
     expect(find.text('words'), findsNothing);
-    expect(find.text('learn'), findsWidgets);
-    expect(find.text('learn'), findsWidgets);
+    // classic only: no learn tab, how to play classic is in you
+    final learnTab = find.byKey(const ValueKey('tab-learn-button'));
+    expect(learnTab, findsNothing);
     await tester.tap(find.text('you').last);
     await tester.pump();
+    expect(find.byType(YouPage), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-row-how-to-play')), findsOneWidget);
+    // the second mode (quartet) opens the learn tab, and it leaves you
+    appState.stats.played = 4;
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    appState.notifyListeners();
+    await tester.pump();
+    expect(learnTab, findsOneWidget);
+    expect(find.byKey(const ValueKey('you-row-how-to-play')), findsNothing);
+    // the tab on show stays you
     expect(find.byType(YouPage), findsOneWidget);
     appState.stats.played = 9;
     // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
     appState.notifyListeners();
     await tester.pump();
     expect(find.text('words'), findsWidgets);
-    expect(find.text('learn'), findsWidgets);
+    expect(learnTab, findsOneWidget);
   });
 
   testWidgets('a veteran has all four tabs', (tester) async {

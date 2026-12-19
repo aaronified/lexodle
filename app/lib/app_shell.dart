@@ -7,6 +7,7 @@ import 'first_run/first_run_flow.dart';
 import 'first_run/first_run_state.dart';
 import 'main.dart' show appState;
 import 'home.dart';
+import 'ladder.dart' show learnTabOpen;
 import 'learn_home.dart';
 import 'routes.dart' show learnGate;
 import 'update_check.dart' show appVersion;
@@ -117,12 +118,13 @@ class _AppShellState extends State<AppShell> {
   }
 
   /// The tabs the player has been taught: today and you always, words with
-  /// my words and learn with how to play (see ladder.dart).
+  /// my words, and learn once a second mode is open (see ladder.dart); until
+  /// then how to play classic is at the end of you.
   List<String> _visible() {
     return [
       'today',
       if (appState.stepOpen('my words')) 'words',
-      if (appState.stepOpen('how to play')) 'learn',
+      if (learnTabOpen(appState.level)) 'learn',
       'you',
     ];
   }

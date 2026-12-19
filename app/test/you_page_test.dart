@@ -41,6 +41,23 @@ void main() {
     expect(find.text('coming in an upcoming release'), findsOneWidget);
   });
 
+  testWidgets('how to play classic ends you until the learn tab shows', (
+    tester,
+  ) async {
+    player(played: 1, veteran: false);
+    await show(tester);
+    expect(find.text('learn'), findsOneWidget);
+    expect(row('how-to-play'), findsOneWidget);
+    expect(find.text('how to play classic'), findsOneWidget);
+    // the second mode opens the learn tab: the group leaves you
+    player(played: 4, veteran: false);
+    await show(tester);
+    expect(row('how-to-play'), findsNothing);
+    player(played: 0, veteran: true);
+    await show(tester);
+    expect(row('how-to-play'), findsNothing);
+  });
+
   testWidgets('the player is the hero of the page, with no games yet', (
     tester,
   ) async {
