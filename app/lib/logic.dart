@@ -1452,9 +1452,10 @@ String chooseWord(List<String> words, List<int> weights, Random rng) {
 /// play ([live]) is certain the letter is not in its word: then the whole key
 /// is grey, as in the single board modes. Until then a deduction is not drawn,
 /// except a grey hint ([hinted]: the boards it was bought for), which the player
-/// asked for on that board. A board that is no longer live (solved) shows grey
-/// on every key that has a mark on some board: it has nothing left to tell. A
-/// letter nobody has tried stays a plain key.
+/// asked for on that board. A board that is no longer live (solved) keeps only
+/// the marks its own guesses gave (green, yellow or grey as played): a letter it
+/// never tried is left unmarked on it, deduced or not, so a key is filled only
+/// when every board has marked it.
 Map<String, List<Mark?>> quartetKeys({
   required Map<String, List<Mark?>> guessed,
   required List<bool> live,
@@ -1479,21 +1480,14 @@ Map<String, List<Mark?>> quartetKeys({
         if (live[b]) b,
     ];
     if (play.isNotEmpty && play.every(certain)) {
-      for (var b = 0; b < boards; b++) {
+      // (a solved board keeps only what its guesses marked)
+      for (final b in play) {
         per[b] ??= Mark.absent;
       }
     } else {
       for (final b in hinted[l] ?? const <int>{}) {
         if (b < boards) per[b] ??= Mark.absent;
       }
-    }
-  }
-  // a solved board has nothing left to tell: its part of a key that is marked
-  // anywhere is grey (a letter nobody tried stays plain)
-  for (var b = 0; b < boards; b++) {
-    if (live[b]) continue;
-    for (final l in out.keys) {
-      out[l]![b] = Mark.absent;
     }
   }
   return out;

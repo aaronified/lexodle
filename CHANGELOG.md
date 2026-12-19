@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Quartet: a solved board's keys keep the colours it played
+  On the quartet keyboard, a solved board's quarter of each key now shows what its own guesses marked (green, yellow or grey), instead of turning grey on every key marked anywhere. A letter that board never tried stays unmarked, so such a key goes back to a plain outlined key until every board has marked it. The letters on the split keys have a stronger halo (wider, fully opaque outline and a heavier soft shadow), so they read better over yellow, green and grey.
+
 - First run: picking a language closes the folded list
   The chosen language moves to the top and the other languages fold away again.
 

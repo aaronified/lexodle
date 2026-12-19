@@ -755,21 +755,17 @@ class _HaloText extends StatelessWidget {
       color: color,
       shadows: [
         for (final (dx, dy) in const [
-          (-1.5, 0.0),
-          (1.5, 0.0),
-          (0.0, -1.5),
-          (0.0, 1.5),
-          (-1.1, -1.1),
-          (1.1, -1.1),
-          (-1.1, 1.1),
-          (1.1, 1.1),
+          (-2.0, 0.0),
+          (2.0, 0.0),
+          (0.0, -2.0),
+          (0.0, 2.0),
+          (-1.4, -1.4),
+          (1.4, -1.4),
+          (-1.4, 1.4),
+          (1.4, 1.4),
         ])
-          Shadow(
-            color: halo.withValues(alpha: .9),
-            offset: Offset(dx, dy),
-            blurRadius: 1,
-          ),
-        Shadow(color: halo.withValues(alpha: .7), blurRadius: 5),
+          Shadow(color: halo, offset: Offset(dx, dy), blurRadius: 1.5),
+        Shadow(color: halo.withValues(alpha: .85), blurRadius: 6),
       ],
     ),
   );
