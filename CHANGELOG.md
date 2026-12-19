@@ -10,6 +10,17 @@ it to the version.
 - Learn tab: comes with the second mode; how to play classic is in you
   While classic is the only mode open, there is no learn tab: the "you" tab ends with a "learn" group holding how to play classic, and the screen after the first game says "open you, then tap how to play classic." From the second mode (quartet, at game 4) the learn tab shows how to play every open mode, with no mode slider or caption, so nothing shifts, then a dim "drills for every mode · opens at game 24 · n games to go". From game 24 the page is as before. Veterans and "show everything now" have the tab from the start. The skip card now lists the learn tab at game 4 (#323).
 
+## 0.17.11
+
+- Today: the promo cards have round corners like every other card
+  The "more opens as you play" card and the card for something new on today now use the 12 corner of every card and group on today, words, learn and you, instead of the square corner of the hairline dialogs (#295).
+
+- Sliders with one choice show no dead arrows
+  A slider with a single choice (the language pill with one language, the free play bar at games 1 to 3, a filter with one language) no longer shows two greyed arrows that do nothing: the name sits centred in the same width and still opens its list when tapped (#296).
+
+- Today keeps to one column on a wide screen
+  On a desktop or wide window, today now sits in the same 480-wide column as words, learn and you, so its rows, language pill and free play bar no longer stretch across the window. The tab bar stays full width (#338).
+
 - Choose your dailies: the four sorts in one row; handles only for my order
   The sheet's sort is now one segmented control (status, my order, name, streak), so every sort is in sight, instead of a slider that showed one at a time. The drag handles show only under "my order", the one sort today follows the order in; under the others the rows get their padding back. The explanation is now one line: "a hidden daily keeps its streak." (#297).
 

@@ -643,7 +643,8 @@ class LeadTile extends StatelessWidget {
 
 /// The one control for choosing one of several things (a mode, a language, a
 /// medal): an arrow either side, the name with its icon between them, dots under
-/// it, and a swipe. It does not wrap round: the arrow of an end is dim. [id] names
+/// it, and a swipe. It does not wrap round: the arrow of an end is dim, and with
+/// one choice there are no arrows, only the name, centred. [id] names
 /// the keys: the slider itself, and `$id-prev`, `$id-next` and `$id-dots`.
 class ChoiceSlider<T> extends StatefulWidget {
   const ChoiceSlider({
@@ -903,13 +904,15 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
       ),
       child: Row(
         children: [
-          arrow(
-            ValueKey('$id-prev'),
-            Icons.chevron_left,
-            'previous',
-            -1,
-            at > 0,
-          ),
+          // one choice: no arrows, the name centred in the same width
+          if (items.length > 1)
+            arrow(
+              ValueKey('$id-prev'),
+              Icons.chevron_left,
+              'previous',
+              -1,
+              at > 0,
+            ),
           Expanded(
             child: LayoutBuilder(
               builder: (context, box) {
@@ -949,13 +952,14 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
               },
             ),
           ),
-          arrow(
-            ValueKey('$id-next'),
-            Icons.chevron_right,
-            'next',
-            1,
-            at < items.length - 1,
-          ),
+          if (items.length > 1)
+            arrow(
+              ValueKey('$id-next'),
+              Icons.chevron_right,
+              'next',
+              1,
+              at < items.length - 1,
+            ),
         ],
       ),
     );

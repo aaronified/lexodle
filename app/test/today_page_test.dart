@@ -10,6 +10,7 @@ import 'package:lexodle/my_dailies.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/today_prefs.dart';
 import 'package:lexodle/today_page.dart';
+import 'package:lexodle/ui.dart' show radiusContainer;
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -201,6 +202,32 @@ void main() {
     );
     // quartet is open at 4, so the choice is there
     expect(find.byKey(const ValueKey('today-choose')), findsOneWidget);
+    // the card has the corner of every card and group (issue #295)
+    final box = tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('today-new-quartet')),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect(
+      (box.decoration! as BoxDecoration).borderRadius,
+      BorderRadius.circular(radiusContainer),
+    );
+  });
+
+  testWidgets('a wide window gets one 480 column, like the other tabs', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: TodayPage())),
+    );
+    await tester.pump();
+    expect(tester.getSize(find.byKey(const ValueKey('today-list'))).width, 480);
+    expect(tester.getCenter(find.byKey(const ValueKey('today-list'))).dx, 640);
   });
 
   testWidgets('the new mode card offers its lesson; a taught mode skips it', (
@@ -329,13 +356,9 @@ void main() {
     appState.lex.veteran = false;
     final pushed = await showRouted(tester);
     expect(find.textContaining('free play'), findsOneWidget);
-    // one mode: nothing to slide to
-    expect(
-      tester
-          .widget<IconButton>(find.byKey(const ValueKey('free-play-next')))
-          .onPressed,
-      isNull,
-    );
+    // one mode: nothing to slide to, so no arrows (issue #296)
+    expect(find.byKey(const ValueKey('free-play-next')), findsNothing);
+    expect(find.byKey(const ValueKey('free-play-prev')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('free-play-start')));
     await tester.pumpAndSettle();
     expect(pushed, contains(Routes.play));
