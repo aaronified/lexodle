@@ -44,6 +44,23 @@ void main() {
         {'q'},
       ],
     );
+    // the solved board never tried q: its quarter stays unmarked
+    expect(keys['q'], [null, a, a, a]);
+  });
+
+  test('a key every board has marked is all marked, solved ones too', () {
+    final keys = quartetKeys(
+      guessed: {
+        'q': [a, null, null, null],
+      },
+      live: [false, true, true, true],
+      ruled: [
+        {},
+        {'q'},
+        {'q'},
+        {'q'},
+      ],
+    );
     expect(keys['q'], [a, a, a, a]);
   });
 
@@ -94,24 +111,24 @@ void main() {
     expect(keys['z'], [a, a, a, a]);
   });
 
-  test(
-    'a solved board is grey on every marked key, and not on an untried one',
-    () {
-      final keys = quartetKeys(
-        guessed: {
-          'a': [Mark.correct, Mark.present, null, null],
-          'c': [Mark.absent, null, null, null],
-        },
-        live: [false, true, true, true],
-        ruled: [<String>{}, <String>{}, <String>{}, <String>{}],
-      );
-      // the solved board's part is grey, even where it was green
-      expect(keys['a']![0], Mark.absent);
-      expect(keys['c']![0], Mark.absent);
-      // the others keep what they have
-      expect(keys['a']![1], Mark.present);
-      // a letter nobody tried has no marks at all
-      expect(keys.containsKey('b'), isFalse);
-    },
-  );
+  test('a solved board keeps the marks it played, and greys nothing else', () {
+    final keys = quartetKeys(
+      guessed: {
+        'a': [Mark.correct, Mark.present, null, null],
+        'c': [Mark.absent, null, null, null],
+        'd': [null, Mark.absent, null, null],
+      },
+      live: [false, true, true, true],
+      ruled: [<String>{}, <String>{}, <String>{}, <String>{}],
+    );
+    // the solved board's part is what it played: green stays green
+    expect(keys['a']![0], Mark.correct);
+    expect(keys['c']![0], Mark.absent);
+    // a letter it never tried is not greyed on it
+    expect(keys['d']![0], isNull);
+    // the others keep what they have
+    expect(keys['a']![1], Mark.present);
+    // a letter nobody tried has no marks at all
+    expect(keys.containsKey('b'), isFalse);
+  });
 }

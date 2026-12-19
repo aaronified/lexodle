@@ -348,12 +348,10 @@ class MultiGame {
   /// What the guesses so far say about each letter on each board, for the
   /// keyboard: per letter, one entry per board, the best mark that board has
   /// shown for it (green over yellow over grey), or null if the board has not
-  /// seen the letter yet.
+  /// seen the letter yet. A solved board keeps the marks its guesses gave.
   Map<String, List<Mark?>> letterMarks() {
     final out = <String, List<Mark?>>{};
     for (var b = 0; b < boards.length; b++) {
-      // a solved board has nothing more to say: its colours leave the keyboard
-      if (boards[b].solved) continue;
       final marks = boards[b].marks;
       for (var r = 0; r < marks.length; r++) {
         for (var i = 0; i < marks[r].length; i++) {
