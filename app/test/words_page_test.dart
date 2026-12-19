@@ -160,6 +160,18 @@ void main() {
       expect(row('fr', 'bonjour'), findsOneWidget);
     });
 
+    testWidgets('the pill says it is a filter, and so does its popup', (
+      tester,
+    ) async {
+      appState.saveWord('en', 'alpha', null, today: '2026-11-01');
+      appState.saveWord('fr', 'bonjour', null, today: '2026-11-02');
+      await page(tester);
+      expect(find.text('language filter'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('words-language-name')));
+      await tester.pumpAndSettle();
+      expect(find.text('filter by language'), findsOneWidget);
+    });
+
     testWidgets('the sort menu switches to a to z', (tester) async {
       appState.saveWord('en', 'charlie', null, today: '2026-11-01');
       appState.saveWord('en', 'alpha', null, today: '2026-11-02');

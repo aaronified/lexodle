@@ -54,12 +54,9 @@ void main() {
     expect(appState.dailiesOf('en'), [GameMode.classic]);
   });
 
-  testWidgets('the sheet says the choice is per language', (tester) async {
+  testWidgets('the sheet says a hidden daily keeps its streak', (tester) async {
     await _open(tester);
-    expect(
-      find.textContaining('each language keeps its own dailies'),
-      findsOneWidget,
-    );
+    expect(find.text('a hidden daily keeps its streak.'), findsOneWidget);
   });
 
   testWidgets('the mastermind daily names its tries, not no limit', (
@@ -102,24 +99,39 @@ void main() {
     expect(find.text('hidden · streak $streak'), findsOneWidget);
   });
 
-  testWidgets('the sort slider changes how today is sorted', (tester) async {
-    await _open(tester);
-    expect(find.text('sort today by'), findsOneWidget);
-    final start = TodaySort.values.indexOf(appState.todaySort);
-    await tester.tap(find.byKey(const ValueKey('sort-next')));
-    await tester.pumpAndSettle();
-    expect(appState.todaySort, TodaySort.values[start + 1]);
-    await tester.tap(find.byKey(const ValueKey('sort-prev')));
-    await tester.pumpAndSettle();
-    expect(appState.todaySort, TodaySort.values[start]);
-  });
-
-  testWidgets('dragging a handle stores the order and sets my order', (
+  testWidgets('the segmented control changes how today is sorted', (
     tester,
   ) async {
-    appState.myDailies = MyDailies()..add('en', GameMode.quartet);
     await _open(tester);
-    expect(appState.todaySort, isNot(TodaySort.mine));
+    expect(find.text('sort today by'), findsOneWidget);
+    for (final s in TodaySort.values) {
+      expect(find.byKey(ValueKey('sort-${s.name}')), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const ValueKey('sort-name')));
+    await tester.pumpAndSettle();
+    expect(appState.todaySort, TodaySort.name);
+    await tester.tap(find.byKey(const ValueKey('sort-streak')));
+    await tester.pumpAndSettle();
+    expect(appState.todaySort, TodaySort.streak);
+  });
+
+  testWidgets('the handles show only under my order', (tester) async {
+    appState.setTodaySort(TodaySort.status);
+    await _open(tester);
+    expect(find.byIcon(Icons.drag_indicator), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('sort-mine')));
+    await tester.pumpAndSettle();
+    expect(appState.todaySort, TodaySort.mine);
+    expect(find.byIcon(Icons.drag_indicator), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('sort-status')));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.drag_indicator), findsNothing);
+  });
+
+  testWidgets('dragging a handle stores the order', (tester) async {
+    appState.myDailies = MyDailies()..add('en', GameMode.quartet);
+    appState.setTodaySort(TodaySort.mine);
+    await _open(tester);
     final first = find.byKey(const ValueKey('daily-row-classic'));
     final second = find.byKey(const ValueKey('daily-row-quartet'));
     expect(tester.getTopLeft(first).dy, lessThan(tester.getTopLeft(second).dy));
