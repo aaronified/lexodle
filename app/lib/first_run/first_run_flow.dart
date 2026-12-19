@@ -9,6 +9,7 @@ import 'first_game_page.dart';
 import 'first_run_state.dart';
 import 'gateway_page.dart';
 import 'language_theme_page.dart';
+import 'lex_step_page.dart';
 import 'modes_offer_page.dart';
 import 'mode_lesson_page.dart';
 import 'modes_tour_page.dart';
@@ -20,6 +21,7 @@ class FirstRunScreens {
     this.language = _language,
     this.game = _game,
     this.gateway = _gateway,
+    this.lex = _lex,
     this.offer = _offer,
     this.tour = _tour,
     this.lesson = _lesson,
@@ -33,6 +35,9 @@ class FirstRunScreens {
   )
   game;
   final Widget Function(VoidCallback onOkay, VoidCallback onReplay) gateway;
+
+  /// Lex, hints and the three scores, after "continue" on the first win.
+  final Widget Function(VoidCallback onOkay) lex;
   final Widget Function(VoidCallback onLearn, VoidCallback onNotNow) offer;
   final Widget Function(void Function(GameMode) onLearn, VoidCallback onDone)
   tour;
@@ -44,6 +49,7 @@ class FirstRunScreens {
       FirstGamePage(onDone: onDone, onClose: onClose, practice: p);
   static Widget _gateway(VoidCallback onOkay, VoidCallback onReplay) =>
       GatewayPage(onOkay: onOkay, onReplay: onReplay);
+  static Widget _lex(VoidCallback onOkay) => LexStepPage(onOkay: onOkay);
   static Widget _offer(VoidCallback onLearn, VoidCallback onNotNow) =>
       ModesOfferPage(onLearn: onLearn, onNotNow: onNotNow);
   static Widget _tour(void Function(GameMode) onLearn, VoidCallback onDone) =>
@@ -53,7 +59,8 @@ class FirstRunScreens {
       ModeLessonPage(mode: mode, onDone: onDone);
 }
 
-/// The first run: the language and theme page, the first game, the gateway,
+/// The first run: the language and theme page, the first game, lex and hints
+/// (after a win), the gateway,
 /// the modes offer and tour, the gateway again, then the app. It has its own
 /// Navigator, and ends by marking the first run done, which lets the home
 /// route show the app.
@@ -80,6 +87,7 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
   static const _language = 'language',
       _game = 'game',
       _gateway = 'gateway',
+      _lex = 'lex',
       _offer = 'offer',
       _tour = 'tour';
 
@@ -119,13 +127,23 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
     }
   }
 
-  void _gameOver() {
+  void _gameOver({bool won = false}) {
     try {
       if (appState.firstRunStage < 1) appState.setFirstRunStage(1);
     } catch (e) {
       appLog.w('first-run', 'stage not saved ${e.runtimeType}');
     }
-    _go(_gateway);
+    // "continue" on the win meets lex and hints first; closing goes straight on
+    _go(won ? _lex : _gateway);
+  }
+
+  void _skip() {
+    try {
+      appState.markFirstRunSkipped();
+    } catch (e) {
+      appLog.w('first-run', 'skip not saved ${e.runtimeType}');
+    }
+    _finish(chooseDailies: true);
   }
 
   // the game played again from a gateway: back to it when it ends
@@ -136,11 +154,9 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
   }
 
   Widget _screen(String name) => switch (name) {
-    _language => _s.language(
-      () => _go(_game),
-      () => _finish(chooseDailies: true),
-    ),
-    _game => _s.game(_gameOver, _gameOver, false),
+    _language => _s.language(() => _go(_game), _skip),
+    _game => _s.game(() => _gameOver(won: true), _gameOver, false),
+    _lex => _s.lex(() => _go(_gateway)),
     _gateway => _s.gateway(
       // the first gateway goes on to the offer; the one after the tutorial ends
       _after == _tour ? _finish : () => _go(_offer),

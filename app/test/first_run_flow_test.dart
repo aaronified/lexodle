@@ -24,6 +24,7 @@ FirstRunScreens _screens([List<String>? log]) => FirstRunScreens(
   game: (done, close, practice) =>
       _fake(practice ? 'practice' : 'game', {'done': done, 'close': close}),
   gateway: (okay, replay) => _fake('gateway', {'okay': okay, 'replay': replay}),
+  lex: (okay) => _fake('lex', {'okay': okay}),
   offer: (learn, notNow) => _fake('offer', {'learn': learn, 'notnow': notNow}),
   tour: (learn, done) =>
       _fake('tour', {'learn': () => learn(GameMode.quartet), 'done': done}),
@@ -84,6 +85,9 @@ void main() {
     expect(find.text('game'), findsOneWidget);
     await tap(tester, 'game_done');
     expect(appState.firstRunStage, 1);
+    // the win meets lex and hints first
+    expect(find.text('lex'), findsOneWidget);
+    await tap(tester, 'lex_okay');
     expect(find.text('gateway'), findsOneWidget);
     await tap(tester, 'gateway_okay');
     expect(find.text('offer'), findsOneWidget);
@@ -109,6 +113,7 @@ void main() {
     await show(tester, HomeSwitch(screens: _screens()));
     await tap(tester, 'language_start');
     await tap(tester, 'game_close');
+    expect(find.text('lex'), findsNothing);
     expect(find.text('gateway'), findsOneWidget);
     await tap(tester, 'gateway_okay');
     await tap(tester, 'offer_notnow');
@@ -124,6 +129,9 @@ void main() {
     await show(tester, HomeSwitch(screens: _screens()));
     await tap(tester, 'language_skip');
     expect(appState.firstRunDone, isTrue);
+    expect(appState.skippedFirstRun, isTrue);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('skippedFirstRun'), isTrue);
     expect(find.text('choose your dailies'), findsNothing);
     expect(FirstRunSignals.chooseDailiesPending, isFalse);
   });
