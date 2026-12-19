@@ -48,6 +48,8 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
   void _setLang(String code) {
     try {
       appState.setup(lang: code);
+      // a pick closes the list: the chosen language is on top
+      if (mounted) setState(() => _more = false);
     } catch (e) {
       appLog.w('first-run', 'language not set ${e.runtimeType}');
     }
