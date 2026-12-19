@@ -5,6 +5,7 @@ import 'package:lexodle/first_run/first_game_engine.dart';
 import 'package:lexodle/first_run/first_game_page.dart';
 import 'package:lexodle/lex_widgets.dart';
 import 'package:lexodle/main.dart';
+import 'package:lexodle/ui.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -112,6 +113,34 @@ void main() {
     expect(find.byKey(const ValueKey('tile-0-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('suggestion')), findsOneWidget);
     expect(coach(t), startsWith('you have a green'));
+  });
+
+  testWidgets('the legend is built from the first row', (t) async {
+    await open(t);
+    await typeWord(t, 'crane');
+    await enter(t);
+    final legend = find.byKey(const ValueKey('legend'));
+    expect(legend, findsOneWidget);
+    // each tile of the legend: the row's own letter in the row's own colour
+    final row = {
+      for (var i = 0; i < 5; i++)
+        (t.widget(find.byKey(ValueKey('tile-0-$i'))) as MarkTile).ch:
+            (t.widget(find.byKey(ValueKey('tile-0-$i'))) as MarkTile).mark,
+    };
+    final tiles = t
+        .widgetList<MarkTile>(
+          find.descendant(of: legend, matching: find.byType(MarkTile)),
+        )
+        .toList();
+    expect(tiles, isNotEmpty);
+    for (final m in tiles) {
+      expect(row[m.ch], m.mark, reason: m.ch);
+    }
+    expect(tiles.map((m) => m.ch).toSet(), row.keys.toSet());
+    expect(
+      find.descendant(of: legend, matching: find.text('right place')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an invalid word offers the fix', (t) async {

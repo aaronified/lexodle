@@ -24,6 +24,7 @@ FirstRunScreens _screens([List<String>? log]) => FirstRunScreens(
   game: (done, close, practice) =>
       _fake(practice ? 'practice' : 'game', {'done': done, 'close': close}),
   gateway: (okay, replay) => _fake('gateway', {'okay': okay, 'replay': replay}),
+  lex: (okay) => _fake('lex', {'okay': okay}),
   offer: (learn, notNow) => _fake('offer', {'learn': learn, 'notnow': notNow}),
   tour: (learn, done) =>
       _fake('tour', {'learn': () => learn(GameMode.quartet), 'done': done}),
@@ -84,6 +85,9 @@ void main() {
     expect(find.text('game'), findsOneWidget);
     await tap(tester, 'game_done');
     expect(appState.firstRunStage, 1);
+    // the win meets lex and hints first
+    expect(find.text('lex'), findsOneWidget);
+    await tap(tester, 'lex_okay');
     expect(find.text('gateway'), findsOneWidget);
     await tap(tester, 'gateway_okay');
     expect(find.text('offer'), findsOneWidget);
@@ -109,6 +113,7 @@ void main() {
     await show(tester, HomeSwitch(screens: _screens()));
     await tap(tester, 'language_start');
     await tap(tester, 'game_close');
+    expect(find.text('lex'), findsNothing);
     expect(find.text('gateway'), findsOneWidget);
     await tap(tester, 'gateway_okay');
     await tap(tester, 'offer_notnow');
@@ -124,6 +129,9 @@ void main() {
     await show(tester, HomeSwitch(screens: _screens()));
     await tap(tester, 'language_skip');
     expect(appState.firstRunDone, isTrue);
+    expect(appState.skippedFirstRun, isTrue);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('skippedFirstRun'), isTrue);
     expect(find.text('choose your dailies'), findsNothing);
     expect(FirstRunSignals.chooseDailiesPending, isFalse);
   });
@@ -212,14 +220,53 @@ void main() {
     expect(find.text('word language'), findsOneWidget);
     expect(find.text('english'), findsOneWidget);
     expect(find.text('deutsch'), findsNothing);
-    await tap(tester, '1 more languages');
+    await tap(tester, '3 more languages');
+    expect(find.text('fewer languages'), findsOneWidget);
     await tap(tester, 'deutsch');
     expect(appState.lang, 'de');
+    // the chosen language moves to the top, above the fold row
+    expect(
+      tester.getTopLeft(find.text('deutsch')).dy,
+      lessThan(tester.getTopLeft(find.text('fewer languages')).dy),
+    );
+    await tap(tester, 'fewer languages');
+    expect(find.text('english'), findsNothing);
+    expect(find.text('3 more languages'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('theme-dark')));
     await tester.pump();
     expect(appState.themeMode, ThemeMode.dark);
     await tap(tester, 'start playing');
     expect(started, isTrue);
     appState.setup(lang: 'en', themeMode: ThemeMode.light);
+  });
+
+  testWidgets('start playing stays in sight with every language open', (
+    tester,
+  ) async {
+    await fresh();
+    final langs = [
+      Language('en', 'English', 'English', const [5]),
+      for (var i = 0; i < 16; i++)
+        Language('l$i', 'Lang $i', 'Lang $i', const [5]),
+    ];
+    await show(
+      tester,
+      LanguageThemePage(
+        onStart: () {},
+        onSkip: () {},
+        languages: Future.value(langs),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('16 more languages'), findsOneWidget);
+    expect(find.text('lang 0'), findsNothing);
+    await tap(tester, '16 more languages');
+    expect(find.text('lang 0'), findsOneWidget);
+    for (final k in ['start-playing', 'i-know']) {
+      final r = tester.getRect(find.byKey(ValueKey(k)));
+      expect(r.bottom, lessThanOrEqualTo(900), reason: k);
+    }
+    // the list scrolls under the pinned buttons
+    expect(find.byType(ListView), findsOneWidget);
   });
 }

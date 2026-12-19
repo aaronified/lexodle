@@ -80,6 +80,21 @@ String patternOf(String guess, String target) => evaluate(target, guess)
     )
     .join();
 
+/// The first game's legend, built from the player's own row: for each colour
+/// the [guess] shows (green, then yellow, then grey), its letters in the order
+/// they stand, each once. A colour the guess does not show is left out.
+List<(Mark, List<String>)> legendOf(String guess, List<Mark> marks) {
+  final by = <Mark, List<String>>{for (final m in Mark.values) m: []};
+  for (var i = 0; i < guess.length && i < marks.length; i++) {
+    final l = by[marks[i]]!;
+    if (!l.contains(guess[i])) l.add(guess[i]);
+  }
+  return [
+    for (final m in const [Mark.correct, Mark.present, Mark.absent])
+      if (by[m]!.isNotEmpty) (m, by[m]!),
+  ];
+}
+
 String _sorted(String w) => (w.split('')..sort()).join();
 
 class FirstGameEngine {

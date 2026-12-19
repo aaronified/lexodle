@@ -559,11 +559,19 @@ class _FirstGamePageState extends State<FirstGamePage> {
     },
   );
 
+  /// The legend under the first row: its own colours, with its own letters.
   Widget _legend(ColorScheme c) {
-    Widget item(String ch, Mark m, String text) => Row(
+    Widget item(List<String> letters, Mark m, String text) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(width: 26, height: 26, child: MarkTile(ch, mark: m, size: 26)),
+        for (var i = 0; i < letters.length; i++) ...[
+          if (i > 0) const SizedBox(width: 3),
+          SizedBox(
+            width: 26,
+            height: 26,
+            child: MarkTile(letters[i], mark: m, size: 26),
+          ),
+        ],
         const SizedBox(width: 6),
         Text(
           text,
@@ -574,15 +582,23 @@ class _FirstGamePageState extends State<FirstGamePage> {
         ),
       ],
     );
+    const text = {
+      Mark.correct: 'right place',
+      Mark.present: 'in the word, wrong place',
+      Mark.absent: 'not in the word',
+    };
+    var groups = const <(Mark, List<String>)>[];
+    try {
+      if (_guesses.isNotEmpty) groups = legendOf(_guesses.first, _marks.first);
+    } catch (e) {
+      appLog.w('first-game', 'could not build the legend: ${e.runtimeType}');
+    }
     return Wrap(
+      key: const ValueKey('legend'),
       alignment: WrapAlignment.center,
       spacing: 12,
       runSpacing: 6,
-      children: [
-        item('a', Mark.absent, 'not in the word'),
-        item('r', Mark.present, 'wrong place'),
-        item('e', Mark.correct, 'right place'),
-      ],
+      children: [for (final (m, ls) in groups) item(ls, m, text[m]!)],
     );
   }
 

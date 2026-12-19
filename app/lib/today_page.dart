@@ -287,6 +287,7 @@ class TodayPage extends StatelessWidget {
                     GroupedList(
                       rows: [for (final r in rows) _groupRow(context, r)],
                     ),
+                  if (newPlayer) ..._skipCard(context, lang),
                   if (newPlayer) ..._cards(context, lang),
                   // all done: the last row of the scrolled area
                   if (next == null) ...[
@@ -767,6 +768,117 @@ class TodayPage extends StatelessWidget {
       return [const SizedBox(height: 16), _newCard(context, c, dim, s)];
     }
     return const [];
+  }
+
+  /// After "i know how lexodle works" (issue #253): what opens as the player
+  /// plays, from the ladder, and a switch that opens everything now. Gone once
+  /// play has opened every line.
+  List<Widget> _skipCard(BuildContext context, String lang) {
+    if (!appState.skippedFirstRun) return const [];
+    final lines = skipLadderLines(lang, appState.earnedLevel);
+    if (lines.isEmpty) return const [];
+    final c = Theme.of(context).colorScheme;
+    final fg = c.onSecondaryContainer;
+    final soft = fg.withValues(alpha: .75);
+    void toggle(bool on) {
+      try {
+        appState.setShowEverything(on);
+      } catch (e) {
+        appLog.w('today', 'could not open everything: ${e.runtimeType}');
+      }
+    }
+
+    return [
+      const SizedBox(height: 16),
+      Container(
+        key: const ValueKey('today-skip-card'),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: c.secondaryContainer,
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'more opens as you play',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: fg,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'you skipped the tour, so lexodle starts small: classic now, '
+              'the rest a game at a time. each one gets a card here when it '
+              'opens.',
+              style: TextStyle(fontSize: 12, height: 1.5, color: soft),
+            ),
+            const SizedBox(height: 10),
+            for (var i = 0; i < lines.length; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 62,
+                      child: Text(
+                        i == 0
+                            ? '${lines[i].$1} game${lines[i].$1 == 1 ? '' : 's'}'
+                            : '${lines[i].$1}',
+                        style: TextStyle(fontSize: 12, color: soft),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        lines[i].$2,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: fg,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            Divider(
+              height: 0.75,
+              thickness: 0.75,
+              color: fg.withValues(alpha: .25),
+            ),
+            InkWell(
+              onTap: () => toggle(!appState.showEverything),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 54),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'show everything now',
+                        style: TextStyle(fontSize: 14, color: fg),
+                      ),
+                    ),
+                    Semantics(
+                      label: 'show everything now',
+                      child: Switch(
+                        key: const ValueKey('today-show-everything'),
+                        value: appState.showEverything,
+                        onChanged: toggle,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
   }
 
   /// The free play slider of the bar: the open modes side by side, the one

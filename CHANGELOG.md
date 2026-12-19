@@ -7,12 +7,24 @@ it to the version.
 
 ## Unreleased
 
+- First run: the language list folds, so start playing is always in sight
+  The first screen shows the chosen language on top and folds the other 16 under one row ("16 more languages") that opens and closes with a tap. "start playing" and "i know how lexodle works" are pinned to the foot of the screen, whatever is open, so there is no scrolling to reach them.
+
+- First game: the colour legend uses the letters of your own guess
+  After the first guess, the legend under the board shows each colour your guess got, with your own letters on it ("e right place · a in the word, wrong place · c r n not in the word"), instead of a fixed example that could contradict your row. A colour your guess did not get is left out.
+
 - Wiktionary lookup works again
   The app now names itself (lexodle and its version) when it asks Wikimedia,
   as their policy requires; requests without a name were being refused.
 
 - Relay: the mode icon is an arrow, not a knight
   The relay race's icon is now the filled Tabler arrow (arrow-big-right-lines), in the mode wheel, on today's rows and on the relay wins achievement. The knight stays where it is used for the maverick playstyle and in the profile icon choices.
+
+- First run: a short lex and hints step after your first win
+  After "continue" on the first game, one screen says what lex and hints are (grey 10, yellow 25, green 50 lex; the first hint is free; a hinted game pays no lex) and what skill, luck and risk mean, each in a line. The formulas fold under "the maths". Okay goes on to "play it again any time" as before.
+
+- Skipping the tour: Today says what opens as you play
+  After "i know how lexodle works", Today shows a "more opens as you play" card listing when lex and hints, the learn tab, achievements, quartet, my words and every mode open. Its "show everything now" switch opens all the tabs and free play modes at once (each new thing still gets its card), and is kept, and saved in backups.
 
 ## 0.17.10
 
