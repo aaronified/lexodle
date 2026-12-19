@@ -4200,7 +4200,7 @@ class AppState extends ChangeNotifier {
   // ---- the first run ----
 
   /// How far the player is through the first run: 0 not started, 1 the first
-  /// game is over (the gateway, the modes offer and the tour remain), 2 done.
+  /// game is over (the gateway, the modes overview and the tour remain), 2 done.
   /// Someone who already plays (history, or a veteran of lex) is done from the
   /// start, and so is anyone who restores a backup.
   int firstRunStage = 0;

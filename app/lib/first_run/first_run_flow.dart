@@ -38,7 +38,10 @@ class FirstRunScreens {
 
   /// Lex, hints and the three scores, after "continue" on the first win.
   final Widget Function(VoidCallback onOkay) lex;
-  final Widget Function(VoidCallback onLearn, VoidCallback onNotNow) offer;
+
+  /// Every mode at once: "learn the modes" ([onLearn], the tour) or "skip"
+  /// ([onSkip], once the player is sure).
+  final Widget Function(VoidCallback onLearn, VoidCallback onSkip) offer;
   final Widget Function(void Function(GameMode) onLearn, VoidCallback onDone)
   tour;
   final Widget Function(GameMode mode, VoidCallback onDone) lesson;
@@ -50,8 +53,8 @@ class FirstRunScreens {
   static Widget _gateway(VoidCallback onOkay, VoidCallback onReplay) =>
       GatewayPage(onOkay: onOkay, onReplay: onReplay);
   static Widget _lex(VoidCallback onOkay) => LexStepPage(onOkay: onOkay);
-  static Widget _offer(VoidCallback onLearn, VoidCallback onNotNow) =>
-      ModesOfferPage(onLearn: onLearn, onNotNow: onNotNow);
+  static Widget _offer(VoidCallback onLearn, VoidCallback onSkip) =>
+      ModesOfferPage(onLearn: onLearn, onSkip: onSkip);
   static Widget _tour(void Function(GameMode) onLearn, VoidCallback onDone) =>
       ModesTourPage(onLearn: onLearn, onDone: onDone);
 
@@ -61,7 +64,8 @@ class FirstRunScreens {
 
 /// The first run: the language and theme page, the first game, lex and hints
 /// (after a win), the gateway,
-/// the modes offer and tour, the gateway again, then the app. It has its own
+/// the modes at once and the tour (or skip, straight to the app, as "i know how
+/// lexodle works"), the gateway again, then the app. It has its own
 /// Navigator, and ends by marking the first run done, which lets the home
 /// route show the app.
 class FirstRunFlow extends StatefulWidget {
@@ -162,10 +166,9 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
       _after == _tour ? _finish : () => _go(_offer),
       _replay,
     ),
-    _offer => _s.offer(() => _go(_tour), () {
-      _after = _tour;
-      _go(_gateway);
-    }),
+    // skip anyway goes on like "i know how lexodle works": Today then shows
+    // what opens as the player plays
+    _offer => _s.offer(() => _go(_tour), _skip),
     _ => _s.tour(_lesson, () {
       _after = _tour;
       _go(_gateway);
