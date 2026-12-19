@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/first_run/first_game_engine.dart';
+import 'package:lexodle/logic.dart' show Mark;
 
 int _edit(String a, String b) {
   var d = 0;
@@ -11,6 +12,10 @@ int _edit(String a, String b) {
   }
   return d;
 }
+
+List<String> _flat(List<(Mark, List<String>)> l) => [
+  for (final (m, ls) in l) '${m.name} ${ls.join()}',
+];
 
 void main() {
   // the five-letter words of the en list, in file order (most common first)
@@ -262,6 +267,31 @@ void main() {
       expect(p.gameHint(rows: 0, hasGreen: false), isNull);
       expect(p.copyWith(lock: true), isNot(p));
       expect(p.copyWith(), p);
+    });
+  });
+
+  group('legendOf', () {
+    test('the row\'s own letters, green, yellow, then grey', () {
+      // crane against a word with e in place and a elsewhere
+      final l = legendOf('crane', const [
+        Mark.absent,
+        Mark.absent,
+        Mark.present,
+        Mark.absent,
+        Mark.correct,
+      ]);
+      expect(_flat(l), ['correct e', 'present a', 'absent crn']);
+    });
+
+    test('a colour the row does not show is left out; letters once', () {
+      final l = legendOf('geese', const [
+        Mark.correct,
+        Mark.absent,
+        Mark.absent,
+        Mark.absent,
+        Mark.correct,
+      ]);
+      expect(_flat(l), ['correct ge', 'absent es']);
     });
   });
 }

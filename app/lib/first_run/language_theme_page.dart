@@ -27,7 +27,6 @@ class LanguageThemePage extends StatefulWidget {
 }
 
 class _LanguageThemePageState extends State<LanguageThemePage> {
-  static const _few = 3;
   List<Language> _all = const [];
   bool _more = false;
 
@@ -65,6 +64,81 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
     }
   }
 
+  /// One language: tap to choose it. The chosen one is tinted.
+  Widget _langRow(ColorScheme c, Language l) {
+    final on = appState.lang == l.code;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: on ? c.secondaryContainer : c.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(6),
+        child: InkWell(
+          key: ValueKey('lang-${l.code}'),
+          borderRadius: BorderRadius.circular(6),
+          onTap: () => _setLang(l.code),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                FlagBadge(l.flag, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l.name.toLowerCase(),
+                    style: TextStyle(
+                      color: on ? c.onSecondaryContainer : c.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The row the other languages fold under: a tap opens or closes them.
+  Widget _fold(ColorScheme c, int n) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Material(
+      type: MaterialType.transparency,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: hairline(c),
+      ),
+      child: InkWell(
+        key: const ValueKey('more-languages'),
+        borderRadius: BorderRadius.circular(6),
+        onTap: () => setState(() => _more = !_more),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _more ? 'fewer languages' : '$n more languages',
+                  style: TextStyle(
+                    color: c.primary,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+              Icon(
+                _more ? Icons.expand_less : Icons.expand_more,
+                size: 22,
+                color: c.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
@@ -77,179 +151,153 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
               listenable: appState,
               builder: (context, _) {
                 final dark = appState.themeMode == ThemeMode.dark;
-                var shown = _all;
-                if (!_more && _all.length > _few) {
-                  shown = _all.take(_few).toList();
-                  final cur = _all.where((l) => l.code == appState.lang);
-                  if (cur.isNotEmpty && !shown.contains(cur.first)) {
-                    shown = [...shown.take(_few - 1), cur.first];
-                  }
-                }
-                final hidden = _all.length - shown.length;
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(19, 24, 19, 24),
+                // the chosen language on top, the rest folded under one row
+                final cur = _all.where((l) => l.code == appState.lang);
+                final top = cur.isNotEmpty
+                    ? cur.first
+                    : (_all.isEmpty ? null : _all.first);
+                final rest = [
+                  for (final l in _all)
+                    if (l != top) l,
+                ];
+                return Column(
                   children: [
-                    const SizedBox(height: 8),
-                    Center(
-                      child: Text(
-                        'lexodle',
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Center(
-                      child: Text(
-                        'guess the word. colours tell you how close.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: c.onSurface.withValues(alpha: dimAlpha),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    const Caption('word language'),
-                    const SizedBox(height: 8),
-                    for (final l in shown)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Material(
-                          color: appState.lang == l.code
-                              ? c.secondaryContainer
-                              : c.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(6),
-                          child: InkWell(
-                            key: ValueKey('lang-${l.code}'),
-                            borderRadius: BorderRadius.circular(6),
-                            onTap: () => _setLang(l.code),
-                            child: Container(
-                              constraints: const BoxConstraints(minHeight: 56),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(19, 24, 19, 12),
+                        children: [
+                          const SizedBox(height: 8),
+                          Center(
+                            child: Text(
+                              'lexodle',
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Center(
+                            child: Text(
+                              'guess the word. colours tell you how close.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: c.onSurface.withValues(alpha: dimAlpha),
                               ),
-                              child: Row(
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          const Caption('word language'),
+                          const SizedBox(height: 8),
+                          if (top != null) _langRow(c, top),
+                          if (rest.isNotEmpty) _fold(c, rest.length),
+                          if (_more)
+                            for (final l in rest) _langRow(c, l),
+                          const SizedBox(height: 12),
+                          Material(
+                            color: c.surfaceContainerHighest,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                              side: hairline(c),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  FlagBadge(l.flag, size: 24),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      l.name.toLowerCase(),
+                                  const Caption('theme'),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      for (final (m, label) in const [
+                                        (ThemeMode.light, 'light'),
+                                        (ThemeMode.dark, 'dark'),
+                                        (ThemeMode.system, 'system'),
+                                      ])
+                                        Expanded(
+                                          child: InkWell(
+                                            key: ValueKey('theme-$label'),
+                                            onTap: () => _setTheme(m),
+                                            child: Container(
+                                              constraints: const BoxConstraints(
+                                                minHeight: 44,
+                                              ),
+                                              alignment: Alignment.center,
+                                              color: appState.themeMode == m
+                                                  ? c.secondaryContainer
+                                                  : c.surfaceContainerHigh,
+                                              child: Text(
+                                                label,
+                                                style: TextStyle(
+                                                  fontWeight:
+                                                      appState.themeMode == m
+                                                      ? FontWeight.bold
+                                                      : null,
+                                                  color: appState.themeMode == m
+                                                      ? c.onSecondaryContainer
+                                                      : c.onSurface,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  SwitchListTile(
+                                    key: const ValueKey('black-switch'),
+                                    contentPadding: EdgeInsets.zero,
+                                    title: const Text('true black'),
+                                    subtitle: Text(
+                                      'for OLED screens: pure #000000 when dark',
                                       style: TextStyle(
-                                        color: appState.lang == l.code
-                                            ? c.onSecondaryContainer
-                                            : c.onSurface,
+                                        fontSize: 11,
+                                        color: c.onSurface.withValues(
+                                          alpha: dimAlpha,
+                                        ),
                                       ),
                                     ),
+                                    value: appState.blackTheme,
+                                    onChanged: dark
+                                        ? (on) => appState.setup(
+                                            themeMode: ThemeMode.dark,
+                                            black: on,
+                                          )
+                                        : null,
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 16),
+                        ],
                       ),
-                    if (hidden > 0)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton(
-                          key: const ValueKey('more-languages'),
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(44, 44),
+                    ),
+                    // the two ways on stay in sight whatever is open
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(19, 12, 19, 4),
+                      decoration: BoxDecoration(
+                        border: Border(top: hairline(c)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          FilledButton(
+                            key: const ValueKey('start-playing'),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                            ),
+                            onPressed: widget.onStart,
+                            child: const Text('start playing'),
                           ),
-                          onPressed: () => setState(() => _more = true),
-                          child: Text('$hidden more languages'),
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    Material(
-                      color: c.surfaceContainerHighest,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
-                        side: hairline(c),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Caption('theme'),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                for (final (m, label) in const [
-                                  (ThemeMode.light, 'light'),
-                                  (ThemeMode.dark, 'dark'),
-                                  (ThemeMode.system, 'system'),
-                                ])
-                                  Expanded(
-                                    child: InkWell(
-                                      key: ValueKey('theme-$label'),
-                                      onTap: () => _setTheme(m),
-                                      child: Container(
-                                        constraints: const BoxConstraints(
-                                          minHeight: 44,
-                                        ),
-                                        alignment: Alignment.center,
-                                        color: appState.themeMode == m
-                                            ? c.secondaryContainer
-                                            : c.surfaceContainerHigh,
-                                        child: Text(
-                                          label,
-                                          style: TextStyle(
-                                            fontWeight: appState.themeMode == m
-                                                ? FontWeight.bold
-                                                : null,
-                                            color: appState.themeMode == m
-                                                ? c.onSecondaryContainer
-                                                : c.onSurface,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
+                          const SizedBox(height: 4),
+                          TextButton(
+                            key: const ValueKey('i-know'),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size.fromHeight(44),
                             ),
-                            SwitchListTile(
-                              key: const ValueKey('black-switch'),
-                              contentPadding: EdgeInsets.zero,
-                              title: const Text('true black'),
-                              subtitle: Text(
-                                'for OLED screens: pure #000000 when dark',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: c.onSurface.withValues(
-                                    alpha: dimAlpha,
-                                  ),
-                                ),
-                              ),
-                              value: appState.blackTheme,
-                              onChanged: dark
-                                  ? (on) => appState.setup(
-                                      themeMode: ThemeMode.dark,
-                                      black: on,
-                                    )
-                                  : null,
-                            ),
-                          ],
-                        ),
+                            onPressed: widget.onSkip,
+                            child: const Text('i know how lexodle works'),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      key: const ValueKey('start-playing'),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                      ),
-                      onPressed: widget.onStart,
-                      child: const Text('start playing'),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      key: const ValueKey('i-know'),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                      ),
-                      onPressed: widget.onSkip,
-                      child: const Text('i know how lexodle works'),
                     ),
                   ],
                 );

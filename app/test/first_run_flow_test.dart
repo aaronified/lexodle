@@ -212,14 +212,53 @@ void main() {
     expect(find.text('word language'), findsOneWidget);
     expect(find.text('english'), findsOneWidget);
     expect(find.text('deutsch'), findsNothing);
-    await tap(tester, '1 more languages');
+    await tap(tester, '3 more languages');
+    expect(find.text('fewer languages'), findsOneWidget);
     await tap(tester, 'deutsch');
     expect(appState.lang, 'de');
+    // the chosen language moves to the top, above the fold row
+    expect(
+      tester.getTopLeft(find.text('deutsch')).dy,
+      lessThan(tester.getTopLeft(find.text('fewer languages')).dy),
+    );
+    await tap(tester, 'fewer languages');
+    expect(find.text('english'), findsNothing);
+    expect(find.text('3 more languages'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('theme-dark')));
     await tester.pump();
     expect(appState.themeMode, ThemeMode.dark);
     await tap(tester, 'start playing');
     expect(started, isTrue);
     appState.setup(lang: 'en', themeMode: ThemeMode.light);
+  });
+
+  testWidgets('start playing stays in sight with every language open', (
+    tester,
+  ) async {
+    await fresh();
+    final langs = [
+      Language('en', 'English', 'English', const [5]),
+      for (var i = 0; i < 16; i++)
+        Language('l$i', 'Lang $i', 'Lang $i', const [5]),
+    ];
+    await show(
+      tester,
+      LanguageThemePage(
+        onStart: () {},
+        onSkip: () {},
+        languages: Future.value(langs),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('16 more languages'), findsOneWidget);
+    expect(find.text('lang 0'), findsNothing);
+    await tap(tester, '16 more languages');
+    expect(find.text('lang 0'), findsOneWidget);
+    for (final k in ['start-playing', 'i-know']) {
+      final r = tester.getRect(find.byKey(ValueKey(k)));
+      expect(r.bottom, lessThanOrEqualTo(900), reason: k);
+    }
+    // the list scrolls under the pinned buttons
+    expect(find.byType(ListView), findsOneWidget);
   });
 }
