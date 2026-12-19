@@ -7,6 +7,7 @@ import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/my_dailies.dart';
 import 'package:lexodle/today_page.dart';
+import 'package:lexodle/ui.dart' show radiusContainer;
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -92,6 +93,12 @@ void main() {
       addTearDown(() => appState.setShowEverything(false));
       await show(tester);
       expect(card, findsOneWidget);
+      // the corner of every card and group on today (issue #295)
+      expect(
+        (tester.widget<Container>(card).decoration! as BoxDecoration)
+            .borderRadius,
+        BorderRadius.circular(radiusContainer),
+      );
       expect(find.text('more opens as you play'), findsOneWidget);
       expect(find.text('1 game'), findsOneWidget);
       expect(find.text('all 8 modes'), findsOneWidget);

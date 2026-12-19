@@ -7,6 +7,15 @@ it to the version.
 
 ## Unreleased
 
+- Today: the promo cards have round corners like every other card
+  The "more opens as you play" card and the card for something new on today now use the 12 corner of every card and group on today, words, learn and you, instead of the square corner of the hairline dialogs (#295).
+
+- Sliders with one choice show no dead arrows
+  A slider with a single choice (the language pill with one language, the free play bar at games 1 to 3, a filter with one language) no longer shows two greyed arrows that do nothing: the name sits centred in the same width and still opens its list when tapped (#296).
+
+- Today keeps to one column on a wide screen
+  On a desktop or wide window, today now sits in the same 480-wide column as words, learn and you, so its rows, language pill and free play bar no longer stretch across the window. The tab bar stays full width (#338).
+
 - First run: every mode on one screen, then learn them or skip
   After the first game, one screen names every other mode (its icon, name and line) and says that the choose-dailies button on today picks which dailies you see and in what order. "learn the modes" opens the tour; "skip" asks first ("skip the modes?") and lists the game on which each mode opens. "skip anyway" goes to today, which then shows the card "more opens as you play".
 
