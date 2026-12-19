@@ -224,14 +224,16 @@ void main() {
     expect(find.text('fewer languages'), findsOneWidget);
     await tap(tester, 'deutsch');
     expect(appState.lang, 'de');
-    // the chosen language moves to the top, above the fold row
+    // the pick closes the list; the chosen language is on top
+    expect(find.text('english'), findsNothing);
+    expect(find.text('3 more languages'), findsOneWidget);
+    expect(find.text('deutsch'), findsOneWidget);
+    await tap(tester, '3 more languages');
     expect(
       tester.getTopLeft(find.text('deutsch')).dy,
       lessThan(tester.getTopLeft(find.text('fewer languages')).dy),
     );
     await tap(tester, 'fewer languages');
-    expect(find.text('english'), findsNothing);
-    expect(find.text('3 more languages'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('theme-dark')));
     await tester.pump();
     expect(appState.themeMode, ThemeMode.dark);

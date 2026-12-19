@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- First run: picking a language closes the folded list
+  The chosen language moves to the top and the other languages fold away again.
+
 - First run: the language list folds, so start playing is always in sight
   The first screen shows the chosen language on top and folds the other 16 under one row ("16 more languages") that opens and closes with a tap. "start playing" and "i know how lexodle works" are pinned to the foot of the screen, whatever is open, so there is no scrolling to reach them.
 
