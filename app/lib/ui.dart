@@ -937,13 +937,15 @@ TextSpan metricParts(ColorScheme c, List<(String, String?)> parts) => TextSpan(
 );
 
 /// A hairline dialog in the app's look: the page's own background, a close
-/// cross at the top right and a title. [children] scroll.
+/// cross at the top right and a title. [children] scroll; [actions] (buttons)
+/// stay in a row at the bottom right.
 Future<T?> showHairlineDialog<T>(
   BuildContext context, {
   required String title,
   Color? titleColor,
   Widget? leading,
   required List<Widget> children,
+  List<Widget>? actions,
 }) => showDialog<T>(
   context: context,
   builder: (context) {
@@ -995,13 +997,31 @@ Future<T?> showHairlineDialog<T>(
             ),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(19, 4, 19, 20),
+                padding: EdgeInsets.fromLTRB(
+                  19,
+                  4,
+                  19,
+                  actions == null ? 20 : 4,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: children,
                 ),
               ),
             ),
+            if (actions != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    for (final (i, a) in actions.indexed) ...[
+                      if (i > 0) const SizedBox(width: 4),
+                      a,
+                    ],
+                  ],
+                ),
+              ),
           ],
         ),
       ),

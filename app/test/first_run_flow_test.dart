@@ -25,7 +25,7 @@ FirstRunScreens _screens([List<String>? log]) => FirstRunScreens(
       _fake(practice ? 'practice' : 'game', {'done': done, 'close': close}),
   gateway: (okay, replay) => _fake('gateway', {'okay': okay, 'replay': replay}),
   lex: (okay) => _fake('lex', {'okay': okay}),
-  offer: (learn, notNow) => _fake('offer', {'learn': learn, 'notnow': notNow}),
+  offer: (learn, skip) => _fake('offer', {'learn': learn, 'skip': skip}),
   tour: (learn, done) =>
       _fake('tour', {'learn': () => learn(GameMode.quartet), 'done': done}),
   lesson: (mode, done) {
@@ -106,9 +106,7 @@ void main() {
     expect(find.byType(AppShell), findsOneWidget);
   });
 
-  testWidgets('closing the game and not now both end on the gateway', (
-    tester,
-  ) async {
+  testWidgets('closing the game ends on the gateway', (tester) async {
     await fresh();
     await show(tester, HomeSwitch(screens: _screens()));
     await tap(tester, 'language_start');
@@ -116,9 +114,22 @@ void main() {
     expect(find.text('lex'), findsNothing);
     expect(find.text('gateway'), findsOneWidget);
     await tap(tester, 'gateway_okay');
-    await tap(tester, 'offer_notnow');
-    expect(find.text('gateway'), findsOneWidget);
+    expect(find.text('offer'), findsOneWidget);
+  });
+
+  testWidgets('skipping the modes goes to today, marked skipped', (
+    tester,
+  ) async {
+    await fresh();
+    await show(tester, HomeSwitch(screens: _screens()));
+    await tap(tester, 'language_start');
+    await tap(tester, 'game_close');
     await tap(tester, 'gateway_okay');
+    expect(appState.skippedFirstRun, isFalse);
+    await tap(tester, 'offer_skip');
+    expect(find.text('gateway'), findsNothing);
+    expect(appState.firstRunDone, isTrue);
+    expect(appState.skippedFirstRun, isTrue);
     expect(find.byType(AppShell), findsOneWidget);
   });
 

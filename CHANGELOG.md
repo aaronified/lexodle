@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- First run: every mode on one screen, then learn them or skip
+  After the first game, one screen names every other mode (its icon, name and line) and says that the choose-dailies button on today picks which dailies you see and in what order. "learn the modes" opens the tour; "skip" asks first ("skip the modes?") and lists the game on which each mode opens. "skip anyway" goes to today, which then shows the card "more opens as you play".
+
+- Mode tour: learn and next stay in one row at the bottom
+  Each mode's card sits at the top of the page, so the icon and name do not move from page to page. "learn" and "next" ("finish" on the last page) are in one fixed row at the bottom, and the page dots are stronger: grey, with the current page a pink bar (#263, #290).
+
 - Blind lesson: the first guess shows the dots, and each dot is explained
   The blind lesson's first guess now always gets 0 right, 0 elsewhere: its word is one that shares no letter with the guess, fixed among those at the second guess (one green and one or two yellows for it). So all five tiles are settled with the dot at once. The coach line follows what the board shows: what a dot is (worked out for you, basic sums only) and the settled dot, a later settled tile and why, then each plain-tile dot (grey, yellow, green) the first time it appears, each with an example tile.
 

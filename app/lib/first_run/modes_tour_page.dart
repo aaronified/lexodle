@@ -5,6 +5,8 @@ import '../daily.dart' show mastermindDailyTries;
 import '../main.dart' show appState;
 import '../mode_wheel.dart';
 import '../modes.dart';
+import '../motion.dart';
+import '../tonal.dart' show tonesOf;
 import '../ui.dart';
 
 /// The idea of each mode in a line, and the rule that differs in a line. Checked
@@ -35,7 +37,9 @@ const _rule = <GameMode, String>{
 };
 
 /// A swipeable card per mode (classic is left out: the player just played it).
-/// [onLearn] gets the mode shown, [onDone] ends the tour (the X or finish).
+/// The card sits at the top; "learn" and "next" ("finish" on the last page)
+/// stay in one row at the bottom (issues #263, #290). [onLearn] gets the mode
+/// shown, [onDone] ends the tour (the X or finish).
 class ModesTourPage extends StatefulWidget {
   const ModesTourPage({super.key, required this.onLearn, required this.onDone});
 
@@ -69,6 +73,24 @@ class _ModesTourPageState extends State<ModesTourPage> {
     }
   }
 
+  void _next() {
+    final i = (_page + 1).clamp(0, _modes.length - 1);
+    try {
+      if (Motion.off(context)) {
+        _controller.jumpToPage(i);
+      } else {
+        _controller.animateToPage(
+          i,
+          duration: Motion.sheet,
+          curve: Motion.enter,
+        );
+      }
+    } catch (e) {
+      appLog.w('modes_tour.next', '${e.runtimeType}');
+      setState(() => _page = i);
+    }
+  }
+
   void _done() {
     try {
       widget.onDone();
@@ -80,6 +102,8 @@ class _ModesTourPageState extends State<ModesTourPage> {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    final last = _page == _modes.length - 1;
+    final top = MediaQuery.sizeOf(context).height < 700 ? 40.0 : 64.0;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -118,35 +142,40 @@ class _ModesTourPageState extends State<ModesTourPage> {
                   controller: _controller,
                   itemCount: _modes.length,
                   onPageChanged: (i) => setState(() => _page = i),
-                  itemBuilder: (_, i) => _card(c, _modes[i]),
+                  itemBuilder: (_, i) => _card(c, _modes[i], top),
                 ),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < _modes.length; i++)
-                    Container(
-                      key: ValueKey('tour-dot-$i'),
-                      width: 8,
-                      height: 8,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i == _page
-                            ? c.onSurface
-                            : c.surfaceContainerHighest,
-                      ),
-                    ),
-                ],
-              ),
+              _dots(context, c),
               const SizedBox(height: 16),
               SizedBox(
-                width: double.infinity,
                 height: 48,
-                child: FilledButton(
-                  key: const ValueKey('tour-finish'),
-                  onPressed: _done,
-                  child: const Text('finish'),
+                child: Row(
+                  key: const ValueKey('tour-nav'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: FilledButton.tonal(
+                        key: const ValueKey('tour-learn'),
+                        onPressed: _learn,
+                        child: const Text('learn'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: last
+                          ? FilledButton(
+                              key: const ValueKey('tour-finish'),
+                              onPressed: _done,
+                              child: const Text('finish'),
+                            )
+                          : FilledButton(
+                              key: const ValueKey('tour-next'),
+                              onPressed: _next,
+                              child: const Text('next'),
+                            ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
@@ -157,21 +186,49 @@ class _ModesTourPageState extends State<ModesTourPage> {
     );
   }
 
-  Widget _card(ColorScheme c, GameMode m) => Center(
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+  /// The pager: a grey dot per mode, the current one a pink bar.
+  Widget _dots(BuildContext context, ColorScheme c) {
+    final faint = tonesOf(context).faint;
+    final time = Motion.off(context) ? Duration.zero : Motion.scroll;
+    return SizedBox(
+      height: 12,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          TablerIcon(modeIconName(m), size: 72, color: c.primary),
-          const SizedBox(height: 14),
-          Text(
-            m.label,
-            key: ValueKey('tour-name-${m.name}'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 14),
-          ConstrainedBox(
+          for (var i = 0; i < _modes.length; i++)
+            AnimatedContainer(
+              key: ValueKey('tour-dot-$i'),
+              duration: time,
+              width: i == _page ? 24 : 8,
+              height: 8,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                color: i == _page ? c.primary : faint,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(ColorScheme c, GameMode m, double top) => SingleChildScrollView(
+    padding: EdgeInsets.only(top: top, bottom: 16),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(child: TablerIcon(modeIconName(m), size: 72, color: c.primary)),
+        const SizedBox(height: 14),
+        Text(
+          m.label,
+          key: ValueKey('tour-name-${m.name}'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 14),
+        Center(
+          child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 320),
             child: Column(
               children: [
@@ -193,15 +250,8 @@ class _ModesTourPageState extends State<ModesTourPage> {
               ],
             ),
           ),
-          const SizedBox(height: 18),
-          FilledButton.tonal(
-            key: const ValueKey('tour-learn'),
-            style: FilledButton.styleFrom(minimumSize: const Size(44, 44)),
-            onPressed: _learn,
-            child: const Text('learn'),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
