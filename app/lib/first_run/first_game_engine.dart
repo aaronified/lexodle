@@ -64,6 +64,9 @@ class Shape {
 
   /// At least one green or yellow.
   static bool any(String p) => count(p, 'g') + count(p, 'y') >= 1;
+
+  /// No green and no yellow: the guess shares no letter with the word.
+  static bool none(String p) => count(p, 'g') + count(p, 'y') == 0;
 }
 
 /// How many times [c] is in the pattern [p].

@@ -1210,7 +1210,7 @@ class _TileInfoDotState extends State<_TileInfoDot> {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final (fill, fg) = markColors(c, widget.mark);
+    final (_, fg) = markColors(c, widget.mark);
     final dot = (widget.tile * .28).clamp(8.0, 12.0);
     // a target larger than the dot, and never more than the tile's corner
     final hit = min(widget.tile * .55, dot + 12);
@@ -1243,7 +1243,10 @@ class _TileInfoDotState extends State<_TileInfoDot> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: fg.withValues(alpha: widget.fixed ? .7 : .25),
+                // on a tile the counts set it is the helper's dot, in its colour
+                color: widget.fixed
+                    ? helperDotColor(c)
+                    : fg.withValues(alpha: .25),
               ),
               child: Text(
                 'i',
@@ -1252,7 +1255,7 @@ class _TileInfoDotState extends State<_TileInfoDot> {
                   height: 1,
                   fontStyle: FontStyle.italic,
                   fontWeight: FontWeight.bold,
-                  color: widget.fixed ? fill : fg,
+                  color: widget.fixed ? c.surface : fg,
                 ),
               ),
             ),
