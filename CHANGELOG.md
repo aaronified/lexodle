@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.11
+
 - Today: the promo cards have round corners like every other card
   The "more opens as you play" card and the card for something new on today now use the 12 corner of every card and group on today, words, learn and you, instead of the square corner of the hairline dialogs (#295).
 
