@@ -333,7 +333,8 @@ class _WordsPageState extends State<WordsPage> {
       compact: true,
       pill: true,
       dots: false,
-      title: 'language',
+      title: 'filter by language',
+      caption: 'language filter',
       footer: languagesFooter(context),
       items: [
         const ChoiceItem<String?>(
@@ -451,7 +452,8 @@ class _WordsPageState extends State<WordsPage> {
       compact: true,
       pill: true,
       dots: false,
-      title: 'language',
+      title: 'filter by language',
+      caption: 'language filter',
       footer: languagesFooter(context),
       items: [
         const ChoiceItem<String>(
