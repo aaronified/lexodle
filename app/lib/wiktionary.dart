@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import 'net_retry.dart';
 import 'root_meaning.dart' show rootsOf;
+import 'update_check.dart' show appVersion;
 
 import 'app_log.dart';
 import 'wikt/ca.dart';
@@ -716,7 +717,9 @@ class Wiktionary {
       },
     );
     final r = await retryDropped(
-      () => _client.get(uri).timeout(const Duration(seconds: 12)),
+      () => _client
+          .get(uri, headers: {'User-Agent': 'lexodle/$appVersion'})
+          .timeout(const Duration(seconds: 12)),
       tag: 'wiktionary',
     );
     return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;

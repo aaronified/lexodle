@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- Wiktionary lookup works again
+  The app now names itself (lexodle and its version) when it asks Wikimedia,
+  as their policy requires; requests without a name were being refused.
+
 ## 0.17.10
 
 - End screen: quartet and relay race match classic; word rows in green or red
