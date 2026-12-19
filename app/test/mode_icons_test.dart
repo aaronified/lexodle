@@ -8,7 +8,7 @@ import 'package:lexodle/store.dart';
 void main() {
   test('each mode has its icon, and the file is there', () {
     expect(modeIconName(GameMode.classic), 'target');
-    expect(modeIconName(GameMode.relay), 'chess-knight');
+    expect(modeIconName(GameMode.relay), 'arrow-big-right-lines');
     expect(modeIconName(GameMode.blind), 'eye-off');
     expect(modeIconName(GameMode.mastermind), 'brain');
     for (final m in GameMode.values) {
@@ -29,7 +29,7 @@ void main() {
     for (final (id, icon) in [
       ('blind_wins', 'eye-off'),
       ('mastermind_wins', 'brain'),
-      ('relay_wins', 'chess-knight'),
+      ('relay_wins', 'arrow-big-right-lines'),
     ]) {
       final a = achievements.firstWhere((a) => a.id == id);
       expect(a.icon, icon, reason: id);

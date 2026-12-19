@@ -16,11 +16,11 @@ const _dotSize = 7.0;
 const modeSwipeSpeed = 700.0;
 
 /// The name of the Tabler icon of each game mode: one piece, four tiles, a
-/// knight, a lock, a brain (mastermind).
+/// arrow (relay), a lock, a brain (mastermind).
 String modeIconName(GameMode m) => switch (m) {
   GameMode.classic => 'target',
   GameMode.quartet => 'layout-grid',
-  GameMode.relay => 'chess-knight',
+  GameMode.relay => 'arrow-big-right-lines',
   GameMode.lockdown => 'lock',
   GameMode.themed => 'world',
   GameMode.blind => 'eye-off',

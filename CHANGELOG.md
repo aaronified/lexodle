@@ -11,6 +11,9 @@ it to the version.
   The app now names itself (lexodle and its version) when it asks Wikimedia,
   as their policy requires; requests without a name were being refused.
 
+- Relay: the mode icon is an arrow, not a knight
+  The relay race's icon is now the filled Tabler arrow (arrow-big-right-lines), in the mode wheel, on today's rows and on the relay wins achievement. The knight stays where it is used for the maverick playstyle and in the profile icon choices.
+
 ## 0.17.10
 
 - End screen: quartet and relay race match classic; word rows in green or red
