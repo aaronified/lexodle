@@ -243,3 +243,34 @@ LadderStep? nextStep(int games) {
   }
   return null;
 }
+
+/// The milestones a player who skipped the first run is shown on Today (issue
+/// #253), as (games, what opens), for [lang]'s modes: only those still ahead of
+/// [level]. Steps that open on the same game share a line.
+List<(int, String)> skipLadderLines(String lang, int level) {
+  final loop = GameMode.loopFor(lang);
+  var last = 0;
+  for (final m in loop) {
+    final g = gamesToOpen(m);
+    if (m != GameMode.classic && g > last) last = g;
+  }
+  final named = <(int, String)>[
+    (gamesOf('lex and hints'), 'lex, hints'),
+    (gamesOf('how to play'), 'learn tab'),
+    (gamesOf('achievements'), 'achievements'),
+    // choose dailies opens with the second mode (see TodayPage)
+    (gamesToOpen(GameMode.quartet), 'quartet, choose dailies'),
+    (gamesOf('my words'), 'my words, words tab'),
+    (last, 'all ${loop.length} modes'),
+  ];
+  final out = <(int, String)>[];
+  for (final (g, what) in named) {
+    if (g <= level) continue;
+    if (out.isNotEmpty && out.last.$1 == g) {
+      out.last = (g, '${out.last.$2}, $what');
+    } else {
+      out.add((g, what));
+    }
+  }
+  return out;
+}

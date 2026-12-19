@@ -99,6 +99,14 @@ const measureHelp = <String, MeasureHelp>{
   ),
 };
 
+/// What each score stands for, in one plain line: the game over panel and the
+/// first run's lex and hints step say it the same way.
+const measureLines = <String, String>{
+  'skill': 'how close your guesses were to the best possible',
+  'luck': 'how much the answer helped or hurt you',
+  'risk': 'how often you gambled instead of playing safe',
+};
+
 /// The dialog a pill opens: the idea, a worked example and the maths.
 void showMeasureHelp(BuildContext context, String which) {
   final c = Theme.of(context).colorScheme;
@@ -203,11 +211,9 @@ class MeasureBasics extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        row('skill', skill, 'how close your guesses were to the best possible'),
-        if (luck != null)
-          row('luck', luck!, 'how much the answer helped or hurt you'),
-        if (risk != null)
-          row('risk', risk!, 'how often you gambled instead of playing safe'),
+        row('skill', skill, measureLines['skill']!),
+        if (luck != null) row('luck', luck!, measureLines['luck']!),
+        if (risk != null) row('risk', risk!, measureLines['risk']!),
       ],
     );
   }

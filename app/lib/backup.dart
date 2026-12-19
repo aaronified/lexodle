@@ -359,6 +359,13 @@ Map<String, Object> _settings(Object? raw) {
     }
     out['introCardsDone'] = [for (final n in cards) n as String];
   }
+  // the skip of the first run and "show everything now" (issue #253)
+  for (final k in const ['skippedFirstRun', 'showEverything']) {
+    final v = raw[k];
+    if (v == null) continue;
+    if (v is! bool) _bad(k);
+    out[k] = v;
+  }
   // the reminders: read as the settings read them (anything off falls back)
   final reminders = raw['reminders'];
   if (reminders != null) {

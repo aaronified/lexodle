@@ -17,6 +17,12 @@ it to the version.
   The app now names itself (lexodle and its version) when it asks Wikimedia,
   as their policy requires; requests without a name were being refused.
 
+- First run: a short lex and hints step after your first win
+  After "continue" on the first game, one screen says what lex and hints are (grey 10, yellow 25, green 50 lex; the first hint is free; a hinted game pays no lex) and what skill, luck and risk mean, each in a line. The formulas fold under "the maths". Okay goes on to "play it again any time" as before.
+
+- Skipping the tour: Today says what opens as you play
+  After "i know how lexodle works", Today shows a "more opens as you play" card listing when lex and hints, the learn tab, achievements, quartet, my words and every mode open. Its "show everything now" switch opens all the tabs and free play modes at once (each new thing still gets its card), and is kept, and saved in backups.
+
 ## 0.17.10
 
 - End screen: quartet and relay race match classic; word rows in green or red

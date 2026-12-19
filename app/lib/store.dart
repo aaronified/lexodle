@@ -4109,9 +4109,15 @@ class AppState extends ChangeNotifier {
   bool get lexUnlocked => stepOpen('lex and hints');
 
   /// The teaching level: the games played, or the step of the furthest mode the
-  /// player was taught early, whichever is larger. A veteran has everything.
+  /// player was taught early, whichever is larger. A veteran, or a player who
+  /// asked to see everything, has everything.
   int get level {
-    if (lex.veteran) return 1 << 20;
+    if (lex.veteran || showEverything) return 1 << 20;
+    return earnedLevel;
+  }
+
+  /// The teaching level from play alone, whatever [showEverything] says.
+  int get earnedLevel {
     var l = stats.played;
     for (final m in modesTaught) {
       final g = ladder.gamesToOpen(m);
@@ -4223,6 +4229,51 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       appLog.w('store', 'could not read the first run: ${e.runtimeType}');
       firstRunStage = firstRunDoneStage;
+    }
+  }
+
+  /// Set when the first run ends by "i know how lexodle works": Today then
+  /// shows what opens as the player plays (issue #253).
+  bool skippedFirstRun = false;
+
+  /// The player's "show everything now": every ladder step open at once, as
+  /// for a veteran.
+  bool showEverything = false;
+
+  void markFirstRunSkipped() {
+    if (skippedFirstRun) return;
+    skippedFirstRun = true;
+    _saveUnlocks();
+    notifyListeners();
+  }
+
+  void setShowEverything(bool on) {
+    if (showEverything == on) return;
+    showEverything = on;
+    _saveUnlocks();
+    notifyListeners();
+  }
+
+  void _saveUnlocks() {
+    try {
+      _w(
+        'skippedFirstRun',
+        _prefs?.setBool('skippedFirstRun', skippedFirstRun),
+      );
+      _w('showEverything', _prefs?.setBool('showEverything', showEverything));
+    } catch (e) {
+      appLog.w('store', 'could not save the unlocks: ${e.runtimeType}');
+    }
+  }
+
+  void _readUnlocks(SharedPreferences p) {
+    try {
+      skippedFirstRun = p.getBool('skippedFirstRun') ?? false;
+      showEverything = p.getBool('showEverything') ?? false;
+    } catch (e) {
+      appLog.w('store', 'could not read the unlocks: ${e.runtimeType}');
+      skippedFirstRun = false;
+      showEverything = false;
     }
   }
 
@@ -5038,6 +5089,7 @@ class AppState extends ChangeNotifier {
       _readWordBanners(p);
       _readPlayLangs(p);
       _readTaught(p);
+      _readUnlocks(p);
       _readModeSettingsNote(p);
       _readCollection(p);
       _readLex(p);
@@ -5350,6 +5402,8 @@ class AppState extends ChangeNotifier {
     'modesTaught': [for (final m in modesTaught) m.name],
     'dailyIntroSeen': dailyIntroSeen,
     'introCardsDone': introCardsDone.toList(),
+    'skippedFirstRun': skippedFirstRun,
+    'showEverything': showEverything,
   };
 
   /// Replaces what is kept with a checked backup (see backup.dart): the
@@ -5478,6 +5532,9 @@ class AppState extends ChangeNotifier {
         ..addAll(l.whereType<String>());
       _saveIntroCards();
     }
+    if (settings['skippedFirstRun'] case final bool b) skippedFirstRun = b;
+    if (settings['showEverything'] case final bool b) showEverything = b;
+    _saveUnlocks();
     if (settings['remindersByLang'] != null || settings['reminders'] != null) {
       _readReminders(settings['remindersByLang'], settings['reminders'], lang);
       _saveReminders();
