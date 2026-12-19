@@ -80,11 +80,13 @@ void main() {
     appState.stats.played = 1;
     await open(tester);
     expect(
-      find.byKey(const ValueKey('learn-card-how-to-play')),
+      find.byKey(const ValueKey('learn-card-how-to-play-classic')),
       findsOneWidget,
     );
     expect(find.text('how to play classic'), findsOneWidget);
     expect(find.byKey(const ValueKey('learn-modes')), findsNothing);
+    expect(find.text('4 letters'), findsNothing);
+    expect(find.text('opens at game 24 · 23 games to go'), findsOneWidget);
     for (final k in ['free', 'choose', 'closing', 'sequence']) {
       expect(find.byKey(ValueKey('learn-card-$k')), findsNothing);
     }
@@ -93,16 +95,27 @@ void main() {
     }
   });
 
-  testWidgets('a second open mode adds its pill and row', (tester) async {
+  testWidgets('a second open mode adds its row; no slider, no caption', (
+    tester,
+  ) async {
     appState.lex.veteran = false;
     appState.stats.played = 4;
     await open(tester);
-    expect(find.byKey(const ValueKey('learn-modes')), findsOneWidget);
+    expect(find.byKey(const ValueKey('learn-modes')), findsNothing);
     expect(find.byKey(const ValueKey('learn-card-free')), findsNothing);
-    appState.setup(mode: GameMode.quartet);
-    await tester.pump();
+    expect(find.text('how to play classic'), findsOneWidget);
     expect(find.text('how to play quartet'), findsOneWidget);
-    expect(find.text('how to play classic'), findsNothing);
+    expect(find.text('4 letters'), findsNothing);
+    expect(find.text('opens at game 24 · 20 games to go'), findsOneWidget);
+    // the drills row is dim and does nothing
+    expect(find.text('drills for every mode'), findsOneWidget);
+    // a tap on quartet's row opens its lesson
+    await tester.tap(
+      find.byKey(const ValueKey('learn-card-how-to-play-quartet')),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(ModeLessonPage), findsOneWidget);
   });
 
   testWidgets('at 24 games the full page shows', (tester) async {

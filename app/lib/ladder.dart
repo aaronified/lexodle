@@ -75,7 +75,7 @@ const ladder = <LadderStep>[
     1,
     StepKind.feature,
     'how to play',
-    'how to play each mode, in learn',
+    'how to play each mode, in you, then in learn',
     card: false,
   ),
   LadderStep(
@@ -214,6 +214,21 @@ List<GameMode> openModes(int games, {bool veteran = false}) => [
     if (isOpen(m, games, veteran: veteran)) m,
 ];
 
+/// Whether the learn tab shows at teaching [level]: once a second mode is open
+/// (quartet, at game 4 in every language), and from the start for a veteran or
+/// "show everything now" (a level of 1 << 20). Before that, how to play classic
+/// is a row at the end of you.
+bool learnTabOpen(int level) => openModes(level).length > 1;
+
+/// The game on which the second mode opens, and with it the learn tab.
+int learnTabGames() {
+  final games = [
+    for (final m in GameMode.loopFor('en'))
+      if (m != GameMode.classic) gamesToOpen(m),
+  ]..sort();
+  return games.isEmpty ? 1 << 30 : games.first;
+}
+
 /// The games at which the step [name] opens.
 int gamesOf(String name) {
   for (final s in ladder) {
@@ -256,10 +271,11 @@ List<(int, String)> skipLadderLines(String lang, int level) {
   }
   final named = <(int, String)>[
     (gamesOf('lex and hints'), 'lex, hints'),
-    (gamesOf('how to play'), 'learn tab'),
     (gamesOf('achievements'), 'achievements'),
     // choose dailies opens with the second mode (see TodayPage)
     (gamesToOpen(GameMode.quartet), 'quartet, choose dailies'),
+    // and the learn tab with it (see learnTabOpen)
+    (learnTabGames(), 'learn tab'),
     (gamesOf('my words'), 'my words, words tab'),
     (last, 'all ${loop.length} modes'),
   ];

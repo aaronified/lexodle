@@ -27,9 +27,9 @@ void main() {
   group('the skip path (#253)', () {
     test('the ladder lines come from the ladder', () {
       expect(skipLadderLines('en', 0), [
-        (1, 'lex, hints, learn tab'),
+        (1, 'lex, hints'),
         (3, 'achievements'),
-        (4, 'quartet, choose dailies'),
+        (4, 'quartet, choose dailies, learn tab'),
         (9, 'my words, words tab'),
         (22, 'all 8 modes'),
       ]);

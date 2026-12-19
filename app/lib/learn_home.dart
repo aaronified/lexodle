@@ -19,7 +19,8 @@ import 'words.dart';
 /// The start of learn mode: the things to do, in two labelled groups (start
 /// here, and train), each with how it has been going in the language and length
 /// chosen, and the days in a row something was learned. Free practice shows you
-/// the answer; the two drills hide it.
+/// the answer; the two drills hide it. Before step 'learn' (game 24) it lists
+/// how to play each open mode, and the drills still to come.
 class LearnHomePage extends StatelessWidget {
   const LearnHomePage({super.key, required this.bank});
   final WordBank bank;
@@ -66,6 +67,25 @@ class LearnHomePage extends StatelessWidget {
                       24 + MediaQuery.paddingOf(context).bottom,
                     ),
                     children: [
+                      // before step 'learn': how to play each open mode,
+                      // then the drills still to come; no slider, no caption
+                      if (!full) ...[
+                        const SectionLabel('start here', first: true),
+                        GroupedList(
+                          rows: [
+                            for (final m in modes)
+                              howToPlayRow(
+                                context,
+                                m,
+                                key: ValueKey(
+                                  'learn-card-how-to-play-${m.name}',
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SectionLabel('train'),
+                        GroupedList(rows: [_drillsAhead(context)]),
+                      ],
                       if (full) ...[
                         Caption(
                           'get better at the first guesses, and at seeing '
@@ -73,31 +93,34 @@ class LearnHomePage extends StatelessWidget {
                           '${mode == GameMode.classic ? ' · $length letters' : ''}',
                         ),
                         const SizedBox(height: 10),
-                      ] else if (mode == GameMode.classic) ...[
-                        Caption('$length letters'),
-                        const SizedBox(height: 10),
-                      ],
-                      if (modes.length > 1)
-                        ModeFilter(
-                          key: const ValueKey('learn-modes'),
-                          showAll: false,
-                          selected: mode,
-                          modes: modes,
-                          onSelect: (m) {
-                            if (m == null) return;
-                            try {
-                              appState.setLearnMode(m);
-                            } catch (e) {
-                              appLog.w(
-                                'learn',
-                                'could not switch mode: ${e.runtimeType}',
-                              );
-                            }
-                          },
+                        if (modes.length > 1)
+                          ModeFilter(
+                            key: const ValueKey('learn-modes'),
+                            showAll: false,
+                            selected: mode,
+                            modes: modes,
+                            onSelect: (m) {
+                              if (m == null) return;
+                              try {
+                                appState.setLearnMode(m);
+                              } catch (e) {
+                                appLog.w(
+                                  'learn',
+                                  'could not switch mode: ${e.runtimeType}',
+                                );
+                              }
+                            },
+                          ),
+                        const SectionLabel('start here', first: true),
+                        GroupedList(
+                          rows: [
+                            howToPlayRow(
+                              context,
+                              mode,
+                              key: const ValueKey('learn-card-how-to-play'),
+                            ),
+                          ],
                         ),
-                      const SectionLabel('start here', first: true),
-                      GroupedList(rows: [_howToPlay(context, mode)]),
-                      if (full) ...[
                         const SectionLabel('train'),
                         GroupedList(
                           rows: [
@@ -243,37 +266,20 @@ class LearnHomePage extends StatelessWidget {
     );
   }
 
-  /// The row that opens the lesson of [mode]: its rules and its screen, as a
-  /// short game.
-  GroupRow _howToPlay(BuildContext context, GameMode mode) {
+  /// The drills before step 'learn': a dim row, no tap, with the games still
+  /// to go.
+  GroupRow _drillsAhead(BuildContext context) {
+    final at = gamesOf('learn');
+    final left = (at - appState.level).clamp(1, at);
+    Widget dim(Widget w) => Opacity(opacity: .55, child: w);
     return GroupRow(
-      key: const ValueKey('learn-card-how-to-play'),
-      leading: TonalTile(modeIconName(mode)),
-      title: Text('how to play ${mode.label}'),
-      subtitle: const Text('the rules and the screen, as a short game'),
-      onTap: () {
-        try {
-          Navigator.of(context).push(
-            AppPageRoute<void>(
-              builder: (ctx) => ModeLessonPage(
-                mode: mode,
-                onDone: () {
-                  try {
-                    Navigator.of(ctx).pop();
-                  } catch (e) {
-                    appLog.w(
-                      'learn',
-                      'could not leave the lesson: ${e.runtimeType}',
-                    );
-                  }
-                },
-              ),
-            ),
-          );
-        } catch (e) {
-          appLog.w('learn', 'could not open the lesson: ${e.runtimeType}');
-        }
-      },
+      key: const ValueKey('learn-drills-ahead'),
+      leading: dim(const TonalTile('school')),
+      title: dim(const Text('drills for every mode')),
+      subtitle: dim(
+        Text('opens at game $at · $left ${left == 1 ? 'game' : 'games'} to go'),
+      ),
+      chevron: false,
     );
   }
 
@@ -361,4 +367,38 @@ class LearnHomePage extends StatelessWidget {
       onTap: () => Navigator.pushNamed(context, route),
     );
   }
+}
+
+/// The row that opens the lesson of [mode]: its rules and its screen, as a
+/// short game. In learn, and at the end of you before the learn tab shows.
+GroupRow howToPlayRow(BuildContext context, GameMode mode, {Key? key}) {
+  return GroupRow(
+    key: key,
+    leading: TonalTile(modeIconName(mode)),
+    title: Text('how to play ${mode.label}'),
+    subtitle: const Text('the rules and the screen, as a short game'),
+    onTap: () {
+      try {
+        Navigator.of(context).push(
+          AppPageRoute<void>(
+            builder: (ctx) => ModeLessonPage(
+              mode: mode,
+              onDone: () {
+                try {
+                  Navigator.of(ctx).pop();
+                } catch (e) {
+                  appLog.w(
+                    'learn',
+                    'could not leave the lesson: ${e.runtimeType}',
+                  );
+                }
+              },
+            ),
+          ),
+        );
+      } catch (e) {
+        appLog.w('learn', 'could not open the lesson: ${e.runtimeType}');
+      }
+    },
+  );
 }
