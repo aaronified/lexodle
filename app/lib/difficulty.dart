@@ -37,7 +37,13 @@ class DifficultyMatrix extends StatelessWidget {
     this.noun = 'words',
     this.nounOne = 'word',
     this.lengthUnit = 'letters',
+    this.compact = false,
   });
+
+  /// Shorter cells, the unit once in the top-left corner (the head of each
+  /// level is its number), and a summary without what the grid already
+  /// shows, for a page that has to fit one screen.
+  final bool compact;
 
   /// What the length counts: letters, or the tiles of an equation.
   final String lengthUnit;
@@ -84,11 +90,25 @@ class DifficultyMatrix extends StatelessWidget {
     }
     final selRow = rows.indexOf(length).clamp(0, rows.length - 1);
     final span = (rows.length - 1 + cols - 1).clamp(1, 100);
-    final selected = Tonal.blue(85);
+    Color colorAt(int r, int col) =>
+        Color.lerp(Tonal.blue(60), Tonal.pink(50), (r + col) / span)!;
+    // the legend shows the colour of the chosen cell, ringed as it is
+    final selected = colorAt(selRow, selCol);
+    final availText = available == null
+        ? 'every $nounOne'
+        : '${_thousands(available!)} $noun';
+    final summary = compact
+        ? [
+            '$length $lengthUnit',
+            if (extra.isNotEmpty) extra.replaceAll(RegExp(r',\s*$'), ''),
+            availText,
+          ].join(' · ')
+        : '${levels[selCol].$1} · $length $lengthUnit: ${counted(tries)}, '
+              '$extra$availText of this length';
     final head = TextStyle(
       fontSize: 10,
       letterSpacing: .8,
-      height: 1.25,
+      height: compact ? 1.15 : 1.25,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
 
@@ -97,13 +117,25 @@ class DifficultyMatrix extends StatelessWidget {
       children: [
         Row(
           children: [
-            const SizedBox(width: _labelWidth),
+            SizedBox(
+              width: _labelWidth,
+              child: compact
+                  ? Text(
+                      unit.$2,
+                      key: const ValueKey('difficulty-unit'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    )
+                  : null,
+            ),
             for (final (name, n) in levels)
               Expanded(
                 child: Column(
                   children: [
                     Text(
-                      counted(n),
+                      compact && n != 0 ? '$n' : counted(n),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 12,
@@ -116,7 +148,7 @@ class DifficultyMatrix extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: compact ? 2 : 6),
         for (var r = 0; r < rows.length; r++)
           Row(
             children: [
@@ -136,11 +168,8 @@ class DifficultyMatrix extends StatelessWidget {
               for (var col = 0; col < cols; col++)
                 Expanded(
                   child: _Cell(
-                    color: Color.lerp(
-                      Tonal.blue(60),
-                      Tonal.pink(50),
-                      (r + col) / span,
-                    )!,
+                    color: colorAt(r, col),
+                    height: compact ? 26 : 46,
                     selected: r == selRow && col == selCol,
                     label: '${counted(levels[col].$2)}, ${rows[r]} $lengthUnit',
                     onTap: () => onChanged(levels[col].$2, rows[r]),
@@ -148,22 +177,20 @@ class DifficultyMatrix extends StatelessWidget {
                 ),
             ],
           ),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 4 : 12),
         Row(
           children: [
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: selected,
-                borderRadius: BorderRadius.circular(2),
-              ),
+            _Ring(
+              key: const ValueKey('difficulty-swatch'),
+              color: selected,
+              size: 16,
+              radius: 4,
+              gap: 1,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
-                '${levels[selCol].$1} · $length $lengthUnit: ${counted(tries)}, '
-                '$extra${available == null ? 'every $nounOne of this length' : '${_thousands(available!)} $noun of this length'}',
+                summary,
                 key: const ValueKey('difficulty-summary'),
                 style: TextStyle(
                   fontSize: 12,
@@ -184,8 +211,10 @@ class _Cell extends StatelessWidget {
     required this.selected,
     required this.label,
     required this.onTap,
+    this.height = 46,
   });
 
+  final double height;
   final Color color;
   final bool selected;
   final String label;
@@ -202,17 +231,62 @@ class _Cell extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(radiusInner),
-          child: Container(
-            height: 46,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(radiusInner),
-            ),
-            alignment: Alignment.center,
-            child: selected
-                ? Icon(Icons.check, size: 18, color: Tonal.neutral(0))
-                : null,
-          ),
+          // the chosen cell is ringed in the accent, inside its own edge
+          child: selected
+              ? _Ring(
+                  key: const ValueKey('difficulty-selected'),
+                  color: color,
+                  height: height,
+                  radius: radiusInner,
+                  gap: 2,
+                )
+              : Container(
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(radiusInner),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A patch of [color] ringed by a 2 px accent line inside its edge, with a
+/// [gap] of the page colour between the line and the colour.
+class _Ring extends StatelessWidget {
+  const _Ring({
+    super.key,
+    required this.color,
+    required this.radius,
+    required this.gap,
+    this.size,
+    this.height,
+  });
+
+  final Color color;
+  final double radius;
+  final double gap;
+  final double? size;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size ?? height,
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: c.primary,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: color,
+          border: Border.all(color: c.surface, width: gap),
+          borderRadius: BorderRadius.circular(radius - 2),
         ),
       ),
     );

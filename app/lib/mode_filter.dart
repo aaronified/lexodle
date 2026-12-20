@@ -14,7 +14,11 @@ class ModeFilter extends StatelessWidget {
     required this.onSelect,
     this.modes = GameMode.values,
     this.showAll = true,
+    this.compact = false,
   });
+
+  /// The slider 48 high, for a page that has to fit one screen.
+  final bool compact;
 
   final GameMode? selected;
   final ValueChanged<GameMode?> onSelect;
@@ -28,6 +32,7 @@ class ModeFilter extends StatelessWidget {
     return ChoiceSlider<GameMode?>(
       key: const ValueKey('mode-filter'),
       id: 'mode-slider',
+      compact: compact,
       selected: selected,
       onChanged: onSelect,
       items: [

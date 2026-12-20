@@ -52,26 +52,38 @@ String _sharers() {
   return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
 }
 
-/// What else a setting of [mode] changes, in words: the word length is one
-/// setting for every word mode, the tries one for classic, quartet, relay
-/// race and geography, and the shared letters one for quartet and relay race.
+/// Which settings of [mode] are one setting with other modes, in one short
+/// line: the word length is one for every word mode, the tries one for
+/// classic, quartet, relay race and geography (when two of them are open), and
+/// the shared letters one for quartet and relay race.
 String sharedNote(GameMode mode) {
-  if (mode == GameMode.classic || mode.multi || mode == GameMode.themed) {
-    final tries = _sharers();
-    final parts = [
-      'the word length is one setting for every word mode',
-      if (tries.contains(' and ')) 'the tries one for $tries',
-      if (mode.multi) 'the shared letters one for quartet and relay race',
-    ];
-    return '${parts.join(', ')}: a change here changes them there too';
-  }
-  return 'the word length is one setting for every word mode: a change '
-      'here changes it there too';
+  final shares =
+      mode == GameMode.classic || mode.multi || mode == GameMode.themed;
+  final parts = [
+    'length',
+    if (shares && _sharers().contains(' and ')) 'tries',
+    if (mode.multi) 'share',
+  ];
+  return 'same in other modes: ${parts.join(', ')}';
 }
 
+/// The word draws in one short line each, to fit the page on one screen.
+const _drawSub = {
+  Draw.sigmoid: 'common words evenly',
+  Draw.equal: 'rare words as likely',
+  Draw.frequency: 'common words more often',
+};
+
+/// The helpers in one short line each.
+const _helperSub = {
+  Helper.off: 'nothing until the end',
+  Helper.skill: 'skill after each guess',
+  Helper.skillLuck: 'skill, luck per guess',
+  Helper.full: 'skill, luck, words left',
+};
+
 /// What the greyed helper says in [mode], where it is not shown.
-String helperOffNote(GameMode mode) =>
-    'not shown in ${mode.label}: the helper is for classic and lockdown';
+String helperOffNote(GameMode mode) => 'classic + lockdown only';
 
 /// Free play settings of one mode at a time, chosen by a row of pills. It edits
 /// the chosen mode without making it the mode in view. The tries, length,
@@ -133,7 +145,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
               ? _picked!
               : (known.isEmpty ? null : known.first);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
             children: [
               if (mode == null)
                 Padding(
@@ -146,6 +158,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
               else ...[
                 ModeFilter(
                   showAll: false,
+                  compact: true,
                   modes: known,
                   selected: mode,
                   onSelect: (m) => setState(() => _picked = m),
@@ -174,95 +187,110 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
         ? appState.length
         : lang.lengths.first;
     final draw = appState.drawOf(mode);
+    const gap = SizedBox(height: 4);
     return Column(
       key: ValueKey('settings-${mode.name}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (mode != GameMode.equations)
           Padding(
-            padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
+            padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
             child: Text(
               sharedNote(mode),
               key: const ValueKey('shared-note'),
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 12,
                 color: c.onSurface.withValues(alpha: dimAlpha),
               ),
             ),
           ),
+        gap,
         if (mode.multi) ...[
-          const SectionLabel('shared letters'),
           StepperChoice<int>(
             key: const ValueKey('share-stepper'),
+            compact: true,
+            caption: 'shared letters',
             semanticLabel: 'shared letters',
             items: [
               for (var p = 0; p <= maxShare; p += 5)
                 (
                   p,
                   '$p%',
-                  p == 0
-                      ? 'the words never share a letter'
-                      : 'the chance that the words share a letter',
+                  p == 0 ? 'never a shared letter' : 'may share a letter',
                 ),
             ],
             selected: (appState.share / 5).round() * 5,
             onChanged: (p) => appState.setup(share: p),
           ),
+          gap,
         ],
         if (mode == GameMode.mastermind) ...[
-          const SectionLabel('pool choice'),
           StepperChoice<bool>(
             key: const ValueKey('largest-choice'),
+            compact: true,
+            caption: 'pool choice',
             semanticLabel: 'pool choice',
             items: const [
-              (false, 'random', 'bigger pools are likelier'),
+              (false, 'random', 'bigger pools likelier'),
               (true, 'largest', 'always the biggest pool'),
             ],
             selected: appState.mastermindLargest,
             onChanged: (on) => appState.setup(mastermindLargest: on),
           ),
+          gap,
         ],
-        if (lang != null) ...[
-          const SectionLabel('difficulty'),
-          _difficulty(mode, lang, length),
-        ],
+        if (lang != null) _difficulty(mode, lang, length),
         if (!mode.endless && !mode.isEquations) ...[
-          const SectionLabel('word draw'),
+          gap,
           StepperChoice<Draw>(
             key: ValueKey(
               mode == GameMode.themed ? 'draw-stepper-themed' : 'draw-stepper',
             ),
+            compact: true,
+            caption: 'word draw',
             semanticLabel: 'word draw',
             items: mode == GameMode.themed
                 ? const [
-                    (
-                      Draw.sigmoid,
-                      'well known',
-                      'the best known places about equally likely',
-                    ),
-                    (Draw.equal, 'all places', 'every place equally likely'),
+                    (Draw.sigmoid, 'well known', 'known places evenly'),
+                    (Draw.equal, 'all places', 'all equally likely'),
                   ]
-                : [for (final d in Draw.values) (d, d.label, d.sub)],
+                : [for (final d in Draw.values) (d, d.label, _drawSub[d])],
             selected: mode == GameMode.themed && draw == Draw.frequency
                 ? Draw.sigmoid
                 : draw,
             onChanged: (d) => appState.setDrawOf(mode, d),
           ),
-          SectionLabel(mode == GameMode.blind ? 'colour logic' : 'helper'),
+          gap,
           if (mode == GameMode.blind)
             StepperChoice<bool>(
               key: const ValueKey('assist-choice'),
+              compact: true,
+              caption: 'colour logic',
               semanticLabel: 'colour logic',
               items: const [
-                (true, 'on', 'marks what the counts settle'),
+                (true, 'on', 'marks what is settled'),
                 (false, 'off', 'you mark everything'),
               ],
               selected: appState.blindAssist,
               onChanged: (on) => appState.setup(blindAssist: on),
             )
+          else if (mode.multi)
+            // quartet and relay race have no helper: one dim line says so,
+            // in place of a greyed slider that does nothing
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 0, 2, 0),
+              child: Text(
+                'helper · ${helperOffNote(mode)}',
+                key: const ValueKey('helper-off-note'),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: c.onSurface.withValues(alpha: dimAlpha),
+                ),
+              ),
+            )
           else
-            // the helper only shows in classic, so for the other modes it
-            // is greyed out and out of reach, as in the game modes popup
+            // the helper only shows in classic and lockdown, so in geography
+            // it is greyed out and out of reach, as in the game modes popup
             Opacity(
               key: const ValueKey('helper-fade'),
               opacity: _noHelper(mode) ? .38 : 1,
@@ -272,6 +300,8 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
                   excluding: _noHelper(mode),
                   child: StepperChoice<Helper>(
                     key: const ValueKey('helper-stepper'),
+                    compact: true,
+                    caption: 'helper',
                     semanticLabel: 'helper',
                     // greyed out: the line under it says why
                     items: [
@@ -279,7 +309,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
                         (
                           h,
                           h.label,
-                          _noHelper(mode) ? helperOffNote(mode) : h.sub,
+                          _noHelper(mode) ? helperOffNote(mode) : _helperSub[h],
                         ),
                     ],
                     selected: appState.helper,
@@ -297,6 +327,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
     switch (mode) {
       case GameMode.equations:
         return DifficultyMatrix(
+          compact: true,
           key: const ValueKey('equations-matrix'),
           levels: equationTriesLevels,
           tries: appState.eqTries,
@@ -310,6 +341,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
         );
       case GameMode.mastermind:
         return DifficultyMatrix(
+          compact: true,
           key: const ValueKey('mastermind-matrix'),
           tries: 0,
           levels: const [('endless', 0)],
@@ -320,6 +352,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
         );
       case GameMode.blind:
         return DifficultyMatrix(
+          compact: true,
           key: const ValueKey('blind-matrix'),
           tries: appState.blindTries,
           levels: blindTriesLevels,
@@ -330,6 +363,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
         );
       case GameMode.lockdown:
         return DifficultyMatrix(
+          compact: true,
           key: const ValueKey('hearts-matrix'),
           tries: appState.hearts,
           levels: [for (final (name, n) in lockdownHearts) (name, n)],
@@ -343,6 +377,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
       default:
         final themed = mode == GameMode.themed;
         return DifficultyMatrix(
+          compact: true,
           tries: appState.tries,
           length: length,
           lengths: themed
