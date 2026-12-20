@@ -1452,15 +1452,19 @@ String chooseWord(List<String> words, List<int> weights, Random rng) {
 /// play ([live]) is certain the letter is not in its word: then the whole key
 /// is grey, as in the single board modes. Until then a deduction is not drawn,
 /// except a grey hint ([hinted]: the boards it was bought for), which the player
-/// asked for on that board. A board that is no longer live (solved) keeps only
-/// the marks its own guesses gave (green, yellow or grey as played): a letter it
-/// never tried is left unmarked on it, deduced or not, so a key is filled only
-/// when every board has marked it.
+/// asked for on that board. A board that is [solved] has nothing left to tell:
+/// its part of every key, of [letters] and of every letter guessed, is grey,
+/// whatever its guesses marked, so only the boards still to solve show colour.
+/// A board out of play but not solved (the game is lost) keeps only the marks
+/// its own guesses gave. A key is filled only when every board has marked it,
+/// so once every board is solved the whole keyboard is grey.
 Map<String, List<Mark?>> quartetKeys({
   required Map<String, List<Mark?>> guessed,
   required List<bool> live,
   required List<Set<String>> ruled,
   Map<String, Set<int>> hinted = const {},
+  List<bool> solved = const [],
+  Iterable<String> letters = const [],
 }) {
   final boards = live.length;
   final out = {
@@ -1480,7 +1484,7 @@ Map<String, List<Mark?>> quartetKeys({
         if (live[b]) b,
     ];
     if (play.isNotEmpty && play.every(certain)) {
-      // (a solved board keeps only what its guesses marked)
+      // (a solved board is greyed below)
       for (final b in play) {
         per[b] ??= Mark.absent;
       }
@@ -1488,6 +1492,13 @@ Map<String, List<Mark?>> quartetKeys({
       for (final b in hinted[l] ?? const <int>{}) {
         if (b < boards) per[b] ??= Mark.absent;
       }
+    }
+  }
+  // a solved board's part of every key is grey, green and yellow included
+  for (var b = 0; b < boards && b < solved.length; b++) {
+    if (!solved[b]) continue;
+    for (final l in {...letters, ...out.keys}) {
+      (out[l] ??= List<Mark?>.filled(boards, null))[b] = Mark.absent;
     }
   }
   return out;

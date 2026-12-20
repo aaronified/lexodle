@@ -10,6 +10,9 @@ it to the version.
 - Learn tab: comes with the second mode; how to play classic is in you
   While classic is the only mode open, there is no learn tab: the "you" tab ends with a "learn" group holding how to play classic, and the screen after the first game says "open you, then tap how to play classic." From the second mode (quartet, at game 4) the learn tab shows how to play every open mode, with no mode slider or caption, so nothing shifts, then a dim "drills for every mode · opens at game 24 · n games to go". From game 24 the page is as before. Veterans and "show everything now" have the tab from the start. The skip card now lists the learn tab at game 4 (#323).
 
+- Quartet: a solved board is grey on every key
+  Once a board is solved, its quarter of every key on the quartet keyboard is plain grey (the grey of a letter not in the word), whether the letter was played green, yellow or grey on it or never tried, so only the boards still to solve show colour. This replaces the colours-as-played behaviour of #362. Boards still in play are as before, and with every board solved the whole keyboard is grey. A board left unsolved when the game is lost keeps the marks it played.
+
 ## 0.17.11
 
 - Today: the promo cards have round corners like every other card
