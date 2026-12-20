@@ -16,6 +16,9 @@ it to the version.
 - Achievements: a medal filter lists every achievement earned at that medal
   Filtering on bronze, silver, gold or platinum now lists every achievement with a level of that medal earned, even when it has since gone higher, so the list matches the count on the filter (a silver count of 3 lists three). Before, only achievements whose top medal was that one were listed. A medal with none earned says "none earned at this level yet", and a short list keeps the screen's height so the filter does not move (#262).
 
+- History and playstyle: chips in a row, simpler game rows, short rules
+  On the history page the skill, luck and risk chips under the plot now sit in a row and wrap, instead of one to a line. A game row is two lines a side: the date and tag over the answer and its earned icons, the result and time ("3/6 · 1:42", without "solved in") over the skill. On the playstyle screen a style you have not been shows a dim lock and "locked" in place of "?" and "???". How a style is read is now short lowercase lines, one idea each, with the same numbers (#328).
+
 ## 0.17.11
 
 - Today: the promo cards have round corners like every other card

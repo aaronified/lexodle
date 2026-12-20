@@ -54,20 +54,29 @@ class PlaystyleCard extends StatefulWidget {
   State<PlaystyleCard> createState() => _PlaystyleCardState();
 }
 
-/// How a style is read: the long explanation behind the info dot.
-final howStyleIsRead =
-    'A playstyle is two habits. The early game is a guess made with 64 or more '
-    'words still possible. The end game is 16 or fewer words possible, or 3 or '
-    'more greens known. Each guess in a phase is counted as one thing, the first '
-    'that applies. Early: a gambler (risk $gamblerRisk or more), else a maximiser '
-    '(in the top $topRank% of all the guesses scored, by expected gain), else an '
-    'eliminator ($freshLetters or more letters never tried). End: a closer (the '
-    'guess fits every clue), else a prober (it does not fit, ranks in the top '
-    '$topRank% and 3 or more words are left). Your habit in a phase is what '
-    'most of its guesses were, if that is ${(habitShare * 100).round()}% or '
-    'more. The two habits make the style. It is read from your last '
-    '$styleWindow games of the mode, and needs $minRatedGames games and '
-    '$minPhaseGuesses guesses in each phase.';
+/// How a style is read: the lines behind the info dot, short and lowercase,
+/// one idea each, the numbers taken from playstyle.dart.
+final howStyleIsRead = <(String?, String)>[
+  (null, 'a playstyle is two habits: one early, one at the end.'),
+  ('early game', '$earlyFrom or more words possible'),
+  ('end game', '$endUpTo or fewer words possible, or $endGreens greens known'),
+  (
+    'each guess counts once, the first that fits',
+    'early: gambler (risk $gamblerRisk+), then maximiser (top $topRank% by '
+        'expected gain), then eliminator ($freshLetters+ letters never tried)\n'
+        'end: closer (fits every clue), then prober (does not fit, top '
+        '$topRank%, 3+ words left)',
+  ),
+  (
+    'your habit',
+    'what ${(habitShare * 100).round()}% or more of a phase’s guesses were',
+  ),
+  (
+    'read from',
+    'your last $styleWindow games of the mode · needs $minRatedGames games '
+        'and $minPhaseGuesses guesses in each phase',
+  ),
+];
 
 class _PlaystyleCardState extends State<PlaystyleCard> {
   /// The style whose description is open: tapped, since a tooltip needs a hover
@@ -299,7 +308,8 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
               when !(s.id == p?.id || held.contains(s.id)))
             // a style not unlocked yet stays hidden: no name, no description
             Text(
-              'a playstyle you have not been yet. it shows once you are rated it.',
+              'locked · a playstyle you have not been yet. it shows once you '
+              'are rated it.',
               key: const ValueKey('style-detail'),
               style: const TextStyle(fontSize: 12, height: 1.4),
             )
@@ -364,7 +374,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
           child: Row(
             children: [
               const Expanded(child: Caption('your habits')),
-              InfoDot(howStyleIsRead, title: 'how a style is read'),
+              InfoDot.lines(howStyleIsRead, title: 'how a style is read'),
             ],
           ),
         ),
@@ -529,9 +539,11 @@ class _StyleDot extends StatelessWidget {
                 SizedBox(
                   height: 24,
                   child: Center(
-                    child: Text(
-                      '?',
-                      style: TextStyle(fontSize: 18, color: c.outlineVariant),
+                    child: TablerIcon(
+                      'lock',
+                      key: ValueKey('locked-${style.id}'),
+                      size: 18,
+                      color: c.onSurface.withValues(alpha: dimAlpha),
                     ),
                   ),
                 ),
@@ -539,7 +551,7 @@ class _StyleDot extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  held || current ? style.name : '???',
+                  held || current ? style.name : 'locked',
                   maxLines: 1,
                   style: TextStyle(
                     fontSize: 9,
