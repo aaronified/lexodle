@@ -790,7 +790,10 @@ class _Pill extends StatelessWidget {
       excludeSemantics: true,
       child: SizedBox(
         height: 44,
+        // a width factor of 1, so a pill in a Wrap takes its own width and
+        // the pills sit in a row, not one to a line
         child: Center(
+          widthFactor: 1,
           child: Material(
             color: fill,
             shape: shape,
@@ -830,7 +833,8 @@ String _date(int ms) {
   return '${d.year}-${two(d.month)}-${two(d.day)}';
 }
 
-/// One game of the list.
+/// One game of the list: two lines a side, the date and tag over the answer and
+/// what it earned, the result and time ("3/6 · 1:42") over the skill.
 class _GameTile extends StatelessWidget {
   const _GameTile({
     super.key,
@@ -905,11 +909,22 @@ class _GameTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        game.answers.join(' '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: dim,
+                      // the answer, and after it what the game earned
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              game.answers.join(' '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: dim,
+                            ),
+                          ),
+                          if (game.earned.isNotEmpty) ...[
+                            const SizedBox(width: 5),
+                            EarnedStrip(earnedFrom(game.earned)),
+                          ],
+                        ],
                       ),
                     ],
                   ),
@@ -919,9 +934,7 @@ class _GameTile extends StatelessWidget {
                   children: [
                     Text(
                       [
-                        game.won
-                            ? 'solved in ${rows.length}/${game.tries}'
-                            : 'missed',
+                        game.won ? '${rows.length}/${game.tries}' : 'missed',
                         if (game.ms != null) formatElapsed(game.ms!),
                       ].join(' · '),
                       style: TextStyle(
@@ -966,12 +979,6 @@ class _GameTile extends StatelessWidget {
                             style: dim,
                           ),
                         ],
-                      ),
-                    // the achievements the game earned
-                    if (game.earned.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 3),
-                        child: EarnedStrip(earnedFrom(game.earned)),
                       ),
                   ],
                 ),
