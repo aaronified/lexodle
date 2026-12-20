@@ -10,6 +10,9 @@ it to the version.
 - Learn tab: comes with the second mode; how to play classic is in you
   While classic is the only mode open, there is no learn tab: the "you" tab ends with a "learn" group holding how to play classic, and the screen after the first game says "open you, then tap how to play classic." From the second mode (quartet, at game 4) the learn tab shows how to play every open mode, with no mode slider or caption, so nothing shifts, then a dim "drills for every mode · opens at game 24 · n games to go". From game 24 the page is as before. Veterans and "show everything now" have the tab from the start. The skip card now lists the learn tab at game 4 (#323).
 
+- History and playstyle: chips in a row, simpler game rows, short rules
+  On the history page the skill, luck and risk chips under the plot now sit in a row and wrap, instead of one to a line. A game row is two lines a side: the date and tag over the answer and its earned icons, the result and time ("3/6 · 1:42", without "solved in") over the skill. On the playstyle screen a style you have not been shows a dim lock and "locked" in place of "?" and "???". How a style is read is now short lowercase lines, one idea each, with the same numbers (#328).
+
 ## 0.17.11
 
 - Today: the promo cards have round corners like every other card
