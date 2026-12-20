@@ -32,7 +32,7 @@ class StepperChoice<T> extends StatefulWidget {
     this.caption,
   });
 
-  /// A shorter box (52 high), its name in a column of its own on the left
+  /// A shorter box (48 high), its name in a column of its own on the left
   /// with the dots under it, for a page that has to fit one screen.
   final bool compact;
 
@@ -231,7 +231,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     final dir = _dx < 0 ? 1 : -1;
     final p = (_dx.abs() / _width).clamp(0.0, 1.0);
 
-    final height = widget.compact ? 52.0 : 64.0;
+    final height = widget.compact ? 48.0 : 64.0;
     Widget chevron(int d, IconData icon, String tip) => IconButton(
       tooltip: tip,
       onPressed: _can(d) ? () => _step(d) : null,

@@ -274,10 +274,23 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
               selected: appState.blindAssist,
               onChanged: (on) => appState.setup(blindAssist: on),
             )
+          else if (mode.multi)
+            // quartet and relay race have no helper: one dim line says so,
+            // in place of a greyed slider that does nothing
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 0, 2, 0),
+              child: Text(
+                'helper · ${helperOffNote(mode)}',
+                key: const ValueKey('helper-off-note'),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: c.onSurface.withValues(alpha: dimAlpha),
+                ),
+              ),
+            )
           else
-            // the helper only shows in classic and lockdown, so for the other
-            // modes it is greyed out and out of reach, as in the game modes
-            // popup
+            // the helper only shows in classic and lockdown, so in geography
+            // it is greyed out and out of reach, as in the game modes popup
             Opacity(
               key: const ValueKey('helper-fade'),
               opacity: _noHelper(mode) ? .38 : 1,

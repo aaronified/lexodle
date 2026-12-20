@@ -148,7 +148,7 @@ class DifficultyMatrix extends StatelessWidget {
               ),
           ],
         ),
-        SizedBox(height: compact ? 4 : 6),
+        SizedBox(height: compact ? 2 : 6),
         for (var r = 0; r < rows.length; r++)
           Row(
             children: [
@@ -177,7 +177,7 @@ class DifficultyMatrix extends StatelessWidget {
                 ),
             ],
           ),
-        SizedBox(height: compact ? 6 : 12),
+        SizedBox(height: compact ? 4 : 12),
         Row(
           children: [
             _Ring(

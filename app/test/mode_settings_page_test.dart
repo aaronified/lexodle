@@ -56,6 +56,15 @@ void main() {
     expect(helperOffNote(GameMode.themed), 'classic + lockdown only');
   });
 
+  testWidgets('quartet says in one line that it has no helper', (tester) async {
+    await show(tester);
+    await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('settings-quartet')), findsOneWidget);
+    expect(find.text('helper · classic + lockdown only'), findsOneWidget);
+    expect(find.byKey(const ValueKey('helper-stepper')), findsNothing);
+  });
+
   testWidgets('the chosen cell is ringed, and the legend shows its colour', (
     tester,
   ) async {

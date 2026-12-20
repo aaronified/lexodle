@@ -85,23 +85,13 @@ void main() {
     return state.position.maxScrollExtent;
   }
 
-  // Quartet and relay race carry one stepper more (the shared letters) and do
-  // not fit 360x640 with every control kept: they scroll by this much there.
-  // They fit 360x720.
-  const shortfall = {GameMode.quartet: 43.0, GameMode.relay: 43.0};
-
   for (final size in const [Size(360, 640), Size(360, 720)]) {
     for (final m in GameMode.loopFor('en')) {
-      final allowed = size.height == 640 ? (shortfall[m] ?? 0.0) : 0.0;
       testWidgets(
         '${m.label} fits ${size.width.toInt()}x${size.height.toInt()}',
         (tester) async {
           final extent = await extentOf(tester, size, m);
-          expect(
-            extent,
-            lessThanOrEqualTo(allowed),
-            reason: '${m.label} scrolls by $extent dp',
-          );
+          expect(extent, 0, reason: '${m.label} scrolls by $extent dp');
         },
       );
     }
