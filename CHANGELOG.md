@@ -10,6 +10,9 @@ it to the version.
 - Learn tab: comes with the second mode; how to play classic is in you
   While classic is the only mode open, there is no learn tab: the "you" tab ends with a "learn" group holding how to play classic, and the screen after the first game says "open you, then tap how to play classic." From the second mode (quartet, at game 4) the learn tab shows how to play every open mode, with no mode slider or caption, so nothing shifts, then a dim "drills for every mode · opens at game 24 · n games to go". From game 24 the page is as before. Veterans and "show everything now" have the tab from the start. The skip card now lists the learn tab at game 4 (#323).
 
+- Mode settings fit one screen, with the chosen cell ringed in pink
+  Less text and less space on mode settings, with every control kept. The explanation is one line ("same in other modes: length, tries"). Section names now sit beside their sliders, with the dots under them. Sliders and grid cells are shorter, and each description is one short line. The difficulty grid gives the unit once in its corner ("tries", "hearts") and puts the number above each level. Its legend shows only what the grid does not ("5 letters · 11,797 words"). The chosen cell gets a 2 px pink ring instead of a small tick, and the legend swatch is that cell's real colour. A long description wraps instead of being cut. On a 360x640 phone every mode fits without scrolling except quartet and relay race, which scroll by 43 dp. At 360x720 every mode fits. The ring, the swatch and the wrapping also apply in the game modes popup (#329).
+
 ## 0.17.11
 
 - Today: the promo cards have round corners like every other card

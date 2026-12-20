@@ -10,6 +10,10 @@ import 'package:flutter/services.dart';
 import 'tonal.dart';
 import 'ui.dart';
 
+/// The width of a compact stepper's caption column: the same as the row
+/// labels of the difficulty matrix, so the two line up.
+const stepperCaptionWidth = 84.0;
+
 /// A one-at-a-time slider, `‹ skill only ›`, with a label and a subtitle.
 ///
 /// It changes by the chevrons, by the arrow keys, by horizontal scrolling (a
@@ -24,7 +28,16 @@ class StepperChoice<T> extends StatefulWidget {
     required this.selected,
     required this.onChanged,
     this.semanticLabel,
+    this.compact = false,
+    this.caption,
   });
+
+  /// A shorter box (52 high), its name in a column of its own on the left
+  /// with the dots under it, for a page that has to fit one screen.
+  final bool compact;
+
+  /// The name of the setting, beside the box when [compact].
+  final String? caption;
 
   final List<(T value, String label, String? sub)> items;
   final T selected;
@@ -178,29 +191,35 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     return SizedBox(
       key: key,
       width: _width,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          if (sub != null)
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
             Text(
-              sub,
+              label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 13,
-                color: c.onSurface.withValues(alpha: dimAlpha),
+                fontSize: widget.compact ? 15 : 18,
+                fontWeight: FontWeight.bold,
               ),
             ),
-        ],
+            // a long description wraps rather than being cut short
+            if (sub != null)
+              Text(
+                sub,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: widget.compact ? 12 : 13,
+                  letterSpacing: widget.compact ? 0 : null,
+                  color: c.onSurface.withValues(alpha: dimAlpha),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -212,10 +231,38 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     final dir = _dx < 0 ? 1 : -1;
     final p = (_dx.abs() / _width).clamp(0.0, 1.0);
 
+    final height = widget.compact ? 52.0 : 64.0;
     Widget chevron(int d, IconData icon, String tip) => IconButton(
       tooltip: tip,
       onPressed: _can(d) ? () => _step(d) : null,
       icon: Icon(icon, size: chooserIconSize),
+      // narrower in a compact box, so a description has room on one line
+      style: widget.compact
+          ? IconButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(38, 48),
+              fixedSize: const Size(38, 48),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            )
+          : null,
+    );
+
+    final dots = Row(
+      mainAxisAlignment: widget.compact
+          ? MainAxisAlignment.start
+          : MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < n; i++)
+          Container(
+            width: widget.compact ? 5 : 6,
+            height: widget.compact ? 5 : 6,
+            margin: EdgeInsets.symmetric(horizontal: widget.compact ? 2 : 3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i == _index ? c.primary : c.outlineVariant,
+            ),
+          ),
+      ],
     );
 
     return Semantics(
@@ -229,94 +276,113 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       child: Focus(
         focusNode: _focus,
         onKeyEvent: _key,
-        child: Column(
-          children: [
-            Container(
-              height: 64,
-              decoration: BoxDecoration(
-                color: tonesOf(context).s1,
-                borderRadius: BorderRadius.circular(radiusContainer),
-              ),
-              child: Row(
-                children: [
-                  chevron(-1, Icons.chevron_left, 'previous'),
-                  Expanded(
-                    child: Listener(
-                      onPointerSignal: (e) {
-                        if (e is PointerScrollEvent) _scroll(e);
-                      },
-                      onPointerPanZoomUpdate: (e) => _drag(e.panDelta.dx),
-                      onPointerPanZoomEnd: (_) => _release(0),
-                      child: GestureDetector(
-                        key: const ValueKey('step-viewport'),
-                        behavior: HitTestBehavior.opaque,
-                        // a click puts the arrow keys on this slider
-                        onTapDown: (_) => _focus.requestFocus(),
-                        onHorizontalDragUpdate: (d) => _drag(d.delta.dx),
-                        onHorizontalDragEnd: (d) =>
-                            _release(d.primaryVelocity ?? 0),
-                        onHorizontalDragCancel: () => _release(0),
-                        child: ClipRect(
-                          child: LayoutBuilder(
-                            builder: (context, box) {
-                              _width = max(1, box.maxWidth);
-                              return SizedBox(
-                                height: 64,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
+        child: _layout(
+          dots,
+          Container(
+            constraints: BoxConstraints(minHeight: height),
+            decoration: BoxDecoration(
+              color: tonesOf(context).s1,
+              borderRadius: BorderRadius.circular(radiusContainer),
+            ),
+            child: Row(
+              children: [
+                chevron(-1, Icons.chevron_left, 'previous'),
+                Expanded(
+                  child: Listener(
+                    onPointerSignal: (e) {
+                      if (e is PointerScrollEvent) _scroll(e);
+                    },
+                    onPointerPanZoomUpdate: (e) => _drag(e.panDelta.dx),
+                    onPointerPanZoomEnd: (_) => _release(0),
+                    child: GestureDetector(
+                      key: const ValueKey('step-viewport'),
+                      behavior: HitTestBehavior.opaque,
+                      // a click puts the arrow keys on this slider
+                      onTapDown: (_) => _focus.requestFocus(),
+                      onHorizontalDragUpdate: (d) => _drag(d.delta.dx),
+                      onHorizontalDragEnd: (d) =>
+                          _release(d.primaryVelocity ?? 0),
+                      onHorizontalDragCancel: () => _release(0),
+                      child: ClipRect(
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            _width = max(1, box.maxWidth);
+                            return ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: height),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Transform.translate(
+                                    offset: Offset(_dx, 0),
+                                    child: Opacity(
+                                      key: const ValueKey('step-current'),
+                                      opacity: 1 - p,
+                                      child: _item(c, _index),
+                                    ),
+                                  ),
+                                  if (_dx != 0 && _can(dir))
                                     Transform.translate(
-                                      offset: Offset(_dx, 0),
+                                      offset: Offset(
+                                        _dx + (dir > 0 ? _width : -_width),
+                                        0,
+                                      ),
                                       child: Opacity(
-                                        key: const ValueKey('step-current'),
-                                        opacity: 1 - p,
-                                        child: _item(c, _index),
+                                        key: const ValueKey('step-incoming'),
+                                        opacity: p,
+                                        child: _item(c, _wrap(_index + dir)),
                                       ),
                                     ),
-                                    if (_dx != 0 && _can(dir))
-                                      Transform.translate(
-                                        offset: Offset(
-                                          _dx + (dir > 0 ? _width : -_width),
-                                          0,
-                                        ),
-                                        child: Opacity(
-                                          key: const ValueKey('step-incoming'),
-                                          opacity: p,
-                                          child: _item(c, _wrap(_index + dir)),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
+                                ],
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),
                   ),
-                  chevron(1, Icons.chevron_right, 'next'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < n; i++)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i == _index ? c.primary : c.outlineVariant,
-                    ),
-                  ),
+                ),
+                chevron(1, Icons.chevron_right, 'next'),
               ],
             ),
-          ],
+          ),
         ),
       ),
+    );
+  }
+
+  /// The box with its dots: under it, or when [StepperChoice.compact] beside
+  /// it, under the caption in a column of their own.
+  Widget _layout(Widget dots, Widget box) {
+    if (!widget.compact) {
+      return Column(children: [box, const SizedBox(height: 8), dots]);
+    }
+    final c = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        SizedBox(
+          width: stepperCaptionWidth,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 2, right: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.caption != null)
+                  Text(
+                    widget.caption!,
+                    style: TextStyle(
+                      fontSize: 11,
+                      letterSpacing: 1,
+                      color: c.onSurfaceVariant,
+                    ),
+                  ),
+                const SizedBox(height: 6),
+                dots,
+              ],
+            ),
+          ),
+        ),
+        Expanded(child: box),
+      ],
     );
   }
 }
