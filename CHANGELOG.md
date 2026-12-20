@@ -13,6 +13,15 @@ it to the version.
 - Mode settings fit one screen, with the chosen cell ringed in pink
   Less text and less space on mode settings, with every control kept. The explanation is one line ("same in other modes: length, tries"). Section names now sit beside their sliders, with the dots under them. Sliders (48 high) and grid cells (26 high) are shorter, and each description is one short line. Quartet and relay race, which have no helper, say so in one line ("helper · classic + lockdown only") instead of showing a greyed slider that does nothing. The difficulty grid gives the unit once in its corner ("tries", "hearts") and puts the number above each level. Its legend shows only what the grid does not ("5 letters · 11,797 words"). The chosen cell gets a 2 px pink ring instead of a small tick, and the legend swatch is that cell's real colour. A long description wraps instead of being cut. Every mode now fits without scrolling on a 360x640 or 360x720 phone. The ring, the swatch and the wrapping also apply in the game modes popup (#329).
 
+- Sliders wrap round: next on the last choice goes back to the first
+  Every slider with arrows (the language pill, the mode sliders of learn, history, playstyle, mode settings and today's free play, the words tab's language filters and the achievements medal filter) now goes round at both ends, by arrow and by swipe: next on the last choice shows the first, previous on the first shows the last. No arrow is ever greyed out any more. A slider with one choice still shows no arrows; one with two wraps too. Sort pills, segmented controls and number sliders have no arrows and are unchanged (#264).
+
+- Achievements: a medal filter lists every achievement earned at that medal
+  Filtering on bronze, silver, gold or platinum now lists every achievement with a level of that medal earned, even when it has since gone higher, so the list matches the count on the filter (a silver count of 3 lists three). Before, only achievements whose top medal was that one were listed. A medal with none earned says "none earned at this level yet", and a short list keeps the screen's height so the filter does not move (#262).
+
+- History and playstyle: chips in a row, simpler game rows, short rules
+  On the history page the skill, luck and risk chips under the plot now sit in a row and wrap, instead of one to a line. A game row is two lines a side: the date and tag over the answer and its earned icons, the result and time ("3/6 · 1:42", without "solved in") over the skill. On the playstyle screen a style you have not been shows a dim lock and "locked" in place of "?" and "???". How a style is read is now short lowercase lines, one idea each, with the same numbers (#328).
+
 ## 0.17.11
 
 - Today: the promo cards have round corners like every other card

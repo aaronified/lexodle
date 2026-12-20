@@ -111,33 +111,56 @@ void main() {
       expect(got, 'one');
     });
 
-    testWidgets('does not wrap: the arrow of an end is off', (tester) async {
+    testWidgets('wraps round at both ends: next on the last is the first', (
+      tester,
+    ) async {
+      var got = 'three';
       await tester.pumpWidget(
         _app(
-          ChoiceSlider<String>(
-            id: 's',
-            items: items,
-            selected: 'one',
-            onChanged: (_) {},
+          StatefulBuilder(
+            builder: (context, set) => ChoiceSlider<String>(
+              id: 's',
+              items: items,
+              selected: got,
+              onChanged: (v) => set(() => got = v),
+            ),
           ),
         ),
       );
       IconButton b(String k) =>
           tester.widget<IconButton>(find.byKey(ValueKey(k)));
-      expect(b('s-prev').onPressed, isNull);
+      // no arrow is ever off
+      expect(b('s-prev').onPressed, isNotNull);
       expect(b('s-next').onPressed, isNotNull);
+      await tester.tap(find.byKey(const ValueKey('s-next')));
+      await tester.pump();
+      expect(got, 'one');
+      expect(b('s-prev').onPressed, isNotNull);
+      await tester.tap(find.byKey(const ValueKey('s-prev')));
+      await tester.pump();
+      expect(got, 'three');
+    });
+
+    testWidgets('two choices wrap too, both ways', (tester) async {
+      var got = 'one';
       await tester.pumpWidget(
         _app(
-          ChoiceSlider<String>(
-            id: 's',
-            items: items,
-            selected: 'three',
-            onChanged: (_) {},
+          StatefulBuilder(
+            builder: (context, set) => ChoiceSlider<String>(
+              id: 's',
+              items: items.take(2).toList(),
+              selected: got,
+              onChanged: (v) => set(() => got = v),
+            ),
           ),
         ),
       );
-      expect(b('s-next').onPressed, isNull);
-      expect(b('s-prev').onPressed, isNotNull);
+      await tester.tap(find.byKey(const ValueKey('s-prev')));
+      await tester.pump();
+      expect(got, 'two');
+      await tester.tap(find.byKey(const ValueKey('s-next')));
+      await tester.pump();
+      expect(got, 'one');
     });
 
     testWidgets('one choice: no arrows, the name centred and still a button', (
@@ -258,7 +281,50 @@ void main() {
       expect(got, 'one');
     });
 
-    testWidgets('at an end the drag is resisted and nothing is chosen', (
+    testWidgets('a swipe wraps round at both ends', (tester) async {
+      var got = 'one';
+      await tester.pumpWidget(
+        _app(
+          StatefulBuilder(
+            builder: (context, set) => ChoiceSlider<String>(
+              id: 's',
+              items: items,
+              selected: got,
+              onChanged: (v) => set(() => got = v),
+            ),
+          ),
+        ),
+      );
+      final g = await tester.startGesture(
+        tester.getCenter(find.byKey(const ValueKey('s'))),
+      );
+      await g.moveBy(const Offset(30, 0));
+      await g.moveBy(const Offset(30, 0));
+      await tester.pump();
+      // the last one comes in from the left, the drag is not resisted
+      expect(find.text('three'), findsOneWidget);
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(got, 'one');
+      // right from the first: the last
+      await tester.fling(
+        find.byKey(const ValueKey('s')),
+        const Offset(300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(got, 'three');
+      // left from the last: the first
+      await tester.fling(
+        find.byKey(const ValueKey('s')),
+        const Offset(-300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(got, 'one');
+    });
+
+    testWidgets('one choice: the drag is resisted and nothing is chosen', (
       tester,
     ) async {
       var got = 'one';
@@ -267,7 +333,7 @@ void main() {
           StatefulBuilder(
             builder: (context, set) => ChoiceSlider<String>(
               id: 's',
-              items: items,
+              items: [items.first],
               selected: got,
               onChanged: (v) => set(() => got = v),
             ),

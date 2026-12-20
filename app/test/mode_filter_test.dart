@@ -72,18 +72,18 @@ void main() {
     expect(choiceCount('mode-slider'), 2);
     expect(choiceShows('mode-slider', 'all modes'), isFalse);
     expect(choiceShows('mode-slider', 'quartet'), isTrue);
-    expect(arrow(tester, 'prev').onPressed, isNull);
+    expect(arrow(tester, 'prev').onPressed, isNotNull);
     await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
     await tester.pumpAndSettle();
     expect(choiceShows('mode-slider', 'blind'), isTrue);
-    expect(arrow(tester, 'next').onPressed, isNull);
+    expect(arrow(tester, 'next').onPressed, isNotNull);
   });
 
   testWidgets('showAll adds all modes first, as a null value', (tester) async {
     final calls = <GameMode?>[];
     await show(tester, onSelect: calls.add);
     expect(choiceShows('mode-slider', 'all modes'), isTrue);
-    expect(arrow(tester, 'prev').onPressed, isNull);
+    expect(arrow(tester, 'prev').onPressed, isNotNull);
     await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('mode-slider-prev')));
@@ -106,16 +106,19 @@ void main() {
     expect(calls, [GameMode.relay, GameMode.quartet]);
   });
 
-  testWidgets('the prev arrow is off at the first item, next at the last', (
-    tester,
-  ) async {
-    await show(tester);
-    expect(arrow(tester, 'prev').onPressed, isNull);
-    expect(arrow(tester, 'next').onPressed, isNotNull);
-    await show(tester, selected: GameMode.values.last);
-    expect(choiceShows('mode-slider', GameMode.values.last.label), isTrue);
-    expect(arrow(tester, 'next').onPressed, isNull);
+  testWidgets('it wraps round: prev on the first is the last, next on the '
+      'last is the first', (tester) async {
+    final calls = <GameMode?>[];
+    await show(tester, onSelect: calls.add);
     expect(arrow(tester, 'prev').onPressed, isNotNull);
+    await tester.tap(find.byKey(const ValueKey('mode-slider-prev')));
+    await tester.pumpAndSettle();
+    await show(tester, selected: GameMode.values.last, onSelect: calls.add);
+    expect(choiceShows('mode-slider', GameMode.values.last.label), isTrue);
+    expect(arrow(tester, 'next').onPressed, isNotNull);
+    await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
+    await tester.pumpAndSettle();
+    expect(calls, [GameMode.values.last, null]);
   });
 
   testWidgets('a swipe to the left moves to the next one', (tester) async {

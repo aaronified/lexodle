@@ -1032,10 +1032,60 @@ Future<T?> showHairlineDialog<T>(
 /// A small round "i" that opens [text] in a dialog: the long explanations live
 /// behind it, beside the heading they belong to. The words skill, luck and risk
 /// in the text are in their own colours.
+///
+/// [InfoDot.lines] opens short lines instead, one idea each: a line may carry a
+/// small dim heading over it, and a hairline parts it from the next.
 class InfoDot extends StatelessWidget {
-  const InfoDot(this.text, {super.key, this.title = ''});
+  const InfoDot(this.text, {super.key, this.title = ''}) : lines = null;
+  const InfoDot.lines(
+    List<(String?, String)> this.lines, {
+    super.key,
+    this.title = '',
+  }) : text = '';
   final String text;
   final String title;
+
+  /// The lines, each its heading (null: none) and its text.
+  final List<(String?, String)>? lines;
+
+  Widget _body(ColorScheme c) {
+    const style = TextStyle(fontSize: 13, height: 1.5);
+    final lines = this.lines;
+    if (lines == null) {
+      return Text.rich(TextSpan(children: measureSpans(c, text)), style: style);
+    }
+    return Column(
+      key: const ValueKey('info-lines'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, (head, line)) in lines.indexed)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            decoration: i == lines.length - 1
+                ? null
+                : BoxDecoration(border: Border(bottom: hairline(c))),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (head != null)
+                  Text(
+                    head,
+                    style: TextStyle(
+                      fontSize: 11,
+                      letterSpacing: 1,
+                      color: c.onSurface.withValues(alpha: dimAlpha),
+                    ),
+                  ),
+                Text.rich(
+                  TextSpan(children: measureSpans(c, line)),
+                  style: style,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1049,12 +1099,7 @@ class InfoDot extends StatelessWidget {
         onTap: () => showHairlineDialog<void>(
           context,
           title: title,
-          children: [
-            Text.rich(
-              TextSpan(children: measureSpans(c, text)),
-              style: const TextStyle(fontSize: 13, height: 1.5),
-            ),
-          ],
+          children: [_body(c)],
         ),
         radius: 16,
         child: Container(

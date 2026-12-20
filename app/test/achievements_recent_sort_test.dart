@@ -201,16 +201,38 @@ void main() {
   testWidgets('the sort works within the medal filter', (tester) async {
     _prepare();
     await _open(tester);
+    // bronze: every one with its bronze level earned, whatever its top level
     await _pickMedal(tester, 'bronze');
-    expect(_listed(tester), ['played', 'last_try']);
+    expect(_listed(tester), [
+      'wins',
+      'played',
+      'quick',
+      'last_try',
+      'skill_avg',
+    ]);
     await tester.tap(find.byKey(const ValueKey('sort-a to z')));
     await tester.pump();
-    // "last breath" before "persistent"
-    expect(_listed(tester), ['last_try', 'played']);
+    // by the name of the top level earned: "last breath" first
+    expect(_listed(tester), [
+      'last_try',
+      'quick',
+      'played',
+      'wins',
+      'skill_avg',
+    ]);
     await tester.tap(find.byKey(const ValueKey('sort-closest')));
     await tester.pump();
-    expect(_listed(tester), ['played', 'last_try']);
+    // closest to the next level first; quick is maxed, so last
+    expect(_listed(tester), [
+      'played',
+      'wins',
+      'last_try',
+      'skill_avg',
+      'quick',
+    ]);
+    // silver: quick is at platinum, and earned its silver on the way (still
+    // sorted closest first)
     await _pickMedal(tester, 'silver');
-    expect(_listed(tester), ['wins', 'skill_avg']);
+    expect(_listed(tester), ['wins', 'skill_avg', 'quick']);
   });
 }
