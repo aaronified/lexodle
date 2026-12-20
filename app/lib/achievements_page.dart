@@ -162,7 +162,9 @@ class _AchievementsPageState extends State<AchievementsPage> {
   }
 
   /// What is listed, by section (each keeps its own order), under the medal
-  /// filter; under a sort, in that order instead, whatever the section.
+  /// filter: every achievement with a level of that medal earned, whatever its
+  /// top level, so the list matches the count on the filter. Under a sort, in
+  /// that order instead, whatever the section.
   List<Achievement> _shown(
     Map<String, AchState> mine, {
     int languages = 0,
@@ -170,7 +172,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
   }) {
     final list = [
       for (final a in achievements)
-        if (_medal == null || _topMedal(mine, a) == _medal) a,
+        if (_medal == null || _earnedMedal(mine, a, _medal!)) a,
     ];
     final sort = _sort;
     if (sort != null) {
@@ -190,10 +192,13 @@ class _AchievementsPageState extends State<AchievementsPage> {
     ];
   }
 
-  /// The medal of the highest level earned of [a], or null for none.
-  Medal? _topMedal(Map<String, AchState> mine, Achievement a) {
+  /// Whether a level of medal [m] of [a] is earned (at that level or above).
+  bool _earnedMedal(Map<String, AchState> mine, Achievement a, Medal m) {
     final n = (mine[a.id]?.times ?? 0).clamp(0, a.count);
-    return n == 0 ? null : a.levels[n - 1].medal;
+    for (var i = 0; i < n; i++) {
+      if (a.levels[i].medal == m) return true;
+    }
+    return false;
   }
 
   /// How many levels of medal [m] (every medal when null) are earned.
@@ -265,75 +270,110 @@ class _AchievementsPageState extends State<AchievementsPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                    children: [
-                      if (appState.lexUnlocked && _lexOpen) ...[
-                        const _LexDrop(),
-                        const SizedBox(height: 16),
-                      ],
-                      TonalCard(
-                        child: StatsStrip([
-                          ('${s.played}', 'played', null),
-                          ('${s.wins}', 'won', null),
-                          ('${s.streak}', 'streak', null),
-                          ('${s.best}', 'best', null),
-                        ]),
-                      ),
-                      _Recent(mine, DateTime.now(), all ? null : _lang),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(2, 20, 2, 8),
-                        child: Caption(
-                          '${achievements.fold(0, (n, a) => n + (mine[a.id]?.times ?? 0))} of '
-                          '$levelCount levels earned '
-                          '${all ? 'in any language' : 'in $_lang'}',
+                  child: LayoutBuilder(
+                    builder: (context, box) => ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                      children: [
+                        if (appState.lexUnlocked && _lexOpen) ...[
+                          const _LexDrop(),
+                          const SizedBox(height: 16),
+                        ],
+                        TonalCard(
+                          child: StatsStrip([
+                            ('${s.played}', 'played', null),
+                            ('${s.wins}', 'won', null),
+                            ('${s.streak}', 'streak', null),
+                            ('${s.best}', 'best', null),
+                          ]),
                         ),
-                      ),
-                      ChoiceSlider<Medal?>(
-                        id: 'achievements-medal',
-                        compact: true,
-                        selected: _medal,
-                        onChanged: (m) => setState(() => _medal = m),
-                        items: [
-                          ChoiceItem<Medal?>(
-                            value: null,
-                            label: 'all ${_earnedAt(mine, null)}/$levelCount',
+                        _Recent(mine, DateTime.now(), all ? null : _lang),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(2, 20, 2, 8),
+                          child: Caption(
+                            '${achievements.fold(0, (n, a) => n + (mine[a.id]?.times ?? 0))} of '
+                            '$levelCount levels earned '
+                            '${all ? 'in any language' : 'in $_lang'}',
                           ),
-                          for (final m in Medal.values)
+                        ),
+                        ChoiceSlider<Medal?>(
+                          id: 'achievements-medal',
+                          compact: true,
+                          selected: _medal,
+                          onChanged: (m) => setState(() => _medal = m),
+                          items: [
                             ChoiceItem<Medal?>(
-                              value: m,
-                              label:
-                                  '${m.name} ${_earnedAt(mine, m)}/'
-                                  '${achievements.length}',
+                              value: null,
+                              label: 'all ${_earnedAt(mine, null)}/$levelCount',
                             ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          const Caption('sort'),
-                          for (final o in _sorts)
-                            _SortPill(
-                              o,
-                              on: _sort == o,
-                              onTap: () =>
-                                  setState(() => _sort = _sort == o ? null : o),
+                            for (final m in Medal.values)
+                              ChoiceItem<Medal?>(
+                                value: m,
+                                label:
+                                    '${m.name} ${_earnedAt(mine, m)}/'
+                                    '${achievements.length}',
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            const Caption('sort'),
+                            for (final o in _sorts)
+                              _SortPill(
+                                o,
+                                on: _sort == o,
+                                onTap: () => setState(
+                                  () => _sort = _sort == o ? null : o,
+                                ),
+                              ),
+                          ],
+                        ),
+                        // a short list keeps the height of the screen, so the
+                        // slider does not move when a medal lists few or none
+                        if (shown.length > _longGroup)
+                          ..._list(
+                            context,
+                            shown,
+                            mine,
+                            all: all,
+                            codes: codes,
+                            learned: learned,
+                            won: won,
+                          )
+                        else
+                          ConstrainedBox(
+                            key: const ValueKey('achievements-list'),
+                            constraints: BoxConstraints(
+                              minHeight: box.maxHeight,
                             ),
-                        ],
-                      ),
-                      ..._list(
-                        context,
-                        shown,
-                        mine,
-                        all: all,
-                        codes: codes,
-                        learned: learned,
-                        won: won,
-                      ),
-                    ],
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (shown.isEmpty)
+                                  const Padding(
+                                    key: ValueKey('achievements-none'),
+                                    padding: EdgeInsets.only(top: 24),
+                                    child: Caption(
+                                      'none earned at this level yet',
+                                    ),
+                                  ),
+                                ..._list(
+                                  context,
+                                  shown,
+                                  mine,
+                                  all: all,
+                                  codes: codes,
+                                  learned: learned,
+                                  won: won,
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],

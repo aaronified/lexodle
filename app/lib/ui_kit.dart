@@ -643,8 +643,9 @@ class LeadTile extends StatelessWidget {
 
 /// The one control for choosing one of several things (a mode, a language, a
 /// medal): an arrow either side, the name with its icon between them, dots under
-/// it, and a swipe. It does not wrap round: the arrow of an end is dim, and with
-/// one choice there are no arrows, only the name, centred. [id] names
+/// it, and a swipe. It wraps round at both ends: next on the last choice goes
+/// to the first, and previous on the first to the last. With one choice there
+/// are no arrows, only the name, centred. [id] names
 /// the keys: the slider itself, and `$id-prev`, `$id-next` and `$id-dots`.
 class ChoiceSlider<T> extends StatefulWidget {
   const ChoiceSlider({
@@ -699,8 +700,8 @@ class ChoiceSlider<T> extends StatefulWidget {
 
 /// The slider follows the finger: the name moves with the drag and the next
 /// one comes in from the side; on release it settles on the next choice when
-/// the drag went far or fast enough, and otherwise slides back. At an end
-/// the drag is resisted.
+/// the drag went far or fast enough, and otherwise slides back. It wraps round
+/// at both ends; with one choice the drag is resisted.
 class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
     with SingleTickerProviderStateMixin {
   late final AnimationController _settle = AnimationController(
@@ -731,14 +732,19 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
     return i < 0 ? 0 : i;
   }
 
-  bool _has(int by) {
-    final to = _at + by;
-    return to >= 0 && to < widget.items.length;
+  /// Whether there is another choice to go to: every way round, unless there
+  /// is only one.
+  bool get _moves => widget.items.length > 1;
+
+  /// The index [by] steps from the choice, wrapping round at both ends.
+  int _step(int by) {
+    final n = widget.items.length;
+    return n == 0 ? 0 : (_at + by) % n;
   }
 
   void _go(int by) {
-    if (!_has(by)) return;
-    widget.onChanged(widget.items[_at + by].value);
+    if (!_moves) return;
+    widget.onChanged(widget.items[_step(by)].value);
   }
 
   void _start(DragStartDetails d) {
@@ -747,13 +753,9 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
   }
 
   void _update(DragUpdateDetails d) {
-    // an end of the list resists: the name follows only a third of the way
+    // one choice resists: the name follows only a third of the way
     final delta = d.delta.dx;
-    final toward = delta < 0 ? 1 : -1;
-    final blocked =
-        (_dx == 0 && !_has(toward)) ||
-        (_dx < 0 && !_has(1)) ||
-        (_dx > 0 && !_has(-1));
+    final blocked = !_moves;
     setState(() {
       _dx += blocked ? delta / 3 : delta;
       final w = _width <= 0 ? 200.0 : _width;
@@ -768,7 +770,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
     if (_dx.abs() > w * 0.3 || v.abs() > 300) {
       // the direction of the drag, or of the flick when it goes the other way
       final dir = v.abs() > 300 ? (v < 0 ? 1 : -1) : (_dx < 0 ? 1 : -1);
-      if (_has(dir)) by = dir;
+      if (_moves) by = dir;
     }
     final target = by == 0 ? 0.0 : -by * w;
     _tween = Tween<double>(
@@ -867,12 +869,11 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
     if (items.isEmpty) return const SizedBox.shrink();
     final at = _at;
     final item = items[at];
-    Widget arrow(Key key, IconData icon, String label, int by, bool on) {
+    Widget arrow(Key key, IconData icon, String label, int by) {
       // (no tooltip: a phone has no hover, and a long press is hidden)
       return Semantics(
         button: true,
         label: label,
-        enabled: on,
         excludeSemantics: true,
         child: SizedBox(
           width: widget.pill ? 36 : 44,
@@ -882,8 +883,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
             padding: EdgeInsets.zero,
             icon: Icon(icon, size: 22),
             color: c.onSurface,
-            disabledColor: tones.s3,
-            onPressed: on ? () => _go(by) : null,
+            onPressed: () => _go(by),
           ),
         ),
       );
@@ -906,13 +906,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
         children: [
           // one choice: no arrows, the name centred in the same width
           if (items.length > 1)
-            arrow(
-              ValueKey('$id-prev'),
-              Icons.chevron_left,
-              'previous',
-              -1,
-              at > 0,
-            ),
+            arrow(ValueKey('$id-prev'), Icons.chevron_left, 'previous', -1),
           Expanded(
             child: LayoutBuilder(
               builder: (context, box) {
@@ -922,20 +916,20 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      if (_dx > 0 && at > 0)
+                      if (_dx > 0 && _moves)
                         Transform.translate(
                           offset: Offset(_dx - w, 0),
                           child: SizedBox(
                             width: w,
-                            child: _name(items[at - 1], c),
+                            child: _name(items[_step(-1)], c),
                           ),
                         ),
-                      if (_dx < 0 && at < items.length - 1)
+                      if (_dx < 0 && _moves)
                         Transform.translate(
                           offset: Offset(_dx + w, 0),
                           child: SizedBox(
                             width: w,
-                            child: _name(items[at + 1], c),
+                            child: _name(items[_step(1)], c),
                           ),
                         ),
                       Transform.translate(
@@ -953,13 +947,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
             ),
           ),
           if (items.length > 1)
-            arrow(
-              ValueKey('$id-next'),
-              Icons.chevron_right,
-              'next',
-              1,
-              at < items.length - 1,
-            ),
+            arrow(ValueKey('$id-next'), Icons.chevron_right, 'next', 1),
         ],
       ),
     );
@@ -968,10 +956,10 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
       container: true,
       label: 'choose',
       value: item.label,
-      increasedValue: at < items.length - 1 ? items[at + 1].label : null,
-      decreasedValue: at > 0 ? items[at - 1].label : null,
-      onIncrease: at < items.length - 1 ? () => _go(1) : null,
-      onDecrease: at > 0 ? () => _go(-1) : null,
+      increasedValue: _moves ? items[_step(1)].label : null,
+      decreasedValue: _moves ? items[_step(-1)].label : null,
+      onIncrease: _moves ? () => _go(1) : null,
+      onDecrease: _moves ? () => _go(-1) : null,
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
         // the name follows the finger from where it touched down, not from
