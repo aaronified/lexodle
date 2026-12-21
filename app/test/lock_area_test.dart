@@ -54,7 +54,11 @@ void main() {
     await tester.pump(Duration(milliseconds: ms));
     await tester.tapAt(b);
     await tester.pump(const Duration(milliseconds: 400));
-    final locked = find.textContaining('lock').evaluate().isNotEmpty;
+    // the toast's own words: the gesture tip under the tries left says "lock"
+    // too
+    final locked =
+        find.text('all greens are locked').evaluate().isNotEmpty ||
+        find.text('no greens to lock').evaluate().isNotEmpty;
     return locked;
   }
 
