@@ -41,14 +41,14 @@ void main() {
     expect(find.byKey(const ValueKey('settings-play')), findsOneWidget);
     // one word has nothing to share: there is no shared-letters setting
     expect(find.text('shared letters'), findsNothing);
-    expect(find.byKey(const ValueKey('share-stepper')), findsNothing);
+    expect(find.byKey(const ValueKey('share-slider')), findsNothing);
 
-    // quartet brings the shared-letters swiper, 0 to 30 in steps of 5
+    // quartet brings the shared-letters dot slider, 0 to 30 in steps of 5
     appState.setup(mode: GameMode.quartet);
     await tester.pumpAndSettle();
     expect(find.text('shared letters'), findsOneWidget);
     expect(find.text('10%'), findsOneWidget);
-    await tester.tap(find.byTooltip('next').at(1));
+    await tester.tap(find.byKey(const ValueKey('slider-shared letters-dot-3')));
     await tester.pumpAndSettle();
     expect(appState.share, 15);
     expect(find.text('15%'), findsOneWidget);

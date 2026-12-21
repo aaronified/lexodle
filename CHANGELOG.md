@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Shared letters and the solver's length take the diy's dot slider
+  A number outside the difficulty matrix is now set by the dot slider of the diy page: a hairline track with a dot for each stop, low to high, the chosen part pink and a flat pink thumb. In quartet and relay race the shared letters (0 to 30% in steps of 5) are one on the mode settings page, with the chosen value and a word on what it means ("may share a letter"), and on the game modes popup, with the note under it as before. The solver settings' length is one too, shortest to longest: a tap or a drag on the track picks a length, in place of the list it opened. The difficulty matrix stays as it is. On a narrow line a slider's title now gives way before its value does.
+
 - Diy: the mode settings' look, dot sliders and the game's tile edges
   The diy page keeps its layout. The language box and the board, rules, timer and source boxes take the look of the mode settings' steppers: the flat tonal box with no edge, the caption in the softer ink, the value bold, the material chevrons (dim at an end), and under each swiper's value a dot for each choice, the chosen one pink. Length, tries and hearts become a new slider: a hairline track with a dot for each stop, the chosen part and its dots pink, and a flat 14 px pink thumb with no halo, in the same 28 px row; hearts stays greyed outside lockdown. The tiles keep their size and radius and take the game tile's edges: an empty slot a 1 px line (at half strength in a quartet's words not being typed), a letter a 1.5 px faint edge, the cursor a 2 px ink edge with its glow in place of the pink one, and a word not in the list turns red, letters and edges (#334).
 

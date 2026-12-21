@@ -230,22 +230,23 @@ class _SolverHubPageState extends State<SolverHubPage> {
             ),
           ),
           const SizedBox(height: 8),
-          StepperChoice<int>(
-            key: const ValueKey('solver-length'),
-            compact: true,
-            caption: 'length',
-            semanticLabel: 'length',
-            popupTitle: 'length',
-            // the lengths may still be loading: the one in use alone till then
-            items: [
-              for (final n in _lengths.isEmpty ? [_lengthNow] : _lengths)
-                (n, '$n', null),
-            ],
-            selected: _lengthNow,
-            onChanged: (n) {
-              _length = n;
-              refresh();
-            },
+          // a number, so the dot slider, shortest to longest
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: DotSlider<int>(
+              key: const ValueKey('solver-length'),
+              title: 'length',
+              // the lengths may still be loading: the one in use alone till then
+              items: [
+                for (final n in _lengths.isEmpty ? [_lengthNow] : _lengths)
+                  (n, '$n', ''),
+              ],
+              selected: _lengthNow,
+              onChanged: (n) {
+                _length = n;
+                refresh();
+              },
+            ),
           ),
           const SizedBox(height: 14),
           Text(

@@ -7,6 +7,7 @@ import 'difficulty.dart';
 import 'equations.dart';
 import 'geography.dart';
 import 'main.dart';
+import 'mode_settings_page.dart' show shareSlider;
 import 'modes.dart';
 import 'routes.dart';
 import 'stepper_choice.dart';
@@ -184,22 +185,9 @@ class _GameModesDialogState extends State<GameModesDialog> {
                         // share letters
                         if (mode.multi) ...[
                           const SizedBox(height: 16),
-                          const Caption('shared letters'),
-                          const SizedBox(height: 10),
-                          StepperChoice<int>(
-                            key: const ValueKey('share-stepper'),
-                            semanticLabel: 'shared letters',
-                            items: [
-                              for (var p = 0; p <= maxShare; p += 5)
-                                (
-                                  p,
-                                  '$p%',
-                                  p == 0 ? 'the words never share a letter' : 'the chance that the words share a letter',
-                                ),
-                            ],
-                            selected: (appState.share / 5).round() * 5,
-                            onChanged: (p) => appState.setup(share: p),
-                          ),
+                          // a number, so the dot slider, low to high; the
+                          // note under it says what the chance means
+                          shareSlider(hints: false),
                           const SizedBox(height: 8),
                           Text(
                             appState.share == 0

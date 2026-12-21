@@ -85,6 +85,29 @@ const _helperSub = {
 /// What the greyed helper says in [mode], where it is not shown.
 String helperOffNote(GameMode mode) => 'classic + lockdown only';
 
+/// The shared letters of quartet and relay race as a [DotSlider]: 0 to
+/// [maxShare] percent in steps of 5, low to high. With [hints] the chosen stop
+/// says in a word what it means (the mode settings page); without, a note
+/// under it does (the game modes popup).
+Widget shareSlider({required bool hints}) => DotSlider<int>(
+  key: const ValueKey('share-slider'),
+  title: 'shared letters',
+  items: [
+    for (var p = 0; p <= maxShare; p += 5)
+      (
+        p,
+        '$p%',
+        !hints
+            ? ''
+            : p == 0
+            ? 'never a shared letter'
+            : 'may share a letter',
+      ),
+  ],
+  selected: ((appState.share / 5).round() * 5).clamp(0, maxShare),
+  onChanged: (p) => appState.setup(share: p),
+);
+
 /// Free play settings of one mode at a time, chosen by a row of pills. It edits
 /// the chosen mode without making it the mode in view. The tries, length,
 /// helper and shared letters are one setting for the app, so a change shows in
@@ -206,21 +229,10 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           ),
         gap,
         if (mode.multi) ...[
-          StepperChoice<int>(
-            key: const ValueKey('share-stepper'),
-            compact: true,
-            caption: 'shared letters',
-            semanticLabel: 'shared letters',
-            items: [
-              for (var p = 0; p <= maxShare; p += 5)
-                (
-                  p,
-                  '$p%',
-                  p == 0 ? 'never a shared letter' : 'may share a letter',
-                ),
-            ],
-            selected: (appState.share / 5).round() * 5,
-            onChanged: (p) => appState.setup(share: p),
+          // a number, so the dot slider: 0 to 30% in steps of 5, low to high
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: shareSlider(hints: true),
           ),
           gap,
         ],
