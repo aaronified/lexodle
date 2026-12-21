@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Game: a one-line tip under the tries left teaches the hidden gestures
+  The gestures (double tap a tile to lock it, double tap a green to lock the greens, swipe the row to clear it, drag the space key to move the cursor, hold a hint to buy it) were taught once and never again where they are used. A single tip line in the accent now sits under the tries left, with "got it" to put it away. A tip comes back only when its gesture was not used, and its tip not dismissed, in the last 10 games (25 once it was shown three times); never more than one tip at once, and two games with no tip between two tips. Long press a key, where it exists, is an optional extra (#281).
+
+- Hints: a ring round the price fills as you hold; short taps say so in the row
+  Holding a hint's row now draws a ring round its price pill in the hint's colour, while the row fills as before. A tap too short to buy says "tap too short. are you sure?" in the row's own line instead of a toast that covered the board, and the line above the hints is centred like the text over it (#305).
+
 - Dailies: a second tap while one opens no longer opens it twice
   Opening a daily first asks the server the time when the last answer is over ten minutes old, which can take up to a second and a half. A second tap on the daily in that wait opened the same daily again, under the first, so back on a finished daily showed that daily once more. A daily now opens once however often it is tapped, from today, the old home's daily button and the end sheet's "next daily" (#383).
 
