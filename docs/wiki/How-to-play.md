@@ -254,7 +254,8 @@ it off, and one for sound. Phones only; it does nothing on a desktop or the web.
 From the start of a game, the answer's pronunciation (IPA and audio), meaning, synonyms and antonyms
 are fetched from the [Wiktionary](https://www.wiktionary.org) of the word's language, with a link to
 the full entry, so they are ready when it ends; a failed lookup is tried again while the game goes
-on. If Wiktionary has no entry or is unreachable, the game carries on without it.
+on. If Wiktionary has no entry or is unreachable, the game carries on without it. An entry found is
+kept on the phone for 7 days, so the end screen and the history show it again offline.
 
 See [Skill, luck and risk](Skill-luck-and-risk) for what the numbers mean.
 

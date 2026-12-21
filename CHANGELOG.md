@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Meanings are kept 7 days: history and the end sheet show them offline
+  A Wiktionary entry the app fetched is now kept on the phone for 7 days after it was fetched, not only until the app closes, so the end sheet and the history show a word's meaning again at once, offline too and without asking Wiktionary again. After 7 days it is deleted and fetched again when next wanted. A word Wiktionary has no entry for, and a lookup that failed, are not kept. At most 1,500 entries are kept (the oldest go first), about 1 KB each; they are not in the backup. The web keeps them only while the page is open.
+
 ## 0.17.12
 
 - Learn is always at 5 letters, 8 tiles for the equations

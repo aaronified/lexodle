@@ -20,6 +20,7 @@ import 'update_section.dart';
 import 'app_log.dart';
 import 'tonal.dart';
 import 'ui.dart' show radiusContainer, radiusElement, radiusSheet;
+import 'wiktionary.dart' show Wiktionary;
 
 /// The look of the app: flat tonal surfaces on a generated tonal ramp (see
 /// tonal.dart), lowercase monospace text. Four rules shape every widget: space
@@ -202,6 +203,8 @@ void main() {
   registerLicences();
   appLog.i('app', 'main starts');
   unawaited(appLog.start(version: appVersion));
+  // the Wiktionary entries kept more than seven days are deleted now
+  unawaited(Wiktionary.store?.prune());
   appState
       .load()
       .then((_) {

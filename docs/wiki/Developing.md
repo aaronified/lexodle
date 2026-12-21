@@ -33,7 +33,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/store.dart`, `backup.dart` | Settings, the per-language state, the achievement definitions; the backup file |
 | `app/lib/achievements_page.dart`, `language_picker.dart` | The achievements page and the flag picker |
 | `app/assets/words/` | Generated word lists, one file per language |
-| `app/lib/wiktionary.dart`, `wikt/` | The Wiktionary client, the editions table (one parser per language edition) and the audio links |
+| `app/lib/wiktionary.dart`, `wikt/` | The Wiktionary client, the editions table (one parser per language edition) and the audio links; `word_cache.dart` keeps the entries found on the device for 7 days |
 | `app/lib/reminders.dart`, `reminders_page.dart` | Reminders, as local notifications (Android) |
 | `app/lib/profile.dart`, `profile_sheet.dart` | The player's name, avatar and optional photo (the photo is not backed up) |
 | `app/lib/saved_words.dart`, `word_page.dart`, `words_page.dart` | The personal dictionary: saved words with a copy of their entry |
