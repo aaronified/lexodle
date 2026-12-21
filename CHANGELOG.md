@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Docs: screenshots retaken for 0.17.12
+  Every readme screenshot and the hero are retaken from the current app: the learn tab with its caption, mode settings on one screen with the ringed cell and compact sliders, the history and playstyle with chips in a row and locked styles, sliders that wrap, the shorter keyboard, the dates on a daily, and the achievements list. The alt text of the learn tab, mode settings, history, choose your dailies and playstyle pictures says what they now show.
+
 ## 0.17.12
 
 - Learn is always at 5 letters, 8 tiles for the equations

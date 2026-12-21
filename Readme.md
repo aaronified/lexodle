@@ -56,9 +56,9 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/learn-tab.png" alt="The learn tab: the mode pills, the strategy guide, the opening, the styles and the drills" width="230"></td>
+    <td align="center"><img src="docs/screenshots/learn-tab.png" alt="The learn tab: the mode slider with its caption (5 letters), how to play, then the training rows: how to master, the opening and guess the best" width="230"></td>
     <td align="center"><img src="docs/screenshots/learn-guide.png" alt="A strategy guide of learn: how to play classic well" width="230"></td>
-    <td align="center"><img src="docs/screenshots/history.png" alt="The history: overall numbers, the chart, the playstyle row and the games, each with its time" width="230"></td>
+    <td align="center"><img src="docs/screenshots/history.png" alt="The history: overall numbers, the chart with its three chips in a row, the week it points at, and the playstyle row" width="230"></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/achievements.png" alt="The achievements page with the lex pill, recent medals and the list" width="230"></td>
@@ -153,7 +153,7 @@
 
 <table>
   <tr>
-    <td width="40%"><img src="docs/screenshots/choose-dailies.png" width="100%" alt="The choose your dailies sheet over today: one row per mode with its icon, its streak and a switch"></td>
+    <td width="40%"><img src="docs/screenshots/choose-dailies.png" width="100%" alt="The choose your dailies sheet: the sort tabs, then one row per mode with its icon, its streak and a switch"></td>
     <td width="60%">
       <h3>📅 Your dailies, your choice</h3>
       Every mode has a daily of its own, with its own streak. The choose dailies sheet (from today)
@@ -184,7 +184,7 @@
       are, the helper, and each mode's own settings such as hearts. The daily never changes, so it
       is the same for everyone.
     </td>
-    <td width="40%"><img src="docs/screenshots/mode-settings.png" width="100%" alt="The mode settings page: the daily rules for each mode, the mode pills, and the difficulty grid with word draw and helper choices"></td>
+    <td width="40%"><img src="docs/screenshots/mode-settings.png" width="100%" alt="The mode settings page on one screen: the mode slider, the grid of word lengths and tries with the selected cell ringed, and compact word draw and helper sliders"></td>
   </tr>
 </table>
 
@@ -289,7 +289,7 @@
       (prober or closer), read from how each guess scored. It moves as you play, and each language, and each single-board mode, has its own.
       <a href="https://github.com/aaronified/lexodle/wiki/History-and-playstyles#playstyles">The six</a>.
     </td>
-    <td width="40%"><img src="docs/screenshots/features/playstyle.png" width="100%" alt="The playstyle card: a maverick, its habits, and the six styles with those held marked"></td>
+    <td width="40%"><img src="docs/screenshots/features/playstyle.png" width="100%" alt="The playstyle card: a maverick, its habits, and the six styles, those not yet held behind a dim lock"></td>
   </tr>
 </table>
 
