@@ -22,8 +22,8 @@ it to the version.
 - History and playstyle: chips in a row, simpler game rows, short rules
   On the history page the skill, luck and risk chips under the plot now sit in a row and wrap, instead of one to a line. A game row is two lines a side: the date and tag over the answer and its earned icons, the result and time ("3/6 · 1:42", without "solved in") over the skill. On the playstyle screen a style you have not been shows a dim lock and "locked" in place of "?" and "???". How a style is read is now short lowercase lines, one idea each, with the same numbers (#328).
 
-- Quartet: a solved board is grey on every key
-  Once a board is solved, its quarter of every key on the quartet keyboard is plain grey (the grey of a letter not in the word), whether the letter was played green, yellow or grey on it or never tried, so only the boards still to solve show colour. This replaces the colours-as-played behaviour of #362. Boards still in play are as before, and with every board solved the whole keyboard is grey. A board left unsolved when the game is lost keeps the marks it played.
+- Quartet: a solved board's played letters turn grey
+  Once a board is solved, the letters its guesses marked (green, yellow or grey as played) show plain grey on its quarter of the key, the grey of a letter not in the word, so only the boards still to solve show colour. Letters the solved board never tried stay plain on its quarter, deduced or not. This replaces the colours-as-played behaviour of #362. Boards still in play are unchanged.
 
 ## 0.17.11
 

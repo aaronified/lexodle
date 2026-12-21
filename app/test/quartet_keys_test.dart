@@ -45,22 +45,7 @@ void main() {
         {'q'},
       ],
     );
-    // the solved board is grey, and the boards in play rule q out
-    expect(keys['q'], [a, a, a, a]);
-  });
-
-  test('a board out of play but not solved keeps only what it played', () {
-    // (a lost game: no board is live, the first was never solved)
-    final keys = quartetKeys(
-      guessed: {
-        'e': [g, null, null, null],
-      },
-      live: [false, false, false, false],
-      solved: [false, true, true, true],
-      ruled: [{}, {}, {}, {}],
-      letters: 'eq'.split(''),
-    );
-    expect(keys['e'], [g, a, a, a]);
+    // the solved board never tried q: its quarter stays unmarked
     expect(keys['q'], [null, a, a, a]);
   });
 
@@ -127,41 +112,44 @@ void main() {
     expect(keys['z'], [a, a, a, a]);
   });
 
-  test('a solved board is grey on every key, played or not', () {
-    final letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  test('a solved board greys the letters it played, and only those', () {
     final keys = quartetKeys(
       guessed: {
         'a': [Mark.correct, Mark.present, null, null],
         'c': [Mark.absent, null, null, null],
+        'e': [Mark.present, g, null, null],
         'd': [null, Mark.absent, null, null],
       },
       live: [false, true, true, true],
       solved: [true, false, false, false],
       ruled: [<String>{}, <String>{}, <String>{}, <String>{}],
-      letters: letters,
     );
-    // the solved board's part is grey on all 26 keys, green and yellow too
-    for (final l in letters) {
-      expect(keys[l]![0], a, reason: l);
-    }
+    // what the solved board played is grey on it, green and yellow too
+    expect(keys['a']![0], a);
+    expect(keys['c']![0], a);
+    expect(keys['e']![0], a);
+    // a letter it never tried stays plain on it
+    expect(keys['d']![0], isNull);
     // the boards in play keep what they have
     expect(keys['a']![1], Mark.present);
+    expect(keys['e']![1], g);
     expect(keys['d']![1], a);
-    // a letter nobody tried stays plain on them, so the key is not filled
-    expect(keys['b'], [a, null, null, null]);
+    // a letter nobody tried has no marks at all
+    expect(keys.containsKey('b'), isFalse);
   });
 
-  test('every board solved: the whole keyboard is grey', () {
+  test('every board solved: only the letters played are grey', () {
     final keys = quartetKeys(
       guessed: {
         'a': [g, g, Mark.present, a],
+        't': [a, null, Mark.present, null],
       },
       live: [false, false, false, false],
       solved: [true, true, true, true],
       ruled: [{}, {}, {}, {}],
-      letters: 'az'.split(''),
     );
     expect(keys['a'], [a, a, a, a]);
-    expect(keys['z'], [a, a, a, a]);
+    expect(keys['t'], [a, null, a, null]);
+    expect(keys.containsKey('z'), isFalse);
   });
 }

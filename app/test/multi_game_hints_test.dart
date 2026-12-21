@@ -193,7 +193,7 @@ void main() {
     expect(find.byType(HintBar), findsOneWidget);
   });
 
-  testWidgets('a solved board is grey on every key of the keyboard', (
+  testWidgets("a solved board's played letters are grey on the keyboard", (
     tester,
   ) async {
     await open(tester, GameMode.quartet);
@@ -217,26 +217,20 @@ void main() {
     ];
     // solving board 1 (unless the first guess already did)
     if (answers[0] != 'tares') await word(answers[0]);
-    // the first part of every key is grey once board 1 is solved: its green
-    // first letter, a letter played and a letter nobody tried alike
+    // once board 1 is solved, the first part of a key it played is grey (its
+    // green first letter and a letter of tares alike); a letter nobody tried
+    // stays a plain key
     final scheme = Theme.of(tester.element(find.byType(MultiGamePage)))
         .colorScheme;
     final grey = markColors(scheme, Mark.absent).$1;
+    for (final l in ['t', answers[0][0]]) {
+      final paint = tester.widget<CustomPaint>(find.byKey(ValueKey('quad-$l')));
+      expect((paint.painter as QuadPainter).colors[0], grey, reason: l);
+    }
     final untried = 'abcdefghijklmnopqrstuvwxyz'
         .split('')
         .firstWhere((l) => !'tares${answers.join()}'.contains(l));
-    for (final l in ['t', answers[0][0], untried]) {
-      final paint = tester.widget<CustomPaint>(find.byKey(ValueKey('quad-$l')));
-      expect((paint.painter as QuadPainter).colors[0], grey, reason: l);
-      // the boards still in play have not tried it: only the first part shows
-      if (l == untried) {
-        expect((paint.painter as QuadPainter).colors.skip(1), [
-          null,
-          null,
-          null,
-        ]);
-      }
-    }
+    expect(find.byKey(ValueKey('quad-$untried')), findsNothing);
     // every board has its open row at the same place, the solved one too, so
     // they line up
     final openRows = find.byWidgetPredicate(
