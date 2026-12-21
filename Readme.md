@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/hero.png" alt="Three phones: a quartet in French, a classic daily in play, and the today tab" width="100%">
+  <img src="docs/screenshots/hero.png" alt="Three phones: a quartet in French with one board solved, a classic daily in play, and the today tab" width="100%">
 </p>
 
 ---
@@ -45,7 +45,7 @@
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/game.png" alt="A daily in play, with a blank pencilled into the third tile of the next guess, the timer pill and the hint pill above the keyboard" width="230"></td>
-    <td align="center"><img src="docs/screenshots/quartet.png" alt="A quartet: four boards sharing every guess, with split keys on the keyboard and the timer pill" width="230"></td>
+    <td align="center"><img src="docs/screenshots/quartet.png" alt="A quartet with one board solved: four boards sharing every guess, split keys on the keyboard where the solved board's played letters turn grey and untried letters stay plain, and the timer pill" width="230"></td>
     <td align="center"><img src="docs/screenshots/hints.png" alt="A game with the hint tray open: three hold-to-buy hint rows with their free-hint prices and a link back to the keyboard" width="230"></td>
   </tr>
 </table>
@@ -86,7 +86,7 @@
 
 <table>
   <tr>
-    <td width="40%"><img src="docs/screenshots/features/quartet.png" width="100%" alt="A quartet: four boards sharing every guess"></td>
+    <td width="40%"><img src="docs/screenshots/features/quartet.png" width="100%" alt="A quartet with one board solved: four boards sharing every guess, and on the keyboard the solved board's played letters grey"></td>
     <td width="60%">
       <h3>🔢 Four words at once</h3>
       A quartet plays one guess on four boards, each key split in four. A relay race plays the
@@ -225,7 +225,7 @@
       <a href="https://github.com/aaronified/lexodle/wiki/How-to-play">The rules</a> and
       <a href="https://github.com/aaronified/lexodle/wiki/Blind-colouring">the colouring</a>.
     </td>
-    <td width="40%"><img src="docs/screenshots/blind.png" width="100%" alt="A blind game in Indonesian: the counts as big as the tiles, and colours pencilled on a guess"></td>
+    <td width="40%"><img src="docs/screenshots/blind.png" width="100%" alt="A blind game in Indonesian: the counts as big as the tiles, colours pencilled on a guess, and a guess with no letter in the word (0 · 0) whose tiles the counts settled, each with a white dot"></td>
   </tr>
 </table>
 
@@ -238,7 +238,7 @@
       past game in the history. Whoever opens a link plays it as practice, and the Android app opens
       these links itself.
     </td>
-    <td width="30%"><img src="docs/screenshots/features/share.png" width="100%" alt="The link button of a game, with its two choices"></td>
+    <td width="30%"><img src="docs/screenshots/features/share.png" width="100%" alt="The link button of a game, with its two choices, over the result and the word's meaning from Wiktionary"></td>
     <td width="30%"><img src="docs/screenshots/history.png" width="100%" alt="The history: a link button beside each past game"></td>
   </tr>
 </table>

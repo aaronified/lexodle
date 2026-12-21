@@ -8,7 +8,7 @@ it to the version.
 ## Unreleased
 
 - Docs: screenshots retaken for 0.17.12
-  Every readme screenshot and the hero are retaken from the current app: the learn tab with its caption, mode settings on one screen with the ringed cell and compact sliders, the history and playstyle with chips in a row and locked styles, sliders that wrap, the shorter keyboard, the dates on a daily, and the achievements list. The alt text of the learn tab, mode settings, history, choose your dailies and playstyle pictures says what they now show.
+  Every readme screenshot and the hero are retaken from the current app: the learn tab with its caption, mode settings on one screen with the ringed cell and compact sliders, the history and playstyle with chips in a row and locked styles, sliders that wrap, the shorter keyboard, the dates on a daily, and the achievements list. The quartet has one board solved, so its played letters show grey on the keyboard; the blind game has a 0 · 0 guess whose settled tiles carry the white dot; the shared game's word card shows a meaning. The alt text of the learn tab, mode settings, history, choose your dailies, playstyle, quartet, blind and share pictures says what they now show.
 
 ## 0.17.12
 
