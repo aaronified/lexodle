@@ -61,7 +61,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       await tester.pump();
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < 5; i++) {
         expect(input(tester).slot(i), '', reason: 'slot $i');
       }
     });
@@ -93,9 +93,9 @@ void main() {
       await open(tester);
       final word = answer(tester);
       // a guess that is not the answer: a word of the list
-      final other = word == 'cela' ? 'dans' : 'cela';
+      final other = word == 'faire' ? 'temps' : 'faire';
       await type(tester, other);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft); // cursor to 3
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft); // cursor to 4
       await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       await tester.pump();
@@ -110,7 +110,7 @@ void main() {
         isEmpty,
       );
       final word = answer(tester);
-      final other = word == 'cela' ? 'dans' : 'cela';
+      final other = word == 'faire' ? 'temps' : 'faire';
       await type(tester, other);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
@@ -132,9 +132,10 @@ void main() {
       ))!;
       // a word of the list that is not the answer and has a green against it
       int? at;
-      final other = bank.guessable(4).firstWhere((w) {
+      // (learn is at 5 letters whatever free play is set to, #261)
+      final other = bank.guessable(5).firstWhere((w) {
         if (w == word) return false;
-        for (var i = 0; i < 4; i++) {
+        for (var i = 0; i < 5; i++) {
           if (w[i] == word[i]) {
             at = i;
             return true;
