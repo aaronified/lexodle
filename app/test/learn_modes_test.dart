@@ -332,7 +332,8 @@ void main() {
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    final words = bank.guessable(7);
+    // learn is at 8 tiles whatever free play is set to (here 7, #261)
+    final words = bank.guessable(8);
     final file = openingFileName(openingKeyOf(words, words, null, false));
     expect(
       asked.any((p) => p.endsWith('/trees/$file.json')),

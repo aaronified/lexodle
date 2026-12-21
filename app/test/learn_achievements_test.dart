@@ -57,8 +57,9 @@ void main() {
   group('what is a learn achievement', () {
     test('they are global, and not cut down to the number of languages', () {
       final learn = achievements.where((a) => a.learn).toList();
-      // twelve for each mode, counted on its own, and four for every mode together
-      expect(learn, hasLength(12 * GameMode.values.length + 4));
+      // twelve for each mode, counted on its own, and three for every mode
+      // together (the lengths learnt went when learn was fixed at one, #261)
+      expect(learn, hasLength(12 * GameMode.values.length + 3));
       for (final a in learn) {
         expect(a.global, isTrue, reason: a.id);
         expect(a.count, 4, reason: a.id);
@@ -203,7 +204,7 @@ void main() {
       expect(s['learn_streak']!.value, 3);
     });
 
-    test('languages and lengths count the different ones', () {
+    test('languages count the different ones; lengths are not counted', () {
       final (s, earned) = play([
         event(LearnKind.free, language: 'fr', length: 5),
         event(LearnKind.free, language: 'fr', length: 4),
@@ -211,8 +212,96 @@ void main() {
         event(LearnKind.free, language: 'de', length: 5),
       ]);
       expect(s['learn_languages']!.value, 2);
-      expect(s['learn_lengths']!.value, 2);
-      expect(earned, containsAll(['learn_languages:0', 'learn_lengths:0']));
+      expect(s.containsKey('learn_lengths'), isFalse);
+      expect(earned, contains('learn_languages:0'));
+      expect(earned.where((e) => e.startsWith('learn_lengths')), isEmpty);
+    });
+
+    group('the lengths learnt are gone (#261)', () {
+      test('the achievement is not in the list', () {
+        expect(achievementById('learn_lengths'), isNull);
+        expect(retiredAchievements, contains('learn_lengths'));
+        for (final a in allAchievements) {
+          expect(a.metric, isNot('learnLengths'), reason: a.id);
+        }
+      });
+
+      test('a save that has it still loads; the lex it paid stays', () async {
+        final held = AchState(
+          value: 3,
+          times: 2,
+          dates: ['2026-10-01', '2026-10-05'],
+        ).toJson();
+        SharedPreferences.setMockInitialValues({
+          'achievementsVersion': AppState.achievementsVersion,
+          'lang': 'fr',
+          'ach': jsonEncode({
+            'learn_lengths': held,
+            'learn_languages': AchState(
+              value: 1,
+              times: 0,
+              seen: {'fr'},
+            ).toJson(),
+          }),
+          'achLang': jsonEncode({
+            'fr': {'learn_lengths': held},
+          }),
+          'learnLog': jsonEncode(
+            LearnLog([
+              event(LearnKind.free, length: 4),
+              event(LearnKind.free, length: 6),
+            ]).toJson(),
+          ),
+          'lex': jsonEncode({
+            'balance': 42,
+            'free': 1,
+            'activated': true,
+            'veteran': true,
+            'ledger': [
+              [1, 3, 'earn:learn_lengths:0', ''],
+              [2, 5, 'earn:learn_lengths:1', ''],
+            ],
+            'paid': {'|learn_lengths': '2026-10-05|5'},
+          }),
+        });
+        final s = AppState();
+        await s.load();
+        for (final l in ['', 'fr', 'en']) {
+          expect(s.achOf(l)['learn_lengths'], isNull, reason: l);
+        }
+        expect(s.achOf('fr')['learn_languages']!.value, 1);
+        expect(s.learnLog.events, hasLength(2));
+        expect(s.lex.balance, 42);
+        expect(
+          s.lex.ledger.where((e) => e.why.startsWith('earn:learn_lengths')),
+          hasLength(2),
+        );
+        // a backup of it, and its restore, carry on without it
+        final b = parseBackup(backupToText(s));
+        expect(b.achievements.containsKey('learn_lengths'), isFalse);
+        final other = AppState();
+        await other.load();
+        other.restore(
+          settings: b.settings,
+          stats: b.stats,
+          ach: b.achievements,
+          languages: b.languages,
+          learn: b.learn,
+        );
+        expect(other.achOf('fr')['learn_lengths'], isNull);
+      });
+
+      test('an old backup that has it is read, without it', () {
+        final s = AppState();
+        final raw = jsonDecode(backupToText(s)) as Map<String, dynamic>;
+        (raw['achievements'] as Map)['learn_lengths'] = AchState(
+          value: 2,
+          times: 1,
+          dates: ['2026-10-01'],
+        ).toJson();
+        final b = parseBackup(jsonEncode(raw));
+        expect(b.achievements.containsKey('learn_lengths'), isFalse);
+      });
     });
 
     test('a full lesson is every mode in one day, counted once a day', () {

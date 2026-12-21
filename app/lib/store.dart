@@ -558,7 +558,6 @@ const _counted = {
   'learnSequenceBest',
   'learnStreak',
   'learnLanguages',
-  'learnLengths',
   'learnAllThree',
 };
 
@@ -609,6 +608,11 @@ final _allModes = GameMode.values.toSet();
 /// Every game counts as a game played and won, the two new modes too. The other
 /// achievements that read a word's length or its skill stay with [_anyMode].
 const _everyMode = {..._anyMode, GameMode.equations, GameMode.mastermind};
+
+/// The achievements taken out of the list: a state kept for one is dropped
+/// when the achievements are read, and the lex it paid stays paid.
+/// `learn_lengths` went when learn was fixed at one length (#261).
+const retiredAchievements = {'learn_lengths'};
 
 /// The achievement with [id], or null for one this version does not have.
 Achievement? achievementById(String id) {
@@ -1662,23 +1666,6 @@ final achievements = <Achievement>[
         'three tongues learnt',
         'six tongues learnt',
         'nine tongues learnt',
-      ],
-    ),
-    tagIcon: 'bulb',
-  ),
-  Achievement.leveled(
-    'learn_lengths',
-    'diamonds',
-    'learning lengths',
-    (n) => 'learn at $n different word lengths',
-    'learnLengths',
-    _lv(
-      [2, 3, 4, 5],
-      [
-        'two lengths learnt',
-        'three lengths learnt',
-        'four lengths learnt',
-        'every length learnt',
       ],
     ),
     tagIcon: 'bulb',
@@ -2999,7 +2986,7 @@ final _perModeLearn = <String, LearnStep>{
 String learnMetricOf(String base, GameMode mode) =>
     mode == GameMode.classic ? base : '${base}_${mode.name}';
 
-/// The learn metrics that count whatever the mode: days, languages, lengths.
+/// The learn metrics that count whatever the mode: days and languages.
 final _globalLearn = <String, LearnStep>{
   // days in a row: the last day is kept in seen, the run in progress
   'learnStreak': (st, e) {
@@ -3014,10 +3001,6 @@ final _globalLearn = <String, LearnStep>{
   },
   'learnLanguages': (st, e) {
     st.seen.add(e.language);
-    return st.seen.length.toDouble();
-  },
-  'learnLengths': (st, e) {
-    st.seen.add('${e.length}');
     return st.seen.length.toDouble();
   },
   // all three on one day: seen holds the day, and the kinds done on it
@@ -3372,8 +3355,20 @@ class AppState extends ChangeNotifier {
       ? Draw.equal
       : drawOf(learnMode);
 
-  /// The length the learn pages work at: the equations have their own.
-  int get learnLength => learnMode == GameMode.equations ? eqLength : length;
+  /// The length the learn pages work at, whatever free play is set to: every
+  /// word mode learns at [learnWordLength] letters, the equations at
+  /// [learnEquationLength] tiles (#261).
+  int get learnLength => learnLengthOf(learnMode);
+
+  /// The length learn works at in [m].
+  static int learnLengthOf(GameMode m) =>
+      m == GameMode.equations ? learnEquationLength : learnWordLength;
+
+  /// The one length every word mode is learnt at.
+  static const learnWordLength = 5;
+
+  /// The one length the equations are learnt at.
+  static const learnEquationLength = 8;
 
   /// Whether the mastermind always keeps the largest pool, not a random one.
   bool mastermindLargest = false;
@@ -5203,11 +5198,13 @@ class AppState extends ChangeNotifier {
 
   void _readAchievements(SharedPreferences p) {
     try {
+      // a retired achievement's state is left out (see retiredAchievements)
       Map<String, AchState> states(Object? raw) => {
         for (final e in (raw as Map).entries)
-          e.key as String: AchState.fromJson(
-            (e.value as Map).cast<String, dynamic>(),
-          ),
+          if (!retiredAchievements.contains(e.key))
+            e.key as String: AchState.fromJson(
+              (e.value as Map).cast<String, dynamic>(),
+            ),
       };
       final ids = {
         for (final a in allAchievements.where((a) => a.global)) a.id,
@@ -5234,6 +5231,7 @@ class AppState extends ChangeNotifier {
         final u = p.getString('unlocked');
         if (u != null) {
           for (final e in (jsonDecode(u) as Map).entries) {
+            if (retiredAchievements.contains(e.key)) continue;
             final st = AchState(times: 1, dates: [e.value as String]);
             if (ids.contains(e.key)) {
               _globalAch[e.key as String] = st;

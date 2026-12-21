@@ -64,7 +64,8 @@ void main() {
   ) async {
     await open(tester);
     final first = text(tester, 'opening-first');
-    expect(first.length, 4);
+    // learn is at 5 letters whatever free play is set to (here 4, #261)
+    expect(first.length, 5);
     // the stats strip: number and label pairs, the bits first
     final stats = [
       for (final e
@@ -99,7 +100,7 @@ void main() {
     await open(tester);
     await tester.tap(find.byKey(const ValueKey('opening-reply-0-0')));
     await waitFor(tester, find.byKey(const ValueKey('opening-second')));
-    expect(text(tester, 'opening-second').length, 4);
+    expect(text(tester, 'opening-second').length, 5);
     expect(shown('opening-third'), isFalse);
     await tester.tap(find.byKey(const ValueKey('opening-reply-1-0')));
     await waitFor(tester, find.byKey(const ValueKey('opening-third')));
@@ -142,7 +143,7 @@ void main() {
     await open(tester);
     await tester.tap(find.byKey(const ValueKey('opening-set-0')));
     await tester.pump();
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 5; i++) {
       final t = find.byKey(ValueKey('opening-tile-0-$i'));
       await tester.tap(t);
       await tester.pump();

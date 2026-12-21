@@ -30,8 +30,11 @@ in the colours that board showed for each of them; any row can be corrected by t
 **Learn** is a tab (from game 1; until game 24 it holds only a how to play for each open mode, a short lesson of the rules and the screen; from the second guess, **got it** hides the tip shown and the lesson goes on). From game 24 the learn home holds a strategy
 guide for the mode, the how-to-play lesson, the opening and the styles lessons (for classic, blind and mastermind also how to master and guess the best, a quiz of four guesses), five drills
 (read the clue, practise a word, choose the best, closing, three words) and *my words*. Each drill
-shows how it has been going in the language and length you chose (a row of blocks for the skill of
+shows how it has been going in the language you chose (a row of blocks for the skill of
 the last twelve, and the last result), and the home shows the days in a row you have learned something.
+Learn always works at one length, whatever free play is set to: 5 letters in every word mode, 8 tiles
+for the equations. The line under the mode slider says so for every mode, and keeps the same room
+whichever mode is chosen, so the slider stays where it is.
 The mode pills at the top of learn browse a mode for learn alone: the free play mode, the streak
 card, the playstyle and the solver stay on the mode you play. Learn starts on your free play mode,
 and goes back to it whenever you choose another free play mode. What
@@ -40,7 +43,7 @@ you do there is kept on the phone, in backups, apart from the game history.
 **Practise a word** shows you the answer and asks you to find the best
 guess at each step. Guess as usual; after each guess it gives the skill of the guess and the best
 guesses there were, and the words that still fit the clues are listed at the bottom (the 120 most
-common; tap one to use it). It uses the language, length and pool you set, has no tries, is not
+common; tap one to use it). It uses the language and pool you set, at the length of learn, has no tries, is not
 scored and is not kept in the history. Solve the word and start another. In mastermind it shows no answer: the opponent replies as in the game, and each guess is judged by its split.
 
 **Why a guess scored as it did.** Tap the line under a guess. It says how the guess split the
@@ -61,7 +64,7 @@ guess learn mode grades says which habit it counts as and the numbers behind it 
 among the guesses, the fresh letters, whether it fits the clues), by the same rule the playstyle
 uses, or why it counts as none; and what the best guess counts as. **The styles** lesson teaches
 the five: the rule, when each is the right guess to play, and a real example worked out for your
-language and length (an opening position for the three, an endgame for each of the two).
+language (an opening position for the three, an endgame for each of the two).
 
 **Luck** cannot be taught: you pick the guess, never the answer. Learn mode explains it instead. Each
 graded guess says what its luck was and that it was the answer's doing, and the styles lesson shows
@@ -75,7 +78,7 @@ same words as learn mode. **Show the groups** lays out every option step by step
 group of words would show, how many words are in it, the chance the answer is there, the bits that
 gains, and what it adds to the words left on average (the sum is the number shown), with the group
 the answer was in marked. A round is ten positions, with how many you got right and the average
-skill at the end. The positions come from a random word of your language and length that one or two
+skill at the end. The positions come from a random word of your language that one or two
 common guesses have been played against. Words already played, or that tell nothing, are not
 offered. It is not scored and not kept in the history.
 
@@ -86,7 +89,7 @@ chance, worked out over what could follow, so a word that cannot be the answer b
 be right now, how it splits the rest, and the chance it wins within the tries. In mastermind, which has no fixed word and no tries, closing asks which guess splits the last words best instead, with no win chances. Ten positions make a
 round.
 
-**The opening** is a lesson, not a quiz: the best first guess for your language and length, how it
+**The opening** is a lesson, not a quiz: the best first guess for your language, how it
 splits the words, and the first guesses nearly as good (tap one to compare). Below it, the five
 likeliest replies to the first guess, with how much of the words each covers; for each, the best second guess and about how many words
 are left after it, and the best third guess after that. Tap an outcome for the other good second guesses and the words that fit it, or any other colours you set or draw by chance. The
@@ -109,7 +112,7 @@ Every learn page works in every mode, on the words of the mode in view (the equa
 or the words of the language), and its address names the mode (`#/equations/learn/free`). A learn page keeps its game when a popup opens over it.
 
 **Achievements.** Learning earns [achievements](Achievements): words practised well, flawless
-words, rounds and perfect rounds of the drills and of read the clue, sets of three words, words found with no hint, learning in several languages and at several word lengths, a streak of days, and a full
+words, rounds and perfect rounds of the drills and of read the clue, sets of three words, words found with no hint, learning in several languages, a streak of days, and a full
 lesson (practice, choose the best, three words and closing in one day). Each mode counts its own. A word typed straight in, with the answer in front of you, does not count; what counts
 is the quality of the guesses. They show at the end of a word or a round, and are kept once for
 you, not per language.

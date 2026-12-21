@@ -50,7 +50,8 @@ void main() {
   ) async {
     await open(tester);
     final answer = answerOf(tester);
-    expect(answer.length, 4);
+    // learn is at 5 letters whatever free play is set to (here 4, #261)
+    expect(answer.length, 5);
     expect(find.byKey(const ValueKey('learn-words')), findsOneWidget);
     expect(find.textContaining('words fit the clues so far'), findsOneWidget);
     // the list is below the board
@@ -73,7 +74,7 @@ void main() {
       expect(find.byKey(const ValueKey('learn-answer')), findsNothing);
       expect(find.textContaining('the answer'), findsNothing);
       expect(find.textContaining('you know'), findsNothing);
-      await type(tester, 'rien');
+      await type(tester, 'faire');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump(const Duration(seconds: 2));
       expect(find.byKey(const ValueKey('learn-feedback-0')), findsOneWidget);
@@ -91,7 +92,7 @@ void main() {
     final before = find.textContaining('words fit the clues so far');
     final text0 = textOf(tester.widget<Text>(before))!;
     // a word that is not the answer
-    final guess = answer == 'mais' ? 'lien' : 'mais';
+    final guess = answer == 'faire' ? 'temps' : 'faire';
     await type(tester, guess);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
@@ -110,7 +111,7 @@ void main() {
 
   testWidgets('a word that is not in the list is refused', (tester) async {
     await open(tester);
-    await type(tester, 'aaaa');
+    await type(tester, 'aaaaa');
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(find.text('not in the word list'), findsOneWidget);
@@ -194,7 +195,7 @@ void main() {
   ) async {
     await open(tester);
     final answer = answerOf(tester);
-    await guess(tester, answer == 'mais' ? 'lien' : 'mais');
+    await guess(tester, answer == 'faire' ? 'temps' : 'faire');
     expect(find.byKey(const ValueKey('learn-why-0')), findsOneWidget);
     expect(find.textContaining('your '), findsWidgets);
     // which habit of the playstyle the guess counts as, and its luck, explained
@@ -215,7 +216,7 @@ void main() {
     final fits = find.textContaining('words fit the clues so far');
     final before = textOf(tester.widget<Text>(fits))!;
     expect(find.byKey(const ValueKey('learn-undo')), findsNothing);
-    await guess(tester, answer == 'mais' ? 'lien' : 'mais');
+    await guess(tester, answer == 'faire' ? 'temps' : 'faire');
     expect(textOf(tester.widget<Text>(fits)), isNot(before));
     await tester.tap(find.byKey(const ValueKey('learn-undo')));
     await tester.pump();
@@ -246,13 +247,13 @@ void main() {
     expect(appState.learnLog.isEmpty, isTrue);
     await tester.tap(find.byKey(const ValueKey('learn-hint')));
     await tester.pump(const Duration(seconds: 3));
-    await guess(tester, answer == 'mais' ? 'lien' : 'mais');
+    await guess(tester, answer == 'faire' ? 'temps' : 'faire');
     expect(appState.learnLog.isEmpty, isTrue, reason: 'not solved yet');
     await guess(tester, answer);
     final e = appState.learnLog.events.single;
     expect(e.kind, LearnKind.free);
     expect(e.language, 'fr');
-    expect(e.length, 4);
+    expect(e.length, 5);
     expect(e.questions, 2);
     expect(e.hints, 1);
     expect(e.right, inInclusiveRange(0, 2));
