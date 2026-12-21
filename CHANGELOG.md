@@ -7,6 +7,18 @@ it to the version.
 
 ## Unreleased
 
+- Web: no reminders row in settings, as the web cannot send them
+  The web app cannot schedule notifications, so its settings no longer show a reminders row that opened a sheet saying only "reminders work on the phone app". The play card keeps vibrate, sound and squish past rows. The phone app is unchanged (#275).
+
+- Your name shows its count, 6/16, pink and bold at the 16 cap
+  The name field on the "you" sheet now shows how many of its 16 characters are used, in the dim tone under the field at the right. At the cap it reads 16/16 in pink and bold, so it is clear why a 17th letter does not appear. Before, the cap was silent (#325).
+
+- Avatar colours have an edge, pink on the chosen one; the sheet is renamed
+  Every avatar colour swatch now has a 1.5 px edge in the line tone, pink on the chosen one, so the stone colour no longer vanishes on the sheet (it was 1.08:1 against cream, 1.14:1 against olive-black). All four colours are still offered and nobody's avatar changes. The sheet is now titled "your name and avatar", as the web app has no photo (#326).
+
+- Log and backup: exports are browser downloads on the web, one line each
+  On the web the log exports always failed ("could not save the log to downloads on this device"): they now download the text file through the browser. The web app's backup card loses "save a backup to downloads", which always failed there; "download" (a browser download) and "upload" stay, and the phone app keeps all three. The log buttons read "export run" and "export all", which fit on one line, and "view this run" opens the app's own hairline dialog with the close cross at the top, like every other dialog, instead of a "close" button at the foot (#337).
+
 - Meanings are kept 7 days: history and the end sheet show them offline
   A Wiktionary entry the app fetched is now kept on the phone for 7 days after it was fetched, not only until the app closes, so the end sheet and the history show a word's meaning again at once, offline too and without asking Wiktionary again. After 7 days it is deleted and fetched again when next wanted. A word Wiktionary has no entry for, and a lookup that failed, are not kept. At most 1,500 entries are kept (the oldest go first), about 1 KB each; they are not in the backup. The web keeps them only while the page is open.
 
