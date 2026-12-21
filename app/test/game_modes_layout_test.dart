@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/stepper_choice.dart';
+import 'package:lexodle/ui_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -73,7 +75,7 @@ void main() {
 
       final mode = top(find.text('mode'));
       final shared = top(find.text('shared letters'));
-      final slider = top(find.byKey(const ValueKey('share-stepper')));
+      final slider = top(find.byKey(const ValueKey('slider-shared letters')));
       final difficulty = top(find.text('difficulty'));
       final frequency = top(find.byKey(const ValueKey('draw-stepper')));
       final helper = top(find.text('helper'));
@@ -102,12 +104,61 @@ void main() {
     },
   );
 
+  testWidgets(
+    'game modes: shared letters are a dot slider, 0 to 30%, low to high, '
+    'with the note under it',
+    (tester) async {
+      await open(tester, GameMode.quartet);
+      final slider = tester.widget<DotSlider<int>>(
+        find.byKey(const ValueKey('share-slider')),
+      );
+      expect([for (final i in slider.items) i.$1], [0, 5, 10, 15, 20, 25, 30]);
+      // the label line: the title and the value, no hint (the note says it)
+      expect([for (final i in slider.items) i.$3], everyElement(''));
+      expect(slider.selected, 10);
+      expect(find.byType(StepperChoice<int>), findsNothing);
+      expect(find.byKey(const ValueKey('share-note')), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('share-note'))).dy,
+        greaterThan(
+          tester.getBottomLeft(find.byKey(const ValueKey('share-slider'))).dy,
+        ),
+      );
+      // the thumb is ringed by the popup's own surface, not the page's
+      final thumb = tester.widget<DecoratedBox>(
+        find.byKey(const ValueKey('slider-shared letters-thumb')),
+      );
+      final ctx = tester.element(find.byKey(const ValueKey('share-slider')));
+      expect(
+        (thumb.decoration as BoxDecoration).boxShadow!.single.color,
+        Theme.of(ctx).dialogTheme.backgroundColor,
+      );
+      // a tap on the last dot is the most, 30%
+      await tester.tap(
+        find.byKey(const ValueKey('slider-shared letters-dot-6')),
+      );
+      await tester.pumpAndSettle();
+      expect(appState.share, 30);
+      await tester.tap(
+        find.byKey(const ValueKey('slider-shared letters-dot-0')),
+      );
+      await tester.pumpAndSettle();
+      expect(appState.share, 0);
+      expect(
+        find.text(
+          'the words never share a letter, as far as the language allows.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('game modes: in classic there is no shared-letters setting', (
     tester,
   ) async {
     await open(tester, GameMode.classic);
     expect(find.text('shared letters'), findsNothing);
-    expect(find.byKey(const ValueKey('share-stepper')), findsNothing);
+    expect(find.byKey(const ValueKey('share-slider')), findsNothing);
   });
 
   testWidgets(

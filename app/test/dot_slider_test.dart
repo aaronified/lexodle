@@ -142,4 +142,30 @@ void main() {
     await t.pump();
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('on a narrow line the title gives way, the value stays whole', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 220,
+              child: DotSlider<int>(
+                title: 'shared letters',
+                items: const [(0, '0%', 'never'), (5, '5%', '')],
+                selected: 0,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(t.takeException(), isNull);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('never'), findsOneWidget);
+  });
 }

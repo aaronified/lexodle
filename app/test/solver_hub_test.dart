@@ -145,8 +145,8 @@ void main() {
     },
   );
 
-  StepperChoice<int> lengthStepper(WidgetTester tester) => tester
-      .widget<StepperChoice<int>>(find.byKey(const ValueKey('solver-length')));
+  DotSlider<int> lengthSlider(WidgetTester tester) => tester
+      .widget<DotSlider<int>>(find.byKey(const ValueKey('solver-length')));
 
   Future<void> settle(WidgetTester tester) async {
     await tester.pumpAndSettle();
@@ -167,7 +167,8 @@ void main() {
       find.descendant(of: close, matching: find.byIcon(Icons.close)),
       findsOneWidget,
     );
-    // the mode slider, and the language and length as compact steppers
+    // the mode slider, the language as a compact stepper, and the length, a
+    // number, as the dot slider, shortest to longest
     expect(find.byType(ModeFilter), findsOneWidget);
     final lang = tester.widget<StepperChoice<String>>(
       find.byKey(const ValueKey('solver-language')),
@@ -182,10 +183,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(lengthStepper(tester).compact, isTrue);
-    expect(lengthStepper(tester).caption, 'length');
-    expect(lengthStepper(tester).selected, 5);
-    expect(find.byKey(const ValueKey('slider-length')), findsNothing);
+    expect(lengthSlider(tester).title, 'length');
+    expect(lengthSlider(tester).selected, 5);
+    expect([for (final i in lengthSlider(tester).items) i.$1], [4, 5, 6, 7, 8]);
+    expect(find.byKey(const ValueKey('slider-length')), findsOneWidget);
     expect(find.byKey(const ValueKey('dropdown-language')), findsNothing);
     expect(find.text(caption), findsOneWidget);
     await tester.tap(close);
@@ -200,15 +201,10 @@ void main() {
     appState.setup(length: 5);
     await show(tester);
     await openSheet(tester);
-    // 4 to 8: one step back from 5 is 4
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('solver-length')),
-        matching: find.byTooltip('previous'),
-      ),
-    );
+    // 4 to 8, low to high: the first dot is 4
+    await tester.tap(find.byKey(const ValueKey('slider-length-dot-0')));
     await tester.pumpAndSettle();
-    expect(lengthStepper(tester).selected, 4);
+    expect(lengthSlider(tester).selected, 4);
     await tester.tap(find.byKey(const ValueKey('solver-options-close')));
     await settle(tester);
     final page = tester.widget<SolverPage>(find.byType(SolverPage));
@@ -217,21 +213,20 @@ void main() {
     await done(tester);
   });
 
-  testWidgets('a tap on the length opens its choices', (tester) async {
+  testWidgets('a tap on a dot of the length picks that length', (tester) async {
     await show(tester);
     await openSheet(tester);
-    await tester.tap(
+    // the stops run 4, 5, 6, 7, 8: the fourth dot is 7
+    await tester.tap(find.byKey(const ValueKey('slider-length-dot-3')));
+    await tester.pumpAndSettle();
+    expect(lengthSlider(tester).selected, 7);
+    expect(
       find.descendant(
         of: find.byKey(const ValueKey('solver-length')),
-        matching: find.byKey(const ValueKey('step-viewport')),
+        matching: find.text('7'),
       ),
+      findsOneWidget,
     );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('pick-sheet')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('pick-7')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('pick-sheet')), findsNothing);
-    expect(lengthStepper(tester).selected, 7);
     await tester.tap(find.byKey(const ValueKey('solver-options-close')));
     await settle(tester);
     expect(tester.widget<SolverPage>(find.byType(SolverPage)).length, 7);

@@ -1414,7 +1414,7 @@ const dotSliderRowHeight = 28.0;
 /// A number setting on a line: the title at the left, the chosen label (bold)
 /// and its hint at the right, and under them a hairline track with a dot for
 /// every stop. The track and the dots up to the chosen stop are the accent, and
-/// a flat accent thumb, ringed by the page's colour, sits on the chosen one. A
+/// a flat accent thumb, ringed by the colour it sits on, marks the chosen one. A
 /// tap or a drag on the track picks the nearest stop. Greyed and still when not
 /// [enabled]: a tap anywhere then calls [onDisabledTap]. The track row is keyed
 /// `slider-$title`, each dot `slider-$title-dot-$i`, the thumb
@@ -1484,6 +1484,10 @@ class DotSlider<T> extends StatelessWidget {
     final it = items[idx];
     final last = items.length - 1;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
+    // the thumb's ring is the colour of what it sits on: the page, or a
+    // dialog's or a sheet's own surface
+    final under = context.findAncestorWidgetOfExactType<Material>()?.color;
+    final ring = under == null || under.a == 0 ? c.surface : under;
     final track = LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth.isFinite ? box.maxWidth : 200.0;
@@ -1537,7 +1541,7 @@ class DotSlider<T> extends StatelessWidget {
                       ),
                     ),
                   ),
-                // a flat thumb with no halo, ringed by the page so the dots
+                // a flat thumb with no halo, ringed by its surface so the dots
                 // beside it stand apart
                 Positioned(
                   left: x - thumbSize / 2,
@@ -1549,7 +1553,7 @@ class DotSlider<T> extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: c.primary,
-                      boxShadow: [BoxShadow(color: c.surface, spreadRadius: 3)],
+                      boxShadow: [BoxShadow(color: ring, spreadRadius: 3)],
                     ),
                   ),
                 ),
@@ -1568,11 +1572,20 @@ class DotSlider<T> extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                title,
-                style: TextStyle(fontSize: 11, letterSpacing: 1.5, color: dim),
+              // the title gives way first on a narrow line, so the value
+              // and its hint always show whole
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 1.5,
+                    color: dim,
+                  ),
+                ),
               ),
-              const Spacer(),
               Text(
                 it.$2,
                 style: const TextStyle(

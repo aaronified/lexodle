@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/mode_settings_page.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/stepper_choice.dart';
+import 'package:lexodle/ui_kit.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -63,6 +65,34 @@ void main() {
     expect(find.byKey(const ValueKey('settings-quartet')), findsOneWidget);
     expect(find.text('helper · classic + lockdown only'), findsOneWidget);
     expect(find.byKey(const ValueKey('helper-stepper')), findsNothing);
+  });
+
+  testWidgets('shared letters are a dot slider, 0 to 30%, low to high', (
+    tester,
+  ) async {
+    appState.setup(share: 10);
+    await show(tester);
+    await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('settings-quartet')), findsOneWidget);
+    final slider = tester.widget<DotSlider<int>>(
+      find.byKey(const ValueKey('share-slider')),
+    );
+    expect([for (final i in slider.items) i.$1], [0, 5, 10, 15, 20, 25, 30]);
+    expect(slider.title, 'shared letters');
+    expect(slider.selected, 10);
+    // the label line: the value and its hint, as mocked
+    expect(find.text('10%'), findsOneWidget);
+    expect(find.text('may share a letter'), findsOneWidget);
+    expect(find.byType(StepperChoice<int>), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('slider-shared letters-dot-0')));
+    await tester.pump();
+    expect(appState.share, 0);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('never a shared letter'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('slider-shared letters-dot-6')));
+    await tester.pump();
+    expect(appState.share, 30);
   });
 
   testWidgets('the chosen cell is ringed, and the legend shows its colour', (
