@@ -22,6 +22,24 @@ Color profileBg(ColorScheme c, int bg) => switch (bg) {
   _ => c.secondary,
 };
 
+/// The edge of a colour swatch: the line tone, or the pink when [on].
+Border swatchBorder(ColorScheme c, bool on) =>
+    Border.all(color: on ? c.primary : c.outline, width: 1.5);
+
+/// The count under the name field, "6/16": dim, then pink and bold at the cap.
+Widget nameCounter(ColorScheme c, int length) {
+  final full = length >= profileNameMax;
+  return Text(
+    '$length/$profileNameMax',
+    key: const ValueKey('profile-name-count'),
+    style: TextStyle(
+      fontSize: 12,
+      color: full ? c.primary : c.onSurfaceVariant,
+      fontWeight: full ? FontWeight.bold : null,
+    ),
+  );
+}
+
 /// The readable colour for the icon on [profileBg].
 Color profileFg(ColorScheme c, int bg) =>
     ThemeData.estimateBrightnessForColor(profileBg(c, bg)) == Brightness.dark
@@ -204,7 +222,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                     children: [
                       const Expanded(
                         child: Text(
-                          'your name and photo',
+                          'your name and avatar',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -231,7 +249,14 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                         controller: _name,
                         maxLength: profileNameMax,
                         onChanged: (v) => _set(name: v),
-                        decoration: const InputDecoration(counterText: ''),
+                        // the count shows, so a letter past the cap is not
+                        // lost silently; at the cap it turns pink
+                        buildCounter: (
+                          context, {
+                          required currentLength,
+                          required isFocused,
+                          maxLength,
+                        }) => nameCounter(c, currentLength),
                       ),
                       if (widget.photoSupported) ...[
                         const SizedBox(height: 16),
@@ -318,6 +343,9 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: profileBg(c, b),
+                                      // a swatch the colour of the sheet
+                                      // still shows its edge
+                                      border: swatchBorder(c, p.bg == b),
                                     ),
                                   ),
                                   p.bg == b,
