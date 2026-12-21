@@ -52,20 +52,52 @@ cannot reroll it, and it is played once a day. The end screen of a daily has **n
   that day left it, so a lost daily shows streak 0. Today shows each daily with its mode icon in a square (green solved, yellow in progress, red when missed) and a flame with its streak. The you tab has a streak card that swipes between modes: the last seven days, today last, with a green flame for a solved day (two for a double fire), a skull for a lost one and a dim flame for a day not played, and a month view whose arrows go back through the months. A tap on any day up to today opens it: a day played opens as it ended (a finished day is kept, with a blind one's colours; one from before that is played back from the history), and a day missed or left unfinished opens as practice (no streak, statistics, achievements or lex). A **double fire** is a daily solved in three guesses or
   fewer, or with every guess at 80 skill or more.
 
-## Sharing a puzzle
+## Sharing a game
 
-Dailies are not shared: everyone opens the app and plays the same daily. The link button is for
-ordinary games (every mode) and for a shared puzzle already open. It offers two links to copy:
+Every finished game that has a link has a **share** button on its end sheet, beside review: every
+daily (classic, quartet, relay race, lockdown, blind, geography, equations, mastermind), ordinary
+games (every mode with a word to hash) and made puzzles. It opens a sheet with your name from the
+profile (it can be edited, or left out with *add my name*), a preview of exactly what is sent, and
+**copy** or **share** (the phone's share menu). The text has no squares: players know their friends'
+openers, so it gives only who, the day, the result, the totals and each try's numbers:
 
-- **the puzzle**: the word (four for a quartet or a relay race) goes in the link only as a hash, so it
-  does not give the word away; the length and the tries are in it;
-- **the puzzle and my guesses**: the same, with the guesses made so far in plain. It opens already
-  played, so whoever opens it sees the guesses and what they showed, and can go on from there.
+```
+maya · lexodle daily · thu 17 dec
+classic · solved in 4 of 6
+skill 64 · luck +39% · risk 62
 
-`https://aaronified.github.io/lexodle/#/puzzle?l=en&m=classic&n=5&t=6&w=<hash>&g=crane.slate`
+each try: skill · luck · risk
+1  89 · +58% · 32
+2  66 · +48% · 16
+3  2 · 0% · 100
+4  99 · +50% · 100
 
-Whoever opens a link plays it as **practice** (in the app on Android, in a browser elsewhere), with only the colours and the tries left:
-it is never saved or counted (no streak, calendar, statistics or achievements), and it is listed in the history marked *not scored*. The app finds
-the word by hashing the words of that length in the language until one matches; a hash is a disguise,
-not a secret, since anyone can do the same. A link with a damaged hash, or a language or mode the app
-does not know, opens the home page instead. On Android the link opens the app itself; elsewhere it opens the web app.
+https://aaronified.github.io/lexodle/#/puzzle?l=en&m=classic&d=2026-12-17&by=maya&id=k3x7&c=0&r=…
+```
+
+A quartet or a relay race gives skill and luck (no risk) and the try each board was solved on;
+a hint is said after the result and on the try it came before.
+
+The link is the sync: nothing goes through a server. A daily goes by its date (`d=`), as everyone
+has the same one; any other game by its words, hashed (`w=`), with the length and the tries; a
+made puzzle by its own link. On top, it carries the sender's name (`by=`, when given), a short id
+made once per install (`id=`), the avatar colour (`c=`) and the guesses (`r=`, disguised so a chat
+does not show the answer). The app finds a hashed word by hashing the words of that length in the
+language until one matches; a hash is a disguise, not a secret.
+
+Opening a link:
+
+- **today's daily** opens as your own daily, scored as if you had opened it from today;
+- **a daily of an earlier day** plays as an ordinary game, as practice: it is not that day's daily
+  (no streak, daily score, statistics or achievements), and it is listed in the history *not scored*;
+- **any other game** plays as practice, as before;
+- **a game already played on this phone** (the same daily, or the same words in the same mode,
+  length and tries) starts nothing and counts nothing again, however often the link is opened: it
+  opens that game as it ended, from the history.
+
+Who sent it shows under the bar of the game: each sender with their initial in their colour, their
+name and the try they finished on (✕ when they did not solve it). The senders are kept on the phone
+for 30 days, one per id, not backed up and never logged. An older link with the guesses in plain
+(`g=crane.slate`, as the history's link button still copies) opens already played, as before. A
+link with a damaged hash, a day still to come, or a language or mode the app does not know, opens
+the home page instead. On Android the link opens the app itself; elsewhere it opens the web app.

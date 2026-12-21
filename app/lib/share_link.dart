@@ -1,0 +1,362 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart' show listEquals;
+
+import 'app_log.dart';
+import 'daily.dart';
+import 'history.dart';
+import 'modes.dart';
+import 'profile.dart';
+import 'puzzle.dart';
+
+/// Sharing a finished game (#284): who sent it and how they played it, which a
+/// link carries on top of the game it names, the text that goes with the link,
+/// and the identity of a game, so the same game is never played and counted
+/// twice on one phone.
+///
+/// The link is the sync: nothing goes through a server. On top of the game
+/// (a daily by its date, any other game by its words, hashed) it carries the
+/// sender's name (`by=`, may be left out), a short id made once per install
+/// (`id=`), the avatar colour (`c=`) and the guesses (`r=`, obfuscated so a
+/// chat does not show the answer). None of it is ever logged.
+
+/// The longest id; ids are [senderIdLength] letters and digits.
+const senderIdLength = 4;
+
+/// How long the senders of a game are kept: as long as the history shows.
+const senderKeepDays = 30;
+
+final _idRe = RegExp('^[a-z0-9]{$senderIdLength}\$');
+
+/// A new sender id: [senderIdLength] random letters and digits.
+String newSenderId([Random? rng]) {
+  const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  final r = rng ?? Random.secure();
+  return String.fromCharCodes([
+    for (var i = 0; i < senderIdLength; i++)
+      abc.codeUnitAt(r.nextInt(abc.length)),
+  ]);
+}
+
+/// Who shared a game, and the guesses they made.
+class LinkSender {
+  LinkSender({
+    String name = '',
+    required this.id,
+    int colour = 0,
+    this.guesses = const [],
+  }) : name = _clip(name.trim()),
+       colour = colour >= 0 && colour < profileColours ? colour : 0;
+
+  /// The name the sender gave ('' when they left it out).
+  final String name;
+
+  /// The id of the sender's install, which tells two senders of one name apart.
+  final String id;
+
+  /// The avatar colour (see profileBg).
+  final int colour;
+
+  /// The guesses, in order.
+  final List<String> guesses;
+
+  static String _clip(String n) => n.runes.length > profileNameMax
+      ? String.fromCharCodes(n.runes.take(profileNameMax))
+      : n;
+
+  /// The name to show: the name, or "someone" when it was left out.
+  String get shown => name.isEmpty ? 'someone' : name;
+
+  /// The query the link carries for the sender.
+  String get query =>
+      '${name.isEmpty ? '' : 'by=${Uri.encodeQueryComponent(name)}&'}'
+      'id=$id&c=$colour'
+      '${guesses.isEmpty ? '' : '&r=${hideGuesses(guesses)}'}';
+
+  /// The sender a link's query names, or null when it names none (no id, or a
+  /// damaged one). A damaged name, colour or guesses are left out.
+  static LinkSender? parse(Map<String, String> q) {
+    try {
+      final id = q['id'];
+      if (id == null || !_idRe.hasMatch(id)) return null;
+      final r = q['r'];
+      return LinkSender(
+        name: q['by'] ?? '',
+        id: id,
+        colour: int.tryParse(q['c'] ?? '') ?? 0,
+        guesses: r == null || r.isEmpty
+            ? const []
+            : (revealGuesses(r) ?? const []),
+      );
+    } catch (e) {
+      appLog.w('share', 'could not read a sender: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  Map<String, dynamic> toJson() => {
+    'n': name,
+    'id': id,
+    'c': colour,
+    'g': guesses,
+  };
+
+  static LinkSender? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final id = j['id'], n = j['n'], c = j['c'], g = j['g'];
+    if (id is! String || !_idRe.hasMatch(id)) return null;
+    return LinkSender(
+      name: n is String ? n : '',
+      id: id,
+      colour: c is int ? c : 0,
+      guesses: g is List ? [for (final x in g) '$x'] : const [],
+    );
+  }
+}
+
+/// The link to share, [link] with [sender] on it (null: the game alone).
+String linkWithSender(String link, LinkSender? sender) =>
+    sender == null ? link : '$link&${sender.query}';
+
+const _veil = 'lexodle-share';
+
+/// The guesses in a form a chat does not show at a glance: the words joined
+/// by dots, each byte turned by a fixed key, in url-safe base64. It hides the
+/// words from a reader, not from someone who decodes it.
+String hideGuesses(List<String> guesses) {
+  final bytes = utf8.encode(guesses.join('.'));
+  final key = utf8.encode(_veil);
+  return base64Url
+      .encode([
+        for (var i = 0; i < bytes.length; i++) bytes[i] ^ key[i % key.length],
+      ])
+      .replaceAll('=', '');
+}
+
+/// The guesses [hideGuesses] hid, or null when [s] is not such a thing.
+List<String>? revealGuesses(String s) {
+  try {
+    if (s.length > 2000) return null;
+    final padded = s.padRight((s.length + 3) ~/ 4 * 4, '=');
+    final bytes = base64Url.decode(padded);
+    final key = utf8.encode(_veil);
+    final text = utf8.decode([
+      for (var i = 0; i < bytes.length; i++) bytes[i] ^ key[i % key.length],
+    ]);
+    final words = text.split('.');
+    if (words.length > 40 || words.any((w) => w.isEmpty || w.length > 40)) {
+      return null;
+    }
+    // letters, or the digits and signs of an equation
+    final ok = RegExp(r'^[\p{L}0-9+\-*/=]+$', unicode: true);
+    return words.every(ok.hasMatch) ? words : null;
+  } catch (e) {
+    appLog.w('share', 'could not read the guesses: ${e.runtimeType}');
+    return null;
+  }
+}
+
+/// The identity of a daily: the same day of the same mode in the same
+/// language is one game, whoever sends it.
+String dailyGameKey(String lang, GameMode mode, String date) =>
+    'd|$lang|${mode.name}|$date';
+
+/// The identity of any other game: its language, mode, length, tries and
+/// words (hashed, as a link has them). A random game, a made puzzle and a
+/// past daily played after its date are all named this way.
+String wordsGameKey(
+  String lang,
+  GameMode mode, {
+  required int length,
+  required int tries,
+  required List<String> answers,
+}) =>
+    'w|$lang|${mode.name}|$length|$tries|'
+    '${answers.map(wordHash).join('.')}';
+
+/// The game of the history that is this game, if it was played on this phone
+/// (scored or not): the same language, mode, length, tries and words; the
+/// latest one is taken. (A daily opened after its date is found by its date:
+/// see keptDailyDay.)
+GameRow? playedGameOf(
+  History history, {
+  required String lang,
+  required GameMode mode,
+  required int length,
+  required int tries,
+  required List<String> answers,
+}) {
+  try {
+    for (var i = history.games.length - 1; i >= 0; i--) {
+      final g = history.games[i];
+      if (g.lang == lang &&
+          g.mode == mode &&
+          g.length == length &&
+          g.tries == tries &&
+          listEquals(g.answers, answers)) {
+        return g;
+      }
+    }
+  } catch (e) {
+    appLog.w('share', 'could not search the history: ${e.runtimeType}');
+  }
+  return null;
+}
+
+/// The senders kept for each game, by its identity: each opened link is kept
+/// once per sender id (a newer link from the same id replaces the older one),
+/// for [senderKeepDays] days. Not backed up, never logged.
+class LinkSenders {
+  LinkSenders([Map<String, List<(int, LinkSender)>>? byGame])
+    : _byGame = byGame ?? {};
+
+  final Map<String, List<(int, LinkSender)>> _byGame;
+
+  /// The senders of the game [key], in the order their links were opened.
+  List<LinkSender> of(String key) => [
+    for (final (_, s) in _byGame[key] ?? const <(int, LinkSender)>[]) s,
+  ];
+
+  /// Keeps [sender] for the game [key], opened at [at] (ms since the epoch);
+  /// forgets what is older than [senderKeepDays].
+  void add(String key, LinkSender sender, int at) {
+    final list = _byGame.putIfAbsent(key, () => []);
+    list.removeWhere((e) => e.$2.id == sender.id);
+    list.add((at, sender));
+    prune(at);
+  }
+
+  void prune(int now) {
+    final cut = now - senderKeepDays * Duration.millisecondsPerDay;
+    for (final l in _byGame.values) {
+      l.removeWhere((e) => e.$1 < cut);
+    }
+    _byGame.removeWhere((_, l) => l.isEmpty);
+  }
+
+  Map<String, dynamic> toJson() => {
+    for (final e in _byGame.entries)
+      e.key: [
+        for (final (at, s) in e.value) {'at': at, ...s.toJson()},
+      ],
+  };
+
+  static LinkSenders fromJson(Object? j) {
+    final out = <String, List<(int, LinkSender)>>{};
+    if (j is! Map) return LinkSenders(out);
+    for (final e in j.entries) {
+      final list = e.value;
+      if (e.key is! String || list is! List) continue;
+      for (final x in list) {
+        final s = LinkSender.fromJson(x);
+        final at = x is Map ? x['at'] : null;
+        if (s == null || at is! int) continue;
+        out.putIfAbsent(e.key as String, () => []).add((at, s));
+      }
+    }
+    return LinkSenders(out);
+  }
+}
+
+/// One try of a shared game: its skill and luck, its risk where the mode has
+/// it, and whether a hint came before it.
+class ShareTry {
+  const ShareTry(this.skill, {this.luck, this.risk, this.hinted = false});
+  final double skill;
+  final double? luck;
+  final double? risk;
+  final bool hinted;
+}
+
+/// What the text of a shared game says: no grid of coloured squares (decision
+/// for #284: players know their friends' openers, the squares only repeat
+/// them), only who, the day, the result, the totals and each try's numbers.
+class ShareResult {
+  const ShareResult({
+    required this.mode,
+    required this.result,
+    required this.tries,
+    this.date = '',
+    this.skill,
+    this.luck,
+    this.risk,
+    this.hasRisk = true,
+    this.hasLuck = true,
+    this.extra = const [],
+    this.hints = 0,
+  });
+
+  final GameMode mode;
+
+  /// The date of the daily, or '' for any other game.
+  final String date;
+
+  /// "solved in 4 of 6", "solved all 4 in 6 of 9", "not solved in 6"
+  final String result;
+
+  /// More lines under the result (a quartet's boards).
+  final List<String> extra;
+
+  /// The totals: the mean skill, luck and risk (null: not known).
+  final double? skill;
+  final double? luck;
+  final double? risk;
+
+  /// Whether the mode has risk (a quartet or a relay race has none) and luck
+  /// (a mastermind that kept the largest pool has none).
+  final bool hasRisk;
+  final bool hasLuck;
+
+  /// The hints used.
+  final int hints;
+
+  final List<ShareTry> tries;
+
+  /// The text sent, the [link] last; [name] first when it is given.
+  String text({String name = '', required String link}) {
+    String num(double? v) => v == null ? '–' : v.round().toString();
+    String lk(double? v) {
+      if (v == null) return '–';
+      final r = v.round();
+      return r == 0 ? '0%' : (r > 0 ? '+$r%' : '\u2212${-r}%');
+    }
+
+    String line(double? s, double? l, double? r) =>
+        [num(s), if (hasLuck) lk(l), if (hasRisk) num(r)].join(' · ');
+    final head = [
+      if (name.trim().isNotEmpty) name.trim(),
+      date.isEmpty ? 'lexodle' : 'lexodle daily',
+      if (date.isNotEmpty) dailyDateLabel(date),
+    ].join(' · ');
+    final what = [
+      mode.label,
+      result,
+      if (hints > 0) hints == 1 ? '1 hint' : '$hints hints',
+    ].join(' · ');
+    final names = ['skill', if (hasLuck) 'luck', if (hasRisk) 'risk'];
+    final totals = [
+      'skill ${num(skill)}',
+      if (hasLuck) 'luck ${lk(luck)}',
+      if (hasRisk) 'risk ${num(risk)}',
+    ].join(' · ');
+    return [
+      head,
+      what,
+      ...extra,
+      if (tries.isNotEmpty) totals,
+      if (tries.isNotEmpty) '',
+      if (tries.isNotEmpty) 'each try: ${names.join(' · ')}',
+      for (final (i, t) in tries.indexed)
+        '${i + 1}  ${line(t.skill, t.luck, t.risk)}'
+            '${t.hinted ? ' (hint)' : ''}',
+      '',
+      link,
+    ].join('\n');
+  }
+}
+
+/// The puzzle link of a daily: its language, mode and date. The receiver's app
+/// works the day out again, so the words need not go in it.
+String dailyLink(String lang, GameMode mode, String date) =>
+    Puzzle.daily(lang, mode, date).link;

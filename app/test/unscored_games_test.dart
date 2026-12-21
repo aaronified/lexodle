@@ -595,7 +595,7 @@ void main() {
       expect(appState.dailyFor('en', date, GameMode.classic), isNull);
       expect(appState.dailyLogOf('en'), isEmpty);
       expect(appState.history.games.single.unscored, isTrue);
-      expect(appState.history.games.single.daily, '');
+      expect(appState.history.games.single.daily, date);
       expect(snapshot(), before);
     });
 

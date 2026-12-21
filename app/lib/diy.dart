@@ -14,6 +14,8 @@ import 'main.dart';
 import 'modes.dart';
 import 'multi_game.dart';
 import 'puzzle.dart';
+import 'link_gate.dart' show keepSender, playedBeforePage, PlayedBefore;
+import 'share_link.dart';
 import 'routes.dart';
 import 'share_text.dart';
 import 'typing_keys.dart';
@@ -906,10 +908,14 @@ class _LinkDialogState extends State<_LinkDialog> {
   }
 }
 
-/// Plays a made puzzle opened by a link, as practice, in its mode.
+/// Plays a made puzzle opened by a link, as practice, in its mode; one
+/// already played on this phone opens as it ended, from the history (#284).
 class DiyGate extends StatefulWidget {
-  const DiyGate({super.key, required this.puzzle});
+  const DiyGate({super.key, required this.puzzle, this.sender});
   final DiyPuzzle puzzle;
+
+  /// Who sent the link, when it names them.
+  final LinkSender? sender;
 
   @override
   State<DiyGate> createState() => _DiyGateState();
@@ -917,6 +923,9 @@ class DiyGate extends StatefulWidget {
 
 class _DiyGateState extends State<DiyGate> {
   late final Future<WordBank?> _bank = _load();
+
+  /// The page, settled once the words are known (see PuzzleGate).
+  Widget? _page;
 
   Future<WordBank?> _load() async {
     final langs = await WordBank.languages();
@@ -951,33 +960,53 @@ class _DiyGateState extends State<DiyGate> {
         }
         final bank = snap.data;
         if (bank == null) return const HomePage();
-        final p = widget.puzzle;
-        if (p.mode.multi) {
-          return MultiGamePage(
-            bank: bank,
-            practice: true,
-            daily: DailyMulti(
-              '',
-              p.mode,
-              p.words,
-              length: p.word.length,
-              tries: p.tries,
-            ),
-            limit: p.limit,
-            draw: p.draw,
-          );
-        }
-        return GamePage(
-          bank: bank,
-          mode: p.mode,
-          practice: true,
-          chosen: true,
-          hearts: p.hearts,
-          limit: p.limit,
-          draw: p.draw,
-          daily: Daily('', p.word, length: p.word.length, tries: p.tries),
-        );
+        return _page ??= _pageOf(bank);
       },
+    );
+  }
+
+  Widget _pageOf(WordBank bank) {
+    final p = widget.puzzle;
+    final length = p.word.length;
+    keepSender(
+      wordsGameKey(
+        p.lang,
+        p.mode,
+        length: length,
+        tries: p.tries,
+        answers: p.words,
+      ),
+      widget.sender,
+    );
+    // played here before: it opens as it ended, and nothing starts
+    final before = playedBeforePage(
+      bank,
+      mode: p.mode,
+      length: length,
+      tries: p.tries,
+      answers: p.words,
+    );
+    if (before != null) return PlayedBefore(child: before);
+    if (p.mode.multi) {
+      return MultiGamePage(
+        bank: bank,
+        practice: true,
+        daily: DailyMulti('', p.mode, p.words, length: length, tries: p.tries),
+        limit: p.limit,
+        draw: p.draw,
+        diy: p,
+      );
+    }
+    return GamePage(
+      bank: bank,
+      mode: p.mode,
+      practice: true,
+      chosen: true,
+      hearts: p.hearts,
+      limit: p.limit,
+      draw: p.draw,
+      daily: Daily('', p.word, length: length, tries: p.tries),
+      diy: p,
     );
   }
 }

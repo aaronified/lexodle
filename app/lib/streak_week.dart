@@ -149,34 +149,13 @@ class _StreakWeekState extends State<StreakWeek>
     try {
       final played = m == _Mark.solved || m == _Mark.double || m == _Mark.lost;
       final navigator = Navigator.of(context);
-      final entry = appState.dailyFor(lang, date, mode);
-      final kept = dailyGamesOf(appState.history, lang, mode)[date];
-      if (played && entry != null && entry.over) {
-        await navigator.pushNamed(
-          Routes.daily,
-          arguments: DailyDay(mode, date),
-        );
-      } else if (played && kept != null) {
-        // a day played before finished days were kept: played back from the
-        // history, as it ended
-        final words = [
-          for (final r in appState.history.guessesOf(kept.id)) r.word,
-        ];
-        if (words.isEmpty) {
-          await _openDay(lang, mode, date);
-        } else {
-          await navigator.pushNamed(
-            Routes.daily,
-            arguments: DailyDay(
-              mode,
-              date,
-              answers: kept.answers,
-              replay: words,
-              length: kept.length,
-              tries: kept.tries,
-            ),
-          );
-        }
+      final kept = played ? keptDailyDay(lang, mode, date) : null;
+      if (kept != null) {
+        // the day as it ended: its own save, or played back from the history
+        await navigator.pushNamed(Routes.daily, arguments: kept);
+      } else if (played &&
+          dailyGamesOf(appState.history, lang, mode)[date] != null) {
+        await _openDay(lang, mode, date);
       } else if (date == today) {
         await navigator.pushNamed(Routes.daily, arguments: mode);
       } else {

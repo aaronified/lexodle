@@ -45,7 +45,7 @@ Future<void> _clear(WidgetTester tester, int n) async {
 }
 
 final _bad = find.byWidgetPredicate((w) => w is MarkTile && w.bad);
-final _share = find.byKey(const ValueKey('share-puzzle'));
+final _share = find.byKey(const ValueKey('share-result'));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
