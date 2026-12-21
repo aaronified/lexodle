@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Languages: "choose languages" shows the flags still to add
+  The row that ends every language popup had an empty tile (its plus icon was missing). It now shows up to four flags of the languages not ticked yet, the first four in the switcher order, one flag per language (gb for english, br for portuguese): four in two rows, three as two over one, two side by side, one at full size, and the world icon once every language is ticked. It changes only when a language is ticked or unticked (#335).
+
+- Flags are a little bigger everywhere, drawn as icons
+  A flag's size is now its height, as an icon's is, with 2 dp corners, so every flag grows by about 15%: 22 high in the language popup and the chooser, 24 in the first run, 20 on the home bar and achievements, 16 in game headers and pages, 14 on the language pill and the you tab. Flags stay the app's own vector flags; the unused emoji fallback is gone (#335).
+
 - Solver settings: a sheet like the others, with a close cross that shows
   The solver's settings sheet is now built like every other sheet: the page colour, the 22 px title and the close cross (before, its close button drew nothing, because its icon was missing, and its boxes' edges were the sheet's own colour, so they could not be seen). The mode is the standard mode slider, as in history and learn; the language and the length are the compact sliders of mode settings, the language by its name ("english") with its flag. Tapping any of them opens its list of choices, as a tap on the other sliders does: the mode and the length their own lists, the language the language popup. Geography and equations, which are in English only, grey out the language as before (#332).
 
