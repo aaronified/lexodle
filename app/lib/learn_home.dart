@@ -11,15 +11,17 @@ import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart';
 import 'main.dart';
 import 'routes.dart';
+import 'store.dart' show AppState;
 import 'language_picker.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'words.dart';
 
 /// The start of learn mode: the things to do, in two labelled groups (start
-/// here, and train), each with how it has been going in the language and length
-/// chosen, and the days in a row something was learned. Free practice shows you
-/// the answer; the two drills hide it. Before step 'learn' (game 24) it lists
+/// here, and train), each with how it has been going in the language chosen
+/// (at the one length learn works at, see [AppState.learnLength]), and the
+/// days in a row something was learned. Free practice shows you the answer;
+/// the two drills hide it. Before step 'learn' (game 24) it lists
 /// how to play each open mode, and the drills still to come.
 class LearnHomePage extends StatelessWidget {
   const LearnHomePage({super.key, required this.bank});
@@ -32,7 +34,6 @@ class LearnHomePage extends StatelessWidget {
       builder: (context, _) {
         final c = Theme.of(context).colorScheme;
         final mode = appState.learnMode;
-        final length = appState.learnLength;
         final log = appState.learnLog;
         final today = DateTime.now().toIso8601String().substring(0, 10);
         final streak = log.streak(today);
@@ -55,8 +56,8 @@ class LearnHomePage extends StatelessWidget {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
-                // the language slider is the top bar; classic adds its length
-                // to the line under it
+                // the language slider is the top bar; the mode slider comes
+                // first under it, then the line with the length learnt at
                 child: UnderTopBar(
                   bar: const TopBar(slider: LanguageBar(pill: true)),
                   child: ListView(
@@ -87,12 +88,6 @@ class LearnHomePage extends StatelessWidget {
                         GroupedList(rows: [_drillsAhead(context)]),
                       ],
                       if (full) ...[
-                        Caption(
-                          'get better at the first guesses, and at seeing '
-                          'which ${thingOf(mode, plural: false)} splits the rest best'
-                          '${mode == GameMode.classic ? ' · $length letters' : ''}',
-                        ),
-                        const SizedBox(height: 10),
                         if (modes.length > 1)
                           ModeFilter(
                             key: const ValueKey('learn-modes'),
@@ -111,6 +106,12 @@ class LearnHomePage extends StatelessWidget {
                               }
                             },
                           ),
+                        if (modes.length > 1) const SizedBox(height: 12),
+                        LearnCaptionSlot(
+                          key: const ValueKey('learn-caption'),
+                          modes: modes.isEmpty ? [mode] : modes,
+                          selected: mode,
+                        ),
                         const SectionLabel('start here', first: true),
                         GroupedList(
                           rows: [
@@ -401,4 +402,65 @@ GroupRow howToPlayRow(BuildContext context, GameMode mode, {Key? key}) {
       }
     },
   );
+}
+
+/// The line under the learn tab's mode slider: what learn trains, and the one
+/// length it works at (5 letters, or 8 tiles for the equations, #261). It
+/// keeps the room of its tallest version among [modes], so the slider and the
+/// rows under it stay put when the mode changes.
+class LearnCaptionSlot extends StatelessWidget {
+  const LearnCaptionSlot({
+    super.key,
+    required this.modes,
+    required this.selected,
+  });
+
+  /// The modes the slider offers: each one's line is laid out, not shown.
+  final List<GameMode> modes;
+  final GameMode selected;
+
+  /// The line for [m].
+  static String textOf(GameMode m) {
+    final n = AppState.learnLengthOf(m);
+    final unit = m == GameMode.equations ? 'tiles' : 'letters';
+    return 'get better at the first guesses, and at seeing '
+        'which ${thingOf(m, plural: false)} splits the rest best'
+        ' · $n $unit';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [...modes, if (!modes.contains(selected)) selected];
+    // the caption's own style, on the text style around it, as Text lays it
+    final base = DefaultTextStyle.of(context);
+    final style = base.style.merge(
+      const TextStyle(fontSize: 12, letterSpacing: 2),
+    );
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // the room of the tallest line, laid out at this width and not shown
+        var tallest = 0.0;
+        for (final m in all) {
+          final p = TextPainter(
+            text: TextSpan(text: textOf(m), style: style),
+            textDirection: direction,
+            textScaler: scaler,
+            textHeightBehavior: base.textHeightBehavior,
+          )..layout(maxWidth: box.maxWidth);
+          if (p.height > tallest) tallest = p.height;
+          p.dispose();
+        }
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: tallest),
+          child: Align(
+            alignment: Alignment.topLeft,
+            heightFactor: 1,
+            child: Caption(textOf(selected)),
+          ),
+        );
+      },
+    );
+  }
 }

@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Learn is always at 5 letters, 8 tiles for the equations
+  Every learn page (the opening, the styles, practice, the drills, three words, read the clue, how to master and guess the best) now works at 5 letters in every word mode and at 8 tiles for the equations, whatever length free play is set to; free play keeps its own lengths. The line under the learn tab's mode slider now names that length for every mode, not only classic ("... splits the rest best · 5 letters", or "· 8 tiles"). The slider comes first, and the line under it keeps the room of its longest version among the open modes, so the slider and the rows under it no longer move when the mode changes. Learn progress kept at other lengths stays in the log but is not shown (#261).
+
+- Achievements: "learning lengths" is gone, the lex it paid stays
+  With learn at one length, the "learning lengths" achievement (two, three, four lengths learnt, every length learnt) is removed. Its progress is dropped when the app starts and when a backup is read; the lex it already paid stays in the balance and the ledger. There are now 206 achievements with 809 levels (#261).
+
 - Learn tab: comes with the second mode; how to play classic is in you
   While classic is the only mode open, there is no learn tab: the "you" tab ends with a "learn" group holding how to play classic, and the screen after the first game says "open you, then tap how to play classic." From the second mode (quartet, at game 4) the learn tab shows how to play every open mode, with no mode slider or caption, so nothing shifts, then a dim "drills for every mode · opens at game 24 · n games to go". From game 24 the page is as before. Veterans and "show everything now" have the tab from the start. The skip card now lists the learn tab at game 4 (#323).
 

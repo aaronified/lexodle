@@ -128,7 +128,7 @@ void main() {
     expect(finished, isNotNull);
     expect(finished!.answers, hasLength(drillRoundLength));
     expect(finished!.language, 'fr');
-    expect(finished!.length, 4);
+    expect(finished!.length, 5, reason: 'learn is at 5 letters');
     final score = text(tester, 'drill-score');
     expect(score, '${finished!.right} of 10 right');
     // the first round ever earns the first level of choose the best
@@ -213,7 +213,7 @@ void main() {
     final e = appState.learnLog.events.single;
     expect(e.kind, LearnKind.choose);
     expect(e.language, 'fr');
-    expect(e.length, 4);
+    expect(e.length, 5);
     expect(e.questions, drillRoundLength);
     expect(e.right, finished!.right);
     expect(e.avgSkill, closeTo(finished!.averageSkill, 0.1));

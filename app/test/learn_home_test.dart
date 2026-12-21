@@ -29,7 +29,7 @@ void main() {
   LearnEvent event(
     LearnKind kind, {
     String language = 'fr',
-    int length = 4,
+    int length = 5,
     int questions = 10,
     int right = 7,
     double skill = 80,
@@ -144,9 +144,10 @@ void main() {
     appState.learnLog = LearnLog([
       event(LearnKind.choose, right: 4, skill: 50),
       event(LearnKind.choose, right: 9, skill: 90),
-      // another language and another length are not counted
+      // another language and another length are not counted (learn is at 5
+      // letters whatever free play is set to: here 4)
       event(LearnKind.choose, language: 'de', right: 1, skill: 10),
-      event(LearnKind.choose, length: 5, right: 2, skill: 20),
+      event(LearnKind.choose, length: 4, right: 2, skill: 20),
       event(LearnKind.free, questions: 3, right: 2, skill: 95),
     ]);
     appState.setup(mode: GameMode.lockdown);
@@ -308,5 +309,136 @@ void main() {
         );
       }
     }
+  });
+
+  group('the length learnt at (#261)', () {
+    tearDown(
+      () => appState.setup(lang: 'en', length: 5, mode: GameMode.classic),
+    );
+
+    test(
+      'learn is at 5 letters, the equations at 8, whatever free play is',
+      () {
+        appState.setup(lang: 'en', length: 7, eqLength: 6);
+        for (final m in GameMode.values) {
+          appState.setLearnMode(m);
+          expect(
+            appState.learnLength,
+            m == GameMode.equations ? 8 : 5,
+            reason: '$m',
+          );
+        }
+        // free play keeps its own lengths
+        expect(appState.length, 7);
+        expect(appState.eqLength, 6);
+      },
+    );
+
+    test('the line names the length for every mode', () {
+      for (final m in GameMode.values) {
+        expect(
+          LearnCaptionSlot.textOf(m),
+          endsWith(m == GameMode.equations ? ' · 8 tiles' : ' · 5 letters'),
+          reason: '$m',
+        );
+      }
+    });
+
+    testWidgets('every mode has the line under the slider, which stays put', (
+      tester,
+    ) async {
+      appState.stats.played = 24;
+      appState.lex.veteran = true;
+      appState.setup(lang: 'en', length: 4, mode: GameMode.classic);
+      final bank = (await tester.runAsync(
+        () async => WordBank.load(
+          (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+        ),
+      ))!;
+      await tester.binding.setSurfaceSize(const Size(360, 1700));
+      await tester.pumpWidget(MaterialApp(home: LearnHomePage(bank: bank)));
+      await tester.pump();
+      final modes = [
+        for (final m in openModes(
+          appState.stats.played,
+          veteran: appState.lex.veteran,
+        ))
+          if (GameMode.loopFor('en').contains(m)) m,
+      ];
+      expect(modes, contains(GameMode.equations));
+      final slider = find.byKey(const ValueKey('learn-modes'));
+      final slot = find.byKey(const ValueKey('learn-caption'));
+      final how = find.byKey(const ValueKey('learn-card-how-to-play'));
+      Rect? sliderAt, slotAt;
+      double? howY;
+      for (final m in modes) {
+        appState.setLearnMode(m);
+        await tester.pump();
+        // the line shown is this mode's, with its length
+        expect(
+          find.text(LearnCaptionSlot.textOf(m)).hitTestable(),
+          findsOneWidget,
+          reason: '$m',
+        );
+        final s = tester.getRect(slider), c = tester.getRect(slot);
+        final h = tester.getTopLeft(how).dy;
+        // the line is under the slider
+        expect(c.top, greaterThan(s.bottom - 0.5), reason: '$m');
+        sliderAt ??= s;
+        slotAt ??= c;
+        howY ??= h;
+        expect(s, sliderAt, reason: 'the slider moved at $m');
+        expect(c, slotAt, reason: 'the line changed height at $m');
+        expect(h, howY, reason: 'the rows moved at $m');
+      }
+      expect(find.text('4 letters'), findsNothing);
+    });
+
+    testWidgets('the line keeps the room of its tallest mode at any width', (
+      tester,
+    ) async {
+      final modes = GameMode.values.toList();
+      var differs = false;
+      for (var w = 240.0; w <= 480; w += 8) {
+        double? first;
+        for (final m in modes) {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: w,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      LearnCaptionSlot(
+                        key: const ValueKey('slot'),
+                        modes: modes,
+                        selected: m,
+                      ),
+                      // the line alone, for how tall each one is
+                      Text(
+                        LearnCaptionSlot.textOf(m),
+                        key: const ValueKey('alone'),
+                        style: const TextStyle(fontSize: 12, letterSpacing: 2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          final h = tester.getSize(find.byKey(const ValueKey('slot'))).height;
+          final alone = tester
+              .getSize(find.byKey(const ValueKey('alone')))
+              .height;
+          first ??= h;
+          if (alone < h - 0.5) differs = true;
+          expect(h, first, reason: '$m at $w');
+        }
+      }
+      // some width wraps the lines differently, so the room is really held
+      expect(differs, isTrue);
+    });
   });
 }

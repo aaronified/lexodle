@@ -303,7 +303,7 @@
       more besides: how to master (a game with a hidden word, with every number to hand), the opening (the best first guess, then the best second guess for each colour
       it can show), choose the best of four words in a position, closing (the endgame: which guess
       wins in time), and three words (find a set to play first that tells the answers apart best).
-      Progress is kept per language and length.
+      Learn is always at 5 letters (8 tiles for the equations); progress is kept per language.
     </td>
   </tr>
 </table>
@@ -325,7 +325,7 @@
     <td width="40%"><img src="docs/screenshots/features/achievements.png" width="100%" alt="Achievements in English with the lex chip: tiered medals, each with its flag and a bar to the next level"></td>
     <td width="60%">
       <h3>🏅 Achievements, by language</h3>
-      211 achievements (817 levels; the one-time ones have a single level) (bronze to platinum), each earned in a language and wearing its flag, with an all-languages
+      206 achievements (809 levels; the one-time ones have a single level) (bronze to platinum), each earned in a language and wearing its flag, with an all-languages
       view and a tower of babel for completing every language; the ones that count
       languages wear theirs. Playstyle, streak and history are kept per language too.
       <a href="https://github.com/aaronified/lexodle/wiki/Languages">Languages</a> ·

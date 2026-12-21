@@ -30,9 +30,10 @@ void main() {
         (await WordBank.languages()).firstWhere((l) => l.code == 'fr'),
       ),
     ))!;
-    final all = bank.guessable(4);
+    // learn is at 5 letters whatever free play is set to (here 4, #261)
+    final all = bank.guessable(5);
     // a set with real information, and one with very little
-    final law = bank.law(4, appState.draw);
+    final law = bank.law(5, appState.draw);
     final bench = (await tester.runAsync(
       () async => greedySequence(
         SequenceJob(
@@ -56,7 +57,7 @@ void main() {
         home: SequencePage(
           bank: bank,
           findBenchmark: (b) async =>
-              scoreSequence(all, good, b.law(4, appState.draw)),
+              scoreSequence(all, good, b.law(5, appState.draw)),
         ),
       ),
     );
@@ -144,10 +145,10 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await type(tester, 'aaaa');
+    await type(tester, 'aaaaa');
     expect(find.text('not in the word list'), findsOneWidget);
     // clear it, then type a real word twice
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 5; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
     }
     await type(tester, good[0]);
@@ -186,10 +187,11 @@ void main() {
         findsNothing,
         reason: 'being edited, the set is not scored',
       );
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < 5; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
       }
-      await type(tester, good[0]);
+      // a word of the best found that is not in the set already
+      await type(tester, good.firstWhere((w) => !poor.contains(w)));
       await tester.pump(const Duration(seconds: 1));
       expect(find.byKey(const ValueKey('sequence-result')), findsOneWidget);
       expect(text(tester, 'sequence-skill'), isNot(before));
