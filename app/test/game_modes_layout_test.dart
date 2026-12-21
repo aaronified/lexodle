@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/difficulty.dart';
+import 'package:lexodle/game_modes_dialog.dart';
 import 'package:lexodle/main.dart';
+import 'package:lexodle/mode_settings_page.dart' show DailyInfoSheet;
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/page_sheet.dart';
 import 'package:lexodle/stepper_choice.dart';
 import 'package:lexodle/ui_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,116 +26,125 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('game modes: the close cross is centred in a 48 px button', (
-    tester,
-  ) async {
+  testWidgets('game modes is a sheet like settings, attached to the bottom, '
+      'with the close cross and the daily info in its header', (tester) async {
     await open(tester, GameMode.quartet);
-    final button = find.byKey(const ValueKey('modes-close'));
-    final icon = find.descendant(
-      of: button,
-      matching: find.byIcon(Icons.close),
+    expect(find.byType(Dialog), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(GameModesDialog),
+        matching: find.byType(PageSheet),
+      ),
+      findsOneWidget,
     );
-    expect(button, findsOneWidget);
-    final b = tester.getRect(button);
-    final i = tester.getRect(icon);
-    expect(b.width, greaterThanOrEqualTo(48));
-    expect(b.height, greaterThanOrEqualTo(48));
-    expect((i.center.dx - b.center.dx).abs(), lessThan(0.5));
-    expect((i.center.dy - b.center.dy).abs(), lessThan(0.5));
+    final frame = tester.getRect(
+      find.descendant(
+        of: find.byType(GameModesDialog),
+        matching: find.byType(PageSheet),
+      ),
+    );
+    // flush with the bottom and both sides, no inset
+    final screen = tester.getSize(find.byType(LexodleApp));
+    expect(frame.bottom, screen.height);
+    expect(frame.left, 0);
+    expect(frame.right, screen.width);
+    expect(find.byKey(const ValueKey('sheet-close')), findsOneWidget);
+    expect(find.byKey(const ValueKey('modes-daily-info')), findsOneWidget);
+    // the daily's line is behind the info button, not in the body
+    expect(find.byKey(const ValueKey('daily-note')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('modes-daily-info')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DailyInfoSheet), findsOneWidget);
   });
 
   testWidgets(
-    'game modes: the cross is as far from the top as from the right',
+    'game modes: the mode box, shared letters, the matrix, draw and helper '
+    'side by side, then play and diy',
     (tester) async {
       await open(tester, GameMode.quartet);
-      final dialog = tester.getRect(
-        find
-            .descendant(
-              of: find.byType(Dialog),
-              matching: find.byType(Material),
-            )
-            .first,
-      );
-      final icon = tester.getRect(
-        find.descendant(
-          of: find.byKey(const ValueKey('modes-close')),
-          matching: find.byIcon(Icons.close),
-        ),
-      );
-      final fromRight = dialog.right - icon.right;
-      final fromTop = icon.top - dialog.top;
-      expect((fromRight - fromTop).abs(), lessThan(0.5));
-    },
-  );
-
-  testWidgets(
-    'game modes: shared letters sit right under the mode, then the rest',
-    (tester) async {
-      await open(tester, GameMode.quartet);
-      double top(Finder f) {
+      Rect at(Finder f) {
         expect(f, findsOneWidget);
-        return tester.getTopLeft(f).dy;
+        return tester.getRect(f);
       }
 
-      final mode = top(find.text('mode'));
-      final shared = top(find.text('shared letters'));
-      final slider = top(find.byKey(const ValueKey('slider-shared letters')));
-      final difficulty = top(find.text('difficulty'));
-      final frequency = top(find.byKey(const ValueKey('draw-stepper')));
-      final helper = top(find.text('helper'));
-      final play = top(find.byKey(const ValueKey('settings-play')));
-      final learn = top(find.byKey(const ValueKey('settings-learn')));
-      expect(mode, lessThan(shared));
-      expect(shared, lessThan(slider));
-      expect(slider, lessThan(difficulty));
-      expect(difficulty, lessThan(frequency));
-      expect(frequency, lessThan(helper));
-      expect(helper, lessThan(play));
-      expect(play, lessThan(learn));
-
-      // nothing sits between the mode choice and the shared-letters caption
-      final modeChoice = tester.getBottomLeft(
-        find
-            .byWidgetPredicate(
-              (w) => w.runtimeType.toString().startsWith('StepperChoice'),
-            )
-            .first,
-      );
+      final mode = at(find.byKey(const ValueKey('mode-stepper')));
+      final slider = at(find.byKey(const ValueKey('share-slider')));
+      final matrix = at(find.byType(DifficultyMatrix));
+      final draw = at(find.byKey(const ValueKey('draw-stepper')));
+      final helper = at(find.byKey(const ValueKey('helper-fade')));
+      final play = at(find.byKey(const ValueKey('settings-play')));
+      final diy = at(find.byKey(const ValueKey('settings-diy')));
+      expect(mode.bottom, lessThanOrEqualTo(slider.top));
+      expect(slider.bottom, lessThanOrEqualTo(matrix.top));
+      expect(matrix.bottom, lessThanOrEqualTo(draw.top));
+      // the draw and the helper share a row, half the width each
+      expect(draw.top, helper.top);
+      expect(draw.right, lessThan(helper.left));
+      expect((draw.width - helper.width).abs(), lessThan(1));
+      expect(draw.bottom, lessThanOrEqualTo(play.top));
+      // play and diy share the last row; learn and the solver are in learn
+      expect(play.top, diy.top);
+      expect(find.byKey(const ValueKey('settings-learn')), findsNothing);
+      expect(find.text('open the solver'), findsNothing);
+      expect(find.text('solver'), findsNothing);
+      // the mode box is full width, 56 high, with no caption beside it
+      expect(mode.height, 56);
+      expect(mode.width, closeTo(slider.width + 4, 0.5));
+      expect(find.text('mode'), findsNothing);
       expect(
-        shared - modeChoice.dy,
-        lessThan(140),
-      ); // the daily note and the more-modes line sit between
+        find.descendant(
+          of: find.byKey(const ValueKey('mode-stepper')),
+          matching: find.text('four at once · +3 tries'),
+        ),
+        findsOneWidget,
+      );
+      // the dim notes under the controls are gone
+      for (final k in ['share-note', 'draw-note', 'largest-note']) {
+        expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
+      }
     },
   );
+
+  testWidgets("game modes: the modes' one-line descriptions", (tester) async {
+    await open(tester, GameMode.classic);
+    final stepper = tester.widget<StepperChoice<GameMode>>(
+      find.byKey(const ValueKey('mode-stepper')),
+    );
+    expect(
+      {for (final i in stepper.items) i.$1: i.$3},
+      {
+        GameMode.classic: 'one word',
+        GameMode.quartet: 'four at once · +3 tries',
+        GameMode.relay: 'four in turn · +4 tries',
+        GameMode.lockdown: 'greens lock · lose hearts',
+        GameMode.blind: 'only counts, no tile colours',
+        GameMode.equations: 'find the true equation',
+        GameMode.mastermind: 'the word dodges · no limit',
+      },
+    );
+  });
 
   testWidgets(
     'game modes: shared letters are a dot slider, 0 to 30%, low to high, '
-    'with the note under it',
+    'its stop saying what it means',
     (tester) async {
       await open(tester, GameMode.quartet);
       final slider = tester.widget<DotSlider<int>>(
         find.byKey(const ValueKey('share-slider')),
       );
       expect([for (final i in slider.items) i.$1], [0, 5, 10, 15, 20, 25, 30]);
-      // the label line: the title and the value, no hint (the note says it)
-      expect([for (final i in slider.items) i.$3], everyElement(''));
+      expect(slider.items.first.$3, 'never a shared letter');
+      expect(slider.items.last.$3, 'may share a letter');
       expect(slider.selected, 10);
       expect(find.byType(StepperChoice<int>), findsNothing);
-      expect(find.byKey(const ValueKey('share-note')), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.byKey(const ValueKey('share-note'))).dy,
-        greaterThan(
-          tester.getBottomLeft(find.byKey(const ValueKey('share-slider'))).dy,
-        ),
-      );
-      // the thumb is ringed by the popup's own surface, not the page's
+      // the thumb is ringed by the sheet's own surface
       final thumb = tester.widget<DecoratedBox>(
         find.byKey(const ValueKey('slider-shared letters-thumb')),
       );
       final ctx = tester.element(find.byKey(const ValueKey('share-slider')));
       expect(
         (thumb.decoration as BoxDecoration).boxShadow!.single.color,
-        Theme.of(ctx).dialogTheme.backgroundColor,
+        Theme.of(ctx).colorScheme.surface,
       );
       // a tap on the last dot is the most, 30%
       await tester.tap(
@@ -144,14 +157,45 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(appState.share, 0);
-      expect(
-        find.text(
-          'the words never share a letter, as far as the language allows.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('never a shared letter'), findsOneWidget);
     },
   );
+
+  testWidgets('game modes: mastermind has the pool choice, no draw, no helper '
+      'and no diy', (tester) async {
+    await open(tester, GameMode.mastermind);
+    expect(find.byKey(const ValueKey('largest-choice')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mastermind-matrix')), findsOneWidget);
+    expect(find.byKey(const ValueKey('draw-stepper')), findsNothing);
+    expect(find.byKey(const ValueKey('helper-fade')), findsNothing);
+    expect(find.byKey(const ValueKey('settings-diy')), findsNothing);
+    expect(find.byKey(const ValueKey('settings-play')), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('largest-choice')),
+        matching: find.byTooltip('next'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(appState.mastermindLargest, isTrue);
+  });
+
+  testWidgets("game modes: blind has colour logic in the helper's place", (
+    tester,
+  ) async {
+    await open(tester, GameMode.blind);
+    expect(find.byKey(const ValueKey('assist-choice')), findsOneWidget);
+    expect(find.byKey(const ValueKey('helper-fade')), findsNothing);
+    final was = appState.blindAssist;
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('assist-choice')),
+        matching: find.byTooltip('next'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(appState.blindAssist, !was);
+  });
 
   testWidgets('game modes: in classic there is no shared-letters setting', (
     tester,

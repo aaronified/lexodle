@@ -85,7 +85,13 @@ class LearnHomePage extends StatelessWidget {
                           ],
                         ),
                         const SectionLabel('train'),
-                        GroupedList(rows: [_drillsAhead(context)]),
+                        GroupedList(
+                          rows: [
+                            _drillsAhead(context),
+                            if (appState.stepOpen('solver'))
+                              _solver(context, null),
+                          ],
+                        ),
                       ],
                       if (full) ...[
                         if (modes.length > 1)
@@ -240,6 +246,8 @@ class LearnHomePage extends StatelessWidget {
                                 'square-number-3',
                               ),
                             ],
+                            if (appState.stepOpen('solver'))
+                              _solver(context, mode),
                           ],
                         ),
                       ],
@@ -281,6 +289,36 @@ class LearnHomePage extends StatelessWidget {
         Text('opens at game $at · $left ${left == 1 ? 'game' : 'games'} to go'),
       ),
       chevron: false,
+    );
+  }
+
+  /// The solver, last in train. It has no answer for blind, the equations
+  /// and geography ([solverIn]): there it is dimmed with no tap, as the drills
+  /// still to come are, and says why. Before step 'learn' ([mode] null) no
+  /// mode is in view, so it is always there.
+  GroupRow _solver(BuildContext context, GameMode? mode) {
+    if (mode != null && !solverIn(mode)) {
+      Widget dim(Widget w) => Opacity(opacity: .55, child: w);
+      return GroupRow(
+        key: const ValueKey('learn-card-solver'),
+        leading: dim(const TonalTile('calculator')),
+        title: dim(const Text('solver')),
+        subtitle: dim(Text('not for ${mode.label}')),
+        chevron: false,
+      );
+    }
+    return GroupRow(
+      key: const ValueKey('learn-card-solver'),
+      leading: const TonalTile('calculator'),
+      title: const Text('solver'),
+      subtitle: const Text('enter your colours, see the words left'),
+      onTap: () {
+        try {
+          Navigator.pushNamed(context, Routes.solver);
+        } catch (e) {
+          appLog.w('learn', 'could not open the solver: ${e.runtimeType}');
+        }
+      },
     );
   }
 
@@ -369,6 +407,13 @@ class LearnHomePage extends StatelessWidget {
     );
   }
 }
+
+/// Whether the learn tab offers the solver for [mode]: not for blind, the
+/// equations or geography, as the game modes popup did before it moved here.
+bool solverIn(GameMode mode) =>
+    mode != GameMode.blind &&
+    mode != GameMode.equations &&
+    mode != GameMode.themed;
 
 /// The row that opens the lesson of [mode]: its rules and its screen, as a
 /// short game. In learn, and at the end of you before the learn tab shows.

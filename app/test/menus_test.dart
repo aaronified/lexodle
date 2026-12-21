@@ -185,20 +185,23 @@ void main() {
     }
 
     testWidgets(
-      'holds mode, difficulty, frequency, helper and the buttons, in order',
+      'holds mode, difficulty, draw and helper, and play and diy, in order',
       (tester) async {
         await open(tester);
         double y(Finder f) => tester.getTopLeft(f).dy;
         final order = [
-          y(find.text('mode')),
-          y(find.text('difficulty')),
+          y(find.byKey(const ValueKey('mode-stepper'))),
+          y(find.byType(DifficultyMatrix)),
           y(find.byKey(const ValueKey('draw-stepper'))),
-          y(find.text('helper')),
           y(find.byKey(const ValueKey('settings-play'))),
-          y(find.text('open the solver')),
-          y(find.byKey(const ValueKey('settings-learn'))),
         ];
         expect([...order]..sort(), order, reason: 'top to bottom');
+        // the helper beside the draw, diy beside play
+        expect(y(find.byKey(const ValueKey('helper-fade'))), order[2]);
+        expect(y(find.byKey(const ValueKey('settings-diy'))), order[3]);
+        // the solver and learn are in the learn tab (#379)
+        expect(find.text('open the solver'), findsNothing);
+        expect(find.byKey(const ValueKey('settings-learn')), findsNothing);
         expect(find.byType(DifficultyMatrix), findsOneWidget);
         expect(find.byKey(const ValueKey('draw-stepper')), findsOneWidget);
       },

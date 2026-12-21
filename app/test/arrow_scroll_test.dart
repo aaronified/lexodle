@@ -171,19 +171,19 @@ void main() {
             .state<NavigatorState>(find.byType(Navigator))
             .pushNamed(Routes.gameModes);
         await tester.pumpAndSettle();
-        // the dialog is a scroll view of its own, in the middle of the window
-        final dialog = find.byType(Dialog);
+        // the sheet is a scroll view of its own over the page
+        final dialog = find.byKey(const ValueKey('game-modes-list'));
         expect(dialog, findsOneWidget);
-        final mode = find.text('mode');
-        final modeTop = tester.getTopLeft(mode).dy;
+        ScrollPosition position() => tester
+            .state<ScrollableState>(
+              find.descendant(of: dialog, matching: find.byType(Scrollable)),
+            )
+            .position;
+        expect(position().pixels, 0);
         await mouseAt(tester, tester.getCenter(dialog));
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
         await tester.pump();
-        expect(
-          tester.getTopLeft(mode).dy,
-          lessThan(modeTop),
-          reason: 'the dialog',
-        );
+        expect(position().pixels, greaterThan(0), reason: 'the sheet');
         // the page behind did not move
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();

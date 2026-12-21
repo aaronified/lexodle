@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/keyboard.dart';
+import 'package:lexodle/game_modes_dialog.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
+import 'package:lexodle/stepper_choice.dart';
 import 'package:lexodle/store.dart';
 import 'package:lexodle/ui.dart' show MarkTile;
 import 'package:lexodle/words.dart';
@@ -34,11 +36,13 @@ void main() {
     await tester.tap(find.byTooltip('game modes'));
     await tester.pumpAndSettle();
     expect(find.text('game modes'), findsWidgets);
-    expect(find.byType(Dialog), findsOneWidget);
-    expect(find.text('mode'), findsOneWidget);
+    expect(find.byType(GameModesDialog), findsOneWidget);
+    expect(find.byKey(const ValueKey('mode-stepper')), findsOneWidget);
     expect(find.text('helper'), findsOneWidget);
-    expect(find.text('open the solver'), findsOneWidget);
+    // the solver and learn are in the learn tab now (#379)
+    expect(find.text('open the solver'), findsNothing);
     expect(find.byKey(const ValueKey('settings-play')), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-diy')), findsOneWidget);
     // one word has nothing to share: there is no shared-letters setting
     expect(find.text('shared letters'), findsNothing);
     expect(find.byKey(const ValueKey('share-slider')), findsNothing);
@@ -57,9 +61,9 @@ void main() {
     expect(find.text('0%'), findsOneWidget);
 
     // closing leaves the choice on the play button
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byKey(const ValueKey('sheet-close')));
     await tester.pumpAndSettle();
-    expect(find.byType(Dialog), findsNothing);
+    expect(find.byType(GameModesDialog), findsNothing);
     // (play says only play: the mode button above it names the mode)
     expect(find.widgetWithText(FilledButton, 'play'), findsOneWidget);
     expect(
@@ -117,12 +121,14 @@ void main() {
       // (the key may have moved the mode stepper on, which has the focus)
       appState.setup(mode: m);
       await tester.pumpAndSettle();
+      // a screen reader says where the helper shows
       expect(
-        find.text(
-          'the helper shows in classic mode only. whatever you '
-          'choose, everything is revealed when the game ends.',
-        ),
-        findsOneWidget,
+        tester
+            .widget<StepperChoice<Helper>>(
+              find.byKey(const ValueKey('helper-stepper')),
+            )
+            .semanticLabel,
+        'helper, classic and lockdown only',
       );
     }
 

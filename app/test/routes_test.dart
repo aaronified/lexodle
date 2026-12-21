@@ -186,11 +186,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(names.stack, ['/', Routes.gameModes]);
 
-    // the solver replaces the popup: back from it is home, not the popup
-    await tester.tap(find.text('open the solver'));
+    // diy replaces the popup: back from it is home, not the popup
+    await tester.tap(find.byKey(const ValueKey('settings-diy')));
     await tester.runAsync(() => Future.delayed(const Duration(seconds: 2)));
     await tester.pumpAndSettle();
-    expect(names.stack, ['/', Routes.solver]);
+    expect(names.stack, ['/', Routes.diy]);
     nav(tester).pop();
     await tester.pumpAndSettle();
     expect(names.stack, ['/']);

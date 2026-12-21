@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Game modes: a compact sheet like settings; the solver moves to learn
+  The game modes popup is now a sheet attached to the bottom, like settings and mode settings, with the sheet's handle, title and close cross. It takes the compact look of mode settings so it needs less room: the mode is one full-width box with its name, a one-line description ("four at once · +3 tries", "greens lock · lose hearts") and its dots; what the daily always uses is behind the info button in the header, as on mode settings; the dim notes under each control are gone; shared letters is the dot slider with a word on what the stop means; the pool choice is the compact stepper; the difficulty is mode settings' compact matrix; the word draw and the helper (colour logic in blind) sit side by side as two small boxes, the helper greyed where it does not show. Play and diy share one row (mastermind has no diy, as before). Learn and the solver leave the popup: learn has its own tab, and the solver is now the last row of train in the learn tab, dimmed with no tap in blind, equations and geography, as it was disabled there before (#379).
+
 - Shared letters and the solver's length take the diy's dot slider
   A number outside the difficulty matrix is now set by the dot slider of the diy page: a hairline track with a dot for each stop, low to high, the chosen part pink and a flat pink thumb. In quartet and relay race the shared letters (0 to 30% in steps of 5) are one on the mode settings page, with the chosen value and a word on what it means ("may share a letter"), and on the game modes popup, with the note under it as before. The solver settings' length is one too, shortest to longest: a tap or a drag on the track picks a length, in place of the list it opened. The difficulty matrix stays as it is. On a narrow line a slider's title now gives way before its value does.
 

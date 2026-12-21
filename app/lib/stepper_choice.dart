@@ -31,6 +31,8 @@ class StepperChoice<T> extends StatefulWidget {
     required this.onChanged,
     this.semanticLabel,
     this.compact = false,
+    this.inside = false,
+    this.narrow = false,
     this.caption,
     this.leading,
     this.popupTitle,
@@ -53,8 +55,18 @@ class StepperChoice<T> extends StatefulWidget {
   /// with the dots under it, for a page that has to fit one screen.
   final bool compact;
 
-  /// The name of the setting, beside the box when [compact].
+  /// The name of the setting, beside the box when [compact], or at the top
+  /// inside it when [inside].
   final String? caption;
+
+  /// Everything in one box (the game modes popup): the caption (if any) on
+  /// top, the label, the description on one line, and the dots at the bottom.
+  /// With a caption it is a small box (52 high, a 12 label) for two in a row;
+  /// without, a full-width box (56 high, a 15 label).
+  final bool inside;
+
+  /// Narrow chevrons (26 wide, a 20 icon), for a box half a row wide.
+  final bool narrow;
 
   final List<(T value, String label, String? sub)> items;
   final T selected;
@@ -247,7 +259,11 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
       style: TextStyle(
-        fontSize: widget.compact ? 15 : 18,
+        fontSize: widget.inside
+            ? (widget.caption != null ? 12 : 15)
+            : widget.compact
+            ? 15
+            : 18,
         fontWeight: FontWeight.bold,
       ),
     );
@@ -255,7 +271,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       key: key,
       width: _width,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: EdgeInsets.symmetric(vertical: widget.inside ? 0 : 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -271,11 +287,14 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
                   Flexible(child: text),
                 ],
               ),
-            // a long description wraps rather than being cut short
+            // a long description wraps rather than being cut short (in a box
+            // that holds everything it keeps to one line)
             if (sub != null)
               Text(
                 sub,
                 textAlign: TextAlign.center,
+                maxLines: widget.inside ? 1 : null,
+                overflow: widget.inside ? TextOverflow.ellipsis : null,
                 style: TextStyle(
                   fontSize: widget.compact ? 12 : 13,
                   letterSpacing: widget.compact ? 0 : null,
@@ -297,17 +316,22 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     final dir = _dx < 0 ? 1 : -1;
     final p = (_dx.abs() / _width).clamp(0.0, 1.0);
 
-    final height = widget.compact ? 48.0 : 64.0;
+    final height = widget.inside
+        ? (widget.caption != null ? 52.0 : 56.0)
+        : widget.compact
+        ? 48.0
+        : 64.0;
+    final chevronWidth = widget.narrow ? 26.0 : 38.0;
     Widget chevron(int d, IconData icon, String tip) => IconButton(
       tooltip: tip,
       onPressed: _can(d) ? () => _step(d) : null,
-      icon: Icon(icon, size: chooserIconSize),
+      icon: Icon(icon, size: widget.narrow ? 20 : chooserIconSize),
       // narrower in a compact box, so a description has room on one line
-      style: widget.compact
+      style: widget.compact || widget.inside
           ? IconButton.styleFrom(
               padding: EdgeInsets.zero,
-              minimumSize: const Size(38, 48),
-              fixedSize: const Size(38, 48),
+              minimumSize: Size(chevronWidth, 48),
+              fixedSize: Size(chevronWidth, 48),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             )
           : null,
@@ -316,10 +340,10 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     final dots = StepperDots(
       count: n,
       index: _index,
-      small: widget.compact,
+      small: widget.compact || widget.inside,
       // in the narrow caption column many dots (the languages) take two rows
-      wrap: widget.compact,
-      alignment: widget.compact
+      wrap: widget.compact && !widget.inside,
+      alignment: widget.compact && !widget.inside
           ? MainAxisAlignment.start
           : MainAxisAlignment.center,
     );
@@ -366,33 +390,36 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
                         child: LayoutBuilder(
                           builder: (context, box) {
                             _width = max(1, box.maxWidth);
-                            return ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: height),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
+                            final slides = Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Transform.translate(
+                                  offset: Offset(_dx, 0),
+                                  child: Opacity(
+                                    key: const ValueKey('step-current'),
+                                    opacity: 1 - p,
+                                    child: _item(c, _index),
+                                  ),
+                                ),
+                                if (_dx != 0 && _can(dir))
                                   Transform.translate(
-                                    offset: Offset(_dx, 0),
+                                    offset: Offset(
+                                      _dx + (dir > 0 ? _width : -_width),
+                                      0,
+                                    ),
                                     child: Opacity(
-                                      key: const ValueKey('step-current'),
-                                      opacity: 1 - p,
-                                      child: _item(c, _index),
+                                      key: const ValueKey('step-incoming'),
+                                      opacity: p,
+                                      child: _item(c, _wrap(_index + dir)),
                                     ),
                                   ),
-                                  if (_dx != 0 && _can(dir))
-                                    Transform.translate(
-                                      offset: Offset(
-                                        _dx + (dir > 0 ? _width : -_width),
-                                        0,
-                                      ),
-                                      child: Opacity(
-                                        key: const ValueKey('step-incoming'),
-                                        opacity: p,
-                                        child: _item(c, _wrap(_index + dir)),
-                                      ),
-                                    ),
-                                ],
-                              ),
+                              ],
+                            );
+                            return ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: height),
+                              child: widget.inside
+                                  ? _inside(c, slides, dots)
+                                  : slides,
                             );
                           },
                         ),
@@ -409,9 +436,34 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     );
   }
 
+  /// The inside of a box that holds everything ([StepperChoice.inside]): the
+  /// caption and the dots stay put while the value slides between them.
+  Widget _inside(ColorScheme c, Widget slides, Widget dots) => Column(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      if (widget.caption != null)
+        Text(
+          widget.caption!,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 10,
+            letterSpacing: 1,
+            height: 1.1,
+            color: c.onSurfaceVariant,
+          ),
+        ),
+      slides,
+      const SizedBox(height: 3),
+      dots,
+    ],
+  );
+
   /// The box with its dots: under it, or when [StepperChoice.compact] beside
   /// it, under the caption in a column of their own.
   Widget _layout(Widget dots, Widget box) {
+    if (widget.inside) return box;
     if (!widget.compact) {
       return Column(children: [box, const SizedBox(height: 8), dots]);
     }

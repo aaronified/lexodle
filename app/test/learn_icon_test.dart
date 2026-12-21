@@ -17,20 +17,15 @@ void main() {
   Finder hat() =>
       find.byWidgetPredicate((w) => w is TablerIcon && w.name == 'school');
 
-  testWidgets('the learn button of the game modes has the graduation hat', (
+  testWidgets('the game modes have no learn button: learn has its own tab', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(420, 2400));
     await appState.load();
     await tester.pumpWidget(const MaterialApp(home: GameModesDialog()));
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('settings-learn')),
-        matching: hat(),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('settings-learn')), findsNothing);
+    expect(hat(), findsNothing);
   });
 
   testWidgets(

@@ -2,7 +2,6 @@ import 'app_shell.dart';
 
 import 'package:flutter/material.dart';
 
-import 'flip_reveal.dart';
 import 'motion.dart';
 
 import 'achievements_page.dart';
@@ -341,7 +340,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
     case Routes.modeSettings:
       return sheet(const ModeSettingsPage());
     case Routes.gameModes:
-      return _dialog(s, const GameModesDialog());
+      return sheet(const GameModesDialog());
     case Routes.playstyle:
       return sheet(const PlaystylePage());
     case Routes.reminders:
@@ -417,30 +416,6 @@ const _known = {
   Routes.words,
   Routes.reminders,
 };
-
-/// A popup as a route. The scrim is tinted from the theme (no colour is
-/// hard-coded) and a tap on it closes the popup, as a dialog's barrier does.
-Route<void> _dialog(RouteSettings settings, Widget dialog) =>
-    RawDialogRoute<void>(
-      settings: settings,
-      barrierLabel: 'close',
-      transitionDuration: Flips.instant ? Duration.zero : Motion.dialog,
-      pageBuilder: (context, _, _) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => Navigator.maybePop(context),
-        child: ColoredBox(
-          color: Theme.of(context).colorScheme.scrim.withValues(alpha: .54),
-          child: SafeArea(
-            child: Center(
-              // taps on the popup itself must not reach the scrim
-              child: GestureDetector(onTap: () {}, child: dialog),
-            ),
-          ),
-        ),
-      ),
-      transitionBuilder: (context, animation, _, child) =>
-          FadeTransition(opacity: animation, child: child),
-    );
 
 /// Loads the word list of the saved language before building a screen that
 /// needs it, waiting first for the saved settings, since a page opened by
