@@ -26,7 +26,7 @@ class Language {
   /// How many words the language has at each length.
   final Map<int, int> counts;
 
-  /// A flag emoji, or `svg:<name>` for one drawn in assets/flags.
+  /// `svg:<name>` (or `svg:<a>+<b>`), the flag drawn in assets/flags.
   final String flag;
 }
 
