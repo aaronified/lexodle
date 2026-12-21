@@ -2,12 +2,13 @@ import 'diy.dart' show diyApplies;
 
 import 'package:flutter/material.dart';
 
-import 'daily.dart';
 import 'difficulty.dart';
 import 'equations.dart';
 import 'geography.dart';
 import 'main.dart';
-import 'mode_settings_page.dart' show shareSlider;
+import 'mode_settings_page.dart' show shareSlider, showDailyInfo;
+import 'page_sheet.dart';
+import 'app_log.dart';
 import 'modes.dart';
 import 'routes.dart';
 import 'stepper_choice.dart';
@@ -15,10 +16,11 @@ import 'store.dart' show Helper;
 import 'ui.dart';
 import 'words.dart';
 
-/// The game modes popup: mode, difficulty (tries and word length), how the word
-/// is drawn, how often the words share
-/// letters, the helper level, and play, the solver and learn. Changes apply and
-/// are saved as they are made. It is a route of its own ([Routes.gameModes]).
+/// The game modes popup, a sheet like settings: mode, how often the words share
+/// letters, difficulty (tries and word length), how the word is drawn, the
+/// helper level, and play and diy, all on one screen with no scroll (#379).
+/// The solver and learn are in the learn tab. Changes apply and are saved as
+/// they are made. It is a route of its own ([Routes.gameModes]).
 class GameModesDialog extends StatefulWidget {
   const GameModesDialog({super.key});
 
@@ -37,511 +39,328 @@ class _GameModesDialogState extends State<GameModesDialog> {
   @override
   void initState() {
     super.initState();
-    if (_langs == null) {
-      WordBank.languages().then((l) {
-        if (mounted) setState(() => _langs = l);
-      });
-    }
-    // the equations are counted once read, like the places
-    if (Equations.counts.isEmpty) {
-      WordBank.languages()
-          .then(
-            (l) => Equations.load(
-              l.firstWhere(
-                (x) => x.code == appState.lang,
-                orElse: () => l.first,
+    void failed(Object e) =>
+        appLog.w('modes', 'could not load the lists ${e.runtimeType}');
+    try {
+      if (_langs == null) {
+        WordBank.languages().then((l) {
+          if (mounted) setState(() => _langs = l);
+        }, onError: failed);
+      }
+      // the equations are counted once read, like the places
+      if (Equations.counts.isEmpty) {
+        WordBank.languages()
+            .then(
+              (l) => Equations.load(
+                l.firstWhere(
+                  (x) => x.code == appState.lang,
+                  orElse: () => l.first,
+                ),
               ),
-            ),
-          )
-          .then((_) {
-            if (mounted) setState(() {});
-          }, onError: (_) {});
-    }
-    // the places are counted once read, for the difficulty's summary
-    if (Geography.counts.isEmpty) {
-      WordBank.languages()
-          .then((l) => Geography.load(l.firstWhere((x) => x.code == 'en')))
-          .then((_) {
-            if (mounted) setState(() {});
-          }, onError: (_) {});
+            )
+            .then((_) {
+              if (mounted) setState(() {});
+            }, onError: failed);
+      }
+      // the places are counted once read, for the difficulty's summary
+      if (Geography.counts.isEmpty) {
+        WordBank.languages()
+            .then((l) => Geography.load(l.firstWhere((x) => x.code == 'en')))
+            .then((_) {
+              if (mounted) setState(() {});
+            }, onError: failed);
+      }
+    } catch (e) {
+      failed(e);
     }
   }
+
+  /// The modes' descriptions on one line each, so the mode box fits one
+  /// line at 360 dp; the tries the multi modes add are in them.
+  static String _sub(GameMode m) => switch (m) {
+    GameMode.quartet => 'four at once · +${m.extraTries} tries',
+    GameMode.relay => 'four in turn · +${m.extraTries} tries',
+    GameMode.lockdown => 'greens lock · lose hearts',
+    GameMode.mastermind => 'the word dodges · no limit',
+    _ => m.sub,
+  };
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final langs = _langs;
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 24),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(3),
-        side: hairline(c),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: ListenableBuilder(
-          listenable: appState,
-          builder: (context, _) {
-            final mode = appState.mode;
-            final lang = langs?.firstWhere(
-              (l) => l.code == appState.lang,
-              orElse: () => langs.first,
-            );
-            final length = lang == null
-                ? appState.length
-                : lang.lengths.contains(appState.length)
-                ? appState.length
-                : lang.lengths.first;
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // the close button sits 8 from the top and the right edge, so
-                // the cross is as far from one as from the other (the body's
-                // 24 side padding is not applied to it)
+    // a sheet like settings and mode settings, attached to the bottom; what
+    // the daily always uses is behind the info button, as on mode settings
+    return PageSheet(
+      title: 'game modes',
+      trailing: [
+        IconButton(
+          key: const ValueKey('modes-daily-info'),
+          tooltip: 'what the daily uses',
+          icon: TablerIcon('info-circle', size: 24, color: c.onSurface),
+          onPressed: () => showDailyInfo(context),
+        ),
+      ],
+      child: ListenableBuilder(
+        listenable: appState,
+        builder: (context, _) {
+          final mode = appState.mode;
+          final lang = langs?.firstWhere(
+            (l) => l.code == appState.lang,
+            orElse: () => langs.first,
+          );
+          final length = lang == null
+              ? appState.length
+              : lang.lengths.contains(appState.length)
+              ? appState.length
+              : lang.lengths.first;
+          const gap = SizedBox(height: 6);
+          return ListView(
+            key: const ValueKey('game-modes-list'),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              // one full-width box: the name, a line of what it is, the dots
+              StepperChoice<GameMode>(
+                key: const ValueKey('mode-stepper'),
+                inside: true,
+                semanticLabel: 'mode',
+                items: [
+                  for (final m in GameMode.loopFor(appState.lang))
+                    (m, m.label, _sub(m)),
+                ],
+                selected: mode,
+                onChanged: (m) => appState.setup(mode: m),
+              ),
+              if (mode == GameMode.themed && _showThemes) ..._themedChoices(c),
+              // only the modes with several words have words that can share
+              // letters
+              if (mode.multi) ...[
+                gap,
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(19, 8, 8, 0),
-                  child: Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'game modes',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        key: const ValueKey('modes-close'),
-                        tooltip: 'close',
-                        icon: const Icon(Icons.close),
-                        padding: EdgeInsets.zero,
-                        alignment: Alignment.center,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 48,
-                          height: 48,
-                        ),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
-                  ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(19, 4, 19, 24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Caption('mode'),
-                        const SizedBox(height: 10),
-                        StepperChoice<GameMode>(
-                          semanticLabel: 'mode',
-                          items: [
-                            for (final m in GameMode.loopFor(appState.lang))
-                              (
-                                m,
-                                m.label,
-                                m.extraTries == 0
-                                    ? m.sub
-                                    : '${m.sub} · +${m.extraTries} tries',
-                              ),
-                          ],
-                          selected: mode,
-                          onChanged: (m) => appState.setup(mode: m),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          mode == GameMode.mastermind
-                              ? 'the word is not chosen: it answers each guess '
-                                    'as one of the words still possible would. you '
-                                    'win by guessing the one left. the daily has '
-                                    '$mastermindDailyTries tries; free play has no '
-                                    'limit on guesses.'
-                              : mode == GameMode.themed
-                              ? 'geography accepts only place names, in english: '
-                                    'no ordinary words. countries, cities, rivers, '
-                                    'mountains, lakes, bays. every guess has an '
-                                    'info dot that tells about the word.'
-                              : mode == GameMode.equations
-                              ? 'the daily of equations always uses fixed settings: '
-                                    '$equationDailyLength tiles, $equationDailyTries tries. '
-                                    'it is the same equation in every language.'
-                              : 'the daily of ${mode.label} always uses fixed '
-                                    'settings: five letters, '
-                                    '${mode.multi ? 'the words may share a letter (10% chance), ' : ''}'
-                                    '${dailyTriesOf(mode)} tries'
-                                    '${mode == GameMode.lockdown ? ', $dailyHearts hearts' : ''}.',
-                          key: const ValueKey('daily-note'),
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: c.onSurface.withValues(alpha: dimAlpha),
-                          ),
-                        ),
-                        if (mode == GameMode.themed && _showThemes)
-                          ..._themedChoices(c),
-                        // only the modes with several words have words that can
-                        // share letters
-                        if (mode.multi) ...[
-                          const SizedBox(height: 16),
-                          // a number, so the dot slider, low to high; the
-                          // note under it says what the chance means
-                          shareSlider(hints: false),
-                          const SizedBox(height: 8),
-                          Text(
-                            appState.share == 0
-                                ? 'the words never share a letter, as far as the '
-                                      'language allows.'
-                                : 'the chance that the words share a letter. '
-                                      'lower makes them more different.',
-                            key: const ValueKey('share-note'),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: c.onSurface.withValues(alpha: dimAlpha),
-                            ),
-                          ),
-                        ],
-                        if (mode == GameMode.mastermind) ...[
-                          const SizedBox(height: 16),
-                          const Caption('pool choice'),
-                          const SizedBox(height: 10),
-                          StepperChoice<bool>(
-                            key: const ValueKey('largest-choice'),
-                            semanticLabel: 'pool choice',
-                            items: const [
-                              (false, 'random', 'bigger pools are likelier'),
-                              (true, 'largest', 'always the biggest pool'),
-                            ],
-                            selected: appState.mastermindLargest,
-                            onChanged: (on) =>
-                                appState.setup(mastermindLargest: on),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            appState.mastermindLargest
-                                ? 'every reply keeps the most words, with no '
-                                      'chance in it, so it can be worked out. '
-                                      'ties go to the fewest greens, then yellows.'
-                                : 'a reply is drawn at random, the pools with '
-                                      'more words likelier.',
-                            key: const ValueKey('largest-note'),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: c.onSurface.withValues(alpha: dimAlpha),
-                            ),
-                          ),
-                        ],
-                        if (lang != null) ...[
-                          const SizedBox(height: 24),
-                          const Caption('difficulty'),
-                          const SizedBox(height: 10),
-                          // lockdown is judged by its hearts, with its tries fixed
-                          if (mode == GameMode.equations)
-                            DifficultyMatrix(
-                              key: const ValueKey('equations-matrix'),
-                              levels: equationTriesLevels,
-                              tries: appState.eqTries,
-                              length: appState.eqLength,
-                              lengths: equationLengths,
-                              lengthUnit: 'tiles',
-                              noun: 'equations',
-                              nounOne: 'equation',
-                              available: Equations.counts[appState.eqLength],
-                              onChanged: (t, n) =>
-                                  appState.setup(eqTries: t, eqLength: n),
-                            )
-                          else if (mode == GameMode.mastermind)
-                            DifficultyMatrix(
-                              key: const ValueKey('mastermind-matrix'),
-                              tries: 0,
-                              levels: const [('endless', 0)],
-                              length: length,
-                              lengths: lang.lengths,
-                              available: lang.counts[length],
-                              onChanged: (_, n) => appState.setup(length: n),
-                            )
-                          else if (mode == GameMode.blind)
-                            DifficultyMatrix(
-                              key: const ValueKey('blind-matrix'),
-                              tries: appState.blindTries,
-                              levels: blindTriesLevels,
-                              length: length,
-                              lengths: lang.lengths,
-                              available: lang.counts[length],
-                              onChanged: (t, n) =>
-                                  appState.setup(blindTries: t, length: n),
-                            )
-                          else if (mode == GameMode.lockdown)
-                            DifficultyMatrix(
-                              key: const ValueKey('hearts-matrix'),
-                              tries: appState.hearts,
-                              levels: [
-                                for (final (name, n) in lockdownHearts)
-                                  (name, n),
-                              ],
-                              unit: ('heart', 'hearts'),
-                              extra: '$lockdownTries tries, ',
-                              length: length,
-                              lengths: lang.lengths,
-                              available: lang.counts[length],
-                              onChanged: (h, n) =>
-                                  appState.setup(hearts: h, length: n),
-                            )
-                          else
-                            DifficultyMatrix(
-                              tries: appState.tries,
-                              length: length,
-                              lengths: mode == GameMode.themed
-                                  ? [
-                                      for (final n in lang.lengths)
-                                        if (Geography.counts.isEmpty ||
-                                            Geography.counts.containsKey(n))
-                                          n,
-                                    ]
-                                  : lang.lengths,
-                              noun: mode == GameMode.themed
-                                  ? 'place names'
-                                  : 'words',
-                              nounOne: mode == GameMode.themed
-                                  ? 'place name'
-                                  : 'word',
-                              available: mode == GameMode.themed
-                                  ? Geography.counts[length]
-                                  : lang.counts[length],
-                              onChanged: (t, n) =>
-                                  appState.setup(tries: t, length: n),
-                            ),
-                        ],
-                        // the two have no word to draw and no helper
-                        if (!mode.endless && !mode.isEquations) ...[
-                          const SizedBox(height: 24),
-                          const Caption('word draw'),
-                          const SizedBox(height: 10),
-                          // how the answer is drawn, in a swipe: the sigmoid curve,
-                          // every word equally, or by how common each word is. In
-                          // themed it is the same swiper with the places' values
-                          StepperChoice<Draw>(
-                            key: ValueKey(
-                              mode == GameMode.themed
-                                  ? 'draw-stepper-themed'
-                                  : 'draw-stepper',
-                            ),
-                            semanticLabel: 'word draw',
-                            items: mode == GameMode.themed
-                                ? const [
-                                    (
-                                      Draw.sigmoid,
-                                      'well known',
-                                      'the best known places about equally likely',
-                                    ),
-                                    (
-                                      Draw.equal,
-                                      'all places',
-                                      'every place equally likely',
-                                    ),
-                                  ]
-                                : [
-                                    for (final d in Draw.values)
-                                      (d, d.label, d.sub),
-                                  ],
-                            selected:
-                                mode == GameMode.themed &&
-                                    appState.draw == Draw.frequency
-                                ? Draw.sigmoid
-                                : appState.draw,
-                            onChanged: (d) => appState.setup(draw: d),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            mode == GameMode.themed
-                                ? (appState.draw == Draw.equal
-                                      ? 'any place of the database can be the answer, '
-                                            'small cities and minor rivers too.'
-                                      : 'the answer is a place most people know. any '
-                                            'place of the database is still a valid '
-                                            'guess.')
-                                : switch (appState.draw) {
-                                    Draw.sigmoid =>
-                                      'the commonest words are about equally likely, then '
-                                          'fewer and fewer, and almost none past the 3,500th. '
-                                          'the daily always draws this way.',
-                                    Draw.equal =>
-                                      'every word of the length is as likely as any other, '
-                                          'rare ones too. the daily always draws by the '
-                                          'curve.',
-                                    Draw.frequency =>
-                                      'common words come up far more often. the daily '
-                                          'always draws by the curve.',
-                                  },
-                            key: const ValueKey('draw-note'),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: c.onSurface.withValues(alpha: dimAlpha),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          Caption(
-                            mode == GameMode.blind ? 'colour logic' : 'helper',
-                          ),
-                          const SizedBox(height: 10),
-                          if (mode == GameMode.blind)
-                            StepperChoice<bool>(
-                              key: const ValueKey('assist-choice'),
-                              semanticLabel: 'colour logic',
-                              items: const [
-                                (true, 'on', 'marks what the counts settle'),
-                                (false, 'off', 'you mark everything'),
-                              ],
-                              selected: appState.blindAssist,
-                              onChanged: (on) =>
-                                  appState.setup(blindAssist: on),
-                            )
-                          else
-                            // the helper only shows in classic, so for the other modes
-                            // it is greyed: dimmed, and out of reach of touch and keys
-                            Opacity(
-                              key: const ValueKey('helper-fade'),
-                              opacity: _noHelper(mode) ? .38 : 1,
-                              child: AbsorbPointer(
-                                absorbing: _noHelper(mode),
-                                child: ExcludeFocus(
-                                  excluding: _noHelper(mode),
-                                  child: StepperChoice<Helper>(
-                                    semanticLabel: 'helper',
-                                    items: [
-                                      for (final h in Helper.values)
-                                        (h, h.label, h.sub),
-                                    ],
-                                    selected: appState.helper,
-                                    onChanged: (h) => appState.setup(helper: h),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          const SizedBox(height: 10),
-                          Text(
-                            mode == GameMode.blind
-                                ? (appState.blindAssist
-                                      ? 'the obvious is marked for you, on the keyboard and '
-                                            'the guesses, and you can only pencil colours that '
-                                            'can be true. everything is revealed when the game '
-                                            'ends.'
-                                      : 'nothing is marked for you and you can pencil any '
-                                            'colour on any letter. everything is revealed when '
-                                            'the game ends.')
-                                : mode == GameMode.themed
-                                ? 'the helper shows in classic and lockdown only. '
-                                      'everything is revealed when the game ends.'
-                                : mode.multi
-                                ? 'the helper shows in classic mode only. whatever you '
-                                      'choose, everything is revealed when the game ends.'
-                                : 'whatever you choose, everything is revealed when '
-                                      'the game ends.',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: c.onSurface.withValues(alpha: dimAlpha),
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 24),
-                        const Caption('play or solve'),
-                        const SizedBox(height: 10),
-                        // all replace the popup, so back from any is home
-                        Row(
-                          children: [
-                            Expanded(
-                              child: FilledButton(
-                                key: const ValueKey('settings-play'),
-                                onPressed:
-                                    mode == GameMode.themed &&
-                                        _theme != 'geography'
-                                    ? null
-                                    : () => Navigator.pushReplacementNamed(
-                                        context,
-                                        Routes.play,
-                                      ),
-                                child: const Text('play'),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: _themedOrBlind(mode)
-                                    ? null
-                                    : () => Navigator.pushReplacementNamed(
-                                        context,
-                                        Routes.solver,
-                                      ),
-                                child: const Text('open the solver'),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            key: const ValueKey('settings-learn'),
-                            icon: TablerIcon(
-                              'school',
-                              size: 18,
-                              color: c.primary,
-                            ),
-                            onPressed: () => Navigator.pushReplacementNamed(
-                              context,
-                              Routes.learn,
-                            ),
-                            label: const Text('learn: get better at guessing'),
-                          ),
-                        ),
-                        // every mode with an answer someone can make up has it;
-                        // the mastermind has none
-                        if (diyApplies(mode)) ...[
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              key: const ValueKey('settings-diy'),
-                              icon: TablerIcon(
-                                'gift',
-                                size: 18,
-                                color: c.primary,
-                              ),
-                              onPressed: () => Navigator.pushReplacementNamed(
-                                context,
-                                Routes.diy,
-                              ),
-                              label: Text(
-                                mode == GameMode.equations
-                                    ? 'diy: make an equation of your own'
-                                    : mode == GameMode.themed
-                                    ? 'diy: make a place of your own'
-                                    : mode.multi
-                                    ? 'diy: make four words of your own'
-                                    : 'diy: make a wordle of your own',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: shareSlider(hints: true),
                 ),
               ],
-            );
-          },
+              if (mode == GameMode.mastermind) ...[
+                gap,
+                StepperChoice<bool>(
+                  key: const ValueKey('largest-choice'),
+                  compact: true,
+                  caption: 'pool choice',
+                  semanticLabel: 'pool choice',
+                  items: const [
+                    (false, 'random', 'bigger pools likelier'),
+                    (true, 'largest', 'always the biggest pool'),
+                  ],
+                  selected: appState.mastermindLargest,
+                  onChanged: (on) => appState.setup(mastermindLargest: on),
+                ),
+              ],
+              if (lang != null) ...[gap, _difficulty(mode, lang, length)],
+              // the two have no word to draw and no helper
+              if (!mode.endless && !mode.isEquations) ...[
+                gap,
+                Row(
+                  children: [
+                    Expanded(child: _draw(mode)),
+                    const SizedBox(width: 8),
+                    Expanded(child: _helper(mode)),
+                  ],
+                ),
+              ],
+              gap,
+              // both replace the popup, so back from either is home
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton(
+                      key: const ValueKey('settings-play'),
+                      onPressed:
+                          mode == GameMode.themed && _theme != 'geography'
+                          ? null
+                          : () => _go(context, Routes.play),
+                      child: const Text('play'),
+                    ),
+                  ),
+                  // every mode with an answer someone can make up has it; the
+                  // mastermind has none
+                  if (diyApplies(mode)) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('settings-diy'),
+                        icon: TablerIcon('gift', size: 18, color: c.primary),
+                        onPressed: () => _go(context, Routes.diy),
+                        label: const Text('diy'),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// Replaces the popup with [route], so back from it is home.
+  void _go(BuildContext context, String route) {
+    try {
+      Navigator.pushReplacementNamed(context, route);
+    } catch (e) {
+      appLog.w('modes', 'could not open a page ${e.runtimeType}');
+    }
+  }
+
+  /// How the answer is drawn, as a small box: the sigmoid curve, every word
+  /// equally, or by how common each word is; in geography the places' two.
+  Widget _draw(GameMode mode) => StepperChoice<Draw>(
+    key: ValueKey(
+      mode == GameMode.themed ? 'draw-stepper-themed' : 'draw-stepper',
+    ),
+    inside: true,
+    narrow: true,
+    caption: 'word draw',
+    semanticLabel: 'word draw',
+    items: mode == GameMode.themed
+        ? const [
+            (Draw.sigmoid, 'well known', null),
+            (Draw.equal, 'all places', null),
+          ]
+        : [for (final d in Draw.values) (d, d.label, null)],
+    selected: mode == GameMode.themed && appState.draw == Draw.frequency
+        ? Draw.sigmoid
+        : appState.draw,
+    onChanged: (d) => appState.setup(draw: d),
+  );
+
+  /// The helper as a small box, or the colour logic in blind. The helper
+  /// shows in classic and lockdown only, so for the other modes it is greyed:
+  /// dimmed, and out of reach of touch and keys.
+  Widget _helper(GameMode mode) {
+    if (mode == GameMode.blind) {
+      return StepperChoice<bool>(
+        key: const ValueKey('assist-choice'),
+        inside: true,
+        narrow: true,
+        caption: 'colour logic',
+        semanticLabel: 'colour logic',
+        items: const [(true, 'on', null), (false, 'off', null)],
+        selected: appState.blindAssist,
+        onChanged: (on) => appState.setup(blindAssist: on),
+      );
+    }
+    final off = _noHelper(mode);
+    return Opacity(
+      key: const ValueKey('helper-fade'),
+      opacity: off ? .38 : 1,
+      child: AbsorbPointer(
+        absorbing: off,
+        child: ExcludeFocus(
+          excluding: off,
+          child: StepperChoice<Helper>(
+            key: const ValueKey('helper-stepper'),
+            inside: true,
+            narrow: true,
+            caption: 'helper',
+            semanticLabel: off ? 'helper, classic and lockdown only' : 'helper',
+            items: [for (final h in Helper.values) (h, h.label, null)],
+            selected: appState.helper,
+            onChanged: (h) => appState.setup(helper: h),
+          ),
         ),
       ),
     );
   }
 
+  /// The matrix's cells, shorter than on mode settings (26) so the sheet
+  /// fits 360x640 in quartet and relay race.
+  static const _cell = 22.0;
+
+  /// The compact difficulty matrix of the mode settings page, its cells 22.
+  Widget _difficulty(GameMode mode, Language lang, int length) {
+    switch (mode) {
+      case GameMode.equations:
+        return DifficultyMatrix(
+          compact: true,
+          cellHeight: _cell,
+          key: const ValueKey('equations-matrix'),
+          levels: equationTriesLevels,
+          tries: appState.eqTries,
+          length: appState.eqLength,
+          lengths: equationLengths,
+          lengthUnit: 'tiles',
+          noun: 'equations',
+          nounOne: 'equation',
+          available: Equations.counts[appState.eqLength],
+          onChanged: (t, n) => appState.setup(eqTries: t, eqLength: n),
+        );
+      case GameMode.mastermind:
+        return DifficultyMatrix(
+          compact: true,
+          cellHeight: _cell,
+          key: const ValueKey('mastermind-matrix'),
+          tries: 0,
+          levels: const [('endless', 0)],
+          length: length,
+          lengths: lang.lengths,
+          available: lang.counts[length],
+          onChanged: (_, n) => appState.setup(length: n),
+        );
+      case GameMode.blind:
+        return DifficultyMatrix(
+          compact: true,
+          cellHeight: _cell,
+          key: const ValueKey('blind-matrix'),
+          tries: appState.blindTries,
+          levels: blindTriesLevels,
+          length: length,
+          lengths: lang.lengths,
+          available: lang.counts[length],
+          onChanged: (t, n) => appState.setup(blindTries: t, length: n),
+        );
+      case GameMode.lockdown:
+        // lockdown is judged by its hearts, with its tries fixed
+        return DifficultyMatrix(
+          compact: true,
+          cellHeight: _cell,
+          key: const ValueKey('hearts-matrix'),
+          tries: appState.hearts,
+          levels: [for (final (name, n) in lockdownHearts) (name, n)],
+          unit: ('heart', 'hearts'),
+          extra: '$lockdownTries tries, ',
+          length: length,
+          lengths: lang.lengths,
+          available: lang.counts[length],
+          onChanged: (h, n) => appState.setup(hearts: h, length: n),
+        );
+      default:
+        final themed = mode == GameMode.themed;
+        return DifficultyMatrix(
+          compact: true,
+          cellHeight: _cell,
+          tries: appState.tries,
+          length: length,
+          lengths: themed
+              ? [
+                  for (final n in lang.lengths)
+                    if (Geography.counts.isEmpty ||
+                        Geography.counts.containsKey(n))
+                      n,
+                ]
+              : lang.lengths,
+          noun: themed ? 'place names' : 'words',
+          nounOne: themed ? 'place name' : 'word',
+          available: themed ? Geography.counts[length] : lang.counts[length],
+          onChanged: (t, n) => appState.setup(tries: t, length: n),
+        );
+    }
+  }
+
   /// Whether the theme choice is shown. Only geography can be played, so for now
   /// the themes (and the ones to come) are hidden; the code stays.
   static const _showThemes = false;
-
-  static bool _themedOrBlind(GameMode m) =>
-      m == GameMode.blind || m == GameMode.themed || m == GameMode.equations;
 
   static bool _noHelper(GameMode m) =>
       m.multi || m == GameMode.blind || m == GameMode.themed;

@@ -207,6 +207,53 @@ void main() {
     expect(opened.last, Routes.learnStyles);
   });
 
+  testWidgets('the solver is the last row of train, and opens the solver; '
+      'dimmed with no tap in blind, equations and geography (#379)', (
+    tester,
+  ) async {
+    // geography is learnt in english only, and has no solver either
+    expect(solverIn(GameMode.themed), isFalse);
+    for (final m in GameMode.loopFor('fr')) {
+      appState.setup(mode: m);
+      appState.setLearnMode(m);
+      final opened = await open(tester);
+      expect(appState.learnMode, m);
+      final row = find.byKey(const ValueKey('learn-card-solver'));
+      expect(row, findsOneWidget, reason: '$m');
+      final off = {
+        GameMode.blind,
+        GameMode.equations,
+        GameMode.themed,
+      }.contains(m);
+      expect(solverIn(m), !off, reason: '$m');
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      if (off) {
+        expect(opened, isNot(contains(Routes.solver)), reason: '$m');
+        expect(find.text('not for ${m.label}'), findsOneWidget, reason: '$m');
+      } else {
+        expect(opened.last, Routes.solver, reason: '$m');
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+    }
+  });
+
+  testWidgets('the solver waits for its step, and is there before learn', (
+    tester,
+  ) async {
+    appState.lex.veteran = false;
+    appState.stats.played = 0;
+    await open(tester);
+    expect(find.byKey(const ValueKey('learn-card-solver')), findsNothing);
+    appState.stats.played = 6;
+    await open(tester);
+    expect(find.byKey(const ValueKey('learn-card-solver')), findsOneWidget);
+    expect(find.byKey(const ValueKey('learn-card-free')), findsNothing);
+  });
+
   testWidgets('the how to play row opens the lesson of the mode', (
     tester,
   ) async {

@@ -41,7 +41,8 @@ void main() {
         findsOneWidget,
         reason: 'words are drawn by the curve by default',
       );
-      await tester.tapAt(const Offset(5, 5)); // the scrim closes it
+      // the sheet closes by its cross
+      await tester.tap(find.byKey(const ValueKey('sheet-close')));
       await tester.pumpAndSettle();
 
       // the playstyle and game modes boxes are as tall as play, and square
