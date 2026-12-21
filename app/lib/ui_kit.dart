@@ -1407,3 +1407,207 @@ class FlatCard extends StatelessWidget {
     );
   }
 }
+
+/// The height of a [DotSlider]'s track row.
+const dotSliderRowHeight = 28.0;
+
+/// A number setting on a line: the title at the left, the chosen label (bold)
+/// and its hint at the right, and under them a hairline track with a dot for
+/// every stop. The track and the dots up to the chosen stop are the accent, and
+/// a flat accent thumb, ringed by the page's colour, sits on the chosen one. A
+/// tap or a drag on the track picks the nearest stop. Greyed and still when not
+/// [enabled]: a tap anywhere then calls [onDisabledTap]. The track row is keyed
+/// `slider-$title`, each dot `slider-$title-dot-$i`, the thumb
+/// `slider-$title-thumb`.
+class DotSlider<T> extends StatelessWidget {
+  const DotSlider({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.selected,
+    required this.onChanged,
+    this.enabled = true,
+    this.onDisabledTap,
+  });
+
+  final String title;
+
+  /// Each stop: its value, its label and a hint (empty for none).
+  final List<(T, String, String)> items;
+  final T selected;
+  final ValueChanged<T> onChanged;
+  final bool enabled;
+  final VoidCallback? onDisabledTap;
+
+  /// How far the first and the last stop sit in from the sides.
+  static const inset = 14.0;
+  static const dotSize = 6.0;
+  static const thumbSize = 14.0;
+
+  int get _index {
+    final i = items.indexWhere((e) => e.$1 == selected);
+    return i < 0 ? 0 : i;
+  }
+
+  void _pick(int i) {
+    try {
+      final k = i.clamp(0, items.length - 1);
+      final value = items[k].$1;
+      if (value != selected) onChanged(value);
+    } catch (e) {
+      appLog.w('dot-slider', 'could not change the value: ${e.runtimeType}');
+    }
+  }
+
+  void _at(double dx, double width) {
+    if (items.length < 2) return;
+    final track = width - 2 * inset;
+    if (track <= 0) return;
+    final t = ((dx - inset) / track).clamp(0.0, 1.0);
+    _pick((t * (items.length - 1)).round());
+  }
+
+  void _tapDisabled() {
+    try {
+      onDisabledTap?.call();
+    } catch (e) {
+      appLog.w('dot-slider', 'could not tap while off: ${e.runtimeType}');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final tones = tonesOf(context);
+    if (items.isEmpty) return const SizedBox.shrink();
+    final idx = _index;
+    final it = items[idx];
+    final last = items.length - 1;
+    final dim = c.onSurface.withValues(alpha: dimAlpha);
+    final track = LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth.isFinite ? box.maxWidth : 200.0;
+        final w = (width - 2 * inset).clamp(0.0, double.infinity);
+        double xOf(int k) => inset + (last == 0 ? 0 : w * k / last);
+        final x = xOf(idx);
+        const mid = dotSliderRowHeight / 2;
+        return GestureDetector(
+          key: ValueKey('slider-$title'),
+          behavior: HitTestBehavior.opaque,
+          onTapDown: enabled ? (d) => _at(d.localPosition.dx, width) : null,
+          onHorizontalDragStart: enabled
+              ? (d) => _at(d.localPosition.dx, width)
+              : null,
+          onHorizontalDragUpdate: enabled
+              ? (d) => _at(d.localPosition.dx, width)
+              : null,
+          child: SizedBox(
+            width: width,
+            height: dotSliderRowHeight,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // the hairline track
+                Positioned(
+                  left: inset,
+                  width: w,
+                  top: mid - .5,
+                  height: 1,
+                  child: ColoredBox(color: tones.line),
+                ),
+                // the chosen part
+                Positioned(
+                  left: inset,
+                  width: x - inset,
+                  top: mid - 1,
+                  height: 2,
+                  child: ColoredBox(color: c.primary),
+                ),
+                for (var k = 0; k <= last; k++)
+                  Positioned(
+                    left: xOf(k) - dotSize / 2,
+                    top: mid - dotSize / 2,
+                    width: dotSize,
+                    height: dotSize,
+                    child: DecoratedBox(
+                      key: ValueKey('slider-$title-dot-$k'),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: k <= idx ? c.primary : tones.line,
+                      ),
+                    ),
+                  ),
+                // a flat thumb with no halo, ringed by the page so the dots
+                // beside it stand apart
+                Positioned(
+                  left: x - thumbSize / 2,
+                  top: mid - thumbSize / 2,
+                  width: thumbSize,
+                  height: thumbSize,
+                  child: DecoratedBox(
+                    key: ValueKey('slider-$title-thumb'),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: c.primary,
+                      boxShadow: [BoxShadow(color: c.surface, spreadRadius: 3)],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    final body = Opacity(
+      opacity: enabled ? 1 : .35,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                title,
+                style: TextStyle(fontSize: 11, letterSpacing: 1.5, color: dim),
+              ),
+              const Spacer(),
+              Text(
+                it.$2,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (it.$3.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                Text(it.$3, style: TextStyle(fontSize: 11, color: dim)),
+              ],
+            ],
+          ),
+          ExcludeSemantics(child: track),
+        ],
+      ),
+    );
+    final live = enabled && last > 0;
+    final labelled = Semantics(
+      container: true,
+      slider: true,
+      enabled: enabled,
+      label: title,
+      value: it.$2,
+      increasedValue: items[(idx + 1).clamp(0, last)].$2,
+      decreasedValue: items[(idx - 1).clamp(0, last)].$2,
+      onIncrease: live && idx < last ? () => _pick(idx + 1) : null,
+      onDecrease: live && idx > 0 ? () => _pick(idx - 1) : null,
+      child: body,
+    );
+    if (enabled) return labelled;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _tapDisabled,
+      child: AbsorbPointer(child: labelled),
+    );
+  }
+}

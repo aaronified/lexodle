@@ -12,6 +12,8 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/ui.dart' show FlagBadge;
+import 'package:lexodle/ui_kit.dart' show DotSlider;
+import 'package:lexodle/tonal.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -206,11 +208,20 @@ void main() {
         find.byWidgetPredicate((w) => w is SwipeChoice && w.title == title);
 
     Finder lineOf(String title) =>
-        find.byWidgetPredicate((w) => w is LineSlider && w.title == title);
+        find.byWidgetPredicate((w) => w is DotSlider && w.title == title);
 
     String chosen(WidgetTester tester, String title) {
       final w = tester.widget(swipeOf(title)) as dynamic;
       return w.items.firstWhere((e) => e.$1 == w.selected).$2 as String;
+    }
+
+    /// Picks stop [index] of a slider by a tap on its dot.
+    Future<void> sliderTo(WidgetTester tester, String title, int index) async {
+      final dot = find.byKey(ValueKey('slider-$title-dot-$index'));
+      await tester.ensureVisible(dot);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getCenter(dot));
+      await tester.pumpAndSettle();
     }
 
     /// Drives a control by the old pill's name: a swiper by its chevrons, one
@@ -225,10 +236,7 @@ void main() {
           (e) => (e as dynamic).$1 == int.parse(name),
         );
         expect(i, isNonNegative, reason: 'length $name is offered');
-        tester
-            .widget<Slider>(find.byKey(const ValueKey('slider-length')))
-            .onChanged!(i.toDouble());
-        await tester.pumpAndSettle();
+        await sliderTo(tester, 'length', i);
         return;
       }
       final labels = swipes[group]!;
@@ -255,18 +263,8 @@ void main() {
       return chosen(tester, group) == name;
     }
 
-    Future<void> sliderTo(WidgetTester tester, String title, int index) async {
-      tester.widget<Slider>(find.byKey(ValueKey('slider-$title'))).onChanged!(
-        index.toDouble(),
-      );
-      await tester.pumpAndSettle();
-    }
-
     bool sliderOn(WidgetTester tester, String title) =>
-        tester
-            .widget<Slider>(find.byKey(ValueKey('slider-$title')))
-            .onChanged !=
-        null;
+        (tester.widget(lineOf(title)) as dynamic).enabled as bool;
 
     /// Presses create: the link is made, copied, and shown in a dialog.
     Future<void> make(WidgetTester tester) async {
@@ -562,6 +560,82 @@ void main() {
       expect(p.limit, const Duration(minutes: 1));
       expect(p.draw, Draw.equal);
       expect(linkOf(tester), isNot(contains('&d=')));
+    });
+
+    BoxDecoration tileDeco(WidgetTester tester, int i) =>
+        tester
+                .widget<Container>(find.byKey(ValueKey('diy-tile-$i')))
+                .decoration!
+            as BoxDecoration;
+
+    Border edgeOf(WidgetTester tester, int i) =>
+        tileDeco(tester, i).border! as Border;
+
+    testWidgets('the tiles take the game tile\'s edges (#334)', (tester) async {
+      await open(tester);
+      final ctx = tester.element(find.byKey(const ValueKey('diy-tile-0')));
+      final c = Theme.of(ctx).colorScheme;
+      final tones = tonesOf(ctx);
+      await typeWord(tester, 'cra');
+      await tester.pump();
+      // a letter: a faint 1.5 px edge
+      expect(edgeOf(tester, 0).top.color, tones.faint);
+      expect(edgeOf(tester, 0).top.width, 1.5);
+      // the cursor: a 2 px ink edge with its glow
+      expect(edgeOf(tester, 3).top.color, c.onSurface);
+      expect(edgeOf(tester, 3).top.width, 2);
+      expect(tileDeco(tester, 3).boxShadow, isNotEmpty);
+      // an empty slot: a 1 px line
+      expect(edgeOf(tester, 4).top.color, tones.line);
+      expect(edgeOf(tester, 4).top.width, 1);
+      expect(tileDeco(tester, 4).boxShadow, isNull);
+      expect(tileDeco(tester, 0).borderRadius, BorderRadius.circular(3));
+      // a word not in the list goes red, edges and letters
+      await typeWord(tester, 'ii');
+      await tester.pump();
+      expect(edgeOf(tester, 0).top.color, c.error);
+      expect(edgeOf(tester, 0).top.width, 1.5);
+      final letter = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const ValueKey('diy-tile-0')),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(letter.style!.color, c.error);
+    });
+
+    testWidgets('a quartet keeps the fade of the words not being typed', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapPill(tester, 'board-quartet');
+      final ctx = tester.element(find.byKey(const ValueKey('diy-tile-0')));
+      final line = tonesOf(ctx).line;
+      expect(edgeOf(tester, 1).top.color, line);
+      final other =
+          tester
+                  .widget<Container>(find.byKey(const ValueKey('diy-tile-1-1')))
+                  .decoration!
+              as BoxDecoration;
+      expect((other.border! as Border).top.color, line.withValues(alpha: .5));
+    });
+
+    testWidgets('the swipers and the language box take the stepper look', (
+      tester,
+    ) async {
+      await open(tester);
+      for (final t in swipes.keys) {
+        expect((tester.widget(swipeOf(t)) as SwipeChoice).filled, isTrue);
+        expect(find.byKey(ValueKey('swipe-$t-dots')), findsOneWidget);
+      }
+      expect(
+        tester.widget<DropdownBox>(find.byType(DropdownBox)).filled,
+        isTrue,
+      );
+      for (final t in ['length', 'tries', 'hearts']) {
+        expect(lineOf(t), findsOneWidget);
+      }
+      expect(find.byType(Slider), findsNothing);
     });
 
     testWidgets('a word that is not in the word list makes no puzzle', (

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/diy_controls.dart';
+import 'package:lexodle/main.dart' show buildTheme;
+import 'package:lexodle/stepper_choice.dart' show StepperDots;
+import 'package:lexodle/tonal.dart';
+import 'package:lexodle/ui.dart' show radiusContainer;
 
 const _items = <(String, String)>[
   ('a', 'alpha'),
@@ -177,5 +181,100 @@ void main() {
     expect(find.text('language'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('dropdown-language')));
     expect(taps, 1);
+  });
+
+  testWidgets("filled: the stepper's box, chevrons and dots (#334)", (t) async {
+    String sel = 'b';
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 170,
+              child: StatefulBuilder(
+                builder: (context, set) => SwipeChoice<String>(
+                  title: 'rules',
+                  items: _items,
+                  selected: sel,
+                  filled: true,
+                  onChanged: (v) => set(() => sel = v),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final ctx = t.element(find.byType(SwipeChoice<String>));
+    final box = t.widget<Container>(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('swipe-rules')),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    final deco = box.decoration! as BoxDecoration;
+    expect(deco.color, tonesOf(ctx).s1);
+    expect(deco.border, isNull);
+    expect(deco.borderRadius, BorderRadius.circular(radiusContainer));
+    expect(t.getSize(find.byKey(const ValueKey('swipe-rules'))).height, 58);
+    expect(find.byIcon(Icons.chevron_left), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    final dots = find.byKey(const ValueKey('swipe-rules-dots'));
+    expect(t.widget<StepperDots>(dots).count, 4);
+    expect(t.widget<StepperDots>(dots).index, 1);
+    expect(t.widget<StepperDots>(dots).small, isTrue);
+    // the dots sit under the value, inside the box
+    final value = t.getRect(find.text('beta'));
+    final dotsRect = t.getRect(dots);
+    expect(dotsRect.top, greaterThan(value.bottom));
+    expect(
+      dotsRect.bottom,
+      lessThan(t.getRect(find.byKey(const ValueKey('swipe-rules'))).bottom),
+    );
+    await t.tap(find.byKey(const ValueKey('swipe-rules-next')));
+    await t.pumpAndSettle();
+    expect(sel, 'c');
+    expect(t.widget<StepperDots>(dots).index, 2);
+    // at the end the chevron dims
+    await t.tap(find.byKey(const ValueKey('swipe-rules-next')));
+    await t.pumpAndSettle();
+    final next = t.widget<Icon>(find.byIcon(Icons.chevron_right));
+    expect(next.color!.a, closeTo(.38, .01));
+  });
+
+  testWidgets("filled dropdown box: the stepper's box", (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: Scaffold(
+          body: DropdownBox(
+            title: 'language',
+            filled: true,
+            child: const Text('en'),
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+    final ctx = t.element(find.byType(DropdownBox));
+    final deco =
+        t
+                .widget<Container>(
+                  find
+                      .descendant(
+                        of: find.byKey(const ValueKey('dropdown-language')),
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration;
+    expect(deco.color, tonesOf(ctx).s1);
+    expect(deco.border, isNull);
+    final caption = t.widget<Text>(find.text('language'));
+    expect(caption.style!.color, Theme.of(ctx).colorScheme.onSurfaceVariant);
   });
 }

@@ -18,7 +18,9 @@ import 'routes.dart';
 import 'share_text.dart';
 import 'typing_keys.dart';
 import 'settings_button.dart';
+import 'tonal.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show DotSlider;
 import 'words.dart';
 
 /// A wordle of one's own: the word, the language and the tries, in a link.
@@ -555,10 +557,17 @@ class _DiyPageState extends State<DiyPage> {
     ];
   }
 
+  /// A word's tiles, 38 across at radius 3, with the game tile's edges: an
+  /// empty slot a 1 px line (at half strength in a word not being typed), a
+  /// letter a 1.5 px faint edge, the cursor a 2 px ink edge with its glow, and
+  /// a word not in the list red, its letters and edges.
   Widget _tiles(ColorScheme c, int b) {
     final w = _words[b];
     final shown = _length;
     final on = b == _active;
+    final tones = tonesOf(context);
+    final dark = c.brightness == Brightness.dark;
+    final bad = _problem(b) != null;
     return InkWell(
       key: ValueKey('diy-word-$b'),
       onTap: () => setState(() => _active = b),
@@ -569,29 +578,47 @@ class _DiyPageState extends State<DiyPage> {
           runSpacing: 4,
           children: [
             for (var i = 0; i < shown; i++)
-              Container(
-                key: ValueKey(b == 0 ? 'diy-tile-$i' : 'diy-tile-$b-$i'),
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: on && i == w.length
-                        ? c.primary
-                        : i < w.length
-                        ? c.onSurface
-                        : c.onSurface.withValues(alpha: on ? .5 : .25),
-                    width: on && i == w.length ? 2 : 1,
-                  ),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                child: Text(
-                  i < w.length ? faceOf(w[i]) : '',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+              Builder(
+                builder: (context) {
+                  final cursor = on && i == w.length;
+                  final letter = i < w.length;
+                  final red = bad && letter;
+                  final (Color edge, double width) = cursor
+                      ? (c.onSurface, 2)
+                      : red
+                      ? (c.error, 1.5)
+                      : letter
+                      ? (tones.faint, 1.5)
+                      : (on ? tones.line : tones.line.withValues(alpha: .5), 1);
+                  return Container(
+                    key: ValueKey(b == 0 ? 'diy-tile-$i' : 'diy-tile-$b-$i'),
+                    width: 38,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: edge, width: width),
+                      borderRadius: BorderRadius.circular(3),
+                      boxShadow: cursor
+                          ? [
+                              BoxShadow(
+                                color: c.onSurface.withValues(
+                                  alpha: dark ? .38 : .24,
+                                ),
+                                blurRadius: dark ? 6 : 5,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Text(
+                      letter ? faceOf(w[i]) : '',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: red ? c.error : null,
+                      ),
+                    ),
+                  );
+                },
               ),
           ],
         ),
@@ -603,6 +630,7 @@ class _DiyPageState extends State<DiyPage> {
     key: const ValueKey('diy-language'),
     child: DropdownBox(
       title: 'language',
+      filled: true,
       onTap: () {
         if (lang != null) _pickLanguage();
       },
@@ -653,6 +681,7 @@ class _DiyPageState extends State<DiyPage> {
                             ],
                             selected: _board,
                             onChanged: _pickBoard,
+                            filled: true,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -665,6 +694,7 @@ class _DiyPageState extends State<DiyPage> {
                             ],
                             selected: _lockdown,
                             onChanged: _pickRules,
+                            filled: true,
                           ),
                         ),
                       ],
@@ -682,6 +712,7 @@ class _DiyPageState extends State<DiyPage> {
                             ],
                             selected: _seconds,
                             onChanged: (s) => setState(() => _seconds = s),
+                            filled: true,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -694,19 +725,20 @@ class _DiyPageState extends State<DiyPage> {
                             ],
                             selected: _geography,
                             onChanged: _pickSource,
+                            filled: true,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 14),
-                    LineSlider<int>(
+                    DotSlider<int>(
                       title: 'length',
                       items: [for (final n in _lengths) (n, '$n', '')],
                       selected: _length,
                       onChanged: _pickLength,
                     ),
                     const SizedBox(height: 12),
-                    LineSlider<int>(
+                    DotSlider<int>(
                       title: 'tries',
                       items: _triesItems,
                       selected: _triesItems.any((i) => i.$1 == _tries)
@@ -715,7 +747,7 @@ class _DiyPageState extends State<DiyPage> {
                       onChanged: (t) => setState(() => _tries = t),
                     ),
                     const SizedBox(height: 12),
-                    LineSlider<int>(
+                    DotSlider<int>(
                       title: 'hearts',
                       items: [
                         for (final (name, n) in lockdownHearts) (n, '$n', name),
