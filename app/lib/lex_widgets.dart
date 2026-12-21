@@ -468,7 +468,7 @@ class _HintHoldRowState extends State<HintHoldRow>
                             const SizedBox(height: 2),
                             Text(
                               sub,
-                              style: TextStyle(fontSize: 11, color: dim),
+                              style: TextStyle(fontSize: 13, color: dim),
                             ),
                           ],
                         ),

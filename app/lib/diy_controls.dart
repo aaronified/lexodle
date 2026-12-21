@@ -197,13 +197,13 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
                 ? Icon(
                     next ? Icons.chevron_right : Icons.chevron_left,
                     size: chooserIconSize,
-                    color: c.onSurface.withValues(alpha: enabled ? 1 : .38),
+                    color: enabled ? c.onSurface : disabledArrowColor(c),
                   )
                 : Text(
                     next ? '›' : '‹',
                     style: TextStyle(
                       fontSize: 20,
-                      color: c.onSurface.withValues(alpha: enabled ? 1 : .35),
+                      color: enabled ? c.onSurface : disabledArrowColor(c),
                     ),
                   ),
           ),

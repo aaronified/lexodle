@@ -43,8 +43,8 @@ class SettingsButton extends StatelessWidget {
     );
     if (!floating) return button;
     return Container(
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(
         color: tonesOf(context).s1,
         shape: BoxShape.circle,
