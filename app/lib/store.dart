@@ -28,6 +28,8 @@ import 'gesture_tips.dart';
 import 'modes.dart';
 import 'playstyle.dart';
 import 'saved_words.dart';
+import 'share_link.dart'
+    show LinkSender, LinkSenders, newSenderId, senderIdLength;
 import 'words.dart';
 import 'wiktionary.dart' show WordInfo;
 
@@ -4588,6 +4590,55 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// The id this install signs the links it shares with (#284): made once,
+  /// at the first share, and kept. Not backed up, never logged.
+  String get senderId {
+    final kept = _senderId;
+    if (kept != null) return kept;
+    final id = _senderId = newSenderId();
+    try {
+      _w('senderId', _prefs?.setString('senderId', id));
+    } catch (e) {
+      appLog.w('share', 'could not save the sender id: ${e.runtimeType}');
+    }
+    return id;
+  }
+
+  String? _senderId;
+
+  /// The senders of the shared links opened on this phone, by game (see
+  /// share_link.dart). Not backed up, never logged.
+  LinkSenders linkSenders = LinkSenders();
+
+  /// Keeps [sender] as one who sent the game [key] (a link was opened).
+  void addLinkSender(String key, LinkSender sender) {
+    try {
+      linkSenders.add(key, sender, DateTime.now().millisecondsSinceEpoch);
+      _w(
+        'linkSenders',
+        _prefs?.setString('linkSenders', jsonEncode(linkSenders.toJson())),
+      );
+    } catch (e) {
+      appLog.w('share', 'could not keep a sender: ${e.runtimeType}');
+    }
+  }
+
+  void _readLinkSenders(SharedPreferences p) {
+    _senderId = null;
+    linkSenders = LinkSenders();
+    try {
+      final id = p.getString('senderId');
+      if (id != null && id.length == senderIdLength) _senderId = id;
+      final raw = p.getString('linkSenders');
+      if (raw == null) return;
+      linkSenders = LinkSenders.fromJson(jsonDecode(raw))
+        ..prune(DateTime.now().millisecondsSinceEpoch);
+    } catch (e) {
+      appLog.w('share', 'the senders could not be read: ${e.runtimeType}');
+      linkSenders = LinkSenders();
+    }
+  }
+
   void _readProfile(SharedPreferences p) {
     final raw = p.getString('profile');
     if (raw == null) return;
@@ -5156,6 +5207,7 @@ class AppState extends ChangeNotifier {
       _readMyDailies(p);
       _readTodayView(p);
       _readProfile(p);
+      _readLinkSenders(p);
       // the achievements were changed to levels: once, work them all out again
       // from the games kept. The flag is kept with the rest; without it (a
       // first start of this version, or it was lost) it is done again.

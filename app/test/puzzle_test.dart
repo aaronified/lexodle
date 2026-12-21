@@ -9,6 +9,7 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
 import 'package:lexodle/puzzle.dart';
 import 'package:lexodle/routes.dart';
+import 'package:lexodle/share_link.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,7 +81,10 @@ void main() {
       expect(p('l=en&m=classic&n=5&t=0&w=$h'), isNull, reason: 'tries');
       expect(p('l=en&m=classic&n=5&t=2&w=$h&g=crane.slate.audio'), isNull);
       expect(p('l=en&m=classic&n=5&t=6&w=$h&g=cran'), isNull, reason: 'length');
-      expect(p('l=en&m=classic&d=2026-10-24'), isNull, reason: 'no day links');
+      // a daily is named by its date alone (#284)
+      expect(p('l=en&m=classic&d=2026-10-24')!.date, '2026-10-24');
+      expect(p('l=en&m=classic&d=2026-1-24'), isNull, reason: 'odd date');
+      expect(p('l=en&m=classic&d=someday'), isNull, reason: 'no date');
     });
   });
 
@@ -257,7 +261,7 @@ void main() {
     });
 
     testWidgets(
-      'the share menu copies the puzzle hashed, or with the guesses',
+      'the share sheet copies the text and the link, without squares',
       (tester) async {
         final bank = await english(tester);
         final answer = bank.answers(5)[200];
@@ -291,7 +295,7 @@ void main() {
         );
         // nothing is shared while the game is played: the link would carry
         // the answer, hashed
-        expect(find.byKey(const ValueKey('share-puzzle')), findsNothing);
+        expect(find.byKey(const ValueKey('share-result')), findsNothing);
         for (final w in ['crane', answer]) {
           for (final ch in w.split('')) {
             await tester.sendKeyEvent(_key(ch), character: ch);
@@ -299,34 +303,33 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.enter);
           await tester.pumpAndSettle();
         }
-        await tester.tap(find.byKey(const ValueKey('share-puzzle')));
+        // the end sheet's share opens the sheet; copy sends the text and the
+        // link (#284)
+        await tester.ensureVisible(find.byKey(const ValueKey('share-result')));
+        await tester.tap(find.byKey(const ValueKey('share-result')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('share-word')));
+        await tester.tap(find.byKey(const ValueKey('share-copy')));
         await tester.pump();
-        expect(find.text('link copied'), findsOneWidget);
+        expect(find.text('copied'), findsOneWidget);
         expect(copied, isNot(contains(answer)), reason: 'the word is hashed');
+        expect(copied, isNot(contains('crane')), reason: 'the guesses hidden');
         expect(copied, contains(wordHash(answer)));
         expect(copied, isNot(contains('&g=')));
-        expect(
-          Puzzle.parse(
-            uriOf(
-              Puzzle.parse(
-                Uri.parse(copied!.substring(copied!.indexOf('#') + 1)),
-              )!,
-            ),
-          )!.answersIn(bank),
-          [answer],
-        );
-        // with the guesses, they go in plain
-        await tester.tap(find.byKey(const ValueKey('share-puzzle')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('share-guesses')));
-        await tester.pump();
-        expect(copied, contains('&g=crane.$answer'));
+        for (final square in ['🟩', '🟨', '⬜', '⬛']) {
+          expect(copied, isNot(contains(square)), reason: 'no squares');
+        }
+        final link = Uri.parse(copied!.substring(copied!.indexOf('#') + 1));
+        expect(Puzzle.parse(uriOf(Puzzle.parse(link)!))!.answersIn(bank), [
+          answer,
+        ]);
+        // the link carries the sender, and the guesses, hidden
+        final sender = LinkSender.parse(link.queryParameters)!;
+        expect(sender.guesses, ['crane', answer]);
+        expect(sender.id, appState.senderId);
       },
     );
 
-    testWidgets('an ordinary game can be shared once over, a daily cannot', (
+    testWidgets('a game can be shared once over, not while it is played', (
       tester,
     ) async {
       final bank = await english(tester);
@@ -340,7 +343,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byKey(const ValueKey('share-puzzle')), findsNothing);
+      expect(find.byKey(const ValueKey('share-result')), findsNothing);
       final answer =
           (tester.state(find.byType(GamePage)) as dynamic).answer as String;
       for (final ch in answer.split('')) {
@@ -348,7 +351,7 @@ void main() {
       }
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('share-puzzle')), findsOneWidget);
+      expect(find.byKey(const ValueKey('share-result')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         MaterialApp(
@@ -357,7 +360,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byKey(const ValueKey('share-puzzle')), findsNothing);
+      expect(find.byKey(const ValueKey('share-result')), findsNothing);
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         MaterialApp(
@@ -369,7 +372,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byKey(const ValueKey('share-puzzle')), findsNothing);
+      expect(find.byKey(const ValueKey('share-result')), findsNothing);
     });
   });
 }
