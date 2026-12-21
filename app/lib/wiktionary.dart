@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -8,6 +9,8 @@ import 'package:http/http.dart' as http;
 import 'net_retry.dart';
 import 'root_meaning.dart' show rootsOf;
 import 'update_check.dart' show appVersion;
+import 'word_cache.dart';
+import 'word_cache_disk.dart';
 
 import 'app_log.dart';
 import 'wikt/ca.dart';
@@ -699,6 +702,22 @@ class Wiktionary {
   /// waits for the one before it.
   static Future<void> _tail = Future.value();
 
+  /// The entries found lately, kept on the device for seven days (see
+  /// [WordCache]), so the end screen and the history open them again without
+  /// a lookup, offline too. Null where nothing is kept (the web, and the tests
+  /// unless one puts a cache here).
+  static WordCache? store = _defaultStore();
+
+  static WordCache? _defaultStore() {
+    try {
+      final s = defaultWordCacheStorage();
+      return s == null ? null : WordCache(s);
+    } catch (e) {
+      appLog.w('wikt-cache', 'no storage: ${e.runtimeType}');
+      return null;
+    }
+  }
+
   /// Forgets every lookup and the queue, for tests that each need a clean
   /// start (a test that ends with a lookup unfinished would hold up the next).
   @visibleForTesting
@@ -728,13 +747,22 @@ class Wiktionary {
   /// Looks [word] up in the [section] language heading (English name, e.g.
   /// "French"). Returns null when Wiktionary has no entry in that language;
   /// throws on network failure (which is not remembered, so asking again
-  /// tries again). Asking twice for the same word shares one lookup.
+  /// tries again). Asking twice for the same word shares one lookup. An entry
+  /// found in the last seven days comes from the device ([store]) instead.
   Future<WordInfo?> lookup(String word, String lang, String section) {
     final key = '${editionOf(lang).host}:$lang:$word';
     final hit = _cache[key];
     if (hit != null) return hit;
-    final run = _tail.then((_) => _fetch(word, lang, section));
-    _tail = run.then<void>((_) {}, onError: (_) {});
+    final store = Wiktionary.store;
+    final run = store == null
+        ? _queued(word, lang, section)
+        : store.get(key).then((kept) async {
+            if (kept != null) return kept;
+            final info = await _queued(word, lang, section);
+            // only an entry found is kept: no entry is asked again next time
+            if (info != null) unawaited(store.put(key, info));
+            return info;
+          });
     // a failure must not stay in the cache; this listener also means nobody
     // has to await a lookup started ahead of time for its error to be handled
     run.then<void>(
@@ -744,6 +772,13 @@ class Wiktionary {
       },
     );
     return _cache[key] = run;
+  }
+
+  /// Fetches [word] once the lookup before it is over (one at a time).
+  Future<WordInfo?> _queued(String word, String lang, String section) {
+    final run = _tail.then((_) => _fetch(word, lang, section));
+    _tail = run.then<void>((_) {}, onError: (_) {});
+    return run;
   }
 
   /// How long a failed prefetch waits before it tries again, one wait for each

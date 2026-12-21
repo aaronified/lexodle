@@ -22,6 +22,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   prefetchDefinitions = false;
   // a failed lookup made ahead of time is not tried again in a test
   Wiktionary.prefetchRetries = const [];
+  // nothing is kept on the disk between tests (a test that wants the cache
+  // puts one of its own)
+  Wiktionary.store = null;
   analyseWhilePlaying = false;
   analyseOffMainThread = false;
   showWhatsNew = false;
