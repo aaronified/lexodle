@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Languages: "choose languages" shows the flags still to add
+  The row that ends every language popup had an empty tile (its plus icon was missing). It now shows up to four flags of the languages not ticked yet, the first four in the switcher order, one flag per language (gb for english, br for portuguese): four in two rows, three as two over one, two side by side, one at full size, and the world icon once every language is ticked. It changes only when a language is ticked or unticked (#335).
+
+- Flags are a little bigger everywhere, drawn as icons
+  A flag's size is now its height, as an icon's is, with 2 dp corners, so every flag grows by about 15%: 22 high in the language popup and the chooser, 24 in the first run, 20 on the home bar and achievements, 16 in game headers and pages, 14 on the language pill and the you tab. Flags stay the app's own vector flags; the unused emoji fallback is gone (#335).
+
 - Docs: screenshots retaken for 0.17.12
   Every readme screenshot and the hero are retaken from the current app: the learn tab with its caption, mode settings on one screen with the ringed cell and compact sliders, the history and playstyle with chips in a row and locked styles, sliders that wrap, the shorter keyboard, the dates on a daily, and the achievements list. The quartet has one board solved, so its played letters show grey on the keyboard; the blind game has a 0 · 0 guess whose settled tiles carry the white dot; the shared game's word card shows a meaning. The alt text of the learn tab, mode settings, history, choose your dailies, playstyle, quartet, blind and share pictures says what they now show.
 

@@ -551,51 +551,46 @@ Color onColor(ColorScheme c, Color bg) {
   return bg.computeLuminance() > .35 ? dark : light;
 }
 
-/// A language's flag: an emoji, or `svg:<name>` for one drawn in assets/flags
-/// (the Catalan senyera has no emoji).
+/// A language's flag, drawn as an icon from assets/flags: `svg:<name>`, or
+/// `svg:<a>+<b>` for a language that merges two variants. Like an icon, [size]
+/// is the flag's height; its width follows the flag (36:26, the catalan 3:2),
+/// with 2 dp corners. Anything else draws an empty box of the same size.
 class FlagBadge extends StatelessWidget {
   const FlagBadge(this.flag, {super.key, this.size = 20});
   final String flag;
   final double size;
 
+  /// Width over height of the flag drawn in assets/flags/[name].svg.
+  static double aspect(String name) => name == 'ca' ? 1.5 : 36 / 26;
+
   @override
   Widget build(BuildContext context) {
-    if (flag.isEmpty) return SizedBox(width: size * 1.4, height: size);
-    return SizedBox(
-      width: size * 1.4,
-      height: size,
-      child: Center(
-        child: flag.startsWith('svg:')
-            ? _svgFlags(flag.substring(4))
-            : Text(flag, style: TextStyle(fontSize: size * .9, height: 1)),
-      ),
-    );
-  }
-
-  /// One flag, or two (`gb+us`) side by side, each cropped to its half, for a
-  /// language that merges two variants.
-  Widget _svgFlags(String names) {
-    Widget one(String name, Alignment half, {bool crop = false}) {
-      final flag = SvgPicture.asset(
-        'assets/flags/$name.svg',
-        width: size * 1.3,
-        height: size * 0.87,
-      );
-      return crop
-          ? ClipRect(
-              child: Align(alignment: half, widthFactor: .5, child: flag),
-            )
-          : flag;
+    if (!flag.startsWith('svg:')) {
+      return SizedBox(width: size * aspect(''), height: size);
     }
-
-    final parts = names.split('+');
-    if (parts.length != 2) return one(names, Alignment.center);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        one(parts[0], Alignment.centerLeft, crop: true),
-        one(parts[1], Alignment.centerRight, crop: true),
-      ],
+    final parts = flag.substring(4).split('+');
+    final width = size * aspect(parts.first);
+    Widget one(String name) =>
+        SvgPicture.asset('assets/flags/$name.svg', width: width, height: size);
+    // two flags side by side, each cropped to its half
+    Widget half(String name, Alignment side) => ClipRect(
+      child: Align(alignment: side, widthFactor: .5, child: one(name)),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(2),
+      child: SizedBox(
+        width: width,
+        height: size,
+        child: parts.length == 2
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  half(parts[0], Alignment.centerLeft),
+                  half(parts[1], Alignment.centerRight),
+                ],
+              )
+            : one(parts.first),
+      ),
     );
   }
 }

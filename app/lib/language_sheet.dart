@@ -39,11 +39,66 @@ List<ChoiceItem<String>> languageItems(
 /// of the sliders are ticked.
 GroupRow languagesFooter(BuildContext context) => GroupRow(
   key: const ValueKey('choose-languages'),
-  leading: const TonalTile('plus'),
+  leading: const LanguagesCollage(),
   title: const Text('choose languages'),
   subtitle: const Text('tick the ones in the switchers'),
   onTap: () => showLanguagesChooser(context),
 );
+
+/// The flags of the first four languages not ticked yet, in the order of the
+/// switchers (languages.json): one flag per language, the first of a merged
+/// pair (gb for gb+us).
+List<String> collageFlags(List<Language> langs, Iterable<String> ticked) => [
+  for (final l in langs)
+    if (!ticked.contains(l.code)) l.flag.split('+').first,
+].take(4).toList();
+
+/// The tile of "choose languages": a hint of what the chooser adds. Four flags
+/// 12.5 dp high in two rows, three as two over one, two side by side, one at
+/// the size of a popup row's flag, and the world icon when every language is
+/// ticked. It changes only when a language is ticked or unticked.
+class LanguagesCollage extends StatelessWidget {
+  const LanguagesCollage({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: appState,
+    builder: (context, _) {
+      var flags = const <String>[];
+      try {
+        flags = collageFlags(
+          WordBank.loadedLanguages ?? const [],
+          appState.playLangs,
+        );
+      } catch (e) {
+        appLog.w('language', 'collage failed ${e.runtimeType}');
+      }
+      Widget cell(String f) => FlagBadge(f, size: 12.5);
+      Widget row(Iterable<String> fs) => Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 2,
+        children: [for (final f in fs) cell(f)],
+      );
+      final Widget child = switch (flags.length) {
+        0 => TablerIcon(
+          'world',
+          size: 22,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        1 => FlagBadge(flags.first, size: 22),
+        2 => row(flags),
+        _ => Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 2,
+          children: [row(flags.take(2)), row(flags.skip(2))],
+        ),
+      };
+      return LeadTile(
+        KeyedSubtree(key: const ValueKey('languages-collage'), child: child),
+      );
+    },
+  );
+}
 
 /// The one language picker, a sheet like every other: a row per language.
 /// Tapping one closes it with that language's code; back, or a tap outside,
