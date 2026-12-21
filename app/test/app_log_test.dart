@@ -134,6 +134,46 @@ void main() {
     });
   });
 
+  group('on the web', () {
+    tearDown(() => PlatformBackupFiles.browserDownload = filePickerDownload);
+
+    test('an export is a browser download of the text file', () async {
+      final got = <(String, Uint8List, String)>[];
+      PlatformBackupFiles.browserDownload = (name, bytes, mime) async =>
+          got.add((name, bytes, mime));
+      final log = AppLog(files: const PlatformBackupFiles(web: true));
+      log.i('x', 'on the web');
+      final run = await log.export(now: DateTime(2026, 12, 21, 9, 30));
+      expect(run, 'lexodle-log-run-2026-12-21T0930.txt');
+      expect(got, hasLength(1));
+      expect(got.single.$1, run);
+      expect(got.single.$3, 'text/plain');
+      expect(utf8.decode(got.single.$2), contains('x: on the web'));
+      final all = await log.export(everything: true);
+      expect(all, startsWith('lexodle-log-all-'));
+      expect(got.last.$1, all);
+    });
+
+    test('a download the browser refuses is logged by its type', () async {
+      PlatformBackupFiles.browserDownload = (name, bytes, mime) async =>
+          throw StateError('blocked');
+      final log = AppLog(files: const PlatformBackupFiles(web: true));
+      expect(await log.export(), isNull);
+      expect(log.session, contains('could not export the log: StateError'));
+      expect(log.session, isNot(contains('blocked')));
+    });
+
+    test('the web keeps no copy in app storage', () async {
+      PlatformBackupFiles.browserDownload = (name, bytes, mime) async =>
+          fail('nothing is downloaded');
+      const web = PlatformBackupFiles(web: true);
+      final bytes = Uint8List.fromList([1]);
+      expect(await web.writeInternal('a.json', bytes), isFalse);
+      expect(await web.listInternal(), isEmpty);
+      expect(await web.writeLog('a.txt', bytes), isFalse);
+    });
+  });
+
   group('what the app records', () {
     test('a save that works is not counted as a failure', () async {
       final s = AppState();
@@ -213,6 +253,32 @@ void main() {
       await tester.tap(view);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('log-text')), findsOneWidget);
+      // the app's hairline dialog: the cross at the top, no "close" at the foot
+      expect(find.text('log of this run'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'close'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('dialog-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('log-text')), findsNothing);
+    });
+
+    testWidgets('the exports read "export run" and "export all"', (
+      tester,
+    ) async {
+      await open(tester);
+      for (final (key, label) in const [
+        ('log-export-run', 'export run'),
+        ('log-export-all', 'export all'),
+      ]) {
+        final btn = find.byKey(ValueKey(key));
+        await tester.ensureVisible(btn);
+        expect(
+          find.descendant(of: btn, matching: find.text(label)),
+          findsOneWidget,
+        );
+      }
+      // the long labels, which wrapped to two lines on a phone, are gone
+      expect(find.text('export this run'), findsNothing);
+      expect(find.text('export everything'), findsNothing);
     });
 
     testWidgets('where downloads cannot be written it says so', (tester) async {

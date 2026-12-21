@@ -220,4 +220,132 @@ void main() {
     await tester.pumpAndSettle();
     expect(log, [3, 2]);
   });
+
+  Widget popupHost(
+    List<int> log, {
+    int start = 2,
+    List<(int, String, String?)> items = _items,
+  }) => MaterialApp(
+    theme: buildTheme(Brightness.dark),
+    home: Scaffold(
+      body: Center(
+        child: SizedBox(
+          width: 360,
+          child: StatefulBuilder(
+            builder: (context, set) => StepperChoice<int>(
+              compact: true,
+              caption: 'helper',
+              popupTitle: 'helper',
+              leading: (v) => Text('#$v', key: ValueKey('lead-$v')),
+              items: items,
+              selected: start,
+              onChanged: (v) {
+                log.add(v);
+                set(() => start = v);
+              },
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('with a popup title a tap opens the choices', (tester) async {
+    final log = <int>[];
+    await tester.pumpWidget(popupHost(log));
+    expect(find.byKey(const ValueKey('lead-2')), findsOneWidget);
+    await tester.tap(_viewport);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pick-sheet')), findsOneWidget);
+    expect(find.text('helper'), findsWidgets);
+    // every choice is a row, its lead beside it
+    for (final (v, label, _) in _items) {
+      expect(find.byKey(ValueKey('pick-$v')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('pick-$v')),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
+    await tester.tap(find.byKey(const ValueKey('pick-4')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pick-sheet')), findsNothing);
+    expect(log, [4]);
+    expect(find.text('full help'), findsOneWidget);
+  });
+
+  testWidgets('the popup closed without a choice changes nothing', (
+    tester,
+  ) async {
+    final log = <int>[];
+    await tester.pumpWidget(popupHost(log));
+    await tester.tap(_viewport);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pick-close')));
+    await tester.pumpAndSettle();
+    expect(log, isEmpty);
+    expect(find.text('skill only'), findsOneWidget);
+  });
+
+  testWidgets('without a popup title or onTap a tap opens nothing', (
+    tester,
+  ) async {
+    final log = <int>[];
+    await tester.pumpWidget(_Host(log: log));
+    await tester.tap(_viewport);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pick-sheet')), findsNothing);
+    expect(log, isEmpty);
+  });
+
+  testWidgets('onTap is called in place of the popup', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: Scaffold(
+          body: SizedBox(
+            width: 360,
+            child: StepperChoice<int>(
+              items: _items,
+              selected: 1,
+              popupTitle: 'helper',
+              onTap: () => taps++,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(_viewport);
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+    expect(find.byKey(const ValueKey('pick-sheet')), findsNothing);
+  });
+
+  testWidgets('fewer choices than the index on show do not break it', (
+    tester,
+  ) async {
+    Widget host(List<(int, String, String?)> items, int selected) =>
+        MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: Scaffold(
+            body: SizedBox(
+              width: 360,
+              child: StepperChoice<int>(
+                items: items,
+                selected: selected,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+    await tester.pumpWidget(host(_items, 4));
+    expect(find.text('full help'), findsOneWidget);
+    await tester.pumpWidget(host(_items.sublist(0, 2), 1));
+    expect(tester.takeException(), isNull);
+    expect(find.text('off'), findsOneWidget);
+  });
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -10,8 +11,9 @@ import 'app_log.dart';
 
 /// Where the automatic backups are written. Narrow enough that tests fake it.
 abstract interface class BackupFiles {
-  /// Saves a copy in the Downloads folder; the name it was saved as, or null
-  /// where that cannot be done (before Android 10, or off Android).
+  /// Saves a copy in the Downloads folder (in a browser, a download); the name
+  /// it was saved as, or null where that cannot be done (before Android 10, or
+  /// on a desktop).
   Future<String?> saveToDownloads(
     String name,
     Uint8List bytes, {
@@ -32,15 +34,36 @@ abstract interface class BackupFiles {
   Future<void> deleteInternal(String name);
 }
 
+/// Hands a file to the browser as a download.
+typedef BrowserDownload = Future<void> Function(
+  String name,
+  Uint8List bytes,
+  String mime,
+);
+
+/// The browser's own download (an anchor with `download` set), through the
+/// file picker the backup already uses.
+Future<void> filePickerDownload(String name, Uint8List bytes, String mime) =>
+    FilePicker.saveFile(fileName: name, bytes: bytes, mimeType: mime);
+
 /// The phone's own storage, through a small channel in MainActivity.kt (no
-/// plugin, and no permission: the Downloads copy goes through MediaStore).
+/// plugin, and no permission: the Downloads copy goes through MediaStore). In a
+/// browser the Downloads copy is a browser download; there is no app storage.
 class PlatformBackupFiles implements BackupFiles {
-  const PlatformBackupFiles();
+  const PlatformBackupFiles({this.web = kIsWeb});
+
+  /// Whether this runs in a browser (a test can say so off the web).
+  final bool web;
+
+  /// How a download reaches the browser; tests put a fake here.
+  static BrowserDownload browserDownload = filePickerDownload;
 
   static const _channel = MethodChannel('io.github.aaronified.lexodle/files');
 
   static bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  bool get _native => !web && supported;
 
   @override
   Future<String?> saveToDownloads(
@@ -48,7 +71,12 @@ class PlatformBackupFiles implements BackupFiles {
     Uint8List bytes, {
     String mime = 'application/json',
   }) async {
-    if (!supported) return null;
+    if (web) {
+      // a failure is the caller's to log, as on the phone
+      await browserDownload(name, bytes, mime);
+      return name;
+    }
+    if (!_native) return null;
     return _channel.invokeMethod<String>('saveToDownloads', {
       'name': name,
       'bytes': bytes,
@@ -58,7 +86,7 @@ class PlatformBackupFiles implements BackupFiles {
 
   @override
   Future<bool> writeLog(String name, Uint8List bytes) async {
-    if (!supported) return false;
+    if (!_native) return false;
     return await _channel.invokeMethod<bool>('writeLog', {
           'name': name,
           'bytes': bytes,
@@ -68,13 +96,13 @@ class PlatformBackupFiles implements BackupFiles {
 
   @override
   Future<Uint8List?> readLog(String name) async {
-    if (!supported) return null;
+    if (!_native) return null;
     return _channel.invokeMethod<Uint8List>('readLog', {'name': name});
   }
 
   @override
   Future<bool> writeInternal(String name, Uint8List bytes) async {
-    if (!supported) return false;
+    if (!_native) return false;
     return await _channel.invokeMethod<bool>('writeInternal', {
           'name': name,
           'bytes': bytes,
@@ -84,20 +112,20 @@ class PlatformBackupFiles implements BackupFiles {
 
   @override
   Future<List<String>> listInternal() async {
-    if (!supported) return const [];
+    if (!_native) return const [];
     final names = await _channel.invokeListMethod<String>('listInternal');
     return names ?? const [];
   }
 
   @override
   Future<Uint8List?> readInternal(String name) async {
-    if (!supported) return null;
+    if (!_native) return null;
     return _channel.invokeMethod<Uint8List>('readInternal', {'name': name});
   }
 
   @override
   Future<void> deleteInternal(String name) async {
-    if (!supported) return;
+    if (!_native) return;
     await _channel.invokeMethod<void>('deleteInternal', {'name': name});
   }
 }

@@ -149,9 +149,9 @@ won or lost; never words or guesses), and errors. A line is `time level tag: mes
 (happened), `W` (could be wrong) or `E` (failed).
 
 One run holds the newest 4,000 lines. At the next start it moves to a history of the newest 300,000
-characters. **view this run** shows the last lines; **export this run** and **export everything**
-save a text file to Downloads (`lexodle-log-run-…txt`, `lexodle-log-all-…txt`) to send with a
-problem report. A failed save is counted and shown in the section's summary line.
+characters. **view this run** shows the last lines; **export run** and **export all**
+save a text file to Downloads (`lexodle-log-run-…txt`, `lexodle-log-all-…txt`; on the web, a
+browser download) to send with a problem report. A failed save is counted and shown in the section's summary line.
 
 ## Precomputed openings
 

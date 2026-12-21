@@ -5,20 +5,22 @@ import 'motion.dart';
 import 'app_log.dart';
 import 'blind_solver.dart';
 import 'diy.dart' show diyLengths;
-import 'diy_controls.dart';
 import 'equation_solver.dart';
 import 'equations.dart' show equationLengths;
 import 'geography.dart';
 import 'ladder.dart';
 import 'language_sheet.dart';
 import 'main.dart';
+import 'mode_filter.dart';
 import 'modes.dart';
 import 'multi_solver.dart';
 import 'routes.dart';
 import 'settings_button.dart';
 import 'solver.dart';
 import 'solver_gate.dart';
+import 'stepper_choice.dart';
 import 'ui.dart';
+import 'ui_kit.dart';
 import 'words.dart';
 
 /// The page behind the solver: the solver of the mode chosen. The mode, the
@@ -123,18 +125,12 @@ class _SolverHubPageState extends State<SolverHubPage> {
 
   Future<void> _openOptions() async {
     try {
+      // a sheet like every other: the page colour, the title and the close
       await showModalBottomSheet<void>(
         context: context,
         sheetAnimationStyle: sheetMotion(context),
         isScrollControlled: true,
         useSafeArea: true,
-        showDragHandle: true,
-        elevation: 0,
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
-          side: hairline(Theme.of(context).colorScheme),
-        ),
         builder: (sheet) => StatefulBuilder(
           builder: (sheet, setSheet) => _options(sheet, () {
             setState(() {});
@@ -163,84 +159,102 @@ class _SolverHubPageState extends State<SolverHubPage> {
     }
   }
 
+  /// The languages of the language stepper: every one known, by its own name;
+  /// the code alone until they are listed.
+  List<(String, String, String?)> get _languageChoices {
+    final out = <(String, String, String?)>[
+      for (final l in _langs) (l.code, l.name.toLowerCase(), null),
+    ];
+    if (!out.any((l) => l.$1 == _language)) {
+      out.insert(0, (_language, _language, null));
+    }
+    return out;
+  }
+
+  Widget? _flagOf(String code) {
+    for (final l in _langs) {
+      if (l.code == code) return FlagBadge(l.flag, size: 16);
+    }
+    return null;
+  }
+
   Widget _options(BuildContext sheet, VoidCallback refresh) {
     final c = Theme.of(sheet).colorScheme;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
-    final lang = _languageInfo;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(19, 0, 19, 19),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'solver settings',
-                      style: TextStyle(fontSize: 14, letterSpacing: 1.5),
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('solver-options-close'),
-                    tooltip: 'close',
-                    icon: TablerIcon('x', size: 20, color: c.onSurface),
-                    onPressed: () => Navigator.of(sheet).pop(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              SwipeChoice<GameMode>(
-                title: 'solver',
-                items: [for (final m in _modes) (m, m.label)],
-                selected: _mode,
-                onChanged: (m) {
-                  _mode = m;
-                  refresh();
-                },
-              ),
-              const SizedBox(height: 14),
-              Opacity(
-                opacity: _fixedLanguage ? .35 : 1,
-                child: DropdownBox(
-                  title: 'language',
+    return SheetFrame(
+      title: 'solver settings',
+      closeKey: const ValueKey('solver-options-close'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ModeFilter(
+            showAll: false,
+            modes: _modes,
+            selected: _mode,
+            onSelect: (m) {
+              if (m == null) return;
+              _mode = m;
+              refresh();
+            },
+          ),
+          const SizedBox(height: 14),
+          // geography and equations are in english only: greyed out, as the
+          // helper is in the mode settings
+          Opacity(
+            key: const ValueKey('solver-language-fade'),
+            opacity: _fixedLanguage ? .38 : 1,
+            child: AbsorbPointer(
+              absorbing: _fixedLanguage,
+              child: ExcludeFocus(
+                excluding: _fixedLanguage,
+                child: StepperChoice<String>(
+                  key: const ValueKey('solver-language'),
+                  compact: true,
+                  caption: 'language',
+                  semanticLabel: 'language',
+                  items: _languageChoices,
+                  selected: _language,
+                  leading: _flagOf,
                   onTap: () {
                     if (_fixedLanguage || _langs.isEmpty) return;
                     _pickLanguage(sheet, refresh);
                   },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (lang != null) ...[
-                        FlagBadge(lang.flag, size: 16),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(_language),
-                    ],
-                  ),
+                  onChanged: (code) {
+                    if (_fixedLanguage) return;
+                    _lang = code;
+                    refresh();
+                  },
                 ),
               ),
-              const SizedBox(height: 14),
-              LineSlider<int>(
-                title: 'length',
-                items: [for (final n in _lengths) (n, '$n', '')],
-                selected: _lengthNow,
-                onChanged: (n) {
-                  _length = n;
-                  refresh();
-                },
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'a guess from a game in progress stops the solver until that '
-                'game is finished.',
-                style: TextStyle(fontSize: 11, color: dim),
-              ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(height: 8),
+          StepperChoice<int>(
+            key: const ValueKey('solver-length'),
+            compact: true,
+            caption: 'length',
+            semanticLabel: 'length',
+            popupTitle: 'length',
+            // the lengths may still be loading: the one in use alone till then
+            items: [
+              for (final n in _lengths.isEmpty ? [_lengthNow] : _lengths)
+                (n, '$n', null),
+            ],
+            selected: _lengthNow,
+            onChanged: (n) {
+              _length = n;
+              refresh();
+            },
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'a guess from a game in progress stops the solver until that '
+            'game is finished.',
+            style: TextStyle(fontSize: 11, color: dim),
+          ),
+          const SizedBox(height: 24),
+        ],
       ),
     );
   }

@@ -200,45 +200,48 @@ class _SplitPlotState extends State<SplitPlot> {
             ),
           ),
           const SizedBox(height: 6),
-          SizedBox(
-            height: 22,
-            child: hl == null
-                ? Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
+          // two lines of room: the line wraps whole on a phone, and the plot
+          // does not move when it turns into the words of a colouring
+          ConstrainedBox(
+            key: const ValueKey('split-line'),
+            constraints: const BoxConstraints(minHeight: 32),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: hl == null
+                  ? Text(
                       widget.idle,
                       style: TextStyle(fontSize: 12, color: dim),
-                    ),
-                  )
-                : Row(
-                    children: [
-                      if (widget.label != null)
-                        Text(
-                          '${widget.label!(hl)} · ',
-                          style: TextStyle(fontSize: 12, color: dim),
-                        )
-                      else
-                        for (final m in _marksOf(hl)) ...[
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: markColors(c, m).$1,
-                              borderRadius: BorderRadius.circular(2),
+                    )
+                  : Row(
+                      children: [
+                        if (widget.label != null)
+                          Text(
+                            '${widget.label!(hl)} · ',
+                            style: TextStyle(fontSize: 12, color: dim),
+                          )
+                        else
+                          for (final m in _marksOf(hl)) ...[
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: markColors(c, m).$1,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
                             ),
+                            const SizedBox(width: 2),
+                          ],
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            '$litCount ${litCount == 1 ? 'word' : 'words'} '
+                            'if the game shows this',
+                            style: TextStyle(fontSize: 12, color: dim),
                           ),
-                          const SizedBox(width: 2),
-                        ],
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          '$litCount ${litCount == 1 ? 'word' : 'words'} '
-                          'if the game shows this',
-                          style: TextStyle(fontSize: 12, color: dim),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+            ),
           ),
           const SizedBox(height: 6),
           Text(

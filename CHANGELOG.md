@@ -13,6 +13,24 @@ it to the version.
 - Flags are a little bigger everywhere, drawn as icons
   A flag's size is now its height, as an icon's is, with 2 dp corners, so every flag grows by about 15%: 22 high in the language popup and the chooser, 24 in the first run, 20 on the home bar and achievements, 16 in game headers and pages, 14 on the language pill and the you tab. Flags stay the app's own vector flags; the unused emoji fallback is gone (#335).
 
+- Solver settings: a sheet like the others, with a close cross that shows
+  The solver's settings sheet is now built like every other sheet: the page colour, the 22 px title and the close cross (before, its close button drew nothing, because its icon was missing, and its boxes' edges were the sheet's own colour, so they could not be seen). The mode is the standard mode slider, as in history and learn; the language and the length are the compact sliders of mode settings, the language by its name ("english") with its flag. Tapping any of them opens its list of choices, as a tap on the other sliders does: the mode and the length their own lists, the language the language popup. Geography and equations, which are in English only, grey out the language as before (#332).
+
+- Solver: the line under the plot is whole, not cut in half
+  "use it, then tap its tiles to see where the game puts you" needs two lines on a phone, and its box was one line high, so the second line was cut. It now has two lines of room, so it is whole, and the plot does not move when it turns into "n words if the game shows this" (#332).
+
+- Web: no reminders row in settings, as the web cannot send them
+  The web app cannot schedule notifications, so its settings no longer show a reminders row that opened a sheet saying only "reminders work on the phone app". The play card keeps vibrate, sound and squish past rows. The phone app is unchanged (#275).
+
+- Your name shows its count, 6/16, pink and bold at the 16 cap
+  The name field on the "you" sheet now shows how many of its 16 characters are used, in the dim tone under the field at the right. At the cap it reads 16/16 in pink and bold, so it is clear why a 17th letter does not appear. Before, the cap was silent (#325).
+
+- Avatar colours have an edge, pink on the chosen one; the sheet is renamed
+  Every avatar colour swatch now has a 1.5 px edge in the line tone, pink on the chosen one, so the stone colour no longer vanishes on the sheet (it was 1.08:1 against cream, 1.14:1 against olive-black). All four colours are still offered and nobody's avatar changes. The sheet is now titled "your name and avatar", as the web app has no photo (#326).
+
+- Log and backup: exports are browser downloads on the web, one line each
+  On the web the log exports always failed ("could not save the log to downloads on this device"): they now download the text file through the browser. The web app's backup card loses "save a backup to downloads", which always failed there; "download" (a browser download) and "upload" stay, and the phone app keeps all three. The log buttons read "export run" and "export all", which fit on one line, and "view this run" opens the app's own hairline dialog with the close cross at the top, like every other dialog, instead of a "close" button at the foot (#337).
+
 - Docs: screenshots retaken for 0.17.12
   Every readme screenshot and the hero are retaken from the current app: the learn tab with its caption, mode settings on one screen with the ringed cell and compact sliders, the history and playstyle with chips in a row and locked styles, sliders that wrap, the shorter keyboard, the dates on a daily, and the achievements list. The quartet has one board solved, so its played letters show grey on the keyboard; the blind game has a 0 · 0 guess whose settled tiles carry the white dot; the shared game's word card shows a meaning. The alt text of the learn tab, mode settings, history, choose your dailies, playstyle, quartet, blind and share pictures says what they now show.
 
