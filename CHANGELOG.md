@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.12
+
 - Learn is always at 5 letters, 8 tiles for the equations
   Every learn page (the opening, the styles, practice, the drills, three words, read the clue, how to master and guess the best) now works at 5 letters in every word mode and at 8 tiles for the equations, whatever length free play is set to; free play keeps its own lengths. The line under the learn tab's mode slider now names that length for every mode, not only classic ("... splits the rest best · 5 letters", or "· 8 tiles"). The slider comes first, and the line under it keeps the room of its longest version among the open modes, so the slider and the rows under it no longer move when the mode changes. Learn progress kept at other lengths stays in the log but is not shown (#261).
 
