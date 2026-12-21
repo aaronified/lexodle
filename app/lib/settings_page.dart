@@ -11,6 +11,7 @@ import 'donate.dart';
 import 'haptics.dart';
 import 'sounds.dart';
 import 'log_section.dart';
+import 'logic.dart' show Mark;
 import 'precomputed_local.dart';
 import 'precomputed_section.dart';
 import 'reminders.dart' show Reminders;
@@ -257,6 +258,53 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// A guess as its tiles look without the colour-blind tiles, and with them.
+  Widget _colourBlindPreview(ColorScheme c) {
+    Widget mini(bool on) => Expanded(
+      child: Column(
+        children: [
+          Theme(
+            data: Theme.of(context)
+                .copyWith(colorScheme: colourBlindTiles(c, on)),
+            // narrower than its half on a very small phone
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                key: ValueKey('colourblind-preview-${on ? 'on' : 'off'}'),
+                mainAxisSize: MainAxisSize.min,
+                spacing: 3,
+                children: [
+                  for (final (ch, m) in const [
+                    ('a', Mark.correct),
+                    ('f', Mark.absent),
+                    ('t', Mark.present),
+                    ('e', Mark.absent),
+                    ('r', Mark.absent),
+                  ])
+                    MarkTile(ch, mark: m, size: 26),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            on ? 'on' : 'off',
+            style: TextStyle(
+              fontSize: 13,
+              color: c.onSurface.withValues(alpha: dimAlpha),
+            ),
+          ),
+        ],
+      ),
+    );
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+        child: Row(children: [mini(false), mini(true)]),
+      ),
+    );
+  }
+
   /// Two boards as the squish switch leaves them: past rows thin or full.
   Widget _squishPreview(ColorScheme c, AppTones tones) {
     Widget board(List<Color> marks) {
@@ -290,7 +338,9 @@ class _SettingsPageState extends State<SettingsPage> {
       );
     }
 
-    final g = c.secondary, y = c.tertiary, n = c.outlineVariant;
+    final g = markColors(c, Mark.correct).$1,
+        y = c.tertiary,
+        n = c.outlineVariant;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(
@@ -433,6 +483,20 @@ class _SettingsPageState extends State<SettingsPage> {
                                   const ValueKey('contrast-switch'),
                                   appState.contrast,
                                   appState.setContrast,
+                                ),
+                                Column(
+                                  children: [
+                                    _switchRow(
+                                      c,
+                                      'colour-blind tiles',
+                                      'blue for the right place, and a mark '
+                                          'on each coloured tile',
+                                      const ValueKey('colourblind-switch'),
+                                      appState.colourBlind,
+                                      appState.setColourBlind,
+                                    ),
+                                    _colourBlindPreview(c),
+                                  ],
                                 ),
                                 _seg(
                                   c,

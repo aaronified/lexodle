@@ -333,15 +333,102 @@ Color yellowOf(ColorScheme c) =>
 /// edge of their own. Absent letters recede into the surface, still the
 /// quietest of the three but readable: 4.5:1 on their grey tile (n70 on n25
 /// when dark, 5.36:1; n40 on n85 when light, 4.82:1), and one tone more under
-/// high contrast (n75, 6.30:1; n35, 5.84:1).
+/// high contrast (n75, 6.30:1; n35, 5.84:1). With the colour-blind tiles on the
+/// right place is blue instead ([colourBlindTiles]).
 (Color fill, Color fg) markColors(ColorScheme c, Mark m) => switch (m) {
-  Mark.correct => (c.secondary, c.onSecondary),
+  Mark.correct =>
+    isColourBlind(c)
+        ? (c.secondaryFixed, c.onSecondaryFixed)
+        : (c.secondary, c.onSecondary),
   Mark.present => (yellowOf(c), onColor(c, yellowOf(c))),
   Mark.absent =>
     c.brightness == Brightness.dark
         ? (Tonal.neutral(25), Tonal.neutral(isHighContrast(c) ? 75 : 70))
         : (Tonal.neutral(85), Tonal.neutral(isHighContrast(c) ? 35 : 40)),
 };
+
+/// The mark at the foot of a coloured tile or key with the colour-blind tiles
+/// on, so what it says never rests on its hue: a bar for the right place, a ring
+/// for the wrong place, nothing for an absent letter. In a [Stack], [bottom]
+/// from its edge, in the letter's colour.
+class TileMark extends StatelessWidget {
+  const TileMark._({
+    super.key,
+    required this.width,
+    required this.height,
+    required this.bottom,
+    this.edge,
+    required this.color,
+  });
+
+  /// The mark of [mark] on a tile [size] wide, or null when it has none.
+  static Widget? onTile(ColorScheme c, Mark? mark, double size) =>
+      _of(c, mark, (
+        bar: Size(size * .42, max(3, size * .06)),
+        barBottom: size * .11,
+        ring: max(5, size * .1),
+        edge: max(1.5, size * .03),
+        ringBottom: size * .1,
+      ));
+
+  /// The mark of [mark] on a key of the keyboard, or null when it has none.
+  static Widget? onKey(ColorScheme c, Mark? mark) => _of(c, mark, (
+    bar: const Size(14, 3),
+    barBottom: 7,
+    ring: 6,
+    edge: 1.5,
+    ringBottom: 6,
+  ));
+
+  static Widget? _of(
+    ColorScheme c,
+    Mark? mark,
+    ({Size bar, double barBottom, double ring, double edge, double ringBottom})
+    s,
+  ) {
+    if (mark == null || !isColourBlind(c)) return null;
+    final color = markColors(c, mark).$2;
+    return switch (mark) {
+      Mark.correct => TileMark._(
+        key: const ValueKey('mark-bar'),
+        width: s.bar.width,
+        height: s.bar.height,
+        bottom: s.barBottom,
+        color: color,
+      ),
+      Mark.present => TileMark._(
+        key: const ValueKey('mark-ring'),
+        width: s.ring,
+        height: s.ring,
+        bottom: s.ringBottom,
+        edge: s.edge,
+        color: color,
+      ),
+      Mark.absent => null,
+    };
+  }
+
+  final double width, height, bottom;
+
+  /// The thickness of the ring; null for the bar, which is filled.
+  final double? edge;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    bottom: bottom,
+    child: Container(
+      width: width,
+      height: height,
+      decoration: edge == null
+          ? BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))
+          : BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: edge!),
+            ),
+    ),
+  );
+}
 
 /// Whether [c] is a high contrast scheme ([schemeOf] with `contrast`): the
 /// only schemes whose dim text is the text itself.
@@ -667,6 +754,7 @@ class MarkTile extends StatelessWidget {
     this.hint,
     this.bad = false,
     this.squished,
+    this.isCount = false,
   });
   final String ch;
   final Mark? mark;
@@ -710,6 +798,10 @@ class MarkTile extends StatelessWidget {
   /// for a tile that never squishes; a squishable one (true or false) opens
   /// and closes smoothly.
   final bool? squished;
+
+  /// Whether this is a count of a blind game and not a letter: it takes the
+  /// colour but no mark ([TileMark]).
+  final bool isCount;
   static const squishedHeight = 15.0;
 
   @override
@@ -746,6 +838,10 @@ class MarkTile extends StatelessWidget {
     final isBlank = ch == ' ';
     final dark = c.brightness == Brightness.dark;
     final height = squished == true ? squishedHeight : size;
+    // a strip has no foot to hold a mark: its letter fills it
+    final foot = isCount || squished == true
+        ? null
+        : TileMark.onTile(c, mark, size);
     return GestureDetector(
       onTap: onTap,
       // only the height of a squishable tile is animated: its colours change
@@ -797,6 +893,7 @@ class MarkTile extends StatelessWidget {
                     color: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
                   ),
                 ),
+                ?foot,
                 if (wrong)
                   Positioned(
                     top: 4,

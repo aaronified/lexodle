@@ -3383,6 +3383,10 @@ class AppState extends ChangeNotifier {
   /// High contrast: pure ground and text, full-strength edges.
   bool contrast = false;
 
+  /// Colour-blind tiles: blue for the right place, and a mark (a bar or a ring)
+  /// on each coloured tile and key.
+  bool colourBlind = false;
+
   /// The text size steps: small, normal, large, huge.
   static const textScales = [.85, 1.0, 1.15, 1.35];
 
@@ -3399,6 +3403,12 @@ class AppState extends ChangeNotifier {
   void setContrast(bool on) {
     contrast = on;
     _saveSetting('contrast', () => _prefs?.setBool('contrast', on));
+    notifyListeners();
+  }
+
+  void setColourBlind(bool on) {
+    colourBlind = on;
+    _saveSetting('colourBlind', () => _prefs?.setBool('colourBlind', on));
     notifyListeners();
   }
 
@@ -5093,6 +5103,7 @@ class AppState extends ChangeNotifier {
         seenHowTo = p.getBool('seenHowTo') ?? false;
         haptics = p.getBool('haptics') ?? true;
         contrast = p.getBool('contrast') ?? false;
+        colourBlind = p.getBool('colourBlind') ?? false;
         final tsz = p.getInt('textSize');
         if (tsz != null && tsz >= 0 && tsz < textScales.length) textSize = tsz;
         squish = p.getBool('squish') ?? true;
@@ -5511,6 +5522,7 @@ class AppState extends ChangeNotifier {
     'mode': mode.index,
     'share': share,
     'theme': themeIndex,
+    'colourBlind': colourBlind,
     'seenHowTo': seenHowTo,
     'remindersByLang': _remindersJson(),
     'modesTaught': [for (final m in modesTaught) m.name],
@@ -5631,6 +5643,7 @@ class AppState extends ChangeNotifier {
     share = settings['share'] as int? ?? share;
     final t = settings['theme'] as int?;
     if (t != null && t >= 0 && t <= maxThemeIndex) _setThemeIndex(t);
+    colourBlind = settings['colourBlind'] as bool? ?? colourBlind;
     seenHowTo = settings['seenHowTo'] as bool? ?? seenHowTo;
     if (settings['modesTaught'] case final List l) {
       _setTaught(l);
@@ -5675,6 +5688,7 @@ class AppState extends ChangeNotifier {
         _w('mode', p.setInt('mode', mode.index));
         _w('share', p.setInt('share', share));
         _w('theme', p.setInt('theme', themeIndex));
+        _w('colourBlind', p.setBool('colourBlind', colourBlind));
         _w('seenHowTo', p.setBool('seenHowTo', seenHowTo));
         _w('stats', p.setString('stats', jsonEncode(stats.toJson())));
         _w(

@@ -168,7 +168,7 @@
     <td width="60%">
       <h3>⚙ Settings</h3>
       One button, top right of every tab and secondary page. Eight sections, each a card with a chip
-      in a row at the top: look (theme first, true black, high contrast, text size), play (vibrate and
+      in a row at the top: look (theme first, true black, high contrast, colour-blind tiles, text size), play (vibrate and
       sound, reminders), backup, updates, faster openings, the log, support and about.
       Each opens at its step of the slow introduction.
     </td>

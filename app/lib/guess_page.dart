@@ -191,11 +191,7 @@ class _GuessPageState extends State<GuessPage> {
 
   /// The colour of one letter of a guess: green right, yellow wrong place, and
   /// the absent grey.
-  Color _squareOf(ColorScheme c, Mark m) => switch (m) {
-    Mark.correct => c.secondary,
-    Mark.present => yellowOf(c),
-    Mark.absent => markColors(c, Mark.absent).$1,
-  };
+  Color _squareOf(ColorScheme c, Mark m) => markColors(c, m).$1;
 
   /// A bar of [f] (0 to 1) of the width, on the tone three above the page.
   Widget _bar(BuildContext context, ColorScheme c, double f) {

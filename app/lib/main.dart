@@ -40,11 +40,12 @@ ThemeData buildTheme(
   Brightness b, {
   bool black = false,
   bool contrast = false,
+  bool colourBlind = false,
 }) {
   final ground = b == Brightness.light
       ? Ground.cream
       : (black ? Ground.black : Ground.night);
-  final scheme = schemeOf(ground, contrast: contrast);
+  final scheme = schemeOf(ground, contrast: contrast, colourBlind: colourBlind);
   final tones = AppTones.of(ground, contrast: contrast);
   const shape = RoundedRectangleBorder(borderRadius: _radius);
   const container = RoundedRectangleBorder(
@@ -294,11 +295,16 @@ class LexodleApp extends StatelessWidget {
         scaffoldMessengerKey: appMessengerKey,
         navigatorKey: appNavigatorKey,
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light, contrast: appState.contrast),
+        theme: buildTheme(
+          Brightness.light,
+          contrast: appState.contrast,
+          colourBlind: appState.colourBlind,
+        ),
         darkTheme: buildTheme(
           Brightness.dark,
           black: appState.blackTheme,
           contrast: appState.contrast,
+          colourBlind: appState.colourBlind,
         ),
         themeMode: appState.themeMode,
         initialRoute: initialRoute,
