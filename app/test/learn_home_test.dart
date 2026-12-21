@@ -7,6 +7,7 @@ import 'package:lexodle/learn_log.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
+import 'package:lexodle/ui.dart' show captionSize;
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -501,7 +502,10 @@ void main() {
                       Text(
                         LearnCaptionSlot.textOf(m),
                         key: const ValueKey('alone'),
-                        style: const TextStyle(fontSize: 12, letterSpacing: 2),
+                        style: const TextStyle(
+                          fontSize: captionSize,
+                          letterSpacing: 2,
+                        ),
                       ),
                     ],
                   ),

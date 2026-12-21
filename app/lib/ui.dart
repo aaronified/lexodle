@@ -904,6 +904,9 @@ class _Squish extends StatelessWidget {
   );
 }
 
+/// The size of a [Caption]: 13, the floor for small text (#342).
+const captionSize = 13.0;
+
 /// Small tracked lowercase caption, the section label of the whole app.
 class Caption extends StatelessWidget {
   const Caption(this.text, {super.key, this.textAlign}) : span = null;
@@ -918,7 +921,7 @@ class Caption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      fontSize: 13,
+      fontSize: captionSize,
       letterSpacing: 2,
       color: Theme.of(context).colorScheme.onSurface
           .withValues(alpha: dimAlpha),
