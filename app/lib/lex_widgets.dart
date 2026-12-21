@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
 import 'achievement_detail.dart';
 import 'app_log.dart';
@@ -512,6 +513,7 @@ class HintMiniRow extends StatelessWidget {
     required String letter,
     int pos = 0,
     this.length = 5,
+    this.onDoubleTap,
   }) : letters = const [],
        _one = (letter, pos);
 
@@ -521,6 +523,7 @@ class HintMiniRow extends StatelessWidget {
     required this.kind,
     required List<HintPick> picks,
     this.length = 5,
+    this.onDoubleTap,
   }) : letters = [for (final p in picks) (p.letter, p.pos)],
        _one = null;
 
@@ -530,6 +533,11 @@ class HintMiniRow extends StatelessWidget {
 
   /// The tiles of a green hint's row: the word's length.
   final int length;
+
+  /// A double tap on a green hint's row puts its letters in their places on
+  /// the row being typed and locks them, as a double tap on the greens does
+  /// (a screen reader has it as the action "lock greens"). Null: no action.
+  final VoidCallback? onDoubleTap;
 
   static const _size = 22.0;
 
@@ -573,25 +581,35 @@ class HintMiniRow extends StatelessWidget {
                 child: tile(items[i].$1, mark: _markOf(kind)),
               ),
           ];
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ...tiles,
+        const SizedBox(width: 10),
+        Text(
+          caption,
+          style: TextStyle(
+            fontSize: 11,
+            color: c.onSurface.withValues(alpha: dimAlpha),
+          ),
+        ),
+      ],
+    );
     return Semantics(
       label: kind == HintKind.green
           ? 'hint: ${[for (final e in items) '${e.$1} position ${e.$2 + 1}'].join(', ')}, $caption'
           : 'hint: ${[for (final e in items) e.$1].join(' ')} $caption',
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ...tiles,
-          const SizedBox(width: 10),
-          Text(
-            caption,
-            style: TextStyle(
-              fontSize: 11,
-              color: c.onSurface.withValues(alpha: dimAlpha),
+      customSemanticsActions: onDoubleTap == null
+          ? null
+          : {const CustomSemanticsAction(label: 'lock greens'): onDoubleTap!},
+      child: onDoubleTap == null
+          ? row
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onDoubleTap: onDoubleTap,
+              child: row,
             ),
-          ),
-        ],
-      ),
     );
   }
 }

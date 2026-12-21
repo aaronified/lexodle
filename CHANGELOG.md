@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A double tap on the green hints puts their letters in place and locks them
+  The strip of green hints under the board (the small tiles with the letters known to be in their places) now reacts to a double tap like a double tap on the greens of the board: the row being typed gets every green found so far, plus the hint letters in their places, all locked (the other locks go, as with the greens). A single tap does nothing. A screen reader has it as the action "lock greens" on the hint; the strip reads as before.
+
 - Share any finished game from its end sheet, with your name and no squares
   Every daily (classic, quartet, relay race, lockdown, blind, geography, equations, mastermind), every ordinary game and every made puzzle now has a share button beside review on its end sheet. It opens a sheet with your profile name (editable, or left out with "add my name"), a preview of exactly what is sent, and copy or share. The text gives who, the day, the result, the totals and each try's skill, luck and risk (a quartet or relay race: skill and luck, and the try each board was solved on); there is no grid of coloured squares, as friends know each other's openers. The link button in the bar of a finished game is gone: the share sheet replaces it (the history's link button stays) (#284).
 
