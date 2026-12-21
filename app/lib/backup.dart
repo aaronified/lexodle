@@ -332,6 +332,11 @@ Map<String, Object> _settings(Object? raw) {
   if (share != null) out['share'] = share;
   final theme = integer('theme', 0, AppState.maxThemeIndex);
   if (theme != null) out['theme'] = theme;
+  final colourBlind = raw['colourBlind'];
+  if (colourBlind != null) {
+    if (colourBlind is! bool) _bad('colourBlind');
+    out['colourBlind'] = colourBlind;
+  }
   final seen = raw['seenHowTo'];
   if (seen != null) {
     if (seen is! bool) _bad('seenHowTo');

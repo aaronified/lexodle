@@ -30,7 +30,8 @@ the pages they open (not of a game or a lesson).
   the foot of the page the short last ones (support, about) are marked too. The row scrolls too and fades
   at the edge that has more.
   **Look** has the theme (light, dark or system), true black, high contrast (full-strength text, hard
-  borders, no grey) and the text size (small, normal, large or huge, which applies everywhere). **Play**
+  borders, no grey), colour-blind tiles (blue for the right place in place of green, a bar on each
+  right-place tile and key and a ring on each wrong-place one) and the text size (small, normal, large or huge, which applies everywhere). **Play**
   has touch (vibrate on press, sound), reminders, and *squish past rows* (quartet and relay: guessed rows
   shrink to thin strips; off keeps them full size). **Backup** saves and restores everything; **updates**
   (Android) checks for a new version; **openings** downloads the faster openings (phone); **log** is the

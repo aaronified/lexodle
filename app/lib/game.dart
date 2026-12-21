@@ -815,8 +815,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// A double tap on the submitted guesses locks every green found so far,
   /// replacing the locks the player had set. A blind game has no board to tap
   /// (its tiles cycle colours), so it is a double tap on the counts, and the
-  /// greens are those pencilled.
-  void _lockGreens() {
+  /// greens are those pencilled. A double tap on the green hints bought (the
+  /// strip under the board) does the same with their letters added.
+  void _lockGreens({bool hints = false}) {
     if (over) return;
     final facts = _facts;
     final greens = <(int, String)>[
@@ -829,6 +830,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                   : marks[r][i]) ==
               Mark.correct)
             (i, guesses[r][i]),
+      if (hints)
+        for (final h in _picks)
+          if (h.kind == HintKind.green) (h.pos, h.letter),
     ];
     setState(() => input.lockAll(greens));
     appState.gestureUsed(Gesture.lockGreens);
@@ -2327,6 +2331,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                         kind: g.kind,
                         picks: g.picks,
                         length: length,
+                        // like a double tap on the greens, with these added
+                        onDoubleTap: g.kind == HintKind.green && !over
+                            ? () => _lockGreens(hints: true)
+                            : null,
                       ),
                   ],
                 ),

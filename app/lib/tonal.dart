@@ -285,7 +285,14 @@ AppTones tonesOf(BuildContext context) =>
 /// The [ColorScheme] of [g]: the page, the text, and the roles each family plays:
 /// pink acts (primary), green selects (secondary container) and is the right
 /// place, red is a mistake, yellow the right letter in the wrong place.
-ColorScheme schemeOf(Ground g, {bool contrast = false}) {
+///
+/// With [colourBlind] the tiles and keys take blue for the right place (see
+/// [colourBlindTiles]); every other green of the app stays.
+ColorScheme schemeOf(
+  Ground g, {
+  bool contrast = false,
+  bool colourBlind = false,
+}) {
   final dark = g != Ground.cream;
   final t = AppTones.of(g, contrast: contrast);
   // high contrast: pure ground, pure text, and no dim grey
@@ -300,7 +307,7 @@ ColorScheme schemeOf(Ground g, {bool contrast = false}) {
       ? Tonal.neutral(dark ? 100 : 0)
       : (dark ? Tonal.neutral(95) : Tonal.neutral(10));
   final dim = contrast ? text : (dark ? Tonal.neutral(70) : Tonal.neutral(40));
-  return ColorScheme(
+  final scheme = ColorScheme(
     brightness: dark ? Brightness.dark : Brightness.light,
     primary: contrast
         ? (dark ? Tonal.pink(90) : Tonal.pink(30))
@@ -339,4 +346,23 @@ ColorScheme schemeOf(Ground g, {bool contrast = false}) {
     inversePrimary: dark ? Tonal.pink(40) : Tonal.pink(80),
     surfaceTint: Colors.transparent,
   );
+  return colourBlind ? colourBlindTiles(scheme, true) : scheme;
 }
+
+/// [c] with the colour-blind tiles turned [on] or off: blue (tone 70 on the
+/// dark grounds, 45 on the cream one) for the right place, beside the yellow of
+/// the wrong place, which stays. The app has no use for the scheme's fixed
+/// secondary role, so it carries the fill and the letter of the right place;
+/// off, it is the green itself.
+ColorScheme colourBlindTiles(ColorScheme c, bool on) {
+  final dark = c.brightness == Brightness.dark;
+  return c.copyWith(
+    secondaryFixed: !on ? c.secondary : Tonal.blue(dark ? 70 : 45),
+    onSecondaryFixed: !on ? c.onSecondary : Tonal.neutral(dark ? 10 : 98),
+  );
+}
+
+/// Whether [c] draws the colour-blind tiles. A scheme that is not the app's own
+/// sets the fixed tertiary as well, so it never counts; the app's never does.
+bool isColourBlind(ColorScheme c) =>
+    c.secondaryFixed != c.secondary && c.tertiaryFixed == c.tertiary;

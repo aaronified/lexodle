@@ -13,6 +13,12 @@ it to the version.
 - Game: the button of the rules says "rules" beside its icon
   A bare "i" said nothing on a phone, where a tooltip needs a long press (#300).
 
+- Colour-blind tiles: blue and yellow, with a mark on each coloured tile
+  A new switch under look, off by default, with a small preview of a guess without and with it. On, the right place is blue instead of green, on every board, key and example that shows it, and yellow stays the wrong place. A tile or key also carries a mark under its letter, a bar for the right place and a ring for the wrong place, so its meaning never rests on the hue; the squished strips and the four-part keys of a quartet and the counts of a blind game take the colour only. Grey tiles are as before. Kept with the settings and in a backup (#340).
+
+- A double tap on the green hints puts their letters in place and locks them
+  The strip of green hints under the board (the small tiles with the letters known to be in their places) now reacts to a double tap like a double tap on the greens of the board: the row being typed gets every green found so far, plus the hint letters in their places, all locked (the other locks go, as with the greens). A single tap does nothing. A screen reader has it as the action "lock greens" on the hint; the strip reads as before.
+
 - Game: a one-line tip under the tries left teaches the hidden gestures
   The gestures (double tap a tile to lock it, double tap a green to lock the greens, swipe the row to clear it, drag the space key to move the cursor, hold a hint to buy it) were taught once and never again where they are used. A single tip line in the accent now sits under the tries left, with "got it" to put it away. A tip comes back only when its gesture was not used, and its tip not dismissed, in the last 10 games (25 once it was shown three times); never more than one tip at once, and two games with no tip between two tips. Long press a key, where it exists, is an optional extra (#281).
 
