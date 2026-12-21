@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A double tap on the green hints puts their letters in place and locks them
+  The strip of green hints under the board (the small tiles with the letters known to be in their places) now reacts to a double tap like a double tap on the greens of the board: the row being typed gets every green found so far, plus the hint letters in their places, all locked (the other locks go, as with the greens). A single tap does nothing. A screen reader has it as the action "lock greens" on the hint; the strip reads as before.
+
 - Game: a one-line tip under the tries left teaches the hidden gestures
   The gestures (double tap a tile to lock it, double tap a green to lock the greens, swipe the row to clear it, drag the space key to move the cursor, hold a hint to buy it) were taught once and never again where they are used. A single tip line in the accent now sits under the tries left, with "got it" to put it away. A tip comes back only when its gesture was not used, and its tip not dismissed, in the last 10 games (25 once it was shown three times); never more than one tip at once, and two games with no tip between two tips. Long press a key, where it exists, is an optional extra (#281).
 
