@@ -7,8 +7,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'app_log.dart';
 import 'tonal.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show ChoiceItem, ChoiceSlider, showPickerSheet;
 
 /// The width of a compact stepper's caption column: the same as the row
 /// labels of the difficulty matrix, so the two line up.
@@ -30,7 +32,22 @@ class StepperChoice<T> extends StatefulWidget {
     this.semanticLabel,
     this.compact = false,
     this.caption,
+    this.leading,
+    this.popupTitle,
+    this.onTap,
   });
+
+  /// What leads the label of a value (a language's flag), on the box and in
+  /// the popup.
+  final Widget? Function(T value)? leading;
+
+  /// With it, a tap on the box opens the popup list of the choices under this
+  /// title ([showPickerSheet]), as a tap on a [ChoiceSlider]'s name does.
+  final String? popupTitle;
+
+  /// Called when the box is tapped, in place of that popup (a language opens
+  /// the language sheet).
+  final VoidCallback? onTap;
 
   /// A shorter box (48 high), its name in a column of its own on the left
   /// with the dots under it, for a page that has to fit one screen.
@@ -83,7 +100,10 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   @override
   void didUpdateWidget(StepperChoice<T> old) {
     super.didUpdateWidget(old);
-    if (!_busy && widget.items[_index].$1 != widget.selected) {
+    // the choices can change under it (the lengths of another language)
+    if (!_busy &&
+        (_index >= widget.items.length ||
+            widget.items[_index].$1 != widget.selected)) {
       _index = _indexOf(widget.selected);
     }
   }
@@ -120,6 +140,38 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       });
       widget.onChanged(widget.items[_index].$1);
     });
+  }
+
+  bool get _tappable => widget.onTap != null || widget.popupTitle != null;
+
+  /// A tap on the box: [StepperChoice.onTap], or the popup of the choices.
+  Future<void> _openPopup() async {
+    try {
+      final tap = widget.onTap;
+      if (tap != null) return tap();
+      final title = widget.popupTitle;
+      if (title == null || widget.items.length < 2) return;
+      final now = widget.items[_index].$1;
+      final picked = await showPickerSheet<T>(
+        context,
+        title: title,
+        selected: now,
+        items: [
+          for (final (v, label, sub) in widget.items)
+            ChoiceItem<T>(
+              value: v,
+              label: label,
+              sub: sub,
+              leading: widget.leading?.call(v),
+            ),
+        ],
+      );
+      if (!mounted || picked == null || picked == now) return;
+      setState(() => _index = _indexOf(picked));
+      widget.onChanged(picked);
+    } catch (e) {
+      appLog.w('stepper', 'popup failed ${e.runtimeType}');
+    }
   }
 
   /// Slides back to rest.
@@ -187,7 +239,18 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   }
 
   Widget _item(ColorScheme c, int i, {Key? key}) {
-    final (_, label, sub) = widget.items[i];
+    final (value, label, sub) = widget.items[i];
+    final lead = widget.leading?.call(value);
+    final text = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: widget.compact ? 15 : 18,
+        fontWeight: FontWeight.bold,
+      ),
+    );
     return SizedBox(
       key: key,
       width: _width,
@@ -197,16 +260,17 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: widget.compact ? 15 : 18,
-                fontWeight: FontWeight.bold,
+            if (lead == null)
+              text
+            else
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  lead,
+                  const SizedBox(width: 8),
+                  Flexible(child: text),
+                ],
               ),
-            ),
             // a long description wraps rather than being cut short
             if (sub != null)
               Text(
@@ -228,6 +292,8 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final n = widget.items.length;
+    // nothing to choose from (a list still loading): nothing drawn
+    if (n == 0) return const SizedBox.shrink();
     final dir = _dx < 0 ? 1 : -1;
     final p = (_dx.abs() / _width).clamp(0.0, 1.0);
 
@@ -251,6 +317,8 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       count: n,
       index: _index,
       small: widget.compact,
+      // in the narrow caption column many dots (the languages) take two rows
+      wrap: widget.compact,
       alignment: widget.compact
           ? MainAxisAlignment.start
           : MainAxisAlignment.center,
@@ -264,6 +332,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       decreasedValue: _can(-1) ? widget.items[_wrap(_index - 1)].$2 : null,
       onIncrease: _can(1) ? () => _step(1) : null,
       onDecrease: _can(-1) ? () => _step(-1) : null,
+      onTap: _tappable ? _openPopup : null,
       child: Focus(
         focusNode: _focus,
         onKeyEvent: _key,
@@ -287,6 +356,8 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
                       behavior: HitTestBehavior.opaque,
                       // a click puts the arrow keys on this slider
                       onTapDown: (_) => _focus.requestFocus(),
+                      // like a slider's name, a tap opens its choices
+                      onTap: _tappable ? _openPopup : null,
                       onHorizontalDragUpdate: (d) => _drag(d.delta.dx),
                       onHorizontalDragEnd: (d) =>
                           _release(d.primaryVelocity ?? 0),
@@ -392,6 +463,7 @@ class StepperDots extends StatelessWidget {
     required this.index,
     this.small = false,
     this.alignment = MainAxisAlignment.center,
+    this.wrap = false,
   });
 
   final int count;
@@ -399,23 +471,25 @@ class StepperDots extends StatelessWidget {
   final bool small;
   final MainAxisAlignment alignment;
 
+  /// Wraps onto a second row when there are too many dots for the width.
+  final bool wrap;
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisAlignment: alignment,
-      children: [
-        for (var i = 0; i < count; i++)
-          Container(
-            width: small ? 5 : 6,
-            height: small ? 5 : 6,
-            margin: EdgeInsets.symmetric(horizontal: small ? 2 : 3),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i == index ? c.primary : c.outlineVariant,
-            ),
+    final dots = [
+      for (var i = 0; i < count; i++)
+        Container(
+          width: small ? 5 : 6,
+          height: small ? 5 : 6,
+          margin: EdgeInsets.symmetric(horizontal: small ? 2 : 3),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: i == index ? c.primary : c.outlineVariant,
           ),
-      ],
-    );
+        ),
+    ];
+    if (wrap) return Wrap(runSpacing: 3, children: dots);
+    return Row(mainAxisAlignment: alignment, children: dots);
   }
 }
