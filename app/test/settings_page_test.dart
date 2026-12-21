@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/changelog.dart';
 import 'package:lexodle/ui_kit.dart';
 import 'package:lexodle/main.dart';
+import 'package:lexodle/reminders.dart';
 import 'package:lexodle/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -94,6 +95,36 @@ void main() {
     games(7);
     await show(tester, newUi: true);
     expect(find.text('support lexodle'), findsOneWidget);
+  });
+
+  testWidgets('where reminders cannot be scheduled, there is no row', (
+    tester,
+  ) async {
+    // the web (and a desktop) has nothing to schedule with
+    Reminders.scheduler = const NoopScheduler();
+    addTearDown(() => Reminders.scheduler = LocalNotificationScheduler());
+    games(500);
+    await show(tester, newUi: true);
+    expect(find.byKey(const ValueKey('settings-row-reminders')), findsNothing);
+    // the rest of the play card stays
+    expect(find.byKey(const ValueKey('haptics-switch')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sound-switch')), findsOneWidget);
+    expect(find.byKey(const ValueKey('squish-switch')), findsOneWidget);
+  });
+
+  testWidgets('one backup action off the phone: download, no downloads copy', (
+    tester,
+  ) async {
+    games(500);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await show(tester, newUi: true);
+    expect(find.byKey(const ValueKey('backup-downloads')), findsOneWidget);
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    await show(tester, newUi: true);
+    expect(find.byKey(const ValueKey('backup-downloads')), findsNothing);
+    expect(find.byKey(const ValueKey('backup-download')), findsOneWidget);
+    expect(find.byKey(const ValueKey('backup-upload')), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('the what is new row shows the changelog', (tester) async {

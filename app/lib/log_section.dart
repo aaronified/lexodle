@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'main.dart';
+import 'ui.dart';
 
 /// The log section of the settings: what the app did since it started, to look
-/// at or to export for sending. Exports go to the Downloads folder as text.
+/// at or to export for sending. Exports go to the Downloads folder as text (in
+/// a browser, as a download).
 class LogSection extends StatefulWidget {
   const LogSection({super.key});
 
@@ -34,29 +36,23 @@ class _LogSectionState extends State<LogSection> {
     });
   }
 
-  void _view() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('log of this run'),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: SingleChildScrollView(
-            child: SelectableText(
-              appLog.tail(200).join('\n'),
-              key: const ValueKey('log-text'),
-              style: const TextStyle(fontSize: 11, height: 1.4),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('close'),
+  Future<void> _view() async {
+    try {
+      // the app's own dialog: the hairline card, the cross at the top
+      await showHairlineDialog<void>(
+        context,
+        title: 'log of this run',
+        children: [
+          SelectableText(
+            appLog.tail(200).join('\n'),
+            key: const ValueKey('log-text'),
+            style: const TextStyle(fontSize: 11, height: 1.4),
           ),
         ],
-      ),
-    );
+      );
+    } catch (e) {
+      appLog.w('log', 'view failed ${e.runtimeType}');
+    }
   }
 
   @override
@@ -91,7 +87,7 @@ class _LogSectionState extends State<LogSection> {
               child: OutlinedButton(
                 key: const ValueKey('log-export-run'),
                 onPressed: _busy ? null : () => _export(everything: false),
-                child: const Text('export this run'),
+                child: const Text('export run'),
               ),
             ),
             const SizedBox(width: 8),
@@ -99,7 +95,7 @@ class _LogSectionState extends State<LogSection> {
               child: OutlinedButton(
                 key: const ValueKey('log-export-all'),
                 onPressed: _busy ? null : () => _export(everything: true),
-                child: const Text('export everything'),
+                child: const Text('export all'),
               ),
             ),
           ],

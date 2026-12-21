@@ -13,6 +13,7 @@ import 'sounds.dart';
 import 'log_section.dart';
 import 'precomputed_local.dart';
 import 'precomputed_section.dart';
+import 'reminders.dart' show Reminders;
 import 'main.dart';
 import 'page_sheet.dart';
 import 'routes.dart';
@@ -508,7 +509,9 @@ class _SettingsPageState extends State<SettingsPage> {
                                       },
                                     ),
                                   ),
-                                  if (appState.stepOpen('reminders'))
+                                  // the web cannot schedule them: no row
+                                  if (appState.stepOpen('reminders') &&
+                                      Reminders.supported)
                                     GroupRow(
                                       key: const ValueKey(
                                         'settings-row-reminders',
@@ -872,15 +875,18 @@ class _BackupSectionState extends State<_BackupSection> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton(
-            key: const ValueKey('backup-downloads'),
-            onPressed: _busy ? null : _toDownloads,
-            child: const Text('save a backup to downloads'),
+        // the phone's own Downloads copy; elsewhere "download" is the one way
+        if (PlatformBackupFiles.supported) ...[
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              key: const ValueKey('backup-downloads'),
+              onPressed: _busy ? null : _toDownloads,
+              child: const Text('save a backup to downloads'),
+            ),
           ),
-        ),
+        ],
         if (_auto != null) ...[
           const SizedBox(height: 10),
           Text(
