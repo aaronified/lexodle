@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.17.13
+
 - Game modes: a compact sheet like settings; the solver moves to learn
   The game modes popup is now a sheet attached to the bottom, like settings and mode settings, with the sheet's handle, title and close cross. It takes the compact look of mode settings so it needs less room: the mode is one full-width box with its name, a one-line description ("four at once · +3 tries", "greens lock · lose hearts") and its dots; what the daily always uses is behind the info button in the header, as on mode settings; the dim notes under each control are gone; shared letters is the dot slider with a word on what the stop means; the pool choice is the compact stepper; the difficulty is mode settings' compact matrix, its cells a little shorter; the word draw and the helper (colour logic in blind) sit side by side as two small boxes, the helper greyed where it does not show. Play and diy share one row (mastermind has no diy, as before). It fits a 360 by 640 phone with no scroll in every mode. Learn and the solver leave the popup: learn has its own tab, and the solver is now the last row of train in the learn tab, dimmed with no tap in blind, equations and geography, as it was disabled there before (#379).
 
