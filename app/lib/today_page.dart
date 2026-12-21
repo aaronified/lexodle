@@ -82,19 +82,44 @@ GameMode? nextDailyOf(String lang, String today, {GameMode? except}) {
   return null;
 }
 
-/// Opens [m]'s daily in place of the screen [context] is on (the game just
-/// finished), asking the clock again if it is stale, as the today screen does.
-Future<void> openNextDaily(BuildContext context, GameMode m) async {
+/// Whether a daily is being opened: the clock may be asked first, and a second
+/// tap while it is would push the same daily again, under the first, so back
+/// on the finished one showed it once more (issue #383).
+bool _openingDaily = false;
+
+/// Opens the daily of [m] (null: the mode in view), asking the clock again if
+/// it is stale; in place of the screen [context] is on when [replace]. A tap
+/// while one is being opened does nothing.
+Future<void> openDaily(
+  BuildContext context,
+  GameMode? m, {
+  bool replace = false,
+}) async {
+  if (_openingDaily) return;
+  _openingDaily = true;
   try {
     if (!TrustedClock.isFresh()) {
       await TrustedClock.sync(timeout: const Duration(milliseconds: 1500));
     }
     if (!context.mounted) return;
-    await Navigator.pushReplacementNamed(context, Routes.daily, arguments: m);
+    final nav = Navigator.of(context);
+    final pushed = replace
+        ? nav.pushReplacementNamed(Routes.daily, arguments: m)
+        : nav.pushNamed(Routes.daily, arguments: m);
+    // the daily is on: the next tap (back on this screen) may open one again
+    _openingDaily = false;
+    await pushed;
   } catch (e) {
-    appLog.w('today', 'could not open the next daily: ${e.runtimeType}');
+    appLog.w('today', 'could not open a daily: ${e.runtimeType}');
+  } finally {
+    _openingDaily = false;
   }
 }
+
+/// Opens [m]'s daily in place of the screen [context] is on (the game just
+/// finished), asking the clock again if it is stale, as the today screen does.
+Future<void> openNextDaily(BuildContext context, GameMode m) =>
+    openDaily(context, m, replace: true);
 
 /// The Today tab: the dailies the player chose, each named with its state in
 /// words, the way into choosing them, and one bar with the next thing to do.
@@ -138,17 +163,8 @@ class TodayPage extends StatelessWidget {
 
   /// Starts [m]'s daily: the route is told the mode, so the free play mode is
   /// left as it is, and the clock is asked again if it is stale.
-  static Future<void> _play(BuildContext context, GameMode m) async {
-    try {
-      if (!TrustedClock.isFresh()) {
-        await TrustedClock.sync(timeout: const Duration(milliseconds: 1500));
-      }
-      if (!context.mounted) return;
-      await Navigator.pushNamed(context, Routes.daily, arguments: m);
-    } catch (e) {
-      appLog.w('today', 'could not start a daily: ${e.runtimeType}');
-    }
-  }
+  static Future<void> _play(BuildContext context, GameMode m) =>
+      openDaily(context, m);
 
   static void _freePlay(BuildContext context) {
     try {

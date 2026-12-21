@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'achievements_page.dart' show achievementCount;
 import 'app_log.dart';
 import 'changelog.dart';
-import 'clock.dart';
 import 'daily.dart';
 import 'daily_streak.dart';
 import 'language_sheet.dart';
 import 'logo.dart';
 import 'style_chip.dart';
+import 'today_page.dart' show openDaily;
 import 'main.dart';
 import 'mode_wheel.dart';
 import 'modes.dart' show Draw, GameMode;
@@ -354,17 +354,9 @@ class _HomePageState extends State<HomePage> {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
-                onPressed: () async {
-                  // the daily goes by the server's time: ask again if it has not
-                  // been for a while
-                  if (!TrustedClock.isFresh()) {
-                    await TrustedClock.sync(
-                      timeout: const Duration(milliseconds: 1500),
-                    );
-                  }
-                  if (!context.mounted) return;
-                  Navigator.pushNamed(context, Routes.daily);
-                },
+                // the daily goes by the server's time: asked again if it has
+                // not been for a while, and opened once however often tapped
+                onPressed: () => openDaily(context, null),
                 child: fit(_dailyChild(lang.code)),
               ),
             ),
