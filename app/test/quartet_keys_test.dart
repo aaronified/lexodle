@@ -37,6 +37,7 @@ void main() {
     final keys = quartetKeys(
       guessed: const {},
       live: [false, true, true, true],
+      solved: [true, false, false, false],
       ruled: [
         {},
         {'q'},
@@ -111,24 +112,44 @@ void main() {
     expect(keys['z'], [a, a, a, a]);
   });
 
-  test('a solved board keeps the marks it played, and greys nothing else', () {
+  test('a solved board greys the letters it played, and only those', () {
     final keys = quartetKeys(
       guessed: {
         'a': [Mark.correct, Mark.present, null, null],
         'c': [Mark.absent, null, null, null],
+        'e': [Mark.present, g, null, null],
         'd': [null, Mark.absent, null, null],
       },
       live: [false, true, true, true],
+      solved: [true, false, false, false],
       ruled: [<String>{}, <String>{}, <String>{}, <String>{}],
     );
-    // the solved board's part is what it played: green stays green
-    expect(keys['a']![0], Mark.correct);
-    expect(keys['c']![0], Mark.absent);
-    // a letter it never tried is not greyed on it
+    // what the solved board played is grey on it, green and yellow too
+    expect(keys['a']![0], a);
+    expect(keys['c']![0], a);
+    expect(keys['e']![0], a);
+    // a letter it never tried stays plain on it
     expect(keys['d']![0], isNull);
-    // the others keep what they have
+    // the boards in play keep what they have
     expect(keys['a']![1], Mark.present);
+    expect(keys['e']![1], g);
+    expect(keys['d']![1], a);
     // a letter nobody tried has no marks at all
     expect(keys.containsKey('b'), isFalse);
+  });
+
+  test('every board solved: only the letters played are grey', () {
+    final keys = quartetKeys(
+      guessed: {
+        'a': [g, g, Mark.present, a],
+        't': [a, null, Mark.present, null],
+      },
+      live: [false, false, false, false],
+      solved: [true, true, true, true],
+      ruled: [{}, {}, {}, {}],
+    );
+    expect(keys['a'], [a, a, a, a]);
+    expect(keys['t'], [a, null, a, null]);
+    expect(keys.containsKey('z'), isFalse);
   });
 }

@@ -193,7 +193,7 @@ void main() {
     expect(find.byType(HintBar), findsOneWidget);
   });
 
-  testWidgets('a solved board keeps the colours it played on the keyboard', (
+  testWidgets("a solved board's played letters are grey on the keyboard", (
     tester,
   ) async {
     await open(tester, GameMode.quartet);
@@ -217,32 +217,20 @@ void main() {
     ];
     // solving board 1 (unless the first guess already did)
     if (answers[0] != 'tares') await word(answers[0]);
-    // the first part of a key is what board 1 marked it as it was played
-    // (its first letter green, as it solved it); a letter nobody tried is a
-    // plain key
+    // once board 1 is solved, the first part of a key it played is grey (its
+    // green first letter and a letter of tares alike); a letter nobody tried
+    // stays a plain key
     final scheme = Theme.of(tester.element(find.byType(MultiGamePage)))
         .colorScheme;
-    Mark best(String l) {
-      var out = Mark.absent;
-      for (final g in {'tares', answers[0]}) {
-        final m = evaluate(answers[0], g);
-        for (var i = 0; i < g.length; i++) {
-          if (g[i] == l && m[i].index < out.index) out = m[i];
-        }
-      }
-      return out;
-    }
-
+    final grey = markColors(scheme, Mark.absent).$1;
     for (final l in ['t', answers[0][0]]) {
       final paint = tester.widget<CustomPaint>(find.byKey(ValueKey('quad-$l')));
-      expect(
-        (paint.painter as QuadPainter).colors[0],
-        markColors(scheme, best(l)).$1,
-        reason: l,
-      );
+      expect((paint.painter as QuadPainter).colors[0], grey, reason: l);
     }
-    expect(best(answers[0][0]), Mark.correct);
-    expect(find.byKey(const ValueKey('quad-j')), findsNothing);
+    final untried = 'abcdefghijklmnopqrstuvwxyz'
+        .split('')
+        .firstWhere((l) => !'tares${answers.join()}'.contains(l));
+    expect(find.byKey(ValueKey('quad-$untried')), findsNothing);
     // every board has its open row at the same place, the solved one too, so
     // they line up
     final openRows = find.byWidgetPredicate(

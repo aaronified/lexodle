@@ -1611,6 +1611,8 @@ class _MultiGamePageState extends State<MultiGamePage>
     return quartetKeys(
       guessed: game.letterMarks(),
       live: [for (var b = 0; b < n; b++) game.isLive(b)],
+      // a solved board's played letters are grey
+      solved: [for (var b = 0; b < n; b++) game.boards[b].solved],
       // once every letter of a board's word is found, the others are out on it
       ruled: [
         for (var b = 0; b < n; b++)
