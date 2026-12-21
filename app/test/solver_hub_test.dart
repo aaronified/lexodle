@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/blind_solver.dart';
-import 'package:lexodle/diy_controls.dart';
 import 'package:lexodle/equation_solver.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/mode_filter.dart';
@@ -10,6 +9,8 @@ import 'package:lexodle/multi_solver.dart';
 import 'package:lexodle/solver.dart';
 import 'package:lexodle/settings_button.dart';
 import 'package:lexodle/solver_hub.dart';
+import 'package:lexodle/stepper_choice.dart';
+import 'package:lexodle/ui_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -40,19 +41,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  SwipeChoice<GameMode> modeSwiper(WidgetTester tester) =>
-      tester.widget<SwipeChoice<GameMode>>(find.byType(SwipeChoice<GameMode>));
+  ChoiceSlider<GameMode?> modeSwiper(WidgetTester tester) => tester
+      .widget<ChoiceSlider<GameMode?>>(find.byType(ChoiceSlider<GameMode?>));
+
+  List<GameMode?> modesOf(WidgetTester tester) => [
+    for (final it in modeSwiper(tester).items) it.value,
+  ];
 
   /// Chooses the solver of [m] in the settings sheet, then closes the sheet.
   Future<void> pick(WidgetTester tester, GameMode m) async {
     await openSheet(tester);
-    final modes = [for (final (v, _) in modeSwiper(tester).items) v];
+    final modes = modesOf(tester);
     var guard = 0;
     while (modeSwiper(tester).selected != m && guard++ < 12) {
       final from = modes.indexOf(modeSwiper(tester).selected);
       final next = modes.indexOf(m) > from;
       await tester.tap(
-        find.byKey(ValueKey('swipe-solver-${next ? 'next' : 'prev'}')),
+        find.byKey(ValueKey('mode-slider-${next ? 'next' : 'prev'}')),
       );
       await tester.pumpAndSettle();
     }
@@ -79,11 +84,8 @@ void main() {
     expect(find.byType(ModeFilter), findsNothing);
     expect(find.byType(SolverPage), findsOneWidget);
     await openSheet(tester);
-    expect(find.byKey(const ValueKey('swipe-solver')), findsOneWidget);
-    expect(
-      [for (final (m, _) in modeSwiper(tester).items) m],
-      [for (final m in GameMode.loopFor('en')) m],
-    );
+    expect(find.byType(ModeFilter), findsOneWidget);
+    expect(modesOf(tester), [for (final m in GameMode.loopFor('en')) m]);
     await done(tester);
   });
 
@@ -92,7 +94,7 @@ void main() {
     appState.stats.played = 1;
     await show(tester);
     await openSheet(tester);
-    final modes = [for (final (m, _) in modeSwiper(tester).items) m];
+    final modes = modesOf(tester);
     expect(modes, contains(GameMode.classic));
     expect(modes, isNot(contains(GameMode.equations)));
     expect(modes, isNot(contains(GameMode.themed)));
@@ -143,16 +145,52 @@ void main() {
     },
   );
 
+  StepperChoice<int> lengthStepper(WidgetTester tester) => tester
+      .widget<StepperChoice<int>>(find.byKey(const ValueKey('solver-length')));
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future.delayed(const Duration(seconds: 2)));
+    await tester.pump(const Duration(seconds: 2));
+  }
+
   testWidgets('the sheet has the mode, the language, the length and the note', (
     tester,
   ) async {
     await show(tester);
     await openSheet(tester);
-    expect(find.text('solver settings'), findsWidgets);
-    expect(find.byKey(const ValueKey('dropdown-language')), findsOneWidget);
-    expect(find.byKey(const ValueKey('slider-length')), findsOneWidget);
-    expect(find.byKey(const ValueKey('slider-tries')), findsNothing);
+    // a sheet like every other: the 22 px title and the material close cross
+    expect(find.byType(SheetFrame), findsOneWidget);
+    expect(find.text('solver settings'), findsOneWidget);
+    final close = find.byKey(const ValueKey('solver-options-close'));
+    expect(
+      find.descendant(of: close, matching: find.byIcon(Icons.close)),
+      findsOneWidget,
+    );
+    // the mode slider, and the language and length as compact steppers
+    expect(find.byType(ModeFilter), findsOneWidget);
+    final lang = tester.widget<StepperChoice<String>>(
+      find.byKey(const ValueKey('solver-language')),
+    );
+    expect(lang.compact, isTrue);
+    expect(lang.caption, 'language');
+    expect(lang.selected, 'en');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('solver-language')),
+        matching: find.text('english'),
+      ),
+      findsOneWidget,
+    );
+    expect(lengthStepper(tester).compact, isTrue);
+    expect(lengthStepper(tester).caption, 'length');
+    expect(lengthStepper(tester).selected, 5);
+    expect(find.byKey(const ValueKey('slider-length')), findsNothing);
+    expect(find.byKey(const ValueKey('dropdown-language')), findsNothing);
     expect(find.text(caption), findsOneWidget);
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+    expect(find.text('solver settings'), findsNothing);
     await done(tester);
   });
 
@@ -162,38 +200,95 @@ void main() {
     appState.setup(length: 5);
     await show(tester);
     await openSheet(tester);
-    final slider = find.byKey(const ValueKey('slider-length'));
-    // 4 to 8: the first stop is 4
-    await tester.drag(slider, const Offset(-600, 0));
+    // 4 to 8: one step back from 5 is 4
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('solver-length')),
+        matching: find.byTooltip('previous'),
+      ),
+    );
     await tester.pumpAndSettle();
+    expect(lengthStepper(tester).selected, 4);
     await tester.tap(find.byKey(const ValueKey('solver-options-close')));
-    await tester.pumpAndSettle();
-    await tester.runAsync(() => Future.delayed(const Duration(seconds: 2)));
-    await tester.pump(const Duration(seconds: 2));
+    await settle(tester);
     final page = tester.widget<SolverPage>(find.byType(SolverPage));
     expect(page.length, 4);
     expect(appState.length, 5);
     await done(tester);
   });
 
-  testWidgets('geography greys the language box', (tester) async {
+  testWidgets('a tap on the length opens its choices', (tester) async {
+    await show(tester);
+    await openSheet(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('solver-length')),
+        matching: find.byKey(const ValueKey('step-viewport')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pick-sheet')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pick-7')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pick-sheet')), findsNothing);
+    expect(lengthStepper(tester).selected, 7);
+    await tester.tap(find.byKey(const ValueKey('solver-options-close')));
+    await settle(tester);
+    expect(tester.widget<SolverPage>(find.byType(SolverPage)).length, 7);
+    await done(tester);
+  });
+
+  testWidgets('a tap on the mode opens its choices', (tester) async {
+    await show(tester);
+    await openSheet(tester);
+    await tester.tap(find.byKey(const ValueKey('mode-slider-name')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pick-sheet')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pick-GameMode.relay')));
+    await tester.pumpAndSettle();
+    expect(modeSwiper(tester).selected, GameMode.relay);
+    await tester.tap(find.byKey(const ValueKey('solver-options-close')));
+    await settle(tester);
+    expect(find.byType(MultiSolverPage), findsOneWidget);
+    await done(tester);
+  });
+
+  testWidgets('a tap on the language opens the language popup', (tester) async {
+    await show(tester);
+    await openSheet(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('solver-language')),
+        matching: find.byKey(const ValueKey('step-viewport')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('language-sheet')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('language-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('language-sheet')), findsNothing);
+    expect(find.text('solver settings'), findsOneWidget);
+    await done(tester);
+  });
+
+  testWidgets('geography greys the language', (tester) async {
     await show(tester);
     await pick(tester, GameMode.themed);
     await openSheet(tester);
-    final box = find.byKey(const ValueKey('dropdown-language'));
-    expect(box, findsOneWidget);
-    expect(
-      tester
-          .widget<Opacity>(
-            find.ancestor(of: box, matching: find.byType(Opacity)).first,
-          )
-          .opacity,
-      lessThan(1),
+    final fade = tester.widget<Opacity>(
+      find.byKey(const ValueKey('solver-language-fade')),
     );
-    expect(find.byType(DropdownBox), findsOneWidget);
-    await tester.tap(box);
+    expect(fade.opacity, lessThan(1));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('solver-language')),
+        matching: find.byKey(const ValueKey('step-viewport')),
+      ),
+      warnIfMissed: false,
+    );
     await tester.pumpAndSettle();
-    expect(find.text('solver settings'), findsWidgets);
+    expect(find.byKey(const ValueKey('language-sheet')), findsNothing);
+    expect(find.text('solver settings'), findsOneWidget);
     await done(tester);
   });
 }

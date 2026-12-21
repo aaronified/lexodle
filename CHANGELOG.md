@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Solver settings: a sheet like the others, with a close cross that shows
+  The solver's settings sheet is now built like every other sheet: the page colour, the 22 px title and the close cross (before, its close button drew nothing, because its icon was missing, and its boxes' edges were the sheet's own colour, so they could not be seen). The mode is the standard mode slider, as in history and learn; the language and the length are the compact sliders of mode settings, the language by its name ("english") with its flag. Tapping any of them opens its list of choices, as a tap on the other sliders does: the mode and the length their own lists, the language the language popup. Geography and equations, which are in English only, grey out the language as before (#332).
+
+- Solver: the line under the plot is whole, not cut in half
+  "use it, then tap its tiles to see where the game puts you" needs two lines on a phone, and its box was one line high, so the second line was cut. It now has two lines of room, so it is whole, and the plot does not move when it turns into "n words if the game shows this" (#332).
+
 - Web: no reminders row in settings, as the web cannot send them
   The web app cannot schedule notifications, so its settings no longer show a reminders row that opened a sheet saying only "reminders work on the phone app". The play card keeps vibrate, sound and squish past rows. The phone app is unchanged (#275).
 
