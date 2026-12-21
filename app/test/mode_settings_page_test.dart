@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/mode_settings_page.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -45,25 +46,44 @@ void main() {
   });
 
   test('the shared note says what else a change changes', () {
-    // a veteran: every mode open, so every sharer is named
-    expect(
-      sharedNote(GameMode.classic),
-      'the word length is one setting for every word mode, the tries one for '
-      'classic, quartet, relay race and geography: a change here changes '
-      'them there too',
-    );
+    // a veteran: every mode open, so the tries are shared too
+    expect(sharedNote(GameMode.classic), 'same in other modes: length, tries');
     expect(
       sharedNote(GameMode.quartet),
-      endsWith(
-        'the shared letters one for quartet and relay race: a change here '
-        'changes them there too',
-      ),
+      'same in other modes: length, tries, share',
     );
-    expect(sharedNote(GameMode.blind), startsWith('the word length is one'));
-    expect(
-      helperOffNote(GameMode.themed),
-      'not shown in geography: the helper is for classic and lockdown',
-    );
+    expect(sharedNote(GameMode.blind), 'same in other modes: length');
+    expect(helperOffNote(GameMode.themed), 'classic + lockdown only');
+  });
+
+  testWidgets('quartet says in one line that it has no helper', (tester) async {
+    await show(tester);
+    await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('settings-quartet')), findsOneWidget);
+    expect(find.text('helper · classic + lockdown only'), findsOneWidget);
+    expect(find.byKey(const ValueKey('helper-stepper')), findsNothing);
+  });
+
+  testWidgets('the chosen cell is ringed, and the legend shows its colour', (
+    tester,
+  ) async {
+    await tester.runAsync(WordBank.languages);
+    await show(tester);
+    await tester.pump();
+    expect(find.byIcon(Icons.check), findsNothing);
+    final cell = find.byKey(const ValueKey('difficulty-selected'));
+    expect(cell, findsOneWidget);
+    Color inner(Finder f) {
+      final box = tester
+          .widgetList<Container>(
+            find.descendant(of: f, matching: find.byType(Container)),
+          )
+          .last;
+      return (box.decoration! as BoxDecoration).color!;
+    }
+
+    expect(inner(find.byKey(const ValueKey('difficulty-swatch'))), inner(cell));
   });
 
   testWidgets('classic shows the shared note', (tester) async {

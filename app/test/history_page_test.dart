@@ -202,7 +202,8 @@ void main() {
     expect(find.text('2026-10-22'), findsOneWidget);
     expect(find.text('2026-10-23 · daily'), findsOneWidget);
     expect(find.text('2026-10-24 · quartet'), findsOneWidget);
-    expect(find.text('solved in 2/6'), findsOneWidget);
+    expect(find.text('2/6'), findsOneWidget);
+    expect(find.textContaining('solved in'), findsNothing);
     expect(find.text('missed'), findsNWidgets(2));
     expect(find.text('skill 80'), findsOneWidget);
     expect(find.text('skill 60'), findsOneWidget);
@@ -220,7 +221,7 @@ void main() {
     addGame(h, at: ms(22), guesses: [pool[1], pool[10]], won: true, ms: 83000);
     addGame(h, at: ms(23), guesses: [pool[1], pool[2]], won: false);
     await show(tester, h);
-    expect(find.text('solved in 2/6 · 1:23'), findsOneWidget);
+    expect(find.text('2/6 · 1:23'), findsOneWidget);
     expect(find.text('missed'), findsOneWidget);
   });
 
@@ -392,10 +393,16 @@ void main() {
       );
       // a style not unlocked yet stays hidden: no name, no description
       const hidden =
-          'a playstyle you have not been yet. it shows once you are rated it.';
+          'locked · a playstyle you have not been yet. it shows once you are '
+          'rated it.';
       expect(await detail(wildcard), hidden);
       expect(await detail(gambler), hidden);
-      expect(find.text('???'), findsWidgets);
+      // a dim lock and "locked" in place of a name
+      expect(find.text('locked'), findsWidgets);
+      expect(find.byKey(const ValueKey('locked-gambler')), findsOneWidget);
+      expect(find.byKey(const ValueKey('locked-analyst')), findsNothing);
+      expect(find.text('???'), findsNothing);
+      expect(find.text('?'), findsNothing);
       // tapping the open one closes it again
       await tester.tap(find.byKey(const ValueKey('dot-gambler')));
       await tester.pump();
@@ -435,6 +442,69 @@ void main() {
       expect(text.left, greaterThanOrEqualTo(card.left), reason: p.id);
       expect(text.right, lessThanOrEqualTo(card.right), reason: p.id);
       expect(tester.takeException(), isNull, reason: p.id);
+    }
+  });
+
+  testWidgets('how a style is read: short lowercase lines, the real numbers', (
+    tester,
+  ) async {
+    await load(tester);
+    await appState.load();
+    appState.history = History();
+    appState.styleId = null;
+    appState.stylesHeld = {};
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ListenableBuilder(
+              listenable: appState,
+              builder: (context, _) => PlaystyleCard('fr'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byType(InfoDot));
+    await tester.pumpAndSettle();
+    expect(find.text('how a style is read'), findsOneWidget);
+    expect(find.byKey(const ValueKey('info-lines')), findsOneWidget);
+    for (final head in [
+      'early game',
+      'end game',
+      'each guess counts once, the first that fits',
+      'your habit',
+      'read from',
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('info-lines')),
+          matching: find.text(head),
+        ),
+        findsOneWidget,
+        reason: head,
+      );
+    }
+    expect(howStyleIsRead, hasLength(6));
+    final all = howStyleIsRead.map((l) => '${l.$1 ?? ''} ${l.$2}').join('\n');
+    // no capitals, no long paragraph
+    expect(all, all.toLowerCase());
+    for (final (_, line) in howStyleIsRead) {
+      expect(line.length, lessThan(200), reason: line);
+    }
+    for (final n in [
+      '$earlyFrom or more',
+      '$endUpTo or fewer',
+      '$endGreens greens',
+      'risk $gamblerRisk+',
+      'top $topRank%',
+      '$freshLetters+ letters',
+      '${(habitShare * 100).round()}% or more',
+      'last $styleWindow games',
+      '$minRatedGames games and $minPhaseGuesses guesses',
+    ]) {
+      expect(all, contains(n), reason: n);
     }
   });
 
@@ -523,6 +593,21 @@ void main() {
       ),
       findsNothing,
     );
+    // the strip sits on the answer's line, after it, not under the result
+    final answer = tester.getRect(
+      find.descendant(
+        of: find.byKey(ValueKey('game-${g.id}')),
+        matching: find.text(a),
+      ),
+    );
+    final strip = tester.getRect(
+      find.descendant(
+        of: find.byKey(ValueKey('game-${g.id}')),
+        matching: find.byKey(const ValueKey('earned-strip')),
+      ),
+    );
+    expect(strip.left, greaterThanOrEqualTo(answer.right));
+    expect(strip.center.dy, closeTo(answer.center.dy, 4));
     // its page lists them
     await tester.tapAt(
       tester.getTopLeft(find.byKey(ValueKey('game-${g.id}'))) +
@@ -1193,6 +1278,20 @@ void main() {
       expect(shown(), {PeriodSeries.skill, PeriodSeries.risk});
       // luck says where its middle is
       expect(find.text('luck (50 = 0%)'), findsOneWidget);
+    });
+
+    testWidgets('the series chips sit in a row, each as wide as its name', (
+      tester,
+    ) async {
+      await load(tester);
+      final h = History();
+      game(h, DateTime(2026, 10, 24));
+      await show(tester, h);
+      final skill = tester.getRect(find.byKey(const ValueKey('series-skill')));
+      final luck = tester.getRect(find.byKey(const ValueKey('series-luck')));
+      // not one to a line: the second starts on the first one's line
+      expect(luck.top, skill.top);
+      expect(luck.left, greaterThan(skill.right));
     });
 
     testWidgets('tapping the chart picks the period under the finger', (

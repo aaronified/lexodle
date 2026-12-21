@@ -197,7 +197,7 @@ void main() {
     expect(find.text('2026-10-09'), findsWidgets);
   });
 
-  testWidgets('a medal chip shows the achievements whose top level is it', (
+  testWidgets('a medal lists every achievement earned at it or above', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(420, 60000));
@@ -216,8 +216,60 @@ void main() {
     await pickMedal(tester, 'gold');
     expect(find.byKey(const ValueKey('quick-row')), findsOneWidget);
     expect(find.byKey(const ValueKey('wins-row')), findsNothing);
+    // bronze: quick is at gold, and earned its bronze on the way
+    await pickMedal(tester, 'bronze');
+    expect(find.byKey(const ValueKey('quick-row')), findsOneWidget);
+    expect(find.byKey(const ValueKey('wins-row')), findsOneWidget);
+    expect(find.byKey(const ValueKey('achievements-none')), findsNothing);
+    // as many listed as the slider counts
+    expect(
+      choiceShows('achievements-medal', 'bronze 2/${achievements.length}'),
+      isTrue,
+    );
+    await pickMedal(tester, 'silver');
+    expect(find.byKey(const ValueKey('quick-row')), findsOneWidget);
+    expect(find.byKey(const ValueKey('wins-row')), findsNothing);
     await pickMedal(tester, 'all');
     expect(find.byKey(const ValueKey('wins-row')), findsOneWidget);
+  });
+
+  testWidgets('a medal with none earned says so, and the slider stays put', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    appState.ach = {
+      'wins': AchState(times: 1, dates: ['a']),
+    };
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AchievementsPage(),
+        onGenerateRoute: onGenerateRoute,
+      ),
+    );
+    await tester.runAsync(() => Future.delayed(const Duration(seconds: 1)));
+    await tester.pump();
+    await pickMedal(tester, 'bronze');
+    expect(find.byKey(const ValueKey('achievements-none')), findsNothing);
+    final slider = find.byKey(const ValueKey('achievements-medal'));
+    // scroll the slider to the top of the list
+    final list = find.byType(Scrollable).first;
+    final top = tester.getTopLeft(list).dy;
+    await tester.drag(list, Offset(0, top - tester.getTopLeft(slider).dy));
+    await tester.pumpAndSettle();
+    final at = tester.getTopLeft(slider).dy;
+    // gold lists none: the line says so, and the slider has not moved
+    await tester.tap(find.byKey(const ValueKey('achievements-medal-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('achievements-medal-next')));
+    await tester.pumpAndSettle();
+    expect(
+      choiceShows('achievements-medal', 'gold 0/${achievements.length}'),
+      isTrue,
+    );
+    expect(find.byKey(const ValueKey('achievements-none')), findsOneWidget);
+    expect(find.text('none earned at this level yet'), findsOneWidget);
+    expect(tester.getTopLeft(slider).dy, at);
   });
 
   testWidgets('the history says so when nothing is earned yet', (tester) async {
