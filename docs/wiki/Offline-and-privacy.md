@@ -23,6 +23,9 @@ What the app does ask for:
   you save a word or retry a saved one. A lookup that fails is tried again after 4, 12, 30 and 60
   seconds, while the game goes on. The word looked up is sent (for a form, its root word too); your
   name, games and guesses are not. A saved word keeps a copy of its entry and opens without a lookup.
+  An entry found is also kept on the phone for 7 days after it was fetched, so the end screen and the
+  history show it again without a lookup, offline too; after that it is deleted and looked up again
+  when next wanted. A word with no entry is not kept (it is asked again, in case one was added).
 - **English Wikipedia**, at the end of a geography game: the app asks for the place's summary and
   photo (en.wikipedia.org, and the photo from upload.wikimedia.org), and a search by its name when the
   place has no known page. Only the place is asked for,
@@ -64,5 +67,7 @@ photo.
 - **The profile photo** is a copy of a picture you chose, kept as `profile.jpg` in the app's own
   storage on the phone. It is never uploaded and never backed up.
 - **Also on the phone**, in the app's own files: the log (`files/logs`), the automatic backups
-  (`files/backups`), downloaded openings (`files/lexodle-precomputed`) and a cache of up to ten
-  openings.
+  (`files/backups`), downloaded openings (`files/lexodle-precomputed`), a cache of up to ten
+  openings, and the Wiktionary entries fetched in the last 7 days (`files/wiktionary-cache`, at most
+  1,500, one small file each of about 1 KB). The entries are only a copy of what Wiktionary shows:
+  they are not in the backup and count for nothing. The web build keeps no entries between visits.
