@@ -6,6 +6,7 @@ import 'motion.dart';
 
 import 'app_log.dart';
 import 'equations.dart' show faceOf;
+import 'spoken.dart';
 import 'swipe_clear.dart' show CursorDrag;
 import 'haptics.dart';
 import 'logic.dart';
@@ -165,19 +166,39 @@ class LetterKeyboard extends StatelessWidget {
         tap();
       }
 
+      // what a screen reader says of the key (#343): the enter key by its word,
+      // the others by the letter and what the game has said of it
+      Widget spoken(Widget child) => Semantics(
+        container: true,
+        button: true,
+        enabled: tap != enterTap || enterEnabled,
+        label: switch (label) {
+          '⌫' => 'delete',
+          '_' => 'blank',
+          _ => keyLabel(label, mark: mark, boards: quad),
+        },
+        hint: drag == null ? null : 'drag to move the cursor',
+        onTap: press,
+        onLongPress: long,
+        excludeSemantics: true,
+        child: child,
+      );
+
       if (quad != null && quad.any((m) => m != null)) {
         return Expanded(
           flex: (flex * 10).round(),
-          child: Padding(
-            padding: EdgeInsets.all(gap),
-            child: _Press(
-              popup: popup,
-              popupFill: tones.s3,
-              popupFg: c.onSurface,
-              child: InkWell(
-                onTap: press,
-                borderRadius: BorderRadius.circular(radiusInner),
-                child: _QuadKey(label: label, marks: quad, height: keyHeight),
+          child: spoken(
+            Padding(
+              padding: EdgeInsets.all(gap),
+              child: _Press(
+                popup: popup,
+                popupFill: tones.s3,
+                popupFg: c.onSurface,
+                child: InkWell(
+                  onTap: press,
+                  borderRadius: BorderRadius.circular(radiusInner),
+                  child: _QuadKey(label: label, marks: quad, height: keyHeight),
+                ),
               ),
             ),
           ),
@@ -186,21 +207,23 @@ class LetterKeyboard extends StatelessWidget {
       if (chance != null && mark == null) {
         return Expanded(
           flex: (flex * 10).round(),
-          child: Padding(
-            padding: EdgeInsets.all(gap),
-            child: _Press(
-              popup: popup,
-              popupFill: tones.s3,
-              popupFg: c.onSurface,
-              child: InkWell(
-                onTap: press,
-                onLongPress: long,
-                borderRadius: BorderRadius.circular(radiusInner),
-                child: _ChanceKey(
-                  label: label,
-                  green: chance.$1,
-                  yellow: chance.$2,
-                  height: keyHeight,
+          child: spoken(
+            Padding(
+              padding: EdgeInsets.all(gap),
+              child: _Press(
+                popup: popup,
+                popupFill: tones.s3,
+                popupFg: c.onSurface,
+                child: InkWell(
+                  onTap: press,
+                  onLongPress: long,
+                  borderRadius: BorderRadius.circular(radiusInner),
+                  child: _ChanceKey(
+                    label: label,
+                    green: chance.$1,
+                    yellow: chance.$2,
+                    height: keyHeight,
+                  ),
                 ),
               ),
             ),
@@ -255,12 +278,14 @@ class LetterKeyboard extends StatelessWidget {
       );
       return Expanded(
         flex: (flex * 10).round(),
-        child: Padding(
-          padding: EdgeInsets.all(gap),
-          // a drag along the key (the space) moves the cursor; a tap presses it
-          child: drag == null
-              ? pressed
-              : CursorDrag(onMove: drag, child: pressed),
+        child: spoken(
+          Padding(
+            padding: EdgeInsets.all(gap),
+            // a drag along the key (the space) moves the cursor; a tap presses it
+            child: drag == null
+                ? pressed
+                : CursorDrag(onMove: drag, child: pressed),
+          ),
         ),
       );
     }

@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Screen readers: each guess, each key and the title are read in words
+  A row of a board is one sentence ("guess 1, after: a right place, f not in, t wrong place, e not in, r not in"), the row being typed says its letters, blanks and cursor, a key says what is known of it ("e, not in the word"), delete and blank are named, the title is one heading ("english, classic, daily sat 24 oct") and the tries left are said again when they change. A quartet or a relay race names the board first, and a blind row ends with its counts. In a browser the labels turn on when a screen reader reaches the page's hidden "enable accessibility" button (#343).
+
+- Game: the button of the rules says "rules" beside its icon
+  A bare "i" said nothing on a phone, where a tooltip needs a long press (#300).
+
 - Colour-blind tiles: blue and yellow, with a mark on each coloured tile
   A new switch under look, off by default, with a small preview of a guess without and with it. On, the right place is blue instead of green, on every board, key and example that shows it, and yellow stays the wrong place. A tile or key also carries a mark under its letter, a bar for the right place and a ring for the wrong place, so its meaning never rests on the hue; the squished strips and the four-part keys of a quartet and the counts of a blind game take the colour only. Grey tiles are as before. Kept with the settings and in a backup (#340).
 

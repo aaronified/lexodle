@@ -14,6 +14,7 @@ import 'game_timer.dart';
 import 'screen_awake.dart';
 import 'guess_input.dart';
 import 'help.dart';
+import 'spoken.dart';
 import 'swipe_clear.dart';
 import 'haptics.dart';
 import 'hint_pick.dart';
@@ -1110,6 +1111,7 @@ class _MultiGamePageState extends State<MultiGamePage>
             context,
             language: widget.bank.language,
             mode: mode,
+            daily: _daily?.date.isNotEmpty ?? false,
             text: gameTitleText(
               date: _daily?.date ?? '',
               length: length,
@@ -1171,10 +1173,15 @@ class _MultiGamePageState extends State<MultiGamePage>
     final n = tries - game.guesses.length;
     final left = '$n ${n == 1 ? 'try' : 'tries'} left';
     final a = game.active;
-    return Caption(
-      a == null
-          ? '${game.solvedCount} of ${mode.boards} solved · $left'
-          : 'word ${a + 1} of ${mode.boards} · $left',
+    // a screen reader says it again when it changes
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Caption(
+        a == null
+            ? '${game.solvedCount} of ${mode.boards} solved · $left'
+            : 'word ${a + 1} of ${mode.boards} · $left',
+      ),
     );
   }
 
@@ -1279,7 +1286,19 @@ class _MultiGamePageState extends State<MultiGamePage>
       return Padding(
         key: _rowKeys.putIfAbsent((i, r), GlobalKey.new),
         padding: EdgeInsets.only(bottom: gap),
-        child: _swipeClear(typing, row),
+        child: SpokenRow(
+          label: r < b.marks.length
+              ? guessRowLabel(
+                  r + 1,
+                  game.guesses[r],
+                  b.marks[r],
+                  board: _boardName(i),
+                )
+              : typing
+              ? typedRowLabel(input, board: _boardName(i))
+              : null,
+          child: _swipeClear(typing, row),
+        ),
       );
     }
 

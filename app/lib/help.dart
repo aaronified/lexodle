@@ -405,22 +405,42 @@ class HelpCrop extends StatelessWidget {
 }
 
 /// The help button of a game screen, at the top right: the rules of [mode].
+/// It says "rules" next to its icon, as a phone shows a tooltip only on a long
+/// press (#300).
 class ModeHelpButton extends StatelessWidget {
   const ModeHelpButton({super.key, required this.mode, this.daily = false});
   final GameMode mode;
   final bool daily;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    key: const ValueKey('help-button'),
-    tooltip: 'how to play',
-    icon: TablerIcon(
-      'info-circle',
-      size: 24,
-      color: Theme.of(context).colorScheme.onSurface,
-    ),
-    onPressed: () => showModeHelp(context, mode, daily: daily),
-  );
+  Widget build(BuildContext context) {
+    final ink = Theme.of(context).colorScheme.onSurface;
+    return Tooltip(
+      message: 'how to play',
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          key: const ValueKey('help-button'),
+          borderRadius: BorderRadius.circular(radiusElement),
+          onTap: () => showModeHelp(context, mode, daily: daily),
+          child: SizedBox(
+            height: 48,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TablerIcon('info-circle', size: 18, color: ink),
+                  const SizedBox(width: 6),
+                  Text('rules', style: TextStyle(fontSize: 13, color: ink)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Shows how to play [mode] in a dialog.
