@@ -122,7 +122,7 @@ void main() {
       await g.up();
     });
 
-    testWidgets('a plain tap buys nothing and says to keep holding', (
+    testWidgets('a plain tap buys nothing and says so in the row', (
       tester,
     ) async {
       var bought = 0;
@@ -130,8 +130,49 @@ void main() {
       await tester.tap(find.byType(HintHoldRow));
       await tester.pump();
       expect(bought, 0);
-      expect(find.text('keep holding until the bar is full'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 3));
+      // in the row's line, in the accent; no toast over the board
+      final line = tester.widget<Text>(find.text(tooShortText));
+      final ctx = tester.element(find.byType(HintHoldRow));
+      expect(line.style?.color, Theme.of(ctx).colorScheme.primary);
+      expect(find.byType(SnackBar), findsNothing);
+      // the next press puts it away
+      final g = await tester.startGesture(
+        tester.getCenter(find.byType(HintHoldRow)),
+      );
+      await tester.pump();
+      expect(find.text(tooShortText), findsNothing);
+      await g.up();
+      await tester.pump(const Duration(seconds: 5));
+      // and it goes by itself
+      expect(find.text(tooShortText), findsNothing);
+      expect(find.textContaining('hold to buy'), findsOneWidget);
+    });
+
+    testWidgets('the ring around the price fills with the row', (tester) async {
+      await show(tester, row(free: 2, onBuy: () {}));
+      final ring = find.byKey(const ValueKey('hold-ring'));
+      expect(ring, findsOneWidget);
+      // the ring is around the price pill, 4 out from it all round
+      final pill = find.ancestor(
+        of: find.text('free · 2'),
+        matching: find.byType(Container),
+      );
+      expect(
+        tester.getSize(ring),
+        tester.getSize(pill.first) + const Offset(8, 8),
+      );
+      final g = await tester.startGesture(
+        tester.getCenter(find.byType(HintHoldRow)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      final fill = tester.widget<FractionallySizedBox>(
+        find.byKey(const ValueKey('hold-fill')),
+      );
+      expect(fill.widthFactor, closeTo(.5, .05));
+      await g.moveBy(const Offset(0, 60));
+      await tester.pump(const Duration(seconds: 1));
+      await g.up();
     });
 
     testWidgets('the keyboard path arms, then buys', (tester) async {

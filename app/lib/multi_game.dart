@@ -1510,6 +1510,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                   ),
                 const Caption(
                   'a hint makes this game pay 0 lex. your streak is safe.',
+                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 6),
                 for (final k in HintKind.values)
