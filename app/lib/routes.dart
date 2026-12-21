@@ -326,7 +326,9 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         ),
       );
     case Routes.solver:
-      return page(const SolverHubPage());
+      // the learn tab names its mode; everywhere else opens on free play's
+      final mode = settings.arguments;
+      return page(SolverHubPage(mode: mode is GameMode ? mode : null));
     case Routes.achievements:
       return sheet(const AchievementsPage());
     case Routes.mastery:

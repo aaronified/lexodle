@@ -28,8 +28,15 @@ import 'words.dart';
 /// only this page, never the mode in view or the saved settings. Every solver
 /// works on the full list, and stops at a guess of a game in progress (see
 /// [SolverGate]).
+///
+/// It opens on [mode] when given (the learn tab passes the mode it shows), and
+/// otherwise on the free play mode, never on a mode only browsed in learn
+/// (#331).
 class SolverHubPage extends StatefulWidget {
-  const SolverHubPage({super.key});
+  const SolverHubPage({super.key, this.mode});
+
+  /// The mode to open on, or null for the free play mode.
+  final GameMode? mode;
 
   @override
   State<SolverHubPage> createState() => _SolverHubPageState();
@@ -66,7 +73,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
   ];
 
   GameMode _first() {
-    final m = appState.mode;
+    final m = widget.mode ?? appState.mode;
     return _modes.contains(m) ? m : GameMode.classic;
   }
 

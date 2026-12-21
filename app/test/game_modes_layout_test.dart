@@ -59,7 +59,7 @@ void main() {
 
   testWidgets(
     'game modes: the mode box, shared letters, the matrix, draw and helper '
-    'side by side, then play and diy',
+    'side by side, then play alone',
     (tester) async {
       await open(tester, GameMode.quartet);
       Rect at(Finder f) {
@@ -73,7 +73,6 @@ void main() {
       final draw = at(find.byKey(const ValueKey('draw-stepper')));
       final helper = at(find.byKey(const ValueKey('helper-fade')));
       final play = at(find.byKey(const ValueKey('settings-play')));
-      final diy = at(find.byKey(const ValueKey('settings-diy')));
       expect(mode.bottom, lessThanOrEqualTo(slider.top));
       expect(slider.bottom, lessThanOrEqualTo(matrix.top));
       expect(matrix.bottom, lessThanOrEqualTo(draw.top));
@@ -82,8 +81,11 @@ void main() {
       expect(draw.right, lessThan(helper.left));
       expect((draw.width - helper.width).abs(), lessThan(1));
       expect(draw.bottom, lessThanOrEqualTo(play.top));
-      // play and diy share the last row; learn and the solver are in learn
-      expect(play.top, diy.top);
+      // play has the last row to itself, full width: diy is in you > play;
+      // learn and the solver are in learn
+      expect(find.byKey(const ValueKey('settings-diy')), findsNothing);
+      expect(play.left, closeTo(draw.left, 0.5));
+      expect(play.right, closeTo(helper.right, 0.5));
       expect(find.byKey(const ValueKey('settings-learn')), findsNothing);
       expect(find.text('open the solver'), findsNothing);
       expect(find.text('solver'), findsNothing);

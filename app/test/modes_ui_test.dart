@@ -42,7 +42,8 @@ void main() {
     // the solver and learn are in the learn tab now (#379)
     expect(find.text('open the solver'), findsNothing);
     expect(find.byKey(const ValueKey('settings-play')), findsOneWidget);
-    expect(find.byKey(const ValueKey('settings-diy')), findsOneWidget);
+    // diy is in you > play, not here
+    expect(find.byKey(const ValueKey('settings-diy')), findsNothing);
     // one word has nothing to share: there is no shared-letters setting
     expect(find.text('shared letters'), findsNothing);
     expect(find.byKey(const ValueKey('share-slider')), findsNothing);

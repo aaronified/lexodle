@@ -7,6 +7,18 @@ it to the version.
 
 ## Unreleased
 
+- Game modes: play alone in the last row; diy is in you > play
+  The game modes sheet no longer has a diy button beside play: play is one full-width pink button in every mode. Diy keeps its own row in you > play, shown from game 6 as before, so nothing becomes unreachable, and the sheet has a little more room.
+
+- Solver settings: the length is a slider, not a list
+  A correction to the last notes: in the solver settings the length is the dot slider, shortest to longest, and a tap or a drag on its track picks a length. It does not open a list of lengths, as the notes on the solver settings sheet said.
+
+- The solver from learn opens on the mode learn shows
+  The solver row in the learn tab now opens the solver on the mode learn is showing (quartet in learn, the quartet solver), not on the free play mode. The solver row in you still opens on the free play mode, and a mode only browsed in learn still never changes the free play mode (#331).
+
+- Tests: the helper line check no longer depends on a random answer
+  A test of the full helper drew a random answer, so now and then its line read "1 possible word" (or the game ended on the first guess) and the test failed. It now plays a fixed answer and checks the exact count of possible words.
+
 ## 0.17.13
 
 - Game modes: a compact sheet like settings; the solver moves to learn
