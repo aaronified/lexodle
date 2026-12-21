@@ -25,6 +25,7 @@ import 'puzzle.dart';
 import 'share_link.dart';
 import 'share_sheet.dart';
 import 'geography.dart';
+import 'gesture_tips.dart';
 import 'place_info_view.dart';
 import 'guess_input.dart';
 import 'help.dart';
@@ -802,7 +803,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (over) return;
     setState(() {
       // a second tap on a tile locks its letter, or lets it go
-      if (input.tap(i)) Haptics.lockToggled(locked: input.isLocked(i));
+      if (input.tap(i)) {
+        Haptics.lockToggled(locked: input.isLocked(i));
+        appState.gestureUsed(Gesture.lockTile);
+      }
     });
     _save();
   }
@@ -830,6 +834,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           if (h.kind == HintKind.green) (h.pos, h.letter),
     ];
     setState(() => input.lockAll(greens));
+    appState.gestureUsed(Gesture.lockGreens);
     Haptics.fire(Haptic.lock);
     _save();
     showToast(
@@ -1644,9 +1649,15 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       onClear: over
           ? null
           : typing
-          ? _clearRow
+          ? () {
+              _clearRow();
+              appState.gestureUsed(Gesture.swipeClear);
+            }
           : blind && r < guesses.length
-          ? () => _clearColours(r)
+          ? () {
+              _clearColours(r);
+              appState.gestureUsed(Gesture.swipeClear);
+            }
           : null,
       // a refused enter shakes the row being typed a little, to the side
       child: AnimatedBuilder(
@@ -2296,7 +2307,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                 ),
               ),
             ),
-      status: _shake(_statusBlock(c)),
+      status: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [_shake(_statusBlock(c)), _tipLine(c)],
+      ),
       pills: Row(
         children: [
           TimerPill(_timer, limit: widget.limit),
@@ -2316,6 +2330,70 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         ],
       ),
     );
+  }
+
+  /// The gestures this game offers now, for the tip under the tries left: the
+  /// greens lock once there is one (blind: once the counts are there), the
+  /// hints once they can be bought.
+  Set<Gesture> get _gesturesHere => {
+    Gesture.lockTile,
+    if (blind
+        ? guesses.isNotEmpty
+        : marks.any((row) => row.contains(Mark.correct)))
+      Gesture.lockGreens,
+    Gesture.swipeClear,
+    Gesture.spaceDrag,
+    if (_hintable) Gesture.holdHint,
+  };
+
+  /// The one tip under the tries left (issue #281): a gesture not used of
+  /// late, in the accent, with "got it" to put it away.
+  Widget _tipLine(ColorScheme c) {
+    try {
+      final g = appState.gestureTip(_gesturesHere);
+      if (g == null) return const SizedBox.shrink();
+      return Row(
+        key: const ValueKey('gesture-tip'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              tipText(g, blind: blind),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: c.primary),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'got it, hide the tip',
+            excludeSemantics: true,
+            child: GestureDetector(
+              key: const ValueKey('gesture-tip-dismiss'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                appState.gestureTipDismissed(g);
+                if (mounted) setState(() {});
+              },
+              // the padding widens the target; the 6 above the words is the
+              // gap under the tries left
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Text(
+                  'got it',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: c.onSurface.withValues(alpha: dimAlpha),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    } catch (e) {
+      appLog.w('tips', 'could not show the tip: ${e.runtimeType}');
+      return const SizedBox.shrink();
+    }
   }
 
   void _trayFingerUp() {
@@ -2354,6 +2432,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             children: [
               const Caption(
                 'a hint makes this game pay 0 lex. your streak is safe.',
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               for (final k in HintKind.values)
@@ -2397,6 +2476,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         showToast(context, 'not enough lex');
         return;
       }
+      appState.gestureUsed(Gesture.holdHint);
       setState(() {
         _picks.add(pick);
         _save();
@@ -2427,7 +2507,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     // no popup once the game is over: nothing is left to take the letter
     popups: !over,
     numberPad: equations,
-    onCursor: _move,
+    // a drag along the space key: the cursor moves, and the gesture is used
+    onCursor: (by) {
+      _move(by);
+      appState.gestureUsed(Gesture.spaceDrag);
+    },
     marks: blind
         ? (_assist ? _keys() : const {})
         // a yellow or green hint colours its key as a guess would have

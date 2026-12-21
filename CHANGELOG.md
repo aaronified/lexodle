@@ -10,6 +10,12 @@ it to the version.
 - A double tap on the green hints puts their letters in place and locks them
   The strip of green hints under the board (the small tiles with the letters known to be in their places) now reacts to a double tap like a double tap on the greens of the board: the row being typed gets every green found so far, plus the hint letters in their places, all locked (the other locks go, as with the greens). A single tap does nothing. A screen reader has it as the action "lock greens" on the hint; the strip reads as before.
 
+- Game: a one-line tip under the tries left teaches the hidden gestures
+  The gestures (double tap a tile to lock it, double tap a green to lock the greens, swipe the row to clear it, drag the space key to move the cursor, hold a hint to buy it) were taught once and never again where they are used. A single tip line in the accent now sits under the tries left, with "got it" to put it away. A tip comes back only when its gesture was not used, and its tip not dismissed, in the last 10 games (25 once it was shown three times); never more than one tip at once, and two games with no tip between two tips. Long press a key, where it exists, is an optional extra (#281).
+
+- Hints: a ring round the price fills as you hold; short taps say so in the row
+  Holding a hint's row now draws a ring round its price pill in the hint's colour, while the row fills as before. A tap too short to buy says "tap too short. are you sure?" in the row's own line instead of a toast that covered the board, and the line above the hints is centred like the text over it (#305).
+
 - Accessibility: clearer grey letters, bigger captions and touch targets
   Grey (absent) letters on tiles and keys are one tone lighter in the dark themes and one darker in the light one, 4.5:1 on their tile (5.36 and 4.82), and one tone more under high contrast (#302). A stepper's chevron at an end is drawn at 3:1 against its box instead of fading out; the hint row out of lex keeps its fade (#307). Captions and the line under each hint row are 13, up from 12 and 11 (#342). The geography "i" is a 24 dp dot in a 32 dp slot, and its touch area runs over the page edge: 48 wide and one row high. The slider and language pill arrows are 48 by 48, the language pill 48 high and 228 wide so "nederlands" stays whole, the settings cog and the words banner's close 48; the dots under a slider are hidden from screen readers (#319, #341).
 

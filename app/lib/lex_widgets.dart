@@ -282,7 +282,9 @@ const holdDuration = Duration(milliseconds: 700);
 const holdSlop = 24.0;
 const armDuration = Duration(seconds: 4);
 
-/// One row of the hint tray. Bought by holding until the bar is full; for
+/// One row of the hint tray. Bought by holding until the ring around its price
+/// is full (the row fills along with it); a tap too short says so in the row,
+/// never in a toast that would cover the board (issue #305). For
 /// keyboard, screen reader and switch users, by activating it twice.
 class HintHoldRow extends StatefulWidget {
   const HintHoldRow({
@@ -313,11 +315,16 @@ class _HintHoldRowState extends State<HintHoldRow>
   bool _armed = false;
   Timer? _armTimer;
 
+  /// A tap too short to buy: the row says so in its line, for a while.
+  bool _short = false;
+  Timer? _shortTimer;
+
   bool get _canBuy => widget.free > 0 || widget.lex >= widget.price;
 
   @override
   void dispose() {
     _armTimer?.cancel();
+    _shortTimer?.cancel();
     _hold.dispose();
     super.dispose();
   }
@@ -363,6 +370,8 @@ class _HintHoldRowState extends State<HintHoldRow>
   void _pointerDown(PointerDownEvent e) {
     if (!_canBuy || _reduced) return;
     _down = e.position;
+    _shortTimer?.cancel();
+    if (_short) setState(() => _short = false);
     _hold.forward(from: 0);
   }
 
@@ -385,8 +394,20 @@ class _HintHoldRowState extends State<HintHoldRow>
       return;
     }
     if (_hold.isAnimating) _hold.reset();
-    if (held && e is PointerUpEvent) {
-      showToast(context, 'keep holding until the bar is full');
+    if (held && e is PointerUpEvent) _tooShort();
+  }
+
+  /// Says in the row that the tap was too short, until the next press or
+  /// [armDuration] has passed.
+  void _tooShort() {
+    try {
+      _shortTimer?.cancel();
+      setState(() => _short = true);
+      _shortTimer = Timer(armDuration, () {
+        if (mounted) setState(() => _short = false);
+      });
+    } catch (e) {
+      appLog.w('hint', 'could not say the tap was short: ${e.runtimeType}');
     }
   }
 
@@ -401,7 +422,10 @@ class _HintHoldRowState extends State<HintHoldRow>
         ? 'you need $short more lex · earn it from achievement medals'
         : _armed
         ? 'press again to buy for ${free ? 'a free hint' : '${widget.price} lex'}'
+        : _short
+        ? tooShortText
         : 'hold to buy · ${hintDoes(widget.kind)}';
+    final tooShort = _canBuy && !_armed && _short;
     final title = hintTitle(widget.kind);
     return Semantics(
       button: true,
@@ -469,28 +493,40 @@ class _HintHoldRowState extends State<HintHoldRow>
                             const SizedBox(height: 2),
                             Text(
                               sub,
-                              style: TextStyle(fontSize: 13, color: dim),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: tooShort ? c.primary : dim,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      if (free)
-                        Container(
-                          height: 28,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: c.surfaceContainerHigh,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(
-                            'free · ${widget.free}',
-                            style: const TextStyle(fontSize: 13, height: 1),
-                          ),
-                        )
-                      else
-                        LexChip(widget.price),
+                      HoldRing(
+                        progress: _hold,
+                        color: fill,
+                        track: tonesOf(context).line,
+                        child: free
+                            ? Container(
+                                height: 28,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: c.surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Text(
+                                  'free · ${widget.free}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    height: 1,
+                                  ),
+                                ),
+                              )
+                            : LexChip(widget.price),
+                      ),
                     ],
                   ),
                 ),
@@ -501,6 +537,90 @@ class _HintHoldRowState extends State<HintHoldRow>
       ),
     );
   }
+}
+
+/// What a hint row says after a tap too short to buy.
+const tooShortText = 'tap too short. are you sure?';
+
+/// The ring around a hint's price while it is held: a hairline track in
+/// [track], and over it, from the top left of the straight edge and clockwise,
+/// the part of the hold done ([progress]) in the hint's [color]. It sits 4 out
+/// from the [child] all round.
+class HoldRing extends StatelessWidget {
+  const HoldRing({
+    super.key,
+    required this.progress,
+    required this.color,
+    required this.track,
+    required this.child,
+  });
+  final Animation<double> progress;
+  final Color color, track;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    key: const ValueKey('hold-ring'),
+    foregroundPainter: _RingPainter(progress, color, track),
+    child: Padding(padding: const EdgeInsets.all(4), child: child),
+  );
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.progress, this.color, this.track)
+    : super(repaint: progress);
+  final Animation<double> progress;
+  final Color color, track;
+
+  /// The outline of a stadium [size] big, its edge 1.5 in from the box,
+  /// starting where the top's straight edge begins and running clockwise.
+  static Path outline(Size size) {
+    final r = Rect.fromLTWH(1.5, 1.5, size.width - 3, size.height - 3);
+    final rad = r.height / 2;
+    return Path()
+      ..moveTo(r.left + rad, r.top)
+      ..lineTo(r.right - rad, r.top)
+      ..arcToPoint(
+        Offset(r.right - rad, r.bottom),
+        radius: Radius.circular(rad),
+      )
+      ..lineTo(r.left + rad, r.bottom)
+      ..arcToPoint(Offset(r.left + rad, r.top), radius: Radius.circular(rad))
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 3 || size.height <= 3) return;
+    final path = outline(size);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = track,
+    );
+    final p = progress.value.clamp(0.0, 1.0);
+    if (p <= 0) return;
+    final done = Path();
+    var left = p * path.computeMetrics().fold(0.0, (a, m) => a + m.length);
+    for (final m in path.computeMetrics()) {
+      if (left <= 0) break;
+      done.addPath(m.extractPath(0, min(left, m.length)), Offset.zero);
+      left -= m.length;
+    }
+    canvas.drawPath(
+      done,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.color != color || old.track != track || old.progress != progress;
 }
 
 /// A bought hint above the keyboard, in the tile colours and small: the green

@@ -24,6 +24,7 @@ import 'today_prefs.dart';
 import 'learn_log.dart';
 import 'medal.dart';
 import 'equations.dart' show equationLengths, equationTriesLevels;
+import 'gesture_tips.dart';
 import 'modes.dart';
 import 'playstyle.dart';
 import 'saved_words.dart';
@@ -4318,6 +4319,68 @@ class AppState extends ChangeNotifier {
       ]);
   }
 
+  // ---- the gesture tips ----
+
+  /// When the tips that teach the hidden gestures show (see gesture_tips.dart).
+  GestureTips gestureTips = GestureTips();
+
+  /// The tip to show under the tries left, of the gestures [available] in the
+  /// game; a new one is counted and kept.
+  Gesture? gestureTip(Set<Gesture> available) {
+    try {
+      final r = gestureTips.pick(available);
+      if (r.changed) _saveGestureTips();
+      return r.tip;
+    } catch (e) {
+      appLog.w('tips', 'could not pick a tip: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  /// [g] was used in the game being played: its tip rests.
+  void gestureUsed(Gesture g) {
+    try {
+      if (gestureTips.counts[g]!.lastUsed == gestureTips.games) return;
+      gestureTips.used(g);
+      _saveGestureTips();
+    } catch (e) {
+      appLog.w('tips', 'could not count a gesture: ${e.runtimeType}');
+    }
+  }
+
+  /// The tip of [g] was dismissed ("got it").
+  void gestureTipDismissed(Gesture g) {
+    try {
+      gestureTips.dismissed(g);
+      _saveGestureTips();
+    } catch (e) {
+      appLog.w('tips', 'could not dismiss a tip: ${e.runtimeType}');
+    }
+  }
+
+  void _saveGestureTips() {
+    try {
+      _w(
+        'gestureTips',
+        _prefs?.setString('gestureTips', jsonEncode(gestureTips.toJson())),
+      );
+    } catch (e) {
+      appLog.w('store', 'could not save the tips: ${e.runtimeType}');
+    }
+  }
+
+  void _readGestureTips(SharedPreferences p) {
+    try {
+      final raw = p.getString('gestureTips');
+      gestureTips = raw == null
+          ? GestureTips()
+          : GestureTips.fromJson(jsonDecode(raw));
+    } catch (e) {
+      appLog.w('store', 'could not read the tips: ${e.runtimeType}');
+      gestureTips = GestureTips();
+    }
+  }
+
   // ---- the daily introduction ----
 
   /// Whether the one-time introduction to the daily was seen (or is not needed:
@@ -5135,6 +5198,7 @@ class AppState extends ChangeNotifier {
       _readWordBanners(p);
       _readPlayLangs(p);
       _readTaught(p);
+      _readGestureTips(p);
       _readUnlocks(p);
       _readModeSettingsNote(p);
       _readCollection(p);
@@ -5735,6 +5799,13 @@ class AppState extends ChangeNotifier {
   /// Records a finished game; returns the achievements it earned.
   List<Achievement> recordGame(GameResult r) {
     stats.record(r);
+    // the next game is another one for the gesture tips
+    try {
+      gestureTips.endGame();
+      _saveGestureTips();
+    } catch (e) {
+      appLog.w('tips', 'could not count the game: ${e.runtimeType}');
+    }
     final today = DateTime.now().toIso8601String().substring(0, 10);
     final had = Set.of(_globalAch['mastery_badges']?.seen ?? const <String>{});
     // the achievements of this game's language, with the global ones: the
