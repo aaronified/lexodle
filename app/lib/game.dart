@@ -46,6 +46,7 @@ import 'today_page.dart' show nextDailyOf, openNextDaily;
 import 'main.dart';
 import 'save_word_button.dart';
 import 'sounds.dart';
+import 'spoken.dart';
 import 'swipe_clear.dart';
 import 'tonal.dart';
 import 'store.dart';
@@ -1416,6 +1417,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             context,
             language: widget.bank.language,
             mode: mode,
+            daily: _daily?.date.isNotEmpty ?? false,
             text: gameTitleText(
               date: _daily?.date ?? '',
               length: length,
@@ -1530,55 +1532,59 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           child: _withTrailing(
             r,
             tile,
-            _swipeClear(
-              r,
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < length; i++) ...[
-                    if (i > 0) const SizedBox(width: gap),
-                    _tile(
-                      c,
-                      tile,
-                      r < guesses.length
-                          ? guesses[r][i]
-                          : (r == guesses.length ? input.slot(i) : ''),
-                      markAt(r, i),
-                      active: r == guesses.length && !over,
-                      cursor: r == guesses.length && !over && i == input.cursor,
-                      key: ValueKey('tile-$r-$i'),
-                      flip: (markAt(r, i), r < guesses.length),
-                      flipDelay: r == _flip.row
-                          ? Flips.delayOf(i, length)
-                          : Duration.zero,
-                      flipDuration: r == _flip.row ? Flips.tile : Flips.quick,
-                      bad: r == guesses.length && !over && _typedUnknown,
-                      helper:
-                          r < marks.length &&
-                          blind &&
-                          facts.tile(r, i) != null &&
-                          !(won && over && r == guesses.length - 1),
-                      wrong:
-                          blind &&
-                          _assist &&
-                          !over &&
-                          r < marks.length &&
-                          pencil.wrong(facts, r, i),
-                      seen: blind && _assist && !over && r < marks.length
-                          ? pencil.seen(facts, guesses[r], r, i)
-                          : null,
-                      missed: blind && over && _missed(r, i),
-                      hint: r == guesses.length - 1 ? bulbs[i] : null,
-                      locked: r == guesses.length && input.isLocked(i),
-                      fixed: r == guesses.length && input.isFixed(i),
-                      onTap: r == guesses.length && !over
-                          ? () => _select(i)
-                          : blind && r < guesses.length && !over
-                          ? () => _pencil(r, i)
-                          : null,
-                    ),
+            SpokenRow(
+              label: _rowLabel(r, markAt),
+              child: _swipeClear(
+                r,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < length; i++) ...[
+                      if (i > 0) const SizedBox(width: gap),
+                      _tile(
+                        c,
+                        tile,
+                        r < guesses.length
+                            ? guesses[r][i]
+                            : (r == guesses.length ? input.slot(i) : ''),
+                        markAt(r, i),
+                        active: r == guesses.length && !over,
+                        cursor:
+                            r == guesses.length && !over && i == input.cursor,
+                        key: ValueKey('tile-$r-$i'),
+                        flip: (markAt(r, i), r < guesses.length),
+                        flipDelay: r == _flip.row
+                            ? Flips.delayOf(i, length)
+                            : Duration.zero,
+                        flipDuration: r == _flip.row ? Flips.tile : Flips.quick,
+                        bad: r == guesses.length && !over && _typedUnknown,
+                        helper:
+                            r < marks.length &&
+                            blind &&
+                            facts.tile(r, i) != null &&
+                            !(won && over && r == guesses.length - 1),
+                        wrong:
+                            blind &&
+                            _assist &&
+                            !over &&
+                            r < marks.length &&
+                            pencil.wrong(facts, r, i),
+                        seen: blind && _assist && !over && r < marks.length
+                            ? pencil.seen(facts, guesses[r], r, i)
+                            : null,
+                        missed: blind && over && _missed(r, i),
+                        hint: r == guesses.length - 1 ? bulbs[i] : null,
+                        locked: r == guesses.length && input.isLocked(i),
+                        fixed: r == guesses.length && input.isFixed(i),
+                        onTap: r == guesses.length && !over
+                            ? () => _select(i)
+                            : blind && r < guesses.length && !over
+                            ? () => _pencil(r, i)
+                            : null,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -1629,6 +1635,25 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         );
       },
     );
+  }
+
+  /// What a screen reader says of row [r] (#343): the guess with the colours
+  /// it shows ([markAt]), or the row being typed; null for one still to come.
+  String? _rowLabel(int r, Mark? Function(int r, int i) markAt) {
+    if (r < guesses.length) {
+      return guessRowLabel(
+        r + 1,
+        guesses[r],
+        [for (var i = 0; i < length; i++) markAt(r, i)],
+        counts: blind && r < marks.length
+            ? (
+                marks[r].where((m) => m == Mark.correct).length,
+                marks[r].where((m) => m == Mark.present).length,
+              )
+            : null,
+      );
+    }
+    return r == guesses.length && !over ? typedRowLabel(input) : null;
   }
 
   /// A swipe from right to left over [row], when it is the one being typed
@@ -1802,22 +1827,26 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             key: ValueKey('counts-$r'),
             behavior: HitTestBehavior.opaque,
             onDoubleTap: done ? _lockGreens : null,
-            child: Row(
-              children: [
-                count(
-                  green,
-                  markColors(c, Mark.correct).$1,
-                  markColors(c, Mark.correct).$2,
-                  'g',
-                ),
-                const SizedBox(width: 6),
-                count(
-                  yellow,
-                  markColors(c, Mark.present).$1,
-                  markColors(c, Mark.present).$2,
-                  'y',
-                ),
-              ],
+            // (the row says its counts)
+            excludeFromSemantics: true,
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  count(
+                    green,
+                    markColors(c, Mark.correct).$1,
+                    markColors(c, Mark.correct).$2,
+                    'g',
+                  ),
+                  const SizedBox(width: 6),
+                  count(
+                    yellow,
+                    markColors(c, Mark.present).$1,
+                    markColors(c, Mark.present).$2,
+                    'y',
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -1917,6 +1946,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   Widget _line(String text) =>
       Text(text, textAlign: TextAlign.center, style: _lineStyle());
 
+  /// [_line], said again by a screen reader when it changes.
+  Widget _spokenLine(String text) =>
+      Semantics(container: true, liveRegion: true, child: _line(text));
+
   Widget _status(ColorScheme c) {
     if (message.isNotEmpty) {
       return Text(message, style: TextStyle(color: c.error));
@@ -1940,7 +1973,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     final left = lockdown
         ? '$hearts ${hearts == 1 ? 'heart' : 'hearts'} · $triesLeft'
         : triesLeft;
-    if (guesses.isEmpty) return _line(left);
+    if (guesses.isEmpty) return _spokenLine(left);
     final m = metrics.last;
     final parts = <(String, String?)>[
       if (h.showSkill)
@@ -1962,7 +1995,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             textAlign: TextAlign.center,
             style: _lineStyle(),
           ),
-        _line(
+        _spokenLine(
           h.showWordsLeft
               ? '${eligible.length} possible '
                     '${eligible.length == 1 ? 'word' : 'words'} · $left'

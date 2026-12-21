@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Screen readers: each guess, each key and the title are read in words
+  A row of a board is one sentence ("guess 1, after: a right place, f not in, t wrong place, e not in, r not in"), the row being typed says its letters, blanks and cursor, a key says what is known of it ("e, not in the word"), delete and blank are named, the title is one heading ("english, classic, daily sat 24 oct") and the tries left are said again when they change. A quartet or a relay race names the board first, and a blind row ends with its counts. In a browser the labels turn on when a screen reader reaches the page's hidden "enable accessibility" button (#343).
+
+- Game: the button of the rules says "rules" beside its icon
+  A bare "i" said nothing on a phone, where a tooltip needs a long press (#300).
+
 - Game: a one-line tip under the tries left teaches the hidden gestures
   The gestures (double tap a tile to lock it, double tap a green to lock the greens, swipe the row to clear it, drag the space key to move the cursor, hold a hint to buy it) were taught once and never again where they are used. A single tip line in the accent now sits under the tries left, with "got it" to put it away. A tip comes back only when its gesture was not used, and its tip not dismissed, in the last 10 games (25 once it was shown three times); never more than one tip at once, and two games with no tip between two tips. Long press a key, where it exists, is an optional extra (#281).
 

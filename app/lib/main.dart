@@ -12,6 +12,7 @@ import 'licences.dart';
 import 'modes.dart' show GameMode;
 import 'words.dart' show WordBank;
 import 'routes.dart';
+import 'reader_detect.dart';
 import 'reminders.dart';
 import 'shortcuts_overlay.dart';
 import 'store.dart';
@@ -203,6 +204,8 @@ void main() {
   registerLicences();
   appLog.i('app', 'main starts');
   unawaited(appLog.start(version: appVersion));
+  // in a browser: the labels of a screen reader, once there is one
+  detectScreenReader();
   // the Wiktionary entries kept more than seven days are deleted now
   unawaited(Wiktionary.store?.prune());
   appState

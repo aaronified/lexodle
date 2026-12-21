@@ -9,15 +9,18 @@ import 'words.dart';
 /// The title of a game screen, the same in every mode and centred: the flag of
 /// the language (but for equations, which have none), the icon of the mode,
 /// and the date of a daily or else the length and the tries ("5 · 6 tries").
-/// No language name and no word "daily": the date says it is one.
+/// No language name and no word "daily": the date says it is one. A screen
+/// reader is told all of it in one heading ("english, classic, daily sat 24
+/// oct", see [spokenTitle]).
 Widget gameTitle(
   BuildContext context, {
   required Language language,
   required GameMode mode,
   required String text,
+  bool daily = false,
 }) {
   final c = Theme.of(context).colorScheme;
-  return Row(
+  final row = Row(
     mainAxisSize: MainAxisSize.min,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
@@ -38,7 +41,31 @@ Widget gameTitle(
       ),
     ],
   );
+  // (the bar makes it the heading of the page)
+  return Semantics(
+    label: spokenTitle(language, mode, text, daily: daily),
+    excludeSemantics: true,
+    child: row,
+  );
 }
+
+/// What a screen reader says of a game's title: the language (an equation has
+/// none), the mode, then the daily's date or the length and the tries.
+String spokenTitle(
+  Language language,
+  GameMode mode,
+  String text, {
+  bool daily = false,
+}) => [
+  if (mode != GameMode.equations) language.name.toLowerCase(),
+  mode.label,
+  daily
+      ? 'daily $text'
+      : text.replaceFirst(
+          ' · ',
+          mode == GameMode.equations ? ' tiles, ' : ' letters, ',
+        ),
+].join(', ');
 
 /// What the title says after the icon: the daily's date, or the length and
 /// the tries. [date] is empty for an ordinary game and for a puzzle from a link;
