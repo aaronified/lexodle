@@ -314,7 +314,8 @@ class LearnHomePage extends StatelessWidget {
       subtitle: const Text('enter your colours, see the words left'),
       onTap: () {
         try {
-          Navigator.pushNamed(context, Routes.solver);
+          // on the mode learn shows; with none, on the free play mode
+          Navigator.pushNamed(context, Routes.solver, arguments: mode);
         } catch (e) {
           appLog.w('learn', 'could not open the solver: ${e.runtimeType}');
         }

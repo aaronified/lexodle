@@ -1,5 +1,3 @@
-import 'diy.dart' show diyApplies;
-
 import 'package:flutter/material.dart';
 
 import 'difficulty.dart';
@@ -18,7 +16,7 @@ import 'words.dart';
 
 /// The game modes popup, a sheet like settings: mode, how often the words share
 /// letters, difficulty (tries and word length), how the word is drawn, the
-/// helper level, and play and diy, all on one screen with no scroll (#379).
+/// helper level, and play, all on one screen with no scroll (#379).
 /// The solver and learn are in the learn tab. Changes apply and are saved as
 /// they are made. It is a route of its own ([Routes.gameModes]).
 class GameModesDialog extends StatefulWidget {
@@ -169,33 +167,17 @@ class _GameModesDialogState extends State<GameModesDialog> {
                 ),
               ],
               gap,
-              // both replace the popup, so back from either is home
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton(
-                      key: const ValueKey('settings-play'),
-                      onPressed:
-                          mode == GameMode.themed && _theme != 'geography'
-                          ? null
-                          : () => _go(context, Routes.play),
-                      child: const Text('play'),
-                    ),
-                  ),
-                  // every mode with an answer someone can make up has it; the
-                  // mastermind has none
-                  if (diyApplies(mode)) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        key: const ValueKey('settings-diy'),
-                        icon: TablerIcon('gift', size: 18, color: c.primary),
-                        onPressed: () => _go(context, Routes.diy),
-                        label: const Text('diy'),
-                      ),
-                    ),
-                  ],
-                ],
+              // replaces the popup, so back from it is home; diy has its own
+              // row in you > play
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  key: const ValueKey('settings-play'),
+                  onPressed: mode == GameMode.themed && _theme != 'geography'
+                      ? null
+                      : () => _go(context, Routes.play),
+                  child: const Text('play'),
+                ),
               ),
             ],
           );

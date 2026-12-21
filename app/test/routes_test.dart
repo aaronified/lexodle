@@ -186,18 +186,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(names.stack, ['/', Routes.gameModes]);
 
-    // diy replaces the popup: back from it is home, not the popup
-    await tester.tap(find.byKey(const ValueKey('settings-diy')));
-    await tester.runAsync(() => Future.delayed(const Duration(seconds: 2)));
-    await tester.pumpAndSettle();
-    expect(names.stack, ['/', Routes.diy]);
-    nav(tester).pop();
-    await tester.pumpAndSettle();
-    expect(names.stack, ['/']);
-
-    // so does play, beside it: back from the game is home too
-    await tester.tap(find.byTooltip('game modes'));
-    await tester.pumpAndSettle();
+    // play replaces the popup: back from the game is home, not the popup
     await tester.tap(find.byKey(const ValueKey('settings-play')));
     await tester.runAsync(() => Future.delayed(const Duration(seconds: 2)));
     await tester.pumpAndSettle();

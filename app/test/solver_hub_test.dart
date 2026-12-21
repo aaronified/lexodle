@@ -122,6 +122,23 @@ void main() {
     await done(tester);
   });
 
+  testWidgets('given a mode (from learn), it opens on that mode', (
+    tester,
+  ) async {
+    // the learn tab names the mode it shows; free play's stays classic
+    await tester.binding.setSurfaceSize(const Size(420, 1400));
+    await tester.pumpWidget(
+      const MaterialApp(home: SolverHubPage(mode: GameMode.quartet)),
+    );
+    await tester.runAsync(() => Future.delayed(const Duration(seconds: 2)));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(MultiSolverPage), findsOneWidget);
+    await openSheet(tester);
+    expect(modeSwiper(tester).selected, GameMode.quartet);
+    expect(appState.mode, GameMode.classic);
+    await done(tester);
+  });
+
   testWidgets(
     'a mode chosen in the sheet shows its solver, and keeps the mode',
     (tester) async {

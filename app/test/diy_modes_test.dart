@@ -918,9 +918,9 @@ void main() {
     });
   });
 
-  testWidgets('the game modes offer it in every mode but the mastermind', (
-    tester,
-  ) async {
+  // diy has its own row in you > play (from game 6), so the popup has no diy
+  // button in any mode: play alone, full width
+  testWidgets('the game modes have no diy button in any mode', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 3000));
     await appState.load();
     // the dialog counts the equations and the places as it opens: have them
@@ -937,7 +937,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('settings-diy')),
-        m == GameMode.mastermind ? findsNothing : findsOneWidget,
+        findsNothing,
+        reason: '$m',
+      );
+      expect(
+        find.byKey(const ValueKey('settings-play')),
+        findsOneWidget,
         reason: '$m',
       );
     }

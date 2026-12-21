@@ -46,7 +46,7 @@ void main() {
     mode: mode,
   );
 
-  Future<List<String>> open(WidgetTester tester) async {
+  Future<List<String>> open(WidgetTester tester, {List<Object?>? args}) async {
     await tester.binding.setSurfaceSize(const Size(420, 1700));
     appState.setup(lang: 'fr', length: 4);
     final bank = (await tester.runAsync(
@@ -60,6 +60,7 @@ void main() {
         home: LearnHomePage(bank: bank),
         onGenerateRoute: (s) {
           opened.add(s.name!);
+          args?.add(s.arguments);
           return MaterialPageRoute<void>(
             builder: (_) => Scaffold(appBar: AppBar(), body: const Text('x')),
           );
@@ -239,6 +240,39 @@ void main() {
         await tester.pumpAndSettle();
       }
     }
+  });
+
+  testWidgets('the solver opens on the mode learn shows, not free play\'s', (
+    tester,
+  ) async {
+    appState.setup(mode: GameMode.classic);
+    appState.setLearnMode(GameMode.quartet);
+    final args = <Object?>[];
+    final opened = await open(tester, args: args);
+    final row = find.byKey(const ValueKey('learn-card-solver'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(opened.last, Routes.solver);
+    expect(args.last, GameMode.quartet);
+    // browsing learn left the free play mode as it was
+    expect(appState.mode, GameMode.classic);
+  });
+
+  testWidgets('before learn, the solver row names no mode', (tester) async {
+    appState.lex.veteran = false;
+    appState.stats.played = 6;
+    appState.setLearnMode(GameMode.quartet);
+    final args = <Object?>[];
+    final opened = await open(tester, args: args);
+    final row = find.byKey(const ValueKey('learn-card-solver'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(opened.last, Routes.solver);
+    expect(args.last, isNull);
   });
 
   testWidgets('the solver waits for its step, and is there before learn', (

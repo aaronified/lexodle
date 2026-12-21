@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +8,7 @@ import 'package:lexodle/daily.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/haptics.dart';
 import 'package:lexodle/keyboard.dart';
+import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/stepper_choice.dart';
 import 'package:lexodle/store.dart';
@@ -75,7 +78,11 @@ void main() {
   }
 
   group('the daily never shows the helper', () {
-    Future<void> play(WidgetTester tester, {Daily? daily}) async {
+    Future<void> play(
+      WidgetTester tester, {
+      Daily? daily,
+      Random? random,
+    }) async {
       await tester.binding.setSurfaceSize(const Size(420, 900));
       final b = await bank(tester);
       await appState.load();
@@ -83,7 +90,7 @@ void main() {
       appState.helper = Helper.full;
       await tester.pumpWidget(
         MaterialApp(
-          home: GamePage(bank: b, daily: daily),
+          home: GamePage(bank: b, daily: daily, random: random),
         ),
       );
       await tester.pump();
@@ -95,9 +102,28 @@ void main() {
     testWidgets('an ordinary game does, with the full helper on', (
       tester,
     ) async {
-      await play(tester);
+      // a fixed answer, so the game neither ends on crane nor leaves one word
+      // (which reads '1 possible word'): break, which crane leaves several of
+      final b = await bank(tester);
+      await appState.load();
+      appState.setup(lang: 'en', length: 5);
+      final pool = b.answers(5);
+      expect(pool, contains('break'));
+      final weights = b.drawWeights(5, appState.draw);
+      final seed = [for (var s = 0; s < 20000; s++) s]
+          .firstWhere((s) => chooseWord(pool, weights, Random(s)) == 'break');
+      final left = filterEligible(
+        b.guessable(5),
+        'crane',
+        evaluate('break', 'crane'),
+      );
+      expect(left.length, greaterThan(1));
+      await play(tester, random: Random(seed));
       expect(find.textContaining('last guess'), findsOneWidget);
-      expect(find.textContaining('possible words'), findsOneWidget);
+      expect(
+        find.textContaining('${left.length} possible words'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('the daily shows only the tries left', (tester) async {
