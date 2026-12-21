@@ -213,6 +213,15 @@ class LetterKeyboard extends StatelessWidget {
       var fg = c.onSurface;
       if (mark != null) (fill, fg) = markColors(c, mark);
       if (colors != null) (fill, fg) = colors;
+      final letter = Text(
+        label,
+        style: TextStyle(
+          fontSize: label.length > 1 ? (phone ? 13 : 11) : (phone ? 21 : 16),
+          fontWeight: FontWeight.bold,
+          color: fg,
+        ),
+      );
+      final foot = colors == null ? TileMark.onKey(c, mark) : null;
       final button = InkWell(
         onTap: press,
         onLongPress: long,
@@ -225,16 +234,14 @@ class LetterKeyboard extends StatelessWidget {
             border: fill == null ? Border.all(color: tones.line) : null,
             borderRadius: BorderRadius.circular(radiusInner),
           ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: label.length > 1
-                  ? (phone ? 13 : 11)
-                  : (phone ? 21 : 16),
-              fontWeight: FontWeight.bold,
-              color: fg,
-            ),
-          ),
+          child: foot == null
+              ? letter
+              : SizedBox.expand(
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [letter, foot],
+                  ),
+                ),
         ),
       );
       // the key sinks under the finger (an untried one takes the tonal fill) and

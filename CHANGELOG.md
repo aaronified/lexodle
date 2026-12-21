@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Colour-blind tiles: blue and yellow, with a mark on each coloured tile
+  A new switch under look, off by default, with a small preview of a guess without and with it. On, the right place is blue instead of green, on every board, key and example that shows it, and yellow stays the wrong place. A tile or key also carries a mark under its letter, a bar for the right place and a ring for the wrong place, so its meaning never rests on the hue; the squished strips and the four-part keys of a quartet and the counts of a blind game take the colour only. Grey tiles are as before. Kept with the settings and in a backup (#340).
+
 - A double tap on the green hints puts their letters in place and locks them
   The strip of green hints under the board (the small tiles with the letters known to be in their places) now reacts to a double tap like a double tap on the greens of the board: the row being typed gets every green found so far, plus the hint letters in their places, all locked (the other locks go, as with the greens). A single tap does nothing. A screen reader has it as the action "lock greens" on the hint; the strip reads as before.
 

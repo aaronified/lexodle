@@ -101,7 +101,12 @@ class _CluePageState extends State<CluePage> {
       if (blind) ...[
         const SizedBox(width: 12),
         for (final m in [Mark.correct, Mark.present]) ...[
-          MarkTile('${marks.where((x) => x == m).length}', mark: m, size: size),
+          MarkTile(
+            '${marks.where((x) => x == m).length}',
+            mark: m,
+            size: size,
+            isCount: true,
+          ),
           const SizedBox(width: 2),
         ],
       ],

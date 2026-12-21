@@ -381,11 +381,7 @@ class _OpeningPageState extends State<OpeningPage> {
 
   /// The colour of one letter of a reply: green right, yellow wrong place, and
   /// the absent grey.
-  Color _squareOf(ColorScheme c, Mark m) => switch (m) {
-    Mark.correct => c.secondary,
-    Mark.present => yellowOf(c),
-    Mark.absent => markColors(c, Mark.absent).$1,
-  };
+  Color _squareOf(ColorScheme c, Mark m) => markColors(c, m).$1;
 
   /// A letter of a word, as a square tile on the tone above the group.
   Widget _tile(BuildContext context, String ch, double size, double font) =>
