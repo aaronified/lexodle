@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
+import 'daily.dart';
 import 'equations.dart';
 import 'geography.dart';
 import 'history.dart';
+import 'main.dart';
 import 'modes.dart';
 import 'replay.dart';
 import 'routes.dart';
@@ -27,16 +29,47 @@ Future<String?> openGameReview(
         : g.mode == GameMode.equations
         ? await Equations.load(lang)
         : await WordBank.load(lang);
-    final rows = history.guessesOf(g.id);
-    final record = !g.mode.multi
-        ? replayClassic(bank, g, rows)
-        : replayMulti(bank, g, rows);
+    final record = reviewRecordOf(bank, history, g);
     if (!navigator.mounted) return null;
     await navigator.pushNamed(Routes.review, arguments: record);
     return null;
   } catch (e) {
     appLog.w('review', 'could not rebuild a game: ${e.runtimeType}');
     return 'could not rebuild that game';
+  }
+}
+
+/// The review of [g], rebuilt from its guesses in [bank]: a GameRecord, or a
+/// MultiRecord for a quartet or a relay race (what Routes.review opens).
+Object reviewRecordOf(WordBank bank, History history, GameRow g) {
+  final rows = history.guessesOf(g.id);
+  return !g.mode.multi
+      ? replayClassic(bank, g, rows)
+      : replayMulti(bank, g, rows);
+}
+
+/// How a day of a daily already played on this phone opens, as it ended: its
+/// own save when it has one, or else played back from the history. Null when
+/// the day was not played here (nothing finished is kept for it).
+DailyDay? keptDailyDay(String lang, GameMode mode, String date) {
+  try {
+    final entry = appState.dailyFor(lang, date, mode);
+    if (entry != null && entry.over) return DailyDay(mode, date);
+    final kept = dailyGamesOf(appState.history, lang, mode)[date];
+    if (kept == null) return null;
+    final words = [for (final r in appState.history.guessesOf(kept.id)) r.word];
+    if (words.isEmpty) return null;
+    return DailyDay(
+      mode,
+      date,
+      answers: kept.answers,
+      replay: words,
+      length: kept.length,
+      tries: kept.tries,
+    );
+  } catch (e) {
+    appLog.w('review', 'could not find a day kept: ${e.runtimeType}');
+    return null;
   }
 }
 
