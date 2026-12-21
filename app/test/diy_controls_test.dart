@@ -4,7 +4,7 @@ import 'package:lexodle/diy_controls.dart';
 import 'package:lexodle/main.dart' show buildTheme;
 import 'package:lexodle/stepper_choice.dart' show StepperDots;
 import 'package:lexodle/tonal.dart';
-import 'package:lexodle/ui.dart' show radiusContainer;
+import 'package:lexodle/ui.dart' show disabledArrowColor, radiusContainer;
 
 const _items = <(String, String)>[
   ('a', 'alpha'),
@@ -68,7 +68,9 @@ void main() {
         matching: find.byType(Text),
       ),
     );
-    expect(next.style!.color!.a, lessThan(.5));
+    // at an end the chevron takes the disabled arrow colour (3:1, #307)
+    final ctx = t.element(find.byKey(const ValueKey('swipe-rules-next')));
+    expect(next.style!.color, disabledArrowColor(Theme.of(ctx).colorScheme));
   });
 
   testWidgets('a drag changes the selection and stops at the ends', (t) async {
@@ -238,11 +240,11 @@ void main() {
     await t.pumpAndSettle();
     expect(sel, 'c');
     expect(t.widget<StepperDots>(dots).index, 2);
-    // at the end the chevron dims
+    // at the end the chevron takes the disabled arrow colour (3:1, #307)
     await t.tap(find.byKey(const ValueKey('swipe-rules-next')));
     await t.pumpAndSettle();
     final next = t.widget<Icon>(find.byIcon(Icons.chevron_right));
-    expect(next.color!.a, closeTo(.38, .01));
+    expect(next.color, disabledArrowColor(Theme.of(ctx).colorScheme));
   });
 
   testWidgets("filled dropdown box: the stepper's box", (t) async {

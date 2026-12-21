@@ -480,7 +480,7 @@ class LearnCaptionSlot extends StatelessWidget {
     // the caption's own style, on the text style around it, as Text lays it
     final base = DefaultTextStyle.of(context);
     final style = base.style.merge(
-      const TextStyle(fontSize: 12, letterSpacing: 2),
+      const TextStyle(fontSize: captionSize, letterSpacing: 2),
     );
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);

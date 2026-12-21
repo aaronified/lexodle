@@ -68,8 +68,8 @@ class WordsBanner extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 child: IconButton(
                   key: const ValueKey('words-banner-dismiss'),
                   tooltip: 'dismiss',

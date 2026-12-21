@@ -493,7 +493,7 @@ class _HintHoldRowState extends State<HintHoldRow>
                             Text(
                               sub,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 13,
                                 color: tooShort ? c.primary : dim,
                               ),
                             ),
