@@ -46,8 +46,9 @@ told the size. Both are plain requests for a public file; nothing about you or y
 Without them the app works the opening out itself, slower.
 
 Links (learn more, the entry on Wiktionary, a place on Wikipedia, the UPI button) are opened by your
-browser or UPI app only when you tap them. A made puzzle's link goes to Android's share menu only
-when you tap share, and to the app you pick there. Nothing else leaves the device.
+browser or UPI app only when you tap them. A shared game's text and link (with the name you give, if
+any) go to the clipboard or Android's share menu only when you tap copy or share, and to the app you
+pick there. Nothing else leaves the device.
 
 ## Permissions (Android)
 

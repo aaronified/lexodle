@@ -835,7 +835,7 @@ void main() {
     // the result scrolled up a little, so the word card shows its meaning
     await t.drag(find.text('review'), const Offset(0, -260));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('share-puzzle')));
+    await t.tap(find.byKey(const ValueKey('share-result')));
     await t.pumpAndSettle();
     await shot(t, key, 'features/share');
   }, skip: skip != null);

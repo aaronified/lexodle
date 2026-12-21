@@ -81,6 +81,6 @@ whole or not at all.
 Each game of the list that is not a daily has a small link button: it copies a puzzle link for that
 game, either the puzzle alone (the word hashed, so the link does not give it away) or the puzzle with
 the guesses that were made, in plain, which opens already played. Whoever opens it plays it as
-practice: nothing is saved or counted. A daily is not shared, as anyone can open the app and play it.
+practice: nothing is saved or counted. A daily is shared from its own end sheet (see [Daily word](Daily-word#sharing-a-game)). A link to a game already in the history opens that game as it ended, and is not played or counted again.
 To open a game's review, tap the left of its row.
 

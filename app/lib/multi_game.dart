@@ -29,13 +29,16 @@ import 'modes.dart';
 import 'motion.dart';
 import 'multi_analysis.dart';
 import 'multi_review.dart';
+import 'diy.dart' show DiyPuzzle;
+import 'link_gate.dart' show SendersStrip, gameKeyOf, sendersOf;
 import 'puzzle.dart';
+import 'share_link.dart';
+import 'share_sheet.dart';
 import 'resizable_panel.dart';
 import 'review_maths.dart' show MeasureBasics;
 import 'review_text.dart';
 import 'routes.dart';
 import 'today_page.dart' show nextDailyOf, openNextDaily;
-import 'share_puzzle.dart';
 import 'store.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
@@ -59,8 +62,13 @@ class MultiGamePage extends StatefulWidget {
     this.clock,
     this.limit,
     this.draw,
+    this.diy,
   });
   final WordBank bank;
+
+  /// The made puzzle this game is, when a link opened one: its link is what
+  /// a share of the game sends.
+  final DiyPuzzle? diy;
 
   /// The clock of the game's timer; tests pass their own.
   final Duration Function()? clock;
@@ -861,6 +869,8 @@ class _MultiGamePageState extends State<MultiGamePage>
         ],
         ms: _ms,
         unscored: true,
+        // a past daily played as practice keeps its date (see GamePage)
+        daily: _daily?.date ?? '',
       );
     } catch (e) {
       appLog.w('multi', 'could not list a practice game: ${e.runtimeType}');
@@ -1083,25 +1093,18 @@ class _MultiGamePageState extends State<MultiGamePage>
       child: Scaffold(
         appBar: AppBar(
           actions: [
-            // the daily is not shared: anyone can open the app and play it
-            // nor is a game in play: its link would carry the words, hashed
-            // (a hash anyone can match against the word list)
-            if ((_daily == null || _daily.date.isEmpty) && _over)
-              SharePuzzleButton(
-                (withGuesses) => Puzzle.hashed(
-                  widget.bank.language.code,
-                  mode,
-                  length: length,
-                  tries: tries,
-                  answers: [for (final b in game.boards) b.answer],
-                  guesses: withGuesses ? List.of(game.guesses) : const [],
-                ),
-              ),
             ModeHelpButton(
               mode: mode,
               daily: _daily != null && _daily.date.isNotEmpty,
             ),
           ],
+          // the people who sent this game by link (#284)
+          bottom: _senders.isEmpty
+              ? null
+              : SendersStrip(
+                  senders: _senders,
+                  answers: [for (final b in game.boards) b.answer],
+                ),
           centerTitle: true,
           title: gameTitle(
             context,
@@ -1666,6 +1669,98 @@ class _MultiGamePageState extends State<MultiGamePage>
   bool get _showSummary =>
       game.steps.isNotEmpty && appState.stepOpen('skill, luck and risk');
 
+  /// Who sent this game by link, kept when the link was opened (#284).
+  late final List<LinkSender> _senders = sendersOf(
+    gameKeyOf(
+      lang: widget.bank.language.code,
+      mode: mode,
+      date: _daily?.date ?? '',
+      length: length,
+      tries: tries,
+      answers: [for (final b in game.boards) b.answer],
+    ),
+  );
+
+  /// The link a share of this game sends (see GamePage's): a daily by its
+  /// date, a made puzzle by its own link, any other game by its words.
+  String? get _shareLink {
+    if (!_over || game.steps.isEmpty) return null;
+    final d = _daily;
+    final lang = widget.bank.language.code;
+    if (d != null && d.date.isNotEmpty) return dailyLink(lang, mode, d.date);
+    if (widget.replay.isNotEmpty) return null;
+    final diy = widget.diy;
+    if (diy != null) return diy.link;
+    return Puzzle.hashed(
+      lang,
+      mode,
+      length: length,
+      tries: tries,
+      answers: [for (final b in game.boards) b.answer],
+    ).link;
+  }
+
+  /// What the text of a share says of this game: no squares (#284); a
+  /// quartet or a relay race has no risk.
+  ShareResult _shareResult() {
+    final n = game.guesses.length;
+    final hintAt = {for (final h in _hints.bought) h.guesses};
+    return ShareResult(
+      mode: mode,
+      date: _daily?.date ?? '',
+      result: game.won
+          ? 'solved all ${mode.boards} in $n of $tries'
+          : 'solved ${game.solvedCount} of ${mode.boards} in $n',
+      extra: [
+        'boards solved at '
+            '${[for (final b in game.boards) b.solvedAt == null ? '✕' : '${b.solvedAt! + 1}'].join(' · ')}',
+      ],
+      skill: game.steps.isEmpty
+          ? null
+          : game.steps.map((s) => s.skill).reduce((a, b) => a + b) /
+                game.steps.length,
+      luck: _luck,
+      hasRisk: false,
+      hints: _hints.bought.length,
+      tries: [
+        for (final (i, st) in game.steps.indexed)
+          ShareTry(st.skill, luck: st.luck, hinted: hintAt.contains(i)),
+      ],
+    );
+  }
+
+  /// Opens the share sheet of the finished game.
+  void _share() {
+    final link = _shareLink;
+    if (link == null) return;
+    try {
+      showShareSheet(
+        context,
+        result: _shareResult(),
+        link: link,
+        guesses: List.of(game.guesses),
+      );
+    } catch (e) {
+      appLog.w('share', 'could not open the share sheet: ${e.runtimeType}');
+    }
+  }
+
+  Widget _smallButton(String label, VoidCallback onPressed, {Key? key}) =>
+      OutlinedButton(
+        key: key,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 36),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+        ),
+        onPressed: onPressed,
+        child: Text(label),
+      );
+
+  /// The share button of the end sheet, when the game can be shared.
+  Widget? _shareButton() => _shareLink == null
+      ? null
+      : _smallButton('share', _share, key: const ValueKey('share-result'));
+
   /// The average skill and luck of the guesses (see multi_analysis.dart for how
   /// a guess is scored), each with a line on what it is; a quartet or a relay
   /// race has no risk. Once every mode is open, they open their maths and the
@@ -1685,20 +1780,25 @@ class _MultiGamePageState extends State<MultiGamePage>
           luck: luckText(avg((s) => s.luck)),
           explain: full,
         ),
-        if (full)
+        // share joins review under the scores (#284)
+        if (full || _shareButton() != null)
           Align(
             alignment: Alignment.centerRight,
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 36),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-              ),
-              onPressed: () => Navigator.pushNamed(
-                context,
-                Routes.review,
-                arguments: _record(),
-              ),
-              child: const Text('review'),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ?_shareButton(),
+                if (full && _shareButton() != null) const SizedBox(width: 8),
+                if (full)
+                  _smallButton(
+                    'review',
+                    () => Navigator.pushNamed(
+                      context,
+                      Routes.review,
+                      arguments: _record(),
+                    ),
+                  ),
+              ],
             ),
           ),
       ],
@@ -1786,6 +1886,11 @@ class _MultiGamePageState extends State<MultiGamePage>
           const SizedBox(height: 10),
           if (_showSummary) ...[
             _summary(),
+            const SizedBox(height: 10),
+            const Divider(),
+            const SizedBox(height: 10),
+          ] else if (_shareButton() case final share?) ...[
+            Align(alignment: Alignment.centerRight, child: share),
             const SizedBox(height: 10),
             const Divider(),
             const SizedBox(height: 10),

@@ -4,13 +4,18 @@ import 'modes.dart';
 import 'words.dart';
 
 /// A puzzle named by a link: the language, the mode, the length, the tries and
-/// the words themselves, hashed. (The daily is not shared this way: everyone
-/// has the same one in the app.) Anyone who opens the link plays it as practice: it never touches the streak, the stats or the
-/// achievements, and it is listed in the history as not scored. A link can also carry the guesses of whoever shares it, in
-/// plain, which the page opens already played.
+/// the words themselves, hashed; or a daily, by its date alone (everyone has
+/// the same one in the app, so its words need not go in the link). Anyone who
+/// opens the link plays it as practice: it never touches the streak, the stats
+/// or the achievements, and it is listed in the history as not scored; only
+/// today's daily opens as the receiver's own daily (see link_gate.dart). An
+/// old link can also carry the guesses of whoever shared it, in plain, which
+/// the page opens already played; a link shared now carries them hidden, with
+/// its sender (see share_link.dart).
 ///
 /// The link is the web app's address with the puzzle in it:
-/// `https://…/lexodle/#/puzzle?l=en&m=classic&n=5&t=6&w=<hash>&g=crane.slate`.
+/// `https://…/lexodle/#/puzzle?l=en&m=classic&n=5&t=6&w=<hash>&g=crane.slate`,
+/// or for a daily `https://…/lexodle/#/puzzle?l=en&m=classic&d=2026-12-17`.
 class Puzzle {
   const Puzzle(
     this.lang,
@@ -19,7 +24,14 @@ class Puzzle {
     required this.tries,
     required this.hashes,
     this.guesses = const [],
-  });
+  }) : date = '';
+
+  /// The daily of [mode] in [lang] on [date].
+  const Puzzle.daily(this.lang, this.mode, this.date)
+    : length = 0,
+      tries = 0,
+      hashes = const [],
+      guesses = const [];
 
   /// A puzzle of these [answers] (one for classic, four for the others), with
   /// the guesses made so far when they are shared too. The words go in the link
@@ -31,7 +43,8 @@ class Puzzle {
     required this.tries,
     required List<String> answers,
     this.guesses = const [],
-  }) : hashes = [for (final a in answers) wordHash(a)];
+  }) : hashes = [for (final a in answers) wordHash(a)],
+       date = '';
 
   final String lang;
   final GameMode mode;
@@ -41,8 +54,16 @@ class Puzzle {
   final List<String> hashes;
   final List<String> guesses;
 
+  /// The date of a daily (`2026-12-17`), or '' for any other puzzle.
+  final String date;
+
+  bool get isDaily => date.isNotEmpty;
+
   /// The link to share.
   String get link {
+    if (isDaily) {
+      return '$puzzleBase#$puzzlePath?l=$lang&m=${mode.name}&d=$date';
+    }
     final q = 'l=$lang&m=${mode.name}&n=$length&t=$tries&w=${hashes.join('.')}';
     return '$puzzleBase#$puzzlePath?$q'
         '${guesses.isEmpty ? '' : '&g=${guesses.join('.')}'}';
@@ -58,6 +79,18 @@ class Puzzle {
     if (lang == null || !RegExp(r'^[a-z]{2,3}$').hasMatch(lang)) return null;
     if (mode.isEmpty) return null;
     final m = mode.first;
+
+    // a daily, by its date: a real day of a mode that has a daily
+    final d = q['d'];
+    if (d != null) {
+      final day = DateTime.tryParse(d);
+      if (!m.hasDaily ||
+          day == null ||
+          !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d)) {
+        return null;
+      }
+      return Puzzle.daily(lang, m, d);
+    }
 
     // the guesses the link carries, if any
     List<String> guesses = const [];

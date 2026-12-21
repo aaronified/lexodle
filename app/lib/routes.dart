@@ -20,6 +20,7 @@ import 'master_game.dart' show MasterKind;
 import 'master_page.dart';
 import 'learn_home.dart';
 import 'learn_log.dart';
+import 'link_gate.dart';
 import 'mode_settings_page.dart';
 import 'opening_page.dart';
 import 'sequence_page.dart';
@@ -36,6 +37,7 @@ import 'page_sheet.dart';
 import 'puzzle.dart';
 import 'reminders_page.dart';
 import 'settings_page.dart';
+import 'share_link.dart';
 import 'solver_hub.dart';
 import 'ui.dart';
 import 'geography.dart';
@@ -116,6 +118,50 @@ String routeOf(String? raw) {
   return uri.hasScheme ? '/' : raw ?? '/';
 }
 
+/// The page of a daily of [dailyMode] in [bank]'s language: today's, or the
+/// day [day] names (played as practice, or played back from the history).
+Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
+  // a day whose save is gone is played back from the history
+  final back = day != null && day.replay.isNotEmpty && day.answers.isNotEmpty;
+  if (dailyMode.multi) {
+    final m = back
+        ? DailyMulti(
+            day.date,
+            dailyMode,
+            day.answers,
+            length: day.length,
+            tries: day.tries,
+          )
+        : DailyMulti.of(bank, dailyMode, day?.date);
+    // (an answer of a day before the words that are no words were
+    // taken out is still a guess for that day)
+    var b = bank;
+    for (final a in m?.answers ?? const <String>[]) {
+      b = b.withWord(a);
+    }
+    return m == null
+        ? const HomeSwitch()
+        : MultiGamePage(
+            bank: b,
+            daily: m,
+            practice: back || (day?.practice ?? false),
+            replay: back ? day.replay : const [],
+          );
+  }
+  final d = back
+      ? Daily(day.date, day.answers.first, length: day.length, tries: day.tries)
+      : Daily.of(bank, day?.date, dailyMode);
+  return d == null
+      ? const HomeSwitch()
+      : GamePage(
+          bank: d.answer.isEmpty ? bank : bank.withWord(d.answer),
+          daily: d,
+          mode: dailyMode,
+          practice: back || (day?.practice ?? false),
+          replay: back ? day.replay : const [],
+        );
+}
+
 Route<dynamic> onGenerateRoute(RouteSettings settings) {
   final full = routeOf(settings.name);
   settings = RouteSettings(name: full, arguments: settings.arguments);
@@ -170,64 +216,33 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         BankGate(
           places: dailyMode == GameMode.themed,
           equations: dailyMode == GameMode.equations,
-          builder: (bank) {
-            // a day whose save is gone is played back from the history
-            final back =
-                day != null && day.replay.isNotEmpty && day.answers.isNotEmpty;
-            if (dailyMode.multi) {
-              final m = back
-                  ? DailyMulti(
-                      day.date,
-                      dailyMode,
-                      day.answers,
-                      length: day.length,
-                      tries: day.tries,
-                    )
-                  : DailyMulti.of(bank, dailyMode, day?.date);
-              // (an answer of a day before the words that are no words were
-              // taken out is still a guess for that day)
-              var b = bank;
-              for (final a in m?.answers ?? const <String>[]) {
-                b = b.withWord(a);
-              }
-              return m == null
-                  ? const HomeSwitch()
-                  : MultiGamePage(
-                      bank: b,
-                      daily: m,
-                      practice: back || (day?.practice ?? false),
-                      replay: back ? day.replay : const [],
-                    );
-            }
-            final d = back
-                ? Daily(
-                    day.date,
-                    day.answers.first,
-                    length: day.length,
-                    tries: day.tries,
-                  )
-                : Daily.of(bank, day?.date, dailyMode);
-            return d == null
-                ? const HomeSwitch()
-                : GamePage(
-                    bank: d.answer.isEmpty ? bank : bank.withWord(d.answer),
-                    daily: d,
-                    mode: dailyMode,
-                    practice: back || (day?.practice ?? false),
-                    replay: back ? day.replay : const [],
-                  );
-          },
+          builder: (bank) => dailyPage(bank, dailyMode, day),
         ),
       );
     case Routes.diy:
       // a made wordle opened by a link, or the screen that makes one
-      final diy = DiyPuzzle.parse(Uri.tryParse(settings.name ?? '') ?? Uri());
-      return page(diy == null ? const DiyPage() : DiyGate(puzzle: diy));
-    case Routes.puzzle:
-      // a daily puzzle named by a link: played as practice
-      final puzzle = Puzzle.parse(Uri.tryParse(settings.name ?? '') ?? Uri());
+      final diyUri = Uri.tryParse(settings.name ?? '') ?? Uri();
+      final diy = DiyPuzzle.parse(diyUri);
       return page(
-        puzzle == null ? const HomeSwitch() : PuzzleGate(puzzle: puzzle),
+        diy == null
+            ? const DiyPage()
+            : DiyGate(
+                puzzle: diy,
+                sender: LinkSender.parse(diyUri.queryParameters),
+              ),
+      );
+    case Routes.puzzle:
+      // a game named by a link (#284): a daily by its date, any other game
+      // by its words; with its sender, when the link names one
+      final uri = Uri.tryParse(settings.name ?? '') ?? Uri();
+      final puzzle = Puzzle.parse(uri);
+      final sender = LinkSender.parse(uri.queryParameters);
+      return page(
+        puzzle == null
+            ? const HomeSwitch()
+            : puzzle.isDaily
+            ? DailyLinkGate(puzzle: puzzle, sender: sender)
+            : PuzzleGate(puzzle: puzzle, sender: sender),
       );
     case Routes.history:
       return sheet(const HistoryPage());
@@ -535,11 +550,15 @@ class _BankGateState extends State<BankGate> {
 }
 
 /// Opens the puzzle a link names: loads the language it is in (whatever the
-/// player's own language is), then plays that day's daily of that mode as
-/// practice. A language the app does not have goes home.
+/// player's own language is), then plays it as practice; a puzzle already
+/// played on this phone opens as it ended, from the history (#284). A language
+/// the app does not have goes home.
 class PuzzleGate extends StatefulWidget {
-  const PuzzleGate({super.key, required this.puzzle});
+  const PuzzleGate({super.key, required this.puzzle, this.sender});
   final Puzzle puzzle;
+
+  /// Who sent the link, when it names them.
+  final LinkSender? sender;
 
   @override
   State<PuzzleGate> createState() => _PuzzleGateState();
@@ -547,6 +566,10 @@ class PuzzleGate extends StatefulWidget {
 
 class _PuzzleGateState extends State<PuzzleGate> {
   late final Future<WordBank?> _bank = _load();
+
+  /// The page, settled once the words are known: a game played before must
+  /// not turn into its review when this one ends.
+  Widget? _page;
 
   Future<WordBank?> _load() async {
     final langs = await WordBank.languages();
@@ -574,31 +597,54 @@ class _PuzzleGateState extends State<PuzzleGate> {
         }
         final bank = snap.data;
         if (bank == null) return const HomeSwitch();
-        final p = widget.puzzle;
-        final answers = p.answersIn(bank);
-        if (answers == null || answers.isEmpty) return const HomeSwitch();
-        if (p.mode.multi) {
-          return MultiGamePage(
-            bank: bank,
-            practice: true,
-            replay: p.guesses,
-            daily: DailyMulti(
-              '',
-              p.mode,
-              answers,
-              length: p.length,
-              tries: p.tries,
-            ),
-          );
-        }
-        return GamePage(
-          bank: bank,
-          mode: p.mode,
-          practice: true,
-          replay: p.guesses,
-          daily: Daily('', answers.first, length: p.length, tries: p.tries),
-        );
+        return _page ??= _pageOf(bank);
       },
+    );
+  }
+
+  Widget _pageOf(WordBank bank) {
+    final p = widget.puzzle;
+    final answers = p.answersIn(bank);
+    if (answers == null || answers.isEmpty) return const HomeSwitch();
+    keepSender(
+      wordsGameKey(
+        p.lang,
+        p.mode,
+        length: p.length,
+        tries: p.tries,
+        answers: answers,
+      ),
+      widget.sender,
+    );
+    // played here before: it opens as it ended, and nothing starts
+    final before = playedBeforePage(
+      bank,
+      mode: p.mode,
+      length: p.length,
+      tries: p.tries,
+      answers: answers,
+    );
+    if (before != null) return PlayedBefore(child: before);
+    if (p.mode.multi) {
+      return MultiGamePage(
+        bank: bank,
+        practice: true,
+        replay: p.guesses,
+        daily: DailyMulti(
+          '',
+          p.mode,
+          answers,
+          length: p.length,
+          tries: p.tries,
+        ),
+      );
+    }
+    return GamePage(
+      bank: bank,
+      mode: p.mode,
+      practice: true,
+      replay: p.guesses,
+      daily: Daily('', answers.first, length: p.length, tries: p.tries),
     );
   }
 }

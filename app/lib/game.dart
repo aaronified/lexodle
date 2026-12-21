@@ -19,8 +19,11 @@ import 'screen_awake.dart';
 import 'hearts.dart';
 import 'modes.dart';
 import 'motion.dart';
+import 'diy.dart' show DiyPuzzle;
+import 'link_gate.dart' show SendersStrip, gameKeyOf, sendersOf;
 import 'puzzle.dart';
-import 'share_puzzle.dart';
+import 'share_link.dart';
+import 'share_sheet.dart';
 import 'geography.dart';
 import 'place_info_view.dart';
 import 'guess_input.dart';
@@ -65,7 +68,12 @@ class GamePage extends StatefulWidget {
     this.clock,
     this.limit,
     this.draw,
+    this.diy,
   });
+
+  /// The made puzzle this game is, when a link opened one: its link is what
+  /// a share of the game sends.
+  final DiyPuzzle? diy;
 
   /// The clock of the game's timer; tests pass their own.
   final Duration Function()? clock;
@@ -1180,6 +1188,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         largest: largest,
         ms: _ms,
         unscored: true,
+        // a past daily played as practice keeps its date, so the day is
+        // known to have been played here (#284)
+        daily: _daily?.date ?? '',
       );
     } catch (e) {
       appLog.w('game', 'could not list a practice game: ${e.runtimeType}');
@@ -1383,27 +1394,18 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       child: Scaffold(
         appBar: AppBar(
           actions: [
-            // the daily is not shared: anyone can open the app and play it
-            // nor is a game in play: its link would carry the answer, hashed
-            // (a hash anyone can match against the word list)
-            if ((_daily == null || _daily.date.isEmpty) &&
-                !_noDictionary &&
-                over)
-              SharePuzzleButton(
-                (withGuesses) => Puzzle.hashed(
-                  widget.bank.language.code,
-                  mode,
-                  length: length,
-                  tries: tries,
-                  answers: [answer],
-                  guesses: withGuesses ? List.of(guesses) : const [],
-                ),
-              ),
             ModeHelpButton(
               mode: mode,
               daily: _daily != null && _daily.date.isNotEmpty,
             ),
           ],
+          // the people who sent this game by link (#284)
+          bottom: _senders.isEmpty
+              ? null
+              : SendersStrip(
+                  senders: _senders,
+                  answers: mastermind ? const [] : [answer],
+                ),
           centerTitle: true,
           title: gameTitle(
             context,
@@ -1983,6 +1985,97 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   bool get _showSummary =>
       metrics.isNotEmpty && appState.stepOpen('skill, luck and risk');
 
+  /// Who sent this game by link, kept when the link was opened (#284).
+  late final List<LinkSender> _senders = sendersOf(
+    gameKeyOf(
+      lang: widget.bank.language.code,
+      mode: mode,
+      date: _daily?.date ?? '',
+      length: length,
+      tries: tries,
+      answers: [answer],
+    ),
+  );
+
+  /// The link a share of this game sends (#284): a daily by its date, a made
+  /// puzzle by its own link, any other game by its word, hashed; null when
+  /// there is none (a game in play, someone else's game a link played back,
+  /// or a game with no word to hash: an equation or a mastermind of free play).
+  String? get _shareLink {
+    if (!over || metrics.isEmpty) return null;
+    final d = _daily;
+    final lang = widget.bank.language.code;
+    if (d != null && d.date.isNotEmpty) return dailyLink(lang, mode, d.date);
+    if (widget.replay.isNotEmpty) return null;
+    final diy = widget.diy;
+    if (diy != null) return diy.link;
+    if (_noDictionary) return null;
+    return Puzzle.hashed(
+      lang,
+      mode,
+      length: length,
+      tries: tries,
+      answers: [answer],
+    ).link;
+  }
+
+  /// What the text of a share says of this game: no squares (#284).
+  ShareResult _shareResult() {
+    final traits = gameTraits(metrics);
+    double avg(Iterable<double> v) => v.reduce((a, b) => a + b) / v.length;
+    final hintAt = {for (final h in _hints.bought) h.guesses};
+    return ShareResult(
+      mode: mode,
+      date: _daily?.date ?? '',
+      result: [
+        won
+            ? (_endless
+                  ? 'solved in ${guesses.length}'
+                  : 'solved in ${guesses.length} of $tries')
+            : (_endless ? 'not solved' : 'not solved in $tries'),
+        if (lockdown) '$hearts of $heartsTotal hearts left',
+      ].join(' · '),
+      skill: avg(metrics.map((m) => m.skill)),
+      luck: largest ? null : traits.luck,
+      risk: traits.risk,
+      hasLuck: !largest,
+      hints: _hints.bought.length,
+      tries: [
+        for (final (i, m) in metrics.indexed)
+          ShareTry(
+            m.skill,
+            luck: m.luck,
+            risk: m.risk,
+            hinted: hintAt.contains(i),
+          ),
+      ],
+    );
+  }
+
+  /// Opens the share sheet of the finished game.
+  void _share() {
+    final link = _shareLink;
+    if (link == null) return;
+    try {
+      showShareSheet(
+        context,
+        result: _shareResult(),
+        link: link,
+        guesses: List.of(guesses),
+      );
+    } catch (e) {
+      appLog.w('share', 'could not open the share sheet: ${e.runtimeType}');
+    }
+  }
+
+  /// The share button of the end sheet, when the game can be shared.
+  Widget? _shareButton() => _shareLink == null
+      ? null
+      : KeyedSubtree(
+          key: const ValueKey('share-result'),
+          child: _smallButton('share', _share),
+        );
+
   /// The three numbers, each with a line on what it is; once every mode is
   /// open, they open their maths and the review button comes with them.
   Widget _summary(ColorScheme c) {
@@ -2002,16 +2095,25 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           risk: risk == null ? '–' : risk.round().toString(),
           explain: full,
         ),
-        if (full)
+        // share joins review under the scores (#284)
+        if (full || _shareButton() != null)
           Align(
             alignment: Alignment.centerRight,
-            child: _smallButton(
-              'review',
-              () => Navigator.pushNamed(
-                context,
-                Routes.review,
-                arguments: _record(),
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ?_shareButton(),
+                if (full && _shareButton() != null) const SizedBox(width: 8),
+                if (full)
+                  _smallButton(
+                    'review',
+                    () => Navigator.pushNamed(
+                      context,
+                      Routes.review,
+                      arguments: _record(),
+                    ),
+                  ),
+              ],
             ),
           ),
       ],
@@ -2103,6 +2205,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           const SizedBox(height: 10),
           if (_showSummary) ...[
             _summary(c),
+            const SizedBox(height: 10),
+            const Divider(),
+            const SizedBox(height: 10),
+          ] else if (_shareButton() case final share?) ...[
+            Align(alignment: Alignment.centerRight, child: share),
             const SizedBox(height: 10),
             const Divider(),
             const SizedBox(height: 10),
