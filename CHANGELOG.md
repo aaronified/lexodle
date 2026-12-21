@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Diy: the mode settings' look, dot sliders and the game's tile edges
+  The diy page keeps its layout. The language box and the board, rules, timer and source boxes take the look of the mode settings' steppers: the flat tonal box with no edge, the caption in the softer ink, the value bold, the material chevrons (dim at an end), and under each swiper's value a dot for each choice, the chosen one pink. Length, tries and hearts become a new slider: a hairline track with a dot for each stop, the chosen part and its dots pink, and a flat 14 px pink thumb with no halo, in the same 28 px row; hearts stays greyed outside lockdown. The tiles keep their size and radius and take the game tile's edges: an empty slot a 1 px line (at half strength in a quartet's words not being typed), a letter a 1.5 px faint edge, the cursor a 2 px ink edge with its glow in place of the pink one, and a word not in the list turns red, letters and edges (#334).
+
 - Docs: screenshots retaken for 0.17.12
   Every readme screenshot and the hero are retaken from the current app: the learn tab with its caption, mode settings on one screen with the ringed cell and compact sliders, the history and playstyle with chips in a row and locked styles, sliders that wrap, the shorter keyboard, the dates on a daily, and the achievements list. The quartet has one board solved, so its played letters show grey on the keyboard; the blind game has a 0 · 0 guess whose settled tiles carry the white dot; the shared game's word card shows a meaning. The alt text of the learn tab, mode settings, history, choose your dailies, playstyle, quartet, blind and share pictures says what they now show.
 

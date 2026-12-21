@@ -6,10 +6,14 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'haptics.dart';
 import 'mode_wheel.dart' show modeSwipeSpeed;
+import 'stepper_choice.dart' show StepperDots, stepperBoxDecoration;
 import 'ui.dart';
 
 /// The width of a chevron's hit area.
 const _chevronWidth = 44.0;
+
+/// The width of a chevron's hit area in the stepper's look.
+const _filledChevronWidth = 38.0;
 
 /// The height of the swipe and dropdown boxes.
 const _boxHeight = 58.0;
@@ -19,6 +23,10 @@ const _boxHeight = 58.0;
 /// sides. Dragging slides the labels like a ratchet (a tick for each one
 /// passed) and settles on the nearest; the chevrons step one. It stops at the
 /// first and the last choice and does not loop.
+///
+/// [filled] gives it the look of the mode settings' stepper: the flat tonal
+/// box with no edge, the caption in the on-surface variant, the material
+/// chevrons (dim at an end), and a dot for each choice under the value.
 class SwipeChoice<T> extends StatefulWidget {
   const SwipeChoice({
     super.key,
@@ -27,10 +35,12 @@ class SwipeChoice<T> extends StatefulWidget {
     required this.selected,
     required this.onChanged,
     this.semanticLabel,
+    this.filled = false,
   });
 
   final String title;
   final List<(T, String)> items;
+  final bool filled;
   final T selected;
 
   /// Called when the box settles on a choice other than [selected].
@@ -167,6 +177,8 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
     _goTo(target);
   }
 
+  double get _chevronW => widget.filled ? _filledChevronWidth : _chevronWidth;
+
   Widget _chevron(ColorScheme c, bool next, bool enabled) {
     final title = widget.title;
     return Positioned(
@@ -174,29 +186,40 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
       bottom: 0,
       left: next ? null : 0,
       right: next ? 0 : null,
-      width: _chevronWidth,
+      width: _chevronW,
       child: ExcludeSemantics(
         child: GestureDetector(
           key: ValueKey('swipe-$title-${next ? 'next' : 'prev'}'),
           behavior: HitTestBehavior.opaque,
           onTap: enabled ? () => _goTo(_nearest + (next ? 1 : -1)) : null,
           child: Center(
-            child: Text(
-              next ? '›' : '‹',
-              style: TextStyle(
-                fontSize: 20,
-                color: c.onSurface.withValues(alpha: enabled ? 1 : .35),
-              ),
-            ),
+            child: widget.filled
+                ? Icon(
+                    next ? Icons.chevron_right : Icons.chevron_left,
+                    size: chooserIconSize,
+                    color: c.onSurface.withValues(alpha: enabled ? 1 : .38),
+                  )
+                : Text(
+                    next ? '›' : '‹',
+                    style: TextStyle(
+                      fontSize: 20,
+                      color: c.onSurface.withValues(alpha: enabled ? 1 : .35),
+                    ),
+                  ),
           ),
         ),
       ),
     );
   }
 
+  /// The caption over the label of item [i]. In the stepper's look the dots
+  /// go under the label: the nearest item shows them, moved back to the
+  /// middle so they stay still while the labels slide; the others keep their
+  /// room.
   Widget _item(ColorScheme c, int i) {
     final here = i == _nearest;
     final color = here ? c.onSurface : c.onSurface.withValues(alpha: dimAlpha);
+    final filled = widget.filled;
     return SizedBox(
       width: _slot,
       child: Center(
@@ -210,10 +233,12 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
                 maxLines: 1,
                 softWrap: false,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: filled ? 11 : 10,
                   height: 1.1,
-                  letterSpacing: 1.2,
-                  color: c.onSurface.withValues(alpha: dimAlpha),
+                  letterSpacing: filled ? 1 : 1.2,
+                  color: filled
+                      ? c.onSurfaceVariant
+                      : c.onSurface.withValues(alpha: dimAlpha),
                 ),
               ),
               const SizedBox(height: 2),
@@ -222,12 +247,27 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
                 maxLines: 1,
                 softWrap: false,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: filled ? 14 : 13,
                   height: 1.15,
                   fontWeight: here ? FontWeight.bold : FontWeight.normal,
                   color: color,
                 ),
               ),
+              if (filled) ...[
+                const SizedBox(height: 5),
+                Visibility.maintain(
+                  visible: here,
+                  child: Transform.translate(
+                    offset: Offset((_pos - i) * _slot, 0),
+                    child: StepperDots(
+                      key: here ? ValueKey('swipe-${widget.title}-dots') : null,
+                      count: widget.items.length,
+                      index: i,
+                      small: true,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -262,16 +302,20 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
         child: Container(
           width: double.infinity,
           height: _boxHeight,
-          decoration: BoxDecoration(
-            border: Border.fromBorderSide(hairline(c)),
-            borderRadius: BorderRadius.circular(6),
-          ),
+          decoration: widget.filled
+              ? stepperBoxDecoration(context)
+              : BoxDecoration(
+                  border: Border.fromBorderSide(hairline(c)),
+                  borderRadius: BorderRadius.circular(6),
+                ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(
+              widget.filled ? radiusContainer : 5,
+            ),
             child: LayoutBuilder(
               builder: (context, box) {
                 final w = box.maxWidth.isFinite ? box.maxWidth : 180.0;
-                _slot = math.max(60.0, w - 2 * _chevronWidth);
+                _slot = math.max(60.0, w - 2 * _chevronW);
                 final mid = _nearest;
                 return Stack(
                   children: [
@@ -437,18 +481,21 @@ class LineSlider<T> extends StatelessWidget {
 }
 
 /// A full-width hairline box with the title over [child] (the caller's flag and
-/// code), a ▾ at the right edge; a tap calls [onTap].
+/// code), a ▾ at the right edge; a tap calls [onTap]. [filled] gives it the
+/// look of a [SwipeChoice] that is [SwipeChoice.filled].
 class DropdownBox extends StatelessWidget {
   const DropdownBox({
     super.key,
     required this.title,
     required this.child,
     required this.onTap,
+    this.filled = false,
   });
 
   final String title;
   final Widget child;
   final VoidCallback onTap;
+  final bool filled;
 
   void _tap() {
     try {
@@ -461,7 +508,9 @@ class DropdownBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final dim = c.onSurface.withValues(alpha: dimAlpha);
+    final dim = filled
+        ? c.onSurfaceVariant
+        : c.onSurface.withValues(alpha: dimAlpha);
     return Semantics(
       button: true,
       label: title,
@@ -472,10 +521,12 @@ class DropdownBox extends StatelessWidget {
         child: Container(
           width: double.infinity,
           height: _boxHeight,
-          decoration: BoxDecoration(
-            border: Border.fromBorderSide(hairline(c)),
-            borderRadius: BorderRadius.circular(6),
-          ),
+          decoration: filled
+              ? stepperBoxDecoration(context)
+              : BoxDecoration(
+                  border: Border.fromBorderSide(hairline(c)),
+                  borderRadius: BorderRadius.circular(6),
+                ),
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -485,16 +536,16 @@ class DropdownBox extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: filled ? 11 : 10,
                       height: 1.1,
-                      letterSpacing: 1.2,
+                      letterSpacing: filled ? 1 : 1.2,
                       color: dim,
                     ),
                   ),
                   const SizedBox(height: 2),
                   DefaultTextStyle.merge(
-                    style: const TextStyle(
-                      fontSize: 13,
+                    style: TextStyle(
+                      fontSize: filled ? 14 : 13,
                       fontWeight: FontWeight.bold,
                     ),
                     child: child,

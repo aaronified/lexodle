@@ -247,22 +247,13 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
           : null,
     );
 
-    final dots = Row(
-      mainAxisAlignment: widget.compact
+    final dots = StepperDots(
+      count: n,
+      index: _index,
+      small: widget.compact,
+      alignment: widget.compact
           ? MainAxisAlignment.start
           : MainAxisAlignment.center,
-      children: [
-        for (var i = 0; i < n; i++)
-          Container(
-            width: widget.compact ? 5 : 6,
-            height: widget.compact ? 5 : 6,
-            margin: EdgeInsets.symmetric(horizontal: widget.compact ? 2 : 3),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i == _index ? c.primary : c.outlineVariant,
-            ),
-          ),
-      ],
     );
 
     return Semantics(
@@ -280,10 +271,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
           dots,
           Container(
             constraints: BoxConstraints(minHeight: height),
-            decoration: BoxDecoration(
-              color: tonesOf(context).s1,
-              borderRadius: BorderRadius.circular(radiusContainer),
-            ),
+            decoration: stepperBoxDecoration(context),
             child: Row(
               children: [
                 chevron(-1, Icons.chevron_left, 'previous'),
@@ -382,6 +370,51 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
           ),
         ),
         Expanded(child: box),
+      ],
+    );
+  }
+}
+
+/// The box of a [StepperChoice]: a flat tonal fill at the container radius,
+/// with no edge. Other choosers that take the stepper's look use it too.
+BoxDecoration stepperBoxDecoration(BuildContext context) => BoxDecoration(
+  color: tonesOf(context).s1,
+  borderRadius: BorderRadius.circular(radiusContainer),
+);
+
+/// The dots of a [StepperChoice]: one for each of [count] choices, the one at
+/// [index] in the accent and the rest in the outline variant. [small] ones (5
+/// across, 2 apart each side) go in a compact stepper; else 6 across, 3 apart.
+class StepperDots extends StatelessWidget {
+  const StepperDots({
+    super.key,
+    required this.count,
+    required this.index,
+    this.small = false,
+    this.alignment = MainAxisAlignment.center,
+  });
+
+  final int count;
+  final int index;
+  final bool small;
+  final MainAxisAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisAlignment: alignment,
+      children: [
+        for (var i = 0; i < count; i++)
+          Container(
+            width: small ? 5 : 6,
+            height: small ? 5 : 6,
+            margin: EdgeInsets.symmetric(horizontal: small ? 2 : 3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i == index ? c.primary : c.outlineVariant,
+            ),
+          ),
       ],
     );
   }
