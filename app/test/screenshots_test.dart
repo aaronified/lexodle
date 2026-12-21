@@ -12,6 +12,7 @@
 import 'choice_helpers.dart';
 import 'support/system_bars.dart';
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -20,6 +21,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:lexodle/background.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/achievements_page.dart';
@@ -47,6 +50,7 @@ import 'package:lexodle/routes.dart';
 import 'package:lexodle/solver.dart';
 import 'package:lexodle/ui.dart';
 import 'package:lexodle/store.dart';
+import 'package:lexodle/wiktionary.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -443,11 +447,17 @@ void main() {
     );
     await t.pump();
     final words = plain(bank.answers(5));
-    for (final w in [words[3], words[40], words[200]]) {
+    // the second board is solved on the third guess: its played letters turn
+    // grey on the keyboard, and the letters no guess has tried stay plain
+    final boards =
+        (t.state(find.byType(MultiGamePage)) as dynamic).game.boards as List;
+    final solved = boards[1].answer as String;
+    for (final w in [words[3], words[40], solved, words[200]]) {
       await type(t, w);
       await t.sendKeyEvent(LogicalKeyboardKey.enter);
       await t.pump();
     }
+    await t.pump(const Duration(seconds: 3));
     await played(t);
     await shot(t, key, 'quartet');
     await shot(t, key, 'features/quartet');
@@ -643,7 +653,12 @@ void main() {
     appState.setup(blindTries: 10);
     final words = plain(bank.answers(5));
     final answer = words[40];
-    final guesses = [words[5], words[90], words[230]];
+    // the third guess shares no letter with the answer (0 · 0): the counts
+    // settle every tile of it, and each carries the settled dot
+    final none = words.firstWhere(
+      (w) => w.split('').every((ch) => !answer.contains(ch)),
+    );
+    final guesses = [words[5], words[90], none];
     final key = GlobalKey();
     await t.pumpWidget(
       framed(
@@ -769,6 +784,38 @@ void main() {
 
   testWidgets('sharing a game: the link button and its menu', (t) async {
     final bank = await prepare(t);
+    // the word card under the result: Wiktionary's English entry for the
+    // answer, abridged, from a fake client (the test has no network)
+    Wiktionary.reset();
+    Wiktionary.shared = Wiktionary(
+      client: MockClient((req) async {
+        final q = req.url.queryParameters;
+        if (q['page'] != 'buddy') {
+          return http.Response('{"error":{"code":"missingtitle"}}', 200);
+        }
+        if (q['prop'] == 'sections') {
+          return http.Response(
+            jsonEncode({
+              'parse': {
+                'sections': [
+                  {'line': 'English', 'toclevel': 1, 'index': '1'},
+                ],
+              },
+            }),
+            200,
+          );
+        }
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'parse': {'text': _buddy},
+            }),
+          ),
+          200,
+        );
+      }),
+    );
+    addTearDown(() => Wiktionary.shared = Wiktionary());
     final key = GlobalKey();
     t.view.physicalSize = phone * 2;
     await t.pumpWidget(
@@ -778,11 +825,15 @@ void main() {
     final words = plain(bank.answers(5));
     // the link is shared once the game is over
     final answer = (t.state(find.byType(GamePage)) as dynamic).answer as String;
+    expect(answer, 'buddy', reason: 'the fake Wiktionary entry is for buddy');
     for (final w in [words[8], words[120], answer]) {
       await type(t, w);
       await t.sendKeyEvent(LogicalKeyboardKey.enter);
       await t.pump();
     }
+    await t.pumpAndSettle();
+    // the result scrolled up a little, so the word card shows its meaning
+    await t.drag(find.text('review'), const Offset(0, -260));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('share-puzzle')));
     await t.pumpAndSettle();
@@ -876,3 +927,25 @@ class _Phone implements NotificationScheduler {
   @override
   Future<void> replaceAll(List<PlannedNudge> plan) async {}
 }
+
+/// Wiktionary's English section for "buddy", abridged to what the word card
+/// reads: the etymology and the first senses (the pronunciation is left out:
+/// the app's font has no IPA letters, so a test would draw them as boxes).
+const _buddy = '''
+<div class="mw-parser-output">
+<div class="mw-heading mw-heading3"><h3 id="Etymology">Etymology</h3></div>
+<p>Perhaps an alteration of <i>brother</i>, or from <i>butty</i> (“companion”).</p>
+<div class="mw-heading mw-heading3"><h3 id="Noun">Noun</h3></div>
+<p><span class="headword-line"><strong class="Latn headword" lang="en">buddy</strong> (<i>plural</i> <b>buddies</b>)</span></p>
+<ol>
+<li><span class="usage-label-sense">(<span class="ib-content">informal</span>)</span> A friend or casual acquaintance.</li>
+<li>A partner for some activity.</li>
+<li><span class="usage-label-sense">(<span class="ib-content">informal</span>)</span> A term of address for a man or boy.</li>
+</ol>
+<div class="mw-heading mw-heading3"><h3 id="Verb">Verb</h3></div>
+<p><span class="headword-line"><strong class="Latn headword" lang="en">buddy</strong></span></p>
+<ol>
+<li>To become friends; to buddy up.</li>
+</ol>
+</div>
+''';
