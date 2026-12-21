@@ -38,7 +38,12 @@ class DifficultyMatrix extends StatelessWidget {
     this.nounOne = 'word',
     this.lengthUnit = 'letters',
     this.compact = false,
+    this.cellHeight,
   });
+
+  /// The height of a cell, when not the usual (46, or 26 when [compact]): the
+  /// game modes sheet takes 22, so it fits one screen in every mode (#379).
+  final double? cellHeight;
 
   /// Shorter cells, the unit once in the top-left corner (the head of each
   /// level is its number), and a summary without what the grid already
@@ -169,7 +174,7 @@ class DifficultyMatrix extends StatelessWidget {
                 Expanded(
                   child: _Cell(
                     color: colorAt(r, col),
-                    height: compact ? 26 : 46,
+                    height: cellHeight ?? (compact ? 26 : 46),
                     selected: r == selRow && col == selCol,
                     label: '${counted(levels[col].$2)}, ${rows[r]} $lengthUnit',
                     onTap: () => onChanged(levels[col].$2, rows[r]),

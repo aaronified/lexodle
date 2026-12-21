@@ -75,10 +75,9 @@ void main() {
       matching: find.byType(Scrollable),
     );
     final state = tester.state<ScrollableState>(body.first);
-    // the room left under the last row (the list's 12 bottom padding aside)
+    // the room left under the last row
     final room =
         tester.getRect(body.first).bottom -
-        12 -
         tester.getRect(find.byKey(const ValueKey('settings-play'))).bottom;
     return (state.position.maxScrollExtent, room);
   }

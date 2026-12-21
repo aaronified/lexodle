@@ -117,7 +117,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
           const gap = SizedBox(height: 6);
           return ListView(
             key: const ValueKey('game-modes-list'),
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
               // one full-width box: the name, a line of what it is, the dots
               StepperChoice<GameMode>(
@@ -168,7 +168,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
                   ],
                 ),
               ],
-              const SizedBox(height: 10),
+              gap,
               // both replace the popup, so back from either is home
               Row(
                 children: [
@@ -274,12 +274,17 @@ class _GameModesDialogState extends State<GameModesDialog> {
     );
   }
 
-  /// The compact difficulty matrix of the mode settings page.
+  /// The matrix's cells, shorter than on mode settings (26) so the sheet
+  /// fits 360x640 in quartet and relay race.
+  static const _cell = 22.0;
+
+  /// The compact difficulty matrix of the mode settings page, its cells 22.
   Widget _difficulty(GameMode mode, Language lang, int length) {
     switch (mode) {
       case GameMode.equations:
         return DifficultyMatrix(
           compact: true,
+          cellHeight: _cell,
           key: const ValueKey('equations-matrix'),
           levels: equationTriesLevels,
           tries: appState.eqTries,
@@ -294,6 +299,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
       case GameMode.mastermind:
         return DifficultyMatrix(
           compact: true,
+          cellHeight: _cell,
           key: const ValueKey('mastermind-matrix'),
           tries: 0,
           levels: const [('endless', 0)],
@@ -305,6 +311,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
       case GameMode.blind:
         return DifficultyMatrix(
           compact: true,
+          cellHeight: _cell,
           key: const ValueKey('blind-matrix'),
           tries: appState.blindTries,
           levels: blindTriesLevels,
@@ -317,6 +324,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
         // lockdown is judged by its hearts, with its tries fixed
         return DifficultyMatrix(
           compact: true,
+          cellHeight: _cell,
           key: const ValueKey('hearts-matrix'),
           tries: appState.hearts,
           levels: [for (final (name, n) in lockdownHearts) (name, n)],
@@ -331,6 +339,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
         final themed = mode == GameMode.themed;
         return DifficultyMatrix(
           compact: true,
+          cellHeight: _cell,
           tries: appState.tries,
           length: length,
           lengths: themed
