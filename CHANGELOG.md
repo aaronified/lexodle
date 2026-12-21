@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Accessibility: clearer grey letters, bigger captions and touch targets
+  Grey (absent) letters on tiles and keys are one tone lighter in the dark themes and one darker in the light one, 4.5:1 on their tile (5.36 and 4.82), and one tone more under high contrast (#302). A stepper's chevron at an end is drawn at 3:1 against its box instead of fading out; the hint row out of lex keeps its fade (#307). Captions and the line under each hint row are 13, up from 12 and 11 (#342). The geography "i" is a 24 dp dot in a 32 dp slot, and its touch area runs over the page edge: 48 wide and one row high. The slider and language pill arrows are 48 by 48, the language pill 48 high and 228 wide so "nederlands" stays whole, the settings cog and the words banner's close 48; the dots under a slider are hidden from screen readers (#319, #341).
+
 - Dailies: a second tap while one opens no longer opens it twice
   Opening a daily first asks the server the time when the last answer is over ten minutes old, which can take up to a second and a half. A second tap on the daily in that wait opened the same daily again, under the first, so back on a finished daily showed that daily once more. A daily now opens once however often it is tapped, from today, the old home's daily button and the end sheet's "next daily" (#383).
 

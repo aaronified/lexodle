@@ -330,15 +330,28 @@ Color yellowOf(ColorScheme c) =>
 
 /// Feedback colours. Green (secondary) is the right letter in the right place,
 /// yellow the right letter in the wrong place; both are solid tiles with no
-/// edge of their own. Absent letters recede into the surface.
+/// edge of their own. Absent letters recede into the surface, still the
+/// quietest of the three but readable: 4.5:1 on their grey tile (n70 on n25
+/// when dark, 5.36:1; n40 on n85 when light, 4.82:1), and one tone more under
+/// high contrast (n75, 6.30:1; n35, 5.84:1).
 (Color fill, Color fg) markColors(ColorScheme c, Mark m) => switch (m) {
   Mark.correct => (c.secondary, c.onSecondary),
   Mark.present => (yellowOf(c), onColor(c, yellowOf(c))),
   Mark.absent =>
     c.brightness == Brightness.dark
-        ? (Tonal.neutral(25), Tonal.neutral(60))
-        : (Tonal.neutral(85), Tonal.neutral(45)),
+        ? (Tonal.neutral(25), Tonal.neutral(isHighContrast(c) ? 75 : 70))
+        : (Tonal.neutral(85), Tonal.neutral(isHighContrast(c) ? 35 : 40)),
 };
+
+/// Whether [c] is a high contrast scheme ([schemeOf] with `contrast`): the
+/// only schemes whose dim text is the text itself.
+bool isHighContrast(ColorScheme c) => c.onSurfaceVariant == c.onSurface;
+
+/// The colour of a stepper's chevron that cannot be pressed (at an end):
+/// 3:1 at least on the fills it sits on (n55 on n20 when dark, 3.74:1; n50 on
+/// n95 when light, 4.27:1).
+Color disabledArrowColor(ColorScheme c) =>
+    c.brightness == Brightness.dark ? Tonal.neutral(55) : Tonal.neutral(50);
 
 /// The bulb a bought hint leaves on a finished board: a bright yellow for a
 /// yellow hint and a strong green for a green one, the same in both themes,
@@ -905,7 +918,7 @@ class Caption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      fontSize: 12,
+      fontSize: 13,
       letterSpacing: 2,
       color: Theme.of(context).colorScheme.onSurface
           .withValues(alpha: dimAlpha),

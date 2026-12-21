@@ -1486,7 +1486,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         // row, 8 and 6 from it and from each other
         // the info dot of a themed row, with as much room on the left so the
         // tiles stay in the middle
-        const dotSlot = 26.0;
+        const dotSlot = placeSlot;
         final tile = blind
             ? min(
                 56.0,
@@ -1515,9 +1515,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         final bulbs = over && won && guesses.isNotEmpty
             ? hintBulbs(guesses.last, _picks)
             : const <int, HintKind>{};
+        // a themed row puts its gap under the tiles itself, so its info dot
+        // can be touched over the whole pitch of the row
         Widget rowAt(int r) => Padding(
           key: _rowKeys.putIfAbsent(r, GlobalKey.new),
-          padding: const EdgeInsets.only(bottom: gap),
+          padding: EdgeInsets.only(bottom: themed ? 0 : gap),
           child: _withTrailing(
             r,
             tile,
@@ -1581,10 +1583,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           // when the game is over the end panel covers the lower half: room
           // under the last row so it can be scrolled above it, while the boards
           // run on beneath for when the panel is lowered
+          // a themed board runs to the screen's edges: its rows keep the
+          // 16 dp page edge as part of the info dot's touch area
           padding: EdgeInsets.fromLTRB(
-            11,
+            themed ? 0 : 11,
             8,
-            11,
+            themed ? 0 : 11,
             8 +
                 (over
                     ? ResizablePanel.restHeight(context)
@@ -1808,18 +1812,28 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
     if (themed) {
       final place = r < guesses.length ? Geography.placeOf(guesses[r]) : null;
+      // a slot each side and the page edge beyond it: the right one is the
+      // info dot's touch area, 48 wide and the row's pitch high
+      const gap = 6.0;
       return Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(width: 26),
-          row,
+          const SizedBox(width: placeArea),
+          Padding(
+            padding: const EdgeInsets.only(bottom: gap),
+            child: row,
+          ),
           SizedBox(
-            width: 26,
+            width: placeArea,
+            height: tile + gap,
             child: place == null
                 ? null
-                : Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: PlaceDot(place, key: ValueKey('place-dot-$r')),
+                : PlaceDot(
+                    place,
+                    key: ValueKey('place-dot-$r'),
+                    slot: placeSlot,
+                    below: gap,
                   ),
           ),
         ],
