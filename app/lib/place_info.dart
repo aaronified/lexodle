@@ -5,11 +5,24 @@ import 'package:url_launcher/url_launcher.dart';
 import 'geography.dart';
 import 'ui.dart';
 
+/// The slot of a themed row's info dot on each side of its tiles, and that
+/// slot with the 16 dp page edge after it: the dot's touch area, 48 wide.
+const placeSlot = 32.0;
+const placeArea = placeSlot + 16;
+
 /// The small round "i" to the right of a guess of the themed wordle: it opens
 /// what the place is.
+///
+/// With [slot] it is the game's dot: a 24 dp dot in full ink, centred in the
+/// first [slot] dp of the space its parent gives it, and that whole space (the
+/// slot, the page edge after it and the row's pitch) is the touch area; the
+/// dot sits [below] above the foot of that space, on its row's tiles. Without
+/// it, the 20 dp dim dot that is its own touch area.
 class PlaceDot extends StatefulWidget {
-  const PlaceDot(this.place, {super.key});
+  const PlaceDot(this.place, {super.key, this.slot, this.below = 0});
   final Place place;
+  final double? slot;
+  final double below;
 
   @override
   State<PlaceDot> createState() => _PlaceDotState();
@@ -22,6 +35,28 @@ class _PlaceDotState extends State<PlaceDot> {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
+    final slot = widget.slot;
+    final big = slot != null;
+    final dotSize = big ? 24.0 : 20.0;
+    final dot = Container(
+      width: dotSize,
+      height: dotSize,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: c.surfaceContainerHighest,
+      ),
+      child: Text(
+        'i',
+        style: TextStyle(
+          fontSize: big ? 14 : 12,
+          height: 1,
+          fontStyle: FontStyle.italic,
+          fontWeight: FontWeight.bold,
+          color: big ? c.onSurface : dim,
+        ),
+      ),
+    );
     return Semantics(
       button: true,
       label: 'about ${widget.place.name}',
@@ -39,25 +74,20 @@ class _PlaceDotState extends State<PlaceDot> {
           }
         },
         onPointerCancel: (_) => _down = null,
-        child: Container(
-          width: 20,
-          height: 20,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: c.surfaceContainerHighest,
-          ),
-          child: Text(
-            'i',
-            style: TextStyle(
-              fontSize: 12,
-              height: 1,
-              fontStyle: FontStyle.italic,
-              fontWeight: FontWeight.bold,
-              color: dim,
-            ),
-          ),
-        ),
+        child: !big
+            ? dot
+            : SizedBox.expand(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: widget.below),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: slot,
+                      child: Center(child: dot),
+                    ),
+                  ),
+                ),
+              ),
       ),
     );
   }

@@ -670,7 +670,7 @@ class ChoiceSlider<T> extends StatefulWidget {
   /// Whether the bar floats: a soft shadow under it.
   final bool float;
 
-  /// The slider as a small round pill for the top bar: 44 high, fully round, the
+  /// The slider as a small round pill for the top bar: 48 high, fully round, the
   /// full name of the choice, floating on the top bar's shadows. It is as wide
   /// as its parent makes it ([pillWidth] in a [TopBar]).
   final bool pill;
@@ -875,9 +875,10 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
         button: true,
         label: label,
         excludeSemantics: true,
+        // 48 by 48 to touch, in the pill as in the bar
         child: SizedBox(
-          width: widget.pill ? 36 : 44,
-          height: widget.pill ? 40 : 44,
+          width: 48,
+          height: 48,
           child: IconButton(
             key: key,
             padding: EdgeInsets.zero,
@@ -891,12 +892,12 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
 
     final bar = Container(
       key: ValueKey(id),
-      height: widget.pill ? 44 : (widget.compact ? 48 : 52),
+      height: widget.pill ? 48 : (widget.compact ? 48 : 52),
       padding: EdgeInsets.symmetric(horizontal: widget.pill ? 2 : 4),
       decoration: BoxDecoration(
         color: tones.s1,
         borderRadius: BorderRadius.circular(
-          widget.pill ? 22 : (widget.compact ? radiusElement : radiusContainer),
+          widget.pill ? 24 : (widget.compact ? radiusElement : radiusContainer),
         ),
         boxShadow: widget.pill
             ? topBarShadow(context)
@@ -977,21 +978,25 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
             bar,
             if (widget.dots && items.length > 1) ...[
               const SizedBox(height: 8),
-              Row(
-                key: ValueKey('$id-dots'),
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    Container(
-                      width: 6,
-                      height: 6,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i == at ? c.onSurface : tones.s3,
+              // the dots only show where the choice is; a screen reader has
+              // the slider's own value
+              ExcludeSemantics(
+                child: Row(
+                  key: ValueKey('$id-dots'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      Container(
+                        width: 6,
+                        height: 6,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i == at ? c.onSurface : tones.s3,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ],
           ],
@@ -1064,8 +1069,9 @@ List<BoxShadow> topBarShadow(BuildContext context) {
 }
 
 /// The width of the language pill: the full name of the longest language the
-/// app has (Nederlands, 10 characters) with its flag and both arrows.
-const pillWidth = 204.0;
+/// app has (Nederlands, 10 characters) with its flag and both arrows, each
+/// 48 wide to touch.
+const pillWidth = 228.0;
 
 /// What a page's list leaves clear at the top for the [TopBar] it scrolls under:
 /// 16 above the row, 48 for the row, 8 below.

@@ -326,15 +326,19 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       tooltip: tip,
       onPressed: _can(d) ? () => _step(d) : null,
       icon: Icon(icon, size: widget.narrow ? 20 : chooserIconSize),
-      // narrower in a compact box, so a description has room on one line
+      // narrower in a compact box, so a description has room on one line;
+      // at an end the chevron stays 3:1 against its box
       style: widget.compact || widget.inside
           ? IconButton.styleFrom(
               padding: EdgeInsets.zero,
               minimumSize: Size(chevronWidth, 48),
               fixedSize: Size(chevronWidth, 48),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              disabledForegroundColor: disabledArrowColor(c),
             )
-          : null,
+          : IconButton.styleFrom(
+              disabledForegroundColor: disabledArrowColor(c),
+            ),
     );
 
     final dots = StepperDots(
