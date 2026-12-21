@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Dailies: a second tap while one opens no longer opens it twice
+  Opening a daily first asks the server the time when the last answer is over ten minutes old, which can take up to a second and a half. A second tap on the daily in that wait opened the same daily again, under the first, so back on a finished daily showed that daily once more. A daily now opens once however often it is tapped, from today, the old home's daily button and the end sheet's "next daily" (#383).
+
 - Game modes: play alone in the last row; diy is in you > play
   The game modes sheet no longer has a diy button beside play: play is one full-width pink button in every mode. Diy keeps its own row in you > play, shown from game 6 as before, so nothing becomes unreachable, and the sheet has a little more room.
 
