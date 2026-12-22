@@ -35,6 +35,7 @@ import 'motion.dart';
 import 'multi_analysis.dart';
 import 'multi_review.dart';
 import 'diy.dart' show DiyPuzzle;
+import 'compare_section.dart';
 import 'link_gate.dart' show SendersStrip, gameKeyOf, sendersOf;
 import 'puzzle.dart';
 import 'share_link.dart';
@@ -696,6 +697,8 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// The replay of free play: a new game, its time from zero.
   void _replayFree() {
+    // the senders were of the game before
+    _sendersGone = true;
     try {
       _timer.reset();
     } catch (e) {
@@ -1933,6 +1936,42 @@ class _MultiGamePageState extends State<MultiGamePage>
         ),
   );
 
+  bool _sendersGone = false;
+
+  /// How you compare with the senders of this game.
+  Widget _compare() {
+    final ready = game.steps.every((s) => s.ready);
+    return CompareSection(
+      key: const ValueKey('compare'),
+      bank: widget.bank,
+      senders: _senders,
+      measures: _showSummary,
+      game: GameRow(
+        id: 0,
+        at: 0,
+        lang: widget.bank.language.code,
+        mode: mode,
+        length: length,
+        tries: tries,
+        pool: pool,
+        answers: [for (final b in game.boards) b.answer],
+        won: game.won,
+        daily: _daily?.date ?? '',
+        draw: draw,
+      ),
+      mine: CompareNumbers(
+        guesses: game.guesses.length,
+        solved: game.won,
+        skill: game.steps.isNotEmpty && ready
+            ? game.steps.map((s) => s.skill).reduce((a, b) => a + b) /
+                  game.steps.length
+            : null,
+        luck: _luck,
+        pending: !ready,
+      ),
+    );
+  }
+
   /// The link a share of this game sends (see GamePage's): a daily by its
   /// date, a made puzzle by its own link, any other game by its words.
   String? get _shareLink {
@@ -2156,6 +2195,7 @@ class _MultiGamePageState extends State<MultiGamePage>
             const Divider(),
             const SizedBox(height: 10),
           ],
+          if (_senders.isNotEmpty && !_sendersGone) _compare(),
           for (var i = 0; i < game.boards.length; i++)
             EndWordRow(
               word: game.boards[i].answer,

@@ -21,6 +21,7 @@ import 'hearts.dart';
 import 'modes.dart';
 import 'motion.dart';
 import 'diy.dart' show DiyPuzzle;
+import 'compare_section.dart';
 import 'link_gate.dart' show SendersStrip, gameKeyOf, sendersOf;
 import 'puzzle.dart';
 import 'share_link.dart';
@@ -803,6 +804,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// The replay of free play: a new game, its time from zero.
   void _replayFree() {
+    // the senders were of the game before
+    _sendersGone = true;
     try {
       _timer.reset();
     } catch (e) {
@@ -2185,6 +2188,44 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         ),
   );
 
+  bool _sendersGone = false;
+
+  /// How you compare with the senders of this game.
+  Widget _compare() {
+    double avg(Iterable<double> v) => v.reduce((a, b) => a + b) / v.length;
+    final ready = metrics.every((m) => m.ready);
+    final scored = metrics.isNotEmpty;
+    return CompareSection(
+      key: const ValueKey('compare'),
+      bank: widget.bank,
+      senders: _senders,
+      measures: _showSummary,
+      game: GameRow(
+        id: 0,
+        at: 0,
+        lang: widget.bank.language.code,
+        mode: mode,
+        length: length,
+        tries: tries,
+        pool: pool,
+        // (the daily's own answer: an equation may have settled on another)
+        answers: [mastermind ? answer : _daily?.answer ?? answer],
+        won: won,
+        daily: _daily?.date ?? '',
+        draw: draw,
+        largest: largest,
+      ),
+      mine: CompareNumbers(
+        guesses: guesses.length,
+        solved: won,
+        skill: scored && ready ? avg(metrics.map((m) => m.skill)) : null,
+        luck: scored && !largest ? avg(metrics.map((m) => m.luck)) : null,
+        risk: gameTraits(metrics).risk,
+        pending: !ready,
+      ),
+    );
+  }
+
   /// The link a share of this game sends (#284): a daily by its date, a made
   /// puzzle by its own link, any other game by its word, hashed; null when
   /// there is none (a game in play, someone else's game a link played back,
@@ -2411,6 +2452,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             const Divider(),
             const SizedBox(height: 10),
           ],
+          if (_senders.isNotEmpty && !_sendersGone) _compare(),
           if (themed && Geography.placeOf(answer) != null)
             PlaceInfoView(place: Geography.placeOf(answer)!)
           else if (!equations)

@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A game sent to you by link shows how you compare with its senders
+  Under the scores of a finished game, a line each for tries, skill, luck and risk (no risk for a quartet or relay race) places you and everyone who sent you the game, with your rank. Pills pick who to compare with. Before skill, luck and risk are open, only the tries are shown. A link now also says which tries came after a hint.
+
 - How to master: the keyboard stays on screen as the guesses grow
   The keyboard scrolled away with the guesses, so after a few it was off the screen. It now stays under the guesses, and after each guess the row being typed scrolls into view (#422).
 
