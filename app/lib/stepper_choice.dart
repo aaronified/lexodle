@@ -294,7 +294,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  lead,
+                  Opacity(opacity: widget.off ? _offAlpha : 1, child: lead),
                   const SizedBox(width: 8),
                   Flexible(child: text),
                 ],
@@ -356,6 +356,22 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               foregroundColor: faded,
               disabledForegroundColor: disabledArrowColor(c),
+              // the highlight is drawn about the glyph, not the whole area
+              overlayColor: Colors.transparent,
+              splashFactory: NoSplash.splashFactory,
+            ).copyWith(
+              foregroundBuilder: (context, states, child) => DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color:
+                      states.contains(WidgetState.pressed) ||
+                          states.contains(WidgetState.hovered) ||
+                          states.contains(WidgetState.focused)
+                      ? c.onSurface.withValues(alpha: .1)
+                      : null,
+                ),
+                child: child,
+              ),
             )
           : IconButton.styleFrom(
               foregroundColor: faded,
