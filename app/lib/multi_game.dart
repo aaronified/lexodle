@@ -2027,7 +2027,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       you: _over && !_flip.running
           ? (game.won
                 ? '${game.guesses.length}'
-                : '✕ ${game.solvedCount} of ${mode.boards}')
+                : tr.restSolvedOf(game.solvedCount, mode.boards))
           : null,
       game: GameRow(
         id: 0,

@@ -9,6 +9,8 @@ import 'motion.dart';
 
 import 'package:flutter/physics.dart';
 
+import 'l10n/tr.dart';
+
 /// The panel over a finished game. The boards behind it never move: they are
 /// laid out for the panel's starting height ([restHeight]) and the panel is
 /// drawn over them from the bottom, so a taller one covers the lower rows.
@@ -158,7 +160,7 @@ class _ResizablePanelState extends State<ResizablePanel>
         final panel = Column(
           children: [
             Semantics(
-              label: 'resize the analysis',
+              label: tr.restResizeAnalysis,
               child: GestureDetector(
                 key: const ValueKey('panel-handle'),
                 behavior: HitTestBehavior.opaque,

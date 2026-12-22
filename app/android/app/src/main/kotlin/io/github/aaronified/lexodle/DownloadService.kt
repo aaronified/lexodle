@@ -27,7 +27,8 @@ class DownloadService : Service() {
             }
             ACTION_PROGRESS -> notify(intent.getIntExtra(EXTRA_PERCENT, 0), null)
             else -> {
-                val title = intent?.getStringExtra(EXTRA_TITLE) ?: "downloading"
+                val title = intent?.getStringExtra(EXTRA_TITLE) ?: getString(R.string.download_title)
+                lastChannel = intent?.getStringExtra(EXTRA_CHANNEL)
                 lastTitle = title
                 val n = build(title, 0)
                 if (Build.VERSION.SDK_INT >= 29) {
@@ -41,7 +42,7 @@ class DownloadService : Service() {
     }
 
     private fun notify(percent: Int, title: String?) {
-        val n = build(title ?: lastTitle, percent)
+        val n = build(title ?: lastTitle ?: getString(R.string.download_title), percent)
         getSystemService(NotificationManager::class.java).notify(ID, n)
     }
 
@@ -49,7 +50,11 @@ class DownloadService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "downloads", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(
+                    CHANNEL,
+                    lastChannel ?: getString(R.string.download_channel),
+                    NotificationManager.IMPORTANCE_LOW,
+                ),
             )
         }
         val open = PendingIntent.getActivity(
@@ -78,12 +83,16 @@ class DownloadService : Service() {
         const val ACTION_PROGRESS = "io.github.aaronified.lexodle.PROGRESS_DOWNLOAD"
         const val EXTRA_TITLE = "title"
         const val EXTRA_PERCENT = "percent"
+        const val EXTRA_CHANNEL = "channel"
         private const val CHANNEL = "downloads"
         private const val ID = 4107
-        private var lastTitle = "downloading"
+        private var lastTitle: String? = null
+        private var lastChannel: String? = null
 
-        fun start(context: Context, title: String) {
-            val i = Intent(context, DownloadService::class.java).putExtra(EXTRA_TITLE, title)
+        fun start(context: Context, title: String?, channel: String?) {
+            val i = Intent(context, DownloadService::class.java)
+                .putExtra(EXTRA_TITLE, title)
+                .putExtra(EXTRA_CHANNEL, channel)
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(i) else context.startService(i)
         }
 

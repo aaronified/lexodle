@@ -4,6 +4,7 @@ import 'app_log.dart';
 import 'ui.dart';
 import 'words.dart';
 import 'wiktionary.dart';
+import 'l10n/tr.dart';
 
 /// The word an inflected form is a form of, read from its sense ("plural of
 /// deke", "third-person singular simple present indicative of deke", "simple
@@ -132,7 +133,7 @@ class _RootSensesState extends State<RootSenses> {
           return Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              'looking up ${widget.root}…',
+              tr.restLookingUp(widget.root),
               style: TextStyle(fontSize: 13, color: dim),
             ),
           );

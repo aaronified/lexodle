@@ -109,7 +109,9 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
                 ),
               ),
               Text(
-                n == 0 ? '–' : '${(share * 100).round()}%  ($k of $n)',
+                n == 0
+                    ? '–'
+                    : '${(share * 100).round()}%  (${tr.restCountOf(k, n)})',
                 style: TextStyle(fontSize: captionSize, color: color),
               ),
             ],

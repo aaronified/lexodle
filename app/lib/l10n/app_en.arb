@@ -6667,6 +6667,82 @@
   "learnGuideSmallI": "every guess has a small i.",
   "learnGuideWhatWhere": "it says what the place is, and where.",
   "learnGuideLearnKind": "use it to learn the kind of place.",
+  "restHintAllKnown": "every letter of the word is already known",
+  "restHintNothing": "nothing left to hint at",
+  "restDownloadingOpenings": "downloading openings",
+  "restDownloaded": "downloaded",
+  "restDownloadFailed": "some files could not be fetched: try again",
+  "restRemoved": "removed",
+  "restDownload": "{label} · download {size}",
+  "@restDownload": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "restHave": "{label} · {size} · downloaded",
+  "@restHave": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "restOpeningsIntro": "the first guess of every list, scored ahead: nothing waits.",
+  "restChecking": "checking what there is…",
+  "restNothingToDownload": "nothing to download: offline, or none made yet.",
+  "restEquations": "equations",
+  "restPlaces": "places",
+  "restEveryList": "every list",
+  "restOnDevice": "{size} on this device",
+  "@restOnDevice": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "restRemove": "remove",
+  "restResizeAnalysis": "resize the analysis",
+  "restLookingUp": "looking up {word}…",
+  "@restLookingUp": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "restSolvedOf": "✕ {solved} of {total}",
+  "@restSolvedOf": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "restCountOf": "{shown} of {total}",
+  "@restCountOf": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "restPlayer": "player",
+  "restDownloadsChannel": "downloads",
   "reviewAnd": "{a} and {b}",
   "@reviewAnd": {
     "placeholders": {
