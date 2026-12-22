@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Modes offer: a mode's description wraps to two lines
+  The rows of the modes offer cut the descriptions off after one line ("right places lock · b..."). A description now wraps to a second line, and each row is at least its height, with a little padding, so a longer one grows the row (#413).
+
 - First game: skip tutorial no longer says you won
   Skipping the tutorial is not a win any more: the next screen no longer says "you won your first game". The hint line counts the free hints you have left, so it no longer says the first is free once it is used (#412).
 
