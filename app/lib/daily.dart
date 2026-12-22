@@ -288,12 +288,15 @@ List<Mark> mastermindDailyReply(
 /// Today's (or [date]'s) daily: the date and its answer.
 /// A day of the dailies to open from the streak: the daily of [mode] on [date].
 /// With [practice] it is played again for nothing (a day missed or left
-/// unfinished): no streak, statistics, achievements or lex.
+/// unfinished): no streak, statistics, achievements or lex. With [past] it is
+/// the puzzle of an earlier day a shared link opened: an ordinary scored game,
+/// which leaves that day's daily record and streak alone.
 class DailyDay {
   const DailyDay(
     this.mode,
     this.date, {
     this.practice = false,
+    this.past = false,
     this.answers = const [],
     this.replay = const [],
     this.length = dailyLength,
@@ -302,6 +305,7 @@ class DailyDay {
   final GameMode mode;
   final String date;
   final bool practice;
+  final bool past;
 
   /// A day whose save is gone (played before finished days were kept): its
   /// answers, guesses, length and tries from the history, played back at once.

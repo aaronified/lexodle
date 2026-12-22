@@ -66,6 +66,7 @@ DailyDay? keptDailyDay(String lang, GameMode mode, String date) {
       replay: words,
       length: kept.length,
       tries: kept.tries,
+      past: kept.past && !kept.unscored,
     );
   } catch (e) {
     appLog.w('review', 'could not find a day kept: ${e.runtimeType}');
@@ -74,7 +75,7 @@ DailyDay? keptDailyDay(String lang, GameMode mode, String date) {
 }
 
 /// The games kept for the dailies of [mode] in [lang], by date: where a day has
-/// several, the scored one, the latest.
+/// several, the one that was the day's own daily, the latest.
 Map<String, GameRow> dailyGamesOf(History history, String lang, GameMode mode) {
   final out = <String, GameRow>{};
   try {
@@ -82,8 +83,8 @@ Map<String, GameRow> dailyGamesOf(History history, String lang, GameMode mode) {
       if (g.daily.isEmpty || g.lang != lang || g.mode != mode) continue;
       final best = out[g.daily];
       if (best == null ||
-          (best.unscored && !g.unscored) ||
-          (best.unscored == g.unscored && g.at >= best.at)) {
+          (!best.countsAsDaily && g.countsAsDaily) ||
+          (best.countsAsDaily == g.countsAsDaily && g.at >= best.at)) {
         out[g.daily] = g;
       }
     }

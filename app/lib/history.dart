@@ -34,12 +34,18 @@ class GameRow {
     this.ms,
     this.unscored = false,
     this.hinted = false,
+    this.past = false,
   });
+
+  /// The puzzle of a past day's daily ([daily] is that day), opened from a
+  /// shared link and played as an ordinary game: it is scored like any free
+  /// game, and is not that day's daily (no streak, no daily record).
+  final bool past;
 
   /// Whether a hint was used in the game (it pays no lex; the streak is safe).
   final bool hinted;
 
-  /// A practice game (a made puzzle, or a puzzle or daily opened from a link):
+  /// A practice game (a made puzzle, or a puzzle opened from a link):
   /// it is in the history list and can be reviewed, but it is not scored, so
   /// nothing that adds games up counts it (see [History.scoredGames]).
   final bool unscored;
@@ -80,13 +86,17 @@ class GameRow {
   final List<String> answers;
   final bool won;
 
-  /// The date of the daily it was, or '' for an ordinary game.
+  /// The date of the daily it was, or '' for an ordinary game (a [past] one
+  /// has the day whose puzzle it was).
   final String daily;
 
   /// The [metricsVersion] its guess rows were worked out under.
   final int version;
 
   bool get isDaily => daily.isNotEmpty;
+
+  /// Whether it was played as that day's own daily, and counts as it.
+  bool get countsAsDaily => daily.isNotEmpty && !past && !unscored;
 
   /// Only a classic game has per-guess numbers that mean the same thing on every
   /// row, so only those are averaged in the overall numbers. Every single-board
@@ -115,6 +125,7 @@ class GameRow {
     ms: ms,
     unscored: unscored,
     hinted: hinted,
+    past: past,
   );
 
   /// This row with [earned] as what it earned.
@@ -136,6 +147,7 @@ class GameRow {
     ms: ms,
     unscored: unscored,
     hinted: hinted,
+    past: past,
   );
 
   /// The row as saved: a list, in this order, which is a good deal smaller than
@@ -155,16 +167,23 @@ class GameRow {
     draw.code,
     // (a thirteenth for the mastermind that kept the largest pool, and a
     // fourteenth for what the game earned: the thirteenth is then 0 or 1)
-    if (largest || earned.isNotEmpty || ms != null || unscored || hinted)
+    if (largest ||
+        earned.isNotEmpty ||
+        ms != null ||
+        unscored ||
+        hinted ||
+        past)
       largest ? 1 : 0,
-    if (earned.isNotEmpty || ms != null || unscored || hinted) earned,
+    if (earned.isNotEmpty || ms != null || unscored || hinted || past) earned,
     // (a fifteenth for the time, which then has the two before it; null when
     // it is not known)
-    if (ms != null || unscored || hinted) ms,
-    // (a sixteenth, 1, for a game that is not scored, and a seventeenth, 1,
-    // for a game in which a hint was used)
-    if (unscored || hinted) unscored ? 1 : 0,
-    if (hinted) 1,
+    if (ms != null || unscored || hinted || past) ms,
+    // (a sixteenth, 1, for a game that is not scored, a seventeenth, 1, for a
+    // game in which a hint was used, and an eighteenth, 1, for a past day's
+    // daily played as an ordinary game)
+    if (unscored || hinted || past) unscored ? 1 : 0,
+    if (hinted || past) hinted ? 1 : 0,
+    if (past) 1,
   ];
 
   /// Reads a row as [toRow] wrote it, or the map of named fields an earlier
@@ -173,7 +192,7 @@ class GameRow {
     if (raw is Map) return fromJson(raw.cast<String, dynamic>());
     // (twelve, or thirteen with the largest-pool flag; eleven before the law the
     // answer was drawn under was kept)
-    if (raw is! List || raw.length < 11 || raw.length > 17) {
+    if (raw is! List || raw.length < 11 || raw.length > 18) {
       throw const FormatException('game');
     }
     return fromJson({
@@ -197,6 +216,7 @@ class GameRow {
       if (raw.length >= 14) 'earned': raw[13],
       if (raw.length >= 15) 'ms': raw[14],
       if (raw.length >= 17) 'hinted': raw[16] == 1,
+      if (raw.length >= 18) 'past': raw[17] == 1,
       if (raw.length >= 16)
         'unscored': raw[15] == 1
             ? true
@@ -224,6 +244,7 @@ class GameRow {
     'ms': ?ms,
     if (unscored) 'unscored': true,
     if (hinted) 'hinted': true,
+    if (past) 'past': true,
   };
 
   /// The earned levels of a saved row: a list of `id:level`, or `id:level:lex`
@@ -287,6 +308,7 @@ class GameRow {
       ms: j['ms'] == null ? null : _int(j['ms'], 0, _maxMs),
       unscored: unscored,
       hinted: j['hinted'] == true,
+      past: j['past'] == true,
     );
   }
 }
@@ -561,11 +583,21 @@ class History {
   List<GuessRow> guessesOf(int id) => _byGame[id] ?? const [];
 
   /// The scored game of the daily of [date] in [lang] and [mode], if it is in
-  /// the history (the latest, when there are several).
-  GameRow? dailyRow(String date, String lang, GameMode mode) {
+  /// the history (the latest, when there are several); with [past] the game
+  /// that played the puzzle of that day after it, from a link.
+  GameRow? dailyRow(
+    String date,
+    String lang,
+    GameMode mode, {
+    bool past = false,
+  }) {
     for (var i = games.length - 1; i >= 0; i--) {
       final g = games[i];
-      if (g.daily == date && g.lang == lang && g.mode == mode && !g.unscored) {
+      if (g.daily == date &&
+          g.lang == lang &&
+          g.mode == mode &&
+          !g.unscored &&
+          g.past == past) {
         return g;
       }
     }
@@ -597,6 +629,7 @@ class History {
     int? ms,
     bool unscored = false,
     bool hinted = false,
+    bool past = false,
   }) {
     final row = GameRow(
       id: _next++,
@@ -614,6 +647,7 @@ class History {
       ms: ms,
       unscored: unscored,
       hinted: hinted,
+      past: past,
     );
     games.add(row);
     dirtyMonths.add(row.month);

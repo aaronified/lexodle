@@ -4,17 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/diy.dart';
 import 'package:lexodle/game.dart';
+import 'package:lexodle/lex.dart';
 import 'package:lexodle/link_gate.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/multi_game.dart';
 import 'package:lexodle/puzzle.dart';
 import 'package:lexodle/review.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/share_link.dart';
+import 'package:lexodle/solver_gate.dart';
+import 'package:lexodle/store.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-LogicalKeyboardKey _key(String ch) => LogicalKeyboardKey(ch.codeUnitAt(0));
+/// The key of a letter; a sign of an equation is told by its character alone.
+LogicalKeyboardKey _key(String ch) => RegExp('[a-z]').hasMatch(ch)
+    ? LogicalKeyboardKey(ch.codeUnitAt(0))
+    : LogicalKeyboardKey.keyA;
 
 const _squares = ['🟩', '🟨', '⬜', '⬛', '🟥', '🟦'];
 
@@ -173,11 +180,14 @@ void main() {
       expect(k, isNot(contains('taken')));
     });
 
-    test('a daily link opens today, an earlier day as practice', () {
+    test('a daily link opens today, an earlier day as a free game', () {
       final today = dailyDate();
       expect(dailyLinkDay('en', GameMode.classic, today)!.practice, isFalse);
       final past = dailyLinkDay('en', GameMode.classic, '2026-10-20')!;
-      expect((past.date, past.practice), ('2026-10-20', true));
+      expect(
+        (past.date, past.practice, past.past),
+        ('2026-10-20', false, true),
+      );
       expect(dailyLinkDay('en', GameMode.classic, '2026-11-20'), isNull);
     });
   });
@@ -264,37 +274,181 @@ void main() {
       expect(appState.history.games, hasLength(1));
     });
 
-    testWidgets('a daily opened after its day is an ordinary game, once', (
+    /// A player who has played nothing yet.
+    Future<void> fresh() async {
+      SharedPreferences.setMockInitialValues({
+        'seenHowTo': true,
+        'dailyIntroSeen': true,
+      });
+      await appState.load();
+      appState.setup(lang: 'en');
+      appState.stats = Stats();
+      appState.ach = {};
+      appState.progress = {};
+      appState.lex = Lex();
+    }
+
+    /// The daily record of [date] in [mode]: it must stay as it was.
+    void noDaily(GameMode mode, String date) {
+      expect(appState.dailyFor('en', date, mode), isNull);
+      expect(appState.dailyLogOf('en', mode), isEmpty);
+      expect(appState.dailyStreakFor('en', mode), 0);
+      expect(appState.dailyBestOf('en', mode), 0);
+    }
+
+    for (final mode in GameMode.values) {
+      testWidgets('a ${mode.name} daily opened after its day is an ordinary '
+          'scored game, once', (tester) async {
+        await tester.runAsync(WordBank.languages);
+        await fresh();
+        appState.lex.veteran = true;
+        const date = '2026-10-24';
+        final link = linkWithSender(
+          dailyLink('en', mode, date),
+          LinkSender(name: 'jo', id: 'jo01', guesses: const ['crane']),
+        );
+        await open(tester, routeOf(link));
+        expect(find.text('jo'), findsOneWidget);
+        final List<String> words;
+        if (mode.multi) {
+          final page = tester.widget<MultiGamePage>(find.byType(MultiGamePage));
+          expect((page.practice, page.past), (false, true));
+          expect(page.daily!.date, date);
+          words = page.daily!.answers;
+        } else {
+          final page = tester.widget<GamePage>(find.byType(GamePage));
+          expect((page.practice, page.past), (false, true));
+          expect(page.daily!.date, date);
+          // (a mastermind has no word: six guesses end it)
+          words = mode == GameMode.mastermind
+              ? page.bank.answers(5).take(6).toList()
+              : [page.daily!.answer];
+        }
+        final lex = appState.lexBalance;
+        for (final w in words) {
+          await play(tester, w);
+        }
+        await tester.runAsync(() => Future.delayed(const Duration(seconds: 1)));
+        await tester.pumpAndSettle();
+        // it counts: statistics, achievements and lex
+        expect(find.text('not scored'), findsNothing);
+        expect(find.text('daily ${dailyDateLabel(date)}'), findsOneWidget);
+        expect(find.byKey(const ValueKey('next-daily')), findsNothing);
+        expect(appState.stats.played, 1);
+        final won = appState.history.games.single.won;
+        if (mode != GameMode.mastermind) expect(won, isTrue);
+        if (won) {
+          expect(appState.unlockedCount, greaterThan(0));
+          expect(appState.lexBalance, greaterThan(lex));
+        }
+        final g = appState.history.scoredGames.single;
+        expect((g.daily, g.past, g.mode), (date, true, mode));
+        // and it is not that day's daily, nor after a rebuild
+        noDaily(mode, date);
+        expect(appState.ach['dailies']?.value ?? 0, 0);
+        expect(appState.history.dailyRow(date, 'en', mode), isNull);
+        appState.rebuildAchievements();
+        expect(appState.ach['dailies']?.value ?? 0, 0);
+        expect(appState.stats.played, 1);
+        // opened again: the game as it ended, nothing new kept or counted
+        for (var i = 0; i < 2; i++) {
+          await open(tester, routeOf(link));
+          expect(find.text('not scored'), findsNothing);
+          expect(find.text('daily ${dailyDateLabel(date)}'), findsOneWidget);
+          final replay = mode.multi
+              ? tester.widget<MultiGamePage>(find.byType(MultiGamePage)).replay
+              : tester.widget<GamePage>(find.byType(GamePage)).replay;
+          expect(replay, isNotEmpty);
+          expect(appState.history.games, hasLength(1));
+          expect(appState.stats.played, 1);
+        }
+        noDaily(mode, date);
+      });
+    }
+
+    for (final mode in [GameMode.classic, GameMode.quartet]) {
+      testWidgets('a past ${mode.name} left half played comes back as it was', (
+        tester,
+      ) async {
+        final bank = await english(tester);
+        await fresh();
+        const date = '2026-10-24';
+        final link = routeOf(dailyLink('en', mode, date));
+        await open(tester, link);
+        final answers = mode.multi
+            ? DailyMulti.of(bank, mode, date)!.answers
+            : [Daily.of(bank, date, mode)!.answer];
+        final wrong = bank.answers(5).firstWhere((w) => !answers.contains(w));
+        await play(tester, wrong);
+        expect(appState.progress.keys, ['f|en|$date|${mode.name}']);
+        // the solver does not read a word of it
+        expect(SolverGate.inPlay(), {wrong});
+        noDaily(mode, date);
+        await open(tester, link);
+        for (final a in answers) {
+          await play(tester, a);
+        }
+        final g = appState.history.games.single;
+        expect(appState.history.guessesOf(g.id).map((r) => r.word), [
+          wrong,
+          ...answers,
+        ]);
+        expect(appState.progress, isEmpty);
+      });
+    }
+
+    testWidgets('a past lockdown lost to its hearts opens over, counted once', (
       tester,
     ) async {
       final bank = await english(tester);
-      await appState.load();
-      appState.setup(lang: 'en');
+      const date = '2026-10-24';
+      final link = routeOf(dailyLink('en', GameMode.lockdown, date));
+      final answer = Daily.of(bank, date, GameMode.lockdown)!.answer;
+      final wrong = bank.answers(5).firstWhere((w) => w != answer);
+      for (final first in [
+        <String>[],
+        [wrong],
+      ]) {
+        await fresh();
+        await open(tester, link);
+        for (final w in first) {
+          await play(tester, w);
+        }
+        for (var i = 0; i < dailyHearts; i++) {
+          for (final ch in 'zzzzz'.split('')) {
+            await tester.sendKeyEvent(_key(ch), character: ch);
+          }
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pump(const Duration(seconds: 1));
+          // (the row keeps the refused word)
+          for (var k = 0; k < 5; k++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+          }
+          await tester.pump(const Duration(seconds: 1));
+        }
+        expect(find.textContaining('the word was'), findsOneWidget);
+        expect(appState.stats.played, 1);
+        await open(tester, link);
+        expect(find.textContaining('the word was'), findsOneWidget);
+        await play(tester, answer);
+        expect(appState.stats.played, 1);
+        expect(appState.history.games, hasLength(first.length));
+        noDaily(GameMode.lockdown, date);
+      }
+    });
+
+    testWidgets('a day whose daily was played opens it, and counts nothing', (
+      tester,
+    ) async {
+      final bank = await english(tester);
+      await fresh();
       const date = '2026-10-24';
       final answer = Daily.of(bank, date)!.answer;
-      final link = linkWithSender(
-        dailyLink('en', GameMode.classic, date),
-        LinkSender(name: 'jo', id: 'jo01', guesses: ['crane', answer]),
-      );
-      await open(tester, routeOf(link));
-      final page = tester.widget<GamePage>(find.byType(GamePage));
-      expect(page.practice, isTrue, reason: 'not that day\'s daily');
-      expect(page.daily!.date, date);
-      expect(find.text('jo'), findsOneWidget);
-      await play(tester, answer);
-      expect(find.text('not scored'), findsOneWidget);
-      // no daily streak, score or achievements
-      expect(appState.dailyLogOf('en'), isEmpty);
-      expect(appState.history.scoredGames, isEmpty);
-      expect(appState.stats.played, 0);
-      expect(appState.unlockedCount, 0);
-      expect(appState.history.games.single.daily, date);
-      // opened again: the game as it ended, played back, nothing new kept
-      await open(tester, routeOf(link));
-      final again = tester.widget<GamePage>(find.byType(GamePage));
-      expect(again.replay, [answer]);
+      appState.saveDaily('en', date, [answer], won: true);
+      await open(tester, routeOf(dailyLink('en', GameMode.classic, date)));
       expect(find.text('solved in 1 of 6'), findsOneWidget);
-      expect(appState.history.games, hasLength(1));
+      expect(appState.stats.played, 0);
+      expect(appState.history.games, isEmpty);
     });
 
     testWidgets('today\'s daily opens as the receiver\'s own, scored', (

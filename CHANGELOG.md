@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- A shared daily of an earlier day now counts, like any free game
+  A link to an earlier day's daily, in every mode, was played for nothing; it now counts in the statistics, the achievements and the lex like any other free game. It is still not that day's daily: no streak, no daily record and no day in the daily log. It is in the history once, keeps its place when left half played, and the link opens how it went when it was played here already.
+
+- Quartet and relay race: double tap the green hints to lock them
+  A double tap on a board's strip of green hints puts its letters, and the greens found on that board, in their places in the row being typed and locks them, as in a game of one word. A screen reader has it as the action "lock greens" on the hint.
+
 - Help, lessons and tips say "right place", not the colour of the tile
   With colour-blind tiles the right place is blue, so text that called it green was wrong. The help and its legend, the lessons, the tips, the toasts of a lock ("locked the letters in place"), the lockdown line, the playstyle rules, the reasons of learn mode and the screen reader's action on a hint now say what the tile means, "right place" or "wrong place", whether the setting is on or off. Text about a colour that is a colour everywhere (the lines of a chart) is as before.
 
@@ -41,7 +47,7 @@ it to the version.
   A link now carries the sender's name (when given), a short id made once per install, the avatar colour and the guesses, disguised so a chat does not show the answer. Whoever opens it sees each sender under the bar of the game: initial in their colour, name and the try they finished on (✕ when not solved). Senders are kept on the phone for 30 days, one per id, not backed up and never logged (#284).
 
 - A shared daily opens as your own today, as a normal game after its day
-  A link to today's daily opens your own daily of that mode, scored. A link to an earlier day plays it as an ordinary practice game: it is not that day's daily (no streak, daily score, statistics or achievements) and is listed in the history as not scored, with its date (#284).
+  A link to today's daily opens your own daily of that mode, scored. A link to an earlier day plays it as an ordinary game: it is not that day's daily (no streak and no daily score) and is listed in the history, with its date (#284).
 
 - A link to a game already played here opens how it went, not a new game
   Opening the same link twice or thrice no longer starts the game again or counts anything again. A game is the same when it is the same daily (language, mode and day) or the same words in the same language, mode, length and tries, whoever sent it and whether it was scored; the link then opens that game as it ended, from the history, with a note that it was played on this phone already (#284).

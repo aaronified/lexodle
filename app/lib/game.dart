@@ -63,6 +63,7 @@ class GamePage extends StatefulWidget {
     this.random,
     this.daily,
     this.practice = false,
+    this.past = false,
     this.replay = const [],
     this.mode = GameMode.classic,
     this.chosen = false,
@@ -111,6 +112,11 @@ class GamePage extends StatefulWidget {
   /// practice. It is listed in the history, as not scored, and nothing else is
   /// saved or counted (no streak, statistics, achievements, lex or words).
   final bool practice;
+
+  /// The daily of an earlier day, opened from a shared link (#284): an ordinary
+  /// free game, scored, listed with its date, that leaves that day's record,
+  /// streak and log alone. With [practice] it is that game played back.
+  final bool past;
 
   /// Guesses a link carries, played at once when the page opens.
   final List<String> replay;
@@ -319,6 +325,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _reset();
     _resume();
     _replay();
+    // a day of the history is a finished one: a lockdown that ran out of
+    // hearts ends before its tries do
+    if (lockdown && !over && _dayPlayedBack) {
+      over = true;
+      hearts = 0;
+    }
     // a day played back from the history shows what it earned then
     if (over && widget.replay.isNotEmpty && _daily != null) {
       _loadEarned(_daily.date);
@@ -334,6 +346,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _timer.addListener(_tick);
     _introduce();
   }
+
+  /// Whether this is a day already played, played back from the history.
+  bool get _dayPlayedBack =>
+      widget.replay.isNotEmpty && _daily != null && _daily.date.isNotEmpty;
 
   /// Whether the game has a time limit that has run out, and is not over yet.
   bool get _expired =>
@@ -370,7 +386,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// The one-time introduction to the daily, on the first daily opened.
   void _introduce() {
     final d = _daily;
-    if (d == null || d.date.isEmpty || widget.practice || over) return;
+    if (d == null || d.date.isEmpty || widget.practice || widget.past || over) {
+      return;
+    }
     if (appState.dailyIntroSeen) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -408,7 +426,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     List<String> saved;
     List<List<Mark>>? savedMarks;
     DailyEntry? entry;
-    if (d != null) {
+    if (d != null && widget.past) {
+      // (never the day's own save, played or half played)
+      if (extra == null) return;
+      try {
+        saved = [for (final g in extra['g'] as List) g as String];
+      } catch (e) {
+        appLog.w('game', 'saved past day: ${e.runtimeType}');
+        return;
+      }
+    } else if (d != null) {
       entry = appState.dailyFor(widget.bank.language.code, d.date, mode);
       saved = entry?.guesses ?? const [];
     } else {
@@ -457,6 +484,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (lockdown && left is int && left >= 0 && left <= heartsTotal) {
       hearts = left;
     }
+    // a past day's lockdown lost before any guess has no history row to open:
+    // its save says it is over, so it is not played twice
+    if (widget.past && lockdown && hearts == 0) over = true;
     // a lockdown daily can be over with tries to spare: no hearts left
     if (!over && entry != null && entry.over) {
       over = true;
@@ -524,6 +554,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         date,
         widget.bank.language.code,
         mode,
+        past: widget.past,
       );
       if (row == null) return;
       unlocked = earnedFrom(row.earned);
@@ -579,7 +610,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     final lang = widget.bank.language.code;
     final d = _daily;
     if (d != null) {
-      return d.date.isEmpty ? null : 'd|$lang|${d.date}|${mode.name}';
+      if (d.date.isEmpty) return null;
+      // (a past day's puzzle is kept apart from the day's own save)
+      return '${widget.past ? 'f' : 'd'}|$lang|${d.date}|${mode.name}';
     }
     return 'p|$lang|${mode.name}|$length|$tries${largest ? '|L' : ''}';
   }
@@ -593,7 +626,14 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // when the day is opened later (nothing else of it is kept)
       final d = _daily;
       // a daily also keeps the hints bought, to show them on the board again
-      if (blind && d != null && d.date.isNotEmpty) {
+      if (widget.past) {
+        // (it opens again from the history, but for one with no guess made)
+        if (guesses.isEmpty) {
+          appState.saveProgress(key, {'g': const <String>[], 'h': hearts});
+        } else {
+          appState.clearProgress(key);
+        }
+      } else if (blind && d != null && d.date.isNotEmpty) {
         appState.saveProgress(key, {
           'p': pencil.toJson(),
           'n': _notesJson(),
@@ -951,7 +991,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   void _saveDaily() {
     _save();
     final d = _daily;
-    if (d == null || widget.practice) return;
+    if (d == null || widget.practice || widget.past) return;
     appState.saveDaily(
       widget.bank.language.code,
       d.date,
@@ -1283,8 +1323,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         luck: largest ? null : traits.luck,
         risk: traits.risk,
         maxBits: traits.maxBits,
-        daily: d != null,
-        date: d?.date ?? '',
+        daily: d != null && !widget.past,
+        date: widget.past ? '' : d?.date ?? '',
         dailyStreak: streak,
         style: style,
         styleChanged: styleChanged,
@@ -1317,11 +1357,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           largest: largest,
           ms: _ms,
           hinted: _hints.kinds.isNotEmpty,
+          past: widget.past,
         );
       }
       final code = widget.bank.language.code;
       final rated = appState.updateStyle(lang: code, mode: mode);
-      final streak = d == null
+      final streak = d == null || widget.past
           ? 0
           : appState.recordDaily(
               d.date,
@@ -2041,7 +2082,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     luckless: largest,
     ms: over ? _ms : null,
     stepMs: [for (var i = 0; i < guesses.length; i++) _stepMs(i)],
-    unscored: widget.practice,
+    unscored: widget.practice && !widget.past,
   );
 
   /// Whether the game over panel says how the game was played: from the step
@@ -2186,10 +2227,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// The daily an end sheet's "next daily" opens: the first of the player's
   /// dailies not done today, as today lists them. None (so no button) when
-  /// every other daily is done, or for a practice game (decision for #308:
+  /// every other daily is done, or for a practice game or a past day's
+  /// (decision for #308:
   /// what to offer then is still open).
   GameMode? _nextDaily() {
-    if (_daily == null || widget.practice) return null;
+    if (_daily == null || widget.practice || widget.past) return null;
     try {
       return nextDailyOf(appState.lang, dailyDate(), except: mode);
     } catch (e) {
@@ -2243,7 +2285,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           Caption('time ${formatElapsed(_ms)}'),
           if (_daily != null)
             Caption(
-              widget.practice
+              widget.past
+                  ? 'daily ${dailyDateLabel(_daily.date)}'
+                  : widget.practice
                   ? 'not scored'
                   : 'daily ${dailyDateLabel(_daily.date)} · streak '
                         '${appState.dailyStreakAt(widget.bank.language.code, mode, _daily.date)} · the next word comes at '

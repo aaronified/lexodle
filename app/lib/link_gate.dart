@@ -19,8 +19,9 @@ import 'words.dart';
 /// phone: a link to a game already played here opens that game as it ended,
 /// from the history, and starts nothing. The first time, it is played: today's
 /// daily as the receiver's own daily, scored; a daily of an earlier day as an
-/// ordinary game, as practice (no streak, no daily score, no achievements);
-/// any other game as practice, as a link always was. The sender is kept with
+/// ordinary free game, scored (statistics, achievements and lex) but not that
+/// day's daily (no streak, no daily record); any other game as practice, as a
+/// link always was. The sender is kept with
 /// the game, and shown on its page.
 
 /// Keeps [sender] (when the link named one) as a sender of the game [key].
@@ -97,7 +98,7 @@ class _PlayedBeforeState extends State<PlayedBefore> {
 
 /// The day a link to the daily of [date] opens, for a player of [lang]: the
 /// day as it ended when it was played here, today's daily itself, or an
-/// earlier day as practice. Null for a day still to come (the link is not
+/// earlier day as an ordinary scored game. Null for a day still to come (the link is not
 /// played).
 DailyDay? dailyLinkDay(
   String lang,
@@ -109,9 +110,7 @@ DailyDay? dailyLinkDay(
   if (date.compareTo(now) > 0) return null;
   final kept = keptDailyDay(lang, mode, date);
   if (kept != null) return kept;
-  return date == now
-      ? DailyDay(mode, date)
-      : DailyDay(mode, date, practice: true);
+  return date == now ? DailyDay(mode, date) : DailyDay(mode, date, past: true);
 }
 
 /// Opens a link to a daily: loads the link's language, then the day

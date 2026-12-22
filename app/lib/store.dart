@@ -3746,7 +3746,8 @@ class AppState extends ChangeNotifier {
   /// its locks and cursor, a blind game's colours). Gone once the game is over.
   Map<String, Map<String, dynamic>> progress = {};
 
-  /// A daily's key is `d|language|date[|mode]`; any other game's
+  /// A daily's key is `d|language|date[|mode]`; a past day's daily played from
+  /// a link as an ordinary game `f|language|date|mode`; any other game's
   /// `p|language|mode|length|tries`.
   Map<String, dynamic>? progressFor(String key) => progress[key];
 
@@ -4828,12 +4829,13 @@ class AppState extends ChangeNotifier {
     int? ms,
     bool unscored = false,
     bool hinted = false,
+    bool past = false,
     DateTime? now,
   }) {
     appLog.i(
       'game',
       'recorded: ${mode.name}, $length letters, $tries tries, '
-          '${won ? 'won' : 'lost'}${daily.isEmpty ? '' : ', daily'}'
+          '${won ? 'won' : 'lost'}${daily.isEmpty ? '' : (past ? ', past daily' : ', daily')}'
           '${unscored ? ', not scored' : ''}',
     );
     final row = history.add(
@@ -4852,6 +4854,7 @@ class AppState extends ChangeNotifier {
       ms: ms,
       unscored: unscored,
       hinted: hinted,
+      past: past,
     );
     saveHistory();
     // a won game's words are collected like trophies
@@ -5424,8 +5427,9 @@ class AppState extends ChangeNotifier {
         luck: n == 0 ? null : luck / n,
         risk: rn == 0 ? null : risk / rn,
         maxBits: bits,
-        daily: g.daily.isNotEmpty,
-        date: g.daily,
+        // (a past day's puzzle from a link counts as any other game)
+        daily: g.countsAsDaily,
+        date: g.countsAsDaily ? g.daily : '',
         dailyStreak: streak,
         style: last ? styleIdOf(g.lang, g.mode) : null,
         stylesHeld: last ? stylesHeldOf(g.lang, g.mode).length : 0,
@@ -5433,7 +5437,7 @@ class AppState extends ChangeNotifier {
         hints: g.hinted ? const [HintKind.grey] : const [],
       );
       var played = result();
-      if (g.daily.isNotEmpty) {
+      if (g.countsAsDaily) {
         final log = logs.putIfAbsent(dailyKey(g.lang, g.mode), () => {});
         final old = log[g.daily];
         if (old == null || played.dailyTier > old) {

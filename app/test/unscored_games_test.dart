@@ -107,6 +107,36 @@ void main() {
       }
     });
 
+    test('the mark of a past day played from a link round trips', () {
+      for (final hinted in [false, true]) {
+        final h = History();
+        final g = h.add(
+          at: 5,
+          lang: 'en',
+          mode: GameMode.classic,
+          length: 5,
+          tries: 6,
+          pool: 100,
+          answers: const ['slate'],
+          won: true,
+          guesses: rows(['slate']),
+          daily: '2026-10-24',
+          hinted: hinted,
+          past: true,
+        );
+        for (final b in [
+          GameRow.fromAny(jsonDecode(jsonEncode(g.toRow()))),
+          GameRow.fromJson(g.toJson()),
+          g.withVersion(1),
+          g.withEarned(['wins:0']),
+          History.fromJson(h.toJson()).games.single,
+        ]) {
+          expect((b.past, b.hinted, b.unscored), (true, hinted, false));
+          expect((b.daily, b.countsAsDaily), ('2026-10-24', false));
+        }
+      }
+    });
+
     test('it is kept when the version or earnings change', () {
       final h = History();
       final g = addGame(h, unscored: true, ms: 4000);

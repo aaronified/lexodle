@@ -119,7 +119,8 @@ String routeOf(String? raw) {
 }
 
 /// The page of a daily of [dailyMode] in [bank]'s language: today's, or the
-/// day [day] names (played as practice, or played back from the history).
+/// day [day] names (played as practice, as an ordinary game after its day, or
+/// played back from the history).
 Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
   // a day whose save is gone is played back from the history
   final back = day != null && day.replay.isNotEmpty && day.answers.isNotEmpty;
@@ -145,6 +146,7 @@ Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
             bank: b,
             daily: m,
             practice: back || (day?.practice ?? false),
+            past: day?.past ?? false,
             replay: back ? day.replay : const [],
           );
   }
@@ -158,6 +160,7 @@ Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
           daily: d,
           mode: dailyMode,
           practice: back || (day?.practice ?? false),
+          past: day?.past ?? false,
           replay: back ? day.replay : const [],
         );
 }
