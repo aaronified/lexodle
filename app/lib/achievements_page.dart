@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'achievement_detail.dart';
@@ -561,6 +563,24 @@ class _Recent extends StatelessWidget {
       final lvl = a.atLevel(st.times.clamp(1, a.count) - 1);
       final color = medalColor(c, lvl.medal);
       final paid = _paid(a, lvl.level, st.latest!);
+      // at large text the lex and the date go under the title, not beside it
+      final bigText = MediaQuery.textScalerOf(context).scale(10) > 10;
+      final meta = Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (paid != null) ...[
+            paid > 0
+                ? LexChip(paid, key: ValueKey('recent-lex-${a.id}'))
+                : _PaidEarlier(key: ValueKey('recent-paid-${a.id}')),
+            const SizedBox(height: 4),
+          ],
+          Caption(
+            daysAgo(st.latest!, now),
+            key: ValueKey('recent-when-${a.id}'),
+          ),
+        ],
+      );
       items.add(
         GroupRow(
           key: ValueKey('recent-${a.id}'),
@@ -583,22 +603,19 @@ class _Recent extends StatelessWidget {
           ),
           subtitle: Text(lvl.description),
           chevron: false,
-          trailing: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (paid != null) ...[
-                paid > 0
-                    ? LexChip(paid, key: ValueKey('recent-lex-${a.id}'))
-                    : _PaidEarlier(key: ValueKey('recent-paid-${a.id}')),
-                const SizedBox(height: 4),
-              ],
-              Caption(
-                daysAgo(st.latest!, now),
-                key: ValueKey('recent-when-${a.id}'),
-              ),
-            ],
-          ),
+          below: bigText
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(fontSize: 13, color: c.onSurfaceVariant),
+                      child: meta,
+                    ),
+                  ),
+                )
+              : null,
+          trailing: bigText ? null : meta,
         ),
       );
     }
@@ -746,6 +763,49 @@ class _SortPill extends StatelessWidget {
   }
 }
 
+/// An achievement's name, drawn a little smaller where its longest word would
+/// not fit the line, so no word is broken in the middle.
+class _WholeWords extends StatelessWidget {
+  const _WholeWords(this.text, {super.key, required this.id});
+
+  final String text;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      const bold = TextStyle(fontWeight: FontWeight.bold);
+      final scaler = MediaQuery.textScalerOf(context);
+      final style = DefaultTextStyle.of(context).style.merge(bold);
+      var longest = 0.0;
+      for (final word in text.split(' ')) {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+        )..layout();
+        longest = max(longest, painter.width);
+        painter.dispose();
+      }
+      // (half a pixel to spare for rounding)
+      final fit = longest + .5 > box.maxWidth
+          ? box.maxWidth / (longest + .5)
+          : 1.0;
+      // (the space between letters shrinks too: the scaler leaves it as it is)
+      return Text(
+        text,
+        key: ValueKey('name-$id'),
+        style: fit < 1
+            ? bold.copyWith(
+                fontSize: (style.fontSize ?? 14) * fit,
+                letterSpacing: (style.letterSpacing ?? 0) * fit,
+              )
+            : bold,
+      );
+    },
+  );
+}
+
 /// One achievement's row of the list: a big tile with its icon in the medal of
 /// the highest level earned, its name and the medal of the next level, what the
 /// next level asks, a dot for each level, a bar towards the next, and the count
@@ -830,34 +890,42 @@ GroupRow _achievementRow(
     ],
   );
 
-  final title = Row(
+  // at large text the count and date go under the card, so the name keeps the
+  // width its words need
+  final bigText = MediaQuery.textScalerOf(context).scale(10) > 10;
+  // the medal and the mode's icon go under the name where they do not fit
+  // beside it
+  final title = Wrap(
+    spacing: 8,
+    crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      Flexible(
-        child: Text(
-          // the name changes as the levels are reached
-          (top ?? next).title,
-          key: ValueKey('name-${a.id}'),
-          style: const TextStyle(fontWeight: FontWeight.bold),
+      // the name changes as the levels are reached
+      _WholeWords((top ?? next).title, key: ValueKey('fit-${a.id}'), id: a.id),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              next.medal.name,
+              key: ValueKey('medal-${a.id}'),
+              style: TextStyle(
+                fontSize: captionSize,
+                fontWeight: FontWeight.w700,
+                color: medal,
+              ),
+            ),
+            if (a.tag != null || a.tagIcon != null) ...[
+              const SizedBox(width: 6),
+              TablerIcon(
+                a.tagIcon ?? modeIconName(a.tag!),
+                size: 13,
+                color: c.onSurface.withValues(alpha: dimAlpha),
+              ),
+            ],
+          ],
         ),
       ),
-      const SizedBox(width: 8),
-      Text(
-        next.medal.name,
-        key: ValueKey('medal-${a.id}'),
-        style: TextStyle(
-          fontSize: captionSize,
-          fontWeight: FontWeight.w700,
-          color: medal,
-        ),
-      ),
-      if (a.tag != null || a.tagIcon != null) ...[
-        const SizedBox(width: 6),
-        TablerIcon(
-          a.tagIcon ?? modeIconName(a.tag!),
-          size: 13,
-          color: c.onSurface.withValues(alpha: dimAlpha),
-        ),
-      ],
     ],
   );
 
@@ -936,8 +1004,23 @@ GroupRow _achievementRow(
     leading: dim(TonalTile(a.icon, big: true, color: earnedColor ?? medal)),
     title: dim(title),
     subtitle: dim(Text(next.description)),
-    below: dim(below),
-    trailing: right,
+    below: dim(
+      bigText && right != null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                below,
+                const SizedBox(height: 6),
+                DefaultTextStyle.merge(
+                  style: TextStyle(fontSize: 13, color: c.onSurfaceVariant),
+                  child: right,
+                ),
+              ],
+            )
+          : below,
+    ),
+    trailing: bigText ? null : right,
   );
 }
 
@@ -1264,13 +1347,16 @@ class _History extends StatelessWidget {
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     const cell = TextStyle(fontSize: captionSize);
-    Widget pad(Widget w) =>
-        Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: w);
+    Widget pad(Widget w) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+      child: w,
+    );
+    // the number and date columns are as wide as their text, so no word breaks
     return Table(
       columnWidths: const {
-        1: FixedColumnWidth(34),
-        2: FixedColumnWidth(88),
-        3: FixedColumnWidth(88),
+        1: IntrinsicColumnWidth(),
+        2: IntrinsicColumnWidth(),
+        3: IntrinsicColumnWidth(),
       },
       children: [
         TableRow(
