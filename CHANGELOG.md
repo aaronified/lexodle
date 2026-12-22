@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- How to play: hints, lex, the timer and streaks
+  The page covered only the colours, the blanks and locks, and the maths. A short section now says when hints open and how to buy one, what lex is, when the timer runs and what a daily streak counts (#303).
+
 - The game header: the rules button is an icon, so the date fits
   The rules button said "rules" beside its icon and pushed the date and tries of the title into a cut-off space. It is now the icon alone, still 48 dp to tap and named "rules" for a screen reader (#426).
 

@@ -10,7 +10,7 @@ import 'ui.dart';
 import 'wiki_links.dart';
 
 /// How to play, kept short: the rule, the colours, the blanks and the cursor,
-/// and the one line of maths (every guess gains bits; skill, luck and risk). Anyone
+/// hints, the timer and streaks, and the one line of maths (every guess gains bits; skill, luck and risk). Anyone
 /// who wants more follows the link to the wiki.
 ///
 /// On a first visit ([onboarding]) a "start playing" button is pinned under it,
@@ -85,7 +85,8 @@ class HowToPage extends StatelessWidget {
       child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
     );
 
-    Widget maths(String name, String what) => Padding(
+    /// A name in the accent, then what it is.
+    Widget term(String name, String what) => Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text.rich(
         TextSpan(
@@ -145,6 +146,30 @@ class HowToPage extends StatelessWidget {
                       const SizedBox(height: 4),
                       const Divider(),
                       const SizedBox(height: 14),
+                      heading('hints, the timer and streaks'),
+                      term(
+                        'hints',
+                        'open after your first game. hold one to buy it, the '
+                            'first is free. mastermind has none.',
+                      ),
+                      term(
+                        'lex',
+                        'pays for hints. achievement medals earn it. a game '
+                            'with a hint pays no lex.',
+                      ),
+                      term(
+                        'timer',
+                        'runs from your first letter to the end of the game. '
+                            'it pauses when you leave the app.',
+                      ),
+                      term(
+                        'streak',
+                        'counts the days in a row you solve a daily, for each '
+                            'mode and language. a hint keeps it.',
+                      ),
+                      const SizedBox(height: 4),
+                      const Divider(),
+                      const SizedBox(height: 14),
                       heading('the maths'),
                       Text(
                         'every guess gains bits of information',
@@ -156,15 +181,15 @@ class HowToPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      maths(
+                      term(
                         'skill',
                         'is the bits a guess was expected to gain, against the best guess.',
                       ),
-                      maths(
+                      term(
                         'luck',
                         'is whether the clues gained more or less than usual.',
                       ),
-                      maths(
+                      term(
                         'risk',
                         'is how much you gambled on a rare big gain.',
                       ),
