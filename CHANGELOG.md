@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- How to master: the keyboard stays on screen as the guesses grow
+  The keyboard scrolled away with the guesses, so after a few it was off the screen. It now stays under the guesses, and after each guess the row being typed scrolls into view (#422).
+
 - Choose your dailies: the four sort names fit one row on a small phone
   At 360 wide the sort control cut "my order" to "my orde". The segments take less padding, and a label too wide for its segment now shrinks to fit rather than fade (#427).
 
