@@ -82,42 +82,55 @@ String gameTitleText({
     : '$length · $tries tries';
 
 /// A button at the right of a game's top bar: an icon and a word, as a phone
-/// shows a tooltip only on a long press (#300).
+/// shows a tooltip only on a long press (#300). Without a [label] it is the
+/// icon alone, a 48 dp square, named by [spoken] for a screen reader (#426).
 class HeaderButton extends StatelessWidget {
   const HeaderButton({
     super.key,
     required this.icon,
-    required this.label,
+    this.label,
+    this.spoken,
     required this.tooltip,
     required this.onTap,
   });
-  final String icon, label, tooltip;
+  final String icon, tooltip;
+  final String? label;
+  final String? spoken;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final ink = Theme.of(context).colorScheme.onSurface;
+    final word = label;
     return Tooltip(
       message: tooltip,
       child: Semantics(
         button: true,
+        // the icon alone has no text to name it, so it is named here
+        label: word == null ? spoken : null,
         child: InkWell(
           borderRadius: BorderRadius.circular(radiusElement),
           onTap: onTap,
-          child: SizedBox(
-            height: 48,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TablerIcon(icon, size: 18, color: ink),
-                  const SizedBox(width: 6),
-                  Text(label, style: TextStyle(fontSize: 13, color: ink)),
-                ],
-              ),
-            ),
-          ),
+          child: word == null
+              ? SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Center(child: TablerIcon(icon, size: 18, color: ink)),
+                )
+              : SizedBox(
+                  height: 48,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TablerIcon(icon, size: 18, color: ink),
+                        const SizedBox(width: 6),
+                        Text(word, style: TextStyle(fontSize: 13, color: ink)),
+                      ],
+                    ),
+                  ),
+                ),
         ),
       ),
     );

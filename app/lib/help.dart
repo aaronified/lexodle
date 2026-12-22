@@ -398,8 +398,8 @@ class HelpCrop extends StatelessWidget {
 }
 
 /// The help button of a game screen, at the top right: the rules of [mode].
-/// It says "rules" next to its icon, as a phone shows a tooltip only on a long
-/// press (#300).
+/// It is the icon alone (the date of the title needs the room, #426), named
+/// "rules" for a screen reader; its tooltip shows on a long press (#300).
 class ModeHelpButton extends StatelessWidget {
   const ModeHelpButton({super.key, required this.mode, this.daily = false});
   final GameMode mode;
@@ -409,7 +409,7 @@ class ModeHelpButton extends StatelessWidget {
   Widget build(BuildContext context) => HeaderButton(
     key: const ValueKey('help-button'),
     icon: 'info-circle',
-    label: 'rules',
+    spoken: 'rules',
     tooltip: 'how to play',
     onTap: () => showModeHelp(context, mode, daily: daily),
   );

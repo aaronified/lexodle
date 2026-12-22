@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- The game header: the rules button is an icon, so the date fits
+  The rules button said "rules" beside its icon and pushed the date and tries of the title into a cut-off space. It is now the icon alone, still 48 dp to tap and named "rules" for a screen reader (#426).
+
 - Achievements: a medal filter shows that medal's level on each card
   With a medal chosen, a card showed the next level. It now shows the highest level earned of that medal, with its medal, its requirement and the day it was earned (#419).
 
