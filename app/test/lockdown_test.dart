@@ -126,7 +126,7 @@ void main() {
     (tester) async {
       await open(tester);
       expect(find.bySemanticsLabel('3 hearts left'), findsOneWidget);
-      expect(find.textContaining('4 · 6 tries'), findsOneWidget);
+      expect(find.textContaining('4 letters · 6 tries'), findsOneWidget);
       expect(find.textContaining('3 hearts · 6 tries left'), findsOneWidget);
       // the header is the flag, the mode's icon and the text: no language name
       expect(find.textContaining('français'), findsNothing);

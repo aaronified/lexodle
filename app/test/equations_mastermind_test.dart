@@ -347,7 +347,7 @@ void main() {
       expect(find.byKey(const ValueKey('game-title')), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('game-title'))).data,
-        '4 · no limit',
+        '4 letters · no limit',
       );
       final guesses = bank
           .guessable(4)

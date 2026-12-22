@@ -133,7 +133,7 @@ void main() {
       );
       expect(find.byType(GamePage), findsOneWidget);
       // the title is the flag, the mode's icon and the length and tries
-      expect(find.textContaining('5 · 6 tries'), findsOneWidget);
+      expect(find.textContaining('5 letters · 6 tries'), findsOneWidget);
       // the colours and the tries left, no skill or luck while playing
       expect(find.text('6 tries left'), findsOneWidget);
       for (final ch in answer.split('')) {

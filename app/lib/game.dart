@@ -1637,6 +1637,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               length: length,
               tries: tries,
               endless: _endless,
+              tiles: equations,
             ),
           ),
         ),
@@ -2247,7 +2248,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// The law the answer was drawn by, as weights; null when every possible
   /// word was as likely as the next (frequency off, and every daily).
-  Map<String, int>? get _law => widget.bank.law(length, draw);
+  Map<String, int>? get _law =>
+      dailyBankOf(widget.bank, mode, _daily?.date ?? '').law(length, draw);
 
   GameRecord _record() => GameRecord(
     bank: widget.bank,

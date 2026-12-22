@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
@@ -78,11 +79,11 @@ void main() {
         'english, classic, daily sat 24 oct',
       );
       expect(
-        spokenTitle(english, GameMode.classic, '5 · 6 tries'),
+        spokenTitle(english, GameMode.classic, '5 letters · 6 tries'),
         'english, classic, 5 letters, 6 tries',
       );
       expect(
-        spokenTitle(english, GameMode.equations, '8 · 6 tries'),
+        spokenTitle(english, GameMode.equations, '8 tiles · 6 tries'),
         'equations, 8 tiles, 6 tries',
       );
     });
@@ -220,7 +221,11 @@ void main() {
   });
 
   group('the header at 360 by 640 (#300)', () {
-    for (final text in ['5 · 6 tries', 'wed 24 dec', '5 · no limit']) {
+    for (final text in [
+      '5 letters · 6 tries',
+      'wed 24 dec',
+      '5 letters · no limit',
+    ]) {
       testWidgets('"$text", the back button and "rules" fit', (tester) async {
         final handle = tester.ensureSemantics();
         await tester.binding.setSurfaceSize(const Size(360, 640));
@@ -252,13 +257,14 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         final title = find.byKey(const ValueKey('game-title'));
-        final paragraph = tester.renderObject<RenderBox>(title);
-        // whole, not cut, and still in the middle of the bar
+        // whole, on two lines where it must, and still in the middle of the bar
         expect(
-          paragraph.size.width,
-          greaterThanOrEqualTo(
-            paragraph.getMaxIntrinsicWidth(double.infinity) - .01,
-          ),
+          tester
+              .renderObject<RenderParagraph>(
+                find.descendant(of: title, matching: find.byType(RichText)),
+              )
+              .didExceedMaxLines,
+          isFalse,
         );
         final row = tester.getRect(
           find.ancestor(of: title, matching: find.byType(Row)).first,

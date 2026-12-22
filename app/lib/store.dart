@@ -295,7 +295,8 @@ class Level {
   final int? base;
   final int target;
 
-  /// What the achievement is called once this level is reached.
+  /// The level's own name. No screen shows it: an achievement has one name,
+  /// its family's with the medal (see [Achievement.title]).
   final String name;
 }
 
@@ -351,8 +352,8 @@ class Achievement {
        level = 0;
 
   /// What it is called at the level it stands for (the first, by default): the
-  /// name changes as the levels are reached.
-  String get title => levels.isEmpty ? family : levels[level].name;
+  /// family's name and that level's medal, the same on every screen (#266).
+  String get title => levels.isEmpty ? family : '$family ${medal.name}';
 
   Achievement._at(Achievement a, this.level)
     : id = a.id,
@@ -377,7 +378,7 @@ class Achievement {
   /// Name of a Tabler filled icon in assets/icons.
   final String icon;
 
-  /// The name of the whole achievement; a level has a name of its own.
+  /// The name of the whole achievement.
   final String family;
   final String _description;
   final Track track;

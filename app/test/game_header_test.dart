@@ -16,7 +16,7 @@ void main() {
             context,
             language: english,
             mode: mode,
-            text: '5 · 6 tries',
+            text: '5 letters · 6 tries',
           ),
         ),
       ),
@@ -26,7 +26,7 @@ void main() {
   testWidgets('a game title shows the flag of its language', (tester) async {
     await title(tester, GameMode.classic);
     expect(find.byType(FlagBadge), findsOneWidget);
-    expect(find.text('5 · 6 tries'), findsOneWidget);
+    expect(find.text('5 letters · 6 tries'), findsOneWidget);
   });
 
   testWidgets('an equations title has no flag, and keeps the rest', (
@@ -34,6 +34,6 @@ void main() {
   ) async {
     await title(tester, GameMode.equations);
     expect(find.byType(FlagBadge), findsNothing);
-    expect(find.text('5 · 6 tries'), findsOneWidget);
+    expect(find.text('5 letters · 6 tries'), findsOneWidget);
   });
 }

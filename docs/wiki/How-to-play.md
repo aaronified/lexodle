@@ -131,7 +131,8 @@ Every mode is one stop on the mode switch of today's free play button and of mod
 lakes, bays and the like, with spaces left out (`riodejaneiro`). Only place names are valid guesses,
 and every guess has a small *i* that says what the place is and links to its Wikipedia page. The answer's end screen gives its Wikipedia extract, its photo and a map. The
 *word draw* chooses between *well known* places (drawn on a curve by how much their Wikipedia page
-is read) and all places. Other themes (mythology, history, mathematics) are planned and hidden for now. **Blind** tells only how
+is read) and all places. The geography daily, from 15 January 2027, also counts each well-known place (countries, capitals,
+large cities and the like) four times over, so an obscure one comes up less often. Other themes (mythology, history, mathematics) are planned and hidden for now. **Blind** tells only how
 many letters are in the right place and how many are in the word but in the wrong place, never which;
 it has 10 tries by default (14, 10, 8 or 6) and works in every language. A **colour logic** setting (on by default) marks what the counts settle, and greys the keyboard once every letter is found; off, you mark everything (the rules are in [Blind auto-colouring](Blind-colouring)). The two counts are as big as
 the tiles, and a tap on a letter of a guess you have made pencils a colour on it (right place, wrong place, grey,

@@ -42,6 +42,8 @@ class WordBank {
     this.curveFloor = 1,
     this.anyChar = false,
     this.added = const {},
+    this.wellKnown = const {},
+    this.wellKnownTimes = 1,
   }) : _full = full;
 
   /// The bank before the words that are no words (the abbreviations, the
@@ -61,6 +63,7 @@ class WordBank {
     required double curveOrigin,
     required double curveWidth,
     bool anyChar = false,
+    Set<String> wellKnown = const {},
   }) : this._(
          language,
          words,
@@ -69,7 +72,31 @@ class WordBank {
          curveOrigin: curveOrigin,
          curveWidth: curveWidth,
          anyChar: anyChar,
+         wellKnown: wellKnown,
        );
+
+  /// The words of a custom bank that more people know (the "well known" tier
+  /// of the places), and how many times their chance on the curve counts.
+  final Set<String> wellKnown;
+  final int wellKnownTimes;
+
+  /// This bank with the curve chance of its [wellKnown] words counted [times]
+  /// over, as the geography daily draws them.
+  WordBank favouring(int times) => _favouring[times] ??= WordBank._(
+    language,
+    _words,
+    _weights,
+    valid,
+    full: _full,
+    curveOrigin: curveOrigin,
+    curveWidth: curveWidth,
+    curveFloor: curveFloor,
+    anyChar: anyChar,
+    added: added,
+    wellKnown: wellKnown,
+    wellKnownTimes: times,
+  );
+  final _favouring = <int, WordBank>{};
 
   /// Whether the words are made of any characters (the equations), so no
   /// language's alphabet applies to them.
@@ -115,6 +142,8 @@ class WordBank {
       curveFloor: curveFloor,
       anyChar: anyChar,
       added: {...added, word},
+      wellKnown: wellKnown,
+      wellKnownTimes: wellKnownTimes,
     );
   }
 
@@ -164,9 +193,10 @@ class WordBank {
     return [
       for (var i = 0; i < n; i++)
         max(
-          curveFloor,
-          (1000 / (1 + exp((i + 1 - curveOrigin) / curveWidth))).round(),
-        ),
+              curveFloor,
+              (1000 / (1 + exp((i + 1 - curveOrigin) / curveWidth))).round(),
+            ) *
+            (wellKnown.contains(answers(length)[i]) ? wellKnownTimes : 1),
     ];
   }();
 

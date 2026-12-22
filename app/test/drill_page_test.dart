@@ -134,7 +134,7 @@ void main() {
     expect(score, '${finished!.right} of 10 right');
     // the first round ever earns the first level of choose the best
     expect(find.byKey(const ValueKey('earned-rows')), findsOneWidget);
-    expect(find.textContaining('first round'), findsOneWidget);
+    expect(find.textContaining('choose the best bronze'), findsOneWidget);
     expect(
       text(tester, 'drill-average'),
       'average skill ${finished!.averageSkill.round()}',

@@ -134,9 +134,12 @@ void main() {
       100,
       scrollable: find.descendant(of: list, matching: find.byType(Scrollable)),
     );
+    // to the right of the card's words, not under them
     expect(
-      tester.getTopLeft(find.byKey(const ValueKey('count-$id'))).dy,
-      lessThan(tester.getTopLeft(find.byKey(const ValueKey('payout-$id'))).dy),
+      tester.getTopLeft(find.byKey(const ValueKey('count-$id'))).dx,
+      greaterThan(
+        tester.getTopRight(find.byKey(const ValueKey('payout-$id'))).dx,
+      ),
     );
     expect(tester.takeException(), isNull);
   });

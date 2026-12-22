@@ -102,7 +102,7 @@ void main() {
     expect(appState.mode, GameMode.classic);
     expect(find.text('6 tries left'), findsOneWidget);
     expect(find.byKey(const ValueKey('game-title')), findsOneWidget);
-    expect(find.textContaining('5 · 6 tries'), findsOneWidget);
+    expect(find.textContaining('5 letters · 6 tries'), findsOneWidget);
     expect(find.text(_rule), findsNothing, reason: 'the page is replaced');
 
     // back from the game is the menu, not the how-to page again
