@@ -16,6 +16,12 @@ it to the version.
 - Finishing the tour says more modes open as you play
   Someone who finishes the first-run tour now gets the same "more opens as you play" card on today as someone who skips it, so the modes that open later are not a surprise (#415).
 
+- True black stays on when the theme follows the system
+  True black is now a setting of its own, used whenever the app is dark, including under "system". The switch works for dark and system, is off limits only under light, and keeps its value when the theme changes (#406).
+
+- Lockdown: a word already refused costs no heart again
+  Entering a word the game has refused takes nothing for the rest of that game, and the line still says it is not in the word list. It holds after leaving and resuming, and in the lockdown lesson. A new game starts afresh (#400).
+
 - Once you finish a game sent by link, you can open each sender's board
   The "sent by" strip becomes a switch: "you" and each sender. A tap on a name plays their game back from the guesses in their link, with their result and scores; "you" or back returns. Nothing of theirs is saved or counted. Before you finish, a tap says their boards open later.
 

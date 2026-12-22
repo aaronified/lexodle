@@ -70,9 +70,15 @@ class LessonGame {
   bool isLive(int i) =>
       !done && !solved[i] && (mode != GameMode.relay || i == active);
 
-  /// A guess that is not a word: lockdown takes a heart (never the last one).
-  void invalid() {
+  /// The words already refused: entering one again costs nothing.
+  final Set<String> _refused = {};
+
+  /// The guess [w] is not a word: lockdown takes a heart (never the last one),
+  /// the first time [w] is entered. False when [w] was refused before.
+  bool invalid(String w) {
+    if (!_refused.add(w)) return false;
     if (mode == GameMode.lockdown && hearts > 1) hearts--;
+    return true;
   }
 
   static bool _noGreenTwoYellow(String p) =>

@@ -25,6 +25,15 @@ void main() {
     expect(Shape.none('gxxxx'), isFalse);
   });
 
+  test('lockdown: a refused word costs a heart only once', () {
+    final l = LessonGame(GameMode.lockdown, e);
+    expect(l.invalid('qqqqq'), isTrue);
+    expect(l.invalid('qqqqq'), isFalse);
+    expect(l.hearts, l.heartsTotal - 1);
+    expect(l.invalid('zzzzz'), isTrue);
+    expect(l.hearts, l.heartsTotal - 2);
+  });
+
   test('blind: row 1 is 0 · 0 for any first guess', () {
     for (final g in e.pool.take(300)) {
       final l = LessonGame(GameMode.blind, e)..guess(g);

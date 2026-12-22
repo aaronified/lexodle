@@ -103,6 +103,9 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
 
   String _message = '';
   String? _invalid;
+
+  /// Whether that word had been refused before, so it cost nothing this time.
+  bool _refusedBefore = false;
   LetterFix? _fix;
   String _fixTried = '';
   bool _fixLearned = false;
@@ -303,7 +306,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     }
     if (!g.isValid(word)) {
       setState(() {
-        g.invalid();
+        _refusedBefore = !g.invalid(word);
         _invalid = word;
         _fix = _usesFix ? bank.engine.oneLetterFix(word) : null;
         _fixTried = '';
@@ -549,7 +552,8 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     if (_invalid != null) {
       return switch (_mode) {
         GameMode.equations => g.whyNot(_invalid!) ?? 'not a true equation.',
-        GameMode.lockdown => lockdownBadWord,
+        GameMode.lockdown =>
+          _refusedBefore ? 'not in the word list.' : lockdownBadWord,
         GameMode.themed => 'not a place name.',
         _ =>
           'not a word.'

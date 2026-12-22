@@ -57,10 +57,7 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
 
   void _setTheme(ThemeMode m) {
     try {
-      appState.setup(
-        themeMode: m,
-        black: m == ThemeMode.dark && appState.blackTheme,
-      );
+      appState.setup(themeMode: m);
     } catch (e) {
       appLog.w('first-run', 'theme not set ${e.runtimeType}');
     }
@@ -152,7 +149,7 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
             child: ListenableBuilder(
               listenable: appState,
               builder: (context, _) {
-                final dark = appState.themeMode == ThemeMode.dark;
+                final canBlack = appState.themeMode != ThemeMode.light;
                 // the chosen language on top, the rest folded under one row
                 final cur = _all.where((l) => l.code == appState.lang);
                 final top = cur.isNotEmpty
@@ -257,11 +254,8 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                                       ),
                                     ),
                                     value: appState.blackTheme,
-                                    onChanged: dark
-                                        ? (on) => appState.setup(
-                                            themeMode: ThemeMode.dark,
-                                            black: on,
-                                          )
+                                    onChanged: canBlack
+                                        ? (on) => appState.setup(black: on)
                                         : null,
                                   ),
                                 ],
