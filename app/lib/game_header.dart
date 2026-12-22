@@ -145,11 +145,18 @@ class HeaderShareButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => HeaderButton(
-    key: const ValueKey('header-share'),
-    icon: 'link',
-    label: 'share',
-    tooltip: 'share your game',
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    // the word only where the title beside it stays whole: 360 dp wide at
+    // normal text, wider the bigger the text
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final roomy = MediaQuery.sizeOf(context).width >= 360 + 90 * (scale - 1);
+    return HeaderButton(
+      key: const ValueKey('header-share'),
+      icon: 'link',
+      label: roomy ? 'share' : null,
+      spoken: 'share your game',
+      tooltip: 'share your game',
+      onTap: onTap,
+    );
+  }
 }

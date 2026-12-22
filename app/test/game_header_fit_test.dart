@@ -28,8 +28,13 @@ void main() {
     appState.lex.veteran = true;
   });
 
-  Future<void> open(WidgetTester tester, Widget page) async {
-    tester.view.physicalSize = const Size(360, 780);
+  Future<void> open(
+    WidgetTester tester,
+    Widget page, {
+    double width = 360,
+    double scale = 1.35,
+  }) async {
+    tester.view.physicalSize = Size(width, 780);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -37,10 +42,12 @@ void main() {
         theme: buildTheme(Brightness.dark),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(1.35)),
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: page,
+        // over another page, as in the app: the bar has its back button
+        initialRoute: '/game',
+        routes: {'/': (_) => const Scaffold(), '/game': (_) => page},
       ),
     );
     await tester.pump(const Duration(seconds: 1));
@@ -68,30 +75,58 @@ void main() {
     expectWhole(tester, '5 letters · 6 tries');
   });
 
-  testWidgets('a classic title fits beside the share of a finished game', (
-    tester,
-  ) async {
-    await open(tester, GamePage(bank: bank));
-    for (final word in ['slate', 'crony', 'build', 'fight', 'mouse', 'dwarf']) {
-      for (final ch in word.split('')) {
-        await tester.sendKeyEvent(
-          LogicalKeyboardKey(ch.codeUnitAt(0)),
-          character: ch,
-        );
-      }
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump(const Duration(seconds: 3));
-    }
-    // the scores are worked out off the test's clock
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  for (final (width, scale, word) in [
+    (360.0, 1.0, true),
+    (360.0, 1.35, false),
+    (320.0, 1.0, false),
+    (320.0, 1.35, false),
+    (393.0, 1.35, true),
+  ]) {
+    testWidgets('the title fits beside the share at $width, $scale', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        GamePage(bank: bank),
+        width: width,
+        scale: scale,
       );
-      await tester.pump(const Duration(seconds: 1));
-    }
-    expect(find.byKey(const ValueKey('header-share')), findsOneWidget);
-    expectWhole(tester, '5 letters · 6 tries');
-  });
+      for (final word in [
+        'slate',
+        'crony',
+        'build',
+        'fight',
+        'mouse',
+        'dwarf',
+      ]) {
+        for (final ch in word.split('')) {
+          await tester.sendKeyEvent(
+            LogicalKeyboardKey(ch.codeUnitAt(0)),
+            character: ch,
+          );
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump(const Duration(seconds: 3));
+      }
+      // the scores are worked out off the test's clock
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(find.byKey(const ValueKey('header-share')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('header-share')),
+          matching: find.text('share'),
+        ),
+        word ? findsOneWidget : findsNothing,
+      );
+      expect(find.byType(BackButton), findsOneWidget);
+      expectWhole(tester, '5 letters · 6 tries');
+    });
+  }
 
   testWidgets('an equations title counts tiles, and fits', (tester) async {
     await open(tester, GamePage(bank: bank, mode: GameMode.equations));

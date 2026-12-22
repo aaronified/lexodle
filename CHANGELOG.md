@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- Narrow screens with large text: the title and hint pill are no longer cut
+  The header's share button drops its word where the title would not fit. Two
+  one-time achievements are renamed: home stretch and rotten luck.
+
 - The solver's greyed language choice is readable
   In geography and equations its words are a solid grey instead of faded.
 

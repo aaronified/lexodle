@@ -2185,10 +2185,10 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'once_unlucky',
     'dice-5',
-    'against the odds',
+    'rotten luck',
     (n) => 'win a game with an average luck of -60 or worse',
     'onceUnlucky',
-    const [Level(Medal.platinum, 1, 'against the odds', lex: 10)],
+    const [Level(Medal.platinum, 1, 'rotten luck', lex: 10)],
   ),
   Achievement.leveled(
     'once_roller',
@@ -2210,10 +2210,10 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'once_baton',
     'trophy',
-    'baton pass',
+    'home stretch',
     (n) => 'win a relay race in 6 guesses or fewer',
     'onceBaton',
-    const [Level(Medal.platinum, 1, 'baton pass', lex: 15)],
+    const [Level(Medal.platinum, 1, 'home stretch', lex: 15)],
     mode: GameMode.relay,
   ),
 ];

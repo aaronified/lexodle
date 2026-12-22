@@ -22,9 +22,7 @@ showing, picked with the language pill in the top bar):
 - the **reminders**, on or off, with the time the dailies open and the nudge times and days;
 - the **achievements**, with their progress.
 
-History and the playstyle can also be read for all languages together, from the all stop of the top bar's pill. Only a few things span languages: the achievements that count languages (bilingual, polyglot, six
-tongues, nine tongues), the language-mastery and completionist badges (the top level of
-completionist is the tower of babel) and every learn-mode achievement, which is kept once for you. Every achievement wears the flag of its language; the ones
+History and the playstyle can also be read for all languages together, from the all stop of the top bar's pill. Only a few things span languages: the achievements that count languages (languages), the language-mastery and completionist badges (completionist platinum is for every language) and every learn-mode achievement, which is kept once for you. Every achievement wears the flag of its language; the ones
 that count languages wear the flags of the languages they count.
 
 **Older data.** What was kept before each language had its own (one playstyle, one streak, one set
