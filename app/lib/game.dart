@@ -357,7 +357,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   Map<String, int>? _earnedPaid;
   bool _earnedHinted = false;
   Set<String> _earnedFull = const {};
-  Map<String, int> _earnedToday = const {};
 
   /// The review's best picks for each guess, begun the moment it was made.
   var _jobs = JobQueue();
@@ -746,7 +745,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       _earnedPaid = paidFrom(row.earned);
       _earnedHinted = row.hinted;
       _earnedFull = fullFrom(row.earned);
-      _earnedToday = todayFrom(row.earned);
       final ms = row.ms;
       if (ms != null) _timer.restore(ms);
       final limit = widget.limit;
@@ -2685,7 +2683,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               paid: _earnedPaid,
               hinted: _earnedPaid == null ? null : _earnedHinted,
               full: _earnedPaid == null ? null : _earnedFull,
-              today: _earnedPaid == null ? null : _earnedToday,
             ),
           const SizedBox(height: 10),
           const Divider(),

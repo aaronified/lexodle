@@ -871,14 +871,7 @@ class HintEndLine extends StatelessWidget {
 /// a game with hints, or one already paid that day up to that level). Before lex it says what the
 /// achievement asks, as it always did.
 class EarnedRow extends StatelessWidget {
-  const EarnedRow(
-    this.a, {
-    super.key,
-    this.paid,
-    this.hinted,
-    this.full,
-    this.today,
-  });
+  const EarnedRow(this.a, {super.key, this.paid, this.hinted, this.full});
   final Achievement a;
 
   /// The lex it paid and whether the game had a hint, for a game opened again
@@ -888,9 +881,6 @@ class EarnedRow extends StatelessWidget {
 
   /// Whether it paid nothing for a full balance, for a game opened again.
   final bool? full;
-
-  /// What it had paid earlier that day, for a game opened again.
-  final int? today;
 
   @override
   Widget build(BuildContext context) {
@@ -933,7 +923,11 @@ class EarnedRow extends StatelessWidget {
                     : (full ?? appState.lex.lastFull.contains(a.id))
                     ? tr.gameLexFull(lexValue(a))
                     : tr.gamePaidToday(
-                        today ?? appState.lex.lastToday[a.id] ?? lexValue(a),
+                        // (a game opened again kept no sum: the level's own)
+                        (this.paid == null
+                                ? appState.lex.lastToday[a.id]
+                                : null) ??
+                            lexValue(a),
                       ),
                 key: const ValueKey('earned-unpaid'),
                 style: TextStyle(
@@ -954,14 +948,7 @@ class EarnedRow extends StatelessWidget {
 /// [EarnedRow]s under it, and a tap again folds it. It starts folded, so the
 /// word stays in sight when a game earns many. Nothing when none were earned.
 class EarnedFold extends StatefulWidget {
-  const EarnedFold(
-    this.earned, {
-    super.key,
-    this.paid,
-    this.hinted,
-    this.full,
-    this.today,
-  });
+  const EarnedFold(this.earned, {super.key, this.paid, this.hinted, this.full});
   final List<Achievement> earned;
 
   /// The lex each paid and whether the game had a hint, for a game opened
@@ -971,9 +958,6 @@ class EarnedFold extends StatefulWidget {
 
   /// Those that paid nothing for a full balance, for a game opened again.
   final Set<String>? full;
-
-  /// What they had paid earlier that day, for a game opened again.
-  final Map<String, int>? today;
 
   @override
   State<EarnedFold> createState() => _EarnedFoldState();
@@ -1062,7 +1046,6 @@ class _EarnedFoldState extends State<EarnedFold> {
               full: widget.paid == null
                   ? null
                   : widget.full?.contains(a.id) ?? false,
-              today: widget.paid == null ? null : widget.today?[a.id],
             ),
       ],
     );

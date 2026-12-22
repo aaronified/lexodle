@@ -2101,14 +2101,6 @@ Set<String> fullFrom(List<String> kept) => {
     if (k.split(':') case [final id, _, '0']) id,
 };
 
-/// The lex a game row kept as paid earlier that day, for those that paid
-/// nothing in the game itself, by achievement id.
-Map<String, int> todayFrom(List<String> kept) => {
-  for (final k in kept)
-    if (k.split(':') case [final id, _, '0', final sum])
-      if (int.tryParse(sum) case final v?) id: v,
-};
-
 /// The achievement levels a game row kept (`id:level`), as achievements: one
 /// that is no longer there is left out.
 List<Achievement> earnedFrom(List<String> kept) => topLevels([
@@ -4610,8 +4602,6 @@ class AppState extends ChangeNotifier {
           '${a.id}:${a.level}:${lex.lastPaid[a.id]}'
         else if (lex.lastFull.contains(a.id))
           '${a.id}:${a.level}:0' // nothing paid, the balance was full
-        else if (lex.lastToday[a.id] case final sum?)
-          '${a.id}:${a.level}:0:$sum' // paid earlier that day
         else
           '${a.id}:${a.level}',
     ];
