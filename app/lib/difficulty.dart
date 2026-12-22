@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'tonal.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The difficulty has two dimensions. Tries run from easy to brutal, and the
 /// word length from longest (the easiest: a long word gives more away in every
@@ -17,8 +18,19 @@ const _labelWidth = 84.0;
 
 String _thousands(int n) => n.toString().replaceAllMapped(
   RegExp(r'(\d)(?=(\d{3})+$)'),
-  (m) => '${m[1]},',
+  (m) => '${m[1]}${tr.homeThousands}',
 );
+
+/// A level's name as shown; the name in the lists is the fixed one.
+String _levelName(String name) => switch (name) {
+  'easy' => tr.gameEasy,
+  'normal' => tr.gameNormal,
+  'hard' => tr.gameHard,
+  'brutal' => tr.gameBrutal,
+  'sudden death' => tr.gameSuddenDeath,
+  'endless' => tr.homeEndless,
+  _ => name,
+};
 
 /// A matrix to choose the difficulty from: tries across (easy to brutal), word
 /// length down (longest, the easiest, first). The colour of a cell runs from
@@ -81,8 +93,14 @@ class DifficultyMatrix extends StatelessWidget {
     // longest first: the easiest row is at the top, the colour follows
     final rows = [...lengths]..sort((a, b) => b.compareTo(a));
     final cols = levels.length;
-    String counted(int n) =>
-        n == 0 ? 'no limit' : '$n ${n == 1 ? unit.$1 : unit.$2}';
+    final hearts = unit.$1 == 'heart';
+    String counted(int n) => n == 0
+        ? tr.homeNoLimit
+        : hearts
+        ? tr.homeHearts(n)
+        : tr.homeTries(n);
+    String sized(int n) =>
+        lengthUnit == 'tiles' ? tr.homeTiles(n) : tr.homeLetters(n);
     // the level nearest to the chosen tries (a tie goes to the fewer), as an
     // equation game kept with 6 tries shows as normal
     var selCol = 0;
@@ -99,17 +117,30 @@ class DifficultyMatrix extends StatelessWidget {
         Color.lerp(Tonal.blue(60), Tonal.pink(50), (r + col) / span)!;
     // the legend shows the colour of the chosen cell, ringed as it is
     final selected = colorAt(selRow, selCol);
-    final availText = available == null
-        ? 'every $nounOne'
-        : '${_thousands(available!)} $noun';
+    final count = available;
+    final availText = count == null
+        ? switch (noun) {
+            'equations' => tr.homeEveryEquation,
+            'place names' => tr.homeEveryPlaceName,
+            _ => tr.homeEveryWord,
+          }
+        : switch (noun) {
+            'equations' => tr.homeCountEquations(count, _thousands(count)),
+            'place names' => tr.homeCountPlaces(count, _thousands(count)),
+            _ => tr.homeCountWords(count, _thousands(count)),
+          };
     final summary = compact
         ? [
-            '$length $lengthUnit',
+            sized(length),
             if (extra.isNotEmpty) extra.replaceAll(RegExp(r',\s*$'), ''),
             availText,
           ].join(' · ')
-        : '${levels[selCol].$1} · $length $lengthUnit: ${counted(tries)}, '
-              '$extra$availText of this length';
+        : tr.homeSummaryFull(
+            _levelName(levels[selCol].$1),
+            sized(length),
+            counted(tries),
+            '$extra$availText',
+          );
     final head = TextStyle(
       fontSize: captionSize,
       // set close: five columns (lockdown's hearts) share a 360 wide phone
@@ -127,7 +158,7 @@ class DifficultyMatrix extends StatelessWidget {
               width: _labelWidth,
               child: compact
                   ? Text(
-                      unit.$2,
+                      hearts ? tr.gameHearts : tr.gameTries,
                       key: const ValueKey('difficulty-unit'),
                       style: const TextStyle(
                         fontSize: captionSize,
@@ -149,7 +180,11 @@ class DifficultyMatrix extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Text(name, style: head, textAlign: TextAlign.center),
+                    Text(
+                      _levelName(name),
+                      style: head,
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),
@@ -164,7 +199,7 @@ class DifficultyMatrix extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: Text(
-                    '${rows[r]} $lengthUnit',
+                    sized(rows[r]),
                     style: const TextStyle(
                       fontSize: captionSize,
                       fontWeight: FontWeight.bold,
@@ -178,7 +213,7 @@ class DifficultyMatrix extends StatelessWidget {
                     color: colorAt(r, col),
                     height: cellHeight ?? (compact ? 26 : 46),
                     selected: r == selRow && col == selCol,
-                    label: '${counted(levels[col].$2)}, ${rows[r]} $lengthUnit',
+                    label: '${counted(levels[col].$2)}, ${sized(rows[r])}',
                     onTap: () => onChanged(levels[col].$2, rows[r]),
                   ),
                 ),

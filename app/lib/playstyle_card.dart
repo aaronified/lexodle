@@ -10,6 +10,7 @@ import 'routes.dart';
 import 'page_sheet.dart';
 import 'sheet_language.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// A shaded card, as those of the history page: radius 6. On the page's ground
 /// (no [color]) it has the soft [hairline]; a card inside a card, one shade up
@@ -56,28 +57,15 @@ class PlaystyleCard extends StatefulWidget {
 
 /// How a style is read: the lines behind the info dot, short and lowercase,
 /// one idea each, the numbers taken from playstyle.dart.
-final howStyleIsRead = <(String?, String)>[
-  (null, 'a playstyle is two habits: one early, one at the end.'),
-  ('early game', '$earlyFrom or more words possible'),
+List<(String?, String)> get howStyleIsRead => [
+  (null, tr.homeHowTwoHabits),
+  (tr.homeEarlyGame, tr.homeHowEarly(earlyFrom)),
+  (tr.homeEndGame, tr.homeHowEnd(endUpTo, endGreens)),
+  (tr.homeHowOnceHead, tr.homeHowOnce(gamblerRisk, topRank, freshLetters)),
+  (tr.homeHowHabitHead, tr.homeHowHabit((habitShare * 100).round())),
   (
-    'end game',
-    '$endUpTo or fewer words possible, or $endGreens right places known',
-  ),
-  (
-    'each guess counts once, the first that fits',
-    'early: gambler (risk $gamblerRisk+), then maximiser (top $topRank% by '
-        'expected gain), then eliminator ($freshLetters+ letters never tried)\n'
-        'end: closer (fits every clue), then prober (does not fit, top '
-        '$topRank%, 3+ words left)',
-  ),
-  (
-    'your habit',
-    'what ${(habitShare * 100).round()}% or more of a phase’s guesses were',
-  ),
-  (
-    'read from',
-    'your last $styleWindow games of the mode · needs $minRatedGames games '
-        'and $minPhaseGuesses guesses in each phase',
+    tr.homeHowReadHead,
+    tr.homeHowRead(styleWindow, minRatedGames, minPhaseGuesses),
   ),
 ];
 
@@ -112,7 +100,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  b.label,
+                  b.title,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: habit ? FontWeight.bold : FontWeight.normal,
@@ -174,15 +162,15 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
     ].fold(0, (n, c) => n + c);
     final t = traitsOf(appState.history, mode: mode, lang: lang);
     final h = habitsOf(appState.history, mode: mode, lang: lang);
-    final label = mode == null ? 'all modes' : mode.label;
+    final label = mode == null ? tr.homeAllModes : mode.label;
     final games = appState.history.recent(mode, 100, lang).length;
     String why() {
       if (games < minRatedGames) {
-        return 'play ${minRatedGames - games} more ${mode == null ? '' : '$label '}'
-            '${minRatedGames - games == 1 ? 'game' : 'games'} to be given a '
-            'playstyle';
+        return mode == null
+            ? tr.homePlayMore(minRatedGames - games)
+            : tr.homePlayMoreMode(minRatedGames - games, label);
       }
-      return 'not enough early and end game guesses yet';
+      return tr.homeNotEnoughGuesses;
     }
 
     Widget phaseBlock(Phase phase, String title, String sub) {
@@ -196,7 +184,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
               children: [
                 Expanded(child: Caption(title)),
                 Text(
-                  '${h.opportunities[phase] ?? 0} guesses',
+                  tr.homePhaseGuesses(h.opportunities[phase] ?? 0),
                   style: dim.copyWith(fontSize: captionSize),
                 ),
               ],
@@ -214,7 +202,10 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Caption('playstyle · $label', key: const ValueKey('profile-mode')),
+          Caption(
+            tr.homePlaystyleOf(label),
+            key: const ValueKey('profile-mode'),
+          ),
           const SizedBox(height: 8),
           ModeFilter(
             modes: modes,
@@ -241,7 +232,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      p?.name ?? 'not rated yet',
+                      p?.name ?? tr.homeNotRated,
                       key: const ValueKey('profile-name'),
                       style: const TextStyle(
                         fontSize: 18,
@@ -273,8 +264,9 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
             ),
             const SizedBox(height: 4),
             Text(
-              'the means over your last ${t.games} ${mode == null ? '' : '$label '}'
-              '${t.games == 1 ? 'game' : 'games'}, up to $styleWindow',
+              mode == null
+                  ? tr.homeMeans(t.games, styleWindow)
+                  : tr.homeMeansMode(t.games, label, styleWindow),
               style: dim.copyWith(fontSize: captionSize),
             ),
           ],
@@ -311,19 +303,17 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
               when !(s.id == p?.id || held.contains(s.id)))
             // a style not unlocked yet stays hidden: no name, no description
             Text(
-              'locked · a playstyle you have not been yet. it shows once you '
-              'are rated it.',
+              tr.homeStyleLocked,
               key: const ValueKey('style-detail'),
               style: const TextStyle(fontSize: captionSize, height: 1.4),
             )
           else if (_picked case final s?) ...[
             Text(
-              '${s.name}: ${s.blurb}'
-              '${s.id == p?.id
-                  ? ' (your style now)'
+              s.id == p?.id
+                  ? tr.homeStyleNow(s.name, s.blurb)
                   : held.contains(s.id)
-                  ? ' (you have been this)'
-                  : ' (not yet)'}',
+                  ? tr.homeStyleBeen(s.name, s.blurb)
+                  : tr.homeStyleNotYet(s.name, s.blurb),
               key: const ValueKey('style-detail'),
               style: const TextStyle(fontSize: captionSize, height: 1.4),
             ),
@@ -345,8 +335,8 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
                       const SizedBox(width: 6),
                       Text(
                         b.phase == Phase.early
-                            ? '${b.label} early'
-                            : '${b.label} at the end',
+                            ? tr.homeHabitEarly(b.title)
+                            : tr.homeHabitEnd(b.title),
                         style: dim,
                       ),
                     ],
@@ -355,12 +345,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
             ),
           ] else
             Text(
-              changes == 0
-                  ? 'tap a style to see what it is. it moves with the way you '
-                        'play'
-                  : 'tap a style to see what it is. changed '
-                        '$changes '
-                        '${changes == 1 ? 'time' : 'times'}',
+              changes == 0 ? tr.homeTapStyle : tr.homeTapStyleChanged(changes),
               style: dim.copyWith(fontSize: captionSize),
             ),
         ],
@@ -376,21 +361,17 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
           padding: const EdgeInsets.fromLTRB(2, 10, 2, 6),
           child: Row(
             children: [
-              const Expanded(child: Caption('your habits')),
-              InfoDot.lines(howStyleIsRead, title: 'how a style is read'),
+              Expanded(child: Caption(tr.homeYourHabits)),
+              InfoDot.lines(howStyleIsRead, title: tr.homeHowStyleTitle),
             ],
           ),
         ),
-        phaseBlock(
-          Phase.early,
-          'early game',
-          '$earlyFrom or more words possible',
-        ),
+        phaseBlock(Phase.early, tr.homeEarlyGame, tr.homeHowEarly(earlyFrom)),
         const SizedBox(height: 6),
         phaseBlock(
           Phase.end,
-          'end game',
-          '$endUpTo or fewer words possible, or $endGreens right places',
+          tr.homeEndGame,
+          tr.homeEndSub(endUpTo, endGreens),
         ),
         const SizedBox(height: 6),
         picker,
@@ -415,6 +396,13 @@ class StatTile extends StatelessWidget {
     // skill, luck and risk always show in their own colours
     final measure = const ['skill', 'luck', 'risk'].contains(label);
     final color = measure ? metricColor(c, label) : null;
+    final name = switch (label) {
+      'skill' => tr.gameSkill,
+      'luck' => tr.gameLuck,
+      'risk' => tr.gameRisk,
+      'games' => tr.homeGames,
+      _ => label,
+    };
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,14 +419,14 @@ class StatTile extends StatelessWidget {
         ),
         measure
             ? Text(
-                label,
+                name,
                 style: TextStyle(
                   fontSize: captionSize,
                   letterSpacing: .8,
                   color: color,
                 ),
               )
-            : Caption(label),
+            : Caption(name),
       ],
     );
   }
@@ -456,7 +444,7 @@ class PlaystylePage extends StatelessWidget {
     // a sheet; the language is the top bar's pill, all by default
     return SheetLanguageScope(
       child: PageSheet(
-        title: 'playstyle',
+        title: tr.homePlaystyle,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(19, 8, 19, 32),
           children: [
@@ -480,9 +468,9 @@ class PlaystylePage extends StatelessWidget {
                     appLog.w('playstyle', 'history: ${e.runtimeType}');
                   }
                 },
-                child: const SizedBox(
+                child: SizedBox(
                   height: 48,
-                  child: Center(child: Text('history')),
+                  child: Center(child: Text(tr.homeHistory)),
                 ),
               ),
             ),
@@ -517,7 +505,7 @@ class _StyleDot extends StatelessWidget {
     return Semantics(
       button: true,
       selected: picked,
-      label: held || current ? style.name : 'locked playstyle',
+      label: held || current ? style.name : tr.homeLockedStyle,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -558,7 +546,7 @@ class _StyleDot extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  held || current ? style.name : 'locked',
+                  held || current ? style.name : tr.homeLocked,
                   maxLines: 1,
                   style: TextStyle(
                     fontSize: captionSize,

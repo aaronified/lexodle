@@ -5,6 +5,7 @@ import 'main.dart';
 import 'modes.dart';
 import 'store.dart' show achievementById;
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The home page's daily streak: a fire with the days in a row, and the last
 /// seven days (a rolling week, today last) with a fire on each day the daily was
@@ -80,12 +81,12 @@ class DailyStreak extends StatelessWidget {
     }
 
     String describe(String date, int? tier) => tier == null
-        ? 'not played'
+        ? tr.homeNotPlayed
         : tier == dailyDouble
-        ? 'double fire'
+        ? tr.homeDoubleFire
         : tier == dailySolved
-        ? 'solved'
-        : 'missed';
+        ? tr.gameSolved
+        : tr.homeMissed;
 
     Widget day(int i) {
       final date = week[i];
@@ -94,7 +95,7 @@ class DailyStreak extends StatelessWidget {
       return Semantics(
         container: true,
         excludeSemantics: true,
-        label: '$date: ${describe(date, tier)}',
+        label: tr.homeDaySpoken(date, describe(date, tier)),
         child: Container(
           key: ValueKey('daily-day-$date'),
           margin: const EdgeInsets.symmetric(horizontal: 1),
@@ -135,9 +136,7 @@ class DailyStreak extends StatelessWidget {
           Semantics(
             container: true,
             excludeSemantics: true,
-            label:
-                '${mode.label} daily streak: $streak '
-                '${streak == 1 ? 'day' : 'days'}, best $best',
+            label: tr.homeStreakSpoken(streak, mode.label, best),
             child: Row(
               children: [
                 lostToday
@@ -161,11 +160,11 @@ class DailyStreak extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 // the caption gives way before the card can overflow
-                const Expanded(
+                Expanded(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Caption('day streak'),
+                    child: Caption(tr.homeDayStreak),
                   ),
                 ),
                 // the streak is the language's own: say whose
@@ -183,7 +182,7 @@ class DailyStreak extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'best $best',
+                      tr.homeBestN(best),
                       key: const ValueKey('streak-best'),
                       style: TextStyle(
                         fontSize: captionSize,

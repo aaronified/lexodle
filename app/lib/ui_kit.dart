@@ -10,6 +10,7 @@ import 'settings_button.dart';
 import 'sheet_language.dart';
 import 'tonal.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The pieces every screen is built from, so the four rules of the look (space
 /// before containment, one edge language, a control rhythm, radius by role) live
@@ -56,7 +57,7 @@ class PageHeader extends StatelessWidget {
                 offset: const Offset(-12, 0),
                 child: IconButton(
                   key: const ValueKey('header-back'),
-                  tooltip: 'back',
+                  tooltip: tr.homeBack,
                   icon: const Icon(Icons.arrow_back),
                   onPressed: onBack ?? () => Navigator.maybePop(context),
                 ),
@@ -357,7 +358,10 @@ class GroupedList extends StatelessWidget {
 /// A row of big numbers over small labels, on one tonal card: games, won,
 /// streak, best.
 class StatsStrip extends StatelessWidget {
-  const StatsStrip(this.stats, {super.key, this.keyPrefix});
+  const StatsStrip(this.stats, {super.key, this.keyPrefix, this.ids});
+
+  /// The key names, when the labels are translated (the labels otherwise).
+  final List<String>? ids;
 
   /// Each: the number, its label, and a colour for the number (or null).
   final List<(String, String, Color?)> stats;
@@ -370,14 +374,16 @@ class StatsStrip extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     return Row(
       children: [
-        for (final (number, label, color) in stats)
+        for (final (i, (number, label, color)) in stats.indexed)
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   number,
-                  key: keyPrefix == null ? null : ValueKey('$keyPrefix-$label'),
+                  key: keyPrefix == null
+                      ? null
+                      : ValueKey('$keyPrefix-${ids?[i] ?? label}'),
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
@@ -527,7 +533,7 @@ class SheetFrame extends StatelessWidget {
                 ),
                 IconButton(
                   key: closeKey,
-                  tooltip: 'close',
+                  tooltip: tr.gameClose,
                   icon: const Icon(Icons.close),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -667,7 +673,7 @@ class ChoiceSlider<T> extends StatefulWidget {
     this.compact = false,
     this.dots = true,
     this.onTapName,
-    this.title = 'choose',
+    this.title,
     this.footer,
     this.caption,
     this.float = false,
@@ -689,8 +695,9 @@ class ChoiceSlider<T> extends StatefulWidget {
   /// popup list of the choices.
   final VoidCallback? onTapName;
 
-  /// The title of that popup, and an extra row under its list.
-  final String title;
+  /// The title of that popup ('choose' without one), and an extra row under
+  /// its list.
+  final String? title;
   final GroupRow? footer;
 
   final String id;
@@ -809,7 +816,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
       if (items.length < 2 && widget.footer == null) return;
       final picked = await showPickerSheet<T>(
         context,
-        title: widget.title,
+        title: widget.title ?? tr.homeChoose,
         items: items,
         selected: widget.selected,
         footer: widget.footer,
@@ -973,7 +980,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
 
     return Semantics(
       container: true,
-      label: 'choose',
+      label: tr.homeChoose,
       value: item.label,
       increasedValue: _moves ? items[_step(1)].label : null,
       decreasedValue: _moves ? items[_step(-1)].label : null,
@@ -1196,12 +1203,16 @@ class FlatTabBar extends StatelessWidget {
   const FlatTabBar({
     super.key,
     required this.ids,
+    this.labels,
     required this.icons,
     required this.selected,
     required this.onSelect,
   });
 
   final List<String> ids;
+
+  /// What each tab says, when not its id (the interface language).
+  final List<String>? labels;
   final Map<String, (IconData, IconData)> icons;
   final int selected;
   final ValueChanged<int> onSelect;
@@ -1229,7 +1240,7 @@ class FlatTabBar extends StatelessWidget {
                       child: Semantics(
                         button: true,
                         selected: i == selected,
-                        label: ids[i],
+                        label: labels?[i] ?? ids[i],
                         excludeSemantics: true,
                         child: InkWell(
                           key: ValueKey('tab-${ids[i]}-button'),
@@ -1264,17 +1275,21 @@ class FlatTabBar extends StatelessWidget {
                                           : c.onSurfaceVariant,
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(
-                                      ids[i],
-                                      style: TextStyle(
-                                        fontSize: captionSize,
-                                        letterSpacing: .5,
-                                        fontWeight: i == selected
-                                            ? FontWeight.w700
-                                            : null,
-                                        color: i == selected
-                                            ? c.onSurface
-                                            : c.onSurfaceVariant,
+                                    // a long word shrinks to its tab
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        labels?[i] ?? ids[i],
+                                        style: TextStyle(
+                                          fontSize: captionSize,
+                                          letterSpacing: .5,
+                                          fontWeight: i == selected
+                                              ? FontWeight.w700
+                                              : null,
+                                          color: i == selected
+                                              ? c.onSurface
+                                              : c.onSurfaceVariant,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -1447,6 +1462,7 @@ class DotSlider<T> extends StatelessWidget {
   const DotSlider({
     super.key,
     required this.title,
+    this.id,
     required this.items,
     required this.selected,
     required this.onChanged,
@@ -1455,6 +1471,9 @@ class DotSlider<T> extends StatelessWidget {
   });
 
   final String title;
+
+  /// The key name, when the title is translated (the title otherwise).
+  final String? id;
 
   /// Each stop: its value, its label and a hint (empty for none).
   final List<(T, String, String)> items;
@@ -1523,7 +1542,7 @@ class DotSlider<T> extends StatelessWidget {
         final x = xOf(idx);
         const mid = dotSliderRowHeight / 2;
         return GestureDetector(
-          key: ValueKey('slider-$title'),
+          key: ValueKey('slider-${id ?? title}'),
           behavior: HitTestBehavior.opaque,
           onTapDown: enabled ? (d) => _at(d.localPosition.dx, width) : null,
           onHorizontalDragStart: enabled
@@ -1561,7 +1580,7 @@ class DotSlider<T> extends StatelessWidget {
                     width: dotSize,
                     height: dotSize,
                     child: DecoratedBox(
-                      key: ValueKey('slider-$title-dot-$k'),
+                      key: ValueKey('slider-${id ?? title}-dot-$k'),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: k <= idx ? c.primary : tones.line,
@@ -1576,7 +1595,7 @@ class DotSlider<T> extends StatelessWidget {
                   width: thumbSize,
                   height: thumbSize,
                   child: DecoratedBox(
-                    key: ValueKey('slider-$title-thumb'),
+                    key: ValueKey('slider-${id ?? title}-thumb'),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: c.primary,

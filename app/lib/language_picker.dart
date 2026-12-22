@@ -6,6 +6,7 @@ import 'app_log.dart';
 import 'main.dart';
 import 'ui_kit.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// What [LanguagePicker.selected] is when every language is picked.
 const allLanguages = '*';
@@ -54,14 +55,14 @@ class LanguagePicker extends StatelessWidget {
       dots: dots && !pill,
       selected: selected,
       onChanged: onSelect,
-      title: 'language',
+      title: tr.homeLanguage,
       footer: languagesFooter(context),
       items: [
         if (showAll)
-          const ChoiceItem<String>(
+          ChoiceItem<String>(
             value: allLanguages,
-            label: 'all',
-            name: 'all languages',
+            label: tr.homeAll,
+            name: tr.homeAllLanguages,
           ),
         ...languageItems(codes, languages),
       ],

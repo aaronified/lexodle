@@ -9,6 +9,7 @@ import 'history.dart';
 import 'modes.dart';
 import 'profile.dart';
 import 'puzzle.dart';
+import 'l10n/tr.dart';
 
 /// Sharing a finished game (#284): who sent it and how they played it, which a
 /// link carries on top of the game it names, the text that goes with the link,
@@ -382,19 +383,23 @@ class ShareResult {
         [num(s), if (hasLuck) lk(l), if (hasRisk) num(r)].join(' · ');
     final head = [
       if (name.trim().isNotEmpty) name.trim(),
-      date.isEmpty ? 'lexodle' : 'lexodle daily',
+      date.isEmpty ? 'lexodle' : tr.homeShareDaily,
       if (date.isNotEmpty) dailyDateLabel(date),
     ].join(' · ');
     final what = [
       mode.label,
       result,
-      if (hints > 0) hints == 1 ? '1 hint' : '$hints hints',
+      if (hints > 0) tr.homeShareHints(hints),
     ].join(' · ');
-    final names = ['skill', if (hasLuck) 'luck', if (hasRisk) 'risk'];
+    final names = [
+      tr.gameSkill,
+      if (hasLuck) tr.gameLuck,
+      if (hasRisk) tr.gameRisk,
+    ];
     final totals = [
-      'skill ${num(skill)}',
-      if (hasLuck) 'luck ${lk(luck)}',
-      if (hasRisk) 'risk ${num(risk)}',
+      tr.gameSkillValue(num(skill)),
+      if (hasLuck) tr.gameLuckValue(lk(luck)),
+      if (hasRisk) tr.homeRiskValue(num(risk)),
     ].join(' · ');
     return [
       head,
@@ -402,10 +407,10 @@ class ShareResult {
       ...extra,
       if (tries.isNotEmpty) totals,
       if (tries.isNotEmpty) '',
-      if (tries.isNotEmpty) 'each try: ${names.join(' · ')}',
+      if (tries.isNotEmpty) tr.homeEachTry(names.join(' · ')),
       for (final (i, t) in tries.indexed)
         '${i + 1}  ${line(t.skill, t.luck, t.risk)}'
-            '${t.hinted ? ' (hint)' : ''}',
+            '${t.hinted ? tr.homeHintMark : ''}',
       '',
       link,
     ].join('\n');

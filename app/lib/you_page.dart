@@ -19,6 +19,7 @@ import 'streak_week.dart';
 import 'ui_kit.dart';
 import 'ui.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// The fourth tab: the player chip and the settings cog, the week's streak, and
 /// the doors to the achievements, history, the modes, the solver, diy, the
@@ -61,9 +62,15 @@ class _YouPageState extends State<YouPage> {
         n[m] = n[m]! + 1;
       }
     }
+    String said(Medal m, int k) => switch (m) {
+      Medal.bronze => tr.homeBronze(k),
+      Medal.silver => tr.homeSilver(k),
+      Medal.gold => tr.homeGold(k),
+      Medal.platinum => tr.homePlatinum(k),
+    };
     return [
       for (final m in Medal.values)
-        if (n[m]! > 0) '${n[m]} ${m.name}',
+        if (n[m]! > 0) said(m, n[m]!),
     ].join(' · ');
   }
 
@@ -94,8 +101,10 @@ class _YouPageState extends State<YouPage> {
       if (h.games.isEmpty) return null;
       final d = DateTime.fromMillisecondsSinceEpoch(h.games.first.at);
       String two(int v) => v.toString().padLeft(2, '0');
-      return '${h.games.length} ${h.games.length == 1 ? 'game' : 'games'}'
-          ' · since ${d.year}-${two(d.month)}-${two(d.day)}';
+      return tr.homeSince(
+        h.games.length,
+        '${d.year}-${two(d.month)}-${two(d.day)}',
+      );
     } catch (e) {
       appLog.w('you', 'since failed ${e.runtimeType}');
       return null;
@@ -120,8 +129,8 @@ class _YouPageState extends State<YouPage> {
           if (appState.stepOpen('achievements'))
             _row(
               'achievements',
-              'achievements',
-              '${appState.unlockedCount} of ${achievementCount()} earned'
+              tr.homeAchievements,
+              '${tr.homeEarnedOf(appState.unlockedCount, achievementCount())}'
                   '${_medals().isEmpty ? '' : ' · ${_medals()}'}',
               icon: 'trophy',
               trailingWidget: appState.lexUnlocked
@@ -132,15 +141,15 @@ class _YouPageState extends State<YouPage> {
           if (appState.stepOpen('your numbers'))
             _row(
               'history',
-              'history',
-              _lastGame() ?? 'every game you play',
+              tr.homeHistory,
+              _lastGame() ?? tr.homeEveryGame,
               icon: 'hourglass',
               onTap: () => _push(context, Routes.history),
             ),
           if (appState.stepOpen('your numbers') && style != null)
             _row(
               'playstyle',
-              'playstyle',
+              tr.homePlaystyle,
               style.name,
               icon: style.icon,
               onTap: () => _push(context, Routes.playstyle),
@@ -150,24 +159,24 @@ class _YouPageState extends State<YouPage> {
           if (appState.stepOpen('mode settings') && knownModes().isNotEmpty)
             _row(
               'modeset',
-              'mode settings',
-              'for free play',
+              tr.homeModeSettings,
+              tr.homeForFreePlay,
               icon: 'settings',
               onTap: () => _push(context, Routes.modeSettings),
             ),
           if (appState.stepOpen('solver'))
             _row(
               'solver',
-              'solver',
-              'enter your colours, see the words left',
+              tr.homeSolver,
+              tr.homeSolverSub,
               icon: 'calculator',
               onTap: () => _push(context, Routes.solver),
             ),
           if (appState.stepOpen('diy'))
             _row(
               'diy',
-              'diy',
-              'make a puzzle and share a link',
+              tr.homeDiy,
+              tr.homeDiySub,
               icon: 'puzzle',
               onTap: () => _push(context, Routes.diy),
             ),
@@ -176,7 +185,7 @@ class _YouPageState extends State<YouPage> {
           if (appState.stepOpen('language'))
             _row(
               'language',
-              'languages',
+              tr.homeLanguages,
               null,
               subtitle: Row(
                 children: [
@@ -184,7 +193,7 @@ class _YouPageState extends State<YouPage> {
                     languageBadge(c, size: 14),
                     const SizedBox(width: 6),
                   ],
-                  Text('${appState.playLangs.length} ticked'),
+                  Text(tr.homeTicked(appState.playLangs.length)),
                 ],
               ),
               icon: 'world',
@@ -193,10 +202,10 @@ class _YouPageState extends State<YouPage> {
           if (appState.stepOpen('friends'))
             _row(
               'friends',
-              'friends and social',
-              'coming in an upcoming release',
+              tr.homeFriends,
+              tr.homeComingSoon,
               icon: 'bubble-text',
-              onTap: () => showToast(context, 'coming in an upcoming release'),
+              onTap: () => showToast(context, tr.homeComingSoon),
             ),
         ];
         // how to play classic, until a second mode opens the learn tab
@@ -229,19 +238,19 @@ class _YouPageState extends State<YouPage> {
                     const SizedBox(height: 12),
                     const StreakWeek(),
                     if (progress.isNotEmpty) ...[
-                      const SectionLabel('your record'),
+                      SectionLabel(tr.homeYourRecord),
                       GroupedList(rows: progress),
                     ],
                     if (play.isNotEmpty) ...[
-                      const SectionLabel('play'),
+                      SectionLabel(tr.homeSectionPlay),
                       GroupedList(rows: play),
                     ],
                     if (you.isNotEmpty) ...[
-                      const SectionLabel('you'),
+                      SectionLabel(tr.homeSectionYou),
                       GroupedList(rows: you),
                     ],
                     if (learn.isNotEmpty) ...[
-                      const SectionLabel('learn'),
+                      SectionLabel(tr.homeSectionLearn),
                       GroupedList(rows: learn),
                     ],
                   ],
@@ -343,14 +352,14 @@ String lastGameLine({
   final yesterday = DateTime(now.year, now.month, now.day - 1);
   String two(int v) => v.toString().padLeft(2, '0');
   final date = DateUtils.isSameDay(day, now)
-      ? 'today'
+      ? tr.homeToday
       : DateUtils.isSameDay(day, yesterday)
-      ? 'yesterday'
+      ? tr.homeYesterday
       : '${day.year}-${two(day.month)}-${two(day.day)}';
   final how = !won
-      ? 'missed'
+      ? tr.homeMissed
       : endless
-      ? 'solved in $used'
-      : 'solved in $used/$tries';
-  return 'last: $how · $date';
+      ? tr.gameSolvedIn(used)
+      : tr.homeSolvedSlash(used, tries);
+  return tr.homeLastGame(how, date);
 }

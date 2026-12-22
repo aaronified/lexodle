@@ -12,6 +12,7 @@ import 'app_log.dart';
 import 'main.dart';
 import 'profile.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The avatar's background colours, from the colour scheme: the green, a softer
 /// green, the stone, the ink.
@@ -220,17 +221,17 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                   padding: const EdgeInsets.fromLTRB(19, 8, 8, 0),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'your name and avatar',
-                          style: TextStyle(
+                          tr.homeYourName,
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                       IconButton(
-                        tooltip: 'close',
+                        tooltip: tr.gameClose,
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -269,7 +270,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                                   minimumSize: const Size(44, 44),
                                 ),
                                 onPressed: _choose,
-                                child: const Text('choose a photo'),
+                                child: Text(tr.homeChoosePhoto),
                               ),
                             ),
                             if (p.photo != null) ...[
@@ -281,17 +282,17 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                                     minimumSize: const Size(44, 44),
                                   ),
                                   onPressed: _remove,
-                                  child: const Text('remove photo'),
+                                  child: Text(tr.homeRemovePhoto),
                                 ),
                               ),
                             ],
                           ],
                         ),
                         const SizedBox(height: 8),
-                        const Caption('your photo stays on this phone'),
+                        Caption(tr.homePhotoStays),
                       ],
                       const SizedBox(height: 16),
-                      const Caption('pick an icon'),
+                      Caption(tr.homePickIcon),
                       const SizedBox(height: 8),
                       GridView.count(
                         crossAxisCount: 4,
@@ -325,7 +326,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Caption('colour'),
+                      Caption(tr.homeColour),
                       const SizedBox(height: 8),
                       Row(
                         children: [

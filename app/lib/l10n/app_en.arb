@@ -1964,6 +1964,1344 @@
     }
   },
   "helpWikiMore": "learn more",
+  "homeModeBlind": "blind",
+  "homeModeRelay": "relay race",
+  "homeModeEquations": "equations",
+  "homeModeMastermind": "mastermind",
+  "homeSubClassic": "one word",
+  "homeSubQuartet": "four words at once",
+  "homeSubRelay": "four words, one after the other",
+  "homeSubLockdown": "right places lock · bad words cost hearts",
+  "homeSubThemed": "place names only · english",
+  "homeSubBlind": "only counts, no tile colours",
+  "homeSubEquations": "find the true equation",
+  "homeSubMastermind": "the word dodges you · no limit",
+  "homeShortQuartet": "four at once · +{n} tries",
+  "@homeShortQuartet": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeShortRelay": "four in turn · +{n} tries",
+  "@homeShortRelay": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeShortLockdown": "right places lock · lose hearts",
+  "homeShortMastermind": "the word dodges · no limit",
+  "homeSubExtra": "{sub} · +{n} tries",
+  "@homeSubExtra": {
+    "placeholders": {
+      "sub": {
+        "type": "Object"
+      },
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeDrawSigmoid": "sigmoid curve",
+  "homeDrawEqual": "every word",
+  "homeDrawFrequency": "by frequency",
+  "homeDrawEveryPlace": "every place",
+  "homeDrawWellKnown": "well known",
+  "homeDrawAllPlaces": "all places",
+  "homeDrawSigmoidShort": "common words evenly",
+  "homeDrawEqualShort": "rare words as likely",
+  "homeDrawFrequencyShort": "common words more often",
+  "homePlacesKnownShort": "known places evenly",
+  "homePlacesAllShort": "all equally likely",
+  "homeWordDraw": "word draw",
+  "homeSayPlaceSigmoid": "the best known places are about equally likely, then fewer and fewer.",
+  "homeSayWordSigmoid": "the commonest words are about equally likely, then fewer and fewer. the daily always draws this way.",
+  "homeSayPlaceEqual": "every place of the length is equally likely.",
+  "homeSayWordEqual": "every word of the length is equally likely. the daily draws by the curve.",
+  "homeSayFrequency": "common words come up more often. the daily draws by the curve.",
+  "homeSayEquations": "every equation of the length is equally likely, daily or not: there is nothing to choose.",
+  "homeEquationDraw": "equation draw · every equation",
+  "homeWordDrawOf": "word draw · {draw}",
+  "@homeWordDrawOf": {
+    "placeholders": {
+      "draw": {
+        "type": "Object"
+      }
+    }
+  },
+  "homePlaceDrawOf": "place draw · {draw}",
+  "@homePlaceDrawOf": {
+    "placeholders": {
+      "draw": {
+        "type": "Object"
+      }
+    }
+  },
+  "homePoolChoice": "pool choice",
+  "homePoolRandom": "random",
+  "homePoolRandomSub": "bigger pools likelier",
+  "homePoolLargest": "largest",
+  "homePoolLargestSub": "always the biggest pool",
+  "homePoolOfRandom": "pool · random",
+  "homePoolOfLargest": "pool · largest",
+  "homeSayLargest": "every reply keeps the most words, with no chance in it.",
+  "homeSayRandom": "a reply is drawn at random, the pools with more words likelier.",
+  "homeHelperOff": "off",
+  "homeHelperSkill": "skill only",
+  "homeHelperSkillLuck": "skill + luck",
+  "homeHelperFull": "full help",
+  "homeHelperOffSub": "nothing until the end",
+  "homeHelperSkillSub": "skill after each guess",
+  "homeHelperSkillLuckSub": "skill, luck per guess",
+  "homeHelperFullSub": "skill, luck, words left",
+  "homeHelperOnly": "classic + lockdown only",
+  "homeHelperSpoken": "helper, classic and lockdown only",
+  "homeHelper": "helper",
+  "homeColourLogic": "colour logic",
+  "homeAssistOnSub": "marks what is settled",
+  "homeAssistOffSub": "you mark everything",
+  "homeSharedLetters": "shared letters",
+  "homeShareNever": "never a shared letter",
+  "homeShareMay": "may share a letter",
+  "homeModeSettings": "mode settings",
+  "homeDailyUses": "what the daily uses",
+  "homeOpenAMode": "open a mode to change its settings here",
+  "homeSharedLength": "length: all word modes",
+  "homeSharedTries": "tries: {modes}",
+  "@homeSharedTries": {
+    "placeholders": {
+      "modes": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSharedShare": "letters: {modes}",
+  "@homeSharedShare": {
+    "placeholders": {
+      "modes": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSharedNote": "same {parts}",
+  "@homeSharedNote": {
+    "placeholders": {
+      "parts": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeDailyTiles": "{tiles} tiles, {tries} tries",
+  "@homeDailyTiles": {
+    "placeholders": {
+      "tiles": {
+        "type": "Object"
+      },
+      "tries": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeDailyHearts": "{letters} letters, {tries} tries, {hearts} hearts",
+  "@homeDailyHearts": {
+    "placeholders": {
+      "letters": {
+        "type": "Object"
+      },
+      "tries": {
+        "type": "Object"
+      },
+      "hearts": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeDailyShared": "{letters} letters, {tries} tries, {share}% shared",
+  "@homeDailyShared": {
+    "placeholders": {
+      "letters": {
+        "type": "Object"
+      },
+      "tries": {
+        "type": "Object"
+      },
+      "share": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeDailyPlain": "{letters} letters, {tries} tries",
+  "@homeDailyPlain": {
+    "placeholders": {
+      "letters": {
+        "type": "Object"
+      },
+      "tries": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeDailyNote": "these settings change free play only: the daily never changes. it is the same for everyone, and always uses:",
+  "homeGameModes": "game modes",
+  "homeMode": "mode",
+  "homePlay": "play",
+  "homeEndless": "endless",
+  "homeTries": "{n, plural, one{{n} try} other{{n} tries}}",
+  "@homeTries": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHearts": "{n, plural, one{{n} heart} other{{n} hearts}}",
+  "@homeHearts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoLimit": "no limit",
+  "homeLetters": "{n, plural, one{{n} letter} other{{n} letters}}",
+  "@homeLetters": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTiles": "{n, plural, one{{n} tile} other{{n} tiles}}",
+  "@homeTiles": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEveryWord": "every word",
+  "homeEveryEquation": "every equation",
+  "homeEveryPlaceName": "every place name",
+  "homeCountWords": "{count, plural, one{{shown} words} other{{shown} words}}",
+  "@homeCountWords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeCountEquations": "{count, plural, one{{shown} equations} other{{shown} equations}}",
+  "@homeCountEquations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeCountPlaces": "{count, plural, one{{shown} place names} other{{shown} place names}}",
+  "@homeCountPlaces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeThousands": ",",
+  "homeExtraTries": "{n} tries, ",
+  "@homeExtraTries": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeExtraTriesPlus": "+{n} tries, ",
+  "@homeExtraTriesPlus": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSummaryFull": "{level} · {length}: {counted}, {rest} of this length",
+  "@homeSummaryFull": {
+    "placeholders": {
+      "level": {
+        "type": "Object"
+      },
+      "length": {
+        "type": "Object"
+      },
+      "counted": {
+        "type": "Object"
+      },
+      "rest": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSortStatus": "status",
+  "homeSortMine": "my order",
+  "homeSortName": "name",
+  "homeSortStreak": "streak",
+  "homeChooseDailies": "choose your dailies",
+  "homeHiddenKeeps": "a hidden daily keeps its streak.",
+  "homeSortTodayBy": "sort today by",
+  "homeDailies": "dailies",
+  "homeNotOpenYet": "{about} · not open yet",
+  "@homeNotOpenYet": {
+    "placeholders": {
+      "about": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeWithStreak": "{about} · streak {n}",
+  "@homeWithStreak": {
+    "placeholders": {
+      "about": {
+        "type": "Object"
+      },
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHidden": "hidden",
+  "homeHiddenStreak": "hidden · streak {n}",
+  "@homeHiddenStreak": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeMoveMode": "move {mode}",
+  "@homeMoveMode": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      }
+    }
+  },
+  "homePlayArrow": "play ›",
+  "homeKeepOne": "keep at least one daily",
+  "homeLanguage": "language",
+  "homeAll": "all",
+  "homeAllLanguages": "all languages",
+  "homeChooseLanguages": "choose languages",
+  "homeTickSwitchers": "tick the ones in the switchers",
+  "homeInUse": "in use",
+  "homeLanguages": "languages",
+  "homeLanguagesNote": "tick the languages you play. they are the stops of every language switcher. at least one stays ticked.",
+  "homeCountOf": "{done} of {total}",
+  "@homeCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSolvedToday": "{n, plural, one{daily solved today} other{dailies solved today}}",
+  "@homeSolvedToday": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeChooseSort": "choose, sort and more dailies",
+  "homeList": "list",
+  "homeTiles2": "tiles",
+  "homeYourDailies": "your dailies",
+  "homeAllDone": "all done · the next dailies open in {time}",
+  "@homeAllDone": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHoursMinutes": "{h}h {m}m",
+  "@homeHoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "Object"
+      },
+      "m": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStreakEnded": "streak ended",
+  "homeLostStreak": "{state} · streak ended",
+  "@homeLostStreak": {
+    "placeholders": {
+      "state": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeNotStarted": "not started",
+  "homeTriesOf": "{used} of {tries} tries",
+  "@homeTriesOf": {
+    "placeholders": {
+      "used": {
+        "type": "Object"
+      },
+      "tries": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeMissed": "missed",
+  "homeContinue": "continue",
+  "homeView": "view",
+  "homeGotItArrow": "got it ›",
+  "homeSeeThem": "see them ›",
+  "homeSeeIt": "see it ›",
+  "homeOpenIt": "open it ›",
+  "homeTryIt": "try it ›",
+  "homeHowItWorks": "how it works ›",
+  "homeNew": "new",
+  "homeMoreOpens": "more opens as you play",
+  "homeStartsSmall": "lexodle starts small and opens a game at a time. each one gets a card here when it opens.",
+  "homeShowEverything": "show everything now",
+  "homeFreePlay": "free play",
+  "homePreviousMode": "previous mode",
+  "homeNextMode": "next mode",
+  "homeAllModes": "all modes",
+  "homeOverall": "overall",
+  "homeOverallMode": "overall · {mode}",
+  "@homeOverallMode": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHistory": "history",
+  "homeLoadMore": "load {next} more · {more} left",
+  "@homeLoadMore": {
+    "placeholders": {
+      "next": {
+        "type": "Object"
+      },
+      "more": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeRescoring": "scoring {done} of {total} older games again with the current maths…",
+  "@homeRescoring": {
+    "placeholders": {
+      "done": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeNoGamesYet": "no games yet",
+  "homeYourGames": "your games, newest first",
+  "homeFinishAGame": "finish a game and it will be here, to look back on step by step.",
+  "homeGames": "games",
+  "homeWon": "won",
+  "homeNothingToAdd": "nothing to add up yet",
+  "homeGuessesMean": " · {n} guesses · ",
+  "@homeGuessesMean": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStale": "{n, plural, one{{n} game saved under older maths is left out of skill, luck and risk until scored again} other{{n} games saved under older maths are left out of skill, luck and risk until scored again}}",
+  "@homeStale": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNotRated": "not rated yet",
+  "homeYourPlaystyle": "your playstyle",
+  "homePlaystyle": "playstyle",
+  "homeLastDays": "the last {n} days",
+  "@homeLastDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLastWeeks": "the last {n} weeks",
+  "@homeLastWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLastMonths": "the last {n} months",
+  "@homeLastMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDays": "days",
+  "homeWeeks": "weeks",
+  "homeMonths": "months",
+  "homeNoChange": "no change",
+  "homeNow": "now",
+  "homeLuckMiddle": "luck (50 = 0%)",
+  "homeRange": "{start} to {end}",
+  "@homeRange": {
+    "placeholders": {
+      "start": {
+        "type": "Object"
+      },
+      "end": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeNoGames": "no games",
+  "homePeriodGames": "{n, plural, one{{n} game · {rate}% won · } other{{n} games · {rate}% won · }}",
+  "@homePeriodGames": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeOnLastDay": "on the last day you played",
+  "homeOnLastWeek": "on the last week you played",
+  "homeOnLastMonth": "on the last month you played",
+  "homeDailyTag": "daily",
+  "homeNotScored": "not scored",
+  "homeCouldNotRebuild": "could not rebuild that game",
+  "homeEarnedCount": "{n, plural, one{earned in this game} other{{n} earned in this game}}",
+  "@homeEarnedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBronze": "{n} bronze",
+  "@homeBronze": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSilver": "{n} silver",
+  "@homeSilver": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeGold": "{n} gold",
+  "@homeGold": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homePlatinum": "{n} platinum",
+  "@homePlatinum": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSince": "{n, plural, one{{n} game · since {date}} other{{n} games · since {date}}}",
+  "@homeSince": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeAchievements": "achievements",
+  "homeEarnedOf": "{n} of {total} earned",
+  "@homeEarnedOf": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeEveryGame": "every game you play",
+  "homeForFreePlay": "for free play",
+  "homeSolver": "solver",
+  "homeSolverSub": "enter your colours, see the words left",
+  "homeDiy": "diy",
+  "homeDiySub": "make a puzzle and share a link",
+  "homeTicked": "{n, plural, one{{n} ticked} other{{n} ticked}}",
+  "@homeTicked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFriends": "friends and social",
+  "homeComingSoon": "coming in an upcoming release",
+  "homeYourRecord": "your record",
+  "homeSectionPlay": "play",
+  "homeSectionYou": "you",
+  "homeSectionLearn": "learn",
+  "homeToday": "today",
+  "homeYesterday": "yesterday",
+  "homeSolvedSlash": "solved in {used}/{tries}",
+  "@homeSolvedSlash": {
+    "placeholders": {
+      "used": {
+        "type": "Object"
+      },
+      "tries": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeLastGame": "last: {how} · {date}",
+  "@homeLastGame": {
+    "placeholders": {
+      "how": {
+        "type": "Object"
+      },
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeYourName": "your name and avatar",
+  "homeChoosePhoto": "choose a photo",
+  "homeRemovePhoto": "remove photo",
+  "homePhotoStays": "your photo stays on this phone",
+  "homePickIcon": "pick an icon",
+  "homeColour": "colour",
+  "homeNameOptional": "your name (optional)",
+  "homeNameField": "your name",
+  "homeAddName": "add my name",
+  "homeWhatIsSent": "what is sent",
+  "homeCouldNotCopy": "could not copy",
+  "homeSharePuzzle": "share this puzzle",
+  "homeLinkCopied": "link copied",
+  "homePuzzleHashed": "the puzzle (the word is hashed)",
+  "homePuzzleGuesses": "the puzzle and my guesses",
+  "homeShareDaily": "lexodle daily",
+  "homeShareHints": "{n, plural, one{{n} hint} other{{n} hints}}",
+  "@homeShareHints": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRiskValue": "risk {value}",
+  "@homeRiskValue": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeEachTry": "each try: {names}",
+  "@homeEachTry": {
+    "placeholders": {
+      "names": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHintMark": " (hint)",
+  "homeCouldNotLoadWords": "could not load the words",
+  "homeBadLink": "that link could not be opened",
+  "homeNoLicence": "no licence matches \"{query}\"",
+  "@homeNoLicence": {
+    "placeholders": {
+      "query": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSearchLicences": "search the licences",
+  "homeReadingLicences": "reading the licences…",
+  "homeBack": "back",
+  "homeChoose": "choose",
+  "homePrevious": "previous",
+  "homeNext": "next",
+  "homeFirstDaily": "your first daily",
+  "homeIntroSame": "one word a day, the same for everyone.",
+  "homeIntroChange": "it changes at {time} your time (midnight in india).",
+  "@homeIntroChange": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeIntroLogged": "it is logged: it counts for your streak and your history.",
+  "homeIntroPractise": "just want to practise? use free play on today instead.",
+  "homeTagline": "a word game, in many tongues",
+  "homeAchievementsCount": "achievements  {n}/{total}",
+  "@homeAchievementsCount": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeMyWords": "my words",
+  "homeMyWordsCount": "my words  {n}",
+  "@homeMyWordsCount": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeDaily": "daily",
+  "homeDayStreak": "day streak",
+  "homeBest": "best",
+  "homeBestN": "best {n}",
+  "@homeBestN": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStreakSpoken": "{days, plural, one{{mode} daily streak: {days} day, best {best}} other{{mode} daily streak: {days} days, best {best}}}",
+  "@homeStreakSpoken": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "mode": {
+        "type": "Object"
+      },
+      "best": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeNotPlayed": "not played",
+  "homeDoubleFire": "double fire",
+  "homeDaySpoken": "{date}: {state}",
+  "@homeDaySpoken": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      },
+      "state": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSuperSolved": "super solved",
+  "homeOngoing": "ongoing",
+  "homeNotSolved": "not solved",
+  "homeStreak": "streak",
+  "homeBackToWeek": "back to the week",
+  "homeShowMonth": "show the month",
+  "homeEarlierMonth": "earlier month",
+  "homeLaterMonth": "later month",
+  "homeCouldNotOpenDay": "could not open that day",
+  "homeDayLetters": "mtwtfss",
+  "homeDate": "{weekday} {day} {month}",
+  "@homeDate": {
+    "placeholders": {
+      "weekday": {
+        "type": "Object"
+      },
+      "day": {
+        "type": "Object"
+      },
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeMonthShort1": "jan",
+  "homeMonthShort2": "feb",
+  "homeMonthShort3": "mar",
+  "homeMonthShort4": "apr",
+  "homeMonthShort5": "may",
+  "homeMonthShort6": "jun",
+  "homeMonthShort7": "jul",
+  "homeMonthShort8": "aug",
+  "homeMonthShort9": "sep",
+  "homeMonthShort10": "oct",
+  "homeMonthShort11": "nov",
+  "homeMonthShort12": "dec",
+  "homeMonth1": "january",
+  "homeMonth2": "february",
+  "homeMonth3": "march",
+  "homeMonth4": "april",
+  "homeMonth5": "may",
+  "homeMonth6": "june",
+  "homeMonth7": "july",
+  "homeMonth8": "august",
+  "homeMonth9": "september",
+  "homeMonth10": "october",
+  "homeMonth11": "november",
+  "homeMonth12": "december",
+  "homeStyleNone": "playstyle: {mode} has none",
+  "@homeStyleNone": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStylePlay": "playstyle: play {need} {mode} games to be given one ({progress})",
+  "@homeStylePlay": {
+    "placeholders": {
+      "need": {
+        "type": "Object"
+      },
+      "mode": {
+        "type": "Object"
+      },
+      "progress": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStyleTip": "playstyle: {name}. {blurb}",
+  "@homeStyleTip": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "blurb": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStyleSpokenNone": "playstyle: not rated yet, {progress} games",
+  "@homeStyleSpokenNone": {
+    "placeholders": {
+      "progress": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStyleSpoken": "playstyle: {name}",
+  "@homeStyleSpoken": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStyleAnalyst": "analyst",
+  "homeStyleMaverick": "maverick",
+  "homeStyleDetective": "detective",
+  "homeStyleSweeper": "sweeper",
+  "homeStyleWildcard": "wildcard",
+  "homeStyleGambler": "gambler",
+  "homeBlurbAnalyst": "plays the best splits all game, and spends a guess to split the last words when it must",
+  "homeBlurbMaverick": "plays the best splits early, then goes for the word as soon as one fits",
+  "homeBlurbDetective": "clears letters first, then splits the last candidates before committing",
+  "homeBlurbSweeper": "clears letters first, then goes straight for the word",
+  "homeBlurbWildcard": "gambles on the first turns, then settles into proper splits",
+  "homeBlurbGambler": "gambles on the first turns and goes all in for the word",
+  "homeGambler": "gambler",
+  "homeMaximiser": "maximiser",
+  "homeEliminator": "eliminator",
+  "homeCloser": "closer",
+  "homeProber": "prober",
+  "homeWhatGambler": "you gambled on the tail: usually less than expected, sometimes much more",
+  "homeWhatMaximiser": "you played one of the best splits",
+  "homeWhatEliminator": "you used fresh letters to clear the board",
+  "homeWhatCloser": "you went for the word",
+  "homeWhatProber": "you spent a guess to split the last words",
+  "homeRuleGambler": "a risk of {risk} or more",
+  "@homeRuleGambler": {
+    "placeholders": {
+      "risk": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeRuleMaximiser": "in the top {top}% of all the guesses scored, by expected gain",
+  "@homeRuleMaximiser": {
+    "placeholders": {
+      "top": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeRuleEliminator": "{n} or more letters never tried in the game",
+  "@homeRuleEliminator": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeRuleCloser": "the guess fits every clue, so it can win",
+  "homeRuleProber": "the guess does not fit, ranks in the top {top}% and 3 or more words are left",
+  "@homeRuleProber": {
+    "placeholders": {
+      "top": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHowTwoHabits": "a playstyle is two habits: one early, one at the end.",
+  "homeEarlyGame": "early game",
+  "homeEndGame": "end game",
+  "homeHowEarly": "{n} or more words possible",
+  "@homeHowEarly": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHowEnd": "{n} or fewer words possible, or {greens} right places known",
+  "@homeHowEnd": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      },
+      "greens": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeEndSub": "{n} or fewer words possible, or {greens} right places",
+  "@homeEndSub": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      },
+      "greens": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHowOnceHead": "each guess counts once, the first that fits",
+  "homeHowOnce": "early: gambler (risk {risk}+), then maximiser (top {top}% by expected gain), then eliminator ({fresh}+ letters never tried)\nend: closer (fits every clue), then prober (does not fit, top {top}%, 3+ words left)",
+  "@homeHowOnce": {
+    "placeholders": {
+      "risk": {
+        "type": "Object"
+      },
+      "top": {
+        "type": "Object"
+      },
+      "fresh": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHowHabitHead": "your habit",
+  "homeHowHabit": "what {percent}% or more of a phase’s guesses were",
+  "@homeHowHabit": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHowReadHead": "read from",
+  "homeHowRead": "your last {window} games of the mode · needs {games} games and {guesses} guesses in each phase",
+  "@homeHowRead": {
+    "placeholders": {
+      "window": {
+        "type": "Object"
+      },
+      "games": {
+        "type": "Object"
+      },
+      "guesses": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHowStyleTitle": "how a style is read",
+  "homePlayMore": "{n, plural, one{play {n} more game to be given a playstyle} other{play {n} more games to be given a playstyle}}",
+  "@homePlayMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlayMoreMode": "{n, plural, one{play {n} more {mode} game to be given a playstyle} other{play {n} more {mode} games to be given a playstyle}}",
+  "@homePlayMoreMode": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "mode": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeNotEnoughGuesses": "not enough early and end game guesses yet",
+  "homePhaseGuesses": "{n, plural, one{{n} guesses} other{{n} guesses}}",
+  "@homePhaseGuesses": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlaystyleOf": "playstyle · {mode}",
+  "@homePlaystyleOf": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeMeans": "{n, plural, one{the means over your last {n} game, up to {max}} other{the means over your last {n} games, up to {max}}}",
+  "@homeMeans": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeMeansMode": "{n, plural, one{the means over your last {n} {mode} game, up to {max}} other{the means over your last {n} {mode} games, up to {max}}}",
+  "@homeMeansMode": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "mode": {
+        "type": "Object"
+      },
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStyleLocked": "locked · a playstyle you have not been yet. it shows once you are rated it.",
+  "homeStyleNow": "{name}: {blurb} (your style now)",
+  "@homeStyleNow": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "blurb": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStyleBeen": "{name}: {blurb} (you have been this)",
+  "@homeStyleBeen": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "blurb": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeStyleNotYet": "{name}: {blurb} (not yet)",
+  "@homeStyleNotYet": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "blurb": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHabitEarly": "{habit} early",
+  "@homeHabitEarly": {
+    "placeholders": {
+      "habit": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeHabitEnd": "{habit} at the end",
+  "@homeHabitEnd": {
+    "placeholders": {
+      "habit": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeTapStyle": "tap a style to see what it is. it moves with the way you play",
+  "homeTapStyleChanged": "{n, plural, one{tap a style to see what it is. changed {n} time} other{tap a style to see what it is. changed {n} times}}",
+  "@homeTapStyleChanged": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeYourHabits": "your habits",
+  "homeLockedStyle": "locked playstyle",
+  "homeLocked": "locked",
+  "homeSavedTab": "saved {n}",
+  "@homeSavedTab": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeCollectedTab": "collected {n}",
+  "@homeCollectedTab": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeNoSaved": "no words saved yet. tap the bookmark on the end screen of a game.",
+  "homeFilterLanguage": "filter by language",
+  "homeLanguageFilter": "language filter",
+  "homeSearchWords": "search words and notes",
+  "homeSortSaved": "sort saved",
+  "homeSavedCount": "{n} saved · tap a word for its entry",
+  "@homeSavedCount": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeNoSavedMatch": "no saved word matches.",
+  "homeNoCollected": "no words collected yet. every word you win is collected here.",
+  "homeWordsWon": "{n, plural, one{{n} word won · {saved} saved} other{{n} words won · {saved} saved}}",
+  "@homeWordsWon": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "saved": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeWordsWonIn": "{n, plural, one{{n} word won in {name} · {saved} saved here} other{{n} words won in {name} · {saved} saved here}}",
+  "@homeWordsWonIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "Object"
+      },
+      "saved": {
+        "type": "Object"
+      }
+    }
+  },
+  "homePlaces": "places",
+  "homeSearchCollected": "search collected words",
+  "homeSortCollected": "sort collected",
+  "homeNoCollectedMatch": "no collected word matches.",
+  "homeNewest": "newest first",
+  "homeOldest": "oldest first",
+  "homeAZ": "a to z",
+  "homeZA": "z to a",
+  "homeSort": "sort",
+  "homeBannerSaved": "{n, plural, one{{n} word saved} other{{n} words saved}}",
+  "@homeBannerSaved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBannerCollected": "{n, plural, one{{n} word collected} other{{n} words collected}}",
+  "@homeBannerCollected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBannerSavedLine": "the words you chose to keep · next trophy at {target}",
+  "@homeBannerSavedLine": {
+    "placeholders": {
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeBannerCollectedLine": "every word you win is added here · next trophy at {target}",
+  "@homeBannerCollectedLine": {
+    "placeholders": {
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeDismiss": "dismiss",
+  "homeCollectedNotSaved": "collected · the entry is looked up as you read it. tap the bookmark to keep a copy that opens without a connection.",
+  "homeCollectedSaved": "collected · a copy is kept in my words and opens without a connection. tap the bookmark to remove it.",
+  "homeCollectedNoMeaning": "collected · no meaning was kept yet: the entry is looked up as you read it. tap the bookmark to remove it.",
+  "homeLanguageNotLoaded": "this language could not be loaded",
+  "homeNoEntry": "no entry found for this word",
+  "homeLookupFailed": "could not look it up. try again later",
+  "homeEntryNotShown": "could not show this entry",
+  "homeSavedOn": "saved {date}",
+  "@homeSavedOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeNoEntryKept": "no entry was kept. add your own notes below.",
+  "homeLookingUp": "looking it up…",
+  "homeRetryLookup": "try the lookup again",
+  "homeYourNote": "your note",
+  "homeNoteHint": "a line to remember it by",
+  "homeKeptAsTyped": "kept as you type",
+  "homeCopyNote": "this is a copy of the wiktionary entry from the day it was saved, so it opens without a connection. only listening needs one.",
+  "homeRemoveWord": "remove from my words",
+  "homeRemoveIt": "remove it",
+  "homeKeepIt": "keep it",
+  "homeRemoveAsk": "remove this word?",
+  "homeNoteGoes": "its note goes with it.",
+  "homeRemovedWord": "removed from my words",
+  "homeSavedWord": "saved to my words",
+  "homeSavedWordEarned": "saved to my words · {earned}",
+  "@homeSavedWordEarned": {
+    "placeholders": {
+      "earned": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSaveWord": "save to my words",
+  "homeNoWiktionary": "could not reach wiktionary",
+  "homeLookingUpWiktionary": "looking up in wiktionary…",
+  "homeNoWiktionaryEntry": "no wiktionary entry for this word",
+  "homeOrigin": "origin",
+  "homeSynonyms": "synonyms",
+  "homeAntonyms": "antonyms",
+  "homeListen": "listen",
+  "homeShowEntry": "show the entry",
+  "homeHideEntry": "hide the entry",
+  "homePhotoOf": "photo of {name}",
+  "@homePhotoOf": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeTheme": "theme",
+  "homeLadderLexHints": "lex, hints",
+  "homeLadderQuartetChoose": "quartet, choose dailies",
+  "homeLadderLearnTab": "learn tab",
+  "homeLadderWordsTab": "my words, words tab",
+  "homeLadderAllModes": "{n, plural, one{all {n} modes} other{all {n} modes}}",
+  "@homeLadderAllModes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStepTheme": "light, dark or the system",
+  "homeStepLanguage": "the language of the words",
+  "homeStepSettings": "the app settings, in you",
+  "homeStepBackupName": "backup",
+  "homeStepBackup": "save and restore your data",
+  "homeStepNewsName": "what's new",
+  "homeStepNews": "what changed in this version",
+  "homeStepHowTo": "how to play each mode, in you, then in learn",
+  "homeStepLexName": "lex and hints",
+  "homeStepLex": "lex, and a hint for a lex",
+  "homeStepSkillName": "skill, luck and risk",
+  "homeStepSkill": "a score for each game, on the review screen after it",
+  "homeStepRemindName": "reminders",
+  "homeStepRemind": "a daily nudge, in you",
+  "homeStepAchievements": "medals for what you do. open them in you",
+  "homeStepNumbersName": "your numbers",
+  "homeStepNumbers": "history and your playstyle, in you",
+  "homeStepFriendsName": "friends",
+  "homeStepFriends": "play the same daily as a friend",
+  "homeStepEveryName": "every mode",
+  "homeStepEvery": "choose dailies names all the modes",
+  "homeStepSolver": "find the word that fits",
+  "homeStepModeSettings": "free play settings of each mode",
+  "homeStepLockdown": "right places lock, bad words cost hearts",
+  "homeStepSupportName": "support",
+  "homeStepSupport": "support the app",
+  "homeStepWords": "save and collect the words you meet",
+  "homeStepMastermind": "the word dodges you",
+  "homeStepGeography": "place names, in english",
+  "homeStepLearn": "drills for every mode, in learn",
+  "homeAboutText": "Words: wordfreq (CC BY-SA 4.0), filtered with spelling dictionaries. Definitions: Wiktionary (CC BY-SA 4.0). Font: JetBrains Mono (OFL). Icons: Tabler Icons (MIT). Every licence is listed below.",
+  "homeIntroTries": "{tries} tries.",
+  "@homeIntroTries": {
+    "placeholders": {
+      "tries": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeIntroTriesHearts": "{tries} tries and {hearts} hearts.",
+  "@homeIntroTriesHearts": {
+    "placeholders": {
+      "tries": {
+        "type": "Object"
+      },
+      "hearts": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeTabWords": "words",
   "settingsTitle": "settings",
   "settingsLook": "look",
   "settingsPlay": "play",

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'store.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The achievements a game or a piece of learning has just earned, one row each:
 /// the icon, what it is called and what it asked.
@@ -52,11 +53,7 @@ class EarnedInGame extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Caption(
-            earned.length == 1
-                ? 'earned in this game'
-                : '${earned.length} earned in this game',
-          ),
+          Caption(tr.homeEarnedCount(earned.length)),
           const SizedBox(height: 8),
           EarnedRows(earned),
         ],

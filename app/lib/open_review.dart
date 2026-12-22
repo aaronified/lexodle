@@ -10,6 +10,7 @@ import 'modes.dart';
 import 'replay.dart';
 import 'routes.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// Opens the review of the game [g] kept in the history, rebuilt from its
 /// guesses (the way the history list does it). Returns why it could not, or
@@ -35,7 +36,7 @@ Future<String?> openGameReview(
     return null;
   } catch (e) {
     appLog.w('review', 'could not rebuild a game: ${e.runtimeType}');
-    return 'could not rebuild that game';
+    return tr.homeCouldNotRebuild;
   }
 }
 
