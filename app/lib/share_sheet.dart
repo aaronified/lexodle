@@ -19,6 +19,7 @@ Future<void> showShareSheet(
   required ShareResult result,
   required String link,
   required List<String> guesses,
+  List<String> colours = const [],
 }) async {
   try {
     await showModalBottomSheet<void>(
@@ -26,7 +27,12 @@ Future<void> showShareSheet(
       sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       showDragHandle: false,
-      builder: (_) => _ShareSheet(result: result, link: link, guesses: guesses),
+      builder: (_) => _ShareSheet(
+        result: result,
+        link: link,
+        guesses: guesses,
+        colours: colours,
+      ),
     );
   } catch (e) {
     appLog.w('share', 'sheet failed ${e.runtimeType}');
@@ -42,10 +48,12 @@ class _ShareSheet extends StatefulWidget {
     required this.result,
     required this.link,
     required this.guesses,
+    required this.colours,
   });
   final ShareResult result;
   final String link;
   final List<String> guesses;
+  final List<String> colours;
 
   @override
   State<_ShareSheet> createState() => _ShareSheetState();
@@ -79,6 +87,7 @@ class _ShareSheetState extends State<_ShareSheet> {
         id: id,
         colour: appState.profile.bg,
         guesses: widget.guesses,
+        colours: widget.colours,
         hinted: [
           for (final (i, t) in widget.result.tries.indexed)
             if (t.hinted) i,
