@@ -13,6 +13,12 @@ it to the version.
 - Lockdown: a word already refused costs no heart again
   Entering a word the game has refused takes nothing for the rest of that game, and the line still says it is not in the word list. It holds after leaving and resuming, and in the lockdown lesson. A new game starts afresh (#400).
 
+- Once you finish a game sent by link, you can open each sender's board
+  The "sent by" strip becomes a switch: "you" and each sender. A tap on a name plays their game back from the guesses in their link, with their result and scores; "you" or back returns. Nothing of theirs is saved or counted. Before you finish, a tap says their boards open later.
+
+- A shared game you have played opens as you finished it
+  Opening its link again showed the review. It now shows the finished game with its end sheet, so how you compare and the senders' boards are there. Nothing is scored or saved again.
+
 - A board marks on which try each sender of a game finished
   In a game sent to you by link, a small circle with the sender's initial sits beside the row of the try they finished on (in a quartet or relay race, between the two boards), with a red ring when they did not solve it. Two on a row overlap or become a count. A tap says who and on which try.
 

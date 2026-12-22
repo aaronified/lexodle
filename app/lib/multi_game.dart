@@ -36,7 +36,8 @@ import 'multi_analysis.dart';
 import 'multi_review.dart';
 import 'diy.dart' show DiyPuzzle;
 import 'compare_section.dart';
-import 'link_gate.dart' show SendersStrip, gameKeyOf, sendersOf;
+import 'link_gate.dart' show gameKeyOf, sendersOf;
+import 'sender_boards.dart';
 import 'sender_marks.dart';
 import 'puzzle.dart';
 import 'share_link.dart';
@@ -72,7 +73,18 @@ class MultiGamePage extends StatefulWidget {
     this.limit,
     this.draw,
     this.diy,
+    this.theirs,
+    this.played,
   });
+
+  /// Set for the page of a sender's game, played back from the guesses in
+  /// their link: the strip to show under the bar. Nothing of that game is
+  /// yours, so it has no time, medals, share or comparison.
+  final PreferredSizeWidget? theirs;
+
+  /// Set when a game finished on this phone is played back from its history
+  /// row (see played_page.dart): its time and medals are the row's.
+  final GameRow? played;
   final WordBank bank;
 
   /// The made puzzle this game is, when a link opened one: its link is what
@@ -172,7 +184,7 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// How many words the answers were drawn from: every word of the length, and
   /// for an old daily the most common [dailyAnswers] of them.
-  late final int pool = _daily == null || _curveDaily
+  late final int pool = _daily == null || _daily.date.isEmpty || _curveDaily
       ? _wordsBank.answers(length).length
       : min(dailyAnswers, _wordsBank.answers(length).length);
 
@@ -275,8 +287,18 @@ class _MultiGamePageState extends State<MultiGamePage>
     _reset();
     _resume();
     _replay();
+    // a game played back has ended, however it did (its time ran out)
+    if ((widget.theirs != null || widget.played != null) && !_over) {
+      _ended = true;
+      input.clear();
+    }
     // a day played back from the history shows what it earned then
-    if (_over && widget.replay.isNotEmpty && _daily != null) {
+    if (widget.played case final row?) {
+      _loadRow(row);
+    } else if (_over &&
+        widget.theirs == null &&
+        widget.replay.isNotEmpty &&
+        _daily != null) {
       _loadEarned(_daily.date);
     }
     // a shared game left between its last guess and its record counts now
@@ -355,12 +377,23 @@ class _MultiGamePageState extends State<MultiGamePage>
         mode,
         past: widget.past,
       );
-      if (row == null) return;
+      if (row != null) _loadRow(row);
+    } catch (e) {
+      appLog.w('game', 'earned: ${e.runtimeType}');
+    }
+  }
+
+  /// What the history [row] of this game kept: medals and times.
+  void _loadRow(GameRow row) {
+    try {
       unlocked = earnedFrom(row.earned);
       _earnedPaid = paidFrom(row.earned);
       _earnedHinted = row.hinted;
       final ms = row.ms;
       if (ms != null) _timer.restore(ms);
+      final limit = widget.limit;
+      _timeUp =
+          limit != null && !row.won && ms != null && ms >= limit.inMilliseconds;
       // the time of each step, from the rows kept with the game
       final rows = [...appState.history.guessesOf(row.id)]
         ..sort((x, y) => x.n.compareTo(y.n));
@@ -742,7 +775,7 @@ class _MultiGamePageState extends State<MultiGamePage>
           ),
       tries,
       words: widget.bank.guessable(length),
-      possible: _daily == null || _curveDaily
+      possible: _daily == null || _daily.date.isEmpty || _curveDaily
           ? null
           : _wordsBank.answers(length).take(dailyAnswers).toList(),
       provisional: analyseWhilePlaying,
@@ -1023,7 +1056,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   Set<String>? _answerSet;
 
   void _lookAhead() {
-    if (!prefetchDefinitions || _over) return;
+    if (!prefetchDefinitions || _over || widget.theirs != null) return;
     try {
       final lang = widget.bank.language;
       if (_looks.length != game.boards.length) {
@@ -1180,9 +1213,11 @@ class _MultiGamePageState extends State<MultiGamePage>
     analysis: List.of(_analysis),
     kind: drawKindOf(draw, daily: _daily?.date ?? ''),
     daily: _daily != null && _daily.date.isNotEmpty,
-    ms: _over ? _ms : null,
+    ms: _over && _timed ? _ms : null,
     stepMs: [for (var i = 0; i < game.steps.length; i++) _stepMs(i)],
-    unscored: widget.practice && !widget.past,
+    unscored:
+        widget.played?.unscored ??
+        (widget.theirs == null && widget.practice && !widget.past),
   );
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
@@ -1238,12 +1273,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               ),
           ],
           // the people who sent this game by link (#284)
-          bottom: _senders.isEmpty
-              ? null
-              : SendersStrip(
-                  senders: _senders,
-                  answers: [for (final b in game.boards) b.answer],
-                ),
+          bottom: widget.theirs ?? _strip(),
           centerTitle: true,
           title: gameTitle(
             context,
@@ -1967,19 +1997,68 @@ class _MultiGamePageState extends State<MultiGamePage>
       game.steps.isNotEmpty && appState.stepOpen('skill, luck and risk');
 
   /// Who sent this game by link, kept when the link was opened (#284).
-  late final List<LinkSender> _senders = sendersOf(
-    widget.linkKey ??
-        gameKeyOf(
-          lang: widget.bank.language.code,
-          mode: mode,
-          date: _daily?.date ?? '',
-          length: length,
-          tries: tries,
-          answers: [for (final b in game.boards) b.answer],
-        ),
-  );
+  late final List<LinkSender> _senders = widget.theirs != null
+      ? const []
+      : sendersOf(
+          widget.linkKey ??
+              gameKeyOf(
+                lang: widget.bank.language.code,
+                mode: mode,
+                date: _daily?.date ?? '',
+                length: length,
+                tries: tries,
+                answers: [for (final b in game.boards) b.answer],
+              ),
+        );
 
   bool _sendersGone = false;
+
+  /// Whether the time of this game is known (see GamePage's).
+  bool get _timed =>
+      widget.theirs == null &&
+      (widget.played == null || widget.played!.ms != null);
+
+  /// The strip of senders, and once the game is over the switch to their
+  /// boards.
+  PreferredSizeWidget? _strip() {
+    if (_senders.isEmpty || _sendersGone) return null;
+    final answers = [for (final b in game.boards) b.answer];
+    return sendersStrip(
+      bank: widget.bank,
+      senders: _senders,
+      answers: answers,
+      you: _over && !_flip.running
+          ? (game.won
+                ? '${game.guesses.length}'
+                : '✕ ${game.solvedCount} of ${mode.boards}')
+          : null,
+      game: GameRow(
+        id: 0,
+        at: 0,
+        lang: widget.bank.language.code,
+        mode: mode,
+        length: length,
+        tries: tries,
+        pool: pool,
+        answers: answers,
+        won: game.won,
+        daily: _daily?.date ?? '',
+        draw: draw,
+      ),
+      page: (sender, strip) => MultiGamePage(
+        bank: widget.bank,
+        daily:
+            _daily ??
+            DailyMulti('', mode, answers, length: length, tries: tries),
+        practice: true,
+        past: widget.past,
+        linkKey: widget.linkKey,
+        draw: draw,
+        replay: sender.guesses,
+        theirs: strip,
+      ),
+    );
+  }
 
   /// On which try each sender finished, marked between the boards.
   late final SenderMarks _allMarks = SenderMarks.of(
@@ -2039,11 +2118,15 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// The link a share of this game sends (see GamePage's): a daily by its
   /// date, a made puzzle by its own link, any other game by its words.
   String? get _shareLink {
-    if (!_over || game.steps.isEmpty) return null;
+    if (!_over || game.steps.isEmpty || widget.theirs != null) return null;
     final d = _daily;
     final lang = widget.bank.language.code;
     if (d != null && d.date.isNotEmpty) return dailyLink(lang, mode, d.date);
-    if (widget.replay.isNotEmpty) return null;
+    // a link's guesses are someone else's game; a game played back from the
+    // history is the player's own, but its hints are not kept, so a share of a
+    // hinted one would say none were used
+    if (widget.replay.isNotEmpty && (widget.played?.hinted ?? true))
+      return null;
     final diy = widget.diy;
     if (diy != null) return diy.link;
     return Puzzle.hashed(
@@ -2130,7 +2213,8 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (!_showSummary) return const SizedBox();
     double avg(double Function(MultiStep s) f) =>
         game.steps.map(f).reduce((a, b) => a + b) / game.steps.length;
-    final full = appState.allModesOpen;
+    // (no review of a friend's game: its text speaks to the player)
+    final full = appState.allModesOpen && widget.theirs == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2224,8 +2308,8 @@ class _MultiGamePageState extends State<MultiGamePage>
         children: [
           const SizedBox(height: 6),
           if (_timeUp) const Caption('time is up'),
-          Caption('time ${formatElapsed(_ms)}'),
-          if (_daily != null && widget.linkKey == null)
+          if (_timed) Caption('time ${formatElapsed(_ms)}'),
+          if (_daily != null && widget.linkKey == null && widget.theirs == null)
             Caption(
               widget.past
                   ? 'daily ${dailyDateLabel(_daily.date)}'
@@ -2239,7 +2323,7 @@ class _MultiGamePageState extends State<MultiGamePage>
           // the hints bought, each with its board and what it gave
           for (final g in hintLines(_picks))
             HintEndLine(g, prefix: '${_boardName(g.board)} · '),
-          if (appState.stepOpen('achievements'))
+          if (widget.theirs == null && appState.stepOpen('achievements'))
             EarnedFold(
               unlocked,
               paid: _earnedPaid,
