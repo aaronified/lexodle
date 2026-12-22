@@ -353,12 +353,14 @@ class _SolverPageState extends State<SolverPage> {
 
   (List<(int, int)>, double) _split(String word) =>
       _splits.putIfAbsent(word, () {
-        final groups = splitGroups(eligible, word);
-        var sq = 0;
-        for (final g in groups) {
-          sq += g.$2 * g.$2;
-        }
-        return (groups, eligible.isEmpty ? 0.0 : sq / eligible.length);
+        final average = eligible.isEmpty
+            ? 0.0
+            : expectedPool(
+                eligible,
+                word,
+                weights: widget.bank.law(length, _draw),
+              );
+        return (splitGroups(eligible, word), average);
       });
 
   Widget _result(ColorScheme c) {

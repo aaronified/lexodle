@@ -1151,7 +1151,6 @@ Future<Recommendation?> recommendWithin(
   for (final w in eligible) {
     total += weightOf(w);
   }
-  final n = eligible.length;
   if (triesLeft <= 1) {
     var pick = eligible.first;
     for (final w in eligible) {
@@ -1160,7 +1159,7 @@ Future<Recommendation?> recommendWithin(
     return Recommendation(
       pick,
       0,
-      _sumSquares(eligible, pick) / n,
+      _expectedPool(eligible, pick, weights),
       true,
       winChance: weightOf(pick) / total,
     );
@@ -1199,7 +1198,7 @@ Future<Recommendation?> recommendWithin(
   return Recommendation(
     pick,
     0,
-    _sumSquares(eligible, pick) / n,
+    _expectedPool(eligible, pick, weights),
     possible.contains(pick),
     winChance: bestChance,
   );
@@ -1305,12 +1304,16 @@ Set<String> recommendationCandidates(
 ) => {...eligible.take(600), ...guessable.take(600)};
 
 /// E, the expected pool, of [guess] against [eligible] under [weights] (null:
-/// every word as likely as the next): see [GuessMetrics].
+/// every word as likely as the next): see [GuessMetrics]. With [blind] the
+/// groups are the counts a blind game shows.
 double expectedPool(
   List<String> eligible,
   String guess, {
   Map<String, int>? weights,
-}) => _expectedPool(eligible, guess, weights);
+  bool blind = false,
+}) => blind
+    ? splitStats(eligible, guess, weights, blind: true).e
+    : _expectedPool(eligible, guess, weights);
 
 /// The sum of the squared sizes of the groups [guess] splits [eligible] into.
 int splitSumSquares(List<String> eligible, String guess) =>

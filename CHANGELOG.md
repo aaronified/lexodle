@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Solver: a word has one "left" figure, on its chip and on its card
+  The card under the chips averaged over equally likely words, while the chips weigh each word by how often the game picks it, so the same guess read two ways (rates: 252.2 on the chip, 291.0 on the card). Cards and chips now use the weighted figure, in the classic, blind and quartet or relay solvers, with one or two tries left too. Which guesses are recommended, and their order, stay as they were (#421).
+
 - Today: the status of a daily is no longer cut off or split
   On a tile the hint bulb and the streak flame sit on their own line under the state, which now has the card's full width. In the list the state line keeps the bulb and flame together, and the progress reads "2 of 6 tries" (was "tries used"), so it no longer breaks into three lines at 360 wide (#404).
 

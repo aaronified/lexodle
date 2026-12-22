@@ -536,12 +536,10 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
   (List<(int, int)>, double) _split(String word, int board) =>
       _splits.putIfAbsent('$word|$board|${state.guesses.length}', () {
         final eligible = state.eligibleOf(board);
-        final groups = splitGroups(eligible, word);
-        var sq = 0;
-        for (final g in groups) {
-          sq += g.$2 * g.$2;
-        }
-        return (groups, eligible.isEmpty ? 0.0 : sq / eligible.length);
+        final average = eligible.isEmpty
+            ? 0.0
+            : expectedPool(eligible, word, weights: _law);
+        return (splitGroups(eligible, word), average);
       });
 
   Widget _result(ColorScheme c) {
