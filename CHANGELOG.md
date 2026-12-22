@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Sort pills, stepper arrows and the toast close are easier to tap
+  The achievements sort pills, the narrow arrows of the small steppers and the × of a toast now each take 48 by 48 to tap, and look as before (#341).
+
 - The game header: the rules button is an icon, so the date fits
   The rules button said "rules" beside its icon and pushed the date and tries of the title into a cut-off space. It is now the icon alone, still 48 dp to tap and named "rules" for a screen reader (#426).
 

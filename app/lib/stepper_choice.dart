@@ -323,23 +323,48 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
         ? 48.0
         : 64.0;
     final chevronWidth = widget.narrow ? 26.0 : 38.0;
+    final short = widget.compact || widget.inside;
     Widget chevron(int d, IconData icon, String tip) => IconButton(
       tooltip: tip,
       onPressed: _can(d) ? () => _step(d) : null,
       icon: Icon(icon, size: widget.narrow ? 20 : chooserIconSize),
-      // narrower in a compact box, so a description has room on one line;
-      // at an end the chevron stays 3:1 against its box
-      style: widget.compact || widget.inside
+      // drawn narrower in a short box, so a description has room on one
+      // line, but 48 wide to touch: the rest lies over the value's side. At an
+      // end the chevron stays 3:1 against its box
+      style: short
           ? IconButton.styleFrom(
-              padding: EdgeInsets.zero,
-              minimumSize: Size(chevronWidth, 48),
-              fixedSize: Size(chevronWidth, 48),
+              padding: d < 0
+                  ? EdgeInsets.only(right: 48 - chevronWidth)
+                  : EdgeInsets.only(left: 48 - chevronWidth),
+              minimumSize: const Size(48, 48),
+              fixedSize: const Size(48, 48),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               disabledForegroundColor: disabledArrowColor(c),
             )
           : IconButton.styleFrom(
               disabledForegroundColor: disabledArrowColor(c),
             ),
+    );
+    // the chevron's place in the row: the button itself, or in a short box the
+    // room it is drawn in, the button being laid over it
+    Widget slot(int d, IconData icon, String tip) => short
+        ? SizedBox(width: chevronWidth, height: 48)
+        : chevron(d, icon, tip);
+    Widget over(int d, IconData icon, String tip) => Positioned(
+      top: 0,
+      bottom: 0,
+      left: d < 0 ? 0 : null,
+      right: d > 0 ? 0 : null,
+      width: 48,
+      child: Center(
+        // a swipe that starts on the chevron still swipes the value
+        child: GestureDetector(
+          onHorizontalDragUpdate: (e) => _drag(e.delta.dx),
+          onHorizontalDragEnd: (e) => _release(e.primaryVelocity ?? 0),
+          onHorizontalDragCancel: () => _release(0),
+          child: chevron(d, icon, tip),
+        ),
+      ),
     );
 
     final dots = StepperDots(
@@ -370,69 +395,78 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
           Container(
             constraints: BoxConstraints(minHeight: height),
             decoration: stepperBoxDecoration(context),
-            child: Row(
+            child: Stack(
+              fit: StackFit.passthrough,
               children: [
-                chevron(-1, Icons.chevron_left, 'previous'),
-                Expanded(
-                  child: Listener(
-                    onPointerSignal: (e) {
-                      if (e is PointerScrollEvent) _scroll(e);
-                    },
-                    onPointerPanZoomUpdate: (e) => _drag(e.panDelta.dx),
-                    onPointerPanZoomEnd: (_) => _release(0),
-                    child: GestureDetector(
-                      key: const ValueKey('step-viewport'),
-                      behavior: HitTestBehavior.opaque,
-                      // a click puts the arrow keys on this slider
-                      onTapDown: (_) => _focus.requestFocus(),
-                      // like a slider's name, a tap opens its choices
-                      onTap: _tappable ? _openPopup : null,
-                      onHorizontalDragUpdate: (d) => _drag(d.delta.dx),
-                      onHorizontalDragEnd: (d) =>
-                          _release(d.primaryVelocity ?? 0),
-                      onHorizontalDragCancel: () => _release(0),
-                      child: ClipRect(
-                        child: LayoutBuilder(
-                          builder: (context, box) {
-                            _width = max(1, box.maxWidth);
-                            final slides = Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Transform.translate(
-                                  offset: Offset(_dx, 0),
-                                  child: Opacity(
-                                    key: const ValueKey('step-current'),
-                                    opacity: 1 - p,
-                                    child: _item(c, _index),
-                                  ),
-                                ),
-                                if (_dx != 0 && _can(dir))
-                                  Transform.translate(
-                                    offset: Offset(
-                                      _dx + (dir > 0 ? _width : -_width),
-                                      0,
+                Row(
+                  children: [
+                    slot(-1, Icons.chevron_left, 'previous'),
+                    Expanded(
+                      child: Listener(
+                        onPointerSignal: (e) {
+                          if (e is PointerScrollEvent) _scroll(e);
+                        },
+                        onPointerPanZoomUpdate: (e) => _drag(e.panDelta.dx),
+                        onPointerPanZoomEnd: (_) => _release(0),
+                        child: GestureDetector(
+                          key: const ValueKey('step-viewport'),
+                          behavior: HitTestBehavior.opaque,
+                          // a click puts the arrow keys on this slider
+                          onTapDown: (_) => _focus.requestFocus(),
+                          // like a slider's name, a tap opens its choices
+                          onTap: _tappable ? _openPopup : null,
+                          onHorizontalDragUpdate: (d) => _drag(d.delta.dx),
+                          onHorizontalDragEnd: (d) =>
+                              _release(d.primaryVelocity ?? 0),
+                          onHorizontalDragCancel: () => _release(0),
+                          child: ClipRect(
+                            child: LayoutBuilder(
+                              builder: (context, box) {
+                                _width = max(1, box.maxWidth);
+                                final slides = Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Transform.translate(
+                                      offset: Offset(_dx, 0),
+                                      child: Opacity(
+                                        key: const ValueKey('step-current'),
+                                        opacity: 1 - p,
+                                        child: _item(c, _index),
+                                      ),
                                     ),
-                                    child: Opacity(
-                                      key: const ValueKey('step-incoming'),
-                                      opacity: p,
-                                      child: _item(c, _wrap(_index + dir)),
-                                    ),
+                                    if (_dx != 0 && _can(dir))
+                                      Transform.translate(
+                                        offset: Offset(
+                                          _dx + (dir > 0 ? _width : -_width),
+                                          0,
+                                        ),
+                                        child: Opacity(
+                                          key: const ValueKey('step-incoming'),
+                                          opacity: p,
+                                          child: _item(c, _wrap(_index + dir)),
+                                        ),
+                                      ),
+                                  ],
+                                );
+                                return ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: height,
                                   ),
-                              ],
-                            );
-                            return ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: height),
-                              child: widget.inside
-                                  ? _inside(c, slides, dots)
-                                  : slides,
-                            );
-                          },
+                                  child: widget.inside
+                                      ? _inside(c, slides, dots)
+                                      : slides,
+                                );
+                              },
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                    slot(1, Icons.chevron_right, 'next'),
+                  ],
                 ),
-                chevron(1, Icons.chevron_right, 'next'),
+                if (short) over(-1, Icons.chevron_left, 'previous'),
+                if (short) over(1, Icons.chevron_right, 'next'),
               ],
             ),
           ),

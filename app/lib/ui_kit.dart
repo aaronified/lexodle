@@ -109,18 +109,22 @@ class HeaderInfo extends StatelessWidget {
 /// A label that opens a section: dim, small, with space above it. Sections are
 /// told apart by this space and the label, not by a rule.
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text, {super.key, this.first = false});
+  const SectionLabel(this.text, {super.key, this.first = false, this.top});
   final String text;
 
   /// The first label of a page has less space above it.
   final bool first;
+
+  /// The space above, in place of the usual, where what is over the label
+  /// already leaves some.
+  final double? top;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final flat = FlatGroups.on(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(2, first ? 12 : 28, 2, 8),
+      padding: EdgeInsets.fromLTRB(2, top ?? (first ? 12 : 28), 2, 8),
       child: Text(
         text,
         style: TextStyle(

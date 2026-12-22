@@ -140,6 +140,9 @@ void main() {
   testWidgets('the close button dismisses a toast', (tester) async {
     await page(tester);
     expect(find.bySemanticsLabel('close'), findsOneWidget);
+    final area = tester.getSize(find.byKey(const ValueKey('toast-close')));
+    expect(area.width, 48);
+    expect(area.height, greaterThanOrEqualTo(48));
     await tester.tap(find.byKey(const ValueKey('toast-close')));
     await wait(tester, 600);
     expect(find.text('letters locked'), findsNothing);

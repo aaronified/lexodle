@@ -235,35 +235,50 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: toastHeight),
-              child: Row(
+              child: Stack(
+                fit: StackFit.passthrough,
                 children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 0, 14),
-                      child: Text(widget.text),
-                    ),
-                  ),
-                  Semantics(
-                    container: true,
-                    button: true,
-                    label: 'close',
-                    excludeSemantics: true,
-                    onTap: () => _close(SnackBarClosedReason.dismiss),
-                    child: GestureDetector(
-                      key: const ValueKey('toast-close'),
-                      behavior: HitTestBehavior.opaque,
-                      excludeFromSemantics: true,
-                      onTap: () => _close(SnackBarClosedReason.dismiss),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 16, 4),
-                        child: Opacity(
-                          opacity: .8,
-                          child: Text(
-                            '×',
-                            style: DefaultTextStyle.of(context).style
-                                .copyWith(fontSize: 18, height: 1),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 0, 14),
+                          child: Text(widget.text),
+                        ),
+                      ),
+                      ExcludeSemantics(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 16, 4),
+                          child: Opacity(
+                            opacity: .8,
+                            child: Text(
+                              '×',
+                              style: DefaultTextStyle.of(context).style
+                                  .copyWith(fontSize: 18, height: 1),
+                            ),
                           ),
                         ),
+                      ),
+                    ],
+                  ),
+                  // the touch area of the ×: 48 wide and the toast's height,
+                  // over the end of the text's side, so nothing moves
+                  Positioned(
+                    top: 0,
+                    bottom: 0,
+                    right: 0,
+                    width: 48,
+                    child: Semantics(
+                      container: true,
+                      button: true,
+                      label: 'close',
+                      excludeSemantics: true,
+                      onTap: () => _close(SnackBarClosedReason.dismiss),
+                      child: GestureDetector(
+                        key: const ValueKey('toast-close'),
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: () => _close(SnackBarClosedReason.dismiss),
                       ),
                     ),
                   ),

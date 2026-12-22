@@ -118,6 +118,13 @@ void main() {
     await _open(tester);
     expect(find.byKey(const ValueKey('recent')), findsNothing);
     expect(find.byKey(const ValueKey('sort-closest')), findsOneWidget);
+    // 48 to touch, though the pill is 36 (#341)
+    for (final o in ['closest', 'medal', 'a to z']) {
+      final area = tester.getSize(find.byKey(ValueKey('sort-area-$o')));
+      expect(area.height, 48, reason: o);
+      expect(area.width, greaterThanOrEqualTo(48), reason: o);
+      expect(tester.getSize(find.byKey(ValueKey('sort-$o'))).height, 36);
+    }
   });
 
   test('days ago', () {
