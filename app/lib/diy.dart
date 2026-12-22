@@ -897,16 +897,28 @@ class _LinkDialogState extends State<_LinkDialog> {
               Expanded(
                 child: OutlinedButton(
                   key: const ValueKey('diy-copy'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
                   onPressed: _copy,
-                  child: const Text('copy'),
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('copy', maxLines: 1),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton(
                   key: const ValueKey('diy-share'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
                   onPressed: _share,
-                  child: const Text('share'),
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('share', maxLines: 1),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

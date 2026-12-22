@@ -400,6 +400,30 @@ void main() {
       expect(find.text('could not open the share menu'), findsOneWidget);
     });
 
+    testWidgets('the copy and share labels stay on one line at 360 wide', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.binding.setSurfaceSize(const Size(360, 2400));
+      await tester.pump();
+      await typeWord(tester, 'crane');
+      await make(tester);
+      for (final key in ['diy-copy', 'diy-share']) {
+        final label = find.descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.byType(Text),
+        );
+        expect(label, findsOneWidget, reason: key);
+        // one line of text is about one font size tall; two would be twice that
+        final fontSize = tester.widget<Text>(label).style?.fontSize ?? 14;
+        expect(
+          tester.getSize(label).height,
+          lessThan(fontSize * 1.5),
+          reason: key,
+        );
+      }
+    });
+
     testWidgets('the hearts slider is there but still until lockdown', (
       tester,
     ) async {
