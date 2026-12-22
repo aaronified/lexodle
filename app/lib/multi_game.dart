@@ -2206,7 +2206,8 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (!_showSummary) return const SizedBox();
     double avg(double Function(MultiStep s) f) =>
         game.steps.map(f).reduce((a, b) => a + b) / game.steps.length;
-    final full = appState.allModesOpen;
+    // (no review of a friend's game: its text speaks to the player)
+    final full = appState.allModesOpen && widget.theirs == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

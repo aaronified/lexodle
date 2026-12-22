@@ -2475,7 +2475,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   Widget _summary(ColorScheme c) {
     if (!_showSummary) return const SizedBox();
     double avg(Iterable<double> v) => v.reduce((a, b) => a + b) / v.length;
-    final full = appState.allModesOpen;
+    // (no review of a friend's game: its text speaks to the player)
+    final full = appState.allModesOpen && widget.theirs == null;
     final risk = gameTraits(metrics).risk;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
