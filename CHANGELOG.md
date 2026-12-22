@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- The geography daily favours well-known places from 15 January
+  For dailies dated 2027-01-15 or later, a well-known place is four times as likely as another read about as much, so an obscure one comes up less often. Earlier dailies keep their places, and free play is unchanged (#318).
+
 - Each achievement has one name everywhere: its own and the medal
   A card could say "first light silver" while the list of levels called silver "regular", and other screens used further names. Every screen now uses the achievement's name with the medal. A card marks the medal of the level it asks for next as "next:", the list of levels shows the medals, and "a to z" sorts by these names (#267, #266).
 

@@ -46,11 +46,13 @@ class Geography {
     if (hit != null) return hit;
     final raw = await rootBundle.loadString('assets/geography/places.tsv');
     final rows = <int, List<(Place, int)>>{};
+    final known = <String>{};
     for (final line in raw.split('\n')) {
       final f = line.split('\t');
       if (f.length < 6) continue;
       final place = Place(f[0], f[1], f[2], f[3], f[5]);
       _places[place.key] = place;
+      if (f[4] == 'k') known.add(place.key);
       final views = f.length > 6 ? int.tryParse(f[6]) ?? 0 : 0;
       (rows[place.key.length] ??= []).add((place, views));
     }
@@ -71,6 +73,7 @@ class Geography {
       weights,
       curveOrigin: curveOrigin,
       curveWidth: curveWidth,
+      wellKnown: known,
     );
   }
 }

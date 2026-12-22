@@ -92,6 +92,10 @@ enum DrawKind {
   placesCurve,
   placesEqual,
 
+  /// The geography daily from [dailyKnownFrom]: the curve, the well-known
+  /// places counted several times over.
+  placesKnown,
+
   /// A made wordle: a word a friend chose, not drawn.
   chosen,
 
@@ -117,7 +121,11 @@ DrawKind drawKindOf(
     : mode == GameMode.equations
     ? DrawKind.equations
     : mode == GameMode.themed
-    ? (draw == Draw.equal ? DrawKind.placesEqual : DrawKind.placesCurve)
+    ? (draw == Draw.equal
+          ? DrawKind.placesEqual
+          : daily.compareTo(dailyKnownFrom) >= 0
+          ? DrawKind.placesKnown
+          : DrawKind.placesCurve)
     : daily.isNotEmpty
     ? (dailyUsesCurve(daily) ? DrawKind.curve : DrawKind.oldDaily)
     : switch (draw) {
@@ -147,6 +155,9 @@ String drawPhrase(DrawKind kind) {
     case DrawKind.placesCurve:
       return 'the best known 600 places about equally likely, then fewer '
           'and fewer, and almost none past the 1,000th';
+    case DrawKind.placesKnown:
+      return 'the places read about most, a well-known one '
+          '$dailyKnownTimes times as likely as another read as much';
     case DrawKind.placesEqual:
       return 'every place of the length equally likely';
     case DrawKind.chosen:

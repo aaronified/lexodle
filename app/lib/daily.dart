@@ -44,6 +44,20 @@ const dailyShareFrom = '2026-10-31';
 /// one, from [dailyShareFrom].
 const dailyShare = 10;
 
+/// From this date the geography daily favours the places of the "well known"
+/// tier: each counts [dailyKnownTimes] times its chance on the curve of page
+/// views. Earlier dates keep the plain curve.
+const dailyKnownFrom = '2027-01-15';
+const dailyKnownTimes = 4;
+
+/// [bank] as the daily of [mode] on [date] weighs its words.
+WordBank dailyBankOf(WordBank bank, GameMode? mode, String date) =>
+    mode == GameMode.themed &&
+        date.length == 10 &&
+        date.compareTo(dailyKnownFrom) >= 0
+    ? bank.favouring(dailyKnownTimes)
+    : bank;
+
 /// The tries of a blind daily.
 const blindDailyTries = 10;
 
@@ -230,12 +244,14 @@ List<int> _totalsOf(String key, List<int> weights) =>
 /// not classic) on [date] is, among words with [weights]. Like [dailyIndex],
 /// a word that was a daily in the last [dailyNoRepeat] days is drawn again; the
 /// days are replayed from [dailyCurveFrom]. A pick for which [retired] says yes
-/// (it is given the index and the day) is drawn again too.
+/// (it is given the index and the day) is drawn again too. Days from
+/// [later].from are drawn with its weights instead.
 int dailyCurveIndex(
   String key,
   String date,
   List<int> weights, {
   bool Function(int index, String date)? retired,
+  ({String from, List<int> weights})? later,
 }) {
   final d = DateTime.tryParse(date);
   final a = DateTime.utc(2026, 10, 30);
@@ -243,10 +259,20 @@ int dailyCurveIndex(
       ? 0
       : DateTime.utc(d.year, d.month, d.day).difference(a).inDays;
   final totals = _totalsOf(key, weights);
-  int pick(String ds, int k) =>
-      _byWeight(totals, dailyHash('lexodle-daily-curve|$key|$ds|$k'));
+  final laterTotals = later == null
+      ? null
+      : _totalsOf('$key|from ${later.from}', later.weights);
+  int pick(String ds, int k) => _byWeight(
+    laterTotals != null && ds.compareTo(later!.from) >= 0
+        ? laterTotals
+        : totals,
+    dailyHash('lexodle-daily-curve|$key|$ds|$k'),
+  );
   if (day < 0 || day > 36500) return pick(date, 0);
-  final picks = _curvePicks.putIfAbsent('$key|${weights.length}', () => []);
+  final picks = _curvePicks.putIfAbsent(
+    '$key|${weights.length}|${later?.from}',
+    () => [],
+  );
   final window = min(dailyNoRepeat, weights.length - 1);
   while (picks.length <= day) {
     final ds = dailyShift(dailyCurveFrom, picks.length);
@@ -360,12 +386,21 @@ class Daily {
     final key = mode == GameMode.classic ? code : '$code|${mode.name}';
     if (dailyUsesCurve(d)) {
       final w = bank.daily.curveWeights(dailyLength);
+      // the days before [dailyKnownFrom] are replayed with the weights they
+      // were drawn by, so they keep their words
+      final favoured = dailyBankOf(bank.daily, mode, d);
       return Daily(
         d,
         all[dailyCurveIndex(
           key,
           d,
           w,
+          later: identical(favoured, bank.daily)
+              ? null
+              : (
+                  from: dailyKnownFrom,
+                  weights: favoured.curveWeights(dailyLength),
+                ),
           retired: (i, ds) => retiredAnswer(code, all[i], ds),
         )],
         tries: mode == GameMode.lockdown ? lockdownTries : dailyTriesOf(mode),

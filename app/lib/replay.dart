@@ -36,9 +36,11 @@ import 'words.dart';
     return dailyUsesCurve(g.daily)
         ? (
             eligible: List.of(bank.daily.guessable(g.length)),
-            law: bank.law(g.length, Draw.sigmoid),
+            law: dailyBankOf(bank, g.mode, g.daily).law(g.length, Draw.sigmoid),
             // not 's': the daily's list is not the free game's
-            key: 'ds',
+            key: identical(dailyBankOf(bank, g.mode, g.daily), bank)
+                ? 'ds'
+                : 'dk',
           )
         : (
             eligible: List.of(bank.daily.answers(g.length).take(dailyAnswers)),
