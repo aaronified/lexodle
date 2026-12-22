@@ -292,9 +292,9 @@
   "achLearnClueSharpName": "tous les indices lus",
   "achLearnClueSharpDesc": "{n, plural, =1{réussis les dix d’une manche de « lis l’indice »} other{réussis les dix dans {n} manches de « lis l’indice »}}",
   "achLearnSequencesName": "{thing, select, equations{trois équations} places{trois lieux} other{trois mots}}",
-  "achLearnSequencesDesc": "{n, plural, =1{note une suite de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} avec une habileté de 70 ou plus} other{note {n} suites de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} avec une habileté de 70 ou plus}}",
+  "achLearnSequencesDesc": "{n, plural, =1{réussis une suite de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} avec une habileté de 70 ou plus} other{réussis {n} suites de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} avec une habileté de 70 ou plus}}",
   "achLearnSequenceSharpName": "trois affûtés",
-  "achLearnSequenceSharpDesc": "{n, plural, =1{note une suite de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} avec une habileté de 90 ou plus} other{note {n} suites de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} avec une habileté de 90 ou plus}}",
+  "achLearnSequenceSharpDesc": "{n, plural, =1{réussis une suite de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} avec une habileté de 90 ou plus} other{réussis {n} suites de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} avec une habileté de 90 ou plus}}",
   "achLearnSequenceBestName": "le meilleur trio",
   "achLearnSequenceBestDesc": "{n, plural, =1{trouve une suite de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} aussi bonne que la meilleure trouvée} other{trouve {n} suites de {thing, select, equations{trois équations} places{trois lieux} other{trois mots}} aussi bonnes que la meilleure trouvée}}"
 }
