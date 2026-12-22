@@ -8,9 +8,11 @@ import 'app_log.dart';
 import 'calc_dialog.dart';
 import 'key_why.dart';
 import 'keyboard.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'master_game.dart';
+import 'modes.dart';
 import 'swipe_clear.dart';
 import 'ui.dart';
 import 'words.dart';
@@ -59,8 +61,8 @@ class _MasterPageState extends State<MasterPage> {
   // ---- helpers ----
 
   String get _head => widget.kind == MasterKind.classic
-      ? 'learn · how to master'
-      : 'learn · how to master ${widget.kind.name}';
+      ? tr.learnMasterHead
+      : tr.learnMasterHeadMode(GameMode.values.byName(widget.kind.name).label);
 
   /// The reason of the colour on tile [i] of blind guess [r], in a dialog.
   void _why(int r, int i) {
@@ -69,7 +71,7 @@ class _MasterPageState extends State<MasterPage> {
       final ch = game.rows[r].word[i];
       showHairlineDialog<void>(
         context,
-        title: '$ch · guess ${r + 1}, place ${i + 1}',
+        title: '$ch · ${tr.helpWhyTile(r + 1, i + 1)}',
         children: [
           Text(
             _blindWhy(r, i),
@@ -94,8 +96,7 @@ class _MasterPageState extends State<MasterPage> {
       final pool = game.pool;
       final p = pool.length;
       if (game.deduced[ch] == Mark.absent) {
-        return 'grey: the counts of the guesses rule $ch out. none of the '
-            '${_n(p)} words that fit has it.';
+        return tr.learnKeyRuledOut(ch, _n(p));
       }
       final places = <int>{};
       var guessed = false;
@@ -109,8 +110,7 @@ class _MasterPageState extends State<MasterPage> {
       }
       if (!guessed) {
         final k = _count(pool, (x) => x.contains(ch));
-        return 'not guessed yet: ${_n(k)} of the ${_n(p)} words that fit have '
-            '$ch.';
+        return tr.learnKeyNotGuessed(_n(k), _n(p), ch);
       }
       final green = _count(pool, (x) => places.any((i) => x[i] == ch));
       final yellow = _count(
@@ -123,17 +123,19 @@ class _MasterPageState extends State<MasterPage> {
       final none = _count(pool, (x) => !x.contains(ch));
       final (g, y) = game.keyChances[ch] ?? (0.0, 0.0);
       final where = [for (final i in places.toList()..sort()) '${i + 1}'];
-      return 'of the ${_n(p)} words that fit: ${_n(green)} have $ch in a place '
-          'it was guessed (${_and(where)}): the right-place part of the key. '
-          '${_n(yellow)} have a copy of it somewhere else: the wrong-place part '
-          '(a word can be in both). ${_n(none)} lack it.\n\n'
-          'the key fills by chance, not by count: a word counts as often as '
-          'it is used, so the right-place part is ${_pc(g)} and '
-          'the wrong-place part ${_pc(y)}. while a word that fits lacks the letter, the key never '
-          'fills to the top.';
+      return tr.learnKeyGuessed(
+        _n(p),
+        _n(green),
+        ch,
+        _and(where),
+        _n(yellow),
+        _n(none),
+        _pc(g),
+        _pc(y),
+      );
     } catch (e) {
       appLog.w('learn', 'could not explain a key: ${e.runtimeType}');
-      return 'no explanation.';
+      return tr.learnNoExplanation;
     }
   }
 
@@ -306,10 +308,9 @@ class _MasterPageState extends State<MasterPage> {
 
   Widget _hint(ColorScheme c) {
     final text = switch (widget.kind) {
-      MasterKind.classic => 'guess the hidden word',
-      MasterKind.blind => 'blind: the counts only. work out the colours',
-      MasterKind.mastermind =>
-        'the opponent answers as a word that still fits. split the words best',
+      MasterKind.classic => tr.learnMasterHintClassic,
+      MasterKind.blind => tr.learnMasterHintBlind,
+      MasterKind.mastermind => tr.learnMasterHintMastermind,
     };
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -324,7 +325,7 @@ class _MasterPageState extends State<MasterPage> {
           ),
         ),
         _Pill(
-          'new word',
+          tr.learnNewWord,
           key: const ValueKey('master-new'),
           onTap: () {
             try {
@@ -470,7 +471,7 @@ class _MasterPageState extends State<MasterPage> {
     final word = game.answer ?? (game.rows.isEmpty ? '' : game.rows.last.word);
     final n = game.rows.length;
     return Text(
-      '${game.adversary ? 'it was' : 'the word was'} $word. solved in $n.',
+      game.adversary ? tr.learnItWas(word, n) : tr.learnWordWas(word, n),
       key: const ValueKey('master-over'),
       style: TextStyle(fontSize: 14, color: c.primary),
     );
@@ -481,21 +482,21 @@ class _MasterPageState extends State<MasterPage> {
     runSpacing: 6,
     children: [
       _Pill(
-        'likeliest',
+        tr.learnLikeliest,
         key: const ValueKey('master-likeliest'),
         onTap: _likeliest,
       ),
       _Pill(
-        'best for skill',
+        tr.learnBestForSkill,
         key: const ValueKey('master-skill'),
         onTap: () => _best(skill: true),
       ),
       _Pill(
-        'best for luck',
+        tr.learnBestForLuck,
         key: const ValueKey('master-luck'),
         onTap: () => _best(skill: false),
       ),
-      _Pill('logic', key: const ValueKey('master-logic'), onTap: _logic),
+      _Pill(tr.learnLogic, key: const ValueKey('master-logic'), onTap: _logic),
     ],
   );
 
@@ -509,7 +510,7 @@ class _MasterPageState extends State<MasterPage> {
       children: [
         Row(
           children: [
-            Caption('${_n(n)} ${n == 1 ? 'word fits' : 'words fit'}'),
+            Caption(tr.learnWordFits(n, _n(n))),
             const SizedBox(width: 8),
             CalcDot(_poolSpec()),
           ],
@@ -534,28 +535,18 @@ class _MasterPageState extends State<MasterPage> {
   CalcSpec _poolSpec() {
     final n0 = game.words.length;
     final n = game.pool.length;
-    final rows = <(String, String)>[('all the words', _n(n0))];
+    final rows = <(String, String)>[(tr.learnPoolAll, _n(n0))];
     for (final r in game.rows) {
       rows.add(('${r.word}  ${_label(r)}', '${_n(r.before)} → ${_n(r.after)}'));
     }
     final bits = n > 0 && n0 > 0 ? log(n0 / n) / ln2 : 0.0;
     return CalcSpec(
       metric: 'bits',
-      title: 'how we got to the pool',
-      intro: game.blind
-          ? 'a word fits when it would have given exactly the counts you got, '
-                'for every guess so far: the same number of its letters in '
-                'place and the same number elsewhere.'
-          : 'a word fits when it would have given exactly the colours you got, '
-                'for every guess so far: the letters in the right place there, '
-                'those in the wrong place elsewhere in the word, the greys not '
-                'in it.',
+      title: tr.learnPoolTitle,
+      intro: game.blind ? tr.learnPoolIntroBlind : tr.learnPoolIntro,
       rows: rows,
-      result: ('words that fit now', _n(n)),
-      note:
-          'each guess keeps only the words that agree with it, so the pool '
-          'only shrinks. bits found: log₂ (${_n(n0)} ÷ ${_n(n)}) = '
-          '${bits.toStringAsFixed(2)}.',
+      result: (tr.learnPoolResult, _n(n)),
+      note: tr.learnPoolNote(_n(n0), _n(n), bits.toStringAsFixed(2)),
     );
   }
 
@@ -563,12 +554,12 @@ class _MasterPageState extends State<MasterPage> {
     final n = game.pool.length;
     return showHairlineDialog<void>(
       context,
-      title: 'the ${_n(n)} ${n == 1 ? 'word that fits' : 'words that fit'}',
+      title: tr.learnPoolWordsTitle(n, _n(n)),
       titleColor: bitsColor(Theme.of(context).colorScheme),
       children: [
-        const Text(
-          'in the order of how common they are.',
-          style: TextStyle(fontSize: 13, height: 1.5),
+        Text(
+          tr.learnPoolOrder,
+          style: const TextStyle(fontSize: 13, height: 1.5),
         ),
         const SizedBox(height: 8),
         Text(
@@ -595,23 +586,20 @@ class _MasterPageState extends State<MasterPage> {
     final n = game.pool.length;
     return showHairlineDialog<void>(
       context,
-      title: 'likeliest answers',
+      title: tr.learnLikeliestTitle,
       titleColor: luckColor(c),
       children: [
         Text(
           game.adversary
-              ? 'the opponent answers as a word that still fits, so every one '
-                    'of the ${_n(n)} words that fit is possible.'
-              : 'the answer is drawn from the commonest words, so the '
-                    'commonest words that fit are the likeliest. every one of '
-                    'the ${_n(n)} words that fit is possible.',
+              ? tr.learnLikeliestAdversary(_n(n))
+              : tr.learnLikeliestDrawn(_n(n)),
           style: const TextStyle(fontSize: 13, height: 1.5),
         ),
         const SizedBox(height: 8),
         for (final w in game.likeliest)
           _optionRow(
             word: w,
-            line: Text('${_pc(_chanceOf(w))} chance', style: _dimStyle(c)),
+            line: Text(tr.learnChance(_pc(_chanceOf(w))), style: _dimStyle(c)),
           ),
       ],
     );
@@ -621,7 +609,7 @@ class _MasterPageState extends State<MasterPage> {
     final c = Theme.of(context).colorScheme;
     return showHairlineDialog<void>(
       context,
-      title: skill ? 'best for skill' : 'best bets for luck',
+      title: skill ? tr.learnSkillTitle : tr.learnLuckTitle,
       titleColor: skill ? skillColor(c) : luckColor(c),
       children: [
         ListenableBuilder(
@@ -642,11 +630,7 @@ class _MasterPageState extends State<MasterPage> {
         TextSpan(
           children: measureSpans(
             c,
-            skill
-                ? 'skill is how many bits a guess is expected to gain, against '
-                      'the best guess there is. these two are the best.'
-                : 'a bet is a guess most likely to get a reply better than its '
-                      'average. luck is then up to the answer.',
+            skill ? tr.learnSkillExplain : tr.learnLuckBetExplain,
           ),
         ),
         style: const TextStyle(fontSize: 13, height: 1.5),
@@ -661,14 +645,14 @@ class _MasterPageState extends State<MasterPage> {
             children: [
               Expanded(
                 child: Text(
-                  'your last guess ${last.guess}',
+                  tr.learnLastGuess(last.guess),
                   style: const TextStyle(fontSize: captionSize),
                 ),
               ),
               Text(
                 skill
-                    ? 'skill ${last.skill.round()}'
-                    : 'luck ${luckText(last.luck)}',
+                    ? tr.learnSkillValue('${last.skill.round()}')
+                    : tr.learnLuckValue(luckText(last.luck)),
                 style: TextStyle(
                   fontSize: captionSize,
                   fontWeight: FontWeight.bold,
@@ -684,8 +668,8 @@ class _MasterPageState extends State<MasterPage> {
       lines.add(
         Text(
           game.analysing || game.analyse
-              ? 'working out the best guesses…'
-              : 'the best guesses are not worked out in this game.',
+              ? tr.learnBestWorking
+              : tr.learnBestNotWorked,
           style: _dimStyle(c),
         ),
       );
@@ -707,15 +691,13 @@ class _MasterPageState extends State<MasterPage> {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: '${h.toStringAsFixed(2)} bits',
+                    text: tr.learnBitsValue(h.toStringAsFixed(2)),
                     style: TextStyle(
                       color: skillColor(c),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  TextSpan(
-                    text: ' · $groups groups · skill ${r.skill.round()}',
-                  ),
+                  TextSpan(text: tr.learnGroupsSkill(groups, r.skill.round())),
                 ],
               ),
               style: _dimStyle(c),
@@ -723,24 +705,15 @@ class _MasterPageState extends State<MasterPage> {
             dot: CalcSpec(
               metric: 'skill',
               title: r.word,
-              intro:
-                  '${r.word} is among the guesses that split the ${_n(n)} '
-                  'words that fit most evenly. it can be a word that cannot '
-                  'win.',
+              intro: tr.learnSkillIntro(r.word, _n(n)),
               rows: [
-                ('groups it makes', '$groups'),
-                ('bits it gains on average (H)', h.toStringAsFixed(2)),
-                (
-                  'best bits among all guesses (H*)',
-                  land.bestGain.toStringAsFixed(2),
-                ),
-                ('bits still to find', 'log₂ $n = ${bits.toStringAsFixed(2)}'),
+                (tr.learnGroupsMade, '$groups'),
+                (tr.learnBitsGainedH, h.toStringAsFixed(2)),
+                (tr.learnBestBits, land.bestGain.toStringAsFixed(2)),
+                (tr.learnBitsToFind, 'log₂ $n = ${bits.toStringAsFixed(2)}'),
               ],
-              result: ('skill = H ÷ H* × 100', '${r.skill.round()}'),
-              note: game.blind
-                  ? 'in blind a group is a pair of counts, so there are far '
-                        'fewer groups than with colours.'
-                  : 'a guess that splits well is not always a word that fits.',
+              result: (tr.learnSkillFormula, '${r.skill.round()}'),
+              note: game.blind ? tr.learnSkillNoteBlind : tr.learnSkillNote,
               plot: plot,
             ),
           ),
@@ -760,16 +733,16 @@ class _MasterPageState extends State<MasterPage> {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: '${_pc(up)} lucky',
+                    text: tr.learnLucky(_pc(up)),
                     style: TextStyle(
                       color: luckColor(c),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   TextSpan(
-                    text:
-                        ' · ${plot.expected.toStringAsFixed(2)} bits on '
-                        'average',
+                    text: tr.learnBitsOnAverage(
+                      plot.expected.toStringAsFixed(2),
+                    ),
                   ),
                 ],
               ),
@@ -778,23 +751,18 @@ class _MasterPageState extends State<MasterPage> {
             dot: CalcSpec(
               metric: 'luck',
               title: r.word,
-              intro:
-                  'a bet: ${r.word} gets a reply that gains more than its '
-                  'average ${_pc(up)} of the time. the rest of the time it '
-                  'gains less, sometimes much less.',
+              intro: tr.learnLuckIntro(r.word, _pc(up)),
               rows: [
                 (
-                  'its average gain (H)',
-                  '${plot.expected.toStringAsFixed(2)} bits',
+                  tr.learnAverageGain,
+                  tr.learnBitsValue(plot.expected.toStringAsFixed(2)),
                 ),
-                ('chance of gaining more than H', _pc(up)),
-                ('chance of gaining less than H', _pc(1 - up)),
-                ('groups it makes', '${plot.outcomes.length}'),
+                (tr.learnChanceMore, _pc(up)),
+                (tr.learnChanceLess, _pc(1 - up)),
+                (tr.learnGroupsMade, '${plot.outcomes.length}'),
               ],
-              result: ('luck is the reply you get', 'not the guess'),
-              note:
-                  'a bet is picked for its chance of a good reply. it is not '
-                  'the best guess: skill is.',
+              result: (tr.learnLuckIsReply, tr.learnNotTheGuess),
+              note: tr.learnLuckNote,
               plot: plot,
             ),
           ),
@@ -826,7 +794,7 @@ class _MasterPageState extends State<MasterPage> {
           Expanded(child: line),
           if (dot != null) ...[CalcDot(dot), const SizedBox(width: 8)],
           _Pill(
-            'use',
+            tr.learnUse,
             key: ValueKey('use-$word'),
             onTap: () {
               try {
@@ -865,7 +833,7 @@ class _MasterPageState extends State<MasterPage> {
     final c = Theme.of(context).colorScheme;
     return showHairlineDialog<void>(
       context,
-      title: 'the logic, letter by letter',
+      title: tr.learnLogicTitle,
       titleColor: bitsColor(c),
       children: [_logicBody(c)],
     );
@@ -873,22 +841,12 @@ class _MasterPageState extends State<MasterPage> {
 
   Widget _logicBody(ColorScheme c) {
     if (game.rows.isEmpty) {
-      return const Text(
-        'guess a word and its logic is written here, letter by letter.',
-        style: TextStyle(fontSize: 13, height: 1.5),
+      return Text(
+        tr.learnLogicEmpty,
+        style: const TextStyle(fontSize: 13, height: 1.5),
       );
     }
-    final intro = game.blind
-        ? 'a blind guess gives two counts: right place, how many of its '
-              'letters are in place, and wrong place, how many are in the word '
-              'elsewhere. the '
-              'colours are worked out from them: a tile is coloured for you '
-              'when the counts leave it one colour, and each coloured tile has '
-              'a small i to tap for its reason. a tile still open shows how '
-              'the words that fit split.'
-        : 'right place: the letter is here. wrong place: it is in the word, but not here. '
-              'grey: it is not in the word (or no more copies than the '
-              'coloured ones). each tile cuts the words that fit.';
+    final intro = game.blind ? tr.learnLogicBlind : tr.learnLogicColours;
     final dim = _dimStyle(c);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -973,43 +931,35 @@ class _MasterPageState extends State<MasterPage> {
     ];
     final more = others.isEmpty
         ? ''
-        : ' ($ch also stands at place '
-              '${others.map((j) => j + 1).join(', ')} of this guess)';
+        : tr.learnAlsoAt(ch, others.map((j) => j + 1).join(', '));
     if (!game.blind) {
       switch (row.marks[i]) {
         case Mark.correct:
           final k = _count(pool, (x) => x[i] == ch);
-          return 'right place: $ch is in place ${i + 1}. of the $p words that '
-              'fitted, ${_n(k)} have $ch there.';
+          return tr.learnLogicCorrect(ch, i + 1, p, _n(k));
         case Mark.present:
           final k = _count(pool, (x) => x.contains(ch) && x[i] != ch);
-          return 'wrong place: $ch is in the word, but not in place ${i + 1}. '
-              '${_n(k)} of $p have it elsewhere. it can still be in any other '
-              'place.$more';
+          return tr.learnLogicPresent(ch, i + 1, _n(k), p, more);
         case Mark.absent:
           final sibling = others.any((j) => row.marks[j] != Mark.absent);
-          if (sibling) {
-            return 'grey: no more copies of $ch than the coloured one$more. '
-                'the word has it only as often as the guess shows it.';
-          }
+          if (sibling) return tr.learnLogicNoMore(ch, more);
           final k = _count(pool, (x) => !x.contains(ch));
-          return 'grey: $ch is not in the word at all. ${_n(k)} of $p words '
-              'lack it.';
+          return tr.learnLogicAbsent(ch, _n(k), p);
       }
     }
     return _blindWhy(r, i);
   }
 
-  static const _colour = {
-    Mark.correct: 'right place',
-    Mark.present: 'wrong place',
-    Mark.absent: 'grey',
+  static String _colour(Mark m) => switch (m) {
+    Mark.correct => tr.sharedMarkRight,
+    Mark.present => tr.sharedMarkWrong,
+    Mark.absent => tr.learnColourGrey,
   };
 
   /// a, b and c.
   static String _and(List<String> xs) => xs.length <= 1
       ? xs.join()
-      : '${xs.sublist(0, xs.length - 1).join(', ')} and ${xs.last}';
+      : tr.learnAnd(xs.sublist(0, xs.length - 1).join(', '), xs.last);
 
   /// The colour tile [i] of [guess] has when the word is [word].
   static Mark _markOf(String word, String guess, int i) {
@@ -1037,45 +987,38 @@ class _MasterPageState extends State<MasterPage> {
         final why = facts.why(r, i);
         if (why != null) return why;
         final from = [for (final x in facts.forcingRows(r, i)) '${x + 1}'];
-        if (from.isEmpty) {
-          return '${_colour[fx]}: the counts of the guesses leave this tile '
-              'no other colour.';
-        }
-        return '${_colour[fx]}: forced by '
-            '${from.length == 1 ? 'guess ${from[0]} alone' : 'guesses ${_and(from)} together'}: '
-            'no string of letters that fits '
-            '${from.length == 1 ? 'its counts' : 'those counts'} gives this '
-            'tile another colour.';
+        if (from.isEmpty) return tr.learnBlindNoOther(_colour(fx));
+        return from.length == 1
+            ? tr.learnBlindForcedOne(_colour(fx), from[0])
+            : tr.learnBlindForcedMany(_colour(fx), _and(from));
       }
       final pool = game.pool;
       final pm = game.shownAt(r, i);
       if (pm != null) {
-        final mine = 'you marked $ch as ${_colour[pm]}';
+        final mine = tr.learnBlindMine(ch, _colour(pm));
         if (game.wrongAt(r, i)) {
           final with_ = game.conflictAt(r, i);
-          if (with_ == null) {
-            return '$mine. red dot: the colours pencilled do not fit the '
-                'counts.';
-          }
-          if (with_.isEmpty) {
-            return '$mine. red dot: it cannot be. no string of letters that '
-                'fits the counts gives this tile that colour.';
-          }
+          if (with_ == null) return tr.learnBlindDoNotFit(mine);
+          if (with_.isEmpty) return tr.learnBlindCannot(mine);
           final others = [
             for (final (q, j) in with_)
-              'the ${_colour[game.shownAt(q, j)]?.replaceAll(' ', '-') ?? 'marked'} '
-                  '${game.rows[q].word[j]} of guess ${q + 1}',
+              tr.learnBlindOtherTile(
+                game.shownAt(q, j)?.name ?? 'other',
+                game.rows[q].word[j],
+                q + 1,
+              ),
           ];
-          return '$mine. red dot: it cannot be true together with '
-              '${_and(others)}. no string of letters that fits the counts '
-              'gives them all.';
+          return tr.learnBlindTogether(mine, _and(others));
         }
         final k = _count(pool, (x) => _markOf(x, row.word, i) == pm);
         return k == 0
-            ? '$mine. it fits the counts, but none of the '
-                  '${_n(pool.length)} words that fit agrees.'
-            : '$mine. it can be: ${_n(k)} of the ${_n(pool.length)} words '
-                  'that fit agree (${_pc(k / pool.length)}).';
+            ? tr.learnBlindFitsNone(mine, _n(pool.length))
+            : tr.learnBlindCanBe(
+                mine,
+                _n(k),
+                _n(pool.length),
+                _pc(k / pool.length),
+              );
       }
       final here = _count(pool, (x) => x[i] == ch);
       final elsewhere = _count(
@@ -1084,19 +1027,24 @@ class _MasterPageState extends State<MasterPage> {
       );
       final none = pool.length - here - elsewhere;
       final twice = ch.allMatches(row.word).length > 1;
-      return 'not settled: of the ${_n(pool.length)} words that fit, '
-          '${_n(here)} have $ch in place ${i + 1} (right place), ${_n(elsewhere)} '
-          'have ${twice ? 'a copy for it' : 'it'} elsewhere (wrong place), '
-          '${_n(none)} ${twice ? 'have none left for it' : 'lack it'} (grey).';
+      final open = twice ? tr.learnBlindOpenTwice : tr.learnBlindOpen;
+      return open(
+        _n(pool.length),
+        _n(here),
+        ch,
+        i + 1,
+        _n(elsewhere),
+        _n(none),
+      );
     } catch (e) {
       appLog.w('learn', 'could not explain a tile: ${e.runtimeType}');
-      return 'no explanation.';
+      return tr.learnNoExplanation;
     }
   }
 
   /// The marks of a guess as text: letters g, y, x, or the two counts in blind.
   String _label(MasterRow r) => game.blind
-      ? '${r.green} in place · ${r.yellow} elsewhere'
+      ? tr.learnBlindCounts(r.green, r.yellow)
       : r.marks
             .map(
               (m) => switch (m) {
@@ -1251,7 +1199,7 @@ class _TileInfoDotState extends State<_TileInfoDot> {
     final hit = min(widget.tile * .55, dot + 12);
     return Semantics(
       button: true,
-      label: 'why this colour',
+      label: tr.learnWhyThisColour,
       // a Listener, as the place dot of a themed row: it does not wait for
       // any other gesture, and standing over the tile it keeps the tap from
       // changing the tile's colour

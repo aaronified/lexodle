@@ -1,0 +1,107 @@
+{
+  "sharedClose": "close",
+  "sharedExplain": "explain",
+  "sharedPrevious": "previous",
+  "sharedNext": "next",
+  "sharedEnter": "enter",
+  "sharedKeyDelete": "delete",
+  "sharedKeyBlank": "blank",
+  "sharedDragCursor": "drag to move the cursor",
+  "sharedHearKey": "hear what is known of it",
+  "sharedHeartsLeft": "{n, plural, one{{n} heart left} other{{n} hearts left}}",
+  "@sharedHeartsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedBadWordHeart": "not in the word list. you lose a heart.",
+  "sharedMarkRight": "right place",
+  "sharedMarkWrong": "wrong place",
+  "sharedMarkAbsent": "not in",
+  "sharedMarkAbsentWord": "not in the word",
+  "sharedSpokenGuess": "guess {n}, {word}: {tiles}",
+  "@sharedSpokenGuess": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      },
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedSpokenCounts": "{row}; {right} right place, {wrong} wrong place",
+  "@sharedSpokenCounts": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "right": {
+        "type": "int"
+      },
+      "wrong": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedSpokenBoard": "{board}, {rest}",
+  "@sharedSpokenBoard": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedSpokenTyping": "typing: {what}",
+  "@sharedSpokenTyping": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedSpokenTypingCursor": "typing: {what}; cursor on {n}",
+  "@sharedSpokenTypingCursor": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedSpokenNothing": "nothing yet",
+  "sharedSpokenEmpty": "empty",
+  "sharedSpokenBoardState": "board {n} {state}",
+  "@sharedSpokenBoardState": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedSomeone": "someone",
+  "sharedTextSkill": "skill",
+  "sharedTextLuck": "luck",
+  "sharedTextRisk": "risk",
+  "sharedMapOf": "map: {name}",
+  "@sharedMapOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

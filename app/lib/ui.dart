@@ -13,6 +13,7 @@ import 'medal.dart';
 import 'motion.dart';
 import 'words.dart';
 import 'tonal.dart';
+import 'l10n/tr.dart';
 
 export 'medal.dart' show Medal;
 
@@ -271,7 +272,7 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                     child: Semantics(
                       container: true,
                       button: true,
-                      label: 'close',
+                      label: tr.sharedClose,
                       excludeSemantics: true,
                       onTap: () => _close(SnackBarClosedReason.dismiss),
                       child: GestureDetector(
@@ -722,15 +723,25 @@ Color behaviourColor(ColorScheme c, String label) => switch (label) {
 List<InlineSpan> measureSpans(ColorScheme c, String text) {
   final spans = <InlineSpan>[];
   var at = 0;
+  // the measures by their name here and, in text not translated, in English
+  final names = {
+    'skill': 'skill',
+    'luck': 'luck',
+    'risk': 'risk',
+    tr.sharedTextSkill: 'skill',
+    tr.sharedTextLuck: 'luck',
+    tr.sharedTextRisk: 'risk',
+  };
   for (final m in RegExp(
-    r'\b(skill|luck|risk)\b',
+    '(?<![\\p{L}\\p{N}_])(${names.keys.join('|')})(?![\\p{L}\\p{N}_])',
     caseSensitive: false,
+    unicode: true,
   ).allMatches(text)) {
     if (m.start > at) spans.add(TextSpan(text: text.substring(at, m.start)));
     spans.add(
       TextSpan(
         text: m[0],
-        style: TextStyle(color: metricColor(c, m[0]!.toLowerCase())),
+        style: TextStyle(color: metricColor(c, names[m[0]!.toLowerCase()]!)),
       ),
     );
     at = m.end;
@@ -783,7 +794,13 @@ Widget metricLine(
   final end = stops.isEmpty
       ? text.length
       : stops.reduce((x, y) => x < y ? x : y);
-  if (!text.startsWith(which)) {
+  final name = switch (which) {
+    'skill' => tr.sharedTextSkill,
+    'luck' => tr.sharedTextLuck,
+    'risk' => tr.sharedTextRisk,
+    _ => which,
+  };
+  if (!text.startsWith(which) && !text.startsWith(name)) {
     return Text(text, key: key, style: style, textAlign: textAlign);
   }
   return Text.rich(
@@ -1283,7 +1300,7 @@ Future<T?> showHairlineDialog<T>(
                   ),
                   IconButton(
                     key: const ValueKey('dialog-close'),
-                    tooltip: 'close',
+                    tooltip: tr.sharedClose,
                     icon: const Icon(Icons.close),
                     padding: EdgeInsets.zero,
                     alignment: Alignment.center,
@@ -1394,7 +1411,7 @@ class InfoDot extends StatelessWidget {
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     return Semantics(
       button: true,
-      label: 'explain',
+      label: tr.sharedExplain,
       excludeSemantics: true,
       child: InkResponse(
         onTap: () => showHairlineDialog<void>(

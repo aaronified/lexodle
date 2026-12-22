@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'earned_rows.dart';
 import 'game_timer.dart' show formatElapsed, formatStepTime;
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'multi_analysis.dart';
@@ -167,7 +168,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            'review · ${r.mode.label}',
+            tr.reviewRoundTitle(r.mode.label),
             style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
           ),
         ),
@@ -183,7 +184,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                       children: [
                         _progress(c, n),
                         if (r.ms != null)
-                          Caption('time ${formatElapsed(r.ms!)}'),
+                          Caption(tr.reviewTime(formatElapsed(r.ms!))),
                         EarnedInGame(widget.record.earned),
                         if (r.unscored) ...[
                           const SizedBox(height: 14),
@@ -191,7 +192,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                         ],
                         const SizedBox(height: 22),
                         Text(
-                          'your ${ordinal(step + 1)} guess',
+                          tr.reviewYourGuess(ordinal(step + 1)),
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -201,7 +202,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                         Caption(s.guess),
                         if (step < r.stepMs.length && r.stepMs[step] != null)
                           Caption(
-                            'step time ${formatStepTime(r.stepMs[step]!)}',
+                            tr.reviewStepTime(formatStepTime(r.stepMs[step]!)),
                           ),
                         const SizedBox(height: 16),
                         _guessList(c, dim),
@@ -215,7 +216,9 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                           ),
                           onPressed: () => setState(() => explain = !explain),
                           child: Text(
-                            explain ? 'hide explanation' : 'explain this table',
+                            explain
+                                ? tr.reviewHideExplain
+                                : tr.reviewExplainTable,
                             style: TextStyle(color: c.primary),
                           ),
                         ),
@@ -235,7 +238,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                                   ),
                                 reviewLink(
                                   WikiPage.skillLuckRisk,
-                                  label: 'how skill, luck and daring work',
+                                  label: tr.reviewHowDaring,
                                 ),
                               ],
                             ),
@@ -261,7 +264,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                             onPressed: step == 0
                                 ? null
                                 : () => setState(() => step--),
-                            child: const Text('back'),
+                            child: Text(tr.reviewBack),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -270,7 +273,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                             onPressed: last
                                 ? () => Navigator.pop(context)
                                 : () => setState(() => step++),
-                            child: Text(last ? 'done' : 'next'),
+                            child: Text(last ? tr.reviewDone : tr.reviewNext),
                           ),
                         ),
                       ],
@@ -287,19 +290,18 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
 
   /// What the table means, one short line each.
   List<String> get _explanation => [
-    'words left: the words still possible on that board, before and after.',
+    tr.reviewWordsLeftLine,
     ...tableHelp,
     if (r.kind != null) ...[
       skillDrawLine(r.kind!, daily: r.daily),
       luckDrawLine(r.kind!, daily: r.daily),
     ],
     if (r.mode == GameMode.quartet)
-      'all: the average over the boards, bigger boards counting more.'
+      tr.reviewAllAverage
     else
-      'a relay guess is judged on the board that is on.',
-    'last try: luck is how the pick turned out against its chance.',
-    if (r.mode == GameMode.relay)
-      'head start: a board opens with earlier guesses already applied.',
+      tr.reviewRelayJudged,
+    tr.reviewLastTryLuck,
+    if (r.mode == GameMode.relay) tr.reviewHeadStart,
   ];
 
   String _comment(MultiStep s) {
@@ -354,16 +356,16 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
       children: [
         Row(
           children: [
-            cell('guess', style: dim),
-            cell('solved', w: 56, align: TextAlign.right, style: dim),
+            cell(tr.reviewColGuess, style: dim),
+            cell(tr.reviewColSolved, w: 56, align: TextAlign.right, style: dim),
             cell(
-              'skill',
+              tr.reviewColSkillWide,
               w: 48,
               align: TextAlign.right,
               style: dim.copyWith(color: skillColor(c)),
             ),
             cell(
-              'luck',
+              tr.reviewColLuck,
               w: 60,
               align: TextAlign.right,
               style: dim.copyWith(color: luckColor(c)),
@@ -474,16 +476,16 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
       children: [
         Row(
           children: [
-            cell('board', w: 44, style: dim),
-            cell('words left', style: dim),
+            cell(tr.reviewColBoard, w: 44, style: dim),
+            cell(tr.reviewWordsLeft, style: dim),
             cell(
-              'skill',
+              tr.reviewColSkillWide,
               w: 52,
               align: TextAlign.right,
               style: dim.copyWith(color: skillColor(c)),
             ),
             cell(
-              'luck',
+              tr.reviewColLuck,
               w: 64,
               align: TextAlign.right,
               style: dim.copyWith(color: luckColor(c)),
@@ -495,7 +497,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
           row(
             '${b.board + 1}',
             b.solved
-                ? 'solved'
+                ? tr.reviewSolved
                 : '${_n(b.metrics.before)} → ${_n(b.metrics.after)}',
             b.metrics.skill,
             b.metrics.luck,
@@ -504,8 +506,8 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
         if (s.boards.length > 1) ...[
           Divider(color: c.outlineVariant),
           row(
-            'all',
-            '${s.boards.length} boards',
+            tr.reviewAll,
+            tr.reviewBoards(s.boards.length),
             s.skill,
             s.luck,
             strong: true,
@@ -522,11 +524,15 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
       Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(
-          'board ${h.board + 1} opened with '
-          '${h.words == 1 ? 'one word' : '${_n(h.words)} words'} possible of '
-          '${_n(h.total)}: earlier guesses cut '
-          '${h.cut.toStringAsFixed(h.cut >= 99.9 ? 2 : 0)}%'
-          '${r.guesses.take(h.opensAfter).contains(r.answers[h.board]) ? ' and solved it' : ''}.',
+          (r.guesses.take(h.opensAfter).contains(r.answers[h.board])
+              ? tr.reviewOpenedSolved
+              : tr.reviewOpened)(
+            h.board + 1,
+            h.words,
+            _n(h.words),
+            _n(h.total),
+            h.cut.toStringAsFixed(h.cut >= 99.9 ? 2 : 0),
+          ),
           key: ValueKey('opened-${h.board}'),
           style: TextStyle(
             fontSize: captionSize,
@@ -541,7 +547,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _pickRows(c, s),
-      reviewLink(WikiPage.solverAndLearn, label: 'how my picks are chosen'),
+      reviewLink(WikiPage.solverAndLearn, label: tr.reviewHowPicks),
     ],
   );
 
@@ -590,7 +596,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Caption(fin ? 'your guess · boards' : 'your guess'),
+              Caption(fin ? tr.reviewYourGuessBoards : tr.reviewYourGuessHead),
               Divider(color: c.outlineVariant),
               line(
                 s.guess,
@@ -614,11 +620,11 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
             children: [
               Align(
                 alignment: Alignment.centerRight,
-                child: Caption(fin ? 'my picks · boards' : 'my picks'),
+                child: Caption(fin ? tr.reviewMyPicksBoards : tr.reviewMyPicks),
               ),
               Divider(color: c.outlineVariant),
               if (!ready)
-                const Caption('working it out…')
+                Caption(tr.reviewWorkingItOut)
               else if (fin)
                 for (var i = 0; i < finalTop!.length; i++)
                   line(

@@ -9,6 +9,7 @@ import 'ui_kit.dart';
 import 'words.dart';
 import 'wiktionary.dart';
 import 'app_log.dart';
+import 'l10n/tr.dart';
 
 /// Meaning, pronunciation, synonyms and antonyms of the answer, from
 /// the Wiktionary of the word's language. Shown after the game ends; every failure degrades to a
@@ -66,7 +67,7 @@ class _WordInfoViewState extends State<WordInfoView> {
   Widget _failed(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Caption('could not reach wiktionary'),
+      Caption(tr.homeNoWiktionary),
       Align(
         alignment: Alignment.centerLeft,
         child: TextButton(
@@ -77,7 +78,7 @@ class _WordInfoViewState extends State<WordInfoView> {
           ),
           onPressed: _retry,
           child: Text(
-            'try the lookup again',
+            tr.homeRetryLookup,
             style: TextStyle(color: Theme.of(context).colorScheme.primary),
           ),
         ),
@@ -128,17 +129,14 @@ class _WordInfoViewState extends State<WordInfoView> {
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return _row(context, const Caption('looking up in wiktionary…'));
+          return _row(context, Caption(tr.homeLookingUpWiktionary));
         }
         final info = snap.data;
         if (snap.hasError) {
           return _row(context, _failed(context));
         }
         if (info == null || info.isEmpty) {
-          return _row(
-            context,
-            const Caption('no wiktionary entry for this word'),
-          );
+          return _row(context, Caption(tr.homeNoWiktionaryEntry));
         }
         return WordInfoBody(
           info: info,
@@ -240,7 +238,7 @@ class _WordInfoBodyState extends State<WordInfoBody> {
           ),
         ],
         if (info.etymology.isNotEmpty) ...[
-          const SectionLabel('origin'),
+          SectionLabel(tr.homeOrigin),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text(
@@ -254,11 +252,11 @@ class _WordInfoBodyState extends State<WordInfoBody> {
           ),
         ],
         if (info.synonyms.isNotEmpty) ...[
-          const SectionLabel('synonyms'),
+          SectionLabel(tr.homeSynonyms),
           _pills(info.synonyms, c.onSurface, tonesOf(context).s2),
         ],
         if (info.antonyms.isNotEmpty) ...[
-          const SectionLabel('antonyms'),
+          SectionLabel(tr.homeAntonyms),
           _pills(info.antonyms, c.onErrorContainer, c.errorContainer),
         ],
         const SizedBox(height: 16),
@@ -312,7 +310,7 @@ class _WordInfoBodyState extends State<WordInfoBody> {
                 const SizedBox(width: 12),
                 IconButton(
                   key: const ValueKey('word-listen'),
-                  tooltip: 'listen',
+                  tooltip: tr.homeListen,
                   style: IconButton.styleFrom(
                     backgroundColor: tonesOf(context).s1,
                     shape: const CircleBorder(),

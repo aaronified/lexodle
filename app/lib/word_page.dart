@@ -9,6 +9,7 @@ import 'ui_kit.dart';
 import 'word_info.dart';
 import 'wiktionary.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// One saved word with its entry and note: the copy of the Wiktionary entry
 /// from the day it was saved, a note kept as the player types, and removal.
@@ -46,7 +47,7 @@ class _WordPageState extends State<WordPage> {
           .lookup(entry.word, lang.code, lang.wikt)
           .timeout(const Duration(seconds: 12));
       if (info == null || info.isEmpty) {
-        note = 'no entry found for this word';
+        note = tr.homeNoEntry;
       } else {
         appState.setWordInfo(
           entry.lang,
@@ -56,7 +57,7 @@ class _WordPageState extends State<WordPage> {
       }
     } catch (e) {
       appLog.w('word', 'the lookup failed again: ${e.runtimeType}');
-      note = 'could not look it up. try again later';
+      note = tr.homeLookupFailed;
     }
     if (!mounted) return;
     setState(() {
@@ -129,7 +130,7 @@ class _WordPageState extends State<WordPage> {
       );
     } catch (e) {
       appLog.w('word', 'the entry could not be shown: ${e.runtimeType}');
-      return const Caption('could not show this entry');
+      return Caption(tr.homeEntryNotShown);
     }
   }
 
@@ -140,7 +141,7 @@ class _WordPageState extends State<WordPage> {
     final info = entry.info;
     final hasInfo = info != null && !info.isEmpty;
     final saved = HeaderInfo(
-      'saved ${entry.date}',
+      tr.homeSavedOn(entry.date),
       leading: languageBadge(entry.lang, size: 14),
     );
 
@@ -185,9 +186,7 @@ class _WordPageState extends State<WordPage> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        const Caption(
-                          'no entry was kept. add your own notes below.',
-                        ),
+                        Caption(tr.homeNoEntryKept),
                         Align(
                           alignment: Alignment.centerLeft,
                           child: TextButton(
@@ -198,36 +197,32 @@ class _WordPageState extends State<WordPage> {
                             ),
                             onPressed: _retrying ? null : _retry,
                             child: Text(
-                              _retrying
-                                  ? 'looking it up…'
-                                  : 'try the lookup again',
+                              _retrying ? tr.homeLookingUp : tr.homeRetryLookup,
                               style: TextStyle(color: c.primary),
                             ),
                           ),
                         ),
                         if (_retryNote.isNotEmpty) Caption(_retryNote),
                       ],
-                      const SectionLabel('your note'),
+                      SectionLabel(tr.homeYourNote),
                       TextField(
                         key: const ValueKey('word-note'),
                         controller: _note,
                         minLines: 3,
                         maxLines: 6,
-                        decoration: const InputDecoration(
-                          hintText: 'a line to remember it by',
-                        ),
+                        decoration: InputDecoration(hintText: tr.homeNoteHint),
                         onChanged: _onNoteChanged,
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Caption('kept as you type'),
+                        child: Caption(tr.homeKeptAsTyped),
                       ),
                       // only when an entry is kept: a word saved without one has no copy
                       if (hasInfo)
                         Padding(
                           padding: const EdgeInsets.only(top: 14),
                           child: Text(
-                            'this is a copy of the wiktionary entry from the day it was saved, so it opens without a connection. only listening needs one.',
+                            tr.homeCopyNote,
                             style: TextStyle(
                               fontSize: captionSize,
                               color: c.onSurface.withValues(alpha: dimAlpha),
@@ -243,7 +238,7 @@ class _WordPageState extends State<WordPage> {
                           size: 18,
                           color: c.onSurface,
                         ),
-                        label: const Text('remove from my words'),
+                        label: Text(tr.homeRemoveWord),
                       ),
                       if (_confirming) ...[
                         const SizedBox(height: 8),
@@ -253,7 +248,7 @@ class _WordPageState extends State<WordPage> {
                               child: OutlinedButton(
                                 key: const ValueKey('word-remove-yes'),
                                 onPressed: _remove,
-                                child: const Text('remove it'),
+                                child: Text(tr.homeRemoveIt),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -262,7 +257,7 @@ class _WordPageState extends State<WordPage> {
                                 key: const ValueKey('word-remove-no'),
                                 onPressed: () =>
                                     setState(() => _confirming = false),
-                                child: const Text('keep it'),
+                                child: Text(tr.homeKeepIt),
                               ),
                             ),
                           ],

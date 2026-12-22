@@ -8,6 +8,7 @@ import 'main.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// The popup items of languages: the slider shows a code and a flag, the popup
 /// the language's own name and, under it, its name in English.
@@ -40,8 +41,8 @@ List<ChoiceItem<String>> languageItems(
 GroupRow languagesFooter(BuildContext context) => GroupRow(
   key: const ValueKey('choose-languages'),
   leading: const LanguagesCollage(),
-  title: const Text('choose languages'),
-  subtitle: const Text('tick the ones in the switchers'),
+  title: Text(tr.homeChooseLanguages),
+  subtitle: Text(tr.homeTickSwitchers),
   onTap: () => showLanguagesChooser(context),
 );
 
@@ -109,7 +110,7 @@ Future<String?> showLanguageSheet(
   required String current,
 }) => showPickerSheet<String>(
   context,
-  title: 'language',
+  title: tr.homeLanguage,
   keyPrefix: 'language',
   selected: current,
   items: languageItems(
@@ -144,7 +145,7 @@ class _LanguagesChooser extends StatelessWidget {
   String? _sub(Language l) {
     final t = [
       if (l.wikt != l.name) l.wikt.toLowerCase(),
-      if (l.code == appState.lang) 'in use',
+      if (l.code == appState.lang) tr.homeInUse,
     ].join(' · ');
     return t.isEmpty ? null : t;
   }
@@ -168,10 +169,8 @@ class _LanguagesChooser extends StatelessWidget {
     builder: (context, _) {
       final ticked = appState.playLangs;
       return SheetFrame(
-        title: 'languages',
-        note:
-            'tick the languages you play. they are the stops of every language '
-            'switcher. at least one stays ticked.',
+        title: tr.homeLanguages,
+        note: tr.homeLanguagesNote,
         child: GroupedList(
           rows: [
             for (final l in langs)

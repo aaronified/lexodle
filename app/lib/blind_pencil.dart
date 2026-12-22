@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'blind_logic.dart';
+import 'l10n/tr.dart';
 import 'logic.dart' show Mark;
 
 export 'blind_logic.dart' show BlindFacts, BlindLevel, BlindLogic, BlindRow;
@@ -258,7 +259,7 @@ class BlindPencil {
   /// change, or null when it did. Nothing blocks a tap but a tile the counts
   /// settled.
   String? tap(BlindFacts facts, String word, int row, int i) {
-    if (facts.tile(row, i) != null) return 'ruled out by the counts';
+    if (facts.tile(row, i) != null) return tr.reviewRuledOut;
     final now = own(word, row, i);
     var greens = 0, yellows = 0;
     for (var j = 0; j < word.length; j++) {

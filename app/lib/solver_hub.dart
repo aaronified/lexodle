@@ -8,6 +8,7 @@ import 'diy.dart' show diyLengths;
 import 'equation_solver.dart';
 import 'equations.dart' show equationLengths;
 import 'geography.dart';
+import 'l10n/tr.dart';
 import 'ladder.dart';
 import 'language_sheet.dart';
 import 'main.dart';
@@ -189,7 +190,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
     final c = Theme.of(sheet).colorScheme;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     return SheetFrame(
-      title: 'solver settings',
+      title: tr.reviewSolverSettings,
       closeKey: const ValueKey('solver-options-close'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -218,8 +219,8 @@ class _SolverHubPageState extends State<SolverHubPage> {
                   key: const ValueKey('solver-language'),
                   compact: true,
                   off: _fixedLanguage,
-                  caption: 'language',
-                  semanticLabel: 'language',
+                  caption: tr.reviewLanguage,
+                  semanticLabel: tr.reviewLanguage,
                   items: _languageChoices,
                   selected: _language,
                   leading: _flagOf,
@@ -242,7 +243,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: DotSlider<int>(
               key: const ValueKey('solver-length'),
-              title: 'length',
+              title: tr.reviewLength,
               // the lengths may still be loading: the one in use alone till then
               items: [
                 for (final n in _lengths.isEmpty ? [_lengthNow] : _lengths)
@@ -257,8 +258,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
           ),
           const SizedBox(height: 14),
           Text(
-            'a guess from a game in progress stops the solver until that '
-            'game is finished.',
+            tr.reviewSolverStops,
             style: TextStyle(fontSize: captionSize, color: dim),
           ),
           const SizedBox(height: 24),
@@ -273,13 +273,15 @@ class _SolverHubPageState extends State<SolverHubPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _mode == GameMode.classic ? 'solver' : 'solver · ${_mode.label}',
+          _mode == GameMode.classic
+              ? tr.reviewSolver
+              : tr.reviewSolverMode(_mode.label),
           key: const ValueKey('solver-title'),
         ),
         actions: [
           IconButton(
             key: const ValueKey('solver-options'),
-            tooltip: 'solver settings',
+            tooltip: tr.reviewSolverSettings,
             icon: TablerIcon(
               'adjustments-horizontal',
               size: 24,

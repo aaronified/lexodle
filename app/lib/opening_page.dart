@@ -6,9 +6,10 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'calc_dialog.dart';
 import 'drill_calc.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
-import 'modes.dart';
+
 import 'opening.dart';
 import 'precomputed.dart';
 import 'precomputed_local.dart';
@@ -17,6 +18,7 @@ import 'ui.dart';
 import 'tonal.dart';
 import 'ui_kit.dart';
 import 'words.dart';
+import 'learn_text.dart' show countOf, thingKey;
 
 /// How many of the likeliest replies a level lists.
 const openingReplyCount = 5;
@@ -259,7 +261,7 @@ class _OpeningPageState extends State<OpeningPage> {
               padding: const EdgeInsets.only(bottom: 24),
               children: [
                 PageHeader(
-                  text: 'the opening · $lang · $length',
+                  text: tr.learnOpeningHead(lang, length),
                   back: true,
                   settings: false,
                 ),
@@ -268,12 +270,12 @@ class _OpeningPageState extends State<OpeningPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('three guesses to open with', style: dim),
+                      Text(tr.learnThreeToOpen, style: dim),
                       const SizedBox(height: 14),
                       if (_walks[0] == null)
-                        const Text(
-                          'working out the best first guess…',
-                          key: ValueKey('opening-loading'),
+                        Text(
+                          tr.learnWorkingFirst,
+                          key: const ValueKey('opening-loading'),
                         )
                       else
                         ..._levels(context, c, dim),
@@ -297,7 +299,7 @@ class _OpeningPageState extends State<OpeningPage> {
           Padding(
             padding: const EdgeInsets.only(top: 14),
             child: Text(
-              'working out the ${_ords[k]} guess…',
+              tr.learnWorkingOrdinal(_ords[k]),
               key: ValueKey('opening-loading-$k'),
               style: dim,
             ),
@@ -307,12 +309,11 @@ class _OpeningPageState extends State<OpeningPage> {
       }
       out.add(_level(context, c, dim, k, w));
       if (k == 2) {
-        final thing = thingOf(appState.learnMode);
         out.add(
           Padding(
             padding: const EdgeInsets.only(top: 14),
             child: Text(
-              'three guesses in: about ${_left(w)} $thing left on average.',
+              tr.learnThreeIn(thingKey(appState.learnMode), _left(w)),
               key: const ValueKey('opening-end'),
               style: dim,
             ),
@@ -334,7 +335,7 @@ class _OpeningPageState extends State<OpeningPage> {
   Widget _noWordText(TextStyle dim) => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: Text(
-      'no word gives these colours.',
+      tr.learnNoWordColours,
       key: const ValueKey('opening-no-word'),
       style: dim,
     ),
@@ -344,26 +345,24 @@ class _OpeningPageState extends State<OpeningPage> {
 
   CalcSpec _levelSpec(int k, GroupWalk w) {
     final n = w.words;
-    final thing = thingOf(appState.learnMode);
+    final thing = thingKey(appState.learnMode);
     final h = w.expectedBits;
     return CalcSpec(
       metric: 'skill',
-      title: 'the best ${_ords[k]} guess',
+      title: tr.learnTheBestOrdinal(_ords[k]),
       intro: k == 0
-          ? '${w.guess} splits the $n $thing into ${w.groups.length} groups, '
-                'the most information of any word.'
-          : 'after the replies so far, $n $thing fit. ${w.guess} splits '
-                'them best.',
+          ? tr.learnCalcFirstIntro(thing, w.guess, n, w.groups.length)
+          : tr.learnCalcLaterIntro(thing, n, w.guess),
       rows: [
-        ('$thing that fit', '$n'),
-        ('groups it makes', '${w.groups.length}'),
-        ('bits it gains on average (H)', '${h.toStringAsFixed(2)} bits'),
-        ('bits still to find', 'log₂ $n = ${bitsOf(1 / n).toStringAsFixed(2)}'),
+        (tr.learnThatFit(thing), '$n'),
+        (tr.learnGroupsMade, '${w.groups.length}'),
+        (tr.learnBitsGainedH, tr.learnBitsValue(h.toStringAsFixed(2))),
+        (tr.learnBitsToFind, 'log₂ $n = ${bitsOf(1 / n).toStringAsFixed(2)}'),
       ],
-      result: ('$thing left on average ≈ N/2^H', '≈ ${_left(w)}'),
+      result: (tr.learnLeftAvgFormula(thing), '≈ ${_left(w)}'),
       note: k == 0 || n > 400
-          ? 'scored over every $thing as a guess.'
-          : 'scored over every $thing as a guess, fitting or not.',
+          ? tr.learnScoredAll(thing)
+          : tr.learnScoredAllFit(thing),
       plot: PlotSpec(
         outcomes: [
           for (final g in w.groups) Outcome(g.chance, bitsOf(g.chance)),
@@ -433,14 +432,14 @@ class _OpeningPageState extends State<OpeningPage> {
   ) {
     final key = ['opening-first', 'opening-second', 'opening-third'][k];
     final strip = StatsStrip([
-      (w.expectedBits.toStringAsFixed(2), 'bits expected', skillColor(c)),
-      ('${_left(w)}', 'words left on average', null),
-      ('${(_coverOf(w) * 100).round()}%', 'in these five replies', null),
+      (w.expectedBits.toStringAsFixed(2), tr.learnStripBits, skillColor(c)),
+      ('${_left(w)}', tr.learnStripLeft, null),
+      ('${(_coverOf(w) * 100).round()}%', tr.learnStripCover, null),
     ]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (k > 0) SectionLabel('${_ords[k]} guess'),
+        if (k > 0) SectionLabel(tr.learnOrdinalGuess(_ords[k])),
         if (k == 0) const SizedBox(height: 4),
         TonalCard(
           child: Column(
@@ -448,7 +447,9 @@ class _OpeningPageState extends State<OpeningPage> {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text('best ${_ords[k]} guess', style: dim)),
+                  Expanded(
+                    child: Text(tr.learnBestOrdinal(_ords[k]), style: dim),
+                  ),
                   CalcDot(_levelSpec(k, w), key: ValueKey('opening-dot-$k')),
                 ],
               ),
@@ -493,7 +494,7 @@ class _OpeningPageState extends State<OpeningPage> {
     int k,
     GroupWalk w,
   ) {
-    final thing = thingOf(appState.learnMode);
+    final thing = thingKey(appState.learnMode);
     final top = w.groups.take(openingReplyCount).toList();
     final cover = _coverOf(w);
     final most = top.isEmpty ? 1.0 : top.first.chance;
@@ -504,20 +505,15 @@ class _OpeningPageState extends State<OpeningPage> {
         : null;
     final spec = CalcSpec(
       metric: 'bits',
-      title: 'the likeliest replies',
-      intro:
-          'every word gives one reply to this guess. these five are the '
-          'commonest. together they cover only part of the $thing, so any '
-          'other reply is one tap away.',
+      title: tr.learnRepliesTitle,
+      intro: tr.learnRepliesIntro(thing),
       rows: [
-        ('$thing that fit', '${w.words}'),
-        ('the five cover', _pc(cover)),
-        ('replies this guess can give', '${w.groups.length}'),
+        (tr.learnThatFit(thing), '${w.words}'),
+        (tr.learnFiveCover, _pc(cover)),
+        (tr.learnRepliesPossible, '${w.groups.length}'),
       ],
-      result: ('not covered', _pc(1 - cover)),
-      note:
-          'below, set any colours yourself, or draw a reply by chance (each '
-          'as likely as its share of the $thing).',
+      result: (tr.learnNotCovered, _pc(1 - cover)),
+      note: tr.learnRepliesNote(thing),
     );
 
     // the best second guess and its words left, under a reply that is picked
@@ -534,7 +530,7 @@ class _OpeningPageState extends State<OpeningPage> {
           spacing: 12,
           runSpacing: 6,
           children: [
-            Text('then', style: dim),
+            Text(tr.learnThen, style: dim),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -544,7 +540,10 @@ class _OpeningPageState extends State<OpeningPage> {
                 ],
               ],
             ),
-            Text('${_left(next)} $thing left on average', style: dim),
+            Text(
+              tr.learnLeftOnAverage(tr.learnCount(thing, 2, '${_left(next)}')),
+              style: dim,
+            ),
           ],
         ),
       );
@@ -564,8 +563,7 @@ class _OpeningPageState extends State<OpeningPage> {
             _bar(context, c, share),
             const SizedBox(height: 6),
             Text(
-              '${g.words.length} '
-              '${thingOf(appState.learnMode, plural: g.words.length != 1)}'
+              '${countOf(appState.learnMode, g.words.length)}'
               ' · ${_pc(g.chance)}',
               style: dim.copyWith(fontSize: captionSize),
             ),
@@ -578,9 +576,7 @@ class _OpeningPageState extends State<OpeningPage> {
     return [
       Row(
         children: [
-          Expanded(
-            child: SectionLabel('the five likeliest replies', first: k == 0),
-          ),
+          Expanded(child: SectionLabel(tr.learnFiveLikeliest, first: k == 0)),
           CalcDot(spec, key: ValueKey('opening-replies-dot-$k')),
         ],
       ),
@@ -594,7 +590,7 @@ class _OpeningPageState extends State<OpeningPage> {
       Padding(
         padding: const EdgeInsets.only(top: 8, bottom: 12),
         child: Text(
-          'the five cover ${_pc(cover)} of the $thing.',
+          tr.learnFiveCoverOf(thing, _pc(cover)),
           key: ValueKey('opening-cover-$k'),
           style: dim,
         ),
@@ -603,8 +599,8 @@ class _OpeningPageState extends State<OpeningPage> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          _pill(c, 'set colours', 'opening-set-$k', () => _toggleEdit(k)),
-          _pill(c, 'randomise', 'opening-random-$k', () => _randomise(k)),
+          _pill(c, tr.learnSetColours, 'opening-set-$k', () => _toggleEdit(k)),
+          _pill(c, tr.learnRandomise, 'opening-random-$k', () => _randomise(k)),
         ],
       ),
       if (_edit == k) ...[
@@ -631,7 +627,7 @@ class _OpeningPageState extends State<OpeningPage> {
               const SizedBox(height: 12),
               _pill(
                 c,
-                'use these',
+                tr.learnUseThese,
                 'opening-use-$k',
                 () => _select(k, List<Mark>.of(_editMarks)),
               ),

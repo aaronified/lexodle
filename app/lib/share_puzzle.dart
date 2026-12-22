@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'puzzle.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The app bar button of a puzzle: a menu of two links to copy. One is the
 /// puzzle (its words, hashed, so the link does not give them away); the other is
@@ -20,7 +21,7 @@ class SharePuzzleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final button = PopupMenuButton<bool>(
       key: const ValueKey('share-puzzle'),
-      tooltip: 'share this puzzle',
+      tooltip: tr.homeSharePuzzle,
       icon: TablerIcon(
         'link',
         size: compact ? 20 : 24,
@@ -34,18 +35,18 @@ class SharePuzzleButton extends StatelessWidget {
         await Clipboard.setData(
           ClipboardData(text: puzzleOf(withGuesses).link),
         );
-        showToastOn(messenger, 'link copied');
+        showToastOn(messenger, tr.homeLinkCopied);
       },
-      itemBuilder: (_) => const [
+      itemBuilder: (_) => [
         PopupMenuItem(
-          key: ValueKey('share-word'),
+          key: const ValueKey('share-word'),
           value: false,
-          child: Text('the puzzle (the word is hashed)'),
+          child: Text(tr.homePuzzleHashed),
         ),
         PopupMenuItem(
-          key: ValueKey('share-guesses'),
+          key: const ValueKey('share-guesses'),
           value: true,
-          child: Text('the puzzle and my guesses'),
+          child: Text(tr.homePuzzleGuesses),
         ),
       ],
     );

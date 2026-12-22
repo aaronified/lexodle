@@ -15,6 +15,8 @@ import 'typing_keys.dart';
 import 'ui.dart';
 import 'modes.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
+import 'learn_text.dart' show countOf, thingKey;
 
 /// Finds the best sequence for the page (the real search by default; a test
 /// gives its own).
@@ -110,14 +112,14 @@ class _SequencePageState extends State<SequencePage> {
     if (!input.complete) {
       setState(
         () => message = input.hasBlank
-            ? 'fill the blanks'
-            : 'need $length letters',
+            ? tr.learnFillBlanks
+            : tr.learnNeedLetters(length),
       );
       return;
     }
     final word = input.word;
     if (!widget.bank.valid.contains(word)) {
-      setState(() => message = 'not in the word list');
+      setState(() => message = tr.learnNotInWords);
       return;
     }
     final at = editing;
@@ -126,7 +128,7 @@ class _SequencePageState extends State<SequencePage> {
         if (i != at) words[i],
     ];
     if (others.contains(word)) {
-      setState(() => message = 'already in the set');
+      setState(() => message = tr.learnAlreadyInSet);
       return;
     }
     setState(() {
@@ -247,7 +249,11 @@ class _SequencePageState extends State<SequencePage> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'three ${thingOf(appState.learnMode)} · $lang · $length',
+                  tr.learnSequenceHead(
+                    thingKey(appState.learnMode),
+                    lang,
+                    length,
+                  ),
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
                 ),
@@ -266,10 +272,7 @@ class _SequencePageState extends State<SequencePage> {
                       padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
                       children: [
                         Caption(
-                          'pick three ${thingOf(appState.learnMode)} to play first, whatever the '
-                          'answer. the more finely the colours of the three '
-                          'tell the answers apart, the surer the fourth or '
-                          'fifth guess',
+                          tr.learnSequenceIntro(thingKey(appState.learnMode)),
                         ),
                         const SizedBox(height: 12),
                         _board(c),
@@ -279,7 +282,7 @@ class _SequencePageState extends State<SequencePage> {
                           const SizedBox(height: 14),
                           _result(c, dim, score!),
                         ] else if (full && editing == null)
-                          Text('scoring…', style: dim),
+                          Text(tr.learnScoring, style: dim),
                       ],
                     ),
                   ),
@@ -354,6 +357,10 @@ class _SequencePageState extends State<SequencePage> {
   String _bits(double b) => b.toStringAsFixed(2);
   String _pct(double p) => '${(p * 100).toStringAsFixed(p < .1 ? 1 : 0)}%';
 
+  /// 'about 3.4 words': a mean of the words left, so always a plural.
+  String _left(double n) =>
+      tr.learnCount(thingKey(appState.learnMode), 2, n.toStringAsFixed(1));
+
   Widget _result(ColorScheme c, TextStyle dim, SequenceScore s) {
     final b = best;
     final needed = log(s.answers) / ln2;
@@ -364,11 +371,14 @@ class _SequencePageState extends State<SequencePage> {
       children: [
         Text(
           skill == null
-              ? 'working out the best sequence to compare with…'
+              ? tr.learnSequenceWorking
               : skill >= 99.5
-              ? 'skill 100 · as good as the best found'
-              : 'skill ${skill.round()} · the best found does '
-                    '${_bits(b!.bits)} bits, yours ${_bits(s.bits)}',
+              ? tr.learnSequenceAsGood
+              : tr.learnSequenceSkill(
+                  skill.round(),
+                  _bits(b!.bits),
+                  _bits(s.bits),
+                ),
           key: const ValueKey('sequence-skill'),
           style: TextStyle(
             fontSize: 16,
@@ -378,35 +388,37 @@ class _SequencePageState extends State<SequencePage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'information after each ${thingOf(appState.learnMode, plural: false)}: '
-          '${s.cumulativeBits.map(_bits).join(' → ')} bits, of '
-          '${_bits(needed)} needed to know the answer outright',
+          tr.learnSequenceBits(
+            thingKey(appState.learnMode),
+            s.cumulativeBits.map(_bits).join(' → '),
+            _bits(needed),
+          ),
           key: const ValueKey('sequence-bits'),
         ),
         const SizedBox(height: 4),
         Text(
-          'the ${s.answers} answers fall into ${s.groups} groups: the biggest '
-          'has ${s.largest} ${thingOf(appState.learnMode)}, and ${s.alone} answers are alone in theirs',
+          tr.learnSequenceGroups(
+            s.answers,
+            s.groups,
+            countOf(appState.learnMode, s.largest),
+            s.alone,
+          ),
           key: const ValueKey('sequence-groups'),
         ),
         const SizedBox(height: 4),
         Text(
-          'about ${s.expectedLeft.toStringAsFixed(1)} ${thingOf(appState.learnMode)} left on average '
-          'after the three',
+          tr.learnSequenceLeft(_left(s.expectedLeft)),
           key: const ValueKey('sequence-left'),
         ),
         const SizedBox(height: 4),
         Text(
-          'win by the fourth guess in ${_pct(s.by4)} of games, by the fifth in '
-          '${_pct(s.by5)}${s.largest > exactGroup ? ' or more' : ''}',
+          s.largest > exactGroup
+              ? tr.learnSequenceWinsMore(_pct(s.by4), _pct(s.by5))
+              : tr.learnSequenceWins(_pct(s.by4), _pct(s.by5)),
           key: const ValueKey('sequence-wins'),
         ),
         const SizedBox(height: 6),
-        Text(
-          'the order does not matter for what they tell: any of the three can '
-          'come first',
-          style: dim,
-        ),
+        Text(tr.learnSequenceOrder, style: dim),
         if (earned.isNotEmpty) ...[
           const SizedBox(height: 10),
           EarnedRows(earned),
@@ -420,13 +432,13 @@ class _SequencePageState extends State<SequencePage> {
             FilledButton(
               key: const ValueKey('sequence-again'),
               onPressed: _again,
-              child: const Text('another three'),
+              child: Text(tr.learnAnotherThree),
             ),
             if (b != null)
               TextButton(
                 key: const ValueKey('sequence-show'),
                 onPressed: () => setState(() => showBest = !showBest),
-                child: Text(showBest ? 'hide the best' : 'show the best found'),
+                child: Text(showBest ? tr.learnHideBest : tr.learnShowBest),
               ),
           ],
         ),
@@ -443,16 +455,17 @@ class _SequencePageState extends State<SequencePage> {
             ),
           ),
           Text(
-            '${_bits(b.bits)} bits · ${b.groups} groups · the biggest '
-            '${b.largest} ${thingOf(appState.learnMode)} · about ${b.expectedLeft.toStringAsFixed(1)} '
-            '${thingOf(appState.learnMode)} left · wins by the fourth guess in ${_pct(b.by4)}, by the '
-            'fifth in ${_pct(b.by5)}',
+            tr.learnSequenceBestLine(
+              _bits(b.bits),
+              b.groups,
+              countOf(appState.learnMode, b.largest),
+              _left(b.expectedLeft),
+              _pct(b.by4),
+              _pct(b.by5),
+            ),
             style: dim,
           ),
-          Text(
-            'found by a search, not proved: there may be a better set',
-            style: dim,
-          ),
+          Text(tr.learnSequenceSearched, style: dim),
         ],
       ],
     );

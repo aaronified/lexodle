@@ -9,6 +9,7 @@ import 'behaviour_popup.dart';
 import 'earned_rows.dart';
 import 'game_timer.dart' show formatElapsed, formatStepTime;
 import 'history.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'playstyle.dart';
 import 'review_maths.dart';
@@ -34,10 +35,10 @@ class NotScoredNote extends StatelessWidget {
       key: const ValueKey('not-scored'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Caption('not scored'),
+        Caption(tr.reviewNotScored),
         const SizedBox(height: 4),
         Text(
-          'made or opened from a link: it does not count',
+          tr.reviewNotScoredWhy,
           style: TextStyle(
             fontSize: captionSize,
             color: c.onSurface.withValues(alpha: dimAlpha),
@@ -290,9 +291,9 @@ class _ReviewPageState extends State<ReviewPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'review',
-            style: TextStyle(fontSize: 14, letterSpacing: 1.5),
+          title: Text(
+            tr.gameReview,
+            style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
           ),
         ),
         body: SafeArea(
@@ -309,7 +310,7 @@ class _ReviewPageState extends State<ReviewPage> {
                         _progress(c, n),
                         const SizedBox(height: 22),
                         Text(
-                          'your ${ordinal(step + 1)} guess',
+                          tr.reviewYourGuess(ordinal(step + 1)),
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -318,21 +319,21 @@ class _ReviewPageState extends State<ReviewPage> {
                         const SizedBox(height: 4),
                         Caption(
                           r.bank.anyChar
-                              ? 'the equation was ${r.answer}'
-                              : 'the word was ${r.answer}',
+                              ? tr.reviewEquationWas(r.answer)
+                              : tr.reviewWordWas(r.answer),
                         ),
                         const SizedBox(height: 14),
                         if (r.unscored)
                           const NotScoredNote()
                         else ...[
-                          const Caption('the whole game'),
+                          Caption(tr.reviewWholeGame),
                           const SizedBox(height: 6),
                           _pills(c),
                         ],
                         if (r.ms != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: Caption('time ${formatElapsed(r.ms!)}'),
+                            child: Caption(tr.reviewTime(formatElapsed(r.ms!))),
                           ),
                         EarnedInGame(r.earned),
                         const SizedBox(height: 16),
@@ -355,7 +356,7 @@ class _ReviewPageState extends State<ReviewPage> {
                         Expanded(
                           child: OutlinedButton(
                             onPressed: step == 0 ? null : () => _go(step - 1),
-                            child: const Text('back'),
+                            child: Text(tr.reviewBack),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -364,7 +365,7 @@ class _ReviewPageState extends State<ReviewPage> {
                             onPressed: last
                                 ? () => Navigator.pop(context)
                                 : () => _go(step + 1),
-                            child: Text(last ? 'done' : 'next'),
+                            child: Text(last ? tr.reviewDone : tr.reviewNext),
                           ),
                         ),
                       ],
@@ -444,12 +445,17 @@ class _ReviewPageState extends State<ReviewPage> {
                   color: metricColor(c, which),
                 ),
               ),
-              Text(
-                which,
-                style: TextStyle(
-                  fontSize: captionSize,
-                  letterSpacing: .4,
-                  color: c.onSurface.withValues(alpha: dimAlpha),
+              // made smaller when the pill is too narrow for the word
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  measureName(which),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: captionSize,
+                    letterSpacing: .4,
+                    color: c.onSurface.withValues(alpha: dimAlpha),
+                  ),
                 ),
               ),
             ],
@@ -479,6 +485,16 @@ class _ReviewPageState extends State<ReviewPage> {
         : (luck > 0 ? 'chevron-up' : 'chevron-down');
     return TablerIcon(name, size: 14, color: luckColor(c));
   }
+
+  /// A column heading on one line, made smaller when its column is too narrow.
+  Widget _fit(Widget child) => Padding(
+    padding: const EdgeInsets.only(left: 3),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: child,
+    ),
+  );
 
   /// The board with the table beside it. Guesses after the current step stay
   /// blank, so stepping through gives nothing away.
@@ -551,46 +567,56 @@ class _ReviewPageState extends State<ReviewPage> {
                   const Spacer(),
                   SizedBox(
                     width: wordsW,
-                    child: Text(
-                      'left',
-                      textAlign: TextAlign.right,
-                      style: head,
+                    child: _fit(
+                      Text(
+                        tr.reviewColLeft,
+                        textAlign: TextAlign.right,
+                        style: head,
+                      ),
                     ),
                   ),
                   SizedBox(
                     width: skillW,
-                    child: Text(
-                      'skill',
-                      key: const ValueKey('head-skill'),
-                      textAlign: TextAlign.right,
-                      style: head.copyWith(color: skillColor(c)),
+                    child: _fit(
+                      Text(
+                        tr.reviewColSkill,
+                        key: const ValueKey('head-skill'),
+                        textAlign: TextAlign.right,
+                        style: head.copyWith(color: skillColor(c)),
+                      ),
                     ),
                   ),
                   SizedBox(
                     width: riskW,
-                    child: Text(
-                      'risk',
-                      key: const ValueKey('head-risk'),
-                      textAlign: TextAlign.right,
-                      style: head.copyWith(color: riskColor(c)),
+                    child: _fit(
+                      Text(
+                        tr.reviewColRisk,
+                        key: const ValueKey('head-risk'),
+                        textAlign: TextAlign.right,
+                        style: head.copyWith(color: riskColor(c)),
+                      ),
                     ),
                   ),
                   SizedBox(
                     width: timeW,
-                    child: Text(
-                      'time',
-                      key: const ValueKey('head-time'),
-                      textAlign: TextAlign.right,
-                      style: head,
+                    child: _fit(
+                      Text(
+                        tr.reviewColTime,
+                        key: const ValueKey('head-time'),
+                        textAlign: TextAlign.right,
+                        style: head,
+                      ),
                     ),
                   ),
                   SizedBox(
                     width: typeW,
-                    child: Text(
-                      'type',
-                      key: const ValueKey('head-type'),
-                      textAlign: TextAlign.right,
-                      style: head,
+                    child: _fit(
+                      Text(
+                        tr.reviewColType,
+                        key: const ValueKey('head-type'),
+                        textAlign: TextAlign.right,
+                        style: head,
+                      ),
                     ),
                   ),
                 ],
@@ -860,30 +886,30 @@ class _ReviewPageState extends State<ReviewPage> {
       return [
         gap(
           MeasureBlock(
-            title: 'skill',
+            title: tr.gameSkill,
             which: 'skill',
             tip: blockTips['skill']!,
             rows: const [],
-            result: ('skill: one word left, the only play', '100'),
+            result: (tr.reviewSkillOneWord, '100'),
             note: skillNote,
           ),
         ),
         gap(
           MeasureBlock(
-            title: 'risk',
+            title: tr.gameRisk,
             which: 'risk',
             tip: blockTips['risk']!,
             rows: const [],
-            result: ('risk: one outcome, no gamble', '–'),
+            result: (tr.reviewRiskOneOutcome, '–'),
           ),
         ),
         gap(
           MeasureBlock(
-            title: 'luck',
+            title: tr.gameLuck,
             which: 'luck',
             tip: blockTips['luck']!,
             rows: const [],
-            result: ('luck: one outcome', '0%'),
+            result: (tr.reviewLuckOneOutcome, '0%'),
             note: luckNote,
           ),
         ),
@@ -893,24 +919,21 @@ class _ReviewPageState extends State<ReviewPage> {
       return [
         gap(
           MeasureBlock(
-            title: 'skill',
+            title: tr.gameSkill,
             which: 'skill',
             tip: blockTips['skill']!,
-            rows: [('chance this guess is the answer', pc(m.winChance * 100))],
-            result: (
-              'skill = chance ÷ best chance × 100',
-              '${m.skill.round()}',
-            ),
+            rows: [(tr.reviewChanceIsAnswer, pc(m.winChance * 100))],
+            result: (tr.reviewSkillChanceFormula, '${m.skill.round()}'),
             note: skillNote,
           ),
         ),
         gap(
           MeasureBlock(
-            title: 'luck',
+            title: tr.gameLuck,
             which: 'luck',
             tip: blockTips['luck']!,
             rows: const [],
-            result: ('luck = outcome − chance of it', luckText(m.luck)),
+            result: (tr.reviewLuckOutcomeFormula, luckText(m.luck)),
             note: luckNote,
           ),
         ),
@@ -930,36 +953,36 @@ class _ReviewPageState extends State<ReviewPage> {
     final lessG = share((g) => g < m.gain - 1e-9);
     final moreG = share((g) => g > m.gain + 1e-9);
     final d = max(0.0, m.rawRisk);
-    final bestWord = top == null || top.isEmpty ? '' : ' (${top.first.word})';
+    final bestWord = top == null || top.isEmpty ? '' : top.first.word;
     final riskWord = land == null || land.riskiest.isEmpty
         ? ''
-        : ' (${land.riskiest.first.word})';
+        : land.riskiest.first.word;
     final side = m.rawRisk > 10
-        ? 'usually less than expected, with a small chance of much more.'
+        ? tr.reviewSideLess
         : m.rawRisk < -10
-        ? 'usually more than expected, with a small chance of much less: no '
-              'gamble, so risk is 0.'
-        : 'less and more than expected are about equally likely, so there is '
-              'little gamble.';
+        ? tr.reviewSideMore
+        : tr.reviewSideEven;
     final ready = land != null && m.ready;
     final noRisk = m.risk == null;
     return [
       gap(
         MeasureBlock(
-          title: 'skill',
+          title: tr.gameSkill,
           which: 'skill',
           tip: blockTips['skill']!,
           rows: [
-            ('expected gain, H = Σ chance × bits', '${f2(h)} bits'),
+            (tr.reviewExpectedGain, tr.reviewBitsValue(f2(h))),
             (
-              'best guess, H*$bestWord',
-              ready ? '${f2(land.bestGain)} bits' : '…',
+              bestWord.isEmpty
+                  ? tr.reviewBestGuessH
+                  : tr.reviewBestGuessHWord(bestWord),
+              ready ? tr.reviewBitsValue(f2(land.bestGain)) : '…',
             ),
           ],
           result: (
             ready
-                ? 'skill = ${f2(h)} ÷ ${f2(land.bestGain)} × 100'
-                : 'skill = H ÷ H* × 100',
+                ? tr.reviewSkillFormulaNumbers(f2(h), f2(land.bestGain))
+                : tr.reviewSkillFormula,
             ready ? f1(m.skill) : '…',
           ),
           note: skillNote,
@@ -967,19 +990,24 @@ class _ReviewPageState extends State<ReviewPage> {
       ),
       gap(
         MeasureBlock(
-          title: 'risk',
+          title: tr.gameRisk,
           which: 'risk',
           tip: blockTips['risk']!,
           rows: [
-            ('chance of less than expected', pc(lessH)),
-            ('chance of more than expected', pc(moreH)),
-            ('less − more, at least 0', pc(d)),
-            ('riskiest guess, D*$riskWord', ready ? pc(land.bestRisk) : '…'),
+            (tr.reviewChanceLessExpected, pc(lessH)),
+            (tr.reviewChanceMoreExpected, pc(moreH)),
+            (tr.reviewLessMinusMore, pc(d)),
+            (
+              riskWord.isEmpty
+                  ? tr.reviewRiskiestD
+                  : tr.reviewRiskiestDWord(riskWord),
+              ready ? pc(land.bestRisk) : '…',
+            ),
           ],
           result: noRisk
-              ? ('risk: nothing to gamble on', '–')
+              ? (tr.reviewRiskNothing, '–')
               : (
-                  'risk = ${f1(d)} ÷ ${f1(land?.bestRisk ?? 0)} × 100',
+                  tr.reviewRiskFormula(f1(d), f1(land?.bestRisk ?? 0)),
                   f1(m.risk!),
                 ),
           note: noRisk ? null : side,
@@ -987,14 +1015,14 @@ class _ReviewPageState extends State<ReviewPage> {
       ),
       gap(
         MeasureBlock(
-          title: 'luck',
+          title: tr.gameLuck,
           which: 'luck',
           tip: blockTips['luck']!,
           rows: [
-            ('chance of gaining less than ${f2(m.gain)} bits', pc(lessG)),
-            ('chance of gaining more than ${f2(m.gain)} bits', pc(moreG)),
+            (tr.reviewChanceLessBits(f2(m.gain)), pc(lessG)),
+            (tr.reviewChanceMoreBits(f2(m.gain)), pc(moreG)),
           ],
-          result: ('luck = less − more', luckText(m.luck)),
+          result: (tr.reviewLuckFormula, luckText(m.luck)),
           note: luckNote,
         ),
       ),
@@ -1021,16 +1049,16 @@ class _ReviewPageState extends State<ReviewPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MeasureBlock(
-          title: 'bits gained',
+          title: tr.reviewBitsGained,
           which: 'bits',
           tip: blockTips['bits']!,
           rows: [
             (
-              'this guess: skill + luck',
-              '${f2(m.expectedGain)} ${sg(lucky)} = ${f2(m.gain)} bits',
+              tr.reviewSkillPlusLuck,
+              tr.reviewGainSum(f2(m.expectedGain), sg(lucky), f2(m.gain)),
             ),
             (
-              'so far, of ${f2(_needed)} needed',
+              tr.reviewSoFar(f2(_needed)),
               '${f2(far)} (${(far / _needed * 100).round()}%)',
             ),
           ],
@@ -1064,7 +1092,7 @@ class _ReviewPageState extends State<ReviewPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Caption('the ${words.length} possible words, by how common'),
+        Caption(tr.reviewByHowCommon(words.length)),
         const SizedBox(height: 8),
         _FrequencyPlot(
           words: words,
@@ -1076,8 +1104,8 @@ class _ReviewPageState extends State<ReviewPage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('most common', style: dim),
-            Text('rarest', style: dim),
+            Text(tr.reviewMostCommon, style: dim),
+            Text(tr.reviewRarest, style: dim),
           ],
         ),
         const SizedBox(height: 4),
@@ -1085,8 +1113,8 @@ class _ReviewPageState extends State<ReviewPage> {
           spacing: 16,
           runSpacing: 2,
           children: [
-            if (guessAt >= 0) key(c.primary, 'your guess'),
-            if (answerAt >= 0) key(c.secondary, 'the answer'),
+            if (guessAt >= 0) key(c.primary, tr.reviewLegendGuess),
+            if (answerAt >= 0) key(c.secondary, tr.reviewLegendAnswer),
           ],
         ),
       ],
@@ -1166,14 +1194,14 @@ class _ReviewPageState extends State<ReviewPage> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          column('likeliest', 'skill', [
+          column(tr.reviewLikeliest, 'skill', [
             if (top != null)
               for (final p in top) (p.word, pct(p.skill)),
           ]),
           Text(
             r.weights != null
-                ? 'by how likely each of the ${fits.length} words that fit is'
-                : 'each of the ${fits.length} words that fit is equally likely',
+                ? tr.reviewByHowLikely(fits.length)
+                : tr.reviewEquallyLikely(fits.length),
             key: const ValueKey('pick-each'),
             style: TextStyle(
               fontSize: captionSize,
@@ -1191,14 +1219,14 @@ class _ReviewPageState extends State<ReviewPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: column('best skill', 'skill', [
+              child: column(tr.reviewBestSkill, 'skill', [
                 if (top != null)
                   for (final p in top) (p.word, '${p.skill.round()}'),
               ]),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: column('top risk', 'risk', [
+              child: column(tr.reviewTopRisk, 'risk', [
                 if (land != null)
                   for (final p in land.riskiest)
                     (
@@ -1209,14 +1237,14 @@ class _ReviewPageState extends State<ReviewPage> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: column('luckiest', 'luck', [
+              child: column(tr.reviewLuckiest, 'luck', [
                 if (land != null)
                   for (final p in land.luckiest) (p.word, signedLuck(p.luck)),
               ]),
             ),
           ],
         ),
-        reviewLink(WikiPage.solverAndLearn, label: 'how my picks are chosen'),
+        reviewLink(WikiPage.solverAndLearn, label: tr.reviewHowPicks),
       ],
     );
   }
@@ -1468,9 +1496,9 @@ class _FrequencyPlotState extends State<_FrequencyPlot> {
                             ),
                             child: Text(
                               i == widget.answerAt
-                                  ? '${widget.words[i]} · the answer'
+                                  ? tr.reviewTipAnswer(widget.words[i])
                                   : i == widget.guessAt
-                                  ? '${widget.words[i]} · your guess'
+                                  ? tr.reviewTipGuess(widget.words[i])
                                   : widget.words[i],
                               maxLines: 1,
                               softWrap: false,

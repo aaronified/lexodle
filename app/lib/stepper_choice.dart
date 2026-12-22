@@ -11,6 +11,7 @@ import 'app_log.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show ChoiceItem, ChoiceSlider, showPickerSheet;
+import 'l10n/tr.dart';
 
 /// How much of a chevron, the dots and the box of an [StepperChoice.off] one
 /// is left.
@@ -437,7 +438,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
               children: [
                 Row(
                   children: [
-                    slot(-1, Icons.chevron_left, 'previous'),
+                    slot(-1, Icons.chevron_left, tr.homePrevious),
                     Expanded(
                       child: Listener(
                         onPointerSignal: (e) {
@@ -499,11 +500,11 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
                         ),
                       ),
                     ),
-                    slot(1, Icons.chevron_right, 'next'),
+                    slot(1, Icons.chevron_right, tr.homeNext),
                   ],
                 ),
-                if (short) over(-1, Icons.chevron_left, 'previous'),
-                if (short) over(1, Icons.chevron_right, 'next'),
+                if (short) over(-1, Icons.chevron_left, tr.homePrevious),
+                if (short) over(1, Icons.chevron_right, tr.homeNext),
               ],
             ),
           ),

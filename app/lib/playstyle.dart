@@ -1,5 +1,6 @@
 import 'history.dart';
 import 'modes.dart';
+import 'l10n/tr.dart';
 
 /// How a player plays, read from their last 100 games of the mode (a daily is a
 /// game of its mode) and shown on the home page. It moves as they play.
@@ -48,24 +49,32 @@ enum Behaviour {
   final String icon;
   final Phase phase;
 
+  /// Its name as shown, in the interface language; [label] stays the fixed one
+  /// used in keys and colours.
+  String get title => switch (this) {
+    gambler => tr.homeGambler,
+    maximiser => tr.homeMaximiser,
+    eliminator => tr.homeEliminator,
+    closer => tr.homeCloser,
+    prober => tr.homeProber,
+  };
+
   /// What it is, in a line.
   String get what => switch (this) {
-    gambler => 'you gambled on the tail: usually less than expected, sometimes much more',
-    maximiser => 'you played one of the best splits',
-    eliminator => 'you used fresh letters to clear the board',
-    closer => 'you went for the word',
-    prober => 'you spent a guess to split the last words',
+    gambler => tr.homeWhatGambler,
+    maximiser => tr.homeWhatMaximiser,
+    eliminator => tr.homeWhatEliminator,
+    closer => tr.homeWhatCloser,
+    prober => tr.homeWhatProber,
   };
 
   /// The rule that counts a guess as it.
   String get rule => switch (this) {
-    gambler => 'a risk of $gamblerRisk or more',
-    maximiser =>
-      'in the top $topRank% of all the guesses scored, by expected gain',
-    eliminator => '$freshLetters or more letters never tried in the game',
-    closer => 'the guess fits every clue, so it can win',
-    prober =>
-      'the guess does not fit, ranks in the top $topRank% and 3 or more words are left',
+    gambler => tr.homeRuleGambler(gamblerRisk),
+    maximiser => tr.homeRuleMaximiser(topRank),
+    eliminator => tr.homeRuleEliminator(freshLetters),
+    closer => tr.homeRuleCloser,
+    prober => tr.homeRuleProber(topRank),
   };
 }
 
@@ -165,18 +174,10 @@ Behaviour? behaviourFor({
 
 /// A playstyle: an early habit and an end habit.
 class Playstyle {
-  const Playstyle(
-    this.id,
-    this.name,
-    this.icon,
-    this.early,
-    this.end,
-    this.blurb,
-  );
+  const Playstyle(this.id, this.icon, this.early, this.end);
 
   /// Saved, so it must not change.
   final String id;
-  final String name;
 
   /// Name of a Tabler filled icon in assets/icons.
   final String icon;
@@ -184,57 +185,64 @@ class Playstyle {
   /// Its habit in the early game and at the end.
   final Behaviour early;
   final Behaviour end;
-  final String blurb;
+
+  /// Its name and what it does, as shown.
+  String get name => switch (id) {
+    'analyst' => tr.homeStyleAnalyst,
+    'maverick' => tr.homeStyleMaverick,
+    'detective' => tr.homeStyleDetective,
+    'sweeper' => tr.homeStyleSweeper,
+    'wildcard' => tr.homeStyleWildcard,
+    'gambler' => tr.homeStyleGambler,
+    _ => id,
+  };
+
+  String get blurb => switch (id) {
+    'analyst' => tr.homeBlurbAnalyst,
+    'maverick' => tr.homeBlurbMaverick,
+    'detective' => tr.homeBlurbDetective,
+    'sweeper' => tr.homeBlurbSweeper,
+    'wildcard' => tr.homeBlurbWildcard,
+    'gambler' => tr.homeBlurbGambler,
+    _ => '',
+  };
 }
 
 const analyst = Playstyle(
   'analyst',
-  'analyst',
   'microscope',
   Behaviour.maximiser,
   Behaviour.prober,
-  'plays the best splits all game, and spends a guess to split the last words '
-      'when it must',
 );
 const maverick = Playstyle(
-  'maverick',
   'maverick',
   'chess-knight',
   Behaviour.maximiser,
   Behaviour.closer,
-  'plays the best splits early, then goes for the word as soon as one fits',
 );
 const detective = Playstyle(
-  'detective',
   'detective',
   'zoom-question',
   Behaviour.eliminator,
   Behaviour.prober,
-  'clears letters first, then splits the last candidates before committing',
 );
 const sweeper = Playstyle(
-  'sweeper',
   'sweeper',
   'trash-x',
   Behaviour.eliminator,
   Behaviour.closer,
-  'clears letters first, then goes straight for the word',
 );
 const wildcard = Playstyle(
-  'wildcard',
   'wildcard',
   'cards',
   Behaviour.gambler,
   Behaviour.prober,
-  'gambles on the first turns, then settles into proper splits',
 );
 const gambler = Playstyle(
-  'gambler',
   'gambler',
   'dice-5',
   Behaviour.gambler,
   Behaviour.closer,
-  'gambles on the first turns and goes all in for the word',
 );
 
 /// Every playstyle, in the order of its grid: the early habit down, the end

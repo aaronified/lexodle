@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'app_log.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// Half the width, in degrees of longitude, of the map around a place of this
 /// [kind]: a river or a city needs a close view, a country or a sea a wide one.
@@ -137,7 +138,7 @@ class PlaceMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Semantics(
-      label: 'map: $name',
+      label: tr.sharedMapOf(name),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

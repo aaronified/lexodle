@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'review_plots.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The plot of a guess in a [CalcSpec]: the outcomes it could give (the one
 /// that gains least first), the column the answer landed in (when it is known),
@@ -101,9 +102,9 @@ class CalcBody extends StatelessWidget {
           style: const TextStyle(fontSize: 13, height: 1.5),
         ),
         if (spec.rows.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.only(top: 14, bottom: 6),
-            child: Caption('the numbers'),
+          Padding(
+            padding: const EdgeInsets.only(top: 14, bottom: 6),
+            child: Caption(tr.learnTheNumbers),
           ),
           for (final (a, b) in spec.rows) line(a, b),
         ],
@@ -120,9 +121,9 @@ class CalcBody extends StatelessWidget {
             ),
           ),
         if (spec.plot != null) ...[
-          const Padding(
-            padding: EdgeInsets.only(top: 14, bottom: 6),
-            child: Caption('the plot'),
+          Padding(
+            padding: const EdgeInsets.only(top: 14, bottom: 6),
+            child: Caption(tr.learnThePlot),
           ),
           InteractiveGainPlot(spec.plot!),
         ],
@@ -155,7 +156,7 @@ class CalcDot extends StatelessWidget {
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     return Semantics(
       button: true,
-      label: 'explain',
+      label: tr.sharedExplain,
       excludeSemantics: true,
       child: InkResponse(
         onTap: () => showCalc(context, spec),
@@ -220,16 +221,17 @@ class _InteractiveGainPlotState extends State<InteractiveGainPlot> {
     final c = Theme.of(context).colorScheme;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     final i = _at;
-    String readout = 'tap or hover a column: its chance, its bits and its size';
+    var readout = tr.learnPlotTap;
     if (i != null && i < s.outcomes.length) {
       final o = s.outcomes[i];
       final n = s.sizes != null && i < s.sizes!.length ? s.sizes![i] : null;
-      readout =
-          '${n == null ? '' : '$n ${n == 1 ? 'word' : 'words'} · '}'
-          'chance ${(o.chance * 100).toStringAsFixed(o.chance < .01 ? 2 : 1)}% · '
-          'gains ${o.gain.toStringAsFixed(2)} bits'
-          '${i == s.landed ? ' · where the answer fell' : ''}'
-          ' · ${o.gain > s.expected + 1e-9 ? 'more' : 'less'} than expected';
+      final say = i == s.landed ? tr.learnPlotLanded : tr.learnPlotReadout;
+      final line = say(
+        (o.chance * 100).toStringAsFixed(o.chance < .01 ? 2 : 1),
+        o.gain.toStringAsFixed(2),
+        o.gain > s.expected + 1e-9 ? 'yes' : 'no',
+      );
+      readout = n == null ? line : tr.learnPlotWords(n, line);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,10 +262,7 @@ class _InteractiveGainPlotState extends State<InteractiveGainPlot> {
         ),
         const SizedBox(height: 4),
         Text(
-          'each column is one outcome: as wide as its chance, as tall as the '
-          'bits it gains. the area under them is H, the expected gain '
-          '(dashed). the yellow line splits the chance in half, where luck is 0. '
-          'green columns gain more than expected.',
+          tr.learnPlotCaption,
           style: TextStyle(fontSize: captionSize, height: 1.5, color: dim),
         ),
       ],

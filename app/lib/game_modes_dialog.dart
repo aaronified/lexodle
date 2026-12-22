@@ -4,7 +4,7 @@ import 'difficulty.dart';
 import 'equations.dart';
 import 'geography.dart';
 import 'main.dart';
-import 'mode_settings_page.dart' show shareSlider, showDailyInfo;
+import 'mode_settings_page.dart' show helperName, shareSlider, showDailyInfo;
 import 'page_sheet.dart';
 import 'app_log.dart';
 import 'modes.dart';
@@ -13,6 +13,7 @@ import 'stepper_choice.dart';
 import 'store.dart' show Helper;
 import 'ui.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// The game modes popup, a sheet like settings: mode, how often the words share
 /// letters, difficulty (tries and word length), how the word is drawn, the
@@ -76,10 +77,10 @@ class _GameModesDialogState extends State<GameModesDialog> {
   /// The modes' descriptions on one line each, so the mode box fits one
   /// line at 360 dp; the tries the multi modes add are in them.
   static String _sub(GameMode m) => switch (m) {
-    GameMode.quartet => 'four at once · +${m.extraTries} tries',
-    GameMode.relay => 'four in turn · +${m.extraTries} tries',
-    GameMode.lockdown => 'right places lock · lose hearts',
-    GameMode.mastermind => 'the word dodges · no limit',
+    GameMode.quartet => tr.homeShortQuartet(m.extraTries),
+    GameMode.relay => tr.homeShortRelay(m.extraTries),
+    GameMode.lockdown => tr.homeShortLockdown,
+    GameMode.mastermind => tr.homeShortMastermind,
     _ => m.sub,
   };
 
@@ -90,11 +91,11 @@ class _GameModesDialogState extends State<GameModesDialog> {
     // a sheet like settings and mode settings, attached to the bottom; what
     // the daily always uses is behind the info button, as on mode settings
     return PageSheet(
-      title: 'game modes',
+      title: tr.homeGameModes,
       trailing: [
         IconButton(
           key: const ValueKey('modes-daily-info'),
-          tooltip: 'what the daily uses',
+          tooltip: tr.homeDailyUses,
           icon: TablerIcon('info-circle', size: 24, color: c.onSurface),
           onPressed: () => showDailyInfo(context),
         ),
@@ -121,7 +122,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
               StepperChoice<GameMode>(
                 key: const ValueKey('mode-stepper'),
                 inside: true,
-                semanticLabel: 'mode',
+                semanticLabel: tr.homeMode,
                 items: [
                   for (final m in GameMode.loopFor(appState.lang))
                     (m, m.label, _sub(m)),
@@ -144,11 +145,11 @@ class _GameModesDialogState extends State<GameModesDialog> {
                 StepperChoice<bool>(
                   key: const ValueKey('largest-choice'),
                   compact: true,
-                  caption: 'pool choice',
-                  semanticLabel: 'pool choice',
-                  items: const [
-                    (false, 'random', 'bigger pools likelier'),
-                    (true, 'largest', 'always the biggest pool'),
+                  caption: tr.homePoolChoice,
+                  semanticLabel: tr.homePoolChoice,
+                  items: [
+                    (false, tr.homePoolRandom, tr.homePoolRandomSub),
+                    (true, tr.homePoolLargest, tr.homePoolLargestSub),
                   ],
                   selected: appState.mastermindLargest,
                   onChanged: (on) => appState.setup(mastermindLargest: on),
@@ -176,7 +177,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
                   onPressed: mode == GameMode.themed && _theme != 'geography'
                       ? null
                       : () => _go(context, Routes.play),
-                  child: const Text('play'),
+                  child: Text(tr.homePlay),
                 ),
               ),
             ],
@@ -203,12 +204,12 @@ class _GameModesDialogState extends State<GameModesDialog> {
     ),
     inside: true,
     narrow: true,
-    caption: 'word draw',
-    semanticLabel: 'word draw',
+    caption: tr.homeWordDraw,
+    semanticLabel: tr.homeWordDraw,
     items: mode == GameMode.themed
-        ? const [
-            (Draw.sigmoid, 'well known', null),
-            (Draw.equal, 'all places', null),
+        ? [
+            (Draw.sigmoid, tr.homeDrawWellKnown, null),
+            (Draw.equal, tr.homeDrawAllPlaces, null),
           ]
         : [for (final d in Draw.values) (d, d.label, null)],
     selected: mode == GameMode.themed && appState.draw == Draw.frequency
@@ -226,9 +227,9 @@ class _GameModesDialogState extends State<GameModesDialog> {
         key: const ValueKey('assist-choice'),
         inside: true,
         narrow: true,
-        caption: 'colour logic',
-        semanticLabel: 'colour logic',
-        items: const [(true, 'on', null), (false, 'off', null)],
+        caption: tr.homeColourLogic,
+        semanticLabel: tr.homeColourLogic,
+        items: [(true, tr.settingsOn, null), (false, tr.settingsOff, null)],
         selected: appState.blindAssist,
         onChanged: (on) => appState.setup(blindAssist: on),
       );
@@ -244,10 +245,10 @@ class _GameModesDialogState extends State<GameModesDialog> {
             key: const ValueKey('helper-stepper'),
             inside: true,
             narrow: true,
-            caption: 'helper',
+            caption: tr.homeHelper,
             off: off,
-            semanticLabel: off ? 'helper, classic and lockdown only' : 'helper',
-            items: [for (final h in Helper.values) (h, h.label, null)],
+            semanticLabel: off ? tr.homeHelperSpoken : tr.homeHelper,
+            items: [for (final h in Helper.values) (h, helperName(h), null)],
             selected: appState.helper,
             onChanged: (h) => appState.setup(helper: h),
           ),
@@ -311,7 +312,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
           tries: appState.hearts,
           levels: [for (final (name, n) in lockdownHearts) (name, n)],
           unit: ('heart', 'hearts'),
-          extra: '$lockdownTries tries, ',
+          extra: tr.homeExtraTries(lockdownTries),
           length: length,
           lengths: lang.lengths,
           available: lang.counts[length],

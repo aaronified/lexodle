@@ -12,6 +12,7 @@ import 'today_prefs.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
+import 'l10n/tr.dart';
 
 /// Opens the sheet where the player chooses their dailies: one row per game
 /// mode with a daily, a switch that shows or hides it on Today, a handle to put
@@ -69,7 +70,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'choose your dailies',
+                    tr.homeChooseDailies,
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -77,7 +78,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'close',
+                  tooltip: tr.gameClose,
                   icon: const Icon(Icons.close),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -92,7 +93,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(19, 0, 19, 12),
                     child: Text(
-                      'a hidden daily keeps its streak.',
+                      tr.homeHiddenKeeps,
                       style: text.bodySmall?.copyWith(
                         fontSize: 13,
                         height: 1.6,
@@ -100,9 +101,9 @@ class _ChooseDailiesSheet extends StatelessWidget {
                       ),
                     ),
                   ),
-                  caption('sort today by'),
+                  caption(tr.homeSortTodayBy),
                   _sortControl(),
-                  caption('dailies'),
+                  caption(tr.homeDailies),
                   ReorderableListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -201,17 +202,16 @@ class _ChooseDailiesSheet extends StatelessWidget {
     final open = isOpen(m, level);
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     final on = chosen.contains(m);
-    final tail = streak > 0 ? ' · streak $streak' : '';
     // the mode's line is of free play: a daily has its tries (the mastermind
     // has no limit in free play, and 6 tries in its daily)
     final about = m.endless
-        ? '${m.sub.split(' · ').first} · ${dailyTriesOf(m)} tries'
+        ? '${m.sub.split(' · ').first} · ${tr.homeTries(dailyTriesOf(m))}'
         : m.sub;
     final sub = !open
-        ? '$about · not open yet'
+        ? tr.homeNotOpenYet(about)
         : on
-        ? '$about$tail'
-        : 'hidden$tail';
+        ? (streak > 0 ? tr.homeWithStreak(about, streak) : about)
+        : (streak > 0 ? tr.homeHiddenStreak(streak) : tr.homeHidden);
     final play = this.play;
     final first = index == 0;
     final last = index == count - 1;
@@ -240,7 +240,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
             ReorderableDragStartListener(
               index: index,
               child: Semantics(
-                label: 'move ${m.label}',
+                label: tr.homeMoveMode(m.label),
                 child: SizedBox(
                   width: 32,
                   height: 40,
@@ -271,9 +271,9 @@ class _ChooseDailiesSheet extends StatelessWidget {
             TextButton(
               key: ValueKey('daily-play-${m.name}'),
               onPressed: () => _play(context, play, m),
-              child: const Text(
-                'play ›',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              child: Text(
+                tr.homePlayArrow,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           if (open)
@@ -311,7 +311,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
   }) {
     try {
       if (!on && chosen.length <= 1) {
-        showToast(context, 'keep at least one daily');
+        showToast(context, tr.homeKeepOne);
         return;
       }
       appState.chooseDaily(appState.lang, m, on: on);

@@ -7,15 +7,16 @@ import 'daily.dart';
 import 'main.dart';
 import 'modes.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The line about the tries (or hearts) of a daily in [mode], true for each
 /// mode from the daily's own rules.
 String dailyIntroTries(GameMode mode) {
   switch (mode) {
     case GameMode.lockdown:
-      return '$lockdownTries tries and $dailyHearts hearts.';
+      return tr.homeIntroTriesHearts(lockdownTries, dailyHearts);
     default:
-      return '${dailyTriesOf(mode)} tries.';
+      return tr.homeIntroTries(dailyTriesOf(mode));
   }
 }
 
@@ -34,6 +35,8 @@ Future<void> maybeShowDailyIntro(
     await showModalBottomSheet<void>(
       context: context,
       sheetAnimationStyle: sheetMotion(context),
+      // a long language with large text needs the height, and then scrolls
+      isScrollControlled: true,
       builder: (_) => _DailyIntro(mode: mode),
     );
     onClosed?.call();
@@ -50,22 +53,22 @@ class _DailyIntro extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final lines = [
-      'one word a day, the same for everyone.',
-      'it changes at ${dailyChangeTime()} your time (midnight in india).',
+      tr.homeIntroSame,
+      tr.homeIntroChange(dailyChangeTime()),
       dailyIntroTries(mode),
-      'it is logged: it counts for your streak and your history.',
+      tr.homeIntroLogged,
     ];
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(19, 16, 19, 16),
         child: Column(
           key: const ValueKey('daily-intro'),
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'your first daily',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              tr.homeFirstDaily,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             for (final l in lines)
@@ -78,7 +81,7 @@ class _DailyIntro extends StatelessWidget {
               ),
             const SizedBox(height: 6),
             Text(
-              'just want to practise? use free play on today instead.',
+              tr.homeIntroPractise,
               style: TextStyle(
                 fontSize: captionSize,
                 height: 1.5,
@@ -89,7 +92,7 @@ class _DailyIntro extends StatelessWidget {
             FilledButton(
               key: const ValueKey('daily-intro-ok'),
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('got it'),
+              child: Text(tr.gameGotIt),
             ),
           ],
         ),

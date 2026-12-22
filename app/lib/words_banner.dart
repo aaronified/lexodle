@@ -6,6 +6,7 @@ import 'store.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
+import 'l10n/tr.dart';
 
 /// The next trophy of the achievement [id] for a count of [n]: the first level
 /// whose target is above [n] (the "every word" level has no number, so it is
@@ -45,9 +46,7 @@ class WordsBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
-    final line = list == 'saved'
-        ? 'the words you chose to keep'
-        : 'every word you win is added here';
+    final saved = list == 'saved';
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     return TonalCard(
       key: ValueKey('words-banner-$list'),
@@ -60,7 +59,7 @@ class WordsBanner extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '$n ${n == 1 ? 'word' : 'words'} $list',
+                  saved ? tr.homeBannerSaved(n) : tr.homeBannerCollected(n),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -72,7 +71,7 @@ class WordsBanner extends StatelessWidget {
                 height: 48,
                 child: IconButton(
                   key: const ValueKey('words-banner-dismiss'),
-                  tooltip: 'dismiss',
+                  tooltip: tr.homeDismiss,
                   padding: EdgeInsets.zero,
                   onPressed: () {
                     try {
@@ -87,7 +86,9 @@ class WordsBanner extends StatelessWidget {
             ],
           ),
           Text(
-            '$line · next trophy at $target',
+            saved
+                ? tr.homeBannerSavedLine(target)
+                : tr.homeBannerCollectedLine(target),
             style: TextStyle(fontSize: captionSize, color: dim),
           ),
           const SizedBox(height: 12),

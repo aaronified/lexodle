@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'history.dart';
+import 'l10n/tr.dart';
 import 'playstyle.dart';
 import 'ui.dart';
 
@@ -28,7 +29,7 @@ void showBehaviourPopup(
   );
   showHairlineDialog<void>(
     context,
-    title: b?.label ?? 'not counted',
+    title: b?.label ?? tr.reviewNotCounted,
     titleColor: b == null ? null : behaviourColor(c, b.label),
     leading: b == null
         ? null
@@ -46,21 +47,24 @@ void showBehaviourPopup(
       if (phase != null && phase != Phase.middle) ...[
         const SizedBox(height: 6),
         Text(
-          '${phase.name} game: ${_phaseRule(phase)}. this guess had '
-          '${row.before} ${row.before == 1 ? 'word' : 'words'} possible and '
-          '${row.greens} ${row.greens == 1 ? 'right place' : 'right places'}.',
+          tr.reviewPhaseLine(
+            phase.name,
+            _phaseRule(phase),
+            row.before,
+            row.greens,
+          ),
           style: dim,
         ),
       ],
       if (b != null) ...[
-        sub('the calculation'),
+        sub(tr.reviewTheCalculation),
         Text(
           _calculation(b, row),
           key: const ValueKey('behaviour-calc'),
           style: body,
         ),
         const SizedBox(height: 4),
-        Text('counted when ${b.rule}.', style: dim),
+        Text(tr.reviewCountedWhen(b.rule), style: dim),
       ],
     ],
   );
@@ -69,38 +73,32 @@ void showBehaviourPopup(
 String _pct(double v) => v < 10 ? '${v.toStringAsFixed(1)}%' : '${v.round()}%';
 
 String _phaseRule(Phase p) => p == Phase.early
-    ? '$earlyFrom or more words possible'
-    : '$endUpTo or fewer words possible, or $endGreens or more right places';
+    ? tr.reviewPhaseEarly(earlyFrom)
+    : tr.reviewPhaseEnd(endUpTo, endGreens);
 
 /// The numbers of [row] against the rule of [b].
 String _calculation(Behaviour b, GuessRow row) => switch (b) {
-  Behaviour.gambler =>
-    'risk = ${row.risk?.round() ?? '–'}. counted when $gamblerRisk or more.',
-  Behaviour.maximiser =>
-    'rank = the share of the guesses scored that gain more than this one = '
-        '${row.rank == null ? '–' : _pct(row.rank!)}. counted when '
-        '$topRank% or less.',
-  Behaviour.eliminator =>
-    'new letters = letters of the guess never used before = ${row.fresh}. '
-        'counted when $freshLetters or more, and the guess is neither a '
-        'gambler nor a maximiser.',
-  Behaviour.closer =>
-    'the guess ${row.fits ? 'fits' : 'does not fit'} the '
-        '${row.before} words still possible. counted when it fits.',
-  Behaviour.prober =>
-    'the guess does not fit the ${row.before} words still possible, and its '
-        'rank is ${row.rank == null ? '–' : _pct(row.rank!)}. counted when '
-        '$topRank% or less and 3 or more words are left.',
+  Behaviour.gambler => tr.reviewCalcGambler(
+    '${row.risk?.round() ?? '–'}',
+    gamblerRisk,
+  ),
+  Behaviour.maximiser => tr.reviewCalcMaximiser(
+    row.rank == null ? '–' : _pct(row.rank!),
+    topRank,
+  ),
+  Behaviour.eliminator => tr.reviewCalcEliminator(row.fresh, freshLetters),
+  Behaviour.closer => tr.reviewCalcCloser(row.fits ? 'yes' : 'no', row.before),
+  Behaviour.prober => tr.reviewCalcProber(
+    row.before,
+    row.rank == null ? '–' : _pct(row.rank!),
+    topRank,
+  ),
 };
 
 /// Why a guess was counted as no type.
 String _whyNot(GuessRow row, Phase? phase) => switch (phase) {
-  null => 'with one word left there was nothing to choose.',
-  Phase.middle =>
-    'between $endUpTo and $earlyFrom words possible, with fewer than '
-        '$endGreens right places, guesses are not counted: the middle game is where '
-        'the early habit hands over to the end habit.',
-  Phase.early =>
-    'it did not meet the rule of a gambler, a maximiser or an eliminator.',
-  Phase.end => 'it did not meet the rule of a closer or a prober.',
+  null => tr.reviewWhyOneWord,
+  Phase.middle => tr.reviewWhyMiddle(endUpTo, earlyFrom, endGreens),
+  Phase.early => tr.reviewWhyEarly,
+  Phase.end => tr.reviewWhyEnd,
 };

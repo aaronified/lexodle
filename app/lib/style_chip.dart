@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'main.dart';
 import 'playstyle.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The home page's playstyle, read from the last 100 games, as a square button
 /// like the ones beside it: the playstyle's icon in a box. Its name is the
@@ -32,11 +33,10 @@ class StyleChip extends StatelessWidget {
     final games = appState.history.recent(mode, 100, appState.lang).length;
     final progress = '$games/$minRatedGames';
     final tip = !hasPlaystyle(mode)
-        ? 'playstyle: ${mode.label} has none'
+        ? tr.homeStyleNone(mode.label)
         : p == null
-        ? 'playstyle: play $minRatedGames ${mode.label} games to be given one '
-              '($progress)'
-        : 'playstyle: ${p.name}. ${p.blurb}';
+        ? tr.homeStylePlay(minRatedGames, mode.label, progress)
+        : tr.homeStyleTip(p.name, p.blurb);
     return Tooltip(
       message: tip,
       child: Semantics(
@@ -44,8 +44,8 @@ class StyleChip extends StatelessWidget {
         container: true,
         excludeSemantics: true,
         label: p == null
-            ? 'playstyle: not rated yet, $progress games'
-            : 'playstyle: ${p.name}',
+            ? tr.homeStyleSpokenNone(progress)
+            : tr.homeStyleSpoken(p.name),
         child: OutlinedButton(
           key: const ValueKey('style-chip'),
           style: OutlinedButton.styleFrom(

@@ -18,6 +18,7 @@ import 'tonal.dart';
 import 'language_picker.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
+import 'l10n/tr.dart';
 
 /// Where one chosen daily stands today.
 enum _State { progress, fresh, solved, lost }
@@ -72,7 +73,7 @@ String _untilNext() {
       const Duration(days: 1) -
       Duration(hours: now.hour, minutes: now.minute, seconds: now.second);
   final m = left.inMinutes + (left.inSeconds % 60 == 0 ? 0 : 1);
-  return '${m ~/ 60}h ${m % 60}m';
+  return tr.homeHoursMinutes(m ~/ 60, m % 60);
 }
 
 /// The first of the player's dailies in [lang] not done on [today] (not
@@ -238,7 +239,7 @@ class TodayPage extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '$done of ${rows.length}',
+                                  tr.homeCountOf(done, rows.length),
                                   key: const ValueKey('today-count'),
                                   style: const TextStyle(
                                     fontSize: 28,
@@ -247,9 +248,7 @@ class TodayPage extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  rows.length == 1
-                                      ? 'daily solved today'
-                                      : 'dailies solved today',
+                                  tr.homeSolvedToday(rows.length),
                                   style: TextStyle(fontSize: 13, color: dim),
                                 ),
                               ],
@@ -261,7 +260,7 @@ class TodayPage extends StatelessWidget {
                                 context,
                                 key: const ValueKey('today-choose'),
                                 icon: 'adjustments-horizontal',
-                                label: 'choose, sort and more dailies',
+                                label: tr.homeChooseSort,
                                 selected: false,
                                 onTap: () => _choose(context),
                               ),
@@ -273,7 +272,7 @@ class TodayPage extends StatelessWidget {
                               context,
                               key: const ValueKey('today-view-list'),
                               icon: 'list',
-                              label: 'list',
+                              label: tr.homeList,
                               selected: !appState.todayTiles,
                               onTap: () => appState.setTodayTiles(false),
                             ),
@@ -281,7 +280,7 @@ class TodayPage extends StatelessWidget {
                               context,
                               key: const ValueKey('today-view-tiles'),
                               icon: 'layout-grid',
-                              label: 'tiles',
+                              label: tr.homeTiles2,
                               selected: appState.todayTiles,
                               onTap: () => appState.setTodayTiles(true),
                             ),
@@ -291,7 +290,7 @@ class TodayPage extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Expanded(child: SectionLabel('your dailies')),
+                          Expanded(child: SectionLabel(tr.homeYourDailies)),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(2, 28, 2, 8),
                             child: Text(
@@ -319,7 +318,7 @@ class TodayPage extends StatelessWidget {
                         const SizedBox(height: 16),
                         Center(
                           child: Text(
-                            'all done · the next dailies open in ${_untilNext()}',
+                            tr.homeAllDone(_untilNext()),
                             key: const ValueKey('today-all-done'),
                             style: TextStyle(fontSize: captionSize, color: dim),
                           ),
@@ -496,7 +495,7 @@ class TodayPage extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   look.lost && r.streakEnded
-                      ? '${look.stateText} · streak ended'
+                      ? tr.homeLostStreak(look.stateText)
                       : look.stateText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -550,11 +549,13 @@ class TodayPage extends StatelessWidget {
       dim: dim,
       lost: r.state == _State.lost,
       stateText: switch (r.state) {
-        _State.fresh => 'not started',
-        _State.progress => '${r.tries ?? 0} of ${dailyTriesOf(m)} tries',
+        _State.fresh => tr.homeNotStarted,
+        _State.progress => tr.homeTriesOf(r.tries ?? 0, dailyTriesOf(m)),
         _State.solved =>
-          r.tries == null || r.tries == 0 ? 'solved' : 'solved in ${r.tries}',
-        _State.lost => 'missed',
+          r.tries == null || r.tries == 0
+              ? tr.gameSolved
+              : tr.gameSolvedIn(r.tries!),
+        _State.lost => tr.homeMissed,
       },
       flame: switch (r.state) {
         _State.solved => c.secondary,
@@ -562,9 +563,9 @@ class TodayPage extends StatelessWidget {
         _ => dim,
       },
       verb: switch (r.state) {
-        _State.fresh => 'play',
-        _State.progress => 'continue',
-        _ => 'view',
+        _State.fresh => tr.homePlay,
+        _State.progress => tr.homeContinue,
+        _ => tr.homeView,
       },
     );
   }
@@ -641,7 +642,7 @@ class TodayPage extends StatelessWidget {
           ),
           if (look.lost && r.streakEnded)
             Text(
-              ' · streak ended',
+              ' · ${tr.homeStreakEnded}',
               style: TextStyle(fontSize: 13, color: look.dim),
             )
           else if (!look.lost)
@@ -674,13 +675,13 @@ class TodayPage extends StatelessWidget {
 
   /// Where a tap on the card of [s] goes, and the verb it carries.
   static String _verb(LadderStep s) => switch (s.name) {
-    'skill, luck and risk' => 'got it ›',
-    'achievements' => 'see them ›',
-    'your numbers' => 'see it ›',
-    'every mode' => 'got it ›',
-    'my words' => 'open it ›',
-    'learn' => 'try it ›',
-    _ => s.mode != null ? 'how it works ›' : 'try it ›',
+    'skill, luck and risk' => tr.homeGotItArrow,
+    'achievements' => tr.homeSeeThem,
+    'your numbers' => tr.homeSeeIt,
+    'every mode' => tr.homeGotItArrow,
+    'my words' => tr.homeOpenIt,
+    'learn' => tr.homeTryIt,
+    _ => s.mode != null ? tr.homeHowItWorks : tr.homeTryIt,
   };
 
   Future<void> _go(BuildContext context, LadderStep s) async {
@@ -739,14 +740,14 @@ class TodayPage extends StatelessWidget {
                   color: c.surface,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
-                  'new',
-                  style: TextStyle(fontSize: captionSize),
+                child: Text(
+                  tr.homeNew,
+                  style: const TextStyle(fontSize: captionSize),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                s.name,
+                s.title,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -754,7 +755,7 @@ class TodayPage extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                s.note,
+                s.text,
                 style: TextStyle(fontSize: captionSize, color: dim),
               ),
               const SizedBox(height: 8),
@@ -842,7 +843,7 @@ class TodayPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'more opens as you play',
+              tr.homeMoreOpens,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -851,8 +852,7 @@ class TodayPage extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'lexodle starts small and opens a game at a time. each one gets '
-              'a card here when it opens.',
+              tr.homeStartsSmall,
               style: TextStyle(fontSize: captionSize, height: 1.5, color: soft),
             ),
             const SizedBox(height: 10),
@@ -866,7 +866,7 @@ class TodayPage extends StatelessWidget {
                       width: 62,
                       child: Text(
                         i == 0
-                            ? '${lines[i].$1} game${lines[i].$1 == 1 ? '' : 's'}'
+                            ? tr.settingsGames(lines[i].$1)
                             : '${lines[i].$1}',
                         style: TextStyle(fontSize: captionSize, color: soft),
                       ),
@@ -899,12 +899,12 @@ class TodayPage extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'show everything now',
+                        tr.homeShowEverything,
                         style: TextStyle(fontSize: 14, color: fg),
                       ),
                     ),
                     Semantics(
-                      label: 'show everything now',
+                      label: tr.homeShowEverything,
                       child: Switch(
                         key: const ValueKey('today-show-everything'),
                         value: appState.showEverything,
@@ -942,8 +942,8 @@ class TodayPage extends StatelessWidget {
               Expanded(
                 child: ChoiceSlider<GameMode>(
                   id: 'free-play',
-                  title: 'free play',
-                  caption: 'free play',
+                  title: tr.homeFreePlay,
+                  caption: tr.homeFreePlay,
                   float: true,
                   compact: true,
                   items: [

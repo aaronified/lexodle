@@ -9,6 +9,7 @@ import 'page_sheet.dart';
 import 'routes.dart';
 
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// One package (or bundled thing) and the licence texts that name it.
 class PackageLicence {
@@ -147,7 +148,7 @@ class _LicencesPageState extends State<LicencesPage> {
       if (shown.isEmpty) {
         return Center(
           child: Text(
-            'no licence matches "$_query"',
+            tr.homeNoLicence(_query),
             key: const ValueKey('licences-empty'),
             style: dim,
           ),
@@ -257,7 +258,7 @@ class _LicencesPageState extends State<LicencesPage> {
     );
 
     return PageSheet(
-      title: 'about and licences',
+      title: tr.settingsAboutLicences,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -276,7 +277,7 @@ class _LicencesPageState extends State<LicencesPage> {
               key: const ValueKey('licences-search'),
               controller: _search,
               decoration: InputDecoration(
-                hintText: 'search the licences',
+                hintText: tr.homeSearchLicences,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _query.isEmpty
                     ? null
@@ -297,7 +298,7 @@ class _LicencesPageState extends State<LicencesPage> {
             padding: const EdgeInsets.fromLTRB(19, 0, 19, 4),
             child: Text(
               _all == null
-                  ? 'reading the licences…'
+                  ? tr.homeReadingLicences
                   : '${shown.length} of ${_all!.length}',
               key: const ValueKey('licences-count'),
               style: dim,

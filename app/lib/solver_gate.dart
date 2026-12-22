@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
+import 'l10n/tr.dart';
 import 'main.dart';
 import 'modes.dart';
 
@@ -20,7 +21,7 @@ class SolverGate {
   const SolverGate._();
 
   /// What a stopped solver says instead of its words.
-  static const message = 'a game in progress has this guess. finish it first.';
+  static String get message => tr.reviewSolverGate;
 
   /// The guesses of every game on this device that is not finished: the free
   /// games kept under `p|language|mode|length|tries`, the games opened
