@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'app_log.dart';
 import 'page_sheet.dart';
 import 'update_check.dart' show appVersion;
+import 'l10n/tr.dart';
 
 /// Whether the first start of a new version shows what changed. The tests turn
 /// it off (see test/flutter_test_config.dart): the release workflow fills the
@@ -21,7 +22,7 @@ List<String> parseChangelog(String raw) => [
 ];
 
 /// What "what's new" says when this build carries no list of changes.
-const noChangelogText = 'no list of changes comes with this build';
+String get noChangelogText => tr.helpNewsNone;
 
 Future<List<String>> loadChangelog() async {
   try {
@@ -50,7 +51,7 @@ class ChangelogSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return PageSheet(
       // the web app is built from main, which can be ahead of [appVersion]
-      title: kIsWeb ? "what's new" : 'new in $appVersion',
+      title: kIsWeb ? tr.helpNewsTitle : tr.helpNewsIn(appVersion),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(19, 8, 19, 32),
         children: [

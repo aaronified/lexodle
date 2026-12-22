@@ -8,6 +8,26 @@ import 'routes.dart';
 import 'settings_button.dart';
 import 'ui.dart';
 import 'wiki_links.dart';
+import 'l10n/tr.dart';
+
+/// The sentence [message] gives for [word], with the word in [style], wherever
+/// the language puts it.
+TextSpan _marked(
+  String Function(String word) message,
+  String word,
+  TextStyle style,
+) {
+  const mark = '\u0001';
+  final parts = message(mark).split(mark);
+  return TextSpan(
+    children: [
+      for (final (i, part) in parts.indexed) ...[
+        if (i > 0) TextSpan(text: word, style: style),
+        TextSpan(text: part),
+      ],
+    ],
+  );
+}
 
 /// How to play, kept short: the rule, the colours, the blanks and the cursor,
 /// hints, the timer and streaks, and the one line of maths (every guess gains bits; skill, luck and risk). Anyone
@@ -41,17 +61,13 @@ class HowToPage extends StatelessWidget {
     Widget colours() {
       const guess = 'weary';
       final marks = evaluate('wheel', guess);
-      Widget line(int at, String note) => Padding(
+      Widget line(int at, String Function(String letter) note) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: guess[at],
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              TextSpan(text: ' $note'),
-            ],
+          _marked(
+            note,
+            guess[at],
+            const TextStyle(fontWeight: FontWeight.bold),
           ),
           style: const TextStyle(height: 1.4),
         ),
@@ -72,9 +88,9 @@ class HowToPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            line(0, 'is in the word and in the correct spot.'),
-            line(1, 'is in the word but in the wrong spot.'),
-            line(2, 'is not in the word in any spot.'),
+            line(0, tr.helpInRight),
+            line(1, tr.helpInWrong),
+            line(2, tr.helpNotIn),
           ],
         ),
       );
@@ -85,18 +101,14 @@ class HowToPage extends StatelessWidget {
       child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
     );
 
-    /// A name in the accent, then what it is.
-    Widget term(String name, String what) => Padding(
+    /// A sentence with its name, at the start, in the accent.
+    Widget term(String name, String Function(String term) what) => Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: name,
-              style: TextStyle(fontWeight: FontWeight.bold, color: c.primary),
-            ),
-            TextSpan(text: ' $what'),
-          ],
+        _marked(
+          what,
+          name,
+          TextStyle(fontWeight: FontWeight.bold, color: c.primary),
         ),
         style: const TextStyle(fontSize: 13, height: 1.4),
       ),
@@ -114,65 +126,45 @@ class HowToPage extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(19, 0, 19, 32),
                     children: [
-                      const Text(
-                        'how to play',
-                        style: TextStyle(
+                      Text(
+                        tr.helpHowToPlay,
+                        style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'guess the word in as many tries as your difficulty '
-                        'allows.',
-                        style: TextStyle(fontSize: 16, height: 1.4),
+                      Text(
+                        tr.helpGuessInTries,
+                        style: const TextStyle(fontSize: 16, height: 1.4),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'every guess must be a real word of the right length.',
-                        style: TextStyle(height: 1.4),
+                      Text(
+                        tr.helpRightLength,
+                        style: const TextStyle(height: 1.4),
                       ),
                       const SizedBox(height: 18),
-                      heading('the colours'),
+                      heading(tr.helpHeadColours),
                       colours(),
-                      Text(
-                        'the examples are in english; every language plays the '
-                        'same.',
-                        style: dim,
-                      ),
+                      Text(tr.helpExamplesEnglish, style: dim),
                       const SizedBox(height: 22),
-                      heading('blanks, the cursor and locks'),
+                      heading(tr.helpHeadBlanks),
                       const HowToTry(),
                       const SizedBox(height: 4),
                       const Divider(),
                       const SizedBox(height: 14),
-                      heading('hints, the timer and streaks'),
-                      term(
-                        'hints',
-                        'open after your first game. hold one to buy it, the '
-                            'first is free. mastermind has none.',
-                      ),
-                      term(
-                        'lex',
-                        'pays for hints. achievement medals earn it. a game '
-                            'with a hint pays no lex.',
-                      ),
-                      term(
-                        'timer',
-                        'runs from your first letter to the end of the game. '
-                            'it pauses when you leave the app.',
-                      ),
-                      term(
-                        'streak',
-                        'counts the days in a row you solve a daily, for each '
-                            'mode and language. a hint keeps it.',
-                      ),
+                      heading(tr.helpHeadHints),
+                      term(tr.helpTermHints, tr.helpHintsWhat),
+                      // lex is the currency's name in every language
+                      term('lex', tr.helpLexWhat),
+                      term(tr.helpTermTimer, tr.helpTimerWhat),
+                      term(tr.helpTermStreak, tr.helpStreakWhat),
                       const SizedBox(height: 4),
                       const Divider(),
                       const SizedBox(height: 14),
-                      heading('the maths'),
+                      heading(tr.helpHeadMaths),
                       Text(
-                        'every guess gains bits of information',
+                        tr.helpMathsLine,
                         key: const ValueKey('maths-line'),
                         style: TextStyle(
                           fontSize: 16,
@@ -181,27 +173,12 @@ class HowToPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      term(
-                        'skill',
-                        'is the bits a guess was expected to gain, against the best guess.',
-                      ),
-                      term(
-                        'luck',
-                        'is whether the clues gained more or less than usual.',
-                      ),
-                      term(
-                        'risk',
-                        'is how much you gambled on a rare big gain.',
-                      ),
+                      term(tr.helpTermSkill, tr.helpSkillWhat),
+                      term(tr.helpTermLuck, tr.helpLuckWhat),
+                      term(tr.helpTermRisk, tr.helpRiskWhat),
                       const SizedBox(height: 4),
-                      const WikiLink(
-                        WikiPage.skillLuckRisk,
-                        label: 'how skill, luck and risk work',
-                      ),
-                      const WikiLink(
-                        WikiPage.howToPlay,
-                        label: 'everything else, on the wiki',
-                      ),
+                      WikiLink(WikiPage.skillLuckRisk, label: tr.helpSkillLink),
+                      WikiLink(WikiPage.howToPlay, label: tr.helpWikiRest),
                     ],
                   ),
                 ),
@@ -210,7 +187,7 @@ class HowToPage extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(19, 8, 19, 16),
                     child: FilledButton(
                       onPressed: () => startDefaultGame(context),
-                      child: const Text('start playing'),
+                      child: Text(tr.helpStartPlaying),
                     ),
                   ),
               ],
@@ -280,23 +257,14 @@ class _HowToTryState extends State<HowToTry> {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'not sure of a letter? press space (or _) to leave a blank. a '
-            'blank cannot be submitted.',
-            style: TextStyle(height: 1.4),
-          ),
+          Text(tr.helpTryBlank, style: const TextStyle(height: 1.4)),
           const SizedBox(height: 6),
-          const Text(
-            'the outlined tile is the cursor: the next letter goes there. '
-            'tap any tile to move it.',
-            style: TextStyle(height: 1.4),
-          ),
+          Text(tr.helpTryCursor, style: const TextStyle(height: 1.4)),
           const SizedBox(height: 6),
-          const Text(
-            'double tap a tile to lock its letter, again to unlock. a locked '
-            'letter stays for the next guess. try it here.',
-            key: ValueKey('try-lock-note'),
-            style: TextStyle(height: 1.4),
+          Text(
+            tr.helpTryLock,
+            key: const ValueKey('try-lock-note'),
+            style: const TextStyle(height: 1.4),
           ),
           const SizedBox(height: 8),
           Row(
@@ -304,9 +272,13 @@ class _HowToTryState extends State<HowToTry> {
               Expanded(
                 child: Text(
                   at >= 5
-                      ? 'cursor: after the last tile'
-                      : 'cursor on tile ${at + 1}'
-                            '${locked.isEmpty ? '' : ' · locked: ${locked.map((i) => i + 1).join(', ')}'}',
+                      ? tr.helpCursorAfter
+                      : locked.isEmpty
+                      ? tr.helpCursorOn(at + 1)
+                      : tr.helpCursorOnLocked(
+                          at + 1,
+                          locked.map((i) => i + 1).join(', '),
+                        ),
                   key: const ValueKey('try-status'),
                   style: TextStyle(
                     fontSize: captionSize,
@@ -317,7 +289,7 @@ class _HowToTryState extends State<HowToTry> {
               TextButton(
                 key: const ValueKey('try-reset'),
                 onPressed: () => setState(() => _input = _start()),
-                child: const Text('start again'),
+                child: Text(tr.helpStartAgain),
               ),
             ],
           ),

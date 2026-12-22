@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_log.dart';
+import 'l10n/tr.dart';
 
 /// Where donations go. Change these with `tools/make_donate_qr.py`, which draws
 /// the QR code bundled in `assets/donate/upi-qr.svg` from the same two values.
@@ -31,11 +32,12 @@ class DonateSection extends StatefulWidget {
 }
 
 class _DonateSectionState extends State<DonateSection> {
-  String _note = '';
+  // said when shown, so that it follows the language
+  String Function()? _note;
 
   Future<void> _copy() async {
     await Clipboard.setData(const ClipboardData(text: upiId));
-    if (mounted) setState(() => _note = 'copied $upiId');
+    if (mounted) setState(() => _note = () => tr.helpDonateCopied(upiId));
   }
 
   Future<void> _pay() async {
@@ -50,7 +52,7 @@ class _DonateSectionState extends State<DonateSection> {
       );
     }
     if (!ok && mounted) {
-      setState(() => _note = 'no UPI app opened. copy the ID or scan the code');
+      setState(() => _note = () => tr.helpDonateNoApp);
     }
   }
 
@@ -61,7 +63,7 @@ class _DonateSectionState extends State<DonateSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('free, no ads. chip in by UPI if you like it.', style: dim),
+        Text(tr.helpDonateIntro, style: dim),
         const SizedBox(height: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -76,7 +78,7 @@ class _DonateSectionState extends State<DonateSection> {
                 'assets/donate/upi-qr.svg',
                 width: 140,
                 height: 140,
-                semanticsLabel: 'UPI QR code for $upiId',
+                semanticsLabel: tr.helpDonateQr(upiId),
               ),
             ),
             const SizedBox(height: 12),
@@ -91,7 +93,7 @@ class _DonateSectionState extends State<DonateSection> {
                 ),
                 IconButton(
                   key: const ValueKey('donate-copy'),
-                  tooltip: 'copy the UPI ID',
+                  tooltip: tr.helpDonateCopy,
                   onPressed: _copy,
                   icon: const Icon(Icons.copy, size: 18),
                 ),
@@ -107,12 +109,12 @@ class _DonateSectionState extends State<DonateSection> {
               child: FilledButton(
                 key: const ValueKey('donate-pay'),
                 onPressed: _pay,
-                child: const Text('pay with a UPI app'),
+                child: Text(tr.helpDonatePay),
               ),
             ),
-            if (_note.isNotEmpty) ...[
+            if (_note != null) ...[
               const SizedBox(height: 8),
-              Text(_note, key: const ValueKey('donate-note'), style: dim),
+              Text(_note!(), key: const ValueKey('donate-note'), style: dim),
             ],
           ],
         ),

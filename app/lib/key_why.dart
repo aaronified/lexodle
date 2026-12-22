@@ -13,15 +13,16 @@ import 'hint_pick.dart';
 import 'lex.dart' show HintKind;
 import 'logic.dart' show Mark;
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// What is said of a letter no board says anything of.
-const notGuessed = 'not guessed yet';
+String get notGuessed => tr.helpWhyNotGuessed;
 
 /// Shows [text] as the reason of key [ch], in a dialog.
 void showKeyWhy(BuildContext context, String ch, String text) =>
     showHairlineDialog<void>(
       context,
-      title: '${faceOf(ch)} · the key',
+      title: tr.helpWhyTitle(faceOf(ch)),
       children: [
         Text(
           text,
@@ -31,7 +32,7 @@ void showKeyWhy(BuildContext context, String ch, String text) =>
       ],
     );
 
-String _tile(int r, int i) => 'guess ${r + 1}, place ${i + 1}';
+String _tile(int r, int i) => tr.helpWhyTile(r + 1, i + 1);
 
 /// What one board says of [ch], a line for each thing it says: its tiles in
 /// [guesses] with their [marks], and the [hints] bought on it. [ruled] is
@@ -67,33 +68,36 @@ List<String> keyLines(
     if (found) {
       extra.addAll(grey);
     } else if (grey.isNotEmpty) {
-      out.add('guess ${r + 1}');
+      out.add(tr.helpWhyGuess(r + 1));
     }
   }
-  final noun = equation ? 'equation' : 'word';
   final mine = [
     for (final h in hints)
       if (h.letter == ch) h,
   ];
   final lines = [
-    if (right.isNotEmpty) 'right place: ${right.join('; ')}',
+    if (right.isNotEmpty) tr.helpWhyRight(right.join('; ')),
     for (final h in mine)
-      if (h.kind == HintKind.green) 'right place: place ${h.pos + 1}, a hint',
-    if (wrong.isNotEmpty) 'wrong place: ${wrong.join('; ')}',
-    if (mine.any((h) => h.kind == HintKind.yellow)) 'in the $noun: a hint',
-    if (extra.isNotEmpty) 'a copy too many: ${extra.join('; ')}',
-    if (out.isNotEmpty) 'not in the $noun: ${out.join('; ')}',
-    if (mine.any((h) => h.kind == HintKind.grey)) 'not in the $noun: a hint',
+      if (h.kind == HintKind.green) tr.helpWhyRightHint(h.pos + 1),
+    if (wrong.isNotEmpty) tr.helpWhyWrong(wrong.join('; ')),
+    if (mine.any((h) => h.kind == HintKind.yellow))
+      equation ? tr.helpWhyInEquationHint : tr.helpWhyInWordHint,
+    if (extra.isNotEmpty) tr.helpWhyExtra(extra.join('; ')),
+    if (out.isNotEmpty)
+      equation
+          ? tr.helpWhyNotInEquationAt(out.join('; '))
+          : tr.helpWhyNotInWordAt(out.join('; ')),
+    if (mine.any((h) => h.kind == HintKind.grey))
+      equation ? tr.helpWhyNotInEquationHint : tr.helpWhyNotInWordHint,
   ];
   if (lines.isEmpty && ruled) {
-    return [
-      equation
-          ? 'not in the equation: all its digits and signs are found'
-          : 'not in the word: all its letters are found',
-    ];
+    return [equation ? tr.helpWhyAllEquation : tr.helpWhyAllWord];
   }
   return lines;
 }
+
+/// The colour a tile's reason starts with ("grey: "), said already.
+final _colourPrefix = RegExp(r'^[^:]*:\s*');
 
 /// The reason of key [ch] in a blind game: the tiles the app coloured, each
 /// with the rule it applied to the counts, and the tiles the player marked
@@ -105,15 +109,16 @@ String blindKeyWhy(
   BlindFacts facts,
   Mark? Function(int r, int i) own,
 ) {
-  const how = 'worked out from the counts: ';
   if (facts.letters[ch] == Mark.absent) {
     final why = facts.whyOut(ch);
-    return why == null ? 'not in the word' : 'not in the word\n$how$why';
+    return why == null
+        ? tr.helpWhyNotInWord
+        : '${tr.helpWhyNotInWord}\n${tr.helpWhyFromCounts(why)}';
   }
-  const names = {
-    Mark.correct: 'right place',
-    Mark.present: 'wrong place',
-    Mark.absent: 'grey',
+  final names = {
+    Mark.correct: tr.helpWhyRightPlace,
+    Mark.present: tr.helpWhyWrongPlace,
+    Mark.absent: tr.helpWhyGrey,
   };
   final app = {for (final m in Mark.values) m: <(int, int)>[]};
   final player = {for (final m in Mark.values) m: <(int, int)>[]};
@@ -140,23 +145,28 @@ String blindKeyWhy(
           app[Mark.present]!.isEmpty
       ? facts.whyIn(ch)
       : null;
-  if (inWhy != null) parts.add('in the word\n$how$inWhy');
+  if (inWhy != null) {
+    parts.add('${tr.helpWhyInWord}\n${tr.helpWhyFromCounts(inWhy)}');
+  }
   for (final m in Mark.values) {
     for (final (r, i) in app[m]!) {
       // the sentence starts with the colour, which is said already
-      final why = facts.why(r, i)?.replaceFirst('${names[m]}: ', '');
+      final why = facts.why(r, i)?.replaceFirst(_colourPrefix, '');
       parts.add(
-        '${names[m]}: ${_tile(r, i)}${why == null ? '' : '\n$how$why'}',
+        '${names[m]}: ${_tile(r, i)}'
+        '${why == null ? '' : '\n${tr.helpWhyFromCounts(why)}'}',
       );
     }
     if (player[m]!.isNotEmpty) {
       parts.add(
-        'you marked it ${names[m]}: '
-        '${player[m]!.map((t) => _tile(t.$1, t.$2)).join('; ')}',
+        tr.helpWhyMarked(
+          names[m]!,
+          player[m]!.map((t) => _tile(t.$1, t.$2)).join('; '),
+        ),
       );
     }
   }
-  if (plain.isNotEmpty) parts.add('no colour yet: ${plain.join('; ')}');
+  if (plain.isNotEmpty) parts.add(tr.helpWhyNoColour(plain.join('; ')));
   return parts.isEmpty ? notGuessed : parts.join('\n\n');
 }
 

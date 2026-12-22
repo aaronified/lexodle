@@ -7,6 +7,7 @@ import 'reminders.dart';
 import 'sheet_language.dart';
 import 'tonal.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// Opens a time picker; tests replace it.
 typedef TimePick = Future<TimeOfDay?> Function(BuildContext, TimeOfDay);
@@ -32,14 +33,24 @@ class _RemindersPageState extends State<RemindersPage> {
   /// The language the reminders are for: the top bar's pill.
   String get _lang => sheetLanguage.selected;
 
-  static const _days = [
-    'monday',
-    'tuesday',
-    'wednesday',
-    'thursday',
-    'friday',
-    'saturday',
-    'sunday',
+  static List<String> get _days => [
+    tr.helpDay1,
+    tr.helpDay2,
+    tr.helpDay3,
+    tr.helpDay4,
+    tr.helpDay5,
+    tr.helpDay6,
+    tr.helpDay7,
+  ];
+
+  static List<String> get _shortDays => [
+    tr.helpDayShort1,
+    tr.helpDayShort2,
+    tr.helpDayShort3,
+    tr.helpDayShort4,
+    tr.helpDayShort5,
+    tr.helpDayShort6,
+    tr.helpDayShort7,
   ];
 
   Future<void> _switch(bool on) async {
@@ -157,17 +168,17 @@ class _RemindersPageState extends State<RemindersPage> {
     return SheetLanguageScope(
       all: false,
       child: PageSheet(
-        title: 'reminders',
+        title: tr.settingsReminders,
         child: ListenableBuilder(
           listenable: Listenable.merge([appState, sheetLanguage]),
           builder: (context, _) {
             if (!Reminders.supported) {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(19, 16, 19, 32),
-                children: const [
+                children: [
                   Text(
-                    'reminders work on the phone app',
-                    key: ValueKey('reminders-unsupported'),
+                    tr.helpRemindUnsupported,
+                    key: const ValueKey('reminders-unsupported'),
                   ),
                 ],
               );
@@ -179,10 +190,8 @@ class _RemindersPageState extends State<RemindersPage> {
                 SwitchListTile(
                   key: const ValueKey('reminders-switch'),
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('remind me'),
-                  subtitle: const Text(
-                    'when a daily you chose is still waiting',
-                  ),
+                  title: Text(tr.helpRemindMe),
+                  subtitle: Text(tr.helpRemindMeHint),
                   value: r.on,
                   onChanged: _switch,
                 ),
@@ -190,8 +199,7 @@ class _RemindersPageState extends State<RemindersPage> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
-                      'notifications are not allowed. turn them on in the '
-                      'phone settings.',
+                      tr.helpRemindDenied,
                       key: const ValueKey('reminders-denied'),
                       style: TextStyle(color: c.error),
                     ),
@@ -220,15 +228,18 @@ class _RemindersPageState extends State<RemindersPage> {
       SwitchListTile(
         key: const ValueKey('reminders-available-switch'),
         contentPadding: EdgeInsets.zero,
-        title: const Text('tell me when the dailies open'),
-        subtitle: const Text('one notification a day, no matter what is done'),
+        title: Text(tr.helpRemindOpenSwitch),
+        subtitle: Text(tr.helpRemindOpenHint),
         value: r.available,
         onChanged: _available,
       ),
       if (r.available)
         _card(
           context,
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 8,
             children: [
               Text(
                 _hhmm(r.availableMinutes),
@@ -238,11 +249,10 @@ class _RemindersPageState extends State<RemindersPage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const Spacer(),
               _button(
                 context,
                 const ValueKey('reminders-available-change-time'),
-                'change time',
+                tr.helpRemindChangeTime,
                 () => _time(null),
               ),
             ],
@@ -254,9 +264,9 @@ class _RemindersPageState extends State<RemindersPage> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'reminding you about',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              tr.helpRemindAbout,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
@@ -266,7 +276,7 @@ class _RemindersPageState extends State<RemindersPage> {
             ),
             const SizedBox(height: 4),
             Text(
-              'the dailies you chose on today',
+              tr.helpRemindChosen,
               style: TextStyle(
                 fontSize: captionSize,
                 color: c.onSurface.withValues(alpha: dimAlpha),
@@ -276,7 +286,7 @@ class _RemindersPageState extends State<RemindersPage> {
         ),
       ),
       const SizedBox(height: 16),
-      const Caption('nudge me if one is still waiting · up to two a day'),
+      Caption(tr.helpRemindNudge),
       for (var i = 0; i < r.reminders.length; i++) ...[
         const SizedBox(height: 8),
         _card(
@@ -297,21 +307,21 @@ class _RemindersPageState extends State<RemindersPage> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       _button(
                         context,
                         ValueKey('reminders-change-time-$i'),
-                        'change time',
+                        tr.helpRemindChangeTime,
                         () => _time(i),
                       ),
                       if (i > 0) ...[
-                        const SizedBox(width: 8),
                         _button(
                           context,
                           ValueKey('reminders-remove-$i'),
-                          'remove',
+                          tr.helpRemindRemove,
                           () => _remove(i),
                         ),
                       ],
@@ -345,12 +355,12 @@ class _RemindersPageState extends State<RemindersPage> {
         _button(
           context,
           const ValueKey('reminders-add'),
-          'add a second reminder',
+          tr.helpRemindAdd,
           _add,
         ),
       ],
       const SizedBox(height: 16),
-      const Caption('what it might say'),
+      Caption(tr.helpRemindSample),
       const SizedBox(height: 8),
       _card(
         context,
@@ -374,13 +384,12 @@ class _RemindersPageState extends State<RemindersPage> {
       _button(
         context,
         const ValueKey('reminders-another'),
-        'another',
+        tr.helpRemindAnother,
         () => setState(() => _sample++),
       ),
       const SizedBox(height: 8),
       Text(
-        '${nudgeLines.length} lines, turning each day. tapping the nudge opens '
-        'the daily it names.',
+        tr.helpRemindLines(nudgeLines.length),
         style: TextStyle(
           fontSize: captionSize,
           color: c.onSurface.withValues(alpha: dimAlpha),
@@ -445,7 +454,7 @@ class _RemindersPageState extends State<RemindersPage> {
           height: 44,
           alignment: Alignment.center,
           child: Text(
-            _days[weekday - 1].substring(0, 3),
+            _shortDays[weekday - 1],
             maxLines: 1,
             style: TextStyle(
               fontSize: captionSize,

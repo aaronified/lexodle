@@ -8,6 +8,7 @@ import 'app_log.dart';
 import 'daily.dart';
 import 'main.dart';
 import 'modes.dart';
+import 'l10n/tr.dart';
 
 /// One reminder: a time of day and the weekdays it comes on (1 is monday, 7 is
 /// sunday, as in [DateTime.weekday]).
@@ -151,42 +152,30 @@ class ReminderSettings {
       Object.hash(on, available, availableMinutes, Object.hashAll(reminders));
 }
 
-/// The lines a nudge says, picked in turn: a title and a body, with `{mode}`
-/// and `{n}` (the streak) filled in.
-const nudgeLines = <(String, String)>[
-  (
-    'your {n} day {mode} streak is looking at the door with a suitcase',
-    'it would be a shame to leave it standing there',
-  ),
-  (
-    '{mode} has been waiting for you since this morning',
-    'it has started talking to the cushions',
-  ),
-  (
-    'five letters. six tries. one very patient {mode} daily',
-    'your {n} day streak says hi',
-  ),
-  (
-    'the word of the day is not going to guess itself',
-    'your {n} day {mode} streak is counting on you',
-  ),
-  (
-    'quick, before the streak notices: {mode} is still open',
-    '{n} days is a lot to lose over a cup of tea',
-  ),
-  (
-    'your streak asked us to remind you, politely, once more',
-    '{mode} · {n} days and counting',
-  ),
+/// One line of a nudge, its title or its body, for a mode and a streak.
+typedef NudgeLine = String Function(String mode, int n);
+
+/// The lines a nudge says, picked in turn: a title and a body. A getter, so
+/// that each is said in the language of the moment.
+List<(NudgeLine, NudgeLine)> get nudgeLines => [
+  ((mode, n) => tr.helpNudge1Title(mode, n), (mode, n) => tr.helpNudge1Body),
+  ((mode, n) => tr.helpNudge2Title(mode), (mode, n) => tr.helpNudge2Body),
+  ((mode, n) => tr.helpNudge3Title(mode), (mode, n) => tr.helpNudge3Body(n)),
+  ((mode, n) => tr.helpNudge4Title, (mode, n) => tr.helpNudge4Body(mode, n)),
+  ((mode, n) => tr.helpNudge5Title(mode), (mode, n) => tr.helpNudge5Body(n)),
+  ((mode, n) => tr.helpNudge6Title, (mode, n) => tr.helpNudge6Body(mode, n)),
 ];
 
 /// The title and body of nudge number [k] (any integer: it wraps) for [mode]
 /// with [streak] days, and [more] other dailies still waiting.
 (String, String) nudgeText(int k, String mode, int streak, int more) {
-  final line = nudgeLines[k % nudgeLines.length];
-  String f(String t) =>
-      t.replaceAll('{mode}', mode).replaceAll('{n}', '$streak');
-  return (f(line.$1), f(line.$2) + (more > 0 ? ' · +$more more waiting' : ''));
+  final lines = nudgeLines;
+  final line = lines[k % lines.length];
+  final body = line.$2(mode, streak);
+  return (
+    line.$1(mode, streak),
+    more > 0 ? tr.helpNudgeMore(body, more) : body,
+  );
 }
 
 /// A chosen daily as the plan sees it: its streak now and its log of days
@@ -334,7 +323,7 @@ List<PlannedNudge> planReminders({
       PlannedNudge(
         id: availableIdOf(slot),
         first: first,
-        title: 'your dailies are open',
+        title: tr.helpRemindOpenTitle,
         body: dailies.map((d) => d.mode.label.toLowerCase()).join(', '),
         mode: dailies.first.mode,
         daily: true,
@@ -431,11 +420,12 @@ class LocalNotificationScheduler implements NotificationScheduler {
           title: n.title,
           body: n.body,
           payload: n.mode.name,
-          notificationDetails: const NotificationDetails(
+          notificationDetails: NotificationDetails(
             android: AndroidNotificationDetails(
+              // the channel's id, then its name as the phone shows it
               'reminders',
-              'reminders',
-              channelDescription: 'a nudge when a daily you chose is waiting',
+              tr.helpRemindChannel,
+              channelDescription: tr.helpRemindChannelWhat,
             ),
           ),
           // inexact: no exact-alarm permission is needed
@@ -508,12 +498,17 @@ class Reminders {
     if (_started || !supported) return;
     _started = true;
     appState.addListener(reschedule);
+    // a scheduled notification keeps its words: make them again
+    uiLocale.addListener(reschedule);
     reschedule();
   }
 
   /// Stops following (tests).
   static void stop() {
-    if (_started) appState.removeListener(reschedule);
+    if (_started) {
+      appState.removeListener(reschedule);
+      uiLocale.removeListener(reschedule);
+    }
     _started = false;
     _last = null;
   }

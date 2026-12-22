@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'main.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The log section of the settings: what the app did since it started, to look
 /// at or to export for sending. Exports go to the Downloads folder as text (in
@@ -15,7 +16,8 @@ class LogSection extends StatefulWidget {
 }
 
 class _LogSectionState extends State<LogSection> {
-  String? _note;
+  // said when shown, so that it follows the language
+  String Function()? _note;
   bool _error = false;
   bool _busy = false;
 
@@ -31,8 +33,8 @@ class _LogSectionState extends State<LogSection> {
       _busy = false;
       _error = name == null;
       _note = name == null
-          ? 'could not save the log to downloads on this device'
-          : 'saved to downloads: $name';
+          ? () => tr.helpLogSaveFailed
+          : () => tr.helpLogSaved(name);
     });
   }
 
@@ -41,7 +43,7 @@ class _LogSectionState extends State<LogSection> {
       // the app's own dialog: the hairline card, the cross at the top
       await showHairlineDialog<void>(
         context,
-        title: 'log of this run',
+        title: tr.helpLogTitle,
         children: [
           SelectableText(
             appLog.tail(200).join('\n'),
@@ -63,11 +65,13 @@ class _LogSectionState extends State<LogSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('what the app did, to send with a problem report.', style: dim),
+        Text(tr.helpLogIntro, style: dim),
         const SizedBox(height: 8),
         Text(
-          '${appLog.length} lines since this start'
-          '${failed > 0 ? ' · $failed ${failed == 1 ? 'save' : 'saves'} failed' : ''}',
+          [
+            tr.helpLogLines(appLog.length),
+            if (failed > 0) tr.helpLogFailed(failed),
+          ].join(' · '),
           key: const ValueKey('log-summary'),
           style: dim,
         ),
@@ -77,7 +81,7 @@ class _LogSectionState extends State<LogSection> {
           child: OutlinedButton(
             key: const ValueKey('log-view'),
             onPressed: _view,
-            child: const Text('view this run'),
+            child: Text(tr.helpLogView),
           ),
         ),
         const SizedBox(height: 8),
@@ -87,7 +91,7 @@ class _LogSectionState extends State<LogSection> {
               child: OutlinedButton(
                 key: const ValueKey('log-export-run'),
                 onPressed: _busy ? null : () => _export(everything: false),
-                child: const Text('export run'),
+                child: Text(tr.helpLogExportRun),
               ),
             ),
             const SizedBox(width: 8),
@@ -95,7 +99,7 @@ class _LogSectionState extends State<LogSection> {
               child: OutlinedButton(
                 key: const ValueKey('log-export-all'),
                 onPressed: _busy ? null : () => _export(everything: true),
-                child: const Text('export all'),
+                child: Text(tr.helpLogExportAll),
               ),
             ),
           ],
@@ -103,7 +107,7 @@ class _LogSectionState extends State<LogSection> {
         if (_note != null) ...[
           const SizedBox(height: 8),
           Text(
-            _note!,
+            _note!(),
             key: const ValueKey('log-note'),
             style: dim.copyWith(color: _error ? c.error : null),
           ),

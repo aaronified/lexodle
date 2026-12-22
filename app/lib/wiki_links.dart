@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// Where the wiki is. The app explains things in a line; the wiki has the rest.
 const wikiBase = 'https://github.com/aaronified/lexodle/wiki/';
@@ -26,10 +27,12 @@ enum WikiPage {
 ///
 /// [open] is how the page is opened; tests give their own.
 class WikiLink extends StatelessWidget {
-  const WikiLink(this.page, {super.key, this.label = 'learn more', this.open});
+  const WikiLink(this.page, {super.key, this.label, this.open});
 
   final WikiPage page;
-  final String label;
+
+  /// Null for "learn more", in the language of the moment.
+  final String? label;
   final Future<bool> Function(Uri uri)? open;
 
   @override
@@ -41,7 +44,7 @@ class WikiLink extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(
-          '$label ›',
+          '${label ?? tr.helpWikiMore} ›',
           style: TextStyle(
             fontSize: captionSize,
             color: c.primary,

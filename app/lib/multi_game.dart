@@ -1960,7 +1960,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       return [
         for (var b = 0; b < game.boards.length; b++)
           if (said[b] case final lines?)
-            for (final l in lines.isEmpty ? const [notGuessed] : lines)
+            for (final l in lines.isEmpty ? [notGuessed] : lines)
               '${_boardName(b)} · $l'
           else if (!relay)
             '${_boardName(b)} · solved',

@@ -1,5 +1,640 @@
 {
   "@@locale": "en",
+  "helpClose": "close",
+  "helpRulesSpoken": "rules",
+  "helpHowToPlay": "how to play",
+  "helpDialogTitle": "how to play · {mode}",
+  "@helpDialogTitle": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "helpHeadRules": "the rules",
+  "helpHeadPool": "the pool",
+  "helpHeadPencil": "pencil",
+  "helpHeadDots": "dots",
+  "helpHeadTyping": "typing",
+  "helpHeadSpaces": "spaces",
+  "helpHeadLocks": "locks",
+  "helpHeadErase": "erase",
+  "helpHeadDaily": "the daily",
+  "helpFindWord": "find the hidden word in your tries.",
+  "helpRealWord": "every guess must be a real word.",
+  "helpQuartetWords": "four words. one guess plays on all.",
+  "helpQuartetKeys": "every key is split in four, one part a board.",
+  "helpQuartetDrop": "a solved board drops out.",
+  "helpQuartetHint": "“· hint” marks where a hint goes; tap a number to move it.",
+  "helpRelayWords": "four words, one after the other.",
+  "helpRelayOpens": "the next opens with every guess played.",
+  "helpRelayEarlier": "so a later word can be solved in an earlier try.",
+  "helpLockdownLocks": "a letter in the right place locks for good.",
+  "helpLockdownHeart": "a word not in the list costs a heart.",
+  "helpLockdownLose": "no hearts left, you lose.",
+  "helpBlindCounts": "no tile colours. only these counts.",
+  "helpEquationFind": "find the hidden equation.",
+  "helpEquationSum": "a true sum: one =, a number on the right.",
+  "helpEquationOrder": "× and ÷ go before + and −.",
+  "helpEquationZero": "no leading 0. no lone 0.",
+  "helpMasterNoWord": "no word is chosen.",
+  "helpMasterReply": "each reply fits a word still possible.",
+  "helpMasterLeft": "guess the one left.",
+  "helpMasterLimit": "no limit in free play. the daily gives {tries} tries.",
+  "@helpMasterLimit": {
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "helpPlacesWords": "the words are places.",
+  "helpPlacesOnly": "only places count. no spaces.",
+  "helpPlacesInfo": "tap the i to learn about one.",
+  "helpPoolRandom": "random: a bigger pool is likelier.",
+  "helpPoolLargest": "largest: always the biggest. no chance.",
+  "helpPencilTap": "tap a tile of a past guess to colour it.",
+  "helpPencilCtrl": "ctrl does it under the cursor.",
+  "helpDotsObvious": "the obvious is coloured for you: a small dot.",
+  "helpDotsPlain": "a dot on a plain tile: its letter is coloured elsewhere.",
+  "helpDotsAsThere": "grey, wrong place or right place, as there.",
+  "helpDotsRed": "a red dot: those colours cannot all be true.",
+  "helpTypingKeys": "type, or tap the keys.",
+  "helpTypingCursor": "tap a tile of your row to move the cursor.",
+  "helpTypingSpaceDrag": "drag the space key to move it.",
+  "helpTypingClear": "backspace or delete clears a tile.",
+  "helpSpacesBlank": "space makes a blank. fill it first.",
+  "helpLocksTile": "double tap a tile: lock it.",
+  "helpLocksCounts": "double tap the counts: lock right places.",
+  "helpLocksGuesses": "double tap the guesses: lock right places.",
+  "helpLocksRelay": "only the board in play locks.",
+  "helpEraseSwipe": "swipe left over the row. it clears.",
+  "helpEraseShift": "or shift and backspace.",
+  "helpDailySame": "same for everyone. once a day.",
+  "helpLegendCorrect": "right letter, right place",
+  "helpLegendPresent": "right letter, wrong place",
+  "helpLegendAbsent": "grey: not in the word",
+  "helpCropNewLetters": "five new letters",
+  "helpCropRepeats": "repeats: less to learn",
+  "helpCropGroups": "one guess, many groups",
+  "helpCropSigns": "try the signs early",
+  "helpCropSplit": "one key, four boards",
+  "helpCropRelay": "one in play, the rest wait",
+  "helpCropReply": "a word that could still be it",
+  "helpGuessInTries": "guess the word in as many tries as your difficulty allows.",
+  "helpRightLength": "every guess must be a real word of the right length.",
+  "helpHeadColours": "the colours",
+  "helpInRight": "{letter} is in the word and in the correct spot.",
+  "@helpInRight": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "helpInWrong": "{letter} is in the word but in the wrong spot.",
+  "@helpInWrong": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "helpNotIn": "{letter} is not in the word in any spot.",
+  "@helpNotIn": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "helpExamplesEnglish": "the examples are in english; every language plays the same.",
+  "helpHeadBlanks": "blanks, the cursor and locks",
+  "helpHeadHints": "hints, the timer and streaks",
+  "helpTermHints": "hints",
+  "helpHintsWhat": "{term} open after your first game. hold one to buy it, the first is free. mastermind has none.",
+  "@helpHintsWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpLexWhat": "{term} pays for hints. achievement medals earn it. a game with a hint pays no lex.",
+  "@helpLexWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpTermTimer": "timer",
+  "helpTimerWhat": "{term} runs from your first letter to the end of the game. it pauses when you leave the app.",
+  "@helpTimerWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpTermStreak": "streak",
+  "helpStreakWhat": "{term} counts the days in a row you solve a daily, for each mode and language. a hint keeps it.",
+  "@helpStreakWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpHeadMaths": "the maths",
+  "helpMathsLine": "every guess gains bits of information",
+  "helpTermSkill": "skill",
+  "helpSkillWhat": "{term} is the bits a guess was expected to gain, against the best guess.",
+  "@helpSkillWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpTermLuck": "luck",
+  "helpLuckWhat": "{term} is whether the clues gained more or less than usual.",
+  "@helpLuckWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpTermRisk": "risk",
+  "helpRiskWhat": "{term} is how much you gambled on a rare big gain.",
+  "@helpRiskWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpSkillLink": "how skill, luck and risk work",
+  "helpWikiRest": "everything else, on the wiki",
+  "helpStartPlaying": "start playing",
+  "helpTryBlank": "not sure of a letter? press space (or _) to leave a blank. a blank cannot be submitted.",
+  "helpTryCursor": "the outlined tile is the cursor: the next letter goes there. tap any tile to move it.",
+  "helpTryLock": "double tap a tile to lock its letter, again to unlock. a locked letter stays for the next guess. try it here.",
+  "helpCursorAfter": "cursor: after the last tile",
+  "helpCursorOn": "cursor on tile {tile}",
+  "@helpCursorOn": {
+    "placeholders": {
+      "tile": {
+        "type": "int"
+      }
+    }
+  },
+  "helpCursorOnLocked": "cursor on tile {tile} · locked: {tiles}",
+  "@helpCursorOnLocked": {
+    "placeholders": {
+      "tile": {
+        "type": "int"
+      },
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpStartAgain": "start again",
+  "helpKeysGame": "keyboard · game",
+  "helpKeysLearn": "keyboard · learn",
+  "helpKeysEverywhere": "keyboard · everywhere",
+  "helpGestures": "gestures",
+  "helpKeyType": "type in the tile with the thick border",
+  "helpKeyTimes": "types × in an equation",
+  "helpKeySpace": "space",
+  "helpKeySpaceWhat": "a blank: a pencil mark for a tile not worked out",
+  "helpKeyEnter": "enter",
+  "helpKeySubmit": "submit the guess",
+  "helpKeyDelete": "backspace · delete",
+  "helpKeyClear": "clear a tile",
+  "helpKeyShiftBack": "shift + backspace",
+  "helpKeyEraseRow": "erase the whole row being typed",
+  "helpKeyMove": "move the cursor",
+  "helpKeyShift": "shift (tap)",
+  "helpKeyLock": "lock or unlock the letter under the cursor",
+  "helpKeyCtrl": "ctrl (tap)",
+  "helpKeyColour": "blind: next colour on the letter under the cursor",
+  "helpKeyChoose": "choose that answer, in choose the best, closing and read the clue",
+  "helpKeyNext": "go on to the next, once one is chosen",
+  "helpKeyScroll": "scroll whatever the mouse is over",
+  "helpKeyStep": "step a swiper, a review, or the mode on the home page",
+  "helpKeyAlt": "alt (hold)",
+  "helpKeyThisList": "this list",
+  "helpGestureTap": "tap a tile",
+  "helpGestureTapWhat": "move the cursor there",
+  "helpGestureDrag": "drag along the space key",
+  "helpGestureDragWhat": "move the cursor, a tile at a time",
+  "helpGestureDouble": "double tap a tile",
+  "helpGestureDoubleWhat": "lock or unlock its letter",
+  "helpGestureDoubleGuesses": "double tap the guesses",
+  "helpGestureDoubleGuessesWhat": "lock every right place found so far, gaps too",
+  "helpGestureSwipe": "swipe right to left on the row",
+  "helpGestureSwipeWhat": "erase the row being typed",
+  "helpGestureBlindLetter": "blind: tap a guess letter",
+  "helpGestureBlindLetterWhat": "pencil a colour: right place, wrong place, grey",
+  "helpGestureBlindCounts": "blind: double tap the counts",
+  "helpGestureBlindCountsWhat": "lock the pencilled right places",
+  "helpGestureMode": "swipe the mode button",
+  "helpGestureModeWhat": "turn through the modes, three to a drag",
+  "helpGesturePanel": "drag the end panel",
+  "helpGesturePanelWhat": "raise or lower it",
+  "helpWhyNotGuessed": "not guessed yet",
+  "helpWhyTitle": "{face} · the key",
+  "@helpWhyTitle": {
+    "placeholders": {
+      "face": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyTile": "guess {guess}, place {place}",
+  "@helpWhyTile": {
+    "placeholders": {
+      "guess": {
+        "type": "int"
+      },
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "helpWhyGuess": "guess {guess}",
+  "@helpWhyGuess": {
+    "placeholders": {
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "helpWhyRight": "right place: {tiles}",
+  "@helpWhyRight": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyRightHint": "right place: place {place}, a hint",
+  "@helpWhyRightHint": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "helpWhyWrong": "wrong place: {tiles}",
+  "@helpWhyWrong": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyInWordHint": "in the word: a hint",
+  "helpWhyInEquationHint": "in the equation: a hint",
+  "helpWhyExtra": "a copy too many: {tiles}",
+  "@helpWhyExtra": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyNotInWordAt": "not in the word: {guesses}",
+  "@helpWhyNotInWordAt": {
+    "placeholders": {
+      "guesses": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyNotInEquationAt": "not in the equation: {guesses}",
+  "@helpWhyNotInEquationAt": {
+    "placeholders": {
+      "guesses": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyNotInWordHint": "not in the word: a hint",
+  "helpWhyNotInEquationHint": "not in the equation: a hint",
+  "helpWhyAllWord": "not in the word: all its letters are found",
+  "helpWhyAllEquation": "not in the equation: all its digits and signs are found",
+  "helpWhyNotInWord": "not in the word",
+  "helpWhyInWord": "in the word",
+  "helpWhyFromCounts": "worked out from the counts: {why}",
+  "@helpWhyFromCounts": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyRightPlace": "right place",
+  "helpWhyWrongPlace": "wrong place",
+  "helpWhyGrey": "grey",
+  "helpWhyMarked": "you marked it {colour}: {tiles}",
+  "@helpWhyMarked": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyNoColour": "no colour yet: {tiles}",
+  "@helpWhyNoColour": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateToast": "version {version} is out · {link}",
+  "@helpUpdateToast": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateLink": "download it",
+  "helpUpdateSavingThenDownloading": "saving a backup, then downloading…",
+  "helpUpdateNoBackupToast": "no backup saved. open settings, update, to go on without one",
+  "helpUpdateDownloadingNotice": "downloading the update",
+  "helpUpdateOffline": "could not reach GitHub. check the connection",
+  "helpUpdateRateLimited": "GitHub is limiting requests. try again later",
+  "helpUpdateBadReply": "GitHub gave an answer that could not be read",
+  "helpUpdateNotAllowed": "allow \"Install unknown apps\" for lexodle, then try again",
+  "helpUpdateDownloadFailed": "the download failed. try again",
+  "helpUpdateDamaged": "the download was damaged, so it was not installed",
+  "helpUpdateInstallFailed": "Android could not start the install",
+  "helpUpdateInternal": "something went wrong on the phone",
+  "helpUpdateSavingFirst": "saving a backup first…",
+  "helpUpdateNoBackup": "no backup saved. press update again to go on without one",
+  "helpUpdateSavedApp": "backup saved to app memory: {name}",
+  "@helpUpdateSavedApp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateSavedDownloads": "backup saved to downloads: {name}",
+  "@helpUpdateSavedDownloads": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateSavedBoth": "backup saved to app memory and downloads: {name}",
+  "@helpUpdateSavedBoth": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateChecking": "checking…",
+  "helpUpdateUpToDate": "lexodle is up to date",
+  "helpUpdateDownloading": "downloading… {percent}%",
+  "@helpUpdateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "helpUpdateInstalling": "Android is installing it. confirm there",
+  "helpUpdateDownloaded": "downloaded. install opens it again, with no new download",
+  "helpUpdateAvailable": "version {version} is available",
+  "@helpUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateVersion": "version {version}",
+  "@helpUpdateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateCheckNew": "check for a new version.",
+  "helpUpdateCancel": "cancel",
+  "helpUpdateCheck": "check for updates",
+  "helpUpdateInstallAgain": "install again",
+  "helpUpdateInstall": "install",
+  "helpUpdateTryAgain": "try again",
+  "helpUpdateUpdate": "update",
+  "helpUpdateDownloads": "also back up to downloads",
+  "helpUpdateDownloadsHint": "a copy outside the app, kept after any update.",
+  "helpUpdateAuto": "check automatically",
+  "helpUpdateAutoHint": "at every launch, with a toast if one is out.",
+  "helpNudge1Title": "your {n} day {mode} streak is looking at the door with a suitcase",
+  "@helpNudge1Title": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudge1Body": "it would be a shame to leave it standing there",
+  "helpNudge2Title": "{mode} has been waiting for you since this morning",
+  "@helpNudge2Title": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "helpNudge2Body": "it has started talking to the cushions",
+  "helpNudge3Title": "five letters. six tries. one very patient {mode} daily",
+  "@helpNudge3Title": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "helpNudge3Body": "your {n} day streak says hi",
+  "@helpNudge3Body": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudge4Title": "the word of the day is not going to guess itself",
+  "helpNudge4Body": "your {n} day {mode} streak is counting on you",
+  "@helpNudge4Body": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudge5Title": "quick, before the streak notices: {mode} is still open",
+  "@helpNudge5Title": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "helpNudge5Body": "{n} days is a lot to lose over a cup of tea",
+  "@helpNudge5Body": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudge6Title": "your streak asked us to remind you, politely, once more",
+  "helpNudge6Body": "{mode} · {n} days and counting",
+  "@helpNudge6Body": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudgeMore": "{body} · +{more} more waiting",
+  "@helpNudgeMore": {
+    "placeholders": {
+      "body": {
+        "type": "String"
+      },
+      "more": {
+        "type": "int"
+      }
+    }
+  },
+  "helpRemindOpenTitle": "your dailies are open",
+  "helpRemindChannel": "reminders",
+  "helpRemindChannelWhat": "a nudge when a daily you chose is waiting",
+  "helpDay1": "monday",
+  "helpDayShort1": "mon",
+  "helpDay2": "tuesday",
+  "helpDayShort2": "tue",
+  "helpDay3": "wednesday",
+  "helpDayShort3": "wed",
+  "helpDay4": "thursday",
+  "helpDayShort4": "thu",
+  "helpDay5": "friday",
+  "helpDayShort5": "fri",
+  "helpDay6": "saturday",
+  "helpDayShort6": "sat",
+  "helpDay7": "sunday",
+  "helpDayShort7": "sun",
+  "helpRemindUnsupported": "reminders work on the phone app",
+  "helpRemindMe": "remind me",
+  "helpRemindMeHint": "when a daily you chose is still waiting",
+  "helpRemindDenied": "notifications are not allowed. turn them on in the phone settings.",
+  "helpRemindOpenSwitch": "tell me when the dailies open",
+  "helpRemindOpenHint": "one notification a day, no matter what is done",
+  "helpRemindChangeTime": "change time",
+  "helpRemindAbout": "reminding you about",
+  "helpRemindChosen": "the dailies you chose on today",
+  "helpRemindNudge": "nudge me if one is still waiting · up to two a day",
+  "helpRemindRemove": "remove",
+  "helpRemindAdd": "add a second reminder",
+  "helpRemindSample": "what it might say",
+  "helpRemindAnother": "another",
+  "helpRemindLines": "{count} lines, turning each day. tapping the nudge opens the daily it names.",
+  "@helpRemindLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "helpDonateCopied": "copied {id}",
+  "@helpDonateCopied": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDonateNoApp": "no UPI app opened. copy the ID or scan the code",
+  "helpDonateIntro": "free, no ads. chip in by UPI if you like it.",
+  "helpDonateQr": "UPI QR code for {id}",
+  "@helpDonateQr": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDonateCopy": "copy the UPI ID",
+  "helpDonatePay": "pay with a UPI app",
+  "helpLogSaveFailed": "could not save the log to downloads on this device",
+  "helpLogSaved": "saved to downloads: {name}",
+  "@helpLogSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpLogTitle": "log of this run",
+  "helpLogIntro": "what the app did, to send with a problem report.",
+  "helpLogLines": "{count} lines since this start",
+  "@helpLogLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "helpLogFailed": "{count, plural, one{{count} save failed} other{{count} saves failed}}",
+  "@helpLogFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "helpLogView": "view this run",
+  "helpLogExportRun": "export run",
+  "helpLogExportAll": "export all",
+  "helpNewsNone": "no list of changes comes with this build",
+  "helpNewsTitle": "what's new",
+  "helpNewsIn": "new in {version}",
+  "@helpNewsIn": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWikiMore": "learn more",
   "settingsTitle": "settings",
   "settingsLook": "look",
   "settingsPlay": "play",
