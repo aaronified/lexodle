@@ -413,6 +413,8 @@ class _AchievementsPageState extends State<AchievementsPage> {
             context,
             a,
             mine[a.id] ?? AchState(),
+            // under a medal filter the row shows the level of that medal (#419)
+            filter: _medal,
             languages: _langs.length,
             words: all ? 0 : appState.wordsOf(_lang),
             // one language's own wears its flag; one that counts languages
@@ -814,10 +816,15 @@ class _WholeWords extends StatelessWidget {
 /// next level asks, a dot for each level, a bar towards the next, and the count
 /// and the day of the last. A locked one (nothing earned) is drawn at 55%. A tap
 /// lists every level.
+///
+/// Under a medal [filter] (issue #419) the row shows the highest level earned of
+/// that medal instead of the next one: its medal, what it asked and the day it
+/// was earned, with no bar towards the next.
 GroupRow _achievementRow(
   BuildContext context,
   Achievement a,
   AchState st, {
+  Medal? filter,
   required int languages,
   required int words,
   required List<String> badges,
@@ -836,8 +843,23 @@ GroupRow _achievementRow(
         : (done >= a.count ? a.count - 1 : done),
   );
   final top = done == 0 ? null : a.atLevel(done - 1);
-  final medal = medalColor(c, next.medal);
-  final earnedColor = top == null ? null : medalColor(c, top.medal);
+  // under a medal filter: the highest level earned of that medal, if any
+  int? shownAt;
+  if (filter != null) {
+    for (var i = done - 1; i >= 0; i--) {
+      if (a.levels[i].medal == filter) {
+        shownAt = i;
+        break;
+      }
+    }
+  }
+  final shown = shownAt == null ? null : a.atLevel(shownAt);
+  final head = shown ?? next;
+  final medal = medalColor(c, head.medal);
+  final earnedColor = top == null ? null : medalColor(c, (shown ?? top).medal);
+  final shownDate = shownAt != null && shownAt < st.dates.length
+      ? st.dates[shownAt]
+      : null;
   final ghost = c.onSurface.withValues(alpha: .22);
   final locked = done == 0;
   Widget dim(Widget w) => locked ? Opacity(opacity: .55, child: w) : w;
@@ -903,14 +925,18 @@ GroupRow _achievementRow(
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       // the name changes as the levels are reached
-      _WholeWords((top ?? next).title, key: ValueKey('fit-${a.id}'), id: a.id),
+      _WholeWords(
+        (shown ?? top ?? next).title,
+        key: ValueKey('fit-${a.id}'),
+        id: a.id,
+      ),
       FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              next.medal.name,
+              head.medal.name,
               key: ValueKey('medal-${a.id}'),
               style: TextStyle(
                 fontSize: captionSize,
@@ -932,7 +958,7 @@ GroupRow _achievementRow(
     ],
   );
 
-  final showingBar = a.numbered && showBar && !complete;
+  final showingBar = a.numbered && showBar && !complete && shown == null;
   final below = Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
@@ -996,7 +1022,7 @@ GroupRow _achievementRow(
                   color: earnedColor,
                 ),
               ),
-            Caption(st.latest ?? ''),
+            Caption(shown != null ? (shownDate ?? '') : (st.latest ?? '')),
           ],
         );
 
@@ -1006,7 +1032,7 @@ GroupRow _achievementRow(
     chevron: false,
     leading: dim(TonalTile(a.icon, big: true, color: earnedColor ?? medal)),
     title: dim(title),
-    subtitle: dim(Text(next.description)),
+    subtitle: dim(Text(head.description)),
     below: dim(
       bigText && right != null
           ? Column(

@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Achievements: a medal filter shows that medal's level on each card
+  With a medal chosen, a card showed the next level. It now shows the highest level earned of that medal, with its medal, its requirement and the day it was earned (#419).
+
 - Finishing the tour says more modes open as you play
   Someone who finishes the first-run tour now gets the same "more opens as you play" card on today as someone who skips it, so the modes that open later are not a surprise (#415).
 
