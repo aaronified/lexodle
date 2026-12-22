@@ -204,6 +204,9 @@ class SenderMarkGroup extends StatelessWidget {
             ? Border.all(color: c.outlineVariant)
             : Border.all(color: c.error, width: 1.5),
         halo: c.surface,
+        // an unsolved game: hollow, the initial in red
+        fill: m.solved ? null : c.surface,
+        ink: m.solved ? null : c.error,
       ),
     );
     return SizedBox(

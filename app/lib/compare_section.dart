@@ -634,6 +634,8 @@ class SenderAvatar extends StatelessWidget {
     this.size = 20,
     this.edge,
     this.halo,
+    this.fill,
+    this.ink,
   });
   final LinkSender sender;
   final double size;
@@ -644,6 +646,9 @@ class SenderAvatar extends StatelessWidget {
   /// A ring of this colour round it, to tell it from what it lies on.
   final Color? halo;
 
+  /// The circle and the initial, when not the sender's colours.
+  final Color? fill, ink;
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
@@ -653,7 +658,7 @@ class SenderAvatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: profileBg(c, sender.colour),
+        color: fill ?? profileBg(c, sender.colour),
         border: edge ?? Border.all(color: c.outlineVariant),
         boxShadow: [
           if (halo case final h?) BoxShadow(color: h, spreadRadius: 1.5),
@@ -666,7 +671,7 @@ class SenderAvatar extends StatelessWidget {
           fontSize: captionSize,
           height: 1,
           fontWeight: FontWeight.bold,
-          color: profileFg(c, sender.colour),
+          color: ink ?? profileFg(c, sender.colour),
         ),
       ),
     );
