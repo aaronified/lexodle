@@ -12,12 +12,9 @@ import 'package:lexodle/ui.dart';
 /// one: the file, and the expression as written.
 const scaled = {
   // the letter of a tile (tiny in a preview, or a review on a narrow phone)
-  ('lib/ui.dart', 'squished == true ? captionSize : size * .5'),
+  ('lib/ui.dart', 'squished == true ? strip?.font ?? captionSize : size * .5'),
   // the counts beside the row of a blind game, as high as its tiles
-  ('lib/blind_solver.dart', 'size * .5'),
-  ('lib/first_run/lesson_boards.dart', 'tile * .5'),
-  ('lib/game.dart', 'tile * .5'),
-  ('lib/review.dart', 'tile * .5'),
+  ('lib/ui.dart', 'size * .5'),
   // the i in the dot of a tile
   ('lib/master_page.dart', 'dot * .7'),
   // the bulb of a hint is an icon, drawn as the glyph of its font

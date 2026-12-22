@@ -641,25 +641,13 @@ class _ReviewPageState extends State<ReviewPage> {
                           ),
                         ]) ...[
                           if (m == Mark.present) SizedBox(width: gap),
-                          Container(
+                          CountSquare(
+                            n,
+                            m,
                             key: ValueKey(
                               'count-$i-${m == Mark.correct ? 'g' : 'y'}',
                             ),
-                            width: tile,
-                            height: tile,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: markColors(c, m).$1,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                            child: Text(
-                              '$n',
-                              style: TextStyle(
-                                fontSize: tile * .5,
-                                fontWeight: FontWeight.bold,
-                                color: markColors(c, m).$2,
-                              ),
-                            ),
+                            size: tile,
                           ),
                         ],
                       ],

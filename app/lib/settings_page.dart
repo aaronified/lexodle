@@ -307,8 +307,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// Two boards as the squish switch leaves them: past rows thin or full.
   Widget _squishPreview(ColorScheme c, AppTones tones) {
-    Widget board(List<Color> marks) {
-      Widget row(double h, List<Color> m) => Padding(
+    Widget board(List<Mark> marks) {
+      Widget row(double h, List<Mark> m) => Padding(
         padding: const EdgeInsets.only(bottom: 3),
         child: Row(
           children: [
@@ -318,9 +318,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   height: h,
                   margin: EdgeInsets.only(right: i < 4 ? 3 : 0),
                   decoration: BoxDecoration(
-                    color: i < m.length ? m[i] : c.outlineVariant,
+                    color: i < m.length && m[i] != Mark.absent
+                        ? markColors(c, m[i]).$1
+                        : c.outlineVariant,
                     borderRadius: BorderRadius.circular(2),
                   ),
+                  child: i < m.length ? TileMark.onChip(c, m[i], 15) : null,
                 ),
               ),
           ],
@@ -338,9 +341,7 @@ class _SettingsPageState extends State<SettingsPage> {
       );
     }
 
-    final g = markColors(c, Mark.correct).$1,
-        y = c.tertiary,
-        n = c.outlineVariant;
+    const g = Mark.correct, y = Mark.present, n = Mark.absent;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(

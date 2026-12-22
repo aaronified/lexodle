@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Colour-blind tiles: the marks are now on every coloured square, small ones too
+  With the setting on, the bar (right place) and the ring (wrong place) are also on the squished strips of a quartet and a relay race (beside the letter, or under a smaller one when the word is long), on each part of a quartet's four-part keys, on the fills of the keys that show a letter's chances, on the counts of a blind game, on the squares of the hints, and on the small squares and legend chips of learn, help and settings. On small tiles the mark is smaller and the letter sits a little higher, so they no longer touch. A fill of a few pixels, for a chance of a few percent, has no room for a mark. Nothing changes with the setting off (#340).
+
 - Game: once a game is over, the top bar says "share" where "rules" was
   The button has an icon and the word, as the rules do, and opens the same sheet as the share of the end sheet, which stays. Both do not fit a phone 360 wide, so the rules give way when the end sheet comes up, in every mode, the quartet and the relay race too. A game with nothing to share (an equation or a mastermind of free play, someone else's game played back) keeps the rules (#300).
 
@@ -35,7 +38,7 @@ it to the version.
   A bare "i" said nothing on a phone, where a tooltip needs a long press (#300).
 
 - Colour-blind tiles: blue and yellow, with a mark on each coloured tile
-  A new switch under look, off by default, with a small preview of a guess without and with it. On, the right place is blue instead of green, on every board, key and example that shows it, and yellow stays the wrong place. A tile or key also carries a mark under its letter, a bar for the right place and a ring for the wrong place, so its meaning never rests on the hue; the squished strips and the four-part keys of a quartet and the counts of a blind game take the colour only. Grey tiles are as before. Kept with the settings and in a backup (#340).
+  A new switch under look, off by default, with a small preview of a guess without and with it. On, the right place is blue instead of green, on every board, key and example that shows it, and yellow stays the wrong place. A tile or key also carries a mark under its letter, a bar for the right place and a ring for the wrong place, so its meaning never rests on the hue. Grey tiles are as before. Kept with the settings and in a backup (#340).
 
 - A double tap on the green hints puts their letters in place and locks them
   The strip of green hints under the board (the small tiles with the letters known to be in their places) now reacts to a double tap like a double tap on the greens of the board: the row being typed gets every green found so far, plus the hint letters in their places, all locked (the other locks go, as with the greens). A single tap does nothing. A screen reader has it as the action "lock greens" on the hint; the strip reads as before.

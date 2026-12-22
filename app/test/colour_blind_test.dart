@@ -5,8 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/backup.dart';
 import 'package:lexodle/gesture_tips.dart';
 import 'package:lexodle/help.dart';
+import 'package:lexodle/hint_pick.dart';
 import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/learn_guide.dart';
+import 'package:lexodle/lex.dart';
+import 'package:lexodle/lex_widgets.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
@@ -260,6 +263,9 @@ void main() {
       expect(isColourBlind(c), isTrue);
       // the preview still shows both, whatever the setting
       previews();
+      // and the preview of the squished boards, two of two rows, has them now
+      expect(bar, findsNWidgets(1 + 4));
+      expect(ring, findsNWidgets(1 + 4));
       expect(tester.takeException(), isNull);
     });
   });
@@ -273,44 +279,225 @@ void main() {
           ),
         );
 
+    /// Where the ink of the letter [ch] can be: from the top of a capital to the
+    /// foot of a g, and as wide as the letter. (JetBrains Mono sits .36 of its
+    /// size under the middle of its line and goes .21 further down.)
+    Rect ink(WidgetTester tester, String ch, {double line = 1.32}) {
+      final f = find.text(ch);
+      final size = tester.widget<Text>(f).style!.fontSize!;
+      final at = tester.getCenter(f);
+      final base = at.dy + size * .36 * line / 1.32;
+      return Rect.fromLTRB(
+        at.dx - size * .3,
+        base - size * .73,
+        at.dx + size * .3,
+        base + size * .21,
+      );
+    }
+
     testWidgets('a bar for the right place, a ring for the wrong one', (
       tester,
     ) async {
-      for (final size in [16.0, 26.0, 56.0]) {
-        await show(tester, MarkTile('a', mark: Mark.correct, size: size));
-        expect(bar, findsOneWidget);
-        expect(ring, findsNothing);
-        final tile = tester.getRect(find.byType(MarkTile));
-        final b = tester.getRect(bar);
-        expect(b.width, moreOrLessEquals(size * .42, epsilon: .01));
-        expect(b.center.dx, moreOrLessEquals(tile.center.dx, epsilon: .01));
-        expect(tile.bottom - b.bottom, moreOrLessEquals(size * .11));
-        await show(tester, MarkTile('a', mark: Mark.present, size: size));
-        expect(bar, findsNothing);
-        expect(ring, findsOneWidget);
-        expect(
-          tester.getRect(ring).center.dx,
-          moreOrLessEquals(tile.center.dx, epsilon: .01),
-        );
+      for (final size in [13.0, 16.0, 22.0, 26.0, 36.0, 44.0, 56.0]) {
+        for (final (mark, own, other) in [
+          (Mark.correct, bar, ring),
+          (Mark.present, ring, bar),
+        ]) {
+          await show(tester, MarkTile('g', mark: mark, size: size));
+          expect(own, findsOneWidget);
+          expect(other, findsNothing);
+          final tile = tester.getRect(find.byType(MarkTile));
+          final m = tester.getRect(own), letter = ink(tester, 'g');
+          expect(m.center.dx, moreOrLessEquals(tile.center.dx, epsilon: .01));
+          expect(m.top, greaterThan(letter.bottom), reason: '$size $mark');
+          expect(m.bottom, lessThan(tile.bottom), reason: '$size $mark');
+          expect(letter.top, greaterThan(tile.top), reason: '$size $mark');
+          expect(m.shortestSide, greaterThanOrEqualTo(1.5));
+        }
+      }
+      // a large tile's letter does not move
+      await show(tester, const MarkTile('g', mark: Mark.present, size: 56));
+      expect(
+        tester.getCenter(find.text('g')),
+        tester.getCenter(find.byType(MarkTile)),
+      );
+    });
+
+    testWidgets('the letters of a row stay on one line', (tester) async {
+      await show(
+        tester,
+        const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MarkTile('a', mark: Mark.correct, size: 16),
+            MarkTile('b', mark: Mark.present, size: 16),
+            MarkTile('c', mark: Mark.absent, size: 16),
+            MarkTile('d', mark: Mark.present, size: 16, missed: true),
+          ],
+        ),
+      );
+      expect({
+        for (final l in 'abcd'.split('')) tester.getCenter(find.text(l)).dy,
+      }, hasLength(1));
+    });
+
+    testWidgets('the squished strips carry them, clear of the letter', (
+      tester,
+    ) async {
+      for (final width in [10.0, 13.0, 17.0, 19.0, 22.0, 29.0, 40.0]) {
+        for (final (mark, own) in [(Mark.correct, bar), (Mark.present, ring)]) {
+          await show(
+            tester,
+            MarkTile('g', mark: mark, size: width, squished: true),
+          );
+          expect(own, findsOneWidget);
+          final strip = tester.getRect(find.byType(MarkTile));
+          expect(strip.height, MarkTile.squishedHeight);
+          final m = tester.getRect(own), letter = ink(tester, 'g', line: 1);
+          expect(m.overlaps(letter), isFalse, reason: '$width $mark');
+          expect(strip.expandToInclude(m), strip, reason: '$width $mark');
+          expect(strip.top, lessThanOrEqualTo(letter.top));
+        }
       }
     });
 
-    testWidgets('none on a grey or empty tile, a strip, a count, or when off', (
+    testWidgets('the counts of a blind game carry them', (tester) async {
+      for (final size in [20.0, 26.0, 44.0]) {
+        await show(tester, CountSquare(2, Mark.correct, size: size));
+        expect(bar, findsOneWidget);
+        expect(ring, findsNothing);
+        expect(tester.getRect(bar).top, greaterThan(ink(tester, '2').bottom));
+        await show(tester, CountSquare(0, Mark.present, size: size));
+        expect(bar, findsNothing);
+        expect(ring, findsOneWidget);
+        expect(tester.getRect(ring).top, greaterThan(ink(tester, '0').bottom));
+      }
+    });
+
+    testWidgets('the small squares and the chips of a legend carry them', (
+      tester,
+    ) async {
+      for (final size in [12.0, 18.0]) {
+        for (final (mark, own) in [(Mark.correct, bar), (Mark.present, ring)]) {
+          await show(tester, MarkSquare(mark, size: size, radius: 2));
+          expect(own, findsOneWidget);
+          final square = tester.getRect(find.byType(MarkSquare));
+          expect(square.size, Size(size, size));
+          expect(tester.getCenter(own), square.center);
+          expect(tester.getSize(own).longestSide, lessThan(size));
+        }
+      }
+    });
+
+    testWidgets('the square of a hint carries the one of what it gave', (
+      tester,
+    ) async {
+      for (final (kind, own) in [
+        (HintKind.green, bar),
+        (HintKind.yellow, ring),
+      ]) {
+        final line = HintEndLine(HintGroup(0, kind, [HintPick(kind, 'b')]));
+        await show(tester, line);
+        await tester.pumpAndSettle();
+        expect(own, findsOneWidget);
+        await show(tester, line, on: false);
+        await tester.pumpAndSettle();
+        expect(own, findsNothing);
+      }
+    });
+
+    testWidgets('none on a grey or empty tile, or anywhere when off', (
       tester,
     ) async {
       for (final (w, on) in const [
         (MarkTile('a', mark: Mark.absent, size: 56), true),
+        (MarkTile('a', mark: Mark.absent, size: 29, squished: true), true),
         (MarkTile('a', size: 56), true),
-        (MarkTile('a', mark: Mark.correct, size: 40, squished: true), true),
-        (MarkTile('2', mark: Mark.correct, size: 40, isCount: true), true),
+        (MarkTile('', size: 29, squished: true), true),
+        (MarkSquare(Mark.absent, size: 12, radius: 2), true),
         (MarkTile('a', mark: Mark.correct, size: 56), false),
         (MarkTile('a', mark: Mark.present, size: 56), false),
+        (MarkTile('a', mark: Mark.present, size: 16), false),
+        (MarkTile('a', mark: Mark.correct, size: 29, squished: true), false),
+        (MarkTile('a', mark: Mark.present, size: 12, squished: true), false),
+        (CountSquare(2, Mark.correct, size: 26), false),
+        (CountSquare(2, Mark.present, size: 26), false),
+        (MarkSquare(Mark.correct, size: 12, radius: 2), false),
+        (MarkSquare(Mark.present, size: 18, radius: 4), false),
       ]) {
         await show(tester, w, on: on);
         await tester.pumpAndSettle();
         expect(bar, findsNothing);
         expect(ring, findsNothing);
+        // and with it off a letter is where it was, at the size it was
+        final letter = find.byType(Text);
+        if (on || letter.evaluate().isEmpty) continue;
+        expect(tester.getCenter(letter), tester.getCenter(find.byWidget(w)));
+        if (w is MarkTile && w.squished == true) {
+          expect(tester.widget<Text>(letter).style!.fontSize, captionSize);
+        }
       }
+    });
+
+    testWidgets('the parts of a quartet key and the fills of a chance key', (
+      tester,
+    ) async {
+      Widget keys() => LetterKeyboard(
+        letters: 'abcdefghijklmnopqrstuvwxyz'.split('').toSet(),
+        quadMarks: const {
+          'q': [Mark.correct, Mark.present, Mark.absent, null],
+          'm': [Mark.present, Mark.correct, Mark.correct, Mark.present],
+        },
+        chances: const {
+          'a': (.4, .4),
+          'd': (.02, .02),
+          'f': (0, .6),
+          'k': (.7, 0),
+        },
+        onLetter: (_) {},
+        onEnter: () {},
+        onBack: () {},
+      );
+      await tester.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await show(tester, keys());
+      Finder on(String l, Finder mark) => find.descendant(
+        of: find
+            .ancestor(of: find.text(l), matching: find.byType(InkWell))
+            .first,
+        matching: mark,
+      );
+      for (final (l, bars, rings) in const [
+        ('q', 1, 1),
+        ('m', 2, 2),
+        ('a', 1, 1),
+        // a sliver has no room for a mark
+        ('d', 0, 0),
+        ('f', 0, 1),
+        ('k', 1, 0),
+      ]) {
+        expect(on(l, bar), findsNWidgets(bars), reason: l);
+        expect(on(l, ring), findsNWidgets(rings), reason: l);
+        final letter = ink(tester, l);
+        for (final e in [...on(l, bar).evaluate(), ...on(l, ring).evaluate()]) {
+          final m = tester.getRect(find.byWidget(e.widget));
+          expect(m.overlaps(letter), isFalse, reason: l);
+        }
+      }
+      // each in its own quarter, and each in its own fill
+      final q = tester.getCenter(find.byKey(const ValueKey('quad-q')));
+      expect(tester.getCenter(on('q', bar)).dx, lessThan(q.dx));
+      expect(tester.getCenter(on('q', ring)).dx, greaterThan(q.dx));
+      expect(tester.getCenter(on('q', ring)).dy, lessThan(q.dy));
+      for (final (mark, fill) in [(bar, 'g'), (ring, 'y')]) {
+        final box = tester.getRect(find.byKey(ValueKey('chance-$fill-a')));
+        final m = tester.getRect(on('a', mark));
+        expect(box.expandToInclude(m), box);
+      }
+      await show(tester, keys(), on: false);
+      await tester.pumpAndSettle();
+      expect(bar, findsNothing);
+      expect(ring, findsNothing);
     });
 
     testWidgets('the keys carry them too', (tester) async {

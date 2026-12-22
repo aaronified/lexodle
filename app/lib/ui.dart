@@ -1,4 +1,4 @@
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import 'app_log.dart';
 
@@ -348,87 +348,240 @@ Color yellowOf(ColorScheme c) =>
         : (Tonal.neutral(85), Tonal.neutral(isHighContrast(c) ? 35 : 40)),
 };
 
-/// The mark at the foot of a coloured tile or key with the colour-blind tiles
-/// on, so what it says never rests on its hue: a bar for the right place, a ring
-/// for the wrong place, nothing for an absent letter. In a [Stack], [bottom]
-/// from its edge, in the letter's colour.
+/// The mark of a coloured tile, key or square with the colour-blind tiles on, so
+/// what it says never rests on its hue: a bar for the right place, a ring for
+/// the wrong place, nothing for an absent letter, in the letter's colour. All
+/// the places it goes are null (or do nothing) with the setting off.
 class TileMark extends StatelessWidget {
   const TileMark._({
     super.key,
     required this.width,
     required this.height,
-    required this.bottom,
     this.edge,
     required this.color,
   });
 
-  /// The mark of [mark] on a tile [size] wide, or null when it has none.
-  static Widget? onTile(ColorScheme c, Mark? mark, double size) =>
-      _of(c, mark, (
-        bar: Size(size * .42, max(3, size * .06)),
-        barBottom: size * .11,
-        ring: max(5, size * .1),
-        edge: max(1.5, size * .03),
-        ringBottom: size * .1,
-      ));
-
-  /// The mark of [mark] on a key of the keyboard, or null when it has none.
-  static Widget? onKey(ColorScheme c, Mark? mark) => _of(c, mark, (
-    bar: const Size(14, 3),
-    barBottom: 7,
-    ring: 6,
-    edge: 1.5,
-    ringBottom: 6,
-  ));
-
-  static Widget? _of(
+  /// The mark of [mark] at the foot of a tile [size] wide, in a [Stack], or null
+  /// when it has none. [inset] is the width of the tile's border, which the
+  /// stack is inside of.
+  static Widget? onTile(
     ColorScheme c,
     Mark? mark,
-    ({Size bar, double barBottom, double ring, double edge, double ringBottom})
-    s,
+    double size, {
+    double inset = 0,
+  }) => _foot(
+    _of(c, mark, _barOf(size), _ringOf(size), _edgeOf(size)),
+    (mark == Mark.correct ? size * .11 : size * .1) - inset,
+  );
+
+  // full on a large tile; on a small one they shrink with it
+  static Size _barOf(double size) =>
+      Size(size * .42, max(min(3, max(1.5, size * .075)), size * .06));
+  static double _ringOf(double size) => max(min(5, size * .25), size * .1);
+  static double _edgeOf(double size) => max(min(1.5, size * .08), size * .03);
+
+  /// How far the letter (half of [size] high) of a tile goes up to clear the
+  /// mark: nothing on a large tile, and the same for every colour, the grey
+  /// included, so the letters of a row stay on one line. The foot of a g or a y
+  /// is .785 of the tile down.
+  static double liftOf(ColorScheme c, Mark? mark, double size) =>
+      mark == null || !isColourBlind(c)
+      ? 0
+      : max(0, size * .785 + .8 - (size * .9 - _ringOf(size)));
+
+  /// The mark of [mark] on a squished strip [width] wide, with the size of its
+  /// letter and how far that goes up; null with the setting off. The strip is
+  /// too low for a mark under its letter: it sits to the left of it (a hint's
+  /// bulb is on the right). A strip too narrow for that (a long word) has a
+  /// smaller letter, as its full tile has, with the mark under it.
+  static ({Widget? sign, double font, double lift})? onStrip(
+    ColorScheme c,
+    Mark? mark,
+    double width,
+  ) {
+    if (mark == null || !isColourBlind(c)) return null;
+    if (width < 19) {
+      return (
+        sign: _foot(_of(c, mark, Size(width * .42, 2), 3.75, 1.25), .5),
+        font: 9,
+        lift: 3.25,
+      );
+    }
+    // the room beside the letter, which is 8 wide
+    final room = (width - 8) / 2;
+    final sign = _of(
+      c,
+      mark,
+      Size(min(7, room - 1.5), 2),
+      min(5, room - 1.75),
+      1.25,
+    );
+    return (
+      sign: sign == null
+          ? null
+          : Positioned(left: (room - sign.width) / 2, child: sign),
+      font: captionSize,
+      lift: 0,
+    );
+  }
+
+  /// [child] (a number or an icon) in the middle of a square [size] wide, with
+  /// the mark of [mark] at its foot and the child up to clear it.
+  static Widget under(ColorScheme c, Mark? mark, double size, Widget child) {
+    final foot = onTile(c, mark, size);
+    if (foot == null) return child;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Transform.translate(
+            offset: Offset(0, -liftOf(c, mark, size)),
+            child: child,
+          ),
+          foot,
+        ],
+      ),
+    );
+  }
+
+  /// The mark of [mark] in the middle of a square with no letter, a chip of a
+  /// legend say, [size] wide; null when it has none.
+  static Widget? onChip(ColorScheme c, Mark? mark, double size) {
+    final sign = _of(
+      c,
+      mark,
+      Size(size * .5, max(2, size * .16)),
+      max(5, size * .44),
+      1.5,
+    );
+    return sign == null ? null : Center(child: sign);
+  }
+
+  /// The mark of [mark] on a key of the keyboard, or null when it has none.
+  static Widget? onKey(ColorScheme c, Mark? mark) => _foot(
+    _of(c, mark, const Size(14, 3), 6, 1.5),
+    mark == Mark.correct ? 7 : 6,
+  );
+
+  /// The small mark of a part of a key (a quarter of a quartet's, a fill of a
+  /// key of chances), or null when it has none.
+  static Widget? onPart(ColorScheme c, Mark? mark) =>
+      _of(c, mark, const Size(7, 2.5), partHeight, 1.5);
+  static const partHeight = 5.5;
+
+  static Widget? _foot(TileMark? sign, double bottom) =>
+      sign == null ? null : Positioned(bottom: bottom, child: sign);
+
+  static TileMark? _of(
+    ColorScheme c,
+    Mark? mark,
+    Size bar,
+    double ring,
+    double edge,
   ) {
     if (mark == null || !isColourBlind(c)) return null;
     final color = markColors(c, mark).$2;
     return switch (mark) {
       Mark.correct => TileMark._(
         key: const ValueKey('mark-bar'),
-        width: s.bar.width,
-        height: s.bar.height,
-        bottom: s.barBottom,
+        width: bar.width,
+        height: bar.height,
         color: color,
       ),
       Mark.present => TileMark._(
         key: const ValueKey('mark-ring'),
-        width: s.ring,
-        height: s.ring,
-        bottom: s.ringBottom,
-        edge: s.edge,
+        width: ring,
+        height: ring,
+        edge: edge,
         color: color,
       ),
       Mark.absent => null,
     };
   }
 
-  final double width, height, bottom;
+  final double width, height;
 
   /// The thickness of the ring; null for the bar, which is filled.
   final double? edge;
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Positioned(
-    bottom: bottom,
-    child: Container(
-      width: width,
-      height: height,
-      decoration: edge == null
-          ? BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))
-          : BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: color, width: edge!),
-            ),
-    ),
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    decoration: edge == null
+        ? BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))
+        : BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: color, width: edge!),
+          ),
   );
+}
+
+/// A count of a blind game: [n] in a square [size] wide of the colour of
+/// [mark], with its mark at the foot ([TileMark]).
+class CountSquare extends StatelessWidget {
+  const CountSquare(this.n, this.mark, {super.key, required this.size});
+  final int n;
+  final Mark mark;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final (fill, fg) = markColors(c, mark);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: TileMark.under(
+        c,
+        mark,
+        size,
+        Text(
+          '$n',
+          style: TextStyle(
+            fontSize: size * .5,
+            fontWeight: FontWeight.bold,
+            color: fg,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small square with no letter in the colour of [mark], as a guess is drawn
+/// in a list or a legend, with its mark ([TileMark]).
+class MarkSquare extends StatelessWidget {
+  const MarkSquare(
+    this.mark, {
+    super.key,
+    required this.size,
+    required this.radius,
+  });
+  final Mark mark;
+  final double size, radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: markColors(c, mark).$1,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: TileMark.onChip(c, mark, size),
+    );
+  }
 }
 
 /// Whether [c] is a high contrast scheme ([schemeOf] with `contrast`): the
@@ -761,7 +914,6 @@ class MarkTile extends StatelessWidget {
     this.hint,
     this.bad = false,
     this.squished,
-    this.isCount = false,
   });
   final String ch;
   final Mark? mark;
@@ -806,9 +958,6 @@ class MarkTile extends StatelessWidget {
   /// and closes smoothly.
   final bool? squished;
 
-  /// Whether this is a count of a blind game and not a letter: it takes the
-  /// colour but no mark ([TileMark]).
-  final bool isCount;
   static const squishedHeight = 15.0;
 
   @override
@@ -845,10 +994,27 @@ class MarkTile extends StatelessWidget {
     final isBlank = ch == ' ';
     final dark = c.brightness == Brightness.dark;
     final height = squished == true ? squishedHeight : size;
-    // a strip has no foot to hold a mark: its letter fills it
-    final foot = isCount || squished == true
-        ? null
-        : TileMark.onTile(c, mark, size);
+    final strip = squished == true ? TileMark.onStrip(c, mark, size) : null;
+    final sign = squished == true
+        ? strip?.sign
+        : TileMark.onTile(
+            c,
+            mark,
+            size,
+            inset: border == null ? 0 : borderWidth,
+          );
+    final lift = squished == true
+        ? strip?.lift ?? 0
+        : TileMark.liftOf(c, mark, size);
+    final letter = Text(
+      isBlank ? '_' : faceOf(ch),
+      style: TextStyle(
+        fontSize: squished == true ? strip?.font ?? captionSize : size * .5,
+        height: squished == true ? 1 : null,
+        fontWeight: FontWeight.bold,
+        color: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
+      ),
+    );
     return GestureDetector(
       onTap: onTap,
       // only the height of a squishable tile is animated: its colours change
@@ -891,16 +1057,13 @@ class MarkTile extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Text(
-                  isBlank ? '_' : faceOf(ch),
-                  style: TextStyle(
-                    fontSize: squished == true ? captionSize : size * .5,
-                    height: squished == true ? 1 : null,
-                    fontWeight: FontWeight.bold,
-                    color: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
-                  ),
-                ),
-                ?foot,
+                lift == 0
+                    ? letter
+                    : Transform.translate(
+                        offset: Offset(0, -lift),
+                        child: letter,
+                      ),
+                ?sign,
                 if (wrong)
                   Positioned(
                     top: 4,
