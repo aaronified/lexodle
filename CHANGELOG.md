@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Gateway: "you · learn" and "how to play classic" no longer run together
+  On the gateway screen the two parts sat in a row with no space between them. They now sit across the full width, and wrap onto two lines when the phone is too narrow (#428).
+
 - You: how to play classic shows from the first game
   The row "how to play classic" in you was held back until one game was counted, but the screen after the tutorial already tells you to open you and tap it. It now shows with no game played; the learn tab still takes it over once a second mode opens (#414).
 
