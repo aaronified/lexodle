@@ -1458,8 +1458,8 @@ String chooseWord(List<String> words, List<int> weights, Random rng) {
 /// asked for on that board. A board that is [solved] has nothing left to tell:
 /// a letter its own guesses marked (green, yellow or grey as played) is grey on
 /// it, so only the boards still to solve show colour, and a letter it never
-/// tried stays unmarked on it, deduced or not. A key is filled only when every
-/// board has marked it.
+/// tried stays unmarked on it, unless the letter is out of every board still in
+/// play, which greys the whole key.
 Map<String, List<Mark?>> quartetKeys({
   required Map<String, List<Mark?>> guessed,
   required List<bool> live,
@@ -1474,7 +1474,7 @@ Map<String, List<Mark?>> quartetKeys({
         ..length = boards, // (a short list gets null parts)
   };
   final deduced = <String>{for (final r in ruled) ...r, ...hinted.keys};
-  for (final l in deduced) {
+  for (final l in <String>{...out.keys, ...deduced}) {
     final per = out[l] ??= List<Mark?>.filled(boards, null);
     bool certain(int b) =>
         per[b] == Mark.absent ||
@@ -1485,10 +1485,8 @@ Map<String, List<Mark?>> quartetKeys({
         if (live[b]) b,
     ];
     if (play.isNotEmpty && play.every(certain)) {
-      // (a solved board keeps only what its guesses marked, greyed below)
-      for (final b in play) {
-        per[b] ??= Mark.absent;
-      }
+      // out of every board still in play: the whole key, solved boards' too
+      per.fillRange(0, boards, Mark.absent);
     } else {
       for (final b in hinted[l] ?? const <int>{}) {
         if (b < boards) per[b] ??= Mark.absent;
