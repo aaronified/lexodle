@@ -40,12 +40,42 @@ class _SaveWordButtonState extends State<SaveWordButton> {
     }
   }
 
+  /// Asks before a word with a note of the player's is removed: the note goes
+  /// with it. False (keep it) when the question could not be shown.
+  Future<bool> _confirmRemove() async {
+    try {
+      final yes = await showHairlineDialog<bool>(
+        context,
+        title: 'remove this word?',
+        children: const [Text('its note goes with it.')],
+        actions: [
+          OutlinedButton(
+            key: const ValueKey('save-word-remove-yes'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('remove it'),
+          ),
+          OutlinedButton(
+            key: const ValueKey('save-word-remove-no'),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('keep it'),
+          ),
+        ],
+      );
+      return yes == true;
+    } catch (e) {
+      appLog.w('saveword', 'could not ask before removing: ${e.runtimeType}');
+      return false;
+    }
+  }
+
   Future<void> _tap() async {
     if (_pending) return;
     final code = widget.language.code;
     final word = widget.word;
     try {
       if (appState.isWordSaved(code, word)) {
+        final note = appState.savedWords.find(code, word)?.note ?? '';
+        if (note.trim().isNotEmpty && !await _confirmRemove()) return;
         appState.unsaveWord(code, word);
         _snack('removed from my words');
         return;

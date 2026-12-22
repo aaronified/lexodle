@@ -171,11 +171,18 @@ ThemeData buildTheme(
     switchTheme: SwitchThemeData(
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       trackOutlineWidth: const WidgetStatePropertyAll(0),
+      // a disabled switch is faded so it does not look like an off one
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? scheme.secondary : tones.s3,
+        (s) => s.contains(WidgetState.disabled)
+            ? scheme.onSurface.withValues(alpha: 0.12)
+            : s.contains(WidgetState.selected)
+            ? scheme.secondary
+            : tones.s3,
       ),
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
+        (s) => s.contains(WidgetState.disabled)
+            ? scheme.onSurface.withValues(alpha: 0.38)
+            : s.contains(WidgetState.selected)
             ? scheme.onSecondary
             : scheme.onSurfaceVariant,
       ),

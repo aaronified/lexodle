@@ -81,10 +81,11 @@ class Backup {
   /// The achievements that belong to no language (see [Achievement.global]).
   final Map<String, AchState> achievements;
 
-  /// How many different achievements it has earned, in every language.
+  /// How many levels of the achievements it has earned, in every language: an
+  /// achievement earned twice counts twice.
   int get earned {
     int count(Map<String, AchState> m) =>
-        shownAchievements.where((a) => (m[a.id]?.times ?? 0) > 0).length;
+        shownAchievements.fold(0, (n, a) => n + (m[a.id]?.times ?? 0));
     return count(achievements) +
         (languages?.values ?? const <LanguageKept>[]).fold(
           0,

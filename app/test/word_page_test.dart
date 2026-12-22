@@ -56,6 +56,11 @@ void main() {
     expect(find.textContaining('/klʌb/'), findsOneWidget);
     expect(find.textContaining('no entry was kept'), findsNothing);
     expect(find.byKey(const ValueKey('word-retry')), findsNothing);
+    // a copy is kept, so the footnote says so
+    expect(
+      find.textContaining('this is a copy of the wiktionary entry'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a word with no entry says so and shows the note field', (
@@ -70,6 +75,11 @@ void main() {
     );
     expect(find.byKey(const ValueKey('word-note')), findsOneWidget);
     expect(find.text('try the lookup again'), findsOneWidget);
+    // no copy of an entry is kept, so there is no footnote about one
+    expect(
+      find.textContaining('this is a copy of the wiktionary entry'),
+      findsNothing,
+    );
   });
 
   Future<void> tapRetry(WidgetTester tester) async {

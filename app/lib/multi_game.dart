@@ -8,6 +8,7 @@ import 'background.dart';
 import 'daily.dart';
 import 'end_word_row.dart';
 import 'flip_reveal.dart';
+import 'follow_row.dart';
 import 'daily_intro.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
@@ -210,6 +211,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// The analysis of each guess, begun the moment it was made.
   var _jobs = JobQueue();
   final _analysis = <Future<MultiLandscape>?>[];
+  bool _analysisFailed = false;
 
   /// Counts the games begun, so work for an earlier one is ignored.
   var _epoch = 0;
@@ -561,6 +563,10 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// One key for each row of each board, so a row keeps its tiles (and their
   /// flips) when it moves into the area of the guesses made.
   final _rowKeys = <(int, int), GlobalKey>{};
+  final _scroll = ScrollController();
+
+  /// Keeps the rows being typed in view above what floats over the boards.
+  late final _follower = RowFollower(_scroll);
 
   /// The shake of the row being typed when enter is refused: 0 at rest, 1 to 0.
   late final AnimationController _nudge = AnimationController(
@@ -678,6 +684,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       l.stop();
     }
     _jobs.close();
+    _scroll.dispose();
     _timer.removeListener(_tick);
     _timer.dispose();
     ScreenAwake.release();
@@ -705,6 +712,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _jobs.close(); // work on the last game's guesses is no longer wanted
     _jobs = JobQueue();
     _analysis.clear();
+    _analysisFailed = false;
     _epoch++;
     _hints = GameHints();
     _picks.clear();
@@ -899,12 +907,18 @@ class _MultiGamePageState extends State<MultiGamePage>
         ),
       );
       _analysis.add(job);
-      job.then<void>((land) {
-        if (!mounted || epoch != _epoch) return;
-        setState(() {
-          game.steps[index] = game.steps[index].withBests(land.bests);
-        });
-      }, onError: (_) {});
+      job.then<void>(
+        (land) {
+          if (!mounted || epoch != _epoch) return;
+          setState(() {
+            game.steps[index] = game.steps[index].withBests(land.bests);
+          });
+        },
+        onError: (Object e) {
+          appLog.w('multi', 'could not analyse a guess: ${e.runtimeType}');
+          if (epoch == _epoch) _analysisFailed = true;
+        },
+      );
     } else {
       _analysis.add(null);
     }
@@ -1312,8 +1326,29 @@ class _MultiGamePageState extends State<MultiGamePage>
         final boardWidth = (box.maxWidth - 32 - 14) / 2;
         final tile = min(40.0, (boardWidth - gap * (length - 1)) / length);
         Widget board(int i) => _board(c, i, tile, gap);
+        // the rows being typed stay above the tries left and the pills
+        _follower.follow(
+          (
+            game.guesses.length,
+            input.slots.join(','),
+            _floatH,
+            box.maxHeight,
+            _over,
+            game.active,
+          ),
+          // (before the first guess the boards are left at the top: the letters
+          // show on the upper boards)
+          rows: () => [
+            if (!_over && game.guesses.isNotEmpty)
+              for (var i = 0; i < mode.boards; i++)
+                if (game.isLive(i)) _rowKeys[(i, game.guesses.length)],
+          ],
+          cover: _trayOpen ? 0 : _floatH,
+          animate: !Motion.off(context),
+        );
         return SingleChildScrollView(
           key: const ValueKey('boards-scroll'),
+          controller: _scroll,
           // when the game is over the end panel covers the lower half: room
           // under the last board so it can be scrolled above it
           padding: EdgeInsets.fromLTRB(
@@ -1671,40 +1706,29 @@ class _MultiGamePageState extends State<MultiGamePage>
         onPointerDown: (_) => _fingers++,
         onPointerUp: (_) => _trayFingerUp(),
         onPointerCancel: (_) => _trayFingerUp(),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (target != null)
-                  Caption(
-                    'for ${_boardName(target)}',
-                    key: const ValueKey('hint-target'),
-                  ),
-                const Caption(
-                  'a hint makes this game pay 0 lex. your streak is safe.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 6),
-                for (final k in HintKind.values)
-                  HintHoldRow(
-                    key: ValueKey('hint-${k.name}'),
-                    kind: k,
-                    price: k.price,
-                    free: appState.freeHints,
-                    lex: appState.lexBalance,
-                    onBuy: () => _buyHint(k),
-                  ),
-                const SizedBox(height: 6),
-                TextButton(
-                  onPressed: () => setState(() => _tray = false),
-                  child: const Text('back to the keyboard'),
-                ),
-              ],
+        child: HintTray(
+          onBack: () => setState(() => _tray = false),
+          children: [
+            if (target != null)
+              Caption(
+                'for ${_boardName(target)}',
+                key: const ValueKey('hint-target'),
+              ),
+            const Caption(
+              'a hint makes this game pay 0 lex. your streak is safe.',
+              textAlign: TextAlign.center,
             ),
-          ),
+            const SizedBox(height: 6),
+            for (final k in HintKind.values)
+              HintHoldRow(
+                key: ValueKey('hint-${k.name}'),
+                kind: k,
+                price: k.price,
+                free: appState.freeHints,
+                lex: appState.lexBalance,
+                onBuy: () => _buyHint(k),
+              ),
+          ],
         ),
       ),
     );
@@ -1962,6 +1986,12 @@ class _MultiGamePageState extends State<MultiGamePage>
     final link = _shareLink;
     if (link == null) return;
     try {
+      // the text must not carry half-worked-out scores (unless the analysis
+      // failed for good)
+      if (!_analysisFailed && game.steps.any((s) => !s.ready)) {
+        showToast(context, 'still working out the skill');
+        return;
+      }
       showShareSheet(
         context,
         result: _shareResult(),

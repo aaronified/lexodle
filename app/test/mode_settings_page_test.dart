@@ -150,6 +150,31 @@ void main() {
     expect(prefs.getString('draws'), contains('blind'));
   });
 
+  testWidgets('quartet and relay race say the tries they add, classic none', (
+    tester,
+  ) async {
+    await show(tester);
+    Future<void> goTo(String key) async {
+      for (
+        var i = 0;
+        i < 20 && find.byKey(ValueKey(key)).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
+        await tester.pump();
+      }
+      expect(find.byKey(ValueKey(key)), findsOneWidget);
+    }
+
+    await goTo('settings-quartet');
+    expect(find.textContaining('+3 tries'), findsOneWidget);
+    await goTo('settings-relay');
+    expect(find.textContaining('+4 tries'), findsOneWidget);
+    expect(find.textContaining('+3 tries'), findsNothing);
+    await goTo('settings-classic');
+    expect(find.textContaining('+'), findsNothing);
+  });
+
   testWidgets('an opened mode is offered at once, a locked one is not', (
     tester,
   ) async {

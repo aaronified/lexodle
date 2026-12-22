@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/diy.dart';
 import 'package:lexodle/diy_controls.dart';
+import 'package:lexodle/keyboard.dart' show LetterKeyboard;
 import 'package:lexodle/equations.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/game_modes_dialog.dart';
@@ -400,6 +401,30 @@ void main() {
       expect(find.text('could not open the share menu'), findsOneWidget);
     });
 
+    testWidgets('the copy and share labels stay on one line at 360 wide', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.binding.setSurfaceSize(const Size(360, 2400));
+      await tester.pump();
+      await typeWord(tester, 'crane');
+      await make(tester);
+      for (final key in ['diy-copy', 'diy-share']) {
+        final label = find.descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.byType(Text),
+        );
+        expect(label, findsOneWidget, reason: key);
+        // one line of text is about one font size tall; two would be twice that
+        final fontSize = tester.widget<Text>(label).style?.fontSize ?? 14;
+        expect(
+          tester.getSize(label).height,
+          lessThan(fontSize * 1.5),
+          reason: key,
+        );
+      }
+    });
+
     testWidgets('the hearts slider is there but still until lockdown', (
       tester,
     ) async {
@@ -790,6 +815,40 @@ void main() {
       expect(p.mode, GameMode.quartet);
       expect(p.words, ['crane', 'plumb', 'ghost', 'fifty']);
       expect(p.tries, 9);
+    });
+
+    testWidgets('quartet: the word typed in is scrolled above the keyboard', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.binding.setSurfaceSize(const Size(360, 640));
+      await tester.pump();
+      await tapPill(tester, 'board-quartet');
+      final row = find.byKey(const ValueKey('diy-word-3'));
+      final keyboard = find.byType(LetterKeyboard);
+      await tester.scrollUntilVisible(
+        row,
+        40,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      // move the list so the row's lower part is under the keyboard
+      final list = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      final keyTop = tester.getRect(keyboard).top;
+      list.jumpTo(list.pixels - (keyTop - 30 - tester.getRect(row).top));
+      await tester.pump();
+      final rowRect = tester.getRect(row);
+      expect(rowRect.bottom, greaterThan(keyTop), reason: 'set up under it');
+      // tap the part of the row that is above the keyboard
+      await tester.tapAt(Offset(180, (rowRect.top + keyTop) / 2));
+      await tester.pump();
+      await typeWord(tester, 'fifty');
+      await tester.pumpAndSettle();
+      final shown = tester.getRect(row);
+      expect(shown.top, greaterThanOrEqualTo(0));
+      expect(shown.bottom, lessThanOrEqualTo(tester.getRect(keyboard).top));
     });
 
     testWidgets('a relay race makes a relay puzzle', (tester) async {

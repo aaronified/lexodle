@@ -183,6 +183,38 @@ DailyDay? dailyLinkDay(
   return date == now ? DailyDay(mode, date) : DailyDay(mode, date, past: true);
 }
 
+/// Says once, after the first frame, that a link could not be opened, and
+/// shows [child] (the page the app falls back to) in its place.
+class LinkNote extends StatefulWidget {
+  const LinkNote({super.key, required this.text, required this.child});
+  final String text;
+  final Widget child;
+
+  @override
+  State<LinkNote> createState() => _LinkNoteState();
+}
+
+class _LinkNoteState extends State<LinkNote> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        showToast(context, widget.text);
+      } catch (e) {
+        appLog.w(
+          'link',
+          'could not say a link was not opened: ${e.runtimeType}',
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// Opens a link to a daily: loads the link's language, then the day
 /// [dailyLinkDay] names.
 class DailyLinkGate extends StatefulWidget {
@@ -224,7 +256,12 @@ class _DailyLinkGateState extends State<DailyLinkGate> {
             appState.linkGames.counted.containsKey(
               dailyGameKey(lang, p.mode, p.date),
             );
-        if (day == null) return const HomeSwitch();
+        if (day == null) {
+          return const LinkNote(
+            text: 'that puzzle is not out yet',
+            child: HomeSwitch(),
+          );
+        }
         final page = dailyPage(bank, p.mode, day);
         return played ? PlayedBefore(child: page) : page;
       },

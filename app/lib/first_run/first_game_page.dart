@@ -137,6 +137,17 @@ class _FirstGamePageState extends State<FirstGamePage> {
     }
   }
 
+  /// Leaves without a win (skip tutorial): the same one-shot guard as [_finish].
+  void _leave() {
+    if (_finished) return;
+    _finished = true;
+    try {
+      widget.onClose();
+    } catch (e) {
+      appLog.w('first-game', 'could not leave: ${e.runtimeType}');
+    }
+  }
+
   // --- input ---
 
   void _type(String ch) => _guard('type', () {
@@ -696,7 +707,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
               TextButton(
                 key: const ValueKey('first-pass'),
                 style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-                onPressed: _finish,
+                onPressed: _leave,
                 child: const Text('skip tutorial'),
               ),
           ],
@@ -750,33 +761,20 @@ class _FirstGamePageState extends State<FirstGamePage> {
     ];
   }
 
-  Widget _trayView(ColorScheme c) => SingleChildScrollView(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Caption(
-            'a hint makes this game pay 0 lex. your streak is safe.',
-          ),
-          const SizedBox(height: 6),
-          for (final k in HintKind.values)
-            HintHoldRow(
-              key: ValueKey('hint-${k.name}'),
-              kind: k,
-              price: k.price,
-              free: _free,
-              lex: appState.lexBalance,
-              onBuy: () => _buyHint(k),
-            ),
-          const SizedBox(height: 6),
-          TextButton(
-            onPressed: () => setState(() => _tray = false),
-            child: const Text('back to the keyboard'),
-          ),
-        ],
-      ),
-    ),
+  Widget _trayView(ColorScheme c) => HintTray(
+    onBack: () => setState(() => _tray = false),
+    children: [
+      const Caption('a hint makes this game pay 0 lex. your streak is safe.'),
+      const SizedBox(height: 6),
+      for (final k in HintKind.values)
+        HintHoldRow(
+          key: ValueKey('hint-${k.name}'),
+          kind: k,
+          price: k.price,
+          free: _free,
+          lex: appState.lexBalance,
+          onBuy: () => _buyHint(k),
+        ),
+    ],
   );
 }
