@@ -74,7 +74,8 @@ void main() {
       ),
     );
     await tester.pump();
-    final page = tester.state<State<GamePage>>(find.byType(GamePage)) as dynamic;
+    final page =
+        tester.state<State<GamePage>>(find.byType(GamePage)) as dynamic;
     expect(page.guesses, [words[1]]);
     expect((page.pencil as BlindPencil).own(words[1], 0, 0), Mark.present);
   });

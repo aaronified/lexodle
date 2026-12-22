@@ -131,7 +131,12 @@ class LinkSender {
 
   static LinkSender? fromJson(Object? j) {
     if (j is! Map) return null;
-    final id = j['id'], n = j['n'], c = j['c'], g = j['g'], x = j['x'], m = j['m'];
+    final id = j['id'],
+        n = j['n'],
+        c = j['c'],
+        g = j['g'],
+        x = j['x'],
+        m = j['m'];
     if (id is! String || !_idRe.hasMatch(id)) return null;
     return LinkSender(
       name: n is String ? n : '',
@@ -139,9 +144,7 @@ class LinkSender {
       colour: c is int ? c : 0,
       guesses: g is List ? [for (final w in g) '$w'] : const [],
       hinted: x is List ? x.whereType<int>().toList() : const [],
-      colours: m is List
-          ? _colourRows([for (final w in m) '$w'])
-          : const [],
+      colours: m is List ? _colourRows([for (final w in m) '$w']) : const [],
     );
   }
 }

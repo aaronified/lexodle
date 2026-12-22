@@ -175,9 +175,8 @@ void main() {
     const guesses = ['elxyz', 'mnope'];
     // e at two places and l: three of five, nothing ruled out yet
     expect(ruledOut(guesses, marks, 5, ['q']), isEmpty);
-    expect(
-      ruledOut(guesses, marks, 5, ['q'], known: [('a', 2), ('v', null)]),
-      {'q'},
-    );
+    expect(ruledOut(guesses, marks, 5, ['q'], known: [('a', 2), ('v', null)]), {
+      'q',
+    });
   });
 }

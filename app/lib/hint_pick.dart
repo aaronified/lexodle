@@ -280,9 +280,16 @@ Map<String, Mark> withHintedKeys(
 }
 
 /// The letters [hints] say are in the word, each with its place when the hint
-/// gives it, as `ruledOut` takes them.
-Iterable<(String, int?)> knownFrom(Iterable<HintPick> hints) => [
+/// gives it, as `ruledOut` takes them. With [plain] (English) the ï of
+/// `naïve` is the i it is scored as, not one letter more.
+Iterable<(String, int?)> knownFrom(
+  Iterable<HintPick> hints, {
+  bool plain = false,
+}) => [
   for (final h in hints)
     if (h.kind != HintKind.grey)
-      (h.letter, h.kind == HintKind.green ? h.pos : null),
+      (
+        plain && h.letter == 'ï' ? 'i' : h.letter,
+        h.kind == HintKind.green ? h.pos : null,
+      ),
 ];

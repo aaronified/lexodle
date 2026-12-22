@@ -209,6 +209,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   Map<String, int>? _earnedPaid;
   bool _earnedHinted = false;
   Set<String> _earnedFull = const {};
+  Map<String, int> _earnedToday = const {};
 
   /// The hints bought in this game, what each revealed (in the same order),
   /// whether the tray of hints is open in place of the keyboard, and the board
@@ -394,6 +395,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       _earnedPaid = paidFrom(row.earned);
       _earnedHinted = row.hinted;
       _earnedFull = fullFrom(row.earned);
+      _earnedToday = todayFrom(row.earned);
       final ms = row.ms;
       if (ms != null) _timer.restore(ms);
       final limit = widget.limit;
@@ -1873,7 +1875,10 @@ class _MultiGamePageState extends State<MultiGamePage>
         game.boards[a].marks,
         game.boards[a].answer.length,
         _letters,
-        known: knownFrom(_picks.where((h) => h.board == a)),
+        known: knownFrom(
+          _picks.where((h) => h.board == a),
+          plain: widget.bank.language.code == 'en',
+        ),
       ))
         l: Mark.absent,
     };
@@ -1902,7 +1907,10 @@ class _MultiGamePageState extends State<MultiGamePage>
                   game.boards[b].marks,
                   game.boards[b].answer.length,
                   _letters,
-                  known: knownFrom(_picks.where((h) => h.board == b)),
+                  known: knownFrom(
+                    _picks.where((h) => h.board == b),
+                    plain: widget.bank.language.code == 'en',
+                  ),
                 )
               : <String>{},
       ],
@@ -2339,6 +2347,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               paid: _earnedPaid,
               hinted: _earnedPaid == null ? null : _earnedHinted,
               full: _earnedPaid == null ? null : _earnedFull,
+              today: _earnedPaid == null ? null : _earnedToday,
             ),
           const SizedBox(height: 10),
           const Divider(),

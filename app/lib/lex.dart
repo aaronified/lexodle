@@ -189,6 +189,10 @@ class Lex {
   /// balance was full (by id).
   final lastFull = <String>{};
 
+  /// For those of the last finished game that paid nothing for being paid
+  /// already, the lex really paid for them today.
+  final lastToday = <String, int>{};
+
   /// The day each achievement last paid, per language (`lang|id` -> `date|lex`,
   /// or just `date` from before the amount was kept): an achievement pays once
   /// a day in a language, up to the value of the highest level it reached that
@@ -203,6 +207,14 @@ class Lex {
     final parts = p.split('|');
     if (parts[0] != today) return 0;
     return parts.length > 1 ? int.tryParse(parts[1]) : null;
+  }
+
+  /// The lex really paid for [key] today: what was kept, or for a day kept
+  /// before that was, [before].
+  int _sumToday(String key, String today, int before) {
+    final parts = _paid[key]?.split('|') ?? const <String>[];
+    if (parts.length < 3 || parts[0] != today) return before;
+    return int.tryParse(parts[2]) ?? before;
   }
 
   /// Adds up to [amount] to the balance, as far as [lexMaxBalance] allows, and
@@ -259,6 +271,7 @@ class Lex {
   }) {
     lastPaid.clear();
     lastFull.clear();
+    lastToday.clear();
     lastHinted = hinted;
     if (hinted) return 0;
     var paid = 0;
@@ -268,10 +281,17 @@ class Lex {
       final before = _paidToday(key, today);
       if (before == null) continue; // paid today, by an old save: as it was
       final value = lexValue(a);
-      if (value <= before) continue;
-      final v = value - before;
-      _paid[key] = '$today|$value';
-      final got = _credit(v);
+      final sum = _sumToday(key, today, before);
+      if (value <= before) {
+        if (sum == 0) {
+          lastFull.add(a.id);
+        } else {
+          lastToday[a.id] = sum;
+        }
+        continue;
+      }
+      final got = _credit(value - before);
+      _paid[key] = '$today|$value|${sum + got}';
       if (got == 0) {
         lastFull.add(a.id); // the balance is full: the day is used
         continue;

@@ -75,6 +75,8 @@ void main() {
           l.earn([a], lang: lang, today: day, hinted: false);
       expect(earn('en', '2026-11-13', wins(2)), 3);
       expect(earn('en', '2026-11-13', wins(2)), 0); // same level, same day
+      // and the lex really paid for it is at hand
+      expect(l.lastToday[wins(2).id], 3);
       expect(earn('en', '2026-11-13', wins(1)), 0); // a lower one, same day
       expect(earn('fr', '2026-11-13', wins(2)), 3); // another language
       expect(earn('en', '2026-11-14', wins(2)), 3); // next day, full again

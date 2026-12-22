@@ -204,7 +204,9 @@ class BlindObvious {
     }
     final length = rows.first.word.length;
     if (most.values.fold(0, (a, b) => a + b) != length) return false;
-    final found = [for (final e in most.entries) ...List.filled(e.value, e.key)];
+    final found = [
+      for (final e in most.entries) ...List.filled(e.value, e.key),
+    ];
     final all = <String>{
       ...?_alphabet,
       for (final r in rows) ...r.word.split(''),
