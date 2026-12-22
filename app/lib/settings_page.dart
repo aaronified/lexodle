@@ -907,7 +907,7 @@ class _BackupSectionState extends State<_BackupSection> {
       _error = false;
       _note =
           'restored: ${_plural(b.stats.played, 'game')}, '
-          '${_plural(b.earned, 'achievement')}';
+          '${_plural(appState.unlockedCountAll, 'level')}';
     });
   }
 
@@ -976,10 +976,10 @@ class _BackupSectionState extends State<_BackupSection> {
             'from ${pending.exported.toIso8601String().substring(0, 10)}: '
             '${_plural(pending.stats.played, 'game')} '
             '(${pending.stats.wins} won), '
-            '${_plural(pending.earned, 'achievement')}. '
+            '${_plural(pending.earned, 'level')}. '
             'replaces what is saved here: '
             '${_plural(appState.stats.played, 'game')}, '
-            '${_plural(appState.unlockedCount, 'achievement')}.',
+            '${_plural(appState.unlockedCountAll, 'level')}.',
             key: const ValueKey('backup-summary'),
             style: const TextStyle(fontSize: captionSize, height: 1.4),
           ),

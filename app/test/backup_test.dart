@@ -166,6 +166,14 @@ void main() {
       );
       expect(b.earned, 2, reason: 'two have been earned, one is in progress');
     });
+
+    test('it counts levels: an achievement earned twice is two', () {
+      final s = AppState()
+        ..ach['wins'] = AchState(times: 2, dates: ['2026-10-01', '2026-10-03']);
+      final b = parseBackup(backupToText(s));
+      expect(b.earned, 2);
+      expect(s.unlockedCountAll, 2);
+    });
   });
 
   group('restoring', () {
@@ -522,10 +530,10 @@ void main() {
       await tester.pumpAndSettle();
       final summary = tester.widget<Text>(byKey('backup-summary')).data!;
       expect(summary, contains('12 games (9 won)'));
-      expect(summary, contains('2 achievements'));
+      expect(summary, contains('2 levels'));
       expect(
         summary,
-        contains('replaces what is saved here: 3 games, 1 achievement'),
+        contains('replaces what is saved here: 3 games, 1 level'),
       );
       expect(appState.stats.played, 3, reason: 'nothing replaced yet');
 
@@ -553,7 +561,7 @@ void main() {
       expect(appState.mode, GameMode.relay);
       expect(appState.themeMode, ThemeMode.light);
       expect(appState.ach['mastery_badges']!.seen, {'fr'});
-      expect(find.text('restored: 12 games, 2 achievements'), findsOneWidget);
+      expect(find.text('restored: 12 games, 2 levels'), findsOneWidget);
       expect(byKey('backup-summary'), findsNothing);
       // the theme setting changed with it: the popup is now the light theme
       expect(

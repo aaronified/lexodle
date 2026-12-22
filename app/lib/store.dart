@@ -3690,6 +3690,14 @@ class AppState extends ChangeNotifier {
   int get unlockedCount =>
       achievements.fold(0, (n, a) => n + (ach[a.id]?.times ?? 0));
 
+  /// How many levels of the achievements have been earned, in every language
+  /// (the global ones once), as the backup counts them.
+  int get unlockedCountAll {
+    int count(Map<String, AchState> m) =>
+        achievements.fold(0, (n, a) => n + (m[a.id]?.times ?? 0));
+    return count(_globalAch) + _langAch.values.fold(0, (n, m) => n + count(m));
+  }
+
   /// Progress on the daily words, keyed `<language>|<date>`. Only the last few
   /// days are kept.
   Map<String, DailyEntry> daily = {};

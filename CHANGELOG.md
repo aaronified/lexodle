@@ -16,6 +16,15 @@ it to the version.
 - Share: a game is shared only once its scores are worked out
   Shared right after the last guess, the text could carry half-worked-out skill and no risk. Share now says the skill is still being worked out until it is ready.
 
+- Restore preview: achievements are counted in levels, as the file holds them
+  The preview of a backup said "achievements" in two ways: the file counted each achievement once, and the save counted the levels of the current language only. Both now count levels over the whole save, every language, so an achievement earned twice is two ("2 levels", "1 level") (#418).
+
+- Mode settings: a quartet and a relay race say the tries they add
+  The summary of their tries under the grid now shows the extra tries ("+3 tries" for a quartet, "+4 tries" for a relay race), as the game adds them. Classic shows none (#416).
+
+- Settings: a disabled switch is faded, not like an off one
+  The "true black" switch is greyed out unless the theme is dark, and it looked like any switch that is off. Its track and knob are faded now, in both themes (#405).
+
 - Today: the status of a daily is no longer cut off or split
   On a tile the hint bulb and the streak flame sit on their own line under the state, which now has the card's full width. In the list the state line keeps the bulb and flame together, and the progress reads "2 of 6 tries" (was "tries used"), so it no longer breaks into three lines at 360 wide (#404).
 
