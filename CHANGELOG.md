@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Large text: the enter key stays whole, and the slider grows with it
+  At a larger text size the enter key read "ente/r" and the create key of diy "crea/te", and the floating bar of the today page cut "free play" in half. A key label now shrinks to fit its key, and the compact slider bar is at least 48 high and grows with the text size (#408).
+
 - Game: the bookmark stays at the right while a word's meaning loads
   While the end sheet was still asking Wiktionary (or had no entry, or could not reach it) the bookmark beside the answer sat in the middle of the row, and jumped to the right when the entry came.
 
