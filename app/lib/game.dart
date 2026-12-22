@@ -16,6 +16,7 @@ import 'daily_intro.dart';
 import 'equations.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
+import 'l10n/tr.dart';
 import 'screen_awake.dart';
 import 'hearts.dart';
 import 'modes.dart';
@@ -210,8 +211,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       (mastermind && _daily == null && appState.mastermindLargest);
 
   /// The noun of what is hidden.
-  String get _noun => equations ? 'equation' : 'word';
-
   /// The rows of the board: the tries, or in the endless mastermind one for
   /// each guess made and the one being typed.
   int get _boardRows => _endless ? guesses.length + (over ? 0 : 1) : tries;
@@ -336,7 +335,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// goes, so it has nothing to hint at.
   bool get _hintable => !over && !mastermind && appState.lexUnlocked;
   late final input = GuessInput(length);
-  String message = '';
+
+  /// The line under the tries, asked when shown so it follows the language.
+  String Function()? message;
   bool over = false;
   bool won = false;
   List<Achievement> unlocked = [];
@@ -460,7 +461,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     over = true;
     won = false;
     _timeUp = true;
-    message = '';
+    message = null;
     input.clear();
     if (live) Haptics.fire(Haptic.lose);
     _finish();
@@ -917,7 +918,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     metrics.clear();
     befores.clear();
     input.clear();
-    message = '';
+    message = null;
     over = won = _timeUp = false;
     _practiceListed = false;
     _look?.stop();
@@ -941,7 +942,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _timer.start();
     ScreenAwake.poke();
     setState(() {
-      if (input.type(ch, _letters) >= 0) message = '';
+      if (input.type(ch, _letters) >= 0) message = null;
     });
     _save();
   }
@@ -952,7 +953,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (over) return;
     setState(() {
       if (input.clearTyped()) {
-        message = '';
+        message = null;
         Haptics.fire(Haptic.erase);
       }
     });
@@ -963,7 +964,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (over) return;
     ScreenAwake.poke();
     setState(() {
-      if (input.back() >= 0) message = '';
+      if (input.back() >= 0) message = null;
     });
     _save();
   }
@@ -1037,9 +1038,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _save();
     showToast(
       context,
-      greens.isEmpty
-          ? 'no letters in place to lock'
-          : 'locked the letters in place',
+      greens.isEmpty ? tr.gameNoLettersToLock : tr.gameLockedLetters,
     );
   }
 
@@ -1078,10 +1077,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       _shakeRow();
       setState(
         () => message = input.hasBlank
-            ? 'fill the blanks'
+            ? () => tr.gameFillBlanks
             : equations
-            ? 'need $length tiles'
-            : 'need $length letters',
+            ? () => tr.gameNeedTiles(length)
+            : () => tr.gameNeedLetters(length),
       );
       return;
     }
@@ -1092,7 +1091,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (guesses.contains(word)) {
       Haptics.fire(Haptic.reject);
       _shakeRow();
-      setState(() => message = 'already guessed');
+      setState(() => message = () => tr.gameAlreadyGuessed);
       return;
     }
     if (!widget.bank.valid.contains(word)) {
@@ -1104,17 +1103,17 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           setState(_loseHeart);
         } else {
           Haptics.fire(Haptic.reject);
-          setState(() => message = 'not in the word list');
+          setState(() => message = () => tr.gameNotInWordList);
         }
         return;
       }
       Haptics.fire(Haptic.reject);
       setState(
         () => message = equations
-            ? equationProblem(word) ?? 'not an equation of the list'
+            ? () => equationProblem(word) ?? tr.gameNotAnEquation
             : themed
-            ? 'not a place name'
-            : 'not in the word list',
+            ? () => tr.gameNotAPlaceName
+            : () => tr.gameNotInWordList,
       );
       return;
     }
@@ -1126,14 +1125,14 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   void _loseHeart() {
     if (hearts <= 0) return;
     hearts--;
-    message = lockdownBadWord;
+    message = () => lockdownBadWord;
     Haptics.fire(Haptic.heartBreak);
     Sounds.crack();
     if (!Motion.off(context)) _rumble.forward(from: 0);
     if (hearts == 0) {
       over = true;
       won = false;
-      message = '';
+      message = null;
       input.clear();
       _finish();
     }
@@ -1348,7 +1347,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           if (m[i] == Mark.correct) (i, word[i]),
       ]);
     }
-    message = '';
+    message = null;
     if (solved || (tries > 0 && guesses.length >= tries)) {
       over = true;
       won = solved;
@@ -2192,8 +2191,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       Semantics(container: true, liveRegion: true, child: _line(text));
 
   Widget _status(ColorScheme c) {
-    if (message.isNotEmpty) {
-      return Text(message, style: TextStyle(color: c.error));
+    if (message case final said?) {
+      return Text(said(), style: TextStyle(color: c.error));
     }
     if (over) return const SizedBox();
     // the daily never shows the helper: only the tries left
@@ -2203,23 +2202,24 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (_endless) {
       return _line(
         guesses.isEmpty
-            ? (largest
-                  ? 'no limit · it keeps the largest pool'
-                  : 'no limit · it dodges as long as it can')
-            : '${guesses.length} ${guesses.length == 1 ? 'guess' : 'guesses'}',
+            ? (largest ? tr.gameNoLimitLargest : tr.gameNoLimitDodge)
+            : tr.gameGuessCount(guesses.length),
       );
     }
     final n = tries - guesses.length;
-    final triesLeft = '$n ${n == 1 ? 'try' : 'tries'} left';
+    final triesLeft = tr.gameTriesLeft(n);
     final left = lockdown
-        ? '$hearts ${hearts == 1 ? 'heart' : 'hearts'} · $triesLeft'
+        ? '${tr.gameHeartCount(hearts)} · $triesLeft'
         : triesLeft;
     if (guesses.isEmpty) return _spokenLine(left);
     final m = metrics.last;
     final parts = <(String, String?)>[
       if (h.showSkill)
-        ('skill ${m.ready ? m.skill.toStringAsFixed(1) : '…'}', 'skill'),
-      if (h.showLuck) ('luck ${luckText(m.luck)}', 'luck'),
+        (
+          tr.gameSkillValue(m.ready ? m.skill.toStringAsFixed(1) : '…'),
+          'skill',
+        ),
+      if (h.showLuck) (tr.gameLuckValue(luckText(m.luck)), 'luck'),
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -2227,7 +2227,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         if (parts.isNotEmpty)
           Text.rich(
             metricParts(c, [
-              ('last guess · ', null),
+              ('${tr.gameLastGuess} · ', null),
               for (final (i, p) in parts.indexed) ...[
                 if (i > 0) (' · ', null),
                 p,
@@ -2238,8 +2238,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           ),
         _spokenLine(
           h.showWordsLeft
-              ? '${eligible.length} possible '
-                    '${eligible.length == 1 ? 'word' : 'words'} · $left'
+              ? '${tr.gamePossibleWords(eligible.length)} · $left'
               : left,
         ),
       ],
@@ -2446,10 +2445,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       result: [
         won
             ? (_endless
-                  ? 'solved in ${guesses.length}'
-                  : 'solved in ${guesses.length} of $tries')
-            : (_endless ? 'not solved' : 'not solved in $tries'),
-        if (lockdown) '$hearts of $heartsTotal hearts left',
+                  ? tr.gameSolvedIn(guesses.length)
+                  : tr.gameSolvedInOf(guesses.length, tries))
+            : (_endless ? tr.gameNotSolved : tr.gameNotSolvedIn(tries)),
+        if (lockdown) tr.gameHeartsLeftOf(hearts, heartsTotal),
       ].join(' · '),
       skill: avg(metrics.map((m) => m.skill)),
       luck: largest ? null : traits.luck,
@@ -2476,7 +2475,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // the text must not carry half-worked-out scores (unless the analysis
       // failed for good)
       if (!_analysisFailed && metrics.any((m) => !m.ready)) {
-        showToast(context, 'still working out the skill');
+        showToast(context, tr.gameStillWorkingSkill);
         return;
       }
       showShareSheet(
@@ -2495,7 +2494,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       ? null
       : KeyedSubtree(
           key: const ValueKey('share-result'),
-          child: _smallButton('share', _share),
+          child: _smallButton(tr.gameShare, _share),
         );
 
   /// The three numbers, each with a line on what it is; once every mode is
@@ -2529,7 +2528,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                 if (full && _shareButton() != null) const SizedBox(width: 8),
                 if (full)
                   _smallButton(
-                    'review',
+                    tr.gameReview,
                     () => Navigator.pushNamed(
                       context,
                       Routes.review,
@@ -2575,21 +2574,23 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             child: Text(
               won
                   ? (_endless
-                        ? 'solved in ${guesses.length}'
-                        : 'solved in ${guesses.length} of $tries')
-                  : 'the $_noun was ${equations ? answer.split('').map(faceOf).join() : answer}',
+                        ? tr.gameSolvedIn(guesses.length)
+                        : tr.gameSolvedInOf(guesses.length, tries))
+                  : equations
+                  ? tr.gameTheEquationWas(answer.split('').map(faceOf).join())
+                  : tr.gameTheWordWas(answer),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
           // a daily is played once: the next word comes tomorrow, so its
           // place holds the way on to the next daily not done today
           if (_daily == null)
-            _smallButton('replay', _replayFree)
+            _smallButton(tr.gameReplay, _replayFree)
           else if (_nextDaily() case final next?)
             KeyedSubtree(
               key: const ValueKey('next-daily'),
               child: _smallButton(
-                'next daily',
+                tr.gameNextDaily,
                 () => openNextDaily(context, next),
               ),
             ),
@@ -2599,24 +2600,30 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 6),
-          if (_timeUp) const Caption('time is up'),
-          if (_timed) Caption('time ${formatElapsed(_ms)}'),
+          if (_timeUp) Caption(tr.gameTimeUp),
+          if (_timed) Caption(tr.gameTime(formatElapsed(_ms))),
           if (_daily != null && widget.linkKey == null && widget.theirs == null)
             Caption(
               widget.past
-                  ? 'daily ${dailyDateLabel(_daily.date)}'
+                  ? tr.gameDailyOf(dailyDateLabel(_daily.date))
                   : widget.practice
-                  ? 'not scored'
-                  : 'daily ${dailyDateLabel(_daily.date)} · streak '
-                        '${appState.dailyStreakAt(widget.bank.language.code, mode, _daily.date)} · the next word comes at '
-                        '${dailyChangeTime()} your time',
+                  ? tr.gameNotScored
+                  : tr.gameDailyNextWord(
+                      dailyDateLabel(_daily.date),
+                      appState.dailyStreakAt(
+                        widget.bank.language.code,
+                        mode,
+                        _daily.date,
+                      ),
+                      dailyChangeTime(),
+                    ),
             ),
           // the answer, said as such; a word is named in the row of its
           // pronunciation below, with the bookmark at the right of it
           if (equations && won)
-            Caption('the $_noun was ${answer.split('').map(faceOf).join()}')
+            Caption(tr.gameTheEquationWas(answer.split('').map(faceOf).join()))
           else if (themed && won)
-            Caption('the $_noun was $answer'),
+            Caption(tr.gameTheWordWas(answer)),
           const SizedBox(height: 10),
           // the hints bought, each with what it gave
           for (final g in hintLines(_picks)) HintEndLine(g),
@@ -2778,10 +2785,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       child: HintTray(
         onBack: () => setState(() => _tray = false),
         children: [
-          const Caption(
-            'a hint makes this game pay 0 lex. your streak is safe.',
-            textAlign: TextAlign.center,
-          ),
+          Caption(tr.gameHintCosts, textAlign: TextAlign.center),
           const SizedBox(height: 6),
           for (final k in HintKind.values)
             HintHoldRow(
@@ -2815,7 +2819,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         free: appState.freeHints > 0,
       );
       if (bought == null) {
-        showToast(context, 'not enough lex');
+        showToast(context, tr.gameNotEnoughLex);
         return;
       }
       appState.gestureUsed(Gesture.holdHint);
@@ -2829,8 +2833,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         }
       });
       final text = bought.free
-          ? 'free hint used'
-          : 'hint bought · -${kind.price} lex';
+          ? tr.gameFreeHintUsed
+          : tr.gameHintBought(kind.price);
       // shown above the keyboard, once the tray has made way for it
       if (_closeOnUp) {
         _trayToast = text;

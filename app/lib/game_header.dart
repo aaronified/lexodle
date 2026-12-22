@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'daily.dart' show dailyDateLabel;
+import 'l10n/tr.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart';
 import 'ui.dart';
@@ -64,7 +65,7 @@ String spokenTitle(
 }) => [
   if (mode != GameMode.equations) language.name.toLowerCase(),
   mode.label,
-  daily ? 'daily $text' : text.replaceFirst(' · ', ', '),
+  daily ? tr.gameDailyOf(text) : text.replaceFirst(' · ', ', '),
 ].join(', ');
 
 /// What the title says after the icon: the daily's date, or the length and
@@ -78,8 +79,14 @@ String gameTitleText({
   bool tiles = false,
 }) {
   if (date.isNotEmpty) return dailyDateLabel(date);
-  final size = '$length ${tiles ? 'tiles' : 'letters'}';
-  return endless ? '$size · no limit' : '$size · $tries tries';
+  if (endless) {
+    return tiles
+        ? tr.gameTitleTilesEndless(length)
+        : tr.gameTitleSizeEndless(length);
+  }
+  return tiles
+      ? tr.gameTitleTiles(length, tries)
+      : tr.gameTitleSize(length, tries);
 }
 
 /// A button at the right of a game's top bar: an icon and a word, as a phone
@@ -153,9 +160,9 @@ class HeaderShareButton extends StatelessWidget {
     return HeaderButton(
       key: const ValueKey('header-share'),
       icon: 'link',
-      label: roomy ? 'share' : null,
-      spoken: 'share your game',
-      tooltip: 'share your game',
+      label: roomy ? tr.gameShare : null,
+      spoken: tr.gameShareYourGame,
+      tooltip: tr.gameShareYourGame,
       onTap: onTap,
     );
   }

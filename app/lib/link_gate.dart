@@ -5,6 +5,7 @@ import 'diy.dart' show DiyPuzzle;
 import 'app_shell.dart' show HomeSwitch;
 import 'daily.dart';
 import 'history.dart';
+import 'l10n/tr.dart';
 import 'main.dart';
 import 'modes.dart';
 import 'multi_review.dart';
@@ -198,10 +199,7 @@ class _PlayedBeforeState extends State<PlayedBefore> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
         if (mounted) {
-          showToast(
-            context,
-            'played on this phone already: here is how it went',
-          );
+          showToast(context, tr.gamePlayedAlready);
         }
       } catch (e) {
         appLog.w('share', 'could not say it was played: ${e.runtimeType}');
@@ -304,10 +302,7 @@ class _DailyLinkGateState extends State<DailyLinkGate> {
               dailyGameKey(lang, p.mode, p.date),
             );
         if (day == null) {
-          return const LinkNote(
-            text: 'that puzzle is not out yet',
-            child: HomeSwitch(),
-          );
+          return LinkNote(text: tr.gameNotOutYet, child: const HomeSwitch());
         }
         final page = dailyPage(bank, p.mode, day);
         return played ? PlayedBefore(child: page) : page;
@@ -325,7 +320,9 @@ String senderResult(LinkSender s, List<String> answers) {
   if (answers.isEmpty || answers.any((a) => a.isEmpty)) return '$n';
   if (answers.length == 1) return s.guesses.last == answers.first ? '$n' : '✕';
   final solved = answers.where(s.guesses.contains).length;
-  return solved == answers.length ? '$n' : '✕ $solved of ${answers.length}';
+  return solved == answers.length
+      ? '$n'
+      : tr.gameCrossSolved(solved, answers.length);
 }
 
 /// The strip under the bar of a game that was sent by link: each sender, the
@@ -398,14 +395,17 @@ class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
                 selected: viewing == null,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
-                  const Text('you', style: TextStyle(fontSize: captionSize)),
+                  Text(
+                    tr.gameYou,
+                    style: const TextStyle(fontSize: captionSize),
+                  ),
                   const SizedBox(width: 6),
                   result(mine),
                 ],
               ),
               const SizedBox(width: 8),
             ],
-            Caption('sent by'),
+            Caption(tr.gameSentBy),
             for (final s in senders) ...[
               const SizedBox(width: 8),
               chip(

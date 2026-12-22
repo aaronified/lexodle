@@ -12,6 +12,8 @@
 /// store as JSON.
 library;
 
+import 'l10n/tr.dart';
+
 /// The gestures a tip teaches, in the order they are offered.
 enum Gesture {
   /// A double tap on a tile of the row being typed locks its letter.
@@ -168,13 +170,10 @@ class GestureTips {
 /// The line that teaches [g], under the tries left; [blind] games lock their
 /// greens on the counts.
 String tipText(Gesture g, {bool blind = false}) => switch (g) {
-  Gesture.lockTile => 'tip · double tap a tile to lock it',
-  Gesture.lockGreens =>
-    blind
-        ? 'tip · double tap the counts to lock the right places'
-        : 'tip · double tap a right place to lock it',
-  Gesture.swipeClear => 'tip · swipe left over the row to clear it',
-  Gesture.spaceDrag => 'tip · drag the space key to move the cursor',
-  Gesture.holdHint => 'tip · in the hints, hold a row to buy it',
-  Gesture.longPressKey => 'an extra, if you like · long press a key to see why',
+  Gesture.lockTile => tr.gameTipLockTile,
+  Gesture.lockGreens => blind ? tr.gameTipLockCounts : tr.gameTipLockPlace,
+  Gesture.swipeClear => tr.gameTipSwipeClear,
+  Gesture.spaceDrag => tr.gameTipSpaceDrag,
+  Gesture.holdHint => tr.gameTipHoldHint,
+  Gesture.longPressKey => tr.gameTipLongPress,
 };

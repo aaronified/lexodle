@@ -7,6 +7,7 @@ import 'app_log.dart';
 import 'compare_section.dart' show SenderAvatar, mastermindAnswer;
 import 'equations.dart';
 import 'history.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'share_link.dart';
@@ -157,8 +158,10 @@ class SenderMarks {
 String markText(List<SenderMark> marks, int tries) {
   String names(List<SenderMark> m) => m.length == 1
       ? m.first.name
-      : '${m.take(m.length - 1).map((e) => e.name).join(', ')}'
-            ' and ${m.last.name}';
+      : tr.gameNamesAnd(
+          m.take(m.length - 1).map((e) => e.name).join(', '),
+          m.last.name,
+        );
   final solved = [
     for (final m in marks)
       if (m.solved) m,
@@ -170,12 +173,12 @@ String markText(List<SenderMark> marks, int tries) {
   final n = tries > 0 ? tries : marks.first.row + 1;
   return [
     if (solved.isNotEmpty)
-      '${names(solved)} finished on try ${solved.first.row + 1}',
+      tr.gameFinishedOnTry(solved.length, names(solved), solved.first.row + 1),
     // (stopped early: a lockdown out of hearts)
     if (not.isNotEmpty && marks.first.row + 1 < n)
-      '${names(not)} did not solve it, stopped after try ${marks.first.row + 1}'
+      tr.gameStoppedAfterTry(not.length, names(not), marks.first.row + 1)
     else if (not.isNotEmpty)
-      '${names(not)} did not solve it in $n tries',
+      tr.gameDidNotSolveIn(not.length, names(not), n),
   ].join(', ');
 }
 

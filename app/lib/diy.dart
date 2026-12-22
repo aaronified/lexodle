@@ -8,6 +8,7 @@ import 'equations.dart';
 import 'game.dart';
 import 'geography.dart';
 import 'home.dart' show HomePage;
+import 'l10n/tr.dart';
 import 'language_sheet.dart';
 import 'keyboard.dart';
 import 'main.dart';
@@ -196,13 +197,18 @@ class DiyPuzzle {
 
 /// The boards a made puzzle can have.
 enum DiyBoard {
-  classic('classic', 1),
-  quartet('quartet', 4),
-  relay('relay', 4);
+  classic(1),
+  quartet(4),
+  relay(4);
 
-  const DiyBoard(this.label, this.boards);
-  final String label;
+  const DiyBoard(this.boards);
   final int boards;
+
+  String get label => switch (this) {
+    classic => tr.gameClassic,
+    quartet => tr.gameQuartet,
+    relay => tr.gameRelay,
+  };
 }
 
 /// The page that makes a puzzle: the language, swipers for its board, rules,
@@ -376,9 +382,9 @@ class _DiyPageState extends State<DiyPage> {
   void _pickBoard(DiyBoard b) {
     if (b == _board) return;
     if (_lockdown && b != DiyBoard.classic) {
-      _toast('lockdown is for one board: classic rules it is');
+      _toast(tr.gameOneBoardLockdown);
     } else if (_geography && b != DiyBoard.classic) {
-      _toast('geography is one board, classic rules');
+      _toast(tr.gameOneBoardGeography);
     }
     _change(
       board: b,
@@ -392,12 +398,12 @@ class _DiyPageState extends State<DiyPage> {
     if (lockdown && _board != DiyBoard.classic) {
       _toast(
         _board == DiyBoard.quartet
-            ? 'a quartet cannot be locked down'
-            : 'a relay race cannot be locked down',
+            ? tr.gameNoQuartetLockdown
+            : tr.gameNoRelayLockdown,
       );
       return;
     }
-    if (lockdown && _geography) _toast('geography is one board, classic rules');
+    if (lockdown && _geography) _toast(tr.gameOneBoardGeography);
     _change(lockdown: lockdown, geography: lockdown ? false : null);
   }
 
@@ -405,11 +411,11 @@ class _DiyPageState extends State<DiyPage> {
     if (geography == _geography) return;
     if (geography) {
       if (_lang != 'en') {
-        _toast('geography is only in english');
+        _toast(tr.gameGeographyEnglish);
         return;
       }
       if (_board != DiyBoard.classic || _lockdown) {
-        _toast('geography is one board, classic rules');
+        _toast(tr.gameOneBoardGeography);
         return;
       }
     }
@@ -443,7 +449,7 @@ class _DiyPageState extends State<DiyPage> {
       );
       if (!mounted || code == null || code == _lang) return;
       if (_geography && code != 'en') {
-        _toast('geography is only in english');
+        _toast(tr.gameGeographyEnglish);
         _change(lang: code, geography: false);
       } else {
         _change(lang: code);
@@ -515,14 +521,14 @@ class _DiyPageState extends State<DiyPage> {
     if (_places) {
       final b = _placeBank;
       if (b != null && w.length >= 3 && !b.valid.contains(w)) {
-        return 'not a place of the list';
+        return tr.gameNotAPlaceOfList;
       }
       return null;
     }
     // a word nobody can guess makes no puzzle: it must be in the word list
     final bank = _bank;
     if (bank != null && w.length == _length && !bank.valid.contains(w)) {
-      return 'not in the word list';
+      return tr.gameNotInWordList;
     }
     return null;
   }
@@ -571,11 +577,21 @@ class _DiyPageState extends State<DiyPage> {
   }
 
   /// What a made puzzle of this mode is called.
-  String get _noun => _places
-      ? 'place'
+  String get _yours => _places
+      ? tr.gameYourPlace
       : _board.boards > 1
-      ? 'words'
-      : 'word';
+      ? tr.gameYourWords
+      : tr.gameYourWord;
+
+  /// What a number of hearts is called; [name] is the name in [lockdownHearts].
+  String _heartName(int hearts, String name) => switch (hearts) {
+    10 => tr.gameEasy,
+    7 => tr.gameNormal,
+    5 => tr.gameHard,
+    3 => tr.gameBrutal,
+    1 => tr.gameSuddenDeath,
+    _ => name,
+  };
 
   List<(int, String, String)> get _triesItems {
     if (_board != DiyBoard.classic) {
@@ -587,12 +603,12 @@ class _DiyPageState extends State<DiyPage> {
           t,
           '$t',
           switch (t) {
-            4 => 'hard',
+            4 => tr.gameHard,
             5 => '',
-            6 => 'normal',
-            8 => 'easy',
-            10 => 'easier',
-            _ => 'easiest',
+            6 => tr.gameNormal,
+            8 => tr.gameEasy,
+            10 => tr.gameEasier,
+            _ => tr.gameEasiest,
           },
         ),
     ];
@@ -671,7 +687,7 @@ class _DiyPageState extends State<DiyPage> {
   Widget _languageBox(Language? lang) => KeyedSubtree(
     key: const ValueKey('diy-language'),
     child: DropdownBox(
-      title: 'language',
+      title: tr.gameLanguage,
       filled: true,
       onTap: () {
         if (lang != null) _pickLanguage();
@@ -701,7 +717,7 @@ class _DiyPageState extends State<DiyPage> {
       onKeyEvent: (_, e) => _keys.handle(e),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('diy'),
+          title: Text(tr.gameDiyTitle),
           actions: [const SettingsButton()],
         ),
         body: SafeArea(
@@ -717,7 +733,7 @@ class _DiyPageState extends State<DiyPage> {
                       children: [
                         Expanded(
                           child: SwipeChoice<DiyBoard>(
-                            title: 'board',
+                            title: tr.gameBoard,
                             items: [
                               for (final b in DiyBoard.values) (b, b.label),
                             ],
@@ -729,10 +745,10 @@ class _DiyPageState extends State<DiyPage> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: SwipeChoice<bool>(
-                            title: 'rules',
-                            items: const [
-                              (true, 'lockdown'),
-                              (false, 'classic'),
+                            title: tr.gameRules,
+                            items: [
+                              (true, tr.gameLockdown),
+                              (false, tr.gameClassic),
                             ],
                             selected: _lockdown,
                             onChanged: _pickRules,
@@ -746,11 +762,11 @@ class _DiyPageState extends State<DiyPage> {
                       children: [
                         Expanded(
                           child: SwipeChoice<int?>(
-                            title: 'timer',
-                            items: const [
-                              (60, '1 min'),
-                              (300, '5 min'),
-                              (null, 'unlimited'),
+                            title: tr.gameTimer,
+                            items: [
+                              (60, tr.gameOneMinute),
+                              (300, tr.gameFiveMinutes),
+                              (null, tr.gameUnlimited),
                             ],
                             selected: _seconds,
                             onChanged: (s) => setState(() => _seconds = s),
@@ -760,10 +776,10 @@ class _DiyPageState extends State<DiyPage> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: SwipeChoice<bool>(
-                            title: 'source',
-                            items: const [
-                              (false, 'classic'),
-                              (true, 'geography'),
+                            title: tr.gameSource,
+                            items: [
+                              (false, tr.gameClassic),
+                              (true, tr.gameGeography),
                             ],
                             selected: _geography,
                             onChanged: _pickSource,
@@ -774,14 +790,14 @@ class _DiyPageState extends State<DiyPage> {
                     ),
                     const SizedBox(height: 14),
                     DotSlider<int>(
-                      title: 'length',
+                      title: tr.gameLength,
                       items: [for (final n in _lengths) (n, '$n', '')],
                       selected: _length,
                       onChanged: _pickLength,
                     ),
                     const SizedBox(height: 12),
                     DotSlider<int>(
-                      title: 'tries',
+                      title: tr.gameTries,
                       items: _triesItems,
                       selected: _triesItems.any((i) => i.$1 == _tries)
                           ? _tries
@@ -790,32 +806,28 @@ class _DiyPageState extends State<DiyPage> {
                     ),
                     const SizedBox(height: 12),
                     DotSlider<int>(
-                      title: 'hearts',
+                      title: tr.gameHearts,
                       items: [
-                        for (final (name, n) in lockdownHearts) (n, '$n', name),
+                        for (final (name, n) in lockdownHearts)
+                          (n, '$n', _heartName(n, name)),
                       ],
                       selected: _hearts,
                       enabled: _mode == GameMode.lockdown,
-                      onDisabledTap: () =>
-                          _toast('hearts only count in lockdown'),
+                      onDisabledTap: () => _toast(tr.gameHeartsOnlyLockdown),
                       onChanged: (h) => setState(() => _hearts = h),
                     ),
                     const SizedBox(height: 18),
-                    Caption('your $_noun'),
+                    Caption(_yours),
                     const SizedBox(height: 8),
                     for (var b = 0; b < _words.length; b++) _tiles(c, b),
                     const SizedBox(height: 8),
                     Text(
                       problem ??
                           (_places
-                              ? 'a place of the list, of $_length letters, in '
-                                    'english, with no spaces.'
+                              ? tr.gameNotePlace(_length)
                               : _board.boards > 1
-                              ? 'four words of $_length letters, in this '
-                                    'language\'s letters. tap a word to '
-                                    'type in it. they must be in the word list.'
-                              : 'type a word of $_length letters from this '
-                                    'language\'s word list.'),
+                              ? tr.gameNoteFourWords(_length)
+                              : tr.gameNoteOneWord(_length)),
                       key: const ValueKey('diy-note'),
                       style: TextStyle(
                         fontSize: captionSize,
@@ -826,7 +838,7 @@ class _DiyPageState extends State<DiyPage> {
                     FilledButton(
                       key: const ValueKey('diy-make'),
                       onPressed: _ready ? _make : null,
-                      child: const Text('create the link'),
+                      child: Text(tr.gameCreateLink),
                     ),
                   ],
                 ),
@@ -836,7 +848,7 @@ class _DiyPageState extends State<DiyPage> {
                 onLetter: _type,
                 onEnter: _make,
                 onBack: _back,
-                enterLabel: 'create',
+                enterLabel: tr.gameCreate,
                 enterEnabled: _ready,
               ),
             ],
@@ -862,13 +874,14 @@ class _LinkDialog extends StatefulWidget {
 class _LinkDialogState extends State<_LinkDialog> {
   /// The line under the title: said here, not in a toast, which would sit
   /// under the dialog.
-  String _said = 'copied to the clipboard';
+  /// What happened to the link, asked when shown so it follows the language.
+  String Function() _said = () => tr.gameCopiedToClipboard;
   String get link => widget.link;
 
   Future<void> _copy() async {
     try {
       await Clipboard.setData(ClipboardData(text: link));
-      if (mounted) setState(() => _said = 'copied');
+      if (mounted) setState(() => _said = () => tr.gameCopied);
     } catch (e) {
       appLog.w('diy', 'could not copy the link: ${e.runtimeType}');
     }
@@ -877,7 +890,7 @@ class _LinkDialogState extends State<_LinkDialog> {
   Future<void> _share() async {
     try {
       if (!await diyShare(link) && mounted) {
-        setState(() => _said = 'could not open the share menu');
+        setState(() => _said = () => tr.gameNoShareMenu);
       }
     } catch (e) {
       appLog.w('diy', 'could not share the link: ${e.runtimeType}');
@@ -893,13 +906,13 @@ class _LinkDialogState extends State<_LinkDialog> {
         borderRadius: BorderRadius.circular(6),
         side: hairline(c),
       ),
-      title: const Text('your link', style: TextStyle(fontSize: 17)),
+      title: Text(tr.gameYourLink, style: const TextStyle(fontSize: 17)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _said,
+            _said(),
             key: const ValueKey('diy-said'),
             style: TextStyle(fontSize: captionSize, color: dim),
           ),
@@ -928,9 +941,9 @@ class _LinkDialogState extends State<_LinkDialog> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   onPressed: _copy,
-                  child: const FittedBox(
+                  child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text('copy', maxLines: 1),
+                    child: Text(tr.gameCopy, maxLines: 1),
                   ),
                 ),
               ),
@@ -942,16 +955,16 @@ class _LinkDialogState extends State<_LinkDialog> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   onPressed: _share,
-                  child: const FittedBox(
+                  child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text('share', maxLines: 1),
+                    child: Text(tr.gameShare, maxLines: 1),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               IconButton(
                 key: const ValueKey('diy-close'),
-                tooltip: 'close',
+                tooltip: tr.gameClose,
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(Icons.close),
               ),
@@ -1010,7 +1023,7 @@ class _DiyGateState extends State<DiyGate> {
         if (snap.connectionState != ConnectionState.done) {
           return Scaffold(
             appBar: AppBar(actions: [const SettingsButton()]),
-            body: const Center(child: Caption('loading…')),
+            body: Center(child: Caption(tr.gameLoading)),
           );
         }
         final bank = snap.data;

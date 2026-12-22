@@ -242,15 +242,19 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
-                widget.items[i].$2,
-                maxLines: 1,
-                softWrap: false,
-                style: TextStyle(
-                  fontSize: filled ? 14 : 13,
-                  height: 1.15,
-                  fontWeight: here ? FontWeight.bold : FontWeight.normal,
-                  color: color,
+              // a long word in another language shrinks to its slot
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  widget.items[i].$2,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: filled ? 14 : 13,
+                    height: 1.15,
+                    fontWeight: here ? FontWeight.bold : FontWeight.normal,
+                    color: color,
+                  ),
                 ),
               ),
               if (filled) ...[

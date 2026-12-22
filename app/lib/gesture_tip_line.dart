@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'gesture_tips.dart';
+import 'l10n/tr.dart';
 import 'main.dart';
 import 'ui.dart';
 
@@ -41,7 +42,7 @@ class _GestureTipLineState extends State<GestureTipLine> {
           ),
           Semantics(
             button: true,
-            label: 'got it, hide the tip',
+            label: tr.gameHideTip,
             excludeSemantics: true,
             child: GestureDetector(
               key: const ValueKey('gesture-tip-dismiss'),
@@ -55,7 +56,7 @@ class _GestureTipLineState extends State<GestureTipLine> {
               child: Padding(
                 padding: const EdgeInsets.all(6),
                 child: Text(
-                  'got it',
+                  tr.gameGotIt,
                   style: TextStyle(
                     fontSize: 13,
                     color: c.onSurface.withValues(alpha: dimAlpha),

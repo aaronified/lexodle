@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'calc_dialog.dart';
 import 'guess_quiz.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'typing_keys.dart';
@@ -100,7 +101,7 @@ class _GuessPageState extends State<GuessPage> {
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
                   PageHeader(
-                    text: 'guess the best · $lang · $length',
+                    text: tr.gameGuessTitle(lang, length),
                     back: true,
                     settings: false,
                   ),
@@ -125,25 +126,20 @@ class _GuessPageState extends State<GuessPage> {
     return q.kind == GuessKind.skill
         ? CalcSpec(
             metric: 'skill',
-            title: 'splitting the rest',
-            intro:
-                'the best guess is the one expected to gain the most bits, so '
-                'it leaves the fewest words on average. it does not depend on '
-                'the hidden word.',
+            title: tr.gameSplitTitle,
+            intro: tr.gameSplitIntro,
             rows: [
-              ('words that fit', '$n'),
-              ('bits to find', bitsOf(1 / n).toStringAsFixed(2)),
+              (tr.gameWordsThatFit, '$n'),
+              (tr.gameBitsToFind, bitsOf(1 / n).toStringAsFixed(2)),
             ],
-            note: 'the answer is shown with each guess\'s groups.',
+            note: tr.gameSplitNote,
           )
         : CalcSpec(
             metric: 'luck',
-            title: 'the luckiest reply',
-            intro:
-                'the hidden word is fixed. each guess gave it a reply, a group '
-                'of words. the smaller the group, the luckier you were.',
-            rows: [('words that fit', '$n')],
-            note: 'luck is not skill: a poor guess can be lucky.',
+            title: tr.gameLuckiestTitle,
+            intro: tr.gameLuckiestIntro,
+            rows: [(tr.gameWordsThatFit, '$n')],
+            note: tr.gameLuckNote,
           );
   }
 
@@ -154,29 +150,27 @@ class _GuessPageState extends State<GuessPage> {
       return CalcSpec(
         metric: 'skill',
         title: o.word,
-        intro: '${o.word} splits the $n words into ${o.groups} groups.',
+        intro: tr.gameSplitsInto(o.word, n, o.groups),
         rows: [
-          ('groups', '${o.groups}'),
-          ('bits gained on average (H)', o.h.toStringAsFixed(2)),
-          ('best H among all guesses', q.bestH.toStringAsFixed(2)),
-          ('biggest group', '${o.largest}'),
+          (tr.gameGroups, '${o.groups}'),
+          (tr.gameBitsGained, o.h.toStringAsFixed(2)),
+          (tr.gameBestH, q.bestH.toStringAsFixed(2)),
+          (tr.gameBiggestGroup, '${o.largest}'),
         ],
-        result: ('skill = H ÷ H* × 100', '${o.skill.round()}'),
+        result: (tr.gameSkillFormula, '${o.skill.round()}'),
         plot: plot,
       );
     }
     return CalcSpec(
       metric: 'luck',
       title: o.word,
-      intro:
-          'the hidden word was ${q.answer}. ${o.word} would have put it in a '
-          'group of ${o.landedWords} of $n words.',
+      intro: tr.gameLuckIntro(q.answer, o.word, o.landedWords, n),
       rows: [
-        ('group', '${o.landedWords}'),
-        ('bits that reply gains', o.bits.toStringAsFixed(2)),
-        ('its average gain (H)', o.h.toStringAsFixed(2)),
+        (tr.gameGroup, '${o.landedWords}'),
+        (tr.gameBitsOfReply, o.bits.toStringAsFixed(2)),
+        (tr.gameAverageGain, o.h.toStringAsFixed(2)),
       ],
-      result: ('luck = P(less) − P(more)', luckText(o.luck)),
+      result: (tr.gameLuckFormula, luckText(o.luck)),
       plot: plot,
     );
   }
@@ -220,14 +214,14 @@ class _GuessPageState extends State<GuessPage> {
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     if (failed) {
-      return const [
-        Caption('this list has no position to ask about at this length'),
-      ];
+      return [Caption(tr.gameNoPosition)];
     }
     final q = question;
-    if (q == null) return const [Caption('finding a position…')];
+    if (q == null) return [Caption(tr.gameFindingPosition)];
     final p = picked;
     final skill = q.kind == GuessKind.skill;
+    // the words around the bold one
+    final after = tr.gameAfterYouGot('\u0000').split('\u0000');
     final n = q.eligible.length;
     return [
       TonalCard(
@@ -237,12 +231,12 @@ class _GuessPageState extends State<GuessPage> {
             Text.rich(
               TextSpan(
                 children: [
-                  const TextSpan(text: 'after '),
+                  TextSpan(text: after.first),
                   TextSpan(
                     text: q.first,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  const TextSpan(text: ' you got'),
+                  TextSpan(text: after.last),
                 ],
               ),
               style: dim,
@@ -261,7 +255,7 @@ class _GuessPageState extends State<GuessPage> {
               children: [
                 Expanded(
                   child: Text(
-                    '$n words fit. ${skill ? 'which guess splits the rest best?' : 'which guess got the luckiest reply?'}',
+                    skill ? tr.gameAskSkill(n) : tr.gameAskLuck(n),
                     key: const ValueKey('guess-question'),
                     style: const TextStyle(fontSize: 14),
                   ),
@@ -272,17 +266,12 @@ class _GuessPageState extends State<GuessPage> {
             ),
             if (!skill) ...[
               const SizedBox(height: 4),
-              Text(
-                'the hidden word is fixed; all four were played against it.',
-                style: dim,
-              ),
+              Text(tr.gameAllFourPlayed, style: dim),
             ],
           ],
         ),
       ),
-      SectionLabel(
-        p == null ? 'pick one' : 'words left on average after each guess',
-      ),
+      SectionLabel(p == null ? tr.gamePickOne : tr.gameWordsLeftAfter),
       for (var i = 0; i < q.options.length; i++)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -295,7 +284,7 @@ class _GuessPageState extends State<GuessPage> {
         FilledButton(
           key: const ValueKey('guess-next'),
           onPressed: _next,
-          child: const Text('next ›'),
+          child: Text(tr.gameNext),
         ),
       ],
     ];
@@ -318,9 +307,9 @@ class _GuessPageState extends State<GuessPage> {
     final left = _leftOf(q, o);
     final colour = metricColor(c, skill ? 'skill' : 'luck');
     final numbers = skill
-        ? '${o.h.toStringAsFixed(2)} bits · ${o.groups} groups · '
-              'skill ${o.skill.round()}'
-        : 'luck ${luckText(o.luck)} · group of ${o.landedWords} · '
+        ? '${o.h.toStringAsFixed(2)} bits · ${tr.gameGroupCount(o.groups)} · '
+              '${tr.gameSkillValue('${o.skill.round()}')}'
+        : '${tr.gameLuckValue(luckText(o.luck))} · ${tr.gameGroupOf(o.landedWords)} · '
               '${o.bits.toStringAsFixed(2)} bits';
     return Material(
       key: ValueKey('guess-option-$i'),
@@ -413,7 +402,7 @@ class _GuessPageState extends State<GuessPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          right ? 'right.' : 'not this one: the best is ${q.right.word}.',
+          right ? tr.gameRight : tr.gameNotThisOne(q.right.word),
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -424,7 +413,7 @@ class _GuessPageState extends State<GuessPage> {
           Padding(
             padding: const EdgeInsets.only(top: 3),
             child: Text(
-              'the word was ${q.answer}.',
+              tr.gameTheWordWasStop(q.answer),
               style: TextStyle(
                 fontSize: captionSize,
                 color: c.onSurface.withValues(alpha: dimAlpha),
