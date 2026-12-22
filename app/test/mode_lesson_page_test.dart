@@ -6,6 +6,7 @@ import 'package:lexodle/first_run/mode_lesson_page.dart';
 import 'package:lexodle/logic.dart' show Mark;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/place_info.dart';
 import 'package:lexodle/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -299,5 +300,17 @@ void main() {
     await appState.load();
     expect(appState.isTaught(GameMode.relay), isTrue);
     expect(appState.settingsJson()['modesTaught'], ['relay']);
+  });
+
+  testWidgets("themed: the info dot takes the game's touch area (#319)", (
+    t,
+  ) async {
+    await open(t, GameMode.themed);
+    await typeWord(t, bank.engine.pool.first);
+    await enter(t);
+    await t.pumpAndSettle();
+    final dot = find.byKey(const ValueKey('place-dot-0'));
+    final tile = t.getSize(find.byKey(const ValueKey('tile-0-0')));
+    expect(t.getSize(dot), Size(placeArea, tile.height + 6));
   });
 }

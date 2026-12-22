@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Geography lesson: the info dot is as easy to tap as in a game
+  The lesson drew a small dot that was its own touch area. It now has the game's dot and its 48 wide area, the height of the row (#319).
+
 - Sort pills, stepper arrows and the toast close are easier to tap
   The achievements sort pills, the narrow arrows of the small steppers and the × of a toast now each take 48 by 48 to tap, and look as before (#341).
 
