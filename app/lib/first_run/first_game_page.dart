@@ -137,6 +137,17 @@ class _FirstGamePageState extends State<FirstGamePage> {
     }
   }
 
+  /// Leaves without a win (skip tutorial): the same one-shot guard as [_finish].
+  void _leave() {
+    if (_finished) return;
+    _finished = true;
+    try {
+      widget.onClose();
+    } catch (e) {
+      appLog.w('first-game', 'could not leave: ${e.runtimeType}');
+    }
+  }
+
   // --- input ---
 
   void _type(String ch) => _guard('type', () {
@@ -696,7 +707,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
               TextButton(
                 key: const ValueKey('first-pass'),
                 style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-                onPressed: _finish,
+                onPressed: _leave,
                 child: const Text('skip tutorial'),
               ),
           ],

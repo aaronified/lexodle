@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_log.dart';
 import '../lex.dart';
+import '../main.dart' show appState;
 import '../modes.dart';
 import '../review_maths.dart';
 import '../tonal.dart';
@@ -27,10 +28,13 @@ String hintPricesLine() {
     HintKind.green => 'right place',
   };
   final prices = [for (final k in HintKind.values) '${kind(k)} ${k.price}'];
-  final free = startingFreeHints == 1
-      ? 'your first is free.'
-      : 'your first $startingFreeHints are free.';
-  return ' shows one letter: ${prices.join(', ')} lex. $free';
+  final n = appState.freeHints;
+  final free = n == 0
+      ? ''
+      : n == 1
+      ? ' your first is free.'
+      : ' your next $n are free.';
+  return ' shows one letter: ${prices.join(', ')} lex.$free';
 }
 
 /// What a medal pays, and the modes that pay more.
