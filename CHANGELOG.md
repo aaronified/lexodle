@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Game titles now say "5 letters · 6 tries"
+  The bare "5" was unclear. Equations say tiles. Where the bar is narrow, the title takes two lines rather than being cut off (#299).
+
 - The game header: the rules button is an icon, so the date fits
   The rules button said "rules" beside its icon and pushed the date and tries of the title into a cut-off space. It is now the icon alone, still 48 dp to tap and named "rules" for a screen reader (#426).
 

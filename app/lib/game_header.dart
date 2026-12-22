@@ -8,7 +8,8 @@ import 'words.dart';
 
 /// The title of a game screen, the same in every mode and centred: the flag of
 /// the language (but for equations, which have none), the icon of the mode,
-/// and the date of a daily or else the length and the tries ("5 · 6 tries").
+/// and the date of a daily or else the length and the tries
+/// ("5 letters · 6 tries"), on two lines where the bar is narrow.
 /// No language name and no word "daily": the date says it is one. A screen
 /// reader is told all of it in one heading ("english, classic, daily sat 24
 /// oct", see [spokenTitle]).
@@ -35,6 +36,10 @@ Widget gameTitle(
         child: Text(
           text,
           key: const ValueKey('game-title'),
+          maxLines: 2,
+          textAlign: TextAlign.center,
+          // as wide as its longest line, so that the row stays in the middle
+          textWidthBasis: TextWidthBasis.longestLine,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
         ),
@@ -59,12 +64,7 @@ String spokenTitle(
 }) => [
   if (mode != GameMode.equations) language.name.toLowerCase(),
   mode.label,
-  daily
-      ? 'daily $text'
-      : text.replaceFirst(
-          ' · ',
-          mode == GameMode.equations ? ' tiles, ' : ' letters, ',
-        ),
+  daily ? 'daily $text' : text.replaceFirst(' · ', ', '),
 ].join(', ');
 
 /// What the title says after the icon: the daily's date, or the length and
@@ -75,11 +75,12 @@ String gameTitleText({
   required int length,
   required int tries,
   bool endless = false,
-}) => date.isNotEmpty
-    ? dailyDateLabel(date)
-    : endless
-    ? '$length · no limit'
-    : '$length · $tries tries';
+  bool tiles = false,
+}) {
+  if (date.isNotEmpty) return dailyDateLabel(date);
+  final size = '$length ${tiles ? 'tiles' : 'letters'}';
+  return endless ? '$size · no limit' : '$size · $tries tries';
+}
 
 /// A button at the right of a game's top bar: an icon and a word, as a phone
 /// shows a tooltip only on a long press (#300). Without a [label] it is the

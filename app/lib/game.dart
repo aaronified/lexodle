@@ -1637,6 +1637,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               length: length,
               tries: tries,
               endless: _endless,
+              tiles: equations,
             ),
           ),
         ),
