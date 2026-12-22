@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Saved words: removing a word that has a note asks first
+  The bookmark used to remove a saved word at once, note and all. Now a word with a note of yours asks "remove it" or "keep it" first; a word without a note is removed at once, as before.
+
 - Achievements: the header says win streak and best run
   The streak and the best in the strip at the top of the achievements count consecutive wins, not the daily streak, so they are named so.
 
