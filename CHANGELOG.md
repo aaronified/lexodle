@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- The solver's greyed language choice is readable
+  In geography and equations its words are a solid grey instead of faded.
+
 - What's new now lists the changes in the web app too
   The web build wrote no list, so the row said none came with it. The pages workflow now writes it from CHANGELOG.md as a release does; just after a release it shows that version's points. On the web the sheet is titled "what's new", as the web app can be ahead of the last version (#273).
 
