@@ -2095,6 +2095,12 @@ Map<String, int> paidFrom(List<String> kept) => {
       if (int.tryParse(lex) case final v? when v > 0) id: v,
 };
 
+/// The achievements a game row kept as paying nothing for a full balance.
+Set<String> fullFrom(List<String> kept) => {
+  for (final k in kept)
+    if (k.split(':') case [final id, _, '0']) id,
+};
+
 /// The achievement levels a game row kept (`id:level`), as achievements: one
 /// that is no longer there is left out.
 List<Achievement> earnedFrom(List<String> kept) => topLevels([
@@ -4594,6 +4600,8 @@ class AppState extends ChangeNotifier {
       for (final a in earned)
         if ((lex.lastPaid[a.id] ?? 0) > 0)
           '${a.id}:${a.level}:${lex.lastPaid[a.id]}'
+        else if (lex.lastFull.contains(a.id))
+          '${a.id}:${a.level}:0' // nothing paid, the balance was full
         else
           '${a.id}:${a.level}',
     ];

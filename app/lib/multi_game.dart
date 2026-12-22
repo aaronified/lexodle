@@ -208,6 +208,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// What a daily opened again, and already over, earned (see game.dart).
   Map<String, int>? _earnedPaid;
   bool _earnedHinted = false;
+  Set<String> _earnedFull = const {};
 
   /// The hints bought in this game, what each revealed (in the same order),
   /// whether the tray of hints is open in place of the keyboard, and the board
@@ -392,6 +393,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       unlocked = earnedFrom(row.earned);
       _earnedPaid = paidFrom(row.earned);
       _earnedHinted = row.hinted;
+      _earnedFull = fullFrom(row.earned);
       final ms = row.ms;
       if (ms != null) _timer.restore(ms);
       final limit = widget.limit;
@@ -2334,6 +2336,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               unlocked,
               paid: _earnedPaid,
               hinted: _earnedPaid == null ? null : _earnedHinted,
+              full: _earnedPaid == null ? null : _earnedFull,
             ),
           const SizedBox(height: 10),
           const Divider(),
