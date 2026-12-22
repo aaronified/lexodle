@@ -567,7 +567,9 @@ class _LearnPageState extends State<LearnPage> {
                           FilledButton(
                             key: const ValueKey('learn-next'),
                             onPressed: () => setState(_reset),
-                            child: const Text('another word'),
+                            child: Text(
+                              _equations ? 'another equation' : 'another word',
+                            ),
                           ),
                         ],
                         const SizedBox(height: 18),
