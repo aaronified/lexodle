@@ -80,3 +80,62 @@ String gameTitleText({
     : endless
     ? '$length · no limit'
     : '$length · $tries tries';
+
+/// A button at the right of a game's top bar: an icon and a word, as a phone
+/// shows a tooltip only on a long press (#300).
+class HeaderButton extends StatelessWidget {
+  const HeaderButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.tooltip,
+    required this.onTap,
+  });
+  final String icon, label, tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = Theme.of(context).colorScheme.onSurface;
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(radiusElement),
+          onTap: onTap,
+          child: SizedBox(
+            height: 48,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TablerIcon(icon, size: 18, color: ink),
+                  const SizedBox(width: 6),
+                  Text(label, style: TextStyle(fontSize: 13, color: ink)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The share of a finished game in the top bar, in the place of the rules: it
+/// opens the same sheet as the end sheet's share.
+class HeaderShareButton extends StatelessWidget {
+  const HeaderShareButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => HeaderButton(
+    key: const ValueKey('header-share'),
+    icon: 'link',
+    label: 'share',
+    tooltip: 'share your game',
+    onTap: onTap,
+  );
+}
