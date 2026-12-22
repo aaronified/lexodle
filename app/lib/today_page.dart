@@ -851,9 +851,8 @@ class TodayPage extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'lexodle starts small: classic now, '
-              'the rest a game at a time. each one gets a card here when it '
-              'opens.',
+              'lexodle starts small and opens a game at a time. each one gets '
+              'a card here when it opens.',
               style: TextStyle(fontSize: captionSize, height: 1.5, color: soft),
             ),
             const SizedBox(height: 10),

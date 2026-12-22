@@ -182,6 +182,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
         list,
         mine,
         sort,
+        medalShown: _medal,
         languages: languages,
         words: words,
       );
@@ -471,6 +472,7 @@ List<Achievement> sortAchievements(
   String sort, {
   int languages = 0,
   int words = 0,
+  Medal? medalShown,
 }) {
   int done(Achievement a) => (mine[a.id]?.times ?? 0).clamp(0, a.count);
   // how far the next level is: maxed ones last, ones with no count at 0
@@ -485,7 +487,9 @@ List<Achievement> sortAchievements(
 
   String name(Achievement a) {
     final d = done(a);
-    return (d == 0 ? a : a.atLevel(d - 1)).title.toLowerCase();
+    // under a medal filter the card is named for that level
+    final i = _topLevelOf(a, d, medalShown) ?? d - 1;
+    return (d == 0 ? a : a.atLevel(i)).title.toLowerCase();
   }
 
   int medal(Achievement a) {
@@ -503,6 +507,14 @@ List<Achievement> sortAchievements(
     };
     return c != 0 ? c : order[x.id]!.compareTo(order[y.id]!);
   });
+}
+
+/// The highest of the [done] levels of [a] that carries [medal], or null.
+int? _topLevelOf(Achievement a, int done, Medal? medal) {
+  for (var i = done - 1; i >= 0; i--) {
+    if (a.levels[i].medal == medal) return i;
+  }
+  return null;
 }
 
 /// How long ago [day] ('yyyy-mm-dd') was from [now]: today, yesterday, or N
@@ -844,15 +856,8 @@ GroupRow _achievementRow(
   );
   final top = done == 0 ? null : a.atLevel(done - 1);
   // under a medal filter: the highest level earned of that medal, if any
-  int? shownAt;
-  if (filter != null) {
-    for (var i = done - 1; i >= 0; i--) {
-      if (a.levels[i].medal == filter) {
-        shownAt = i;
-        break;
-      }
-    }
-  }
+  final shownAt = _topLevelOf(a, done, filter);
+  final countAt = shownAt ?? done - 1;
   final shown = shownAt == null ? null : a.atLevel(shownAt);
   final head = shown ?? next;
   final medal = medalColor(c, head.medal);
@@ -1013,9 +1018,11 @@ GroupRow _achievementRow(
               style: TextStyle(fontWeight: FontWeight.bold, color: earnedColor),
             ),
             // done again: the games that did what the top level asks
-            if (st.hits.length >= done && st.hits[done - 1] >= 1)
+            if (countAt >= 0 &&
+                countAt < st.hits.length &&
+                st.hits[countAt] >= 1)
               Text(
-                'done ${st.hits[done - 1]}×',
+                'done ${st.hits[countAt]}×',
                 key: ValueKey('times-${a.id}'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
