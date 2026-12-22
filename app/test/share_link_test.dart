@@ -14,7 +14,6 @@ import 'package:lexodle/logic.dart' show evaluate;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
-import 'package:lexodle/multi_review.dart';
 import 'package:lexodle/puzzle.dart';
 import 'package:lexodle/review.dart';
 import 'package:lexodle/routes.dart';
@@ -258,8 +257,8 @@ void main() {
       // opened again (or a third time): nothing new starts or counts
       for (var i = 0; i < 2; i++) {
         await open(tester, routeOf(link));
-        expect(find.byType(GamePage), findsNothing);
-        expect(find.byType(ReviewPage), findsOneWidget);
+        expect(find.byType(GamePage), findsOneWidget);
+        expect(find.byType(ReviewPage), findsNothing);
         expect(appState.history.games, hasLength(1));
       }
       expect(appState.stats.played, 1);
@@ -275,8 +274,8 @@ void main() {
       await play(tester, word);
       expect(appState.history.games, hasLength(1));
       await open(tester, routeOf(link));
-      expect(find.byType(GamePage), findsNothing);
-      expect(find.byType(ReviewPage), findsOneWidget);
+      expect(find.byType(GamePage), findsOneWidget);
+      expect(find.byType(ReviewPage), findsNothing);
       expect(appState.history.games, hasLength(1));
     });
 
@@ -559,11 +558,8 @@ void main() {
           await tester.pumpWidget(const SizedBox());
           await appState.load();
           await open(tester, link);
-          expect(gamePage(mode), findsNothing);
-          expect(
-            find.byType(mode.multi ? MultiReviewPage : ReviewPage),
-            findsOneWidget,
-          );
+          expect(gamePage(mode), findsOneWidget);
+          expect(find.text('replay'), findsNothing);
           expect(appState.history.games, hasLength(1));
           expect(appState.stats.played, 1);
         });
@@ -590,7 +586,7 @@ void main() {
         expect(appState.history.games.single.won, isTrue);
         expect(appState.progress, isEmpty);
         await open(tester, link);
-        expect(gamePage(mode), findsNothing);
+        expect(gamePage(mode), findsOneWidget);
         expect(appState.stats.played, 1);
       }
     });
@@ -700,7 +696,7 @@ void main() {
       expect(appState.stats.played, 1);
       restore(after);
       await open(tester, link);
-      expect(find.byType(ReviewPage), findsOneWidget);
+      expect(find.byType(GamePage), findsOneWidget);
       expect(appState.stats.played, 1);
     });
 
@@ -744,7 +740,7 @@ void main() {
         ],
       );
       await open(tester, link);
-      expect(find.byType(ReviewPage), findsOneWidget);
+      expect(find.byType(GamePage), findsOneWidget);
       expect(appState.stats.played, 0);
       expect(appState.history.games, hasLength(1));
     });
@@ -772,7 +768,7 @@ void main() {
       expect(appState.history.games.single.unscored, isTrue);
       expect(appState.linkGames.counted, isEmpty);
       await open(tester, link);
-      expect(find.byType(ReviewPage), findsOneWidget);
+      expect(find.byType(GamePage), findsOneWidget);
     });
 
     testWidgets('a day whose daily was played opens it, and counts nothing', (
