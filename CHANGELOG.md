@@ -64,6 +64,9 @@ it to the version.
 - Achievements: the header says win streak and best run
   The streak and the best in the strip at the top of the achievements count consecutive wins, not the daily streak, so they are named so.
 
+- Achievements: words no longer break in the middle at large text
+  At large and huge text a name could print as "firs / t / ligh / t": the count and date now go under the card, the medal under the name where there is no room, and a long word is drawn a little smaller. The log's column headings are as wide as their words, so "times" is whole on every screen.
+
 - Game: the bookmark stays at the right while a word's meaning loads
   While the end sheet was still asking Wiktionary (or had no entry, or could not reach it) the bookmark beside the answer sat in the middle of the row, and jumped to the right when the entry came.
 
