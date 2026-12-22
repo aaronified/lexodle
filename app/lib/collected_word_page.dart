@@ -10,10 +10,13 @@ import 'word_info.dart';
 import 'words.dart';
 
 /// The line under a collected word: how its entry is had, and what the
-/// bookmark does, by whether it is filled ([saved]).
-String collectedCaption(bool saved) => saved
+/// bookmark does, by whether it is filled ([saved]) and, when it is, whether
+/// the saved copy keeps an entry ([hasInfo]).
+String collectedCaption(bool saved, bool hasInfo) => !saved
+    ? 'collected · the entry is looked up as you read it. tap the bookmark to keep a copy that opens without a connection.'
+    : hasInfo
     ? 'collected · a copy is kept in my words and opens without a connection. tap the bookmark to remove it.'
-    : 'collected · the entry is looked up as you read it. tap the bookmark to keep a copy that opens without a connection.';
+    : 'collected · no meaning was kept yet: the entry is looked up as you read it. tap the bookmark to remove it.';
 
 /// A collected word, with its entry fetched as it is looked at. The bookmark
 /// in the header keeps a copy of the entry in the personal dictionary.
@@ -90,6 +93,19 @@ class _CollectedWordPageState extends State<CollectedWordPage> {
     }
   }
 
+  /// Whether the saved copy keeps an entry (as the saved word page asks it).
+  bool _keptInfo() {
+    try {
+      final info = appState.savedWords
+          .find(widget.ref.lang, widget.ref.word)
+          ?.info;
+      return info != null && !info.isEmpty;
+    } catch (e) {
+      appLog.w('collected', 'could not read the saved entry: ${e.runtimeType}');
+      return false;
+    }
+  }
+
   Widget _body(BuildContext context, bool done, Language? language) {
     if (!done) return const SizedBox.shrink();
     if (language == null) {
@@ -112,7 +128,8 @@ class _CollectedWordPageState extends State<CollectedWordPage> {
         // the hint follows the bookmark: once it is filled, a copy is kept
         ListenableBuilder(
           listenable: appState,
-          builder: (context, _) => Caption(collectedCaption(_saved())),
+          builder: (context, _) =>
+              Caption(collectedCaption(_saved(), _keptInfo())),
         ),
         const SizedBox(height: 12),
         WordInfoView(word: widget.ref.word, language: language),

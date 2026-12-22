@@ -282,8 +282,8 @@ class _AchievementsPageState extends State<AchievementsPage> {
                           child: StatsStrip([
                             ('${s.played}', 'played', null),
                             ('${s.wins}', 'won', null),
-                            ('${s.streak}', 'streak', null),
-                            ('${s.best}', 'best', null),
+                            ('${s.streak}', 'win streak', null),
+                            ('${s.best}', 'best run', null),
                           ]),
                         ),
                         _Recent(mine, DateTime.now(), all ? null : _lang),

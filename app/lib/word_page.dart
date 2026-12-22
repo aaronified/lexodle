@@ -222,16 +222,18 @@ class _WordPageState extends State<WordPage> {
                         padding: const EdgeInsets.only(top: 4),
                         child: Caption('kept as you type'),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 14),
-                        child: Text(
-                          'this is a copy of the wiktionary entry from the day it was saved, so it opens without a connection. only listening needs one.',
-                          style: TextStyle(
-                            fontSize: captionSize,
-                            color: c.onSurface.withValues(alpha: dimAlpha),
+                      // only when an entry is kept: a word saved without one has no copy
+                      if (hasInfo)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 14),
+                          child: Text(
+                            'this is a copy of the wiktionary entry from the day it was saved, so it opens without a connection. only listening needs one.',
+                            style: TextStyle(
+                              fontSize: captionSize,
+                              color: c.onSurface.withValues(alpha: dimAlpha),
+                            ),
                           ),
                         ),
-                      ),
                       const SizedBox(height: 22),
                       OutlinedButton.icon(
                         key: const ValueKey('word-remove'),

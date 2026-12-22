@@ -46,6 +46,15 @@ it to the version.
 - First game: skip tutorial no longer says you won
   Skipping the tutorial is not a win any more: the next screen no longer says "you won your first game". The hint line counts the free hints you have left, so it no longer says the first is free once it is used (#412).
 
+- A word saved without its entry no longer says a copy is kept
+  Its page and its collected caption say that no meaning was kept yet. The footnote about a copy of the Wiktionary entry only shows when an entry is kept.
+
+- Saved words: removing a word that has a note asks first
+  The bookmark used to remove a saved word at once, note and all. Now a word with a note of yours asks "remove it" or "keep it" first; a word without a note is removed at once, as before.
+
+- Achievements: the header says win streak and best run
+  The streak and the best in the strip at the top of the achievements count consecutive wins, not the daily streak, so they are named so.
+
 - Game: the bookmark stays at the right while a word's meaning loads
   While the end sheet was still asking Wiktionary (or had no entry, or could not reach it) the bookmark beside the answer sat in the middle of the row, and jumped to the right when the entry came.
 
