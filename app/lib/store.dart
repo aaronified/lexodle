@@ -27,6 +27,7 @@ import 'equations.dart' show equationLengths, equationTriesLevels;
 import 'gesture_tips.dart';
 import 'l10n/tr.dart' show applyUiLang;
 import 'modes.dart';
+import 'achievement_text.dart';
 import 'playstyle.dart';
 import 'saved_words.dart';
 import 'share_link.dart'
@@ -309,14 +310,10 @@ class Achievement {
   /// The two that collect badges, which are not shown.
   const Achievement(
     this.id,
-    this.icon,
-    this.family,
-    String description, {
+    this.icon, {
     this.track = Track.event,
     this.modes = _classicOnly,
-  }) : _description = description,
-       levels = const [],
-       describe = null,
+  }) : levels = const [],
        metric = '',
        strict = false,
        smaller = false,
@@ -328,15 +325,13 @@ class Achievement {
        level = 0;
 
   /// An achievement of [levels], earned level by level as its [metric] reaches
-  /// each target. [describe] says what a level asks for. [strict]: it has to
+  /// each target ([description] says what a level asks for). [strict]: it has to
   /// pass the target; [smaller]: the smaller number is the better one (the
   /// fastest win). [mode] is the mode it is about, for its tag; [separate] and
   /// [icons] draw each level as an icon of its own.
   Achievement.leveled(
     this.id,
     this.icon,
-    this.family,
-    String Function(int target) this.describe,
     this.metric,
     this.levels, {
     this.strict = false,
@@ -348,23 +343,19 @@ class Achievement {
     this.hit,
   }) : track = Track.metric,
        modes = _anyMode,
-       _description = '',
        tag = mode,
        level = 0;
 
   /// What it is called at the level it stands for (the first, by default): the
   /// family's name and that level's medal, the same on every screen (#266).
-  String get title => levels.isEmpty ? family : '$family ${medal.name}';
+  String get title => levels.isEmpty ? family : '$family ${medal.label}';
 
   Achievement._at(Achievement a, this.level)
     : id = a.id,
       icon = a.separate && a.icons.length > level ? a.icons[level] : a.icon,
-      family = a.family,
-      _description = a._description,
       track = a.track,
       modes = a.modes,
       levels = a.levels,
-      describe = a.describe,
       metric = a.metric,
       strict = a.strict,
       smaller = a.smaller,
@@ -379,12 +370,20 @@ class Achievement {
   /// Name of a Tabler filled icon in assets/icons.
   final String icon;
 
-  /// The name of the whole achievement.
-  final String family;
-  final String _description;
+  /// The name of the whole achievement, as shown.
+  String get family => achievementName(id, base: _learnBase, thing: _thing);
+
+  /// A learn achievement's id without its mode, which its text goes by.
+  String? get _learnBase {
+    final m = tag;
+    if (tagIcon == null || m == null || !id.endsWith('_${m.name}')) return null;
+    return id.substring(0, id.length - m.name.length - 1);
+  }
+
+  String get _thing => thingOf(tag ?? GameMode.classic);
+
   final Track track;
   final List<Level> levels;
-  final String Function(int target)? describe;
 
   /// The modes whose games count for it.
   final Set<GameMode> modes;
@@ -414,9 +413,9 @@ class Achievement {
   /// This achievement as its level [i]: its medal, its icon, what it asks.
   Achievement atLevel(int i) => Achievement._at(this, i);
 
-  /// What the level asks for.
+  /// What the level asks for, as shown.
   String get description =>
-      describe == null ? _description : describe!(levels[level].target);
+      achievementText(id, target, base: _learnBase, thing: _thing);
 
   Medal get medal => levels.isEmpty ? Medal.bronze : levels[level].medal;
   int get target => levels.isEmpty ? 0 : levels[level].target;
@@ -634,23 +633,17 @@ final achievements = <Achievement>[
     'wins',
     'shield-check',
     'wins',
-    (n) => n == 1 ? 'win a game' : 'win $n games',
-    'wins',
     _lv([1, 25, 100, 500], ['first light', 'regular', 'veteran', 'dustwalker']),
   ),
   Achievement.leveled(
     'played',
     'hourglass',
-    'games played',
-    (n) => 'play $n games',
     'played',
     _lv([10, 50, 250, 1000], ['persistent', 'devoted', 'diehard', 'lifer']),
   ),
   Achievement.leveled(
     'quick',
     'bolt',
-    'fastest win',
-    (n) => n == 1 ? 'win on the first guess' : 'win in $n guesses or fewer',
     'fastest',
     _lv(
       [4, 3, 2, 1],
@@ -663,10 +656,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'last_try',
     'lungs',
-    'last try',
-    (n) => n == 1
-        ? 'win on your very last try (4+ tries)'
-        : 'win $n games on your very last try (4+ tries)',
     'lastTry',
     _lv(
       [1, 10, 30, 100],
@@ -676,8 +665,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'skill_avg',
     'microscope',
-    'average skill',
-    (n) => 'win with an average skill of $n or more',
     'bestSkillAvg',
     _lv(
       [70, 80, 90, 95],
@@ -688,8 +675,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'skill_every',
     'sparkles',
-    'every guess',
-    (n) => 'win with every guess above $n skill',
     'bestEvery',
     _lv(
       [60, 75, 90, 95],
@@ -702,8 +687,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'luck',
     'clover',
-    'average luck',
-    (n) => 'win with an average luck of +$n or more',
     'bestLuck',
     _lv(
       [20, 40, 60, 80],
@@ -715,8 +698,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'risk',
     'dice-5',
-    'average risk',
-    (n) => 'win with an average risk of $n or more',
     'bestRisk',
     _lv(
       [25, 40, 55, 70],
@@ -728,8 +709,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'bits',
     'apps',
-    'bits',
-    (n) => 'gain $n bits or more with one guess',
     'bestBits',
     _lv(
       [6, 8, 10, 12],
@@ -741,16 +720,12 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lengths',
     'compass',
-    'word lengths',
-    (n) => 'win at $n different word lengths',
     'lengths',
     _lv([2, 3, 4, 5], ['brevity', 'long haul', 'wide range', 'full range']),
   ),
   Achievement.leveled(
     'modes_won',
     'apps',
-    'every way in',
-    (n) => 'win in $n different modes',
     'modesWon',
     _lv(
       [2, 4, 6, 7],
@@ -760,8 +735,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'daily_day',
     'sun-high',
-    'a full day',
-    (n) => 'solve $n different dailies in one day',
     'dailyDay',
     _lv(
       [2, 3, 4, 6],
@@ -771,10 +744,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'daily_full_days',
     'laurel-wreath',
-    'clean sweep',
-    (n) => n == 1
-        ? 'solve every daily on the same day'
-        : 'solve every daily on $n days',
     'dailyFullDays',
     _lv(
       [1, 7, 30, 100],
@@ -784,32 +753,18 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'languages',
     'world',
-    'languages',
-    (n) => 'win in $n languages',
     'langs',
     _lv([2, 3, 6, 9], ['bilingual', 'polyglot', 'six tongues', 'nine tongues']),
   ),
   Achievement.leveled(
     'language_mastery',
     'feather',
-    'language mastery',
-    (n) => n == 1
-        ? 'master a language: win once at every length and difficulty'
-        : n >= 20
-        ? 'master every language'
-        : 'master $n languages',
     'mastered',
     _lv([1, 3, 6, 20], ['learner', 'scholar', 'master', 'sage']),
   ),
   Achievement.leveled(
     'completionist',
     'badges',
-    'completionist',
-    (n) => n == 1
-        ? 'earn every level of a language'
-        : n >= 20
-        ? 'be a completionist in every language'
-        : 'be a completionist in $n languages',
     'completed',
     _lv(
       [1, 3, 6, 20],
@@ -819,16 +774,12 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'full_set',
     'trophy',
-    'full set',
-    (n) => 'earn level $n of every achievement',
     'fullSet',
     _lv([1, 2, 3, 4], ['bronze set', 'silver set', 'gold set', 'platinum set']),
   ),
   Achievement.leveled(
     'dailies',
     'flame',
-    'dailies',
-    (n) => 'solve $n dailies',
     'dailies',
     _lv(
       [5, 25, 100, 365],
@@ -838,10 +789,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'double_fire',
     'flare',
-    'double fires',
-    (n) => n == 1
-        ? 'solve a daily in 3 guesses, or with every guess at 80 skill or more'
-        : 'earn $n double fires',
     'doubles',
     _lv(
       [1, 10, 50, 200],
@@ -851,10 +798,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'collected',
     'cards',
-    'word collector',
-    (n) => n >= allWords
-        ? 'collect every word of the language'
-        : 'collect $n different words',
     'collected',
     _lv(
       [10, 50, 250, allWords],
@@ -869,8 +812,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'saved_words',
     'bookmark-filled',
-    'word keeper',
-    (n) => 'save $n words to my words',
     'saved',
     _lv(
       [5, 25, 100, 500],
@@ -880,10 +821,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'noted_words',
     'bulb',
-    'annotator',
-    (n) => n == 1
-        ? 'write a note on a saved word'
-        : 'write a note on $n saved words',
     'noted',
     _lv(
       [1, 10, 50, 200],
@@ -893,8 +830,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_wins',
     'layout-grid',
-    'quartet wins',
-    (n) => n == 1 ? 'win a quartet' : 'win $n quartets',
     'quartetWins',
     _lv(
       [1, 10, 50, 200],
@@ -905,10 +840,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_last',
     'lungs',
-    'last gasp',
-    (n) => n == 1
-        ? 'win a quartet on your very last try'
-        : 'win $n quartets on your very last try',
     'quartetLast',
     _lv(
       [1, 5, 20, 50],
@@ -919,8 +850,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_spare',
     'clock',
-    'room to spare',
-    (n) => 'win a quartet with $n or more tries left',
     'quartetSpare',
     _lv(
       [3, 4, 5, 6],
@@ -932,8 +861,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_skill',
     'diamond',
-    'sharp four',
-    (n) => 'win a quartet with an average skill above $n',
     'quartetSkill',
     _lv(
       [60, 70, 80, 90],
@@ -947,8 +874,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_luck',
     'clover',
-    'quartet luck',
-    (n) => 'win a quartet with an average luck of +$n or more',
     'quartetLuck',
     _lv(
       [20, 40, 60, 80],
@@ -960,10 +885,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'one_each',
     'butterfly',
-    'luckiest man alive',
-    (n) => n == 1
-        ? 'win a quartet or a relay race with one guess for each word'
-        : 'win $n quartets or relay races with one guess for each word',
     'oneEach',
     _lv(
       [1, 3, 10, 25],
@@ -978,10 +899,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_chain',
     'bike',
-    'baton pass',
-    (n) => n == 1
-        ? 'win a relay race with one guess for each of the last 3 words'
-        : 'win $n relay races with one guess for each of the last 3 words',
     'relayChain',
     _lv(
       [1, 5, 15, 40],
@@ -992,10 +909,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_chain',
     'puzzle',
-    'domino',
-    (n) => n == 1
-        ? 'win a quartet with one guess for each of the last 3 words'
-        : 'win $n quartets with one guess for each of the last 3 words',
     'quartetChain',
     _lv(
       [1, 5, 15, 40],
@@ -1006,8 +919,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_wins',
     'arrow-big-right-lines',
-    'relay wins',
-    (n) => n == 1 ? 'win a relay race' : 'win $n relay races',
     'relayWins',
     _lv(
       [1, 10, 50, 200],
@@ -1018,10 +929,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_last',
     'cards',
-    'photo finish',
-    (n) => n == 1
-        ? 'win a relay race on your very last try'
-        : 'win $n relay races on your very last try',
     'relayLast',
     _lv(
       [1, 5, 20, 50],
@@ -1032,10 +939,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_free',
     'flag',
-    'free ride',
-    (n) => n == 1
-        ? 'win a relay race with a word solved the moment it opened'
-        : 'win $n relay races with a word solved the moment it opened',
     'relayFree',
     _lv([1, 5, 20, 50], ['free ride', 'easy rider', 'joyride', 'grand tour']),
     mode: GameMode.relay,
@@ -1043,8 +946,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_fast',
     'bolt',
-    'relay race speed',
-    (n) => 'win a relay race in $n guesses or fewer',
     'fastestRelay',
     _lv(
       [8, 7, 6, 5],
@@ -1058,8 +959,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_skill',
     'diamond',
-    'relay skill',
-    (n) => 'win a relay race with an average skill above $n',
     'relaySkill',
     _lv(
       [70, 80, 85, 90],
@@ -1072,8 +971,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_luck',
     'clover',
-    'relay luck',
-    (n) => 'win a relay race with an average luck of +$n or more',
     'relayLuck',
     _lv(
       [20, 40, 60, 80],
@@ -1086,8 +983,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_wins',
     'lock',
-    'lockdown wins',
-    (n) => n == 1 ? 'win a lockdown game' : 'win $n lockdown games',
     'lockdownWins',
     _lv(
       [1, 10, 50, 200],
@@ -1098,10 +993,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_flawless',
     'award',
-    'clean sheet',
-    (n) => n == 1
-        ? 'win a lockdown game with every heart (3 or more hearts)'
-        : 'win $n lockdown games with every heart (3 or more hearts)',
     'lockdownFlawless',
     _lv(
       [1, 5, 20, 50],
@@ -1112,10 +1003,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_last_heart',
     'bomb',
-    'last heart',
-    (n) => n == 1
-        ? 'win a lockdown game with one heart left (3 or more hearts)'
-        : 'win $n lockdown games with one heart left (3 or more hearts)',
     'lockdownLastHeart',
     _lv(
       [1, 5, 15, 40],
@@ -1126,10 +1013,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_sudden',
     'boom',
-    'sudden death',
-    (n) => n == 1
-        ? 'win a lockdown game with a single heart'
-        : 'win $n lockdown games with a single heart',
     'lockdownSudden',
     _lv(
       [1, 5, 15, 40],
@@ -1140,8 +1023,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_fast',
     'bolt',
-    'lockdown speed',
-    (n) => 'win a lockdown game in $n guesses or fewer',
     'fastestLockdown',
     _lv(
       [5, 4, 3, 2],
@@ -1155,8 +1036,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_skill',
     'diamond',
-    'lockdown skill',
-    (n) => 'win a lockdown game with an average skill above $n',
     'lockdownSkill',
     _lv(
       [70, 80, 85, 90],
@@ -1169,8 +1048,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_luck',
     'clover',
-    'lockdown luck',
-    (n) => 'win a lockdown game with an average luck of +$n or more',
     'lockdownLuck',
     _lv(
       [20, 40, 60, 80],
@@ -1183,8 +1060,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_wins',
     'eye-off',
-    'blind faith',
-    (n) => n == 1 ? 'win a blind game' : 'win $n blind games',
     'blindWins',
     _lv(
       [1, 10, 50, 200],
@@ -1195,10 +1070,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_quick',
     'bulb',
-    'quick study',
-    (n) => n == 1
-        ? 'win a blind game in 5 guesses or fewer'
-        : 'win $n blind games in 5 guesses or fewer',
     'blindQuick',
     _lv(
       [1, 5, 20, 50],
@@ -1209,10 +1080,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_last',
     'hourglass',
-    'blind last try',
-    (n) => n == 1
-        ? 'win a blind game on your last try'
-        : 'win $n blind games on your last try',
     'blindLast',
     _lv(
       [1, 5, 15, 40],
@@ -1223,10 +1090,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_brutal',
     'microscope',
-    'blind and brutal',
-    (n) => n == 1
-        ? 'win a blind game with 6 tries'
-        : 'win $n blind games with 6 tries',
     'blindBrutal',
     _lv(
       [1, 5, 15, 40],
@@ -1237,8 +1100,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_fast',
     'bolt',
-    'blind speed',
-    (n) => 'win a blind game in $n guesses or fewer',
     'fastestBlind',
     _lv(
       [8, 6, 5, 4],
@@ -1252,8 +1113,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_skill',
     'diamond',
-    'blind skill',
-    (n) => 'win a blind game with an average skill above $n',
     'blindSkill',
     _lv(
       [45, 60, 75, 90],
@@ -1267,8 +1126,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_luck',
     'clover',
-    'blind luck',
-    (n) => 'win a blind game with an average luck of +$n or more',
     'blindLuck',
     _lv(
       [20, 40, 60, 80],
@@ -1281,8 +1138,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_wins',
     'calculator',
-    'sum total',
-    (n) => n == 1 ? 'win an equation game' : 'win $n equation games',
     'equationWins',
     _lv(
       [1, 10, 50, 200],
@@ -1293,10 +1148,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_quick',
     'bulb',
-    'mental arithmetic',
-    (n) => n == 1
-        ? 'win an equation game in 4 guesses or fewer'
-        : 'win $n equation games in 4 guesses or fewer',
     'equationQuick',
     _lv(
       [1, 5, 20, 50],
@@ -1307,10 +1158,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_last',
     'hourglass',
-    'equal at last',
-    (n) => n == 1
-        ? 'win an equation game on your last try'
-        : 'win $n equation games on your last try',
     'equationLast',
     _lv(
       [1, 5, 15, 40],
@@ -1321,8 +1168,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_fast',
     'bolt',
-    'equation speed',
-    (n) => 'win an equation game in $n guesses or fewer',
     'fastestEquation',
     _lv(
       [5, 4, 3, 2],
@@ -1336,8 +1181,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_skill',
     'diamond',
-    'equation skill',
-    (n) => 'win an equation game with an average skill above $n',
     'equationSkill',
     _lv(
       [70, 80, 85, 90],
@@ -1350,8 +1193,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_luck',
     'clover',
-    'equation luck',
-    (n) => 'win an equation game with an average luck of +$n or more',
     'equationLuck',
     _lv(
       [20, 40, 60, 80],
@@ -1364,10 +1205,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_brutal',
     'microscope',
-    'equations and brutal',
-    (n) => n == 1
-        ? 'win an equation game with 3 tries'
-        : 'win $n equation games with 3 tries',
     'equationBrutal',
     _lv(
       [1, 5, 15, 40],
@@ -1378,8 +1215,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'mastermind_wins',
     'brain',
-    'caught the ghost',
-    (n) => n == 1 ? 'win a mastermind game' : 'win $n mastermind games',
     'mastermindWins',
     _lv(
       [1, 5, 20, 50],
@@ -1390,10 +1225,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'mastermind_quick',
     'bulb',
-    'no place to hide',
-    (n) => n == 1
-        ? 'win a mastermind game in 4 guesses or fewer'
-        : 'win $n mastermind games in 4 guesses or fewer',
     'mastermindQuick',
     _lv(
       [1, 5, 15, 40],
@@ -1404,8 +1235,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'mastermind_skill',
     'diamond',
-    'mastermind skill',
-    (n) => 'win a mastermind game with an average skill above $n',
     'mastermindSkill',
     _lv(
       [70, 80, 85, 90],
@@ -1418,9 +1247,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'mastermind_luck',
     'clover',
-    'mastermind luck',
-    (n) =>
-        'win a random-pool mastermind game with an average luck of +$n or more',
     'mastermindLuck',
     _lv(
       [20, 40, 60, 80],
@@ -1433,10 +1259,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'largest_wins',
     'crown',
-    'against the odds',
-    (n) => n == 1
-        ? 'win a mastermind game that keeps the largest pool'
-        : 'win $n mastermind games that keep the largest pool',
     'largestWins',
     _lv(
       [1, 5, 20, 50],
@@ -1447,10 +1269,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'largest_quick',
     'hourglass',
-    'against the clock',
-    (n) => n == 1
-        ? 'win a largest-pool mastermind game in 7 guesses or fewer'
-        : 'win $n largest-pool mastermind games in 7 guesses or fewer',
     'largestQuick',
     _lv(
       [1, 5, 15, 40],
@@ -1461,8 +1279,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'largest_fast',
     'bolt',
-    'largest-pool speed',
-    (n) => 'win a largest-pool mastermind game in $n guesses or fewer',
     'fastestLargest',
     _lv([9, 8, 7, 6], ['open chase', 'quick chase', 'swift chase', 'gambit']),
     hit: (r, t) => r.won && r.largest && r.used <= t,
@@ -1472,8 +1288,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'mastermind_fast',
     'bolt',
-    'mastermind speed',
-    (n) => 'win a mastermind game in $n guesses or fewer',
     'fastestMastermind',
     _lv(
       [6, 5, 4, 3],
@@ -1487,14 +1301,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'chameleon',
     'replace',
-    'chameleon',
-    (n) => n == 1
-        ? 'be rated a playstyle'
-        : n == 2
-        ? 'change your playstyle: be rated a second one'
-        : n >= 6
-        ? 'be rated all 6 playstyles'
-        : 'be rated $n different playstyles',
     'stylesWorn',
     _lv(
       [1, 2, 4, 6],
@@ -1505,8 +1311,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'streak',
     'balloon',
-    'win streak',
-    (n) => 'win $n games in a row',
     'streak',
     _lv(
       [3, 7, 15, 30],
@@ -1524,8 +1328,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'daily_streak',
     'flame',
-    'daily streak',
-    (n) => 'solve the daily $n days in a row',
     'streakClassic',
     _lv(
       [3, 14, 60, 365],
@@ -1542,8 +1344,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_streak',
     'campfire',
-    'quartet streak',
-    (n) => 'solve the quartet daily $n days in a row',
     'streakQuartet',
     _lv(
       [3, 10, 30, 100],
@@ -1566,8 +1366,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_streak',
     'campfire',
-    'relay streak',
-    (n) => 'solve the relay daily $n days in a row',
     'streakRelay',
     _lv(
       [3, 10, 30, 100],
@@ -1583,8 +1381,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_streak',
     'campfire',
-    'lockdown streak',
-    (n) => 'solve the lockdown daily $n days in a row',
     'streakLockdown',
     _lv(
       [3, 10, 30, 100],
@@ -1607,8 +1403,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_streak',
     'campfire',
-    'blind streak',
-    (n) => 'solve the blind daily $n days in a row',
     'streakBlind',
     _lv(
       [3, 10, 30, 100],
@@ -1624,8 +1418,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equations_streak',
     'campfire',
-    'equations streak',
-    (n) => 'solve the equations daily $n days in a row',
     'streakEquations',
     _lv(
       [3, 10, 30, 100],
@@ -1652,8 +1444,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'learn_streak',
     'flame',
-    'learning streak',
-    (n) => 'learn something $n days in a row',
     'learnStreak',
     _lv([3, 7, 30, 100], ['three days', 'a week', 'a month', 'a hundred days']),
     tagIcon: 'bulb',
@@ -1661,8 +1451,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'learn_languages',
     'world',
-    'learning languages',
-    (n) => 'learn in $n languages',
     'learnLanguages',
     _lv(
       [2, 3, 6, 9],
@@ -1678,10 +1466,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'learn_all_three',
     'confetti',
-    'a full lesson',
-    (n) => n == 1
-        ? 'do every learn mode in one day: practice, choose the best, three words and closing'
-        : 'do every learn mode on $n different days',
     'learnAllThree',
     _lv(
       [1, 7, 30, 100],
@@ -1692,8 +1476,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_risk',
     'dice-5',
-    'quartet risk',
-    (n) => 'win a quartet with an average risk of $n or more',
     'quartetRisk',
     _lv(
       [25, 40, 55, 70],
@@ -1710,8 +1492,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_risk',
     'dice-5',
-    'relay race risk',
-    (n) => 'win a relay race with an average risk of $n or more',
     'relayRisk',
     _lv(
       [25, 40, 55, 70],
@@ -1723,8 +1503,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_risk',
     'dice-5',
-    'lockdown risk',
-    (n) => 'win a lockdown game with an average risk of $n or more',
     'lockdownRisk',
     _lv(
       [25, 35, 45, 60],
@@ -1742,8 +1520,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'geography_risk',
     'dice-5',
-    'geography risk',
-    (n) => 'win a geography game with an average risk of $n or more',
     'geoRisk',
     _lv(
       [35, 45, 55, 65],
@@ -1760,8 +1536,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_risk',
     'dice-5',
-    'blind risk',
-    (n) => 'win a blind game with an average risk of $n or more',
     'blindRisk',
     _lv(
       [35, 45, 55, 65],
@@ -1774,8 +1548,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_risk',
     'dice-5',
-    'equations risk',
-    (n) => 'win an equation game with an average risk of $n or more',
     'equationRisk',
     _lv(
       [15, 25, 35, 50],
@@ -1793,8 +1565,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'mastermind_risk',
     'dice-5',
-    'mastermind risk',
-    (n) => 'win a mastermind game with an average risk of $n or more',
     'mastermindRisk',
     _lv(
       [15, 25, 35, 45],
@@ -1812,8 +1582,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_win_streak',
     'balloon',
-    'quartet win streak',
-    (n) => 'win $n quartets in a row',
     'winStreakQuartet',
     _lv(
       [3, 7, 15, 30],
@@ -1832,8 +1600,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_win_streak',
     'balloon',
-    'relay race win streak',
-    (n) => 'win $n relay races in a row',
     'winStreakRelay',
     _lv(
       [3, 7, 15, 30],
@@ -1852,8 +1618,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_win_streak',
     'balloon',
-    'lockdown win streak',
-    (n) => 'win $n lockdown games in a row',
     'winStreakLockdown',
     _lv(
       [3, 7, 15, 30],
@@ -1872,8 +1636,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'geography_win_streak',
     'balloon',
-    'geography win streak',
-    (n) => 'win $n geography games in a row',
     'winStreakGeo',
     _lv(
       [3, 7, 15, 30],
@@ -1892,8 +1654,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_win_streak',
     'balloon',
-    'blind win streak',
-    (n) => 'win $n blind games in a row',
     'winStreakBlind',
     _lv(
       [3, 7, 15, 30],
@@ -1912,8 +1672,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_win_streak',
     'balloon',
-    'equations win streak',
-    (n) => 'win $n equation games in a row',
     'winStreakEquation',
     _lv(
       [3, 7, 15, 30],
@@ -1932,8 +1690,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'mastermind_win_streak',
     'balloon',
-    'mastermind win streak',
-    (n) => 'win $n mastermind games in a row',
     'winStreakMastermind',
     _lv(
       [3, 7, 15, 30],
@@ -1952,8 +1708,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'classic_time',
     'clock',
-    'fastest time',
-    (n) => 'win a game in ${_timeText(n)} or less',
     'timeClassic',
     _lv(
       [60, 40, 30, 20],
@@ -1966,8 +1720,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'quartet_time',
     'clock',
-    'quartet fastest time',
-    (n) => 'win a quartet in ${_timeText(n)} or less',
     'timeQuartet',
     _lv(
       [180, 135, 100, 70],
@@ -1981,8 +1733,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'relay_time',
     'clock',
-    'relay race fastest time',
-    (n) => 'win a relay race in ${_timeText(n)} or less',
     'timeRelay',
     _lv(
       [165, 110, 90, 60],
@@ -1996,8 +1746,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'lockdown_time',
     'clock',
-    'lockdown fastest time',
-    (n) => 'win a lockdown game in ${_timeText(n)} or less',
     'timeLockdown',
     _lv(
       [60, 40, 30, 20],
@@ -2010,8 +1758,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'geography_time',
     'clock',
-    'geography fastest time',
-    (n) => 'win a geography game in ${_timeText(n)} or less',
     'timeGeo',
     _lv(
       [120, 90, 60, 40],
@@ -2024,8 +1770,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'blind_time',
     'clock',
-    'blind fastest time',
-    (n) => 'win a blind game in ${_timeText(n)} or less',
     'timeBlind',
     _lv(
       [300, 210, 150, 100],
@@ -2039,8 +1783,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'equation_time',
     'clock',
-    'equations fastest time',
-    (n) => 'win an equation game in ${_timeText(n)} or less',
     'timeEquation',
     _lv(
       [150, 95, 70, 50],
@@ -2053,8 +1795,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'mastermind_time',
     'clock',
-    'mastermind fastest time',
-    (n) => 'win a mastermind game in ${_timeText(n)} or less',
     'timeMastermind',
     _lv(
       [95, 60, 40, 25],
@@ -2067,8 +1807,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'geography_streak',
     'campfire',
-    'geography streak',
-    (n) => 'solve the geography daily $n days in a row',
     'streakThemed',
     _lv(
       [3, 10, 30, 100],
@@ -2089,8 +1827,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'mastermind_streak',
     'campfire',
-    'mastermind streak',
-    (n) => 'solve the mastermind daily $n days in a row',
     'streakMastermind',
     _lv(
       [3, 10, 30, 100],
@@ -2113,8 +1849,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'geography_luck',
     'clover',
-    'geography luck',
-    (n) => 'win a geography game with an average luck of +$n or more',
     'geoLuck',
     _lv(
       [20, 40, 60, 80],
@@ -2126,8 +1860,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'geography_skill',
     'diamond',
-    'geography skill',
-    (n) => 'win a geography game with an average skill above $n',
     'geoSkill',
     _lv(
       [70, 80, 85, 90],
@@ -2140,8 +1872,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'geography_fast',
     'bolt',
-    'geography speed',
-    (n) => 'win a geography game in $n guesses or fewer',
     'fastestGeo',
     _lv([5, 4, 3, 2], ['steady steps', 'good stride', 'long legs', 'teleport']),
     hit: (r, t) => r.won && r.used <= t,
@@ -2151,10 +1881,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'beat_median',
     'flag',
-    'beat your median',
-    (n) => n == 1
-        ? 'win a game faster than the median of your last 20 wins in the same mode'
-        : 'win $n games faster than the median of your last 20 wins in the same mode',
     'beatMedian',
     _lv(
       [1, 10, 40, 100],
@@ -2164,8 +1890,6 @@ final achievements = <Achievement>[
   Achievement.leveled(
     'hint_free',
     'bulb',
-    'hint-free dailies',
-    (n) => 'solve $n dailies in a row without a hint',
     'hintFree',
     _lv(
       [5, 15, 40, 100],
@@ -2174,68 +1898,33 @@ final achievements = <Achievement>[
     separate: true,
     icons: const ['bulb', 'sparkles', 'flare', 'butterfly'],
   ),
-  Achievement.leveled(
-    'once_flawless',
-    'award',
-    'flawless run',
-    (n) =>
-        'win a game of 3 guesses or more with every guess at 99 skill or more',
-    'onceFlawless',
-    const [Level(Medal.platinum, 1, 'a perfect run', lex: 10)],
-  ),
-  Achievement.leveled(
-    'once_unlucky',
-    'dice-5',
-    'rotten luck',
-    (n) => 'win a game with an average luck of -60 or worse',
-    'onceUnlucky',
-    const [Level(Medal.platinum, 1, 'rotten luck', lex: 10)],
-  ),
-  Achievement.leveled(
-    'once_roller',
-    'dice-5',
-    'high roller',
-    (n) => 'win a game with an average risk of 75 or more',
-    'onceRoller',
-    const [Level(Medal.platinum, 1, 'high roller', lex: 15)],
-  ),
-  Achievement.leveled(
-    'once_four',
-    'crown',
-    'four at once',
-    (n) => 'win a quartet in 6 guesses or fewer',
-    'onceFour',
-    const [Level(Medal.platinum, 1, 'four in six', lex: 15)],
-    mode: GameMode.quartet,
-  ),
-  Achievement.leveled(
-    'once_baton',
-    'trophy',
-    'home stretch',
-    (n) => 'win a relay race in 6 guesses or fewer',
-    'onceBaton',
-    const [Level(Medal.platinum, 1, 'home stretch', lex: 15)],
-    mode: GameMode.relay,
-  ),
+  Achievement.leveled('once_flawless', 'award', 'onceFlawless', const [
+    Level(Medal.platinum, 1, 'a perfect run', lex: 10),
+  ]),
+  Achievement.leveled('once_unlucky', 'dice-5', 'onceUnlucky', const [
+    Level(Medal.platinum, 1, 'rotten luck', lex: 10),
+  ]),
+  Achievement.leveled('once_roller', 'dice-5', 'onceRoller', const [
+    Level(Medal.platinum, 1, 'high roller', lex: 15),
+  ]),
+  Achievement.leveled('once_four', 'crown', 'onceFour', const [
+    Level(Medal.platinum, 1, 'four in six', lex: 15),
+  ], mode: GameMode.quartet),
+  Achievement.leveled('once_baton', 'trophy', 'onceBaton', const [
+    Level(Medal.platinum, 1, 'home stretch', lex: 15),
+  ], mode: GameMode.relay),
 ];
 
 /// The learn achievements of [m]: the same for every mode, each counted on its
 /// own. Classic's keep their old ids and metrics, so what was earned stays.
 List<Achievement> _learnOf(GameMode m) {
+  final things = thingOf(m);
   String id(String base) => m == GameMode.classic ? base : '${base}_${m.name}';
   String metric(String base) => learnMetricOf(base, m);
-  final things = thingOf(m);
-  final a = m == GameMode.equations
-      ? 'an equation'
-      : 'a ${thingOf(m, plural: false)}';
   return [
     Achievement.leveled(
       id('learn_words'),
       'microscope',
-      'practice',
-      (n) => n == 1
-          ? 'practise $a, with an average skill of 80 or more'
-          : 'practise $n $things, each with an average skill of 80 or more',
       metric('learnWords'),
       _lv(
         [1, 10, 50, 200],
@@ -2247,10 +1936,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_flawless'),
       'sparkles',
-      'flawless practice',
-      (n) => n == 1
-          ? 'practise $a of 3 guesses or more with every guess the best'
-          : 'practise $n such $things with every guess the best',
       metric('learnFlawless'),
       _lv(
         [1, 5, 25, 100],
@@ -2262,10 +1947,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_unaided'),
       'shield-check',
-      'unaided',
-      (n) => n == 1
-          ? 'practise $a without a hint, at an average skill of 90 or more'
-          : 'practise $n $things without a hint, each at 90 or more',
       metric('learnUnaided'),
       _lv(
         [1, 10, 50, 200],
@@ -2277,10 +1958,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_rounds'),
       'dice-5',
-      'choose the best',
-      (n) => n == 1
-          ? 'finish a round of choose the best'
-          : 'finish $n rounds of choose the best',
       metric('learnRounds'),
       _lv(
         [1, 5, 25, 100],
@@ -2292,10 +1969,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_perfect'),
       'award',
-      'ten of ten',
-      (n) => n == 1
-          ? 'get all ten right in a round of choose the best'
-          : 'get all ten right in $n rounds of choose the best',
       metric('learnPerfect'),
       _lv(
         [1, 5, 25, 100],
@@ -2307,9 +1980,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_closing'),
       'flag',
-      'closing',
-      (n) =>
-          n == 1 ? 'finish a round of closing' : 'finish $n rounds of closing',
       metric('learnClosing'),
       _lv(
         [1, 5, 25, 100],
@@ -2321,10 +1991,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_closing_perfect'),
       'trophy',
-      'clean finish',
-      (n) => n == 1
-          ? 'get all ten right in a round of closing'
-          : 'get all ten right in $n rounds of closing',
       metric('learnClosingPerfect'),
       _lv(
         [1, 5, 25, 100],
@@ -2336,10 +2002,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_clue'),
       'zoom-question',
-      'read the clue',
-      (n) => n == 1
-          ? 'finish a round of read the clue'
-          : 'finish $n rounds of read the clue',
       metric('learnClue'),
       _lv(
         [1, 5, 25, 100],
@@ -2351,10 +2013,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_clue_sharp'),
       'sparkles',
-      'every clue read',
-      (n) => n == 1
-          ? 'get all ten right in a round of read the clue'
-          : 'get all ten right in $n rounds of read the clue',
       metric('learnClueSharp'),
       _lv(
         [1, 5, 25, 100],
@@ -2366,10 +2024,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_sequences'),
       'cards',
-      'three $things',
-      (n) => n == 1
-          ? 'score a sequence of three $things at skill 70 or more'
-          : 'score $n sequences of three $things at skill 70 or more',
       metric('learnSequences'),
       _lv(
         [1, 10, 50, 200],
@@ -2381,10 +2035,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_sequence_sharp'),
       'bolt',
-      'sharp three',
-      (n) => n == 1
-          ? 'score a sequence of three $things at skill 90 or more'
-          : 'score $n sequences of three $things at skill 90 or more',
       metric('learnSequenceSharp'),
       _lv(
         [1, 5, 25, 100],
@@ -2396,10 +2046,6 @@ List<Achievement> _learnOf(GameMode m) {
     Achievement.leveled(
       id('learn_sequence_best'),
       'diamond',
-      'the best three',
-      (n) => n == 1
-          ? 'find a sequence of three $things as good as the best found'
-          : 'find $n sequences of three $things as good as the best found',
       metric('learnSequenceBest'),
       _lv(
         [1, 3, 10, 50],
@@ -2410,13 +2056,6 @@ List<Achievement> _learnOf(GameMode m) {
     ),
   ];
 }
-
-/// A time in seconds as a person says it: `45 seconds`, `2:15`, `5 minutes`.
-String _timeText(int n) => n < 60
-    ? '$n seconds'
-    : n % 60 == 0
-    ? '${n ~/ 60} minutes'
-    : '${n ~/ 60}:${(n % 60).toString().padLeft(2, '0')}';
 
 /// Bronze, silver, gold and platinum levels at these targets.
 /// A streak counted for the achievements, which start again once the top level
@@ -2439,19 +2078,10 @@ List<Achievement> get shownAchievements => achievements;
 /// What collects the badges of the languages mastered and completed. They are
 /// kept for the families that count languages, and are not shown.
 const collectors = <Achievement>[
-  Achievement(
-    'mastery_badges',
-    'badges',
-    'language mastery',
-    'win once at every length and every difficulty of a language',
-    track: Track.badges,
-    modes: _anyMode,
-  ),
+  Achievement('mastery_badges', 'badges', track: Track.badges, modes: _anyMode),
   Achievement(
     completionistId,
     'laurel-wreath',
-    'completionist',
-    'earn every achievement of one language',
     track: Track.badges,
     modes: _anyMode,
   ),

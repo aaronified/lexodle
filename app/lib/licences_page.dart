@@ -299,7 +299,7 @@ class _LicencesPageState extends State<LicencesPage> {
             child: Text(
               _all == null
                   ? tr.homeReadingLicences
-                  : '${shown.length} of ${_all!.length}',
+                  : tr.restCountOf(shown.length, _all!.length),
               key: const ValueKey('licences-count'),
               style: dim,
             ),

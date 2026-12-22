@@ -138,7 +138,7 @@ class DrillQuestion {
       if (styled)
         bestStyle == null
             ? tr.learnBestCountsNone(best.word)
-            : tr.learnStyleBest(best.word, bestStyle.label),
+            : tr.learnStyleBest(best.word, bestStyle.title),
     ];
   }
 

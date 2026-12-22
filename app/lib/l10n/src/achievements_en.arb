@@ -1,0 +1,1262 @@
+{
+  "achTitle": "achievements",
+  "achLog": "achievement log",
+  "achPlayed": "played",
+  "achWon": "won",
+  "achWinStreak": "win streak",
+  "achBestRun": "best run",
+  "achLevelsAny": "{earned} of {total} levels earned in any language",
+  "@achLevelsAny": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "achLevelsIn": "{earned} of {total} levels earned in {language}",
+  "@achLevelsIn": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "achAll": "all {earned}/{total}",
+  "@achAll": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "achBronze": "bronze",
+  "achSilver": "silver",
+  "achGold": "gold",
+  "achPlatinum": "platinum",
+  "achSort": "sort",
+  "achSortClosest": "closest",
+  "achSortMedal": "medal",
+  "achSortName": "a to z",
+  "achNoneAtLevel": "none earned at this level yet",
+  "achRecent": "recent",
+  "achToday": "today",
+  "achYesterday": "yesterday",
+  "achDaysAgo": "{n} days ago",
+  "@achDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achPaidEarlier": "paid earlier",
+  "achEarnedTotal": "earned in total",
+  "achLexRule": "earn a medal on any achievement and it pays lex: bronze {bronze} · silver {silver} · gold {gold} · platinum {platinum}.",
+  "@achLexRule": {
+    "placeholders": {
+      "bronze": {
+        "type": "int"
+      },
+      "silver": {
+        "type": "int"
+      },
+      "gold": {
+        "type": "int"
+      },
+      "platinum": {
+        "type": "int"
+      }
+    }
+  },
+  "achLexOnce": "each achievement pays once a day in each language, and only in a game where you used no hint. your streak stays safe either way.",
+  "achNext": "next: {medal}",
+  "@achNext": {
+    "placeholders": {
+      "medal": {
+        "type": "String"
+      }
+    }
+  },
+  "achPays": "pays {n} lex",
+  "@achPays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achPlatinumPays": "platinum pays {n} lex",
+  "@achPlatinumPays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRowLevels": "{done}/{count} levels",
+  "@achRowLevels": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achDoneTimes": "done {n}×",
+  "@achDoneTimes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMasteryTitle": "language mastery",
+  "achMasteryCount": "{done} of {total} languages mastered",
+  "@achMasteryCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "achMasteryRule": "win once at every length and every difficulty (tries and word length) of a language to earn its badge. only classic games count.",
+  "achByLanguage": "language by language",
+  "achNothingYet": "nothing earned yet.",
+  "achColName": "achievement",
+  "achColTimes": "times",
+  "achColFirst": "first",
+  "achColLatest": "latest",
+  "achSectionGeneral": "general",
+  "achSectionMilestones": "milestones",
+  "achSectionStreaks": "streaks",
+  "achSectionOneTime": "one time",
+  "achSeconds": "{n} seconds",
+  "@achSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMinutes": "{n} minutes",
+  "@achMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achWinsName": "wins",
+  "achWinsDesc": "{n, plural, =1{win a game} other{win {n} games}}",
+  "@achWinsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achPlayedName": "games played",
+  "achPlayedDesc": "play {n} games",
+  "@achPlayedDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achQuickName": "fastest win",
+  "achQuickDesc": "{n, plural, =1{win on the first guess} other{win in {n} guesses or fewer}}",
+  "@achQuickDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLastTryName": "last try",
+  "achLastTryDesc": "{n, plural, =1{win on your very last try (4+ tries)} other{win {n} games on your very last try (4+ tries)}}",
+  "@achLastTryDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achSkillAvgName": "average skill",
+  "achSkillAvgDesc": "win with an average skill of {n} or more",
+  "@achSkillAvgDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achSkillEveryName": "every guess",
+  "achSkillEveryDesc": "win with every guess above {n} skill",
+  "@achSkillEveryDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLuckName": "average luck",
+  "achLuckDesc": "win with an average luck of +{n} or more",
+  "@achLuckDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRiskName": "average risk",
+  "achRiskDesc": "win with an average risk of {n} or more",
+  "@achRiskDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBitsName": "bits",
+  "achBitsDesc": "gain {n} bits or more with one guess",
+  "@achBitsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLengthsName": "word lengths",
+  "achLengthsDesc": "win at {n} different word lengths",
+  "@achLengthsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModesWonName": "every way in",
+  "achModesWonDesc": "win in {n} different modes",
+  "@achModesWonDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achDailyDayName": "a full day",
+  "achDailyDayDesc": "solve {n} different dailies in one day",
+  "@achDailyDayDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achDailyFullDaysName": "clean sweep",
+  "achDailyFullDaysDesc": "{n, plural, =1{solve every daily on the same day} other{solve every daily on {n} days}}",
+  "@achDailyFullDaysDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLanguagesName": "languages",
+  "achLanguagesDesc": "win in {n} languages",
+  "@achLanguagesDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLanguageMasteryName": "language mastery",
+  "achLanguageMasteryDesc": "{n, plural, =1{master a language: win once at every length and difficulty} other{master {n} languages}}",
+  "@achLanguageMasteryDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMasterEvery": "master every language",
+  "achCompletionistName": "completionist",
+  "achCompletionistDesc": "{n, plural, =1{earn every level of a language} other{be a completionist in {n} languages}}",
+  "@achCompletionistDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achCompletionistEvery": "be a completionist in every language",
+  "achFullSetName": "full set",
+  "achFullSetDesc": "earn level {n} of every achievement",
+  "@achFullSetDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achDailiesName": "dailies",
+  "achDailiesDesc": "solve {n} dailies",
+  "@achDailiesDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achDoubleFireName": "double fires",
+  "achDoubleFireDesc": "{n, plural, =1{solve a daily in 3 guesses, or with every guess at 80 skill or more} other{earn {n} double fires}}",
+  "@achDoubleFireDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achCollectedName": "word collector",
+  "achCollectedDesc": "collect {n} different words",
+  "@achCollectedDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achCollectedAll": "collect every word of the language",
+  "achSavedWordsName": "word keeper",
+  "achSavedWordsDesc": "save {n} words to my words",
+  "@achSavedWordsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achNotedWordsName": "annotator",
+  "achNotedWordsDesc": "{n, plural, =1{write a note on a saved word} other{write a note on {n} saved words}}",
+  "@achNotedWordsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMasteryBadgesDesc": "win once at every length and every difficulty of a language",
+  "achCompletionistBadgesDesc": "earn every achievement of one language",
+  "achQuartetWinsName": "quartet wins",
+  "achQuartetWinsDesc": "{n, plural, =1{win a quartet} other{win {n} quartets}}",
+  "@achQuartetWinsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achQuartetLastName": "last gasp",
+  "achQuartetLastDesc": "{n, plural, =1{win a quartet on your very last try} other{win {n} quartets on your very last try}}",
+  "@achQuartetLastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achQuartetSpareName": "room to spare",
+  "achQuartetSpareDesc": "win a quartet with {n} or more tries left",
+  "@achQuartetSpareDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achOneEachName": "luckiest man alive",
+  "achOneEachDesc": "{n, plural, =1{win a quartet or a relay race with one guess for each word} other{win {n} quartets or relay races with one guess for each word}}",
+  "@achOneEachDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelayChainName": "baton pass",
+  "achRelayChainDesc": "{n, plural, =1{win a relay race with one guess for each of the last 3 words} other{win {n} relay races with one guess for each of the last 3 words}}",
+  "@achRelayChainDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achQuartetChainName": "domino",
+  "achQuartetChainDesc": "{n, plural, =1{win a quartet with one guess for each of the last 3 words} other{win {n} quartets with one guess for each of the last 3 words}}",
+  "@achQuartetChainDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelayWinsName": "relay wins",
+  "achRelayWinsDesc": "{n, plural, =1{win a relay race} other{win {n} relay races}}",
+  "@achRelayWinsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelayLastName": "photo finish",
+  "achRelayLastDesc": "{n, plural, =1{win a relay race on your very last try} other{win {n} relay races on your very last try}}",
+  "@achRelayLastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelayFreeName": "free ride",
+  "achRelayFreeDesc": "{n, plural, =1{win a relay race with a word solved the moment it opened} other{win {n} relay races with a word solved the moment it opened}}",
+  "@achRelayFreeDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achQuartetSkillName": "sharp four",
+  "achQuartetSkillDesc": "win a quartet with an average skill above {n}",
+  "@achQuartetSkillDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achQuartetLuckName": "quartet luck",
+  "achQuartetLuckDesc": "win a quartet with an average luck of +{n} or more",
+  "@achQuartetLuckDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelayFastName": "relay race speed",
+  "achRelayFastDesc": "win a relay race in {n} guesses or fewer",
+  "@achRelayFastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelaySkillName": "relay skill",
+  "achRelaySkillDesc": "win a relay race with an average skill above {n}",
+  "@achRelaySkillDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelayLuckName": "relay luck",
+  "achRelayLuckDesc": "win a relay race with an average luck of +{n} or more",
+  "@achRelayLuckDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownWinsName": "lockdown wins",
+  "achLockdownWinsDesc": "{n, plural, =1{win a lockdown game} other{win {n} lockdown games}}",
+  "@achLockdownWinsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownFlawlessName": "clean sheet",
+  "achLockdownFlawlessDesc": "{n, plural, =1{win a lockdown game with every heart (3 or more hearts)} other{win {n} lockdown games with every heart (3 or more hearts)}}",
+  "@achLockdownFlawlessDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownLastHeartName": "last heart",
+  "achLockdownLastHeartDesc": "{n, plural, =1{win a lockdown game with one heart left (3 or more hearts)} other{win {n} lockdown games with one heart left (3 or more hearts)}}",
+  "@achLockdownLastHeartDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownSuddenName": "sudden death",
+  "achLockdownSuddenDesc": "{n, plural, =1{win a lockdown game with a single heart} other{win {n} lockdown games with a single heart}}",
+  "@achLockdownSuddenDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownFastName": "lockdown speed",
+  "achLockdownFastDesc": "win a lockdown game in {n} guesses or fewer",
+  "@achLockdownFastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownSkillName": "lockdown skill",
+  "achLockdownSkillDesc": "win a lockdown game with an average skill above {n}",
+  "@achLockdownSkillDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownLuckName": "lockdown luck",
+  "achLockdownLuckDesc": "win a lockdown game with an average luck of +{n} or more",
+  "@achLockdownLuckDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindWinsName": "blind faith",
+  "achBlindWinsDesc": "{n, plural, =1{win a blind game} other{win {n} blind games}}",
+  "@achBlindWinsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindQuickName": "quick study",
+  "achBlindQuickDesc": "{n, plural, =1{win a blind game in 5 guesses or fewer} other{win {n} blind games in 5 guesses or fewer}}",
+  "@achBlindQuickDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindLastName": "blind last try",
+  "achBlindLastDesc": "{n, plural, =1{win a blind game on your last try} other{win {n} blind games on your last try}}",
+  "@achBlindLastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindBrutalName": "blind and brutal",
+  "achBlindBrutalDesc": "{n, plural, =1{win a blind game with 6 tries} other{win {n} blind games with 6 tries}}",
+  "@achBlindBrutalDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindFastName": "blind speed",
+  "achBlindFastDesc": "win a blind game in {n} guesses or fewer",
+  "@achBlindFastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindSkillName": "blind skill",
+  "achBlindSkillDesc": "win a blind game with an average skill above {n}",
+  "@achBlindSkillDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindLuckName": "blind luck",
+  "achBlindLuckDesc": "win a blind game with an average luck of +{n} or more",
+  "@achBlindLuckDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationWinsName": "sum total",
+  "achEquationWinsDesc": "{n, plural, =1{win an equation game} other{win {n} equation games}}",
+  "@achEquationWinsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationQuickName": "mental arithmetic",
+  "achEquationQuickDesc": "{n, plural, =1{win an equation game in 4 guesses or fewer} other{win {n} equation games in 4 guesses or fewer}}",
+  "@achEquationQuickDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationLastName": "equal at last",
+  "achEquationLastDesc": "{n, plural, =1{win an equation game on your last try} other{win {n} equation games on your last try}}",
+  "@achEquationLastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationFastName": "equation speed",
+  "achEquationFastDesc": "win an equation game in {n} guesses or fewer",
+  "@achEquationFastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationSkillName": "equation skill",
+  "achEquationSkillDesc": "win an equation game with an average skill above {n}",
+  "@achEquationSkillDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationLuckName": "equation luck",
+  "achEquationLuckDesc": "win an equation game with an average luck of +{n} or more",
+  "@achEquationLuckDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationBrutalName": "equations and brutal",
+  "achEquationBrutalDesc": "{n, plural, =1{win an equation game with 3 tries} other{win {n} equation games with 3 tries}}",
+  "@achEquationBrutalDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMastermindWinsName": "caught the ghost",
+  "achMastermindWinsDesc": "{n, plural, =1{win a mastermind game} other{win {n} mastermind games}}",
+  "@achMastermindWinsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMastermindQuickName": "no place to hide",
+  "achMastermindQuickDesc": "{n, plural, =1{win a mastermind game in 4 guesses or fewer} other{win {n} mastermind games in 4 guesses or fewer}}",
+  "@achMastermindQuickDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMastermindSkillName": "mastermind skill",
+  "achMastermindSkillDesc": "win a mastermind game with an average skill above {n}",
+  "@achMastermindSkillDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMastermindLuckName": "mastermind luck",
+  "achMastermindLuckDesc": "win a random-pool mastermind game with an average luck of +{n} or more",
+  "@achMastermindLuckDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLargestWinsName": "against the odds",
+  "achLargestWinsDesc": "{n, plural, =1{win a mastermind game that keeps the largest pool} other{win {n} mastermind games that keep the largest pool}}",
+  "@achLargestWinsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLargestQuickName": "against the clock",
+  "achLargestQuickDesc": "{n, plural, =1{win a largest-pool mastermind game in 7 guesses or fewer} other{win {n} largest-pool mastermind games in 7 guesses or fewer}}",
+  "@achLargestQuickDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLargestFastName": "largest-pool speed",
+  "achLargestFastDesc": "win a largest-pool mastermind game in {n} guesses or fewer",
+  "@achLargestFastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMastermindFastName": "mastermind speed",
+  "achMastermindFastDesc": "win a mastermind game in {n} guesses or fewer",
+  "@achMastermindFastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achChameleonName": "chameleon",
+  "achChameleonDesc": "be rated {n} different playstyles",
+  "@achChameleonDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achChameleonOne": "be rated a playstyle",
+  "achChameleonTwo": "change your playstyle: be rated a second one",
+  "achChameleonAll": "be rated all 6 playstyles",
+  "achStreakName": "win streak",
+  "achStreakDesc": "win {n} games in a row",
+  "@achStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achDailyStreakName": "daily streak",
+  "achDailyStreakDesc": "solve the daily {n} days in a row",
+  "@achDailyStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achQuartetStreakName": "quartet streak",
+  "achQuartetStreakDesc": "solve the quartet daily {n} days in a row",
+  "@achQuartetStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelayStreakName": "relay streak",
+  "achRelayStreakDesc": "solve the relay daily {n} days in a row",
+  "@achRelayStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownStreakName": "lockdown streak",
+  "achLockdownStreakDesc": "solve the lockdown daily {n} days in a row",
+  "@achLockdownStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindStreakName": "blind streak",
+  "achBlindStreakDesc": "solve the blind daily {n} days in a row",
+  "@achBlindStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationsStreakName": "equations streak",
+  "achEquationsStreakDesc": "solve the equations daily {n} days in a row",
+  "@achEquationsStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achGeographyStreakName": "geography streak",
+  "achGeographyStreakDesc": "solve the geography daily {n} days in a row",
+  "@achGeographyStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMastermindStreakName": "mastermind streak",
+  "achMastermindStreakDesc": "solve the mastermind daily {n} days in a row",
+  "@achMastermindStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achQuartetWinStreakName": "quartet win streak",
+  "achQuartetWinStreakDesc": "win {n} quartets in a row",
+  "@achQuartetWinStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelayWinStreakName": "relay race win streak",
+  "achRelayWinStreakDesc": "win {n} relay races in a row",
+  "@achRelayWinStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownWinStreakName": "lockdown win streak",
+  "achLockdownWinStreakDesc": "win {n} lockdown games in a row",
+  "@achLockdownWinStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achGeographyWinStreakName": "geography win streak",
+  "achGeographyWinStreakDesc": "win {n} geography games in a row",
+  "@achGeographyWinStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindWinStreakName": "blind win streak",
+  "achBlindWinStreakDesc": "win {n} blind games in a row",
+  "@achBlindWinStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationWinStreakName": "equations win streak",
+  "achEquationWinStreakDesc": "win {n} equation games in a row",
+  "@achEquationWinStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMastermindWinStreakName": "mastermind win streak",
+  "achMastermindWinStreakDesc": "win {n} mastermind games in a row",
+  "@achMastermindWinStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achQuartetRiskName": "quartet risk",
+  "achQuartetRiskDesc": "win a quartet with an average risk of {n} or more",
+  "@achQuartetRiskDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achRelayRiskName": "relay race risk",
+  "achRelayRiskDesc": "win a relay race with an average risk of {n} or more",
+  "@achRelayRiskDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLockdownRiskName": "lockdown risk",
+  "achLockdownRiskDesc": "win a lockdown game with an average risk of {n} or more",
+  "@achLockdownRiskDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achGeographyRiskName": "geography risk",
+  "achGeographyRiskDesc": "win a geography game with an average risk of {n} or more",
+  "@achGeographyRiskDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlindRiskName": "blind risk",
+  "achBlindRiskDesc": "win a blind game with an average risk of {n} or more",
+  "@achBlindRiskDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achEquationRiskName": "equations risk",
+  "achEquationRiskDesc": "win an equation game with an average risk of {n} or more",
+  "@achEquationRiskDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achMastermindRiskName": "mastermind risk",
+  "achMastermindRiskDesc": "win a mastermind game with an average risk of {n} or more",
+  "@achMastermindRiskDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achClassicTimeName": "fastest time",
+  "achClassicTimeDesc": "win a game in {time} or less",
+  "@achClassicTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achQuartetTimeName": "quartet fastest time",
+  "achQuartetTimeDesc": "win a quartet in {time} or less",
+  "@achQuartetTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achRelayTimeName": "relay race fastest time",
+  "achRelayTimeDesc": "win a relay race in {time} or less",
+  "@achRelayTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achLockdownTimeName": "lockdown fastest time",
+  "achLockdownTimeDesc": "win a lockdown game in {time} or less",
+  "@achLockdownTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achGeographyTimeName": "geography fastest time",
+  "achGeographyTimeDesc": "win a geography game in {time} or less",
+  "@achGeographyTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achBlindTimeName": "blind fastest time",
+  "achBlindTimeDesc": "win a blind game in {time} or less",
+  "@achBlindTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achEquationTimeName": "equations fastest time",
+  "achEquationTimeDesc": "win an equation game in {time} or less",
+  "@achEquationTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achMastermindTimeName": "mastermind fastest time",
+  "achMastermindTimeDesc": "win a mastermind game in {time} or less",
+  "@achMastermindTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achGeographyLuckName": "geography luck",
+  "achGeographyLuckDesc": "win a geography game with an average luck of +{n} or more",
+  "@achGeographyLuckDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achGeographySkillName": "geography skill",
+  "achGeographySkillDesc": "win a geography game with an average skill above {n}",
+  "@achGeographySkillDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achGeographyFastName": "geography speed",
+  "achGeographyFastDesc": "win a geography game in {n} guesses or fewer",
+  "@achGeographyFastDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBeatMedianName": "beat your median",
+  "achBeatMedianDesc": "{n, plural, =1{win a game faster than the median of your last 20 wins in the same mode} other{win {n} games faster than the median of your last 20 wins in the same mode}}",
+  "@achBeatMedianDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achHintFreeName": "hint-free dailies",
+  "achHintFreeDesc": "solve {n} dailies in a row without a hint",
+  "@achHintFreeDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achOnceFlawlessName": "flawless run",
+  "achOnceFlawlessDesc": "win a game of 3 guesses or more with every guess at 99 skill or more",
+  "achOnceUnluckyName": "rotten luck",
+  "achOnceUnluckyDesc": "win a game with an average luck of -60 or worse",
+  "achOnceRollerName": "high roller",
+  "achOnceRollerDesc": "win a game with an average risk of 75 or more",
+  "achOnceFourName": "four at once",
+  "achOnceFourDesc": "win a quartet in 6 guesses or fewer",
+  "achOnceBatonName": "home stretch",
+  "achOnceBatonDesc": "win a relay race in 6 guesses or fewer",
+  "achLearnStreakName": "learning streak",
+  "achLearnStreakDesc": "learn something {n} days in a row",
+  "@achLearnStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLearnLanguagesName": "learning languages",
+  "achLearnLanguagesDesc": "learn in {n} languages",
+  "@achLearnLanguagesDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLearnAllThreeName": "a full lesson",
+  "achLearnAllThreeDesc": "{n, plural, =1{do every learn mode in one day: practice, choose the best, three words and closing} other{do every learn mode on {n} different days}}",
+  "@achLearnAllThreeDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLearnWordsName": "practice",
+  "achLearnWordsDesc": "{n, plural, =1{practise {thing, select, equations{an equation} places{a place} other{a word}}, with an average skill of 80 or more} other{practise {thing, select, equations{{n} equations} places{{n} places} other{{n} words}}, each with an average skill of 80 or more}}",
+  "@achLearnWordsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "achLearnFlawlessName": "flawless practice",
+  "achLearnFlawlessDesc": "{n, plural, =1{practise {thing, select, equations{an equation} places{a place} other{a word}} of 3 guesses or more with every guess the best} other{practise {n} such {thing, select, equations{equations} places{places} other{words}} with every guess the best}}",
+  "@achLearnFlawlessDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "achLearnUnaidedName": "unaided",
+  "achLearnUnaidedDesc": "{n, plural, =1{practise {thing, select, equations{an equation} places{a place} other{a word}} without a hint, at an average skill of 90 or more} other{practise {thing, select, equations{{n} equations} places{{n} places} other{{n} words}} without a hint, each at 90 or more}}",
+  "@achLearnUnaidedDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "achLearnRoundsName": "choose the best",
+  "achLearnRoundsDesc": "{n, plural, =1{finish a round of choose the best} other{finish {n} rounds of choose the best}}",
+  "@achLearnRoundsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLearnPerfectName": "ten of ten",
+  "achLearnPerfectDesc": "{n, plural, =1{get all ten right in a round of choose the best} other{get all ten right in {n} rounds of choose the best}}",
+  "@achLearnPerfectDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLearnClosingName": "closing",
+  "achLearnClosingDesc": "{n, plural, =1{finish a round of closing} other{finish {n} rounds of closing}}",
+  "@achLearnClosingDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLearnClosingPerfectName": "clean finish",
+  "achLearnClosingPerfectDesc": "{n, plural, =1{get all ten right in a round of closing} other{get all ten right in {n} rounds of closing}}",
+  "@achLearnClosingPerfectDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLearnClueName": "read the clue",
+  "achLearnClueDesc": "{n, plural, =1{finish a round of read the clue} other{finish {n} rounds of read the clue}}",
+  "@achLearnClueDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLearnClueSharpName": "every clue read",
+  "achLearnClueSharpDesc": "{n, plural, =1{get all ten right in a round of read the clue} other{get all ten right in {n} rounds of read the clue}}",
+  "@achLearnClueSharpDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLearnSequencesName": "{thing, select, equations{three equations} places{three places} other{three words}}",
+  "@achLearnSequencesName": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "achLearnSequencesDesc": "{n, plural, =1{score a sequence of {thing, select, equations{three equations} places{three places} other{three words}} at skill 70 or more} other{score {n} sequences of {thing, select, equations{three equations} places{three places} other{three words}} at skill 70 or more}}",
+  "@achLearnSequencesDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "achLearnSequenceSharpName": "sharp three",
+  "achLearnSequenceSharpDesc": "{n, plural, =1{score a sequence of {thing, select, equations{three equations} places{three places} other{three words}} at skill 90 or more} other{score {n} sequences of {thing, select, equations{three equations} places{three places} other{three words}} at skill 90 or more}}",
+  "@achLearnSequenceSharpDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "achLearnSequenceBestName": "the best three",
+  "achLearnSequenceBestDesc": "{n, plural, =1{find a sequence of {thing, select, equations{three equations} places{three places} other{three words}} as good as the best found} other{find {n} sequences of {thing, select, equations{three equations} places{three places} other{three words}} as good as the best found}}",
+  "@achLearnSequenceBestDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  }
+}

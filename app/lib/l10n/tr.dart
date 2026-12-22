@@ -16,10 +16,9 @@ const uiLangNames = {
   'de': 'deutsch',
 };
 
-/// The interface languages on offer. Only English until enough of the app is
-/// translated; the "app language" setting appears once there is more than one.
-/// Tests may set it to all of [uiLangNames].
-List<String> enabledUiLangs = const ['en'];
+/// The interface languages on offer; the "app language" setting appears when
+/// there is more than one. Tests may narrow it.
+List<String> enabledUiLangs = const ['en', 'es', 'fr', 'de'];
 
 /// The locale the interface is in; the app rebuilds when it changes.
 final uiLocale = ValueNotifier<Locale>(const Locale('en'));

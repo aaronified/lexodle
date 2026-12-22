@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'achievement_text.dart';
+import 'l10n/tr.dart';
 import 'routes.dart';
 import 'store.dart';
 import 'ui.dart';
@@ -34,7 +36,7 @@ void showAchievementDetail(BuildContext context, Achievement a, AchState st) {
                   children: [
                     // the dialog's title is the name: a row is its medal
                     Text(
-                      a.levels[i].medal.name,
+                      a.levels[i].medal.label,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: medalColor(c, a.levels[i].medal),
@@ -60,7 +62,7 @@ void showAchievementDetail(BuildContext context, Achievement a, AchState st) {
             Navigator.pop(context);
             Navigator.pushNamed(context, Routes.mastery);
           },
-          child: const Text('language by language'),
+          child: Text(tr.achByLanguage),
         ),
     ],
   );

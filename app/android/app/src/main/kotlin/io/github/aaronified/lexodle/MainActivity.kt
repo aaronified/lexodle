@@ -32,7 +32,8 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "start" -> DownloadService.start(
                         applicationContext,
-                        call.argument<String>("title") ?: "downloading",
+                        call.argument<String>("title"),
+                        call.argument<String>("channel"),
                     )
                     "progress" -> DownloadService.progress(
                         applicationContext,

@@ -193,7 +193,7 @@ class _StylesPageState extends State<StylesPage> {
                 TablerIcon(b.icon, size: 22, color: c.primary),
                 const SizedBox(width: 8),
                 Text(
-                  b.label,
+                  b.title,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -276,7 +276,7 @@ class _StylesPageState extends State<StylesPage> {
         Text(styleLine(p), style: dim),
         if (!e.qualifies)
           Text(
-            tr.learnNoneQualifies(b.label),
+            tr.learnNoneQualifies(b.title),
             style: TextStyle(fontSize: captionSize, color: c.error),
           ),
       ],
@@ -434,7 +434,7 @@ class _StylesPageState extends State<StylesPage> {
                         color: c.primary,
                       ),
                     ),
-                    TextSpan(text: '  ${e.label} + ${d.label}', style: dim),
+                    TextSpan(text: '  ${e.title} + ${d.title}', style: dim),
                   ],
                 ),
               ),

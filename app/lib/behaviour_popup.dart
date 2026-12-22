@@ -29,7 +29,7 @@ void showBehaviourPopup(
   );
   showHairlineDialog<void>(
     context,
-    title: b?.label ?? tr.reviewNotCounted,
+    title: b?.title ?? tr.reviewNotCounted,
     titleColor: b == null ? null : behaviourColor(c, b.label),
     leading: b == null
         ? null

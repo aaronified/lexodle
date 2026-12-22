@@ -113,7 +113,7 @@ List<String> _styleLines(GuessReport r) {
   return [
     styleLine(st),
     if (r.bestBehaviour != null && r.bestWord != r.guess)
-      tr.learnStyleBest(r.bestWord, r.bestBehaviour!.label),
+      tr.learnStyleBest(r.bestWord, r.bestBehaviour!.title),
     luckExplained(st.luck),
   ];
 }

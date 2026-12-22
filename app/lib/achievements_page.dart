@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'achievement_detail.dart';
+import 'achievement_text.dart';
+import 'l10n/tr.dart';
 import 'motion.dart';
 
 import 'language_picker.dart';
@@ -203,6 +205,26 @@ class _AchievementsPageState extends State<AchievementsPage> {
     return false;
   }
 
+  /// The levels earned, in every round's count.
+  int _earned(Map<String, AchState> mine) =>
+      achievements.fold(0, (n, a) => n + (mine[a.id]?.times ?? 0));
+
+  /// A section's name as shown; [_sections] holds what they are sorted by.
+  static String _sectionLabel(String section) => switch (section) {
+    'general' => tr.achSectionGeneral,
+    'milestones' => tr.achSectionMilestones,
+    'quartet' => GameMode.quartet.label,
+    'relay race' => GameMode.relay.label,
+    'lockdown' => GameMode.lockdown.label,
+    'blind' => GameMode.blind.label,
+    'equations' => GameMode.equations.label,
+    'mastermind' => GameMode.mastermind.label,
+    'geography' => GameMode.themed.label,
+    'streaks' => tr.achSectionStreaks,
+    'one time' => tr.achSectionOneTime,
+    _ => section,
+  };
+
   /// How many levels of medal [m] (every medal when null) are earned.
   int _earnedAt(Map<String, AchState> mine, Medal? m) {
     var n = 0;
@@ -235,7 +257,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
             words: all ? 0 : appState.wordsOf(_lang),
           );
           return PageSheet(
-            title: 'achievements',
+            title: tr.achTitle,
             trailing: [
               if (appState.lexUnlocked)
                 InkResponse(
@@ -251,7 +273,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
                 ),
               IconButton(
                 key: const ValueKey('achievement-history'),
-                tooltip: 'achievement log',
+                tooltip: tr.achLog,
                 icon: TablerIcon(
                   'clock',
                   size: 22,
@@ -282,19 +304,23 @@ class _AchievementsPageState extends State<AchievementsPage> {
                         ],
                         TonalCard(
                           child: StatsStrip([
-                            ('${s.played}', 'played', null),
-                            ('${s.wins}', 'won', null),
-                            ('${s.streak}', 'win streak', null),
-                            ('${s.best}', 'best run', null),
+                            ('${s.played}', tr.achPlayed, null),
+                            ('${s.wins}', tr.achWon, null),
+                            ('${s.streak}', tr.achWinStreak, null),
+                            ('${s.best}', tr.achBestRun, null),
                           ]),
                         ),
                         _Recent(mine, DateTime.now(), all ? null : _lang),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(2, 20, 2, 8),
                           child: Caption(
-                            '${achievements.fold(0, (n, a) => n + (mine[a.id]?.times ?? 0))} of '
-                            '$levelCount levels earned '
-                            '${all ? 'in any language' : 'in $_lang'}',
+                            all
+                                ? tr.achLevelsAny(_earned(mine), levelCount)
+                                : tr.achLevelsIn(
+                                    _earned(mine),
+                                    levelCount,
+                                    _lang,
+                                  ),
                           ),
                         ),
                         ChoiceSlider<Medal?>(
@@ -305,13 +331,16 @@ class _AchievementsPageState extends State<AchievementsPage> {
                           items: [
                             ChoiceItem<Medal?>(
                               value: null,
-                              label: 'all ${_earnedAt(mine, null)}/$levelCount',
+                              label: tr.achAll(
+                                _earnedAt(mine, null),
+                                levelCount,
+                              ),
                             ),
                             for (final m in Medal.values)
                               ChoiceItem<Medal?>(
                                 value: m,
                                 label:
-                                    '${m.name} ${_earnedAt(mine, m)}/'
+                                    '${m.label} ${_earnedAt(mine, m)}/'
                                     '${achievements.length}',
                               ),
                           ],
@@ -324,10 +353,15 @@ class _AchievementsPageState extends State<AchievementsPage> {
                           spacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Caption('sort'),
+                            Caption(tr.achSort),
                             for (final o in _sorts)
                               _SortPill(
                                 o,
+                                label: switch (o) {
+                                  'closest' => tr.achSortClosest,
+                                  'medal' => tr.achSortMedal,
+                                  _ => tr.achSortName,
+                                },
                                 on: _sort == o,
                                 onTap: () => setState(
                                   () => _sort = _sort == o ? null : o,
@@ -357,14 +391,12 @@ class _AchievementsPageState extends State<AchievementsPage> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (shown.isEmpty)
-                                  const Padding(
-                                    key: ValueKey('achievements-none'),
-                                    padding: EdgeInsets.only(
+                                  Padding(
+                                    key: const ValueKey('achievements-none'),
+                                    padding: const EdgeInsets.only(
                                       top: 24 - _SortPill.pad,
                                     ),
-                                    child: Caption(
-                                      'none earned at this level yet',
-                                    ),
+                                    child: Caption(tr.achNoneAtLevel),
                                   ),
                                 ..._list(
                                   context,
@@ -414,7 +446,12 @@ class _AchievementsPageState extends State<AchievementsPage> {
     final out = <Widget>[if (_sort != null) SizedBox(height: 16 - under)];
     for (final e in groups.entries) {
       if (_sort == null) {
-        out.add(SectionLabel(e.key, top: out.isEmpty ? 28 - under : null));
+        out.add(
+          SectionLabel(
+            _sectionLabel(e.key),
+            top: out.isEmpty ? 28 - under : null,
+          ),
+        );
       }
       final rows = [
         for (final a in e.value)
@@ -502,11 +539,30 @@ List<Achievement> sortAchievements(
     final c = switch (sort) {
       'closest' => ratio(y).compareTo(ratio(x)),
       'medal' => medal(y).compareTo(medal(x)),
-      'a to z' => x.family.toLowerCase().compareTo(y.family.toLowerCase()),
+      'a to z' => _byName(x.family).compareTo(_byName(y.family)),
       _ => 0,
     };
     return c != 0 ? c : order[x.id]!.compareTo(order[y.id]!);
   });
+}
+
+/// [name] as "a to z" orders it: an accented letter sorts with its plain one,
+/// not after z.
+String _byName(String name) {
+  var s = name.toLowerCase();
+  const accents = {
+    'a': 'áàâä',
+    'c': 'ç',
+    'e': 'éèêë',
+    'i': 'íîï',
+    'n': 'ñ',
+    'o': 'óôö',
+    'u': 'úùûü',
+  };
+  for (final e in accents.entries) {
+    s = s.replaceAll(RegExp('[${e.value}]'), e.key);
+  }
+  return s;
 }
 
 /// The highest of the [done] levels of [a] that carries [medal], or null.
@@ -518,7 +574,7 @@ int? _topLevelOf(Achievement a, int done, Medal? medal) {
 }
 
 /// How long ago [day] ('yyyy-mm-dd') was from [now]: today, yesterday, or N
-/// days ago.
+/// days ago, as shown.
 String daysAgo(String day, DateTime now) {
   final d = DateTime.tryParse(day);
   if (d == null) return day;
@@ -527,8 +583,8 @@ String daysAgo(String day, DateTime now) {
     now.month,
     now.day,
   ).difference(DateTime(d.year, d.month, d.day)).inDays;
-  if (n <= 0) return 'today';
-  return n == 1 ? 'yesterday' : '$n days ago';
+  if (n <= 0) return tr.achToday;
+  return n == 1 ? tr.achYesterday : tr.achDaysAgo(n);
 }
 
 /// The three achievements earned most recently, each with its icon in the
@@ -605,7 +661,7 @@ class _Recent extends StatelessWidget {
               children: [
                 TextSpan(text: lvl.family),
                 TextSpan(
-                  text: ' ${lvl.medal.name}',
+                  text: ' ${lvl.medal.label}',
                   style: TextStyle(
                     fontSize: captionSize,
                     fontWeight: FontWeight.w700,
@@ -637,7 +693,7 @@ class _Recent extends StatelessWidget {
       key: const ValueKey('recent'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel('recent'),
+        SectionLabel(tr.achRecent),
         GroupedList(rows: items),
       ],
     );
@@ -667,7 +723,7 @@ class _PaidEarlier extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        'paid earlier',
+        tr.achPaidEarlier,
         style: TextStyle(fontSize: captionSize, color: c.onSurfaceVariant),
       ),
     );
@@ -707,10 +763,10 @@ class _LexDrop extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'earned in total',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  tr.achEarnedTotal,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
               LexChip(lexEarnedTotal(appState.lex)),
@@ -718,19 +774,16 @@ class _LexDrop extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'earn a medal on any achievement and it pays lex: '
-            'bronze ${medalValue(Medal.bronze)} · '
-            'silver ${medalValue(Medal.silver)} · '
-            'gold ${medalValue(Medal.gold)} · '
-            'platinum ${medalValue(Medal.platinum)}.',
+            tr.achLexRule(
+              medalValue(Medal.bronze),
+              medalValue(Medal.silver),
+              medalValue(Medal.gold),
+              medalValue(Medal.platinum),
+            ),
             style: sub,
           ),
           const SizedBox(height: 6),
-          Text(
-            'each achievement pays once a day in each language, and only in a '
-            'game where you used no hint. your streak stays safe either way.',
-            style: sub,
-          ),
+          Text(tr.achLexOnce, style: sub),
         ],
       ),
     );
@@ -741,7 +794,15 @@ class _LexDrop extends StatelessWidget {
 /// green when it is the sort in use. Its touch area is 48 high, [pad] beyond
 /// the pill above and below.
 class _SortPill extends StatelessWidget {
-  const _SortPill(this.label, {required this.on, required this.onTap});
+  const _SortPill(
+    this.sort, {
+    required this.label,
+    required this.on,
+    required this.onTap,
+  });
+
+  /// The sort it picks, which its keys are made of; [label] is what it says.
+  final String sort;
   final String label;
   final bool on;
   final VoidCallback onTap;
@@ -750,7 +811,7 @@ class _SortPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    key: ValueKey('sort-area-$label'),
+    key: ValueKey('sort-area-$sort'),
     behavior: HitTestBehavior.opaque,
     // the pill inside says it is a button
     excludeFromSemantics: true,
@@ -767,7 +828,7 @@ class _SortPill extends StatelessWidget {
       color: on ? c.secondaryContainer : tonesOf(context).s1,
       shape: const StadiumBorder(),
       child: InkWell(
-        key: ValueKey('sort-$label'),
+        key: ValueKey('sort-$sort'),
         customBorder: const StadiumBorder(),
         onTap: onTap,
         child: SizedBox(
@@ -955,8 +1016,8 @@ GroupRow _achievementRow(
             Text(
               // a level still to earn is said to be the next one
               shown != null || complete
-                  ? head.medal.name
-                  : 'next: ${head.medal.name}',
+                  ? head.medal.label
+                  : tr.achNext(head.medal.label),
               key: ValueKey('medal-${a.id}'),
               style: TextStyle(
                 fontSize: captionSize,
@@ -986,8 +1047,8 @@ GroupRow _achievementRow(
       const SizedBox(height: 4),
       Caption(
         a.count == 1
-            ? 'pays ${lexValueAt(a, 0)} lex'
-            : 'platinum pays ${lexValueAt(a, a.count - 1)} lex',
+            ? tr.achPays(lexValueAt(a, 0))
+            : tr.achPlatinumPays(lexValueAt(a, a.count - 1)),
         key: ValueKey('payout-${a.id}'),
       ),
       if (a.separate) ...[
@@ -1028,7 +1089,7 @@ GroupRow _achievementRow(
           children: [
             Text(
               // in words: levels earned, and how often the top one was done
-              '$done/${a.count} levels',
+              tr.achRowLevels(done, a.count),
               key: ValueKey('count-${a.id}'),
               style: TextStyle(fontWeight: FontWeight.bold, color: earnedColor),
             ),
@@ -1037,7 +1098,7 @@ GroupRow _achievementRow(
                 countAt < st.hits.length &&
                 st.hits[countAt] >= 1)
               Text(
-                'done ${st.hits[countAt]}×',
+                tr.achDoneTimes(st.hits[countAt]),
                 key: ValueKey('times-${a.id}'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
@@ -1084,7 +1145,7 @@ class MasteryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('language mastery'),
+        title: Text(tr.achMasteryTitle),
         actions: [const SettingsButton()],
       ),
       body: Center(
@@ -1107,13 +1168,14 @@ class MasteryPage extends StatelessWidget {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(19, 8, 19, 32),
                     children: [
-                      Caption('$done of ${langs.length} languages mastered'),
+                      Caption(tr.achMasteryCount(done, langs.length)),
                       const SizedBox(height: 8),
-                      const Text(
-                        'win once at every length and every difficulty '
-                        '(tries and word length) of a language to earn its '
-                        'badge. only classic games count.',
-                        style: TextStyle(fontSize: captionSize, height: 1.5),
+                      Text(
+                        tr.achMasteryRule,
+                        style: const TextStyle(
+                          fontSize: captionSize,
+                          height: 1.5,
+                        ),
                       ),
                       const SizedBox(height: 14),
                       for (final l in langs)
@@ -1349,10 +1411,7 @@ class _HistoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('achievement log'),
-        actions: [const SettingsButton()],
-      ),
+      appBar: AppBar(title: Text(tr.achLog), actions: [const SettingsButton()]),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -1384,7 +1443,7 @@ class _History extends StatelessWidget {
 
     if (rows.isEmpty) {
       return Text(
-        'nothing earned yet.',
+        tr.achNothingYet,
         style: TextStyle(
           fontSize: 13,
           color: c.onSurface.withValues(alpha: dimAlpha),
@@ -1412,10 +1471,10 @@ class _History extends StatelessWidget {
       children: [
         TableRow(
           children: [
-            pad(Text('achievement', style: head)),
-            pad(Text('times', style: head, textAlign: TextAlign.right)),
-            pad(Text('first', style: head, textAlign: TextAlign.right)),
-            pad(Text('latest', style: head, textAlign: TextAlign.right)),
+            pad(Text(tr.achColName, style: head)),
+            pad(Text(tr.achColTimes, style: head, textAlign: TextAlign.right)),
+            pad(Text(tr.achColFirst, style: head, textAlign: TextAlign.right)),
+            pad(Text(tr.achColLatest, style: head, textAlign: TextAlign.right)),
           ],
         ),
         for (final (a, st) in rows)
