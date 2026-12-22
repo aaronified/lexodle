@@ -313,4 +313,16 @@ void main() {
     final tile = t.getSize(find.byKey(const ValueKey('tile-0-0')));
     expect(t.getSize(dot), Size(placeArea, tile.height + 6));
   });
+
+  testWidgets('relay: a waiting board keeps its caption readable (#307)', (
+    t,
+  ) async {
+    await open(t, GameMode.relay);
+    Caption caption(int i) =>
+        t.widget<Caption>(find.byKey(ValueKey('board-caption-$i')));
+    expect(caption(0).color, isNull);
+    final c = Theme.of(t.element(find.byKey(const ValueKey('board-caption-3'))))
+        .colorScheme;
+    expect(caption(3).color, disabledArrowColor(c));
+  });
 }

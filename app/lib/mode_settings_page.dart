@@ -306,9 +306,8 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           else
             // the helper only shows in classic and lockdown, so in geography
             // it is greyed out and out of reach, as in the game modes popup
-            Opacity(
+            KeyedSubtree(
               key: const ValueKey('helper-fade'),
-              opacity: _noHelper(mode) ? .38 : 1,
               child: AbsorbPointer(
                 absorbing: _noHelper(mode),
                 child: ExcludeFocus(
@@ -317,6 +316,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
                     key: const ValueKey('helper-stepper'),
                     compact: true,
                     caption: 'helper',
+                    off: _noHelper(mode),
                     semanticLabel: 'helper',
                     // greyed out: the line under it says why
                     items: [

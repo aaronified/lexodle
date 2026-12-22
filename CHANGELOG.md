@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Words on switched-off controls are easier to read
+  Sliders that are off, the greyed helper and the caption of a board that waits faded their words with everything else. The words now take a solid grey with at least 3 to 1 contrast in dark and light, and the rest stays faded (#307).
+
 - Geography lesson: the info dot is as easy to tap as in a game
   The lesson drew a small dot that was its own touch area. It now has the game's dot and its 48 wide area, the height of the row (#319).
 

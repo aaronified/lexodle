@@ -380,40 +380,47 @@ class LessonMultiBoard extends StatelessWidget {
         : relay && live
         ? '${i + 1} · now'
         : '${i + 1}';
-    return Opacity(
-      opacity: waiting ? .35 : 1,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: tile * len + gap * (len - 1),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Caption(caption, key: ValueKey('board-caption-$i')),
+    // a waiting word fades its rows; its caption takes a grey that still reads
+    Widget dim(Widget w) => Opacity(opacity: waiting ? .35 : 1, child: w);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: tile * len + gap * (len - 1),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Caption(
+                caption,
+                key: ValueKey('board-caption-$i'),
+                color: waiting
+                    ? disabledArrowColor(Theme.of(context).colorScheme)
+                    : null,
               ),
             ),
           ),
-          if (rows.isNotEmpty)
-            GestureDetector(
-              key: ValueKey('greens-area-$i'),
-              behavior: HitTestBehavior.opaque,
-              onDoubleTap: live ? () => onLockGreens(i) : null,
-              child: Column(
-                children: [
-                  for (var r = 0; r < rows.length; r++)
+        ),
+        if (rows.isNotEmpty)
+          GestureDetector(
+            key: ValueKey('greens-area-$i'),
+            behavior: HitTestBehavior.opaque,
+            onDoubleTap: live ? () => onLockGreens(i) : null,
+            child: Column(
+              children: [
+                for (var r = 0; r < rows.length; r++)
+                  dim(
                     tileRow(r, (k) => rows[r].word[k], (k) => rows[r].marks[k]),
-                ],
-              ),
+                  ),
+              ],
             ),
-          if (live)
-            tileRow(rows.length, input.slot, (_) => null, typing: true)
-          else if (waiting && rows.isEmpty)
-            tileRow(0, (_) => '', (_) => null),
-        ],
-      ),
+          ),
+        if (live)
+          tileRow(rows.length, input.slot, (_) => null, typing: true)
+        else if (waiting && rows.isEmpty)
+          dim(tileRow(0, (_) => '', (_) => null)),
+      ],
     );
   }
 }

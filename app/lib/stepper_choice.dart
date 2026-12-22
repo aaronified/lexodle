@@ -12,6 +12,10 @@ import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show ChoiceItem, ChoiceSlider, showPickerSheet;
 
+/// How much of a chevron, the dots and the box of an [StepperChoice.off] one
+/// is left.
+const _offAlpha = .38;
+
 /// The width of a compact stepper's caption column: the same as the row
 /// labels of the difficulty matrix, so the two line up.
 const stepperCaptionWidth = 84.0;
@@ -37,7 +41,13 @@ class StepperChoice<T> extends StatefulWidget {
     this.leading,
     this.popupTitle,
     this.onTap,
+    this.off = false,
   });
+
+  /// Greyed out, the choice of a setting that does not apply: the words take a
+  /// grey that still reads (#307) and the rest fades. It does not stop touch:
+  /// the caller absorbs that.
+  final bool off;
 
   /// What leads the label of a value (a language's flag), on the box and in
   /// the popup.
@@ -252,6 +262,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
 
   Widget _item(ColorScheme c, int i, {Key? key}) {
     final (value, label, sub) = widget.items[i];
+    final off = widget.off ? disabledArrowColor(c) : null;
     final lead = widget.leading?.call(value);
     final text = Text(
       label,
@@ -265,6 +276,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
             ? 15
             : 18,
         fontWeight: FontWeight.bold,
+        color: off,
       ),
     );
     return SizedBox(
@@ -299,7 +311,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
                   fontSize: captionSize,
                   // set close, so `skill, luck, words left` keeps to one line at 360
                   letterSpacing: widget.compact ? -.55 : null,
-                  color: c.onSurface.withValues(alpha: dimAlpha),
+                  color: off ?? c.onSurface.withValues(alpha: dimAlpha),
                 ),
               ),
           ],
@@ -324,6 +336,9 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
         : 64.0;
     final chevronWidth = widget.narrow ? 26.0 : 38.0;
     final short = widget.compact || widget.inside;
+    final faded = widget.off
+        ? c.onSurfaceVariant.withValues(alpha: _offAlpha)
+        : null;
     Widget chevron(int d, IconData icon, String tip) => IconButton(
       tooltip: tip,
       onPressed: _can(d) ? () => _step(d) : null,
@@ -339,9 +354,11 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
               minimumSize: const Size(48, 48),
               fixedSize: const Size(48, 48),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              foregroundColor: faded,
               disabledForegroundColor: disabledArrowColor(c),
             )
           : IconButton.styleFrom(
+              foregroundColor: faded,
               disabledForegroundColor: disabledArrowColor(c),
             ),
     );
@@ -367,7 +384,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       ),
     );
 
-    final dots = StepperDots(
+    final drawn = StepperDots(
       count: n,
       index: _index,
       small: widget.compact || widget.inside,
@@ -377,6 +394,8 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
           ? MainAxisAlignment.start
           : MainAxisAlignment.center,
     );
+    final dots = Opacity(opacity: widget.off ? _offAlpha : 1, child: drawn);
+    final fill = stepperBoxDecoration(context);
 
     return Semantics(
       container: true,
@@ -394,7 +413,9 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
           dots,
           Container(
             constraints: BoxConstraints(minHeight: height),
-            decoration: stepperBoxDecoration(context),
+            decoration: widget.off
+                ? fill.copyWith(color: fill.color!.withValues(alpha: _offAlpha))
+                : fill,
             child: Stack(
               fit: StackFit.passthrough,
               children: [
@@ -490,7 +511,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
             fontSize: captionSize,
             letterSpacing: 1,
             height: 1.1,
-            color: c.onSurfaceVariant,
+            color: widget.off ? disabledArrowColor(c) : c.onSurfaceVariant,
           ),
         ),
       slides,
@@ -522,7 +543,9 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
                     style: TextStyle(
                       fontSize: captionSize,
                       letterSpacing: 0,
-                      color: c.onSurfaceVariant,
+                      color: widget.off
+                          ? disabledArrowColor(c)
+                          : c.onSurfaceVariant,
                     ),
                   ),
                 const SizedBox(height: 6),

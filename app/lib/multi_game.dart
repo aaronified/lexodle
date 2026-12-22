@@ -1443,12 +1443,12 @@ class _MultiGamePageState extends State<MultiGamePage>
               if (h.board == i) h,
           ])
         : const <int, HintKind>{};
-    // a board with marks dims its caption and tiles one by one, not the marks
-    Widget dim(Widget child) => markGap == null
-        ? child
-        : Opacity(opacity: locked ? .35 : 1, child: child);
+    // a board that waits fades its rows one by one, not the marks beside them;
+    // its caption takes a grey that still reads in place of fading (#307)
+    Widget dim(Widget child) =>
+        Opacity(opacity: locked ? .35 : 1, child: child);
     Widget marked(int r, Widget row) => markGap == null
-        ? row
+        ? dim(row)
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1531,57 +1531,53 @@ class _MultiGamePageState extends State<MultiGamePage>
       );
     }
 
-    return Opacity(
-      opacity: locked && markGap == null ? .35 : 1,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // the caption never widens the board: it shrinks to the tiles' width
-          dim(
-            SizedBox(
-              width: tile * length + gap * (length - 1),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: GestureDetector(
-                    key: ValueKey('board-caption-$i'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: live && mode == GameMode.quartet && _hintable
-                        ? () => setState(() => _picked = i)
-                        : null,
-                    child: Caption(
-                      b.solved
-                          ? '${i + 1} · solved in ${b.solvedAt! + 1}'
-                          : (live && mode == GameMode.relay
-                                ? '${i + 1} · now'
-                                : '${i + 1}${_hintFor == i && mode == GameMode.quartet && _hintable ? ' · hint' : ''}'),
-                    ),
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // the caption never widens the board: it shrinks to the tiles' width
+        SizedBox(
+          width: tile * length + gap * (length - 1),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: GestureDetector(
+                key: ValueKey('board-caption-$i'),
+                behavior: HitTestBehavior.opaque,
+                onTap: live && mode == GameMode.quartet && _hintable
+                    ? () => setState(() => _picked = i)
+                    : null,
+                child: Caption(
+                  color: locked ? disabledArrowColor(c) : null,
+                  b.solved
+                      ? '${i + 1} · solved in ${b.solvedAt! + 1}'
+                      : (live && mode == GameMode.relay
+                            ? '${i + 1} · now'
+                            : '${i + 1}${_hintFor == i && mode == GameMode.quartet && _hintable ? ' · hint' : ''}'),
                 ),
               ),
             ),
           ),
-          // the board's submitted guesses, the gaps between the rows included,
-          // are one place to double tap for its greens
-          if (live && b.marks.isNotEmpty)
-            GestureDetector(
-              key: ValueKey('greens-area-$i'),
-              behavior: HitTestBehavior.opaque,
-              onDoubleTap: () => _lockGreens(i),
-              child: Column(
-                children: [for (var r = 0; r < b.marks.length; r++) rowAt(r)],
-              ),
+        ),
+        // the board's submitted guesses, the gaps between the rows included,
+        // are one place to double tap for its greens
+        if (live && b.marks.isNotEmpty)
+          GestureDetector(
+            key: ValueKey('greens-area-$i'),
+            behavior: HitTestBehavior.opaque,
+            onDoubleTap: () => _lockGreens(i),
+            child: Column(
+              children: [for (var r = 0; r < b.marks.length; r++) rowAt(r)],
             ),
-          for (
-            var r = live && b.marks.isNotEmpty ? b.marks.length : 0;
-            r < tries;
-            r++
-          )
-            rowAt(r),
-        ],
-      ),
+          ),
+        for (
+          var r = live && b.marks.isNotEmpty ? b.marks.length : 0;
+          r < tries;
+          r++
+        )
+          rowAt(r),
+      ],
     );
   }
 
