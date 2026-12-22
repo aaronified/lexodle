@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Today: the count says "solved today", not "done today"
+  "1 of 4 dailies solved today" counts only the dailies solved, as before; a missed one is not counted (#403).
+
 - Game: long press a key to see what the board says of its letter
   In every mode, the quartet, the relay race and the equations too: "wrong place: guess 1, place 4", "not in the word: guess 2", or that it was not guessed yet; a quartet says it board by board. It tells nothing the board does not: no words that fit and no odds. In a blind game it also says how the app worked a colour out from your counts ("guess 2 scored 0 and 0, so none of its letters is in the word"), apart from the tiles you marked yourself. The tip of the gesture shows as an extra once a key has a colour, and a screen reader has it as the long press action of the key (#281).
 

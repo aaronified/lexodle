@@ -97,7 +97,7 @@ void main() {
       tester.widget<Text>(find.byKey(const ValueKey('today-count'))).data,
       '1 of 4',
     );
-    expect(find.text('dailies done today'), findsOneWidget);
+    expect(find.text('dailies solved today'), findsOneWidget);
   });
 
   testWidgets('in progress first, then not started, then done or lost', (

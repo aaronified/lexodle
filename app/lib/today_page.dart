@@ -243,8 +243,8 @@ class TodayPage extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   rows.length == 1
-                                      ? 'daily done today'
-                                      : 'dailies done today',
+                                      ? 'daily solved today'
+                                      : 'dailies solved today',
                                   style: TextStyle(fontSize: 13, color: dim),
                                 ),
                               ],
