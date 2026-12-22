@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_log.dart';
 import '../daily.dart' show mastermindDailyTries;
+import '../l10n/tr.dart';
 import '../main.dart' show appState;
 import '../mode_wheel.dart';
 import '../modes.dart';
@@ -12,28 +13,26 @@ import '../ui.dart';
 /// The idea of each mode in a line, and the rule that differs in a line. Checked
 /// against the how-to text of each mode (`modeHelp` in help.dart) and the
 /// ladder notes (ladder.dart).
-const _idea = <GameMode, String>{
-  GameMode.quartet: 'four words at once. one guess plays on all four.',
-  GameMode.relay: 'four words, one after the other.',
-  GameMode.lockdown: 'right places lock for good, and bad words cost hearts.',
-  GameMode.themed: 'place names, in english.',
-  GameMode.blind: 'only counts, no tile colours.',
-  GameMode.equations: 'find the true equation.',
-  GameMode.mastermind: 'the word dodges you.',
+String _idea(GameMode m) => switch (m) {
+  GameMode.quartet => tr.firstrunIdeaQuartet,
+  GameMode.relay => tr.firstrunIdeaRelay,
+  GameMode.lockdown => tr.firstrunIdeaLockdown,
+  GameMode.themed => tr.firstrunIdeaThemed,
+  GameMode.blind => tr.firstrunIdeaBlind,
+  GameMode.equations => tr.firstrunIdeaEquations,
+  GameMode.mastermind => tr.firstrunIdeaMastermind,
+  GameMode.classic => '',
 };
 
-const _rule = <GameMode, String>{
-  GameMode.quartet: 'every key is split in four. a solved board drops out. you get nine tries.',
-  GameMode.relay: 'the next word opens with every guess played.',
-  GameMode.lockdown:
-      'a word not in the list costs a heart. no hearts left, you lose.',
-  GameMode.themed: 'only places count. tap the i to learn about one.',
-  GameMode.blind:
-      'you see how many letters are right, and how many are elsewhere.',
-  GameMode.equations: 'digits and signs are the tiles. a true sum with one =.',
-  GameMode.mastermind:
-      'no word is chosen. each reply fits a word still possible. no limit on '
-      'tries in free play; the daily gives you $mastermindDailyTries.',
+String _rule(GameMode m) => switch (m) {
+  GameMode.quartet => tr.firstrunRuleQuartet,
+  GameMode.relay => tr.firstrunRuleRelay,
+  GameMode.lockdown => tr.firstrunRuleLockdown,
+  GameMode.themed => tr.firstrunRuleThemed,
+  GameMode.blind => tr.firstrunRuleBlind,
+  GameMode.equations => tr.firstrunRuleEquations,
+  GameMode.mastermind => tr.firstrunRuleMastermind(mastermindDailyTries),
+  GameMode.classic => '',
 };
 
 /// A swipeable card per mode (classic is left out: the player just played it).
@@ -114,10 +113,10 @@ class _ModesTourPageState extends State<ModesTourPage> {
                 height: 48,
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'the modes',
-                        style: TextStyle(
+                        tr.firstrunTourTitle,
+                        style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
@@ -125,7 +124,7 @@ class _ModesTourPageState extends State<ModesTourPage> {
                     ),
                     IconButton(
                       key: const ValueKey('tour-close'),
-                      tooltip: 'close the tour',
+                      tooltip: tr.firstrunTourClose,
                       constraints: const BoxConstraints(
                         minWidth: 44,
                         minHeight: 44,
@@ -149,33 +148,39 @@ class _ModesTourPageState extends State<ModesTourPage> {
               const SizedBox(height: 16),
               SizedBox(
                 height: 48,
-                child: Row(
-                  key: const ValueKey('tour-nav'),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: FilledButton.tonal(
-                        key: const ValueKey('tour-learn'),
-                        onPressed: _learn,
-                        child: const Text('learn'),
+                child: LayoutBuilder(
+                  builder: (context, box) => Row(
+                    key: const ValueKey('tour-nav'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // a third of the row, more when its word needs it
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth: (box.maxWidth - 8) / 3,
+                          maxWidth: box.maxWidth / 2,
+                        ),
+                        child: FilledButton.tonal(
+                          key: const ValueKey('tour-learn'),
+                          onPressed: _learn,
+                          child: Text(tr.firstrunTourLearn),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 2,
-                      child: last
-                          ? FilledButton(
-                              key: const ValueKey('tour-finish'),
-                              onPressed: _done,
-                              child: const Text('finish'),
-                            )
-                          : FilledButton(
-                              key: const ValueKey('tour-next'),
-                              onPressed: _next,
-                              child: const Text('next'),
-                            ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: last
+                            ? FilledButton(
+                                key: const ValueKey('tour-finish'),
+                                onPressed: _done,
+                                child: Text(tr.firstrunTourFinish),
+                              )
+                            : FilledButton(
+                                key: const ValueKey('tour-next'),
+                                onPressed: _next,
+                                child: Text(tr.firstrunTourNext),
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -233,13 +238,13 @@ class _ModesTourPageState extends State<ModesTourPage> {
             child: Column(
               children: [
                 Text(
-                  _idea[m] ?? '',
+                  _idea(m),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 14, height: 1.6),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  _rule[m] ?? '',
+                  _rule(m),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,

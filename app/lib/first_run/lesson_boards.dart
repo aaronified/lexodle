@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../blind_pencil.dart';
 import '../geography.dart';
 import '../guess_input.dart';
+import '../l10n/tr.dart';
 import '../logic.dart';
 import '../modes.dart';
 import '../place_info.dart';
@@ -215,7 +216,7 @@ class LessonBoard extends StatelessWidget {
                       Positioned(
                         top: tile + 2,
                         child: Text(
-                          '↑ change',
+                          tr.firstrunFixArrow,
                           key: const ValueKey('fix-arrow'),
                           maxLines: 1,
                           softWrap: false,
@@ -376,9 +377,9 @@ class LessonMultiBoard extends StatelessWidget {
     }
 
     final caption = game.solved[i]
-        ? '${i + 1} · solved in ${rows.length}'
+        ? tr.firstrunBoardSolved(i + 1, rows.length)
         : relay && live
-        ? '${i + 1} · now'
+        ? tr.firstrunBoardNow(i + 1)
         : '${i + 1}';
     // a waiting word fades its rows; its caption takes a grey that still reads
     Widget dim(Widget w) => Opacity(opacity: waiting ? .35 : 1, child: w);

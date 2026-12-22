@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_log.dart';
+import '../l10n/tr.dart';
 import '../ladder.dart' show gamesToOpen;
 import '../main.dart' show appState;
 import '../mode_wheel.dart' show modeIconName;
@@ -20,20 +21,21 @@ class ModesOfferPage extends StatelessWidget {
   final VoidCallback onLearn;
   final VoidCallback onSkip;
 
-  static const _words = [
-    'zero',
-    'one',
-    'two',
-    'three',
-    'four',
-    'five',
-    'six',
-    'seven',
-    'eight',
-  ];
-
   /// [n] as a word.
-  static String _word(int n) => n >= 0 && n < _words.length ? _words[n] : '$n';
+  static String _word(int n) {
+    final words = [
+      tr.firstrunNumber0,
+      tr.firstrunNumber1,
+      tr.firstrunNumber2,
+      tr.firstrunNumber3,
+      tr.firstrunNumber4,
+      tr.firstrunNumber5,
+      tr.firstrunNumber6,
+      tr.firstrunNumber7,
+      tr.firstrunNumber8,
+    ];
+    return n >= 0 && n < words.length ? words[n] : '$n';
+  }
 
   /// The modes of the language in play other than classic, in loop order.
   static List<GameMode> _others() => [
@@ -79,8 +81,8 @@ class ModesOfferPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'that is the basics',
+                      Text(
+                        tr.firstrunBasicsTitle,
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -88,8 +90,7 @@ class ModesOfferPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'lexodle has ${_word(n)} modes. you just played '
-                        'classic. the other ${_word(n - 1)}:',
+                        tr.firstrunOfferIntro(_word(n), _word(n - 1)),
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.7,
@@ -121,12 +122,7 @@ class ModesOfferPage extends StatelessWidget {
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              'pick your favourites later: this button on '
-                              'today chooses which dailies you see and in '
-                              'what order.',
-                              style: dim,
-                            ),
+                            child: Text(tr.firstrunPickFavourites, style: dim),
                           ),
                         ],
                       ),
@@ -140,7 +136,7 @@ class ModesOfferPage extends StatelessWidget {
                 child: FilledButton(
                   key: const ValueKey('offer-learn'),
                   onPressed: () => _run(onLearn, 'modes_offer.learn'),
-                  child: const Text('learn the modes'),
+                  child: Text(tr.firstrunLearnModes),
                 ),
               ),
               const SizedBox(height: 8),
@@ -149,7 +145,7 @@ class ModesOfferPage extends StatelessWidget {
                 child: FilledButton.tonal(
                   key: const ValueKey('offer-skip'),
                   onPressed: () => _askSkip(context),
-                  child: const Text('skip'),
+                  child: Text(tr.firstrunSkip),
                 ),
               ),
               const SizedBox(height: 16),
@@ -174,7 +170,7 @@ class ModesOfferPage extends StatelessWidget {
             width: 96,
             child: Text(
               m.label,
-              maxLines: 1,
+              maxLines: 2,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
           ),
@@ -182,8 +178,6 @@ class ModesOfferPage extends StatelessWidget {
           Expanded(
             child: Text(
               m.sub,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: captionSize,
                 color: c.onSurfaceVariant,
@@ -206,37 +200,51 @@ Future<bool?> showSkipModesDialog(BuildContext context) {
     ..sort((a, b) => gamesToOpen(a).compareTo(gamesToOpen(b)));
   return showHairlineDialog<bool>(
     context,
-    title: 'skip the modes?',
+    title: tr.firstrunSkipTitle,
     actions: [
-      Builder(
-        builder: (context) => TextButton(
-          key: const ValueKey('skip-back'),
-          style: TextButton.styleFrom(foregroundColor: c.onSurfaceVariant),
-          onPressed: () => _pop(context, false),
-          child: const Text('back'),
-        ),
-      ),
-      Builder(
-        builder: (context) => TextButton(
-          key: const ValueKey('skip-anyway'),
-          onPressed: () => _pop(context, true),
-          child: const Text('skip anyway'),
+      // one action that wraps: two long words do not fit a row on a narrow
+      // phone
+      Flexible(
+        child: Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 4,
+          children: [
+            Builder(
+              builder: (context) => TextButton(
+                key: const ValueKey('skip-back'),
+                style: TextButton.styleFrom(
+                  foregroundColor: c.onSurfaceVariant,
+                ),
+                onPressed: () => _pop(context, false),
+                child: Text(tr.firstrunBack),
+              ),
+            ),
+            Builder(
+              builder: (context) => TextButton(
+                key: const ValueKey('skip-anyway'),
+                onPressed: () => _pop(context, true),
+                child: Text(tr.firstrunSkipAnyway),
+              ),
+            ),
+          ],
         ),
       ),
     ],
     children: [
-      Text('then they open one by one as you play:', style: dim),
+      Text(tr.firstrunOpenOneByOne, style: dim),
       const SizedBox(height: 4),
       for (final (i, m) in opens.indexed)
-        SizedBox(
+        ConstrainedBox(
           key: ValueKey('skip-opens-${m.name}'),
-          height: 28,
+          constraints: const BoxConstraints(minHeight: 28),
           child: Row(
             children: [
               SizedBox(
                 width: 62,
                 child: Text(
-                  i == 0 ? '${gamesToOpen(m)} games' : '${gamesToOpen(m)}',
+                  i == 0
+                      ? tr.firstrunGamesCount(gamesToOpen(m))
+                      : '${gamesToOpen(m)}',
                   style: TextStyle(
                     fontSize: captionSize,
                     color: c.onSurfaceVariant,
@@ -246,22 +254,20 @@ Future<bool?> showSkipModesDialog(BuildContext context) {
               const SizedBox(width: 10),
               TablerIcon(modeIconName(m), size: 18, color: c.primary),
               const SizedBox(width: 10),
-              Text(
-                m.label,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: Text(
+                  m.label,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
           ),
         ),
       const SizedBox(height: 8),
-      Text(
-        'each one gets a card on today when it opens. or open them all at '
-        'once from the card “more opens as you play” on today.',
-        style: dim,
-      ),
+      Text(tr.firstrunSkipCards, style: dim),
     ],
   );
 }

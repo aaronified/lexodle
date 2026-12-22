@@ -1,5 +1,6 @@
 import 'dart:math' show Random;
 
+import '../l10n/tr.dart';
 import '../logic.dart' show Mark, evaluate;
 
 /// The pure logic of the first game (the tutorial game and the mode lessons),
@@ -412,10 +413,9 @@ class FirstGameProgress {
   /// learned: [hasFix] is whether a one-letter fix exists.
   String? invalidHint({required bool hasFix}) {
     if (!swipe) {
-      return 'not a word. swipe the row to clear it, or press ⌫.'
-          '${hasFix ? ' tap the arrow to change a letter.' : ''}';
+      return hasFix ? tr.firstrunNotAWordSwipeArrow : tr.firstrunNotAWordSwipe;
     }
-    return 'not a word.${hasFix && !fix ? ' tap the arrow to change a letter.' : ''}';
+    return hasFix && !fix ? tr.firstrunNotAWordArrow : tr.firstrunNotAWord;
   }
 
   /// In the plain game, the next thing to teach, or null: lock after a green,
@@ -423,9 +423,9 @@ class FirstGameProgress {
   /// [hasGreen] whether any of them has a green.
   String? gameHint({required int rows, required bool hasGreen}) {
     if (rows > 0 && !lock && hasGreen) {
-      return 'double tap a right place to lock it.';
+      return tr.firstrunHintLock;
     }
-    if (rows > 1 && !blank) return 'press _ for a blank.';
+    if (rows > 1 && !blank) return tr.firstrunHintBlank;
     return null;
   }
 
