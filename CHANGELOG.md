@@ -13,6 +13,9 @@ it to the version.
 - diy: the word being typed scrolls above the keyboard
   On a quartet or a relay race the fourth word could be typed in behind the keyboard. Tapping a word, and each letter typed or erased, now scrolls the word being typed into view above the keyboard. Which word is typed in still changes as it did (#410).
 
+- Links the app cannot open now say why
+  A shared link that could not be opened landed on home or the maker with no word about it. It now shows a note once: "that link could not be opened", or "that puzzle is not out yet" for a daily that is not out yet. A page opened from inside the app says nothing (#429).
+
 - Game: long press a key to see what the board says of its letter
   In every mode, the quartet, the relay race and the equations too: "wrong place: guess 1, place 4", "not in the word: guess 2", or that it was not guessed yet; a quartet says it board by board. It tells nothing the board does not: no words that fit and no odds. In a blind game it also says how the app worked a colour out from your counts ("guess 2 scored 0 and 0, so none of its letters is in the word"), apart from the tiles you marked yourself. The tip of the gesture shows as an extra once a key has a colour, and a screen reader has it as the long press action of the key (#281).
 
