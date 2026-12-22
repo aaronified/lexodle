@@ -25,6 +25,7 @@ import 'puzzle.dart';
 import 'share_link.dart';
 import 'share_sheet.dart';
 import 'geography.dart';
+import 'gesture_tip_line.dart';
 import 'gesture_tips.dart';
 import 'place_info_view.dart';
 import 'guess_input.dart';
@@ -1447,10 +1448,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       child: Scaffold(
         appBar: AppBar(
           actions: [
-            ModeHelpButton(
-              mode: mode,
-              daily: _daily != null && _daily.date.isNotEmpty,
-            ),
+            // the rules while playing; once the end sheet is up, its share in
+            // their place (both do not fit a small phone, #300). A game with
+            // nothing to share keeps the rules
+            if (over && !_flip.running && _shareLink != null)
+              HeaderShareButton(onTap: _share)
+            else
+              ModeHelpButton(
+                mode: mode,
+                daily: _daily != null && _daily.date.isNotEmpty,
+              ),
           ],
           // the people who sent this game by link (#284)
           bottom: _senders.isEmpty
@@ -2368,7 +2375,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             ),
       status: Column(
         mainAxisSize: MainAxisSize.min,
-        children: [_shake(_statusBlock(c)), _tipLine(c)],
+        children: [
+          _shake(_statusBlock(c)),
+          GestureTipLine(available: _gesturesHere, blind: blind),
+        ],
       ),
       pills: Row(
         children: [
@@ -2404,56 +2414,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     Gesture.spaceDrag,
     if (_hintable) Gesture.holdHint,
   };
-
-  /// The one tip under the tries left (issue #281): a gesture not used of
-  /// late, in the accent, with "got it" to put it away.
-  Widget _tipLine(ColorScheme c) {
-    try {
-      final g = appState.gestureTip(_gesturesHere);
-      if (g == null) return const SizedBox.shrink();
-      return Row(
-        key: const ValueKey('gesture-tip'),
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Text(
-              tipText(g, blind: blind),
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: c.primary),
-            ),
-          ),
-          Semantics(
-            button: true,
-            label: 'got it, hide the tip',
-            excludeSemantics: true,
-            child: GestureDetector(
-              key: const ValueKey('gesture-tip-dismiss'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                appState.gestureTipDismissed(g);
-                if (mounted) setState(() {});
-              },
-              // the padding widens the target; the 6 above the words is the
-              // gap under the tries left
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Text(
-                  'got it',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: c.onSurface.withValues(alpha: dimAlpha),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    } catch (e) {
-      appLog.w('tips', 'could not show the tip: ${e.runtimeType}');
-      return const SizedBox.shrink();
-    }
-  }
 
   void _trayFingerUp() {
     _fingers = max(0, _fingers - 1);

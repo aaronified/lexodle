@@ -10,6 +10,12 @@ it to the version.
 - Colour-blind tiles: the marks are now on every coloured square, small ones too
   With the setting on, the bar (right place) and the ring (wrong place) are also on the squished strips of a quartet and a relay race (beside the letter, or under a smaller one when the word is long), on each part of a quartet's four-part keys, on the fills of the keys that show a letter's chances, on the counts of a blind game, on the squares of the hints, and on the small squares and legend chips of learn, help and settings. On small tiles the mark is smaller and the letter sits a little higher, so they no longer touch. A fill of a few pixels, for a chance of a few percent, has no room for a mark. Nothing changes with the setting off (#340).
 
+- Game: once a game is over, the top bar says "share" where "rules" was
+  The button has an icon and the word, as the rules do, and opens the same sheet as the share of the end sheet, which stays. Both do not fit a phone 360 wide, so the rules give way when the end sheet comes up, in every mode, the quartet and the relay race too. A game with nothing to share (an equation or a mastermind of free play, someone else's game played back) keeps the rules (#300).
+
+- Quartet and relay race: the one-line tips for the hidden gestures, too
+  The tip under the tries left of a game of one word now shows under a quartet and a relay race as well: double tap a tile, double tap a right place, swipe the row, drag the space key, hold a hint. It is the same schedule, so a gesture used or a tip put away in one mode rests in all of them (#281).
+
 - The smallest text is now 13 everywhere: captions, notes, charts and tables
   About 190 places still used 9 to 12 (headings of tables, notes under a setting, the labels of the charts, the weekday letters of a streak, the letters of the strips of a quartet). They all take one size now, and a test fails when a smaller one is written. To make room, the review's table and charts, the difficulty grid and the mode settings are set a little closer; the mode settings still fit a 360 by 640 phone without scrolling. On the home page a long line under a mode no longer makes the mode's name small. Letters that are a share of a tiny tile, and text that shrinks to fit its box, can still be smaller (#342).
 

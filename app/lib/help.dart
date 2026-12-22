@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'daily.dart' show mastermindDailyTries;
 import 'hearts.dart';
+import 'game_header.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'ui.dart';
@@ -405,34 +406,13 @@ class ModeHelpButton extends StatelessWidget {
   final bool daily;
 
   @override
-  Widget build(BuildContext context) {
-    final ink = Theme.of(context).colorScheme.onSurface;
-    return Tooltip(
-      message: 'how to play',
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          key: const ValueKey('help-button'),
-          borderRadius: BorderRadius.circular(radiusElement),
-          onTap: () => showModeHelp(context, mode, daily: daily),
-          child: SizedBox(
-            height: 48,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TablerIcon('info-circle', size: 18, color: ink),
-                  const SizedBox(width: 6),
-                  Text('rules', style: TextStyle(fontSize: 13, color: ink)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => HeaderButton(
+    key: const ValueKey('help-button'),
+    icon: 'info-circle',
+    label: 'rules',
+    tooltip: 'how to play',
+    onTap: () => showModeHelp(context, mode, daily: daily),
+  );
 }
 
 /// Shows how to play [mode] in a dialog.
