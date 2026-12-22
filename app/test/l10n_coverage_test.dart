@@ -22,9 +22,6 @@ const allowed = <String, Set<String>>{
   },
 };
 
-/// Translated apart from the rest (#282); take these out once they are.
-const elsewhere = {'achievements_page.dart', 'achievement_detail.dart'};
-
 /// The string literals of the expression starting at [at] in [s], up to its end
 /// (a comma or bracket at this depth), leaving out those inside further brackets
 /// (keys, arguments of `tr.` messages) and those compared with.
@@ -95,7 +92,7 @@ void main() {
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final path = f.path.replaceAll(r'\', '/').substring('lib/'.length);
-      if (path.startsWith('l10n/') || elsewhere.contains(path)) continue;
+      if (path.startsWith('l10n/')) continue;
       for (final l in shownLiterals(f.readAsStringSync())) {
         if (!(allowed[path]?.contains(l) ?? false)) {
           problems.add("$path: '$l'");

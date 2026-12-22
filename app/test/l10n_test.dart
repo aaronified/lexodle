@@ -114,7 +114,7 @@ void main() {
       expect(tr.settingsTitle, 'einstellungen');
     });
 
-    test('only English is on offer for now', () {
+    test('a language not on offer is not used', () {
       enabledUiLangs = const ['en'];
       phone(const [Locale('es')]);
       applyUiLang('fr');
@@ -178,7 +178,7 @@ void main() {
       appState.stats.played = 500;
     }
 
-    testWidgets('no language row while there is only English', (tester) async {
+    testWidgets('no language row with only one language', (tester) async {
       enabledUiLangs = const ['en'];
       screen(tester, const Size(360, 5000));
       await tester.pumpWidget(const LexodleApp(initialRoute: '/settings'));
