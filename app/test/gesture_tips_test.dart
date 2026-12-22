@@ -203,7 +203,10 @@ void main() {
     for (final g in Gesture.values) {
       expect(tipText(g), isNotEmpty);
     }
-    expect(tipText(Gesture.lockGreens), 'tip · double tap a green to lock it');
+    expect(
+      tipText(Gesture.lockGreens),
+      'tip · double tap a right place to lock it',
+    );
     expect(tipText(Gesture.lockGreens, blind: true), contains('counts'));
     expect(tipText(Gesture.longPressKey), startsWith('an extra'));
   });

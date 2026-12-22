@@ -261,7 +261,7 @@ void main() {
       );
       expect(
         p.gameHint(rows: 1, hasGreen: true),
-        'double tap a green to lock it.',
+        'double tap a right place to lock it.',
       );
       expect(p.gameHint(rows: 2, hasGreen: false), 'press _ for a blank.');
       expect(p.gameHint(rows: 0, hasGreen: false), isNull);

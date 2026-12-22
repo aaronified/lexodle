@@ -144,7 +144,7 @@ void main() {
     expect(info(1, 1), findsOneWidget);
     await tester.tap(info(1, 1));
     await tester.pumpAndSettle();
-    expect(why(), startsWith('you marked r green. it can be: '));
+    expect(why(), startsWith('you marked r as right place. it can be: '));
     expect(why(), contains('words that fit agree'));
     await close();
     expect(game.shownAt(1, 1), Mark.correct);
@@ -160,8 +160,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       why(),
-      'you marked a green. red dot: it cannot be true together with the '
-      'green r of guess 2. no string of letters that fits the counts gives '
+      'you marked a as right place. red dot: it cannot be true together with the '
+      'right-place r of guess 2. no string of letters that fits the counts gives '
       'them all.',
     );
     await close();
@@ -177,7 +177,10 @@ void main() {
     // the logic dialog gives the same reasons
     await tester.tap(find.byKey(const ValueKey('master-logic')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('you marked r green. red dot'), findsOneWidget);
+    expect(
+      find.textContaining('you marked r as right place. red dot'),
+      findsOneWidget,
+    );
     expect(find.textContaining('not settled: of the'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -213,7 +216,10 @@ void main() {
     // the m of blimp: an obvious rule, in words
     await tester.tap(find.byKey(const ValueKey('info-2-3')));
     await tester.pumpAndSettle();
-    expect(why(), startsWith('yellow: b, l and i are out (guesses 1 and 2); '));
+    expect(
+      why(),
+      startsWith('wrong place: b, l and i are out (guesses 1 and 2); '),
+    );
     await tester.tap(find.byKey(const ValueKey('dialog-close')));
     await tester.pumpAndSettle();
     // the m of minds: yellow by the exact logic, from blimp and minds (and
@@ -221,7 +227,7 @@ void main() {
     expect(game.shownAt(3, 0), Mark.present);
     await tester.tap(find.byKey(const ValueKey('info-3-0')));
     await tester.pumpAndSettle();
-    expect(why(), startsWith('yellow: forced by guesses '));
+    expect(why(), startsWith('wrong place: forced by guesses '));
     expect(why(), contains('together: no string of letters that fits'));
     expect(tester.takeException(), isNull);
   });

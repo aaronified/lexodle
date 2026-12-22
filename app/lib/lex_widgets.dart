@@ -75,7 +75,8 @@ class LexChip extends StatelessWidget {
         ? c.onSecondaryContainer
         : dark
         ? HSLColor.fromColor(yellowOf(c)).withLightness(.72).toColor()
-        : yellowOf(c);
+        // lighter than the tiles' amber, which is too dark on the green
+        : Tonal.yellow(70);
     final h = big ? 44.0 : (joined ? 40.0 : 28.0);
     final r = Radius.circular(h / 2);
     return Container(
@@ -722,7 +723,10 @@ class HintMiniRow extends StatelessWidget {
       excludeSemantics: true,
       customSemanticsActions: onDoubleTap == null
           ? null
-          : {const CustomSemanticsAction(label: 'lock greens'): onDoubleTap!},
+          : {
+              const CustomSemanticsAction(label: 'lock the letters in place'):
+                  onDoubleTap!,
+            },
       child: onDoubleTap == null
           ? row
           : GestureDetector(

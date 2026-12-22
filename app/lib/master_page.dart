@@ -134,12 +134,12 @@ class _MasterPageState extends State<MasterPage> {
       final (g, y) = game.keyChances[ch] ?? (0.0, 0.0);
       final where = [for (final i in places.toList()..sort()) '${i + 1}'];
       return 'of the ${_n(p)} words that fit: ${_n(green)} have $ch in a place '
-          'it was guessed (${_and(where)}): the green part of the key. '
-          '${_n(yellow)} have a copy of it somewhere else: the yellow part '
+          'it was guessed (${_and(where)}): the right-place part of the key. '
+          '${_n(yellow)} have a copy of it somewhere else: the wrong-place part '
           '(a word can be in both). ${_n(none)} lack it.\n\n'
           'the key fills by chance, not by count: a word counts as often as '
-          'it is used, so the green part is ${_pc(g)} and the yellow '
-          '${_pc(y)}. while a word that fits lacks the letter, the key never '
+          'it is used, so the right-place part is ${_pc(g)} and '
+          'the wrong-place part ${_pc(y)}. while a word that fits lacks the letter, the key never '
           'fills to the top.';
     } catch (e) {
       appLog.w('learn', 'could not explain a key: ${e.runtimeType}');
@@ -519,8 +519,9 @@ class _MasterPageState extends State<MasterPage> {
                 'for every guess so far: the same number of its letters in '
                 'place and the same number elsewhere.'
           : 'a word fits when it would have given exactly the colours you got, '
-                'for every guess so far: the greens in place, the yellows in '
-                'the word but elsewhere, the greys not in it.',
+                'for every guess so far: the letters in the right place there, '
+                'those in the wrong place elsewhere in the word, the greys not '
+                'in it.',
       rows: rows,
       result: ('words that fit now', _n(n)),
       note:
@@ -850,13 +851,14 @@ class _MasterPageState extends State<MasterPage> {
       );
     }
     final intro = game.blind
-        ? 'a blind guess gives two counts: green, how many of its letters are '
-              'in place, and yellow, how many are in the word elsewhere. the '
+        ? 'a blind guess gives two counts: right place, how many of its '
+              'letters are in place, and wrong place, how many are in the word '
+              'elsewhere. the '
               'colours are worked out from them: a tile is coloured for you '
               'when the counts leave it one colour, and each coloured tile has '
               'a small i to tap for its reason. a tile still open shows how '
               'the words that fit split.'
-        : 'green: the letter is here. yellow: it is in the word, but not here. '
+        : 'right place: the letter is here. wrong place: it is in the word, but not here. '
               'grey: it is not in the word (or no more copies than the '
               'coloured ones). each tile cuts the words that fit.';
     final dim = _dimStyle(c);
@@ -946,11 +948,11 @@ class _MasterPageState extends State<MasterPage> {
       switch (row.marks[i]) {
         case Mark.correct:
           final k = _count(pool, (x) => x[i] == ch);
-          return 'green: $ch is in place ${i + 1}. of the $p words that '
+          return 'right place: $ch is in place ${i + 1}. of the $p words that '
               'fitted, ${_n(k)} have $ch there.';
         case Mark.present:
           final k = _count(pool, (x) => x.contains(ch) && x[i] != ch);
-          return 'yellow: $ch is in the word, but not in place ${i + 1}. '
+          return 'wrong place: $ch is in the word, but not in place ${i + 1}. '
               '${_n(k)} of $p have it elsewhere. it can still be in any other '
               'place.$more';
         case Mark.absent:
@@ -968,8 +970,8 @@ class _MasterPageState extends State<MasterPage> {
   }
 
   static const _colour = {
-    Mark.correct: 'green',
-    Mark.present: 'yellow',
+    Mark.correct: 'right place',
+    Mark.present: 'wrong place',
     Mark.absent: 'grey',
   };
 
@@ -1017,7 +1019,7 @@ class _MasterPageState extends State<MasterPage> {
       final pool = game.pool;
       final pm = game.shownAt(r, i);
       if (pm != null) {
-        final mine = 'you marked $ch ${_colour[pm]}';
+        final mine = 'you marked $ch as ${_colour[pm]}';
         if (game.wrongAt(r, i)) {
           final with_ = game.conflictAt(r, i);
           if (with_ == null) {
@@ -1030,7 +1032,7 @@ class _MasterPageState extends State<MasterPage> {
           }
           final others = [
             for (final (q, j) in with_)
-              'the ${_colour[game.shownAt(q, j)] ?? 'marked'} '
+              'the ${_colour[game.shownAt(q, j)]?.replaceAll(' ', '-') ?? 'marked'} '
                   '${game.rows[q].word[j]} of guess ${q + 1}',
           ];
           return '$mine. red dot: it cannot be true together with '
@@ -1052,8 +1054,8 @@ class _MasterPageState extends State<MasterPage> {
       final none = pool.length - here - elsewhere;
       final twice = ch.allMatches(row.word).length > 1;
       return 'not settled: of the ${_n(pool.length)} words that fit, '
-          '${_n(here)} have $ch in place ${i + 1} (green), ${_n(elsewhere)} '
-          'have ${twice ? 'a copy for it' : 'it'} elsewhere (yellow), '
+          '${_n(here)} have $ch in place ${i + 1} (right place), ${_n(elsewhere)} '
+          'have ${twice ? 'a copy for it' : 'it'} elsewhere (wrong place), '
           '${_n(none)} ${twice ? 'have none left for it' : 'lack it'} (grey).';
     } catch (e) {
       appLog.w('learn', 'could not explain a tile: ${e.runtimeType}');
@@ -1063,7 +1065,7 @@ class _MasterPageState extends State<MasterPage> {
 
   /// The marks of a guess as text: letters g, y, x, or the two counts in blind.
   String _label(MasterRow r) => game.blind
-      ? '${r.green} green · ${r.yellow} yellow'
+      ? '${r.green} in place · ${r.yellow} elsewhere'
       : r.marks
             .map(
               (m) => switch (m) {

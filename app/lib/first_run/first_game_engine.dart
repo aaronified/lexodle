@@ -422,7 +422,9 @@ class FirstGameProgress {
   /// then blanks after two guesses. [rows] is the guesses made so far and
   /// [hasGreen] whether any of them has a green.
   String? gameHint({required int rows, required bool hasGreen}) {
-    if (rows > 0 && !lock && hasGreen) return 'double tap a green to lock it.';
+    if (rows > 0 && !lock && hasGreen) {
+      return 'double tap a right place to lock it.';
+    }
     if (rows > 1 && !blank) return 'press _ for a blank.';
     return null;
   }

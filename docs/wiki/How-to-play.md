@@ -2,8 +2,8 @@
 
 Guess the hidden word. After each guess every letter is marked:
 
-- **green**: right letter, right place
-- **yellow**: in the word, wrong place
+- **right place**: right letter, right place (a green tile, or a blue one with colour-blind tiles)
+- **wrong place**: in the word, wrong place (a yellow tile)
 - **grey**: not in the word
 
 ## Game modes and settings
@@ -132,14 +132,14 @@ lakes, bays and the like, with spaces left out (`riodejaneiro`). Only place name
 and every guess has a small *i* that says what the place is and links to its Wikipedia page. The answer's end screen gives its Wikipedia extract, its photo and a map. The
 *word draw* chooses between *well known* places (drawn on a curve by how much their Wikipedia page
 is read) and all places. Other themes (mythology, history, mathematics) are planned and hidden for now. **Blind** tells only how
-many letters are right and in place (green) and how many are right elsewhere (yellow), never which;
+many letters are in the right place and how many are in the word but in the wrong place, never which;
 it has 10 tries by default (14, 10, 8 or 6) and works in every language. A **colour logic** setting (on by default) marks what the counts settle, and greys the keyboard once every letter is found; off, you mark everything (the rules are in [Blind auto-colouring](Blind-colouring)). The two counts are as big as
-the tiles, and a tap on a letter of a guess you have made pencils a colour on it (green, yellow, grey,
+the tiles, and a tap on a letter of a guess you have made pencils a colour on it (right place, wrong place, grey,
 then none, passing over any colour the row's counts have no room for) to keep track of what you have
 worked out; nothing scores by those notes. Each tile keeps its own colour: pencilling one tile never
 changes another, even the same letter in another row. A red dot on a tile shows a colour that cannot be
-true: more greens than the row's counts, two letters green at one place, a letter grey in one guess and
-yellow or green in another, or a green and a grey of one letter at one place. A mismatch between tiles is told by the dot and left for you to settle.
+true: more right places than the row's count, two letters right at one place, a letter grey in one guess and
+in the word in another, or one letter both right and grey at one place. A mismatch between tiles is told by the dot and left for you to settle.
 **Diy** (the **diy** row
 in you, and the page of that name, in every mode but mastermind) lets you type a word (in the language's word list; four words for a quartet or a
 relay race, an equation, a place), choose the language, the length, the tries or the hearts, and a
@@ -149,7 +149,7 @@ nothing else is saved or counted. The word is only
 lightly disguised in the link (four digits a letter), not secret. The app opens these links itself
 on Android. Blind and geography have a daily of their own (see [Daily word](Daily-word)); a diy game has none.
 
-In **blind**, a double tap on the counts locks every green you have pencilled into the row you
+In **blind**, a double tap on the counts locks every right place you have pencilled into the row you
 are typing (the guesses themselves cannot lock: a tap on them cycles their colour).
 
 **My words** is a personal dictionary. On the end screen of a game, the bookmark beside the answer
@@ -186,15 +186,15 @@ would answer it, and you win by guessing the word that is left. It uses the word
 language and the length you chose, and in free play there are no tries to run out of (the daily
 allows 6 guesses), so the guesses are the score. The *pool choice* decides the reply: *random* draws one of the words still possible, so the
 reply that keeps the most words is the likeliest; *largest* always gives the reply that keeps the
-most words, with no chance in it, so it can be worked out (ties go to the fewest greens, then the
-fewest yellows, and all green only when nothing else is left). There is no helper. Each guess is scored for skill against the words still possible, and
+most words, with no chance in it, so it can be worked out (ties go to the fewest right places, then the
+fewest wrong places, and all right only when nothing else is left). There is no helper. Each guess is scored for skill against the words still possible, and
 for luck in the random pool (the largest pool's replies have no chance in them, so it has skill only);
 the game is reviewed against the word it settled on, which fits every reply.
 
 ## The helper and the review
 
 The **helper** setting chooses what the game tells you while you play: *off*, *skill only*,
-*skill + luck*, or *full help* (which adds how many possible words remain). Once the letters found (green or yellow, a repeated letter counting as often as one guess showed it) make up the whole word, the other keys go grey, in every mode. When a game ends, from your second game on, the game over screen gives
+*skill + luck*, or *full help* (which adds how many possible words remain). Once the letters found (in the right place or the wrong one, a repeated letter counting as often as one guess showed it) make up the whole word, the other keys go grey, in every mode. When a game ends, from your second game on, the game over screen gives
 **skill**, **luck** and **risk** with a line on each; once every mode is open it adds the full
 maths and a **review** button. The **review** steps through your guesses one at a time (buttons, the progress bar, or the arrow
 keys). The top of the review says how long the whole game took. Each step shows the board with a table of
@@ -211,17 +211,17 @@ The **daily** never shows the helper, whatever the setting is: only the tries le
 **Lex** is the hint currency. The hint pill beside the keyboard (with your lex balance) opens three hints: *rule one out* (a letter
 that is not in the word) costs 10 lex, *a letter that is in* 25, and *a letter in its place* 50.
 Hold a row until its bar fills to buy it; buying is final, with no undo. The hint shows above
-the keyboard, and its letter's key takes its colour: yellow for *a letter that is in*, green for *a
-letter in its place* (a key a guess has made green stays green), as *rule one out* greys its key. A *letter that is in* hint is refused for no lex when every letter of the word is
-already known (found, or shown yellow), and the game says so. You start with one free hint. A game
+the keyboard, and its letter's key takes its colour: wrong place for *a letter that is in*, right place for *a
+letter in its place* (a key a guess has marked right place stays so), as *rule one out* greys its key. A *letter that is in* hint is refused for no lex when every letter of the word is
+already known (found, or shown in the wrong place), and the game says so. You start with one free hint. A game
 in which you used a hint pays no lex, and your streak is safe. A game or daily played with a hint
 wears a bulb in the history and on today. Hints are in every mode but mastermind, which has no fixed
 word to hint at. Medals pay lex: see [Achievements](Achievements). You see lex after your
 first game.
 
 When the game is over the board shows what your hints gave: a small bulb in the top right corner
-of a tile of the winning word (on a won board only), yellow on every tile of a *letter that is in*,
-green on the tile of a *letter in its place*. The summary under the board lists each hint above the
+of a tile of the winning word (on a won board only), in the wrong-place colour on every tile of a *letter that is in*,
+in the right-place colour on the tile of a *letter in its place*. The summary under the board lists each hint above the
 achievements: a square in the hint's colour with a bulb, then `b in place 1` or `h is in`, and the
 letters ruled out together as small grey tiles. In a quartet or a relay race each board has its own
 bulbs and each line names its board (`board 2 · `, `word 2 · ` in a relay race). A daily opened again

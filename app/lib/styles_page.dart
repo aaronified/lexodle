@@ -152,7 +152,7 @@ class _StylesPageState extends State<StylesPage> {
                   _card(c, dim, b, _openingBody(c, dim, b)),
                 const SizedBox(height: 10),
                 Caption(
-                  'the end · $endUpTo or fewer ${thingOf(appState.learnMode)}, or $endGreens greens known',
+                  'the end · $endUpTo or fewer ${thingOf(appState.learnMode)}, or $endGreens right places known',
                 ),
                 const SizedBox(height: 8),
                 for (final b in [Behaviour.closer, Behaviour.prober])
@@ -162,7 +162,7 @@ class _StylesPageState extends State<StylesPage> {
                 const SizedBox(height: 6),
                 Text(
                   'from $endUpTo to ${earlyFrom - 1} ${thingOf(appState.learnMode)}, with under '
-                  '$endGreens greens, is the middle game: it counts for '
+                  '$endGreens right places, is the middle game: it counts for '
                   'no habit.',
                   style: dim,
                 ),

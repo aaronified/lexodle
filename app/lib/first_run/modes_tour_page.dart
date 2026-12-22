@@ -15,7 +15,7 @@ import '../ui.dart';
 const _idea = <GameMode, String>{
   GameMode.quartet: 'four words at once. one guess plays on all four.',
   GameMode.relay: 'four words, one after the other.',
-  GameMode.lockdown: 'greens lock for good, and bad words cost hearts.',
+  GameMode.lockdown: 'right places lock for good, and bad words cost hearts.',
   GameMode.themed: 'place names, in english.',
   GameMode.blind: 'only counts, no tile colours.',
   GameMode.equations: 'find the true equation.',

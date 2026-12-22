@@ -840,7 +840,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _save();
     showToast(
       context,
-      greens.isEmpty ? 'no greens to lock' : 'all greens are locked',
+      greens.isEmpty
+          ? 'no letters in place to lock'
+          : 'locked the letters in place',
     );
   }
 

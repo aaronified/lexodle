@@ -391,7 +391,8 @@ class _FirstGamePageState extends State<FirstGamePage> {
             : n < _len
             ? '$n of $_len. keep typing.'
             : 'five letters. press enter.',
-      1 => 'you have a green. colours tell you about each letter.',
+      1 =>
+        'a letter is in the right place. colours tell you about each letter.',
       2 =>
         'not sure of a letter? press _ for a blank. blanks cannot be sent. '
             'tap a tile to move the cursor.${kb ? ' keyboard: space, ← →.' : ''}',
@@ -641,7 +642,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
               _legend(c),
               const SizedBox(height: 8),
               Text(
-                'try this next. the yellow letters are moved.',
+                'try this next. the letters in the wrong place are moved.',
                 style: TextStyle(
                   fontSize: 12,
                   color: c.onSurface.withValues(alpha: dimAlpha),

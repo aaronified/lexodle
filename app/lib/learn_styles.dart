@@ -120,7 +120,7 @@ String styleLine(StyleProfile p) {
       return 'style: none · one word left, nothing to choose';
     case Phase.middle:
       return 'style: none · the middle game ($endUpTo to ${earlyFrom - 1} '
-          'words, under $endGreens greens) counts for no habit';
+          'words, under $endGreens right places) counts for no habit';
     case Phase.early:
       return 'style: none · not a gamble (risk ${_n(p.risk)} under '
           '$gamblerRisk), not in the top $topRank% (rank ${_n(p.rank)}%), '
