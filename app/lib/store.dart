@@ -25,6 +25,7 @@ import 'learn_log.dart';
 import 'medal.dart';
 import 'equations.dart' show equationLengths, equationTriesLevels;
 import 'gesture_tips.dart';
+import 'l10n/tr.dart' show applyUiLang;
 import 'modes.dart';
 import 'playstyle.dart';
 import 'saved_words.dart';
@@ -3387,6 +3388,30 @@ class AppState extends ChangeNotifier {
   /// the player pencils possible. Off, the player marks whatever they like.
   bool blindAssist = true;
 
+  /// The interface language chosen ("es"), or null to follow the phone's. Apart
+  /// from [lang], the language of the words.
+  String? uiLang;
+
+  /// What a backup holds when [uiLang] is null.
+  static const followPhone = 'system';
+
+  void setUiLang(String? code) {
+    uiLang = code;
+    _saveUiLang();
+    applyUiLang(uiLang);
+    notifyListeners();
+  }
+
+  void _saveUiLang() {
+    final code = uiLang;
+    _saveSetting(
+      'uiLang',
+      () => code == null
+          ? _prefs?.remove('uiLang')
+          : _prefs?.setString('uiLang', code),
+    );
+  }
+
   /// High contrast: pure ground and text, full-strength edges.
   bool contrast = false;
 
@@ -5176,6 +5201,7 @@ class AppState extends ChangeNotifier {
         haptics = p.getBool('haptics') ?? true;
         contrast = p.getBool('contrast') ?? false;
         colourBlind = p.getBool('colourBlind') ?? false;
+        uiLang = p.getString('uiLang');
         final tsz = p.getInt('textSize');
         if (tsz != null && tsz >= 0 && tsz < textScales.length) textSize = tsz;
         squish = p.getBool('squish') ?? true;
@@ -5333,6 +5359,7 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       appLog.e('store', 'storage could not be read at all: ${e.runtimeType}');
     }
+    applyUiLang(uiLang);
     loaded = true;
     notifyListeners();
   }
@@ -5598,6 +5625,7 @@ class AppState extends ChangeNotifier {
     'theme': themeIndex,
     'black': blackTheme,
     'colourBlind': colourBlind,
+    'uiLang': uiLang ?? followPhone,
     'seenHowTo': seenHowTo,
     'remindersByLang': _remindersJson(),
     'modesTaught': [for (final m in modesTaught) m.name],
@@ -5727,6 +5755,11 @@ class AppState extends ChangeNotifier {
       _setThemeIndex(t, settings['black'] as bool?);
     }
     colourBlind = settings['colourBlind'] as bool? ?? colourBlind;
+    if (settings['uiLang'] case final String code) {
+      uiLang = code == followPhone ? null : code;
+      _saveUiLang();
+      applyUiLang(uiLang);
+    }
     seenHowTo = settings['seenHowTo'] as bool? ?? seenHowTo;
     if (settings['modesTaught'] case final List l) {
       _setTaught(l);

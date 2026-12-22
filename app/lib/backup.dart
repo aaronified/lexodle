@@ -166,33 +166,56 @@ Future<bool> saveBackupFile(AppState state, {DateTime? now}) {
 String backupFileName(DateTime day) =>
     'lexodle-backup-${day.toIso8601String().substring(0, 10)}.json';
 
+/// Why a file is not taken as a backup.
+enum BackupProblem { tooBig, notBackup, damaged, newer }
+
+/// A refused backup: [problem] is what the page words in the player's
+/// language, [message] the English of it.
+class BackupRefused extends FormatException {
+  const BackupRefused(this.problem, super.message);
+  final BackupProblem problem;
+}
+
 /// Reads and checks the text of a backup file. Throws a [FormatException]
 /// whose message is fit to show the player when it is not a backup of this
 /// app, is from a later version, or is damaged: a file is taken whole or not
 /// at all, never half.
 Backup parseBackup(String text) {
   if (text.length > maxBackupBytes) {
-    throw const FormatException('that file is too big to be a backup');
+    throw const BackupRefused(
+      BackupProblem.tooBig,
+      'that file is too big to be a backup',
+    );
   }
   final Object? raw;
   try {
     raw = jsonDecode(text);
   } on FormatException {
-    throw const FormatException('that file is not a lexodle backup');
+    throw const BackupRefused(
+      BackupProblem.notBackup,
+      'that file is not a lexodle backup',
+    );
   }
   if (raw is! Map || raw['app'] != 'lexodle') {
-    throw const FormatException('that file is not a lexodle backup');
+    throw const BackupRefused(
+      BackupProblem.notBackup,
+      'that file is not a lexodle backup',
+    );
   }
   final version = raw['version'];
   if (version is! int || version < 1) {
-    throw const FormatException('that backup is damaged');
+    throw const BackupRefused(BackupProblem.damaged, 'that backup is damaged');
   }
   if (version > backupVersion) {
-    throw const FormatException(
+    throw const BackupRefused(
+      BackupProblem.newer,
       'that backup was made by a newer version of lexodle',
     );
   }
-  const damaged = FormatException('that backup is damaged');
+  const damaged = BackupRefused(
+    BackupProblem.damaged,
+    'that backup is damaged',
+  );
   try {
     final exported = DateTime.tryParse('${raw['exported']}') ?? DateTime.now();
     final settings = _settings(raw['settings']);
@@ -270,8 +293,10 @@ Backup parseBackup(String text) {
   }
 }
 
-Never _bad(String what) =>
-    throw FormatException('that backup is damaged ($what)');
+Never _bad(String what) => throw BackupRefused(
+  BackupProblem.damaged,
+  'that backup is damaged ($what)',
+);
 
 Map<String, Object> _settings(Object? raw) {
   if (raw == null) return {};
@@ -350,6 +375,14 @@ Map<String, Object> _settings(Object? raw) {
   if (colourBlind != null) {
     if (colourBlind is! bool) _bad('colourBlind');
     out['colourBlind'] = colourBlind;
+  }
+  final uiLang = raw['uiLang'];
+  if (uiLang != null) {
+    if (uiLang is! String ||
+        (uiLang != AppState.followPhone && !_langCode.hasMatch(uiLang))) {
+      _bad('uiLang');
+    }
+    out['uiLang'] = uiLang;
   }
   final seen = raw['seenHowTo'];
   if (seen != null) {
@@ -622,7 +655,10 @@ class FilePickerBackupIO implements BackupIO {
     if (f == null) return null;
     final size = await f.length();
     if (size != null && size > maxBackupBytes) {
-      throw const FormatException('that file is too big to be a backup');
+      throw const BackupRefused(
+        BackupProblem.tooBig,
+        'that file is too big to be a backup',
+      );
     }
     return BackupFile(f.name, await f.readAsBytes());
   }

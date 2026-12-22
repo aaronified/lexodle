@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'arrow_scroll.dart';
 import 'auto_backup.dart';
 import 'clock.dart';
 import 'equations.dart';
 import 'haptics.dart';
+import 'l10n/tr.dart';
 import 'licences.dart';
 import 'modes.dart' show GameMode;
 import 'words.dart' show WordBank;
@@ -295,7 +297,7 @@ class AppResume with WidgetsBindingObserver {
   }
 }
 
-class LexodleApp extends StatelessWidget {
+class LexodleApp extends StatefulWidget {
   /// [initialRoute] is for tests; the app starts at the address it was opened
   /// at (the browser's, on the web).
   const LexodleApp({super.key, this.initialRoute, this.observers = const []});
@@ -303,11 +305,64 @@ class LexodleApp extends StatelessWidget {
   final List<NavigatorObserver> observers;
 
   @override
+  State<LexodleApp> createState() => _LexodleAppState();
+}
+
+class _LexodleAppState extends State<LexodleApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    applyUiLang(appState.uiLang);
+    uiLocale.addListener(_languageChanged);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    uiLocale.removeListener(_languageChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The phone's language was changed while the app is open.
+  @override
+  void didChangeLocales(List<Locale>? locales) => applyUiLang(appState.uiLang);
+
+  /// Strings come from [tr], which no widget depends on, so every widget is
+  /// built again. Their state, and so the screens open, stay as they are.
+  void _languageChanged() {
+    void rebuild() {
+      if (!mounted) return;
+      try {
+        void visit(Element e) {
+          e.markNeedsBuild();
+          e.visitChildren(visit);
+        }
+
+        visit(context as Element);
+      } catch (e) {
+        appLog.w('l10n', 'could not redraw the app: ${e.runtimeType}');
+      }
+    }
+
+    // nothing may be marked while the tree is being built
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      scheduler.addPostFrameCallback((_) => rebuild());
+    } else {
+      rebuild();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) => MaterialApp(
         title: 'lexodle',
+        locale: uiLocale.value,
+        supportedLocales: [for (final code in enabledUiLangs) Locale(code)],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         scaffoldMessengerKey: appMessengerKey,
         navigatorKey: appNavigatorKey,
         debugShowCheckedModeBanner: false,
@@ -323,10 +378,10 @@ class LexodleApp extends StatelessWidget {
           colourBlind: appState.colourBlind,
         ),
         themeMode: appState.themeMode,
-        initialRoute: initialRoute,
+        initialRoute: widget.initialRoute,
         // a mouse drags a list as a finger does
         scrollBehavior: const AppScrollBehavior(),
-        navigatorObservers: observers,
+        navigatorObservers: widget.observers,
         // up and down scroll whatever the mouse is over, on every screen
         // and a press anywhere gives a short vibration on a phone
         // and Alt held shows the shortcuts and gestures
