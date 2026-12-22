@@ -31,13 +31,13 @@ AppLocalizations _tr = lookupAppLocalizations(const Locale('en'));
 AppLocalizations get tr => _tr;
 
 /// Puts the interface in [chosen], or, when that is null (or not on offer), in
-/// the phone's language if it is on offer, and in English if not.
+/// the first of the phone's languages on offer, and in English if none is.
 void applyUiLang(String? chosen) {
   try {
     final code = chosen != null && enabledUiLangs.contains(chosen)
         ? chosen
         : _phoneLang();
-    final locale = Locale(enabledUiLangs.contains(code) ? code! : 'en');
+    final locale = Locale(code ?? 'en');
     _tr = lookupAppLocalizations(locale);
     uiLocale.value = locale;
   } catch (e) {
@@ -45,7 +45,7 @@ void applyUiLang(String? chosen) {
   }
 }
 
-/// The language the phone is set to, or null when it cannot be told.
+/// The first of the phone's languages that is on offer, or null.
 String? _phoneLang() {
   PlatformDispatcher dispatcher;
   try {
@@ -56,5 +56,8 @@ String? _phoneLang() {
     dispatcher = PlatformDispatcher.instance;
   }
   final locales = dispatcher.locales;
-  return locales.isEmpty ? null : locales.first.languageCode;
+  for (final l in locales) {
+    if (enabledUiLangs.contains(l.languageCode)) return l.languageCode;
+  }
+  return null;
 }
