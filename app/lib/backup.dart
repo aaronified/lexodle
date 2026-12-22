@@ -379,7 +379,11 @@ Map<String, Object> _settings(Object? raw) {
     out['introCardsDone'] = [for (final n in cards) n as String];
   }
   // the skip of the first run and "show everything now" (issue #253)
-  for (final k in const ['skippedFirstRun', 'showEverything']) {
+  for (final k in const [
+    'skippedFirstRun',
+    'firstRunToured',
+    'showEverything',
+  ]) {
     final v = raw[k];
     if (v == null) continue;
     if (v is! bool) _bad(k);

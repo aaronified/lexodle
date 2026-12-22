@@ -591,6 +591,55 @@ void main() {
     expect(find.byKey(const ValueKey('lex-drop')), findsNothing);
   });
 
+  testWidgets('a medal filter shows that level, not the next (issue #419)', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 60000));
+    appState.ach = {
+      'quick': AchState(times: 3, dates: ['d0', 'd1', 'd2']),
+    };
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AchievementsPage(),
+        onGenerateRoute: onGenerateRoute,
+      ),
+    );
+    await tester.runAsync(() => Future.delayed(const Duration(seconds: 1)));
+    await tester.pump();
+    final a = achievements.firstWhere((x) => x.id == 'quick');
+    final row = find.byKey(const ValueKey('quick-row'));
+    // no filter: the next level (platinum) as before
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('medal-quick'))).data,
+      'platinum',
+    );
+    // silver is the second level, earned on d1: its medal, requirement and day
+    await pickMedal(tester, 'silver');
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('medal-quick'))).data,
+      'silver',
+    );
+    expect(
+      find.descendant(of: row, matching: find.text(a.atLevel(1).description)),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: row, matching: find.text('d1')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('d2')), findsNothing);
+    // no bar towards the next level under a filter
+    expect(find.byKey(const ValueKey('quick-row')), findsOneWidget);
+    // bronze: the first level, on d0
+    await pickMedal(tester, 'bronze');
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('medal-quick'))).data,
+      'bronze',
+    );
+    expect(
+      find.descendant(of: row, matching: find.text(a.atLevel(0).description)),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: row, matching: find.text('d0')), findsOneWidget);
+  });
+
   test('level texts read well: a count comes before the thing counted', () {
     for (final a in achievements) {
       for (var i = 0; i < a.count; i++) {

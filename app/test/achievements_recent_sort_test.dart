@@ -212,12 +212,12 @@ void main() {
     ]);
     await tester.tap(find.byKey(const ValueKey('sort-a to z')));
     await tester.pump();
-    // by the name of the top level earned: "last breath" first
+    // by the name the card shows, the bronze level's
     expect(_listed(tester), [
-      'last_try',
-      'quick',
-      'played',
       'wins',
+      'last_try',
+      'played',
+      'quick',
       'skill_avg',
     ]);
     await tester.tap(find.byKey(const ValueKey('sort-closest')));

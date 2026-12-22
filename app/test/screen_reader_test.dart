@@ -266,9 +266,11 @@ void main() {
         expect(row.center.dx, closeTo(180, .5));
         final rules = find.byKey(const ValueKey('help-button'));
         expect(tester.getSize(rules).height, 48);
-        expect(tester.getSize(rules).width, greaterThanOrEqualTo(48));
+        // a 48 dp square around the icon (issue #426)
+        expect(tester.getSize(rules).width, 48);
         expect(row.right, lessThan(tester.getRect(rules).left));
-        expect(find.text('rules'), findsOneWidget);
+        // icon only: the word is spoken, not shown (issue #426)
+        expect(find.text('rules'), findsNothing);
         expect(
           tester.getSemantics(find.bySemanticsLabel('rules')),
           isSemantics(isButton: true, tooltip: 'how to play'),
@@ -276,5 +278,21 @@ void main() {
         handle.dispose();
       });
     }
+  });
+
+  testWidgets('the share button of a finished game keeps its word (#426)', (
+    tester,
+  ) async {
+    var shared = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(child: HeaderShareButton(onTap: () => shared++)),
+        ),
+      ),
+    );
+    expect(find.text('share'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('header-share')));
+    expect(shared, 1);
   });
 }

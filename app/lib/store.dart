@@ -4260,6 +4260,10 @@ class AppState extends ChangeNotifier {
   /// shows what opens as the player plays (issue #253).
   bool skippedFirstRun = false;
 
+  /// Set when the player finishes the first-run tour (issue #415): the same
+  /// "more opens as you play" card on Today as for a skip.
+  bool firstRunToured = false;
+
   /// The player's "show everything now": every ladder step open at once, as
   /// for a veteran.
   bool showEverything = false;
@@ -4267,6 +4271,13 @@ class AppState extends ChangeNotifier {
   void markFirstRunSkipped() {
     if (skippedFirstRun) return;
     skippedFirstRun = true;
+    _saveUnlocks();
+    notifyListeners();
+  }
+
+  void markFirstRunToured() {
+    if (firstRunToured) return;
+    firstRunToured = true;
     _saveUnlocks();
     notifyListeners();
   }
@@ -4284,6 +4295,7 @@ class AppState extends ChangeNotifier {
         'skippedFirstRun',
         _prefs?.setBool('skippedFirstRun', skippedFirstRun),
       );
+      _w('firstRunToured', _prefs?.setBool('firstRunToured', firstRunToured));
       _w('showEverything', _prefs?.setBool('showEverything', showEverything));
     } catch (e) {
       appLog.w('store', 'could not save the unlocks: ${e.runtimeType}');
@@ -4293,10 +4305,12 @@ class AppState extends ChangeNotifier {
   void _readUnlocks(SharedPreferences p) {
     try {
       skippedFirstRun = p.getBool('skippedFirstRun') ?? false;
+      firstRunToured = p.getBool('firstRunToured') ?? false;
       showEverything = p.getBool('showEverything') ?? false;
     } catch (e) {
       appLog.w('store', 'could not read the unlocks: ${e.runtimeType}');
       skippedFirstRun = false;
+      firstRunToured = false;
       showEverything = false;
     }
   }
@@ -5589,6 +5603,7 @@ class AppState extends ChangeNotifier {
     'dailyIntroSeen': dailyIntroSeen,
     'introCardsDone': introCardsDone.toList(),
     'skippedFirstRun': skippedFirstRun,
+    'firstRunToured': firstRunToured,
     'showEverything': showEverything,
   };
 
@@ -5727,6 +5742,7 @@ class AppState extends ChangeNotifier {
       _saveIntroCards();
     }
     if (settings['skippedFirstRun'] case final bool b) skippedFirstRun = b;
+    if (settings['firstRunToured'] case final bool b) firstRunToured = b;
     if (settings['showEverything'] case final bool b) showEverything = b;
     _saveUnlocks();
     if (settings['remindersByLang'] != null || settings['reminders'] != null) {

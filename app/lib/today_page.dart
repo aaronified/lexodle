@@ -813,7 +813,9 @@ class TodayPage extends StatelessWidget {
   /// plays, from the ladder, and a switch that opens everything now. Gone once
   /// play has opened every line.
   List<Widget> _skipCard(BuildContext context, String lang) {
-    if (!appState.skippedFirstRun) return const [];
+    if (!appState.skippedFirstRun && !appState.firstRunToured) {
+      return const [];
+    }
     final lines = skipLadderLines(lang, appState.earnedLevel);
     if (lines.isEmpty) return const [];
     final c = Theme.of(context).colorScheme;
@@ -849,9 +851,8 @@ class TodayPage extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'you skipped the tour, so lexodle starts small: classic now, '
-              'the rest a game at a time. each one gets a card here when it '
-              'opens.',
+              'lexodle starts small and opens a game at a time. each one gets '
+              'a card here when it opens.',
               style: TextStyle(fontSize: captionSize, height: 1.5, color: soft),
             ),
             const SizedBox(height: 10),
