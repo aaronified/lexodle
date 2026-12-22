@@ -1056,8 +1056,9 @@ class _MultiGamePageState extends State<MultiGamePage>
       );
       // a step's skill and luck are the means over the boards it was made for;
       // a quartet or relay race has no daring or pool sizes of its own
-      // (one that ran out of time before any guess has nothing to review)
-      final savedId = game.guesses.isEmpty
+      // (a shared game that ran out of time before any guess has nothing to
+      // review; any other keeps its row in the history)
+      final savedId = game.guesses.isEmpty && _linkKey != null
           ? null
           : appState.recordHistory(
               lang: widget.bank.language.code,
