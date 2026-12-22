@@ -45,8 +45,21 @@ void main() {
         {'q'},
       ],
     );
-    // the solved board never tried q: its quarter stays unmarked
-    expect(keys['q'], [null, a, a, a]);
+    // the solved board never tried q, and is greyed with the rest
+    expect(keys['q'], [a, a, a, a]);
+  });
+
+  test('a letter guessed grey on every open board greys the whole key', () {
+    // board 3 was solved before y was tried
+    final keys = quartetKeys(
+      guessed: {
+        'y': [a, a, null, a],
+      },
+      live: [true, true, false, true],
+      solved: [false, false, true, false],
+      ruled: [{}, {}, {}, {}],
+    );
+    expect(keys['y'], [a, a, a, a]);
   });
 
   test('a key every board has marked is all marked, solved ones too', () {

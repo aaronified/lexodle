@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Quartet: a key is fully grey once no open board has the letter
+  A solved board that never tried the letter left a quarter of the key blank.
+
 - The app now speaks español, français and deutsch
   It follows the phone's language, or pick one under app language in the
   settings, apart from the language of the words (#282).
