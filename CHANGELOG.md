@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- True black stays on when the theme follows the system
+  True black is now a setting of its own, used whenever the app is dark, including under "system". The switch works for dark and system, is off limits only under light, and keeps its value when the theme changes (#406).
+
 - Lockdown: a word already refused costs no heart again
   Entering a word the game has refused takes nothing for the rest of that game, and the line still says it is not in the word list. It holds after leaving and resuming, and in the lockdown lesson. A new game starts afresh (#400).
 

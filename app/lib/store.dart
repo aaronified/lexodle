@@ -3198,19 +3198,25 @@ class AppState extends ChangeNotifier {
   /// Light, dark, or whichever the device is set to.
   ThemeMode themeMode = ThemeMode.system;
 
-  /// The black theme: the dark one on true black. [themeMode] is dark while
-  /// it is on.
+  /// True black: the dark theme on #000000, whenever the app is dark, chosen
+  /// or following the device. A setting of its own, kept whatever the theme.
   bool blackTheme = false;
 
-  /// The theme as stored: 0 system, 1 light, 2 dark, 3 black.
-  int get themeIndex => blackTheme ? maxThemeIndex : themeMode.index;
+  /// The theme as stored: 0 system, 1 light, 2 dark, 3 dark on true black.
+  /// Under system and light, true black is stored apart, as `black`.
+  int get themeIndex => blackTheme && themeMode == ThemeMode.dark
+      ? maxThemeIndex
+      : themeMode.index;
 
   /// The highest stored theme index (black).
   static const maxThemeIndex = 3;
 
-  void _setThemeIndex(int i) {
-    blackTheme = i == maxThemeIndex;
-    themeMode = blackTheme ? ThemeMode.dark : ThemeMode.values[i];
+  /// Reads a stored theme [i] with the stored `black` [flag] (null when none
+  /// was kept). A plain dark (2) never has true black.
+  void _setThemeIndex(int i, bool? flag) {
+    final three = i == maxThemeIndex;
+    themeMode = three ? ThemeMode.dark : ThemeMode.values[i];
+    blackTheme = three || (themeMode != ThemeMode.dark && (flag ?? false));
   }
 
   /// Quartet and relay race: the chance, in percent, that answers share a letter.
@@ -5148,7 +5154,9 @@ class AppState extends ChangeNotifier {
         }
         share = (p.getInt('share') ?? share).clamp(0, maxShare);
         final ti = p.getInt('theme');
-        if (ti != null && ti >= 0 && ti <= maxThemeIndex) _setThemeIndex(ti);
+        if (ti != null && ti >= 0 && ti <= maxThemeIndex) {
+          _setThemeIndex(ti, p.getBool('black'));
+        }
         seenHowTo = p.getBool('seenHowTo') ?? false;
         haptics = p.getBool('haptics') ?? true;
         contrast = p.getBool('contrast') ?? false;
@@ -5573,6 +5581,7 @@ class AppState extends ChangeNotifier {
     'mode': mode.index,
     'share': share,
     'theme': themeIndex,
+    'black': blackTheme,
     'colourBlind': colourBlind,
     'seenHowTo': seenHowTo,
     'remindersByLang': _remindersJson(),
@@ -5698,7 +5707,9 @@ class AppState extends ChangeNotifier {
     if (m != null) mode = GameMode.values[m];
     share = settings['share'] as int? ?? share;
     final t = settings['theme'] as int?;
-    if (t != null && t >= 0 && t <= maxThemeIndex) _setThemeIndex(t);
+    if (t != null && t >= 0 && t <= maxThemeIndex) {
+      _setThemeIndex(t, settings['black'] as bool?);
+    }
     colourBlind = settings['colourBlind'] as bool? ?? colourBlind;
     seenHowTo = settings['seenHowTo'] as bool? ?? seenHowTo;
     if (settings['modesTaught'] case final List l) {
@@ -5744,6 +5755,7 @@ class AppState extends ChangeNotifier {
         _w('mode', p.setInt('mode', mode.index));
         _w('share', p.setInt('share', share));
         _w('theme', p.setInt('theme', themeIndex));
+        _w('black', p.setBool('black', blackTheme));
         _w('colourBlind', p.setBool('colourBlind', colourBlind));
         _w('seenHowTo', p.setBool('seenHowTo', seenHowTo));
         _w('stats', p.setString('stats', jsonEncode(stats.toJson())));
@@ -5836,10 +5848,7 @@ class AppState extends ChangeNotifier {
     // (the draw is the mode's own, so it is set once the mode is)
     if (draw != null) _draws[this.mode] = draw;
     this.themeMode = themeMode ?? this.themeMode;
-    // choosing a mode on its own leaves black; black is only ever with dark
-    blackTheme =
-        (black ?? (themeMode == null && blackTheme)) &&
-        this.themeMode == ThemeMode.dark;
+    blackTheme = black ?? blackTheme;
     this.share = (share ?? this.share).clamp(0, maxShare);
     try {
       _w('lang', _prefs?.setString('lang', this.lang));
@@ -5860,6 +5869,7 @@ class AppState extends ChangeNotifier {
       _w('mode', _prefs?.setInt('mode', this.mode.index));
       _w('share', _prefs?.setInt('share', this.share));
       _w('theme', _prefs?.setInt('theme', themeIndex));
+      _w('black', _prefs?.setBool('black', blackTheme));
     } catch (e) {
       appLog.w('store', 'could not save settings: ${e.runtimeType}');
     }

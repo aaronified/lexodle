@@ -364,7 +364,7 @@ class _SettingsPageState extends State<SettingsPage> {
         child: ListenableBuilder(
           listenable: appState,
           builder: (context, _) {
-            final dark = appState.themeMode == ThemeMode.dark;
+            final canBlack = appState.themeMode != ThemeMode.light;
             return Column(
               children: [
                 // the chips stay in view above the page
@@ -454,12 +454,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                       (
                                         label,
                                         appState.themeMode == m,
-                                        () => appState.setup(
-                                          themeMode: m,
-                                          black:
-                                              m == ThemeMode.dark &&
-                                              appState.blackTheme,
-                                        ),
+                                        () => appState.setup(themeMode: m),
                                         ValueKey('theme-$label'),
                                       ),
                                   ],
@@ -470,11 +465,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                   'pure #000000 when dark, for oled screens',
                                   const ValueKey('black-switch'),
                                   appState.blackTheme,
-                                  dark
-                                      ? (on) => appState.setup(
-                                          themeMode: ThemeMode.dark,
-                                          black: on,
-                                        )
+                                  canBlack
+                                      ? (on) => appState.setup(black: on)
                                       : null,
                                 ),
                                 _switchRow(

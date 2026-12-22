@@ -448,7 +448,7 @@ void main() {
       setUp(() async {
         SharedPreferences.setMockInitialValues({'seenHowTo': true});
         await appState.load();
-        appState.setup(themeMode: ThemeMode.system);
+        appState.setup(themeMode: ThemeMode.system, black: false);
       });
 
       testWidgets(
@@ -467,7 +467,10 @@ void main() {
               matching: find.byType(Switch),
             ),
           );
-          // black is only reachable when dark
+          // black is out of reach only under light
+          expect(sw().onChanged, isNotNull);
+          await tester.tap(find.byKey(const ValueKey('theme-light')));
+          await tester.pumpAndSettle();
           expect(sw().onChanged, isNull);
           await tester.tap(find.byKey(const ValueKey('theme-dark')));
           await tester.pumpAndSettle();
@@ -476,8 +479,35 @@ void main() {
           await tester.pumpAndSettle();
           expect(appState.blackTheme, isTrue);
           expect(appState.themeIndex, 3);
+          // the switch keeps its value under system and light
+          await tester.tap(find.byKey(const ValueKey('theme-system')));
+          await tester.pumpAndSettle();
+          expect(sw().value, isTrue);
+          expect(appState.themeMode, ThemeMode.system);
+          await tester.tap(find.byKey(const ValueKey('theme-light')));
+          await tester.pumpAndSettle();
+          expect(sw().value, isTrue);
+          expect(sw().onChanged, isNull);
         },
       );
+
+      testWidgets('true black holds when the system is dark', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await tester.binding.setSurfaceSize(const Size(420, 2200));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        appState.setup(black: true);
+        await tester.pumpWidget(const LexodleApp(initialRoute: '/settings'));
+        await tester.pumpAndSettle();
+        Color ground() =>
+            Theme.of(tester.element(find.byType(Scaffold).first))
+                .scaffoldBackgroundColor;
+        expect(ground(), black);
+        tester.platformDispatcher.platformBrightnessTestValue =
+            Brightness.light;
+        await tester.pumpAndSettle();
+        expect(ground(), isNot(black));
+      });
 
       testWidgets('choosing black paints the app black', (tester) async {
         await tester.binding.setSurfaceSize(const Size(420, 2200));
@@ -490,8 +520,8 @@ void main() {
         final ctx = tester.element(find.byType(Scaffold).first);
         expect(Theme.of(ctx).scaffoldBackgroundColor, black);
         expect(scaffold.backgroundColor, anyOf(isNull, black));
-        // light and dark are not black
-        appState.setup(themeMode: ThemeMode.dark);
+        // with true black off, dark is not black
+        appState.setup(black: false);
         await tester.pumpAndSettle();
         expect(
           Theme.of(tester.element(find.byType(Scaffold).first))
@@ -506,9 +536,15 @@ void main() {
         final p = await SharedPreferences.getInstance();
         expect(p.getInt('theme'), 3);
         expect(appState.themeIndex, 3);
-        appState.setup(themeMode: ThemeMode.system);
-        appState.setup(themeMode: ThemeMode.light);
-        expect(appState.blackTheme, isFalse);
+        // another theme keeps true black, stored apart
+        for (final mode in [ThemeMode.system, ThemeMode.light]) {
+          appState.setup(themeMode: mode);
+          expect(p.getInt('theme'), mode.index);
+          expect(p.getBool('black'), isTrue);
+          await appState.load();
+          expect(appState.themeMode, mode);
+          expect(appState.blackTheme, isTrue);
+        }
         SharedPreferences.setMockInitialValues({'theme': 3});
         await appState.load();
         expect(appState.blackTheme, isTrue);
@@ -531,6 +567,20 @@ void main() {
         SharedPreferences.setMockInitialValues({'theme': 4});
         await appState.load();
         expect(appState.themeIndex, isNot(4));
+      });
+
+      test('a backup keeps true black under system', () async {
+        final s = AppState()..blackTheme = true;
+        final b = parseBackup(backupToText(s));
+        appState.restore(
+          settings: b.settings,
+          stats: b.stats,
+          ach: b.achievements,
+        );
+        expect(appState.themeMode, ThemeMode.system);
+        expect(appState.blackTheme, isTrue);
+        final p = await SharedPreferences.getInstance();
+        expect(p.getBool('black'), isTrue);
       });
 
       test('a backup with black restores it', () async {

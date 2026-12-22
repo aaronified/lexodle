@@ -90,6 +90,7 @@ void main() {
           'mode',
           'share',
           'theme',
+          'black',
           'seenHowTo',
           'remindersByLang',
           'modesTaught',
