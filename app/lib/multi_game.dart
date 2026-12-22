@@ -37,6 +37,7 @@ import 'multi_review.dart';
 import 'diy.dart' show DiyPuzzle;
 import 'compare_section.dart';
 import 'link_gate.dart' show SendersStrip, gameKeyOf, sendersOf;
+import 'sender_marks.dart';
 import 'puzzle.dart';
 import 'share_link.dart';
 import 'share_sheet.dart';
@@ -1328,7 +1329,18 @@ class _MultiGamePageState extends State<MultiGamePage>
         const gap = 3.0;
         final boardWidth = (box.maxWidth - 32 - 14) / 2;
         final tile = min(40.0, (boardWidth - gap * (length - 1)) / length);
-        Widget board(int i) => _board(c, i, tile, gap);
+        // the left board of a pair carries the senders' marks in the gap
+        final between =
+            box.maxWidth - 22 - 2 * (tile * length + gap * (length - 1));
+        Widget board(int i) => _board(
+          c,
+          i,
+          tile,
+          gap,
+          markGap: i.isEven && i + 1 < mode.boards && !_marks.isEmpty
+              ? between
+              : null,
+        );
         // the rows being typed stay above the tries left and the pills
         _follower.follow(
           (
@@ -1384,7 +1396,13 @@ class _MultiGamePageState extends State<MultiGamePage>
     );
   }
 
-  Widget _board(ColorScheme c, int i, double tile, double gap) {
+  Widget _board(
+    ColorScheme c,
+    int i,
+    double tile,
+    double gap, {
+    double? markGap,
+  }) {
     final b = game.boards[i];
     final live = game.isLive(i);
     final locked = game.isLocked(i);
@@ -1395,6 +1413,19 @@ class _MultiGamePageState extends State<MultiGamePage>
               if (h.board == i) h,
           ])
         : const <int, HintKind>{};
+    // a board with marks dims its caption and tiles one by one, not the marks
+    Widget dim(Widget child) => markGap == null
+        ? child
+        : Opacity(opacity: locked ? .35 : 1, child: child);
+    Widget marked(int r, Widget row) => markGap == null
+        ? row
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              dim(row),
+              GapMarks(width: markGap, marks: _marks.at(r), tries: tries),
+            ],
+          );
     Widget rowAt(int r) {
       final typing = live && r == game.guesses.length;
       // only the row being typed is full size: the others are thin strips, so
@@ -1444,47 +1475,52 @@ class _MultiGamePageState extends State<MultiGamePage>
       return Padding(
         key: _rowKeys.putIfAbsent((i, r), GlobalKey.new),
         padding: EdgeInsets.only(bottom: gap),
-        child: SpokenRow(
-          label: r < b.marks.length
-              ? guessRowLabel(
-                  r + 1,
-                  game.guesses[r],
-                  b.marks[r],
-                  board: _boardName(i),
-                )
-              : typing
-              ? typedRowLabel(input, board: _boardName(i))
-              : null,
-          child: _swipeClear(typing, row),
+        child: marked(
+          r,
+          SpokenRow(
+            label: r < b.marks.length
+                ? guessRowLabel(
+                    r + 1,
+                    game.guesses[r],
+                    b.marks[r],
+                    board: _boardName(i),
+                  )
+                : typing
+                ? typedRowLabel(input, board: _boardName(i))
+                : null,
+            child: _swipeClear(typing, row),
+          ),
         ),
       );
     }
 
     return Opacity(
-      opacity: locked ? .35 : 1,
+      opacity: locked && markGap == null ? .35 : 1,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // the caption never widens the board: it shrinks to the tiles' width
-          SizedBox(
-            width: tile * length + gap * (length - 1),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: GestureDetector(
-                  key: ValueKey('board-caption-$i'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: live && mode == GameMode.quartet && _hintable
-                      ? () => setState(() => _picked = i)
-                      : null,
-                  child: Caption(
-                    b.solved
-                        ? '${i + 1} · solved in ${b.solvedAt! + 1}'
-                        : (live && mode == GameMode.relay
-                              ? '${i + 1} · now'
-                              : '${i + 1}${_hintFor == i && mode == GameMode.quartet && _hintable ? ' · hint' : ''}'),
+          dim(
+            SizedBox(
+              width: tile * length + gap * (length - 1),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    key: ValueKey('board-caption-$i'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: live && mode == GameMode.quartet && _hintable
+                        ? () => setState(() => _picked = i)
+                        : null,
+                    child: Caption(
+                      b.solved
+                          ? '${i + 1} · solved in ${b.solvedAt! + 1}'
+                          : (live && mode == GameMode.relay
+                                ? '${i + 1} · now'
+                                : '${i + 1}${_hintFor == i && mode == GameMode.quartet && _hintable ? ' · hint' : ''}'),
+                    ),
                   ),
                 ),
               ),
@@ -1937,6 +1973,27 @@ class _MultiGamePageState extends State<MultiGamePage>
   );
 
   bool _sendersGone = false;
+
+  /// On which try each sender finished, marked between the boards.
+  late final SenderMarks _allMarks = SenderMarks.of(
+    bank: widget.bank,
+    senders: _senders,
+    game: GameRow(
+      id: 0,
+      at: 0,
+      lang: widget.bank.language.code,
+      mode: mode,
+      length: length,
+      tries: tries,
+      pool: pool,
+      answers: [for (final b in game.boards) b.answer],
+      won: game.won,
+      daily: _daily?.date ?? '',
+      draw: draw,
+    ),
+  );
+
+  SenderMarks get _marks => _sendersGone ? SenderMarks.none : _allMarks;
 
   /// How you compare with the senders of this game.
   Widget _compare() {

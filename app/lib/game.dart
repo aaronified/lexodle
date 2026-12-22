@@ -23,6 +23,7 @@ import 'motion.dart';
 import 'diy.dart' show DiyPuzzle;
 import 'compare_section.dart';
 import 'link_gate.dart' show SendersStrip, gameKeyOf, sendersOf;
+import 'sender_marks.dart';
 import 'puzzle.dart';
 import 'share_link.dart';
 import 'share_sheet.dart';
@@ -1640,15 +1641,20 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         // the info dot of a themed row, with as much room on the left so the
         // tiles stay in the middle
         const dotSlot = placeSlot;
+        // the senders' marks beside the rows: a themed row has room for them
+        // left of its tiles, any other may need smaller tiles
+        final beside = !themed && !_marks.isEmpty;
+        final side = themed ? 16.0 : _marks.side(overlap: !blind);
         final tile = blind
             ? min(
                 56.0,
-                (box.maxWidth - 32 - gap * (length - 1) - 14) / (length + 2),
+                (box.maxWidth - 2 * side - gap * (length - 1) - 14) /
+                    (length + 2),
               )
             : min(
                 56.0,
                 (box.maxWidth -
-                        32 -
+                        2 * side -
                         (themed ? 2 * dotSlot : 0) -
                         gap * (length - 1)) /
                     length,
@@ -1670,64 +1676,79 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             : const <int, HintKind>{};
         // a themed row puts its gap under the tiles itself, so its info dot
         // can be touched over the whole pitch of the row
+        Widget marked(int r, Widget row) => beside
+            ? MarkedRow(
+                marks: SenderMarkGroup(
+                  _marksAt(r),
+                  tries: tries,
+                  chipFrom: blind ? 2 : 3,
+                ),
+                child: row,
+              )
+            : row;
         Widget rowAt(int r) => Padding(
           key: _rowKeys.putIfAbsent(r, GlobalKey.new),
           padding: EdgeInsets.only(bottom: themed ? 0 : gap),
-          child: _withTrailing(
+          child: marked(
             r,
-            tile,
-            SpokenRow(
-              label: _rowLabel(r, markAt),
-              child: _swipeClear(
-                r,
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < length; i++) ...[
-                      if (i > 0) const SizedBox(width: gap),
-                      _tile(
-                        c,
-                        tile,
-                        r < guesses.length
-                            ? guesses[r][i]
-                            : (r == guesses.length ? input.slot(i) : ''),
-                        markAt(r, i),
-                        active: r == guesses.length && !over,
-                        cursor:
-                            r == guesses.length && !over && i == input.cursor,
-                        key: ValueKey('tile-$r-$i'),
-                        flip: (markAt(r, i), r < guesses.length),
-                        flipDelay: r == _flip.row
-                            ? Flips.delayOf(i, length)
-                            : Duration.zero,
-                        flipDuration: r == _flip.row ? Flips.tile : Flips.quick,
-                        bad: r == guesses.length && !over && _typedUnknown,
-                        helper:
-                            r < marks.length &&
-                            blind &&
-                            facts.tile(r, i) != null &&
-                            !(won && over && r == guesses.length - 1),
-                        wrong:
-                            blind &&
-                            _assist &&
-                            !over &&
-                            r < marks.length &&
-                            pencil.wrong(facts, r, i),
-                        seen: blind && _assist && !over && r < marks.length
-                            ? pencil.seen(facts, guesses[r], r, i)
-                            : null,
-                        missed: blind && over && _missed(r, i),
-                        hint: r == guesses.length - 1 ? bulbs[i] : null,
-                        locked: r == guesses.length && input.isLocked(i),
-                        fixed: r == guesses.length && input.isFixed(i),
-                        onTap: r == guesses.length && !over
-                            ? () => _select(i)
-                            : blind && r < guesses.length && !over
-                            ? () => _pencil(r, i)
-                            : null,
-                      ),
+            _withTrailing(
+              r,
+              tile,
+              SpokenRow(
+                label: _rowLabel(r, markAt),
+                child: _swipeClear(
+                  r,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < length; i++) ...[
+                        if (i > 0) const SizedBox(width: gap),
+                        _tile(
+                          c,
+                          tile,
+                          r < guesses.length
+                              ? guesses[r][i]
+                              : (r == guesses.length ? input.slot(i) : ''),
+                          markAt(r, i),
+                          active: r == guesses.length && !over,
+                          cursor:
+                              r == guesses.length && !over && i == input.cursor,
+                          key: ValueKey('tile-$r-$i'),
+                          flip: (markAt(r, i), r < guesses.length),
+                          flipDelay: r == _flip.row
+                              ? Flips.delayOf(i, length)
+                              : Duration.zero,
+                          flipDuration: r == _flip.row
+                              ? Flips.tile
+                              : Flips.quick,
+                          bad: r == guesses.length && !over && _typedUnknown,
+                          helper:
+                              r < marks.length &&
+                              blind &&
+                              facts.tile(r, i) != null &&
+                              !(won && over && r == guesses.length - 1),
+                          wrong:
+                              blind &&
+                              _assist &&
+                              !over &&
+                              r < marks.length &&
+                              pencil.wrong(facts, r, i),
+                          seen: blind && _assist && !over && r < marks.length
+                              ? pencil.seen(facts, guesses[r], r, i)
+                              : null,
+                          missed: blind && over && _missed(r, i),
+                          hint: r == guesses.length - 1 ? bulbs[i] : null,
+                          locked: r == guesses.length && input.isLocked(i),
+                          fixed: r == guesses.length && input.isFixed(i),
+                          onTap: r == guesses.length && !over
+                              ? () => _select(i)
+                              : blind && r < guesses.length && !over
+                              ? () => _pencil(r, i)
+                              : null,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -1751,9 +1772,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           // a themed board runs to the screen's edges: its rows keep the
           // 16 dp page edge as part of the info dot's touch area
           padding: EdgeInsets.fromLTRB(
-            themed ? 0 : 11,
+            themed ? 0 : (beside ? SenderMarks.markEdge : 11),
             8,
-            themed ? 0 : 11,
+            themed ? 0 : (beside ? SenderMarks.markEdge : 11),
             8 +
                 (over
                     ? ResizablePanel.restHeight(context)
@@ -1993,7 +2014,23 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(width: placeArea),
+          SizedBox(
+            width: placeArea,
+            height: tile,
+            child: _marks.isEmpty
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(right: 3),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: SenderMarkGroup(
+                        _marksAt(r),
+                        tries: tries,
+                        leftward: true,
+                      ),
+                    ),
+                  ),
+          ),
           Padding(
             padding: const EdgeInsets.only(bottom: gap),
             child: row,
@@ -2189,6 +2226,31 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   );
 
   bool _sendersGone = false;
+
+  /// On which try each sender finished, marked on the board.
+  late final SenderMarks _allMarks = SenderMarks.of(
+    bank: widget.bank,
+    senders: _senders,
+    game: GameRow(
+      id: 0,
+      at: 0,
+      lang: widget.bank.language.code,
+      mode: mode,
+      length: length,
+      tries: tries,
+      pool: pool,
+      answers: [answer],
+      won: won,
+      daily: _daily?.date ?? '',
+      draw: draw,
+    ),
+  );
+
+  SenderMarks get _marks => _sendersGone ? SenderMarks.none : _allMarks;
+
+  /// The marks of row [r]; a mastermind's show as the try is reached.
+  List<SenderMark> _marksAt(int r) =>
+      mastermind && !over && r > guesses.length ? const [] : _marks.at(r);
 
   /// How you compare with the senders of this game.
   Widget _compare() {

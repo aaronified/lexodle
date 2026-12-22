@@ -61,7 +61,7 @@ GameRow _rowWithAnswer(GameRow g, String answer) => GameRow(
 /// The word a mastermind settled on for [guesses]: its replies are worked out
 /// again as the game gave them (see game.dart). Null when they cannot be (a free
 /// mastermind draws its replies at random).
-String? _mastermindAnswer(WordBank bank, GameRow g, List<String> guesses) {
+String? mastermindAnswer(WordBank bank, GameRow g, List<String> guesses) {
   if (!g.largest && g.daily.isEmpty) return null;
   var eligible = lawOfGame(bank, g).eligible;
   final plain = bank.language.code == 'en';
@@ -106,7 +106,7 @@ String? _mastermindAnswer(WordBank bank, GameRow g, List<String> guesses) {
   }
   var row = g;
   if (g.mode == GameMode.mastermind) {
-    final answer = _mastermindAnswer(bank, g, words);
+    final answer = mastermindAnswer(bank, g, words);
     if (answer == null) return null;
     row = _rowWithAnswer(g, answer);
   }
@@ -395,7 +395,10 @@ class _CompareSectionState extends State<CompareSection> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (s != null) ...[_Avatar(s.sender), const SizedBox(width: 6)],
+                if (s != null) ...[
+                  SenderAvatar(s.sender),
+                  const SizedBox(width: 6),
+                ],
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 118),
                   child: Text(
@@ -533,7 +536,7 @@ class _CompareSectionState extends State<CompareSection> {
                             key: ValueKey('compare-dot-$name-${s.id}'),
                             left: at * w - 10,
                             top: 24,
-                            child: _Avatar(s),
+                            child: SenderAvatar(s),
                           ),
                         if (my != null)
                           Positioned(
@@ -623,22 +626,38 @@ String _ordinal(int n) => switch (n % 100) {
   },
 };
 
-/// A sender's initial in their colour, 20 dp.
-class _Avatar extends StatelessWidget {
-  const _Avatar(this.sender);
+/// A sender's initial in their colour.
+class SenderAvatar extends StatelessWidget {
+  const SenderAvatar(
+    this.sender, {
+    super.key,
+    this.size = 20,
+    this.edge,
+    this.halo,
+  });
   final LinkSender sender;
+  final double size;
+
+  /// The edge, when not the hairline.
+  final Border? edge;
+
+  /// A ring of this colour round it, to tell it from what it lies on.
+  final Color? halo;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Container(
-      width: 20,
-      height: 20,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: profileBg(c, sender.colour),
-        border: Border.all(color: c.outlineVariant),
+        border: edge ?? Border.all(color: c.outlineVariant),
+        boxShadow: [
+          if (halo case final h?) BoxShadow(color: h, spreadRadius: 1.5),
+        ],
       ),
       child: Text(
         sender.shown.characters.first,
