@@ -27,7 +27,7 @@ class SplitPlot extends StatefulWidget {
   final String word;
   final List<(int, int)> groups;
 
-  /// sum(count^2) / total: the words left on average.
+  /// The words left on average, as the caller weighs them.
   final double average;
   final int? highlight;
   final int length;
