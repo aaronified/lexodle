@@ -1008,6 +1008,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       setState(
         () => message = input.hasBlank
             ? 'fill the blanks'
+            : equations
+            ? 'need $length tiles'
             : 'need $length letters',
       );
       return;
@@ -2559,6 +2561,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               free: appState.freeHints,
               lex: appState.lexBalance,
               onBuy: () => _buyHint(k),
+              equations: equations,
             ),
         ],
       ),

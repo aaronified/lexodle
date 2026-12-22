@@ -16,6 +16,9 @@ it to the version.
 - Large text: the enter key stays whole, and the slider grows with it
   At a larger text size the enter key read "ente/r" and the create key of diy "crea/te", and the floating bar of the today page cut "free play" in half. A key label now shrinks to fit its key, and the compact slider bar is at least 48 high and grows with the text size (#408).
 
+- Equations: the mode says tiles, digits and signs, not letters or words
+  The equations mode said "need 6 letters", "the word was" and "a letter that is in the word" in its messages, hints and review. It now says tiles, equation, digit or sign. The classic mode is unchanged.
+
 - Game: the board follows the row being typed
   On a phone the last rows could sit under the tries left, the tips and the hint pill, so a guess was typed almost blind. After a guess, a letter or a change in those lines the board now scrolls just enough to show the row, in every mode, the quartet, the relay race and the first game too. Scrolling by hand still works.
 
