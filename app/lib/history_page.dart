@@ -645,6 +645,7 @@ class _TrendState extends State<_Trend> {
                   key: ValueKey('series-${series.name}'),
                   shown: _shown.contains(series),
                   color: seriesColors(c)[series]!,
+                  style: isColourBlind(c) ? lineStyleOf(series) : null,
                   onTap: () => setState(() {
                     if (!_shown.remove(series)) _shown.add(series);
                   }),
@@ -741,11 +742,16 @@ class _SeriesPill extends StatelessWidget {
     super.key,
     required this.shown,
     required this.color,
+    required this.style,
     required this.onTap,
   });
   final String label;
   final bool shown;
   final Color color;
+
+  /// The line's style, shown beside its name; null with the colour-blind
+  /// setting off.
+  final LineStyle? style;
   final VoidCallback onTap;
 
   @override
@@ -759,6 +765,12 @@ class _SeriesPill extends StatelessWidget {
       fill: tonesOf(context).s2,
       textColor: shown ? color : c.onSurface.withValues(alpha: dimAlpha),
       bold: false,
+      leading: style == null
+          ? null
+          : LineSample(
+              style: style!,
+              color: shown ? color : c.onSurface.withValues(alpha: dimAlpha),
+            ),
     );
   }
 }
@@ -774,7 +786,9 @@ class _Pill extends StatelessWidget {
     required this.fill,
     required this.textColor,
     required this.bold,
+    this.leading,
   });
+  final Widget? leading;
   final String label;
   final double height;
   final bool selected;
@@ -810,14 +824,25 @@ class _Pill extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Center(
                     widthFactor: 1,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: captionSize,
-                        fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-                        color: textColor,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (leading != null) ...[
+                          leading!,
+                          const SizedBox(width: 6),
+                        ],
+                        Text(
+                          label,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: captionSize,
+                            fontWeight: bold
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                            color: textColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

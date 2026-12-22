@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Colour-blind: the trend lines differ in style, not only colour
+  With the setting on, the trend chart in history draws skill solid, luck dashed and risk dotted, and the legend shows each style beside its name. Lone and picked points are a circle, a square and a diamond; the other points are left off so the style stays clear. Nothing changes with the setting off (#340).
+
 - The game header: the rules button is an icon, so the date fits
   The rules button said "rules" beside its icon and pushed the date and tries of the title into a cut-off space. It is now the icon alone, still 48 dp to tap and named "rules" for a screen reader (#426).
 
