@@ -312,7 +312,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// Whether a blind game marks what the counts settle and keeps the player's
   /// colours possible: the colour logic of the game modes.
-  bool get _assist => blind && appState.blindAssist;
+  // (a sender's board with colours shows those, not what this phone would
+  // settle for itself)
+  bool get _assist =>
+      blind &&
+      appState.blindAssist &&
+      !(widget.theirs != null && widget.replayColours.isNotEmpty);
   final metrics = <GuessMetrics>[];
 
   /// The words still possible before each guess, for the post-game analysis.
@@ -518,6 +523,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// Puts the sender's colours on their guesses, both where the colour logic
   /// keeps them and where a game without it does.
   void _colourReplay() {
+    // (with none to put, the pencil holds the player's own: leave it)
+    if (widget.replayColours.isEmpty) return;
     final tiles = <String, dynamic>{};
     for (final (r, row) in widget.replayColours.indexed) {
       if (r >= notes.length || row.length != length) continue;
