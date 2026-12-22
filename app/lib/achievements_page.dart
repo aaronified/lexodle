@@ -775,32 +775,35 @@ class _WholeWords extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       const bold = TextStyle(fontWeight: FontWeight.bold);
+      // (no space between the letters once it shrinks: the scaler leaves that
+      // space as it is, so the word would still not fit)
+      const tight = TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0);
       final scaler = MediaQuery.textScalerOf(context);
-      final style = DefaultTextStyle.of(context).style.merge(bold);
-      var longest = 0.0;
-      for (final word in text.split(' ')) {
-        final painter = TextPainter(
-          text: TextSpan(text: word, style: style),
-          textDirection: Directionality.of(context),
-          textScaler: scaler,
-        )..layout();
-        longest = max(longest, painter.width);
-        painter.dispose();
+      double longest(TextStyle style) {
+        var width = 0.0;
+        for (final word in text.split(' ')) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: word,
+              style: DefaultTextStyle.of(context).style.merge(style),
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+          )..layout();
+          width = max(width, painter.width);
+          painter.dispose();
+        }
+        // (half a pixel to spare for rounding)
+        return width + .5;
       }
-      // (half a pixel to spare for rounding)
-      final fit = longest + .5 > box.maxWidth
-          ? box.maxWidth / (longest + .5)
-          : 1.0;
-      // (the space between letters shrinks too: the scaler leaves it as it is)
+
+      final fits = longest(bold) <= box.maxWidth;
+      final fit = fits ? 1.0 : min(1.0, box.maxWidth / longest(tight));
       return Text(
         text,
         key: ValueKey('name-$id'),
-        style: fit < 1
-            ? bold.copyWith(
-                fontSize: (style.fontSize ?? 14) * fit,
-                letterSpacing: (style.letterSpacing ?? 0) * fit,
-              )
-            : bold,
+        style: fits ? bold : tight,
+        textScaler: fits ? null : TextScaler.linear(scaler.scale(1) * fit),
       );
     },
   );
