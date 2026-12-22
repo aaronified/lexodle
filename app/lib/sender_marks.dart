@@ -1,9 +1,13 @@
+import 'dart:math';
+
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'compare_section.dart' show SenderAvatar, mastermindAnswer;
+import 'equations.dart';
 import 'history.dart';
+import 'logic.dart';
 import 'modes.dart';
 import 'share_link.dart';
 import 'tonal.dart';
@@ -90,6 +94,9 @@ class SenderMarks {
       return null;
     }
     var answers = game.answers;
+    if (game.mode == GameMode.equations) {
+      return _solvedEquation(bank, game.answers.single, words);
+    }
     if (game.mode == GameMode.mastermind) {
       // only a daily's replies can be worked out again; any other mastermind
       // is taken as finished
@@ -105,6 +112,26 @@ class SenderMarks {
       return null;
     }
     return solved;
+  }
+
+  /// The same for an equation, where a commutative variant of the answer also
+  /// wins (see [settledEquation]).
+  static bool? _solvedEquation(
+    WordBank bank,
+    String answer,
+    List<String> words,
+  ) {
+    final plain = bank.language.code == 'en';
+    final before = <String>[];
+    final marks = <List<Mark>>[];
+    for (final w in words) {
+      // guesses past the end of the game
+      if (before.contains(answer)) return null;
+      answer = settledEquation(answer, w, before, marks);
+      marks.add(evaluate(answer, w, plain: plain));
+      before.add(w);
+    }
+    return before.last == answer;
   }
 
   bool get isEmpty => _byRow.isEmpty;
@@ -144,7 +171,11 @@ String markText(List<SenderMark> marks, int tries) {
   return [
     if (solved.isNotEmpty)
       '${names(solved)} finished on try ${solved.first.row + 1}',
-    if (not.isNotEmpty) '${names(not)} did not solve it in $n tries',
+    // (stopped early: a lockdown out of hearts)
+    if (not.isNotEmpty && marks.first.row + 1 < n)
+      '${names(not)} did not solve it, stopped after try ${marks.first.row + 1}'
+    else if (not.isNotEmpty)
+      '${names(not)} did not solve it in $n tries',
   ].join(', ');
 }
 
@@ -158,37 +189,53 @@ class SenderMarkGroup extends StatelessWidget {
     this.size = markSize,
     this.chipFrom = 3,
     this.leftward = false,
+    this.height,
+    this.width,
   });
   final List<SenderMark> marks;
   final int tries, chipFrom;
   final double size;
   final bool leftward;
 
+  /// The area that answers a tap, when bigger than the circle: the row's
+  /// height, and for a single mark in a gap the gap's width.
+  final double? height, width;
+
   @override
   Widget build(BuildContext context) {
     if (marks.isEmpty) return const SizedBox.shrink();
+    final high = max(size, height ?? size);
+    final wide = max(size, width ?? size);
+    Widget area(double w, Widget child) => SizedBox(
+      width: w,
+      height: high,
+      child: Center(child: child),
+    );
     final c = Theme.of(context).colorScheme;
     if (marks.length >= chipFrom) {
       return _Tap(
         key: ValueKey('mark-chip-${marks.first.row}'),
         text: markText(marks, tries),
-        child: Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: tonesOf(context).s2,
-            border: Border.all(color: c.outlineVariant),
-          ),
-          child: Text(
-            '${marks.length}',
-            textScaler: TextScaler.noScaling,
-            style: TextStyle(
-              fontSize: captionSize,
-              height: 1,
-              fontWeight: FontWeight.bold,
-              color: c.onSurface,
+        child: area(
+          wide,
+          Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: tonesOf(context).s2,
+              border: Border.all(color: c.outlineVariant),
+            ),
+            child: Text(
+              '${marks.length}',
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                fontSize: captionSize,
+                height: 1,
+                fontWeight: FontWeight.bold,
+                color: c.onSurface,
+              ),
             ),
           ),
         ),
@@ -197,21 +244,24 @@ class SenderMarkGroup extends StatelessWidget {
     Widget one(SenderMark m) => _Tap(
       key: ValueKey('mark-${m.sender.id}'),
       text: markText([m], tries),
-      child: SenderAvatar(
-        m.sender,
-        size: size,
-        edge: m.solved
-            ? Border.all(color: c.outlineVariant)
-            : Border.all(color: c.error, width: 1.5),
-        halo: c.surface,
-        // an unsolved game: hollow, the initial in red
-        fill: m.solved ? null : c.surface,
-        ink: m.solved ? null : c.error,
+      child: area(
+        marks.length > 1 ? size : wide,
+        SenderAvatar(
+          m.sender,
+          size: size,
+          edge: m.solved
+              ? Border.all(color: c.outlineVariant)
+              : Border.all(color: c.error, width: 1.5),
+          halo: c.surface,
+          // an unsolved game: hollow, the initial in red
+          fill: m.solved ? null : c.surface,
+          ink: m.solved ? null : c.error,
+        ),
       ),
     );
     return SizedBox(
-      width: size + _markStep * (marks.length - 1),
-      height: size,
+      width: marks.length > 1 ? size + _markStep * (marks.length - 1) : wide,
+      height: high,
       child: Stack(
         children: [
           // the first is painted on top
@@ -299,24 +349,27 @@ class GapMarks extends StatelessWidget {
     required this.width,
     required this.marks,
     required this.tries,
+    this.height = MarkTile.squishedHeight,
   });
-  final double width;
+  final double width, height;
   final List<SenderMark> marks;
   final int tries;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     width: width,
-    height: MarkTile.squishedHeight,
+    height: height,
     child: OverflowBox(
       minHeight: 0,
-      maxHeight: gapMarkSize,
+      maxHeight: max(height, gapMarkSize),
       child: Center(
         child: SenderMarkGroup(
           marks,
           tries: tries,
           size: gapMarkSize,
           chipFrom: 2,
+          width: width,
+          height: height,
         ),
       ),
     ),

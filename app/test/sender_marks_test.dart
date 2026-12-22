@@ -107,7 +107,9 @@ void main() {
       sender('aaaa', 'maya', ['slate', 'pound', 'moist', 'crane']),
     ]);
     final m = tester.getRect(mark('aaaa'));
-    expect(m.size, const Size(20, 20));
+    // the whole height of the row answers a tap
+    expect(m.width, 20);
+    expect(m.height, tile(tester, 3, 4).height);
     expect(m.left, greaterThan(tile(tester, 3, 4).right));
     expect(m.center.dy, closeTo(tile(tester, 3, 4).center.dy, .5));
     expect(m.right, lessThanOrEqualTo(360));
@@ -148,7 +150,7 @@ void main() {
       'guesses have no mark', (tester) async {
     final bank = await english(tester);
     await show(tester, bank, [
-      sender('aaaa', 'maya', ['slate', 'pound']),
+      sender('aaaa', 'maya', List.filled(6, 'slate')),
       sender('bbbb', 'jo', const []),
       sender('cccc', 'al', ['zzzzz']),
       sender('dddd', 'bo', ['cranes']),
@@ -165,6 +167,8 @@ void main() {
     final edge = (box.decoration! as BoxDecoration).border! as Border;
     final c = Theme.of(tester.element(mark('aaaa'))).colorScheme;
     expect(edge.top.color, c.error);
+    await tester.ensureVisible(mark('aaaa'));
+    await tester.pumpAndSettle();
     await tester.tap(mark('aaaa'));
     await tester.pumpAndSettle();
     expect(find.text('maya did not solve it in 6 tries'), findsOneWidget);
@@ -213,9 +217,10 @@ void main() {
     final right = tester.getRect(find.byKey(const ValueKey('board-caption-1')));
     for (final e in mark('aaaa').evaluate()) {
       final r = tester.getRect(find.byElementPredicate((x) => x == e));
-      expect(r.width, 17);
+      // the whole gap answers a tap
+      expect(r.width, greaterThanOrEqualTo(24));
       expect(r.left, greaterThan(left.left));
-      expect(r.right, lessThan(right.left));
+      expect(r.right, lessThanOrEqualTo(right.left));
     }
     expect(tester.takeException(), isNull);
     await tester.tap(mark('aaaa').first);
@@ -309,5 +314,17 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(mark('aaaa'), findsOneWidget);
+  });
+
+  test('a lockdown that stopped early says the try it stopped after', () {
+    final s = LinkSender(name: 'maya', id: 'k3x7', guesses: const ['slate']);
+    expect(
+      markText([SenderMark(s, 'maya', 2, solved: false)], 6),
+      'maya did not solve it, stopped after try 3',
+    );
+    expect(
+      markText([SenderMark(s, 'maya', 5, solved: false)], 6),
+      'maya did not solve it in 6 tries',
+    );
   });
 }

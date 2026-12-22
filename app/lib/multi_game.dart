@@ -1423,7 +1423,14 @@ class _MultiGamePageState extends State<MultiGamePage>
             mainAxisSize: MainAxisSize.min,
             children: [
               dim(row),
-              GapMarks(width: markGap, marks: _marks.at(r), tries: tries),
+              GapMarks(
+                width: markGap,
+                height: appState.squish && r != game.guesses.length
+                    ? MarkTile.squishedHeight
+                    : tile,
+                marks: _marks.at(r),
+                tries: tries,
+              ),
             ],
           );
     Widget rowAt(int r) {

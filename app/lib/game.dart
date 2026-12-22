@@ -1682,6 +1682,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                   _marksAt(r),
                   tries: tries,
                   chipFrom: blind ? 2 : 3,
+                  height: tile,
                 ),
                 child: row,
               )
@@ -2027,6 +2028,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                         _marksAt(r),
                         tries: tries,
                         leftward: true,
+                        height: tile,
                       ),
                     ),
                   ),
