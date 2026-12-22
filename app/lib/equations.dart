@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import 'analysis_worker.dart' show warmOpening;
+import 'l10n/tr.dart';
 import 'logic.dart' show Mark, evaluate;
 import 'modes.dart' show GameMode;
 import 'words.dart';
@@ -102,13 +103,13 @@ bool equationsNewlyInUse(
 /// keeps: a lone 0 is not allowed).
 String? equationProblem(String s) {
   final sides = s.split('=');
-  if (sides.length != 2) return 'needs exactly one =';
+  if (sides.length != 2) return tr.reviewEqOneEquals;
   final (left, right) = (sides[0], sides[1]);
   if (!RegExp(r'^[1-9]\d*$|^0$').hasMatch(right)) {
-    return 'the right of = is one number';
+    return tr.reviewEqRightNumber;
   }
   final tokens = RegExp(r'\d+|[-+*/]').allMatches(left).map((m) => m[0]!);
-  if (tokens.join() != left || left.isEmpty) return 'check the signs';
+  if (tokens.join() != left || left.isEmpty) return tr.reviewEqSigns;
   final list = tokens.toList();
   final shape =
       list.length.isOdd &&
@@ -116,17 +117,17 @@ String? equationProblem(String s) {
         for (final (i, t) in list.indexed)
           i.isEven == RegExp(r'^\d').hasMatch(t),
       ].every((b) => b);
-  if (!shape) return 'check the signs';
-  if (list.length < 3) return 'needs a sum on the left';
+  if (!shape) return tr.reviewEqSigns;
+  if (list.length < 3) return tr.reviewEqSum;
   if (list.any(
     (t) => RegExp(r'^\d').hasMatch(t) && t.length > 1 && t[0] == '0',
   )) {
-    return 'no number starts with 0';
+    return tr.reviewEqZeroStart;
   }
   final v = _value(list);
-  if (v == null) return 'no dividing by 0';
-  if (v.$1 != int.parse(right) * v.$2) return 'both sides must be equal';
-  if (list.contains('0') || right == '0') return 'a lone 0 is not allowed';
+  if (v == null) return tr.reviewEqDivZero;
+  if (v.$1 != int.parse(right) * v.$2) return tr.reviewEqEqual;
+  if (list.contains('0') || right == '0') return tr.reviewEqLoneZero;
   return null;
 }
 

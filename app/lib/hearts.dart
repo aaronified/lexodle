@@ -2,11 +2,11 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'l10n/tr.dart';
 import 'motion.dart';
 
 import 'modes.dart';
 import 'ui.dart';
-import 'l10n/tr.dart';
 
 /// What a word that is not in the list costs in lockdown, said the same way in
 /// the game and in its lesson.

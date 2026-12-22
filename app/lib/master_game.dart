@@ -6,11 +6,11 @@ import 'analysis_worker.dart';
 import 'app_log.dart';
 import 'blind_pencil.dart';
 import 'calc_dialog.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'review_plots.dart' show Outcome;
 import 'words.dart';
-import 'l10n/tr.dart';
 
 /// The kinds of game how-to-master is played in.
 enum MasterKind { classic, blind, mastermind }
@@ -166,7 +166,7 @@ class MasterGame extends ChangeNotifier {
     if (done) return null;
     if (typed.length < length) return tr.learnWordHasLetters(length);
     final word = typed;
-    if (!guessable.contains(word)) return tr.learnNotInWords;
+    if (!guessable.contains(word)) return tr.gameNotInWordList;
     final before = pool;
     final marks = adversary
         ? mastermindReply(before, word, _rng)

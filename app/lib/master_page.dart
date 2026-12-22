@@ -8,6 +8,7 @@ import 'app_log.dart';
 import 'calc_dialog.dart';
 import 'key_why.dart';
 import 'keyboard.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'master_game.dart';
@@ -15,7 +16,6 @@ import 'modes.dart';
 import 'swipe_clear.dart';
 import 'ui.dart';
 import 'words.dart';
-import 'l10n/tr.dart';
 
 /// How to master, a screen of learn: a real game (classic, blind or mastermind)
 /// with the numbers behind every step one tap away: the words that fit, the

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'l10n/tr.dart';
 import 'motion.dart';
 
 import 'logic.dart';
@@ -21,7 +22,7 @@ class SplitPlot extends StatefulWidget {
     this.highlight,
     this.onUse,
     this.label,
-    this.idle = 'use it, then tap its tiles to see where the game puts you',
+    this.idle,
   });
 
   final String word;
@@ -32,7 +33,9 @@ class SplitPlot extends StatefulWidget {
   final int? highlight;
   final int length;
   final VoidCallback? onUse;
-  final String idle;
+
+  /// The line when nothing is lit; null for the one about the tiles.
+  final String? idle;
 
   /// Says in words which colouring a group is, in place of the row of coloured
   /// squares (for the blind counts, whose groups are not colours).
@@ -110,8 +113,7 @@ class _SplitPlotState extends State<SplitPlot> {
     final hl = widget.highlight;
     final lit = _indexOfHighlight();
     final litCount = lit < 0 ? 0 : groups[lit].$2;
-    final ifShown =
-        '$litCount ${litCount == 1 ? 'word' : 'words'} if the game shows this';
+    final ifShown = tr.reviewIfShows(litCount);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -136,10 +138,10 @@ class _SplitPlotState extends State<SplitPlot> {
                         ),
                       ),
                       TextSpan(
-                        text:
-                            ' · ${groups.length} '
-                            '${groups.length == 1 ? 'group' : 'groups'} · '
-                            '${widget.average.toStringAsFixed(1)} left on average',
+                        text: tr.reviewSplitSummary(
+                          groups.length,
+                          widget.average.toStringAsFixed(1),
+                        ),
                       ),
                     ],
                   ),
@@ -164,7 +166,7 @@ class _SplitPlotState extends State<SplitPlot> {
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
-                  child: const Text('use'),
+                  child: Text(tr.reviewUse),
                 ),
               ],
             ],
@@ -211,7 +213,7 @@ class _SplitPlotState extends State<SplitPlot> {
               alignment: Alignment.centerLeft,
               child: hl == null
                   ? Text(
-                      widget.idle,
+                      widget.idle ?? tr.reviewTilesIdle,
                       style: TextStyle(fontSize: captionSize, color: dim),
                     )
                   : widget.label != null
@@ -239,9 +241,7 @@ class _SplitPlotState extends State<SplitPlot> {
           ),
           const SizedBox(height: 6),
           Text(
-            'each bar is the words left for one '
-            '${widget.label != null ? 'pair of counts' : 'colouring'}, not the '
-            'bits of information that the review plots.',
+            widget.label != null ? tr.reviewBarCounts : tr.reviewBarColouring,
             style: TextStyle(fontSize: captionSize, color: dim),
           ),
         ],

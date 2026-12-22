@@ -6,6 +6,7 @@ import 'app_log.dart';
 import 'guess_input.dart';
 import 'haptics.dart';
 import 'keyboard.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'solver_gate.dart';
@@ -294,14 +295,14 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
       Haptics.fire(Haptic.reject);
       setState(
         () => message = input.hasBlank
-            ? 'fill the blanks'
-            : 'need $length letters',
+            ? tr.gameFillBlanks
+            : tr.gameNeedLetters(length),
       );
       return;
     }
     if (green + yellow > length) {
       Haptics.fire(Haptic.reject);
-      setState(() => message = 'the counts add up to more than $length');
+      setState(() => message = tr.reviewCountsOver(length));
       return;
     }
     history.add((input.word, green, yellow));
@@ -355,7 +356,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
                       children: [
                         if (history.isEmpty)
                           Text(
-                            'type a guess, tap its counts to match the game',
+                            tr.reviewTypeCounts,
                             style: TextStyle(
                               fontSize: captionSize,
                               color: c.onSurface.withValues(alpha: dimAlpha),
@@ -447,13 +448,13 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
                           children: [
                             OutlinedButton(
                               onPressed: history.isEmpty ? null : _undo,
-                              child: const Text('undo'),
+                              child: Text(tr.reviewUndo),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: FilledButton(
                                 onPressed: _add,
-                                child: const Text('add guess'),
+                                child: Text(tr.reviewAddGuess),
                               ),
                             ),
                           ],
@@ -470,7 +471,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
                     onCursor: _move,
                     onEnter: _add,
                     onBack: _back,
-                    enterLabel: 'add',
+                    enterLabel: tr.reviewAdd,
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -507,7 +508,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
 
   String _label(int code) {
     final g = code ~/ (length + 1), y = code % (length + 1);
-    return '$g in place · $y elsewhere';
+    return tr.reviewInPlace(g, y);
   }
 
   Widget _result(ColorScheme c) {
@@ -517,19 +518,18 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
     if (_stopped) return const SolverGateNote();
     if (n == 0) {
       return Text(
-        'no word matches. check the counts or the list.',
+        tr.reviewNoWordCounts,
         style: TextStyle(color: c.error, fontSize: 13),
       );
     }
     if (n == 1) {
       return Text(
-        'the only word that fits: ${eligible.first}',
+        tr.reviewOnlyWord(eligible.first),
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       );
     }
     final line = Caption(
-      '$n words fit · '
-      '${left > 0 ? '$left ${left == 1 ? 'try' : 'tries'} left' : 'out of tries'}',
+      '${tr.reviewWordsFit(n)} · ${tr.reviewTriesLeft(max(left, 0))}',
     );
     if (busy || alts.isEmpty) {
       return Column(
@@ -537,7 +537,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
         children: [
           line,
           const SizedBox(height: 10),
-          const Caption('working out the best guesses…'),
+          Caption(tr.reviewWorkingBest),
         ],
       );
     }
@@ -556,7 +556,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
       );
     } else if (typed != null) {
       plot = Text(
-        '$typed is not in the word list',
+        tr.reviewNotInWords(typed),
         style: TextStyle(fontSize: captionSize, color: dim),
       );
     } else {
@@ -568,7 +568,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
         average: avg,
         length: length,
         label: _label,
-        idle: 'use it, then tap its counts to see where the game puts you',
+        idle: tr.reviewCountsIdle,
         onUse: () => _use(word),
       );
     }
@@ -577,7 +577,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
       children: [
         line,
         const SizedBox(height: 12),
-        const Caption('alternatives'),
+        Caption(tr.reviewAlternatives),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,
@@ -628,7 +628,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
               ),
             ),
             Text(
-              '${r.expected.toStringAsFixed(1)} left',
+              tr.reviewValueLeft(r.expected.toStringAsFixed(1)),
               style: TextStyle(
                 fontSize: captionSize,
                 color: c.onSurface.withValues(alpha: dimAlpha),

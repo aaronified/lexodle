@@ -7,6 +7,7 @@ import 'equations.dart';
 import 'guess_input.dart';
 import 'haptics.dart';
 import 'keyboard.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'solver_gate.dart';
@@ -184,8 +185,9 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
     if (!input.complete) {
       Haptics.fire(Haptic.reject);
       setState(
-        () =>
-            message = input.hasBlank ? 'fill the blanks' : 'need $length tiles',
+        () => message = input.hasBlank
+            ? tr.gameFillBlanks
+            : tr.gameNeedTiles(length),
       );
       return;
     }
@@ -242,7 +244,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
                       children: [
                         if (history.isEmpty)
                           Text(
-                            'type a guess, tap its tiles to match the game',
+                            tr.reviewTypeTiles,
                             style: TextStyle(
                               fontSize: captionSize,
                               color: c.onSurface.withValues(alpha: dimAlpha),
@@ -314,13 +316,13 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
                           children: [
                             OutlinedButton(
                               onPressed: history.isEmpty ? null : _undo,
-                              child: const Text('undo'),
+                              child: Text(tr.reviewUndo),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: FilledButton(
                                 onPressed: _add,
-                                child: const Text('add guess'),
+                                child: Text(tr.reviewAddGuess),
                               ),
                             ),
                           ],
@@ -338,7 +340,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
                     onCursor: _move,
                     onEnter: _add,
                     onBack: _back,
-                    enterLabel: 'add',
+                    enterLabel: tr.reviewAdd,
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -369,19 +371,18 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
     if (_stopped) return const SolverGateNote();
     if (n == 0) {
       return Text(
-        'no equation matches. check the colours.',
+        tr.reviewNoEquation,
         style: TextStyle(color: c.error, fontSize: 13),
       );
     }
     if (n == 1) {
       return Text(
-        'the only equation that fits: ${_face(eligible.first)}',
+        tr.reviewOnlyEquation(_face(eligible.first)),
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       );
     }
     final line = Caption(
-      '$n ${n == 1 ? 'equation fits' : 'equations fit'} · '
-      '${left > 0 ? '$left ${left == 1 ? 'try' : 'tries'} left' : 'out of tries'}',
+      '${tr.reviewEquationsFit(n)} · ${tr.reviewTriesLeft(max(left, 0))}',
     );
     if (busy || alts.isEmpty) {
       return Column(
@@ -389,7 +390,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
         children: [
           line,
           const SizedBox(height: 10),
-          const Caption('working out the best guesses…'),
+          Caption(tr.reviewWorkingBest),
         ],
       );
     }
@@ -408,7 +409,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
         );
       } else if (typed != null) {
         plot = Text(
-          '${_face(typed)} is not in the equation list',
+          tr.reviewNotInEquations(_face(typed)),
           style: TextStyle(fontSize: captionSize, color: dim),
         );
       } else {
@@ -431,7 +432,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
       children: [
         line,
         const SizedBox(height: 12),
-        const Caption('alternatives'),
+        Caption(tr.reviewAlternatives),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,
@@ -485,7 +486,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
                 ),
               ),
               Text(
-                '${r.expected.toStringAsFixed(1)} left',
+                tr.reviewValueLeft(r.expected.toStringAsFixed(1)),
                 style: TextStyle(
                   fontSize: captionSize,
                   color: c.onSurface.withValues(alpha: dimAlpha),

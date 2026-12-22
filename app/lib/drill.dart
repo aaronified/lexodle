@@ -3,13 +3,13 @@ import 'dart:math';
 import 'analysis_worker.dart';
 import 'closing.dart';
 import 'drill_calc.dart';
+import 'l10n/tr.dart';
 import 'learn_log.dart';
 import 'learn_styles.dart';
 import 'learn_text.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'words.dart';
-import 'l10n/tr.dart';
 
 export 'learn_log.dart' show drillRoundLength;
 

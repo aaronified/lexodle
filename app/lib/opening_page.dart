@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'calc_dialog.dart';
 import 'drill_calc.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
 
@@ -17,7 +18,6 @@ import 'ui.dart';
 import 'tonal.dart';
 import 'ui_kit.dart';
 import 'words.dart';
-import 'l10n/tr.dart';
 import 'learn_text.dart' show countOf, thingKey;
 
 /// How many of the likeliest replies a level lists.

@@ -1145,7 +1145,7 @@
   "@homeSavedCount": {
     "placeholders": {
       "n": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },

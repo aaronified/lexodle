@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'drill.dart';
 import 'drill_calc.dart';
 import 'earned_rows.dart';
+import 'l10n/tr.dart';
 import 'learn_log.dart';
 import 'learn_text.dart';
 import 'logic.dart';
@@ -16,7 +17,6 @@ import 'store.dart' show Achievement;
 import 'typing_keys.dart';
 import 'ui.dart';
 import 'words.dart';
-import 'l10n/tr.dart';
 
 /// Choose the best, or (with [LearnKind.closing]) the endgame: which of four
 /// guesses is most likely to win in the tries left:
