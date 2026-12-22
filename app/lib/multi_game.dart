@@ -12,6 +12,7 @@ import 'daily_intro.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
 import 'screen_awake.dart';
+import 'gesture_tip_line.dart';
 import 'gesture_tips.dart';
 import 'guess_input.dart';
 import 'help.dart';
@@ -706,7 +707,10 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (_over) return;
     setState(() {
       // a second tap on a tile locks its letter, or lets it go
-      if (input.tap(i)) Haptics.lockToggled(locked: input.isLocked(i));
+      if (input.tap(i)) {
+        Haptics.lockToggled(locked: input.isLocked(i));
+        appState.gestureUsed(Gesture.lockTile);
+      }
     });
     _save();
   }
@@ -1128,10 +1132,16 @@ class _MultiGamePageState extends State<MultiGamePage>
       child: Scaffold(
         appBar: AppBar(
           actions: [
-            ModeHelpButton(
-              mode: mode,
-              daily: _daily != null && _daily.date.isNotEmpty,
-            ),
+            // the rules while playing; once the end sheet is up, its share in
+            // their place (both do not fit a small phone, #300). A game with
+            // nothing to share keeps the rules
+            if (_over && !_flip.running && _shareLink != null)
+              HeaderShareButton(onTap: _share)
+            else
+              ModeHelpButton(
+                mode: mode,
+                daily: _daily != null && _daily.date.isNotEmpty,
+              ),
           ],
           // the people who sent this game by link (#284)
           bottom: _senders.isEmpty
@@ -1390,8 +1400,15 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// A swipe from right to left over [row], when it is the one being typed
   /// ([typing]), erases it.
-  Widget _swipeClear(bool typing, Widget row) =>
-      SwipeClear(onClear: typing ? _clearRow : null, child: row);
+  Widget _swipeClear(bool typing, Widget row) => SwipeClear(
+    onClear: typing
+        ? () {
+            _clearRow();
+            appState.gestureUsed(Gesture.swipeClear);
+          }
+        : null,
+    child: row,
+  );
 
   Widget _tile(
     ColorScheme c,
@@ -1456,6 +1473,21 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// Whether the tray of hints is open in place of the pills and the keyboard.
   bool get _trayOpen => _hintable && _hintFor != null && _tray;
 
+  /// The gestures this game offers now, for the tip under the tries left (see
+  /// GamePage's): the greens lock once a board in play has one, the hints once
+  /// they can be bought.
+  Set<Gesture> get _gesturesHere => {
+    Gesture.lockTile,
+    if ([
+      for (var b = 0; b < game.boards.length; b++)
+        if (game.isLive(b)) ...game.boards[b].marks,
+    ].any((row) => row.contains(Mark.correct)))
+      Gesture.lockGreens,
+    Gesture.swipeClear,
+    Gesture.spaceDrag,
+    if (_hintable && _hintFor != null) Gesture.holdHint,
+  };
+
   /// What floats over the foot of the boards: the hints bought, the status and
   /// the pills (see [BoardFloat]).
   Widget _floating(ColorScheme c) {
@@ -1505,7 +1537,13 @@ class _MultiGamePageState extends State<MultiGamePage>
                 ),
               ),
             ),
-      status: _status(c),
+      status: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _status(c),
+          GestureTipLine(available: _gesturesHere),
+        ],
+      ),
       pills: Row(
         children: [
           TimerPill(_timer, limit: widget.limit),
@@ -1625,6 +1663,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         showToast(context, 'not enough lex');
         return;
       }
+      appState.gestureUsed(Gesture.holdHint);
       setState(() {
         _picks.add(pick);
         _save();
@@ -1720,7 +1759,11 @@ class _MultiGamePageState extends State<MultiGamePage>
         : _keysSoFar(_quadBefore, _quadMarks),
     onLetter: _type,
     onBlank: () => _type(GuessInput.blank),
-    onCursor: _move,
+    // a drag along the space key: the cursor moves, and the gesture is used
+    onCursor: (by) {
+      _move(by);
+      appState.gestureUsed(Gesture.spaceDrag);
+    },
     onEnter: _submit,
     onBack: _back,
   );
