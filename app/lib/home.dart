@@ -18,6 +18,7 @@ import 'store.dart' show Achievement, achievements;
 import 'ui.dart';
 import 'update_check.dart' show appVersion;
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// The height of the play button, the buttons beside it and the menu buttons.
 const _buttonHeight = 52.0;
@@ -108,18 +109,18 @@ class _HomePageState extends State<HomePage> {
     if (!e.over) {
       return '${e.guesses.length}/${dailyTriesOf(mode)}';
     }
-    return e.won! ? 'solved in ${e.guesses.length}' : 'missed';
+    return e.won! ? tr.gameSolvedIn(e.guesses.length) : tr.homeMissed;
   }
 
   /// "daily", with the status in a smaller font under it so a long status
   /// never wraps the button label onto three rows.
   Widget _dailyChild(String lang) {
     final status = _dailyStatus(lang);
-    if (status == null) return const Text('daily');
+    if (status == null) return Text(tr.homeDaily);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('daily'),
+        Text(tr.homeDaily),
         Text(
           status,
           style: const TextStyle(fontSize: captionSize, height: 1.1),
@@ -258,41 +259,28 @@ class _HomePageState extends State<HomePage> {
   ) {
     String sentence(Draw d, GameMode m) => switch (d) {
       Draw.sigmoid =>
-        m == GameMode.themed
-            ? 'the best known places are about equally likely, then fewer and '
-                  'fewer.'
-            : 'the commonest words are about equally likely, then fewer and '
-                  'fewer. the daily always draws this way.',
+        m == GameMode.themed ? tr.homeSayPlaceSigmoid : tr.homeSayWordSigmoid,
       Draw.equal =>
-        m == GameMode.themed
-            ? 'every place of the length is equally likely.'
-            : 'every word of the length is equally likely. the daily draws by '
-                  'the curve.',
-      Draw.frequency =>
-        'common words come up more often. the daily draws by the curve.',
+        m == GameMode.themed ? tr.homeSayPlaceEqual : tr.homeSayWordEqual,
+      Draw.frequency => tr.homeSayFrequency,
     };
     if (mode == GameMode.equations) {
-      const t =
-          'every equation of the length is equally likely, daily or not: '
-          'there is nothing to choose.';
       return (
-        label: 'equation draw · every equation',
+        label: tr.homeEquationDraw,
         count: 1,
         at: 0,
-        next: () => t,
+        next: () => tr.homeSayEquations,
       );
     }
     if (mode == GameMode.mastermind) {
       final largest = appState.mastermindLargest;
       String go() {
         appState.setup(mastermindLargest: !largest);
-        return !largest
-            ? 'every reply keeps the most words, with no chance in it.'
-            : 'a reply is drawn at random, the pools with more words likelier.';
+        return !largest ? tr.homeSayLargest : tr.homeSayRandom;
       }
 
       return (
-        label: 'pool · ${largest ? 'largest' : 'random'}',
+        label: largest ? tr.homePoolOfLargest : tr.homePoolOfRandom,
         count: 2,
         at: largest ? 1 : 0,
         next: go,
@@ -310,9 +298,13 @@ class _HomePageState extends State<HomePage> {
     }
 
     return (
-      label:
-          '${mode == GameMode.themed ? 'place' : 'word'} draw · '
-          '${options[at].label.replaceAll('every word', mode == GameMode.themed ? 'every place' : 'every word')}',
+      label: mode == GameMode.themed
+          ? tr.homePlaceDrawOf(
+              options[at] == Draw.equal
+                  ? tr.homeDrawEveryPlace
+                  : options[at].label,
+            )
+          : tr.homeWordDrawOf(options[at].label),
       count: options.length,
       at: at,
       next: go,
@@ -344,7 +336,7 @@ class _HomePageState extends State<HomePage> {
                 padding: EdgeInsets.zero,
               ),
               onPressed: () => Navigator.pushNamed(context, Routes.play),
-              child: const Text('play'),
+              child: Text(tr.homePlay),
             ),
           ),
           if (appState.mode.hasDaily) ...[
@@ -417,10 +409,10 @@ class _HomePageState extends State<HomePage> {
   String _wordsLabel() {
     try {
       final n = appState.savedWords.length;
-      return n > 0 ? 'my words  $n' : 'my words';
+      return n > 0 ? tr.homeMyWordsCount(n) : tr.homeMyWords;
     } catch (e) {
       appLog.w('home', 'could not count my words: ${e.runtimeType}');
-      return 'my words';
+      return tr.homeMyWords;
     }
   }
 
@@ -462,7 +454,7 @@ class _HomePageState extends State<HomePage> {
           child: OutlinedButton(
             key: const ValueKey('history-button'),
             onPressed: () => Navigator.pushNamed(context, Routes.history),
-            child: const Text('history'),
+            child: Text(tr.homeHistory),
           ),
         ),
       ),
@@ -543,7 +535,7 @@ class _HomePageState extends State<HomePage> {
                                           ),
                                           // settings, with about inside it
                                           IconButton(
-                                            tooltip: 'settings',
+                                            tooltip: tr.settingsTitle,
                                             constraints: const BoxConstraints(
                                               minWidth: 48,
                                               minHeight: 48,
@@ -551,7 +543,7 @@ class _HomePageState extends State<HomePage> {
                                             // the app's own icon set, like the
                                             // buttons below
                                             icon: Semantics(
-                                              label: 'settings',
+                                              label: tr.settingsTitle,
                                               child: TablerIcon(
                                                 'settings',
                                                 size: 28,
@@ -564,9 +556,7 @@ class _HomePageState extends State<HomePage> {
                                         ],
                                       ),
                                       const SizedBox(height: 6),
-                                      const Caption(
-                                        'a word game, in many tongues',
-                                      ),
+                                      Caption(tr.homeTagline),
                                       const SizedBox(height: 28),
                                       // the card says what it is (a flag and a
                                       // name), so it has no header
@@ -582,7 +572,10 @@ class _HomePageState extends State<HomePage> {
                                       const Divider(),
                                       const SizedBox(height: 12),
                                       _menuButton(
-                                        'achievements  $unlocked/${achievementCount()}',
+                                        tr.homeAchievementsCount(
+                                          unlocked,
+                                          achievementCount(),
+                                        ),
                                         Routes.achievements,
                                         key: const ValueKey(
                                           'achievements-button',
@@ -607,9 +600,7 @@ class _HomePageState extends State<HomePage> {
                                                       context,
                                                       Routes.howTo,
                                                     ),
-                                                child: const Text(
-                                                  'how to play',
-                                                ),
+                                                child: Text(tr.helpHowToPlay),
                                               ),
                                             ),
                                           ),

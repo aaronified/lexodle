@@ -27,6 +27,7 @@ import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// How many games the list shows at first, and how many more each press adds.
 /// There can be thousands, so the rest are loaded as they are asked for.
@@ -126,7 +127,7 @@ class _HistoryPageState extends State<HistoryPage> {
     final c = Theme.of(context).colorScheme;
     return SheetLanguageScope(
       child: PageSheet(
-        title: 'history',
+        title: tr.homeHistory,
         child: ListenableBuilder(
           listenable: Listenable.merge([appState, sheetLanguage]),
           builder: (context, _) {
@@ -192,15 +193,10 @@ class _HistoryPageState extends State<HistoryPage> {
                           if (_total > 0)
                             Padding(
                               padding: const EdgeInsets.fromLTRB(2, 28, 2, 0),
-                              child: Caption(
-                                'scoring $_done of $_total older games '
-                                'again with the current maths…',
-                              ),
+                              child: Caption(tr.homeRescoring(_done, _total)),
                             ),
                           SectionLabel(
-                            total == 0
-                                ? 'no games yet'
-                                : 'your games, newest first',
+                            total == 0 ? tr.homeNoGamesYet : tr.homeYourGames,
                             first: _total > 0,
                           ),
                           Padding(
@@ -219,8 +215,7 @@ class _HistoryPageState extends State<HistoryPage> {
                                   Padding(
                                     padding: const EdgeInsets.only(top: 12),
                                     child: Text(
-                                      'finish a game and it will be here, to '
-                                      'look back on step by step.',
+                                      tr.homeFinishAGame,
                                       style: TextStyle(
                                         fontSize: 13,
                                         color: c.onSurface.withValues(
@@ -264,7 +259,7 @@ class _HistoryPageState extends State<HistoryPage> {
                           key: const ValueKey('load-more'),
                           onPressed: () =>
                               setState(() => _shown += historyPageSize),
-                          child: Text('load $next more · $more left'),
+                          child: Text(tr.homeLoadMore(next, more)),
                         ),
                       ),
                     );
@@ -336,18 +331,28 @@ class _Overall extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Caption(mode == null ? 'overall' : 'overall · ${mode!.label}'),
+          Caption(
+            mode == null ? tr.homeOverall : tr.homeOverallMode(mode!.label),
+          ),
           const SizedBox(height: 12),
-          StatsStrip(keyPrefix: 'overall', [
-            ('${s.games}', 'games', null),
-            (s.games == 0 ? '–' : '${s.winRate.round()}%', 'won', null),
-            (whole(s.scored == 0 ? null : s.skill), 'skill', skillColor(c)),
-            (whole(s.risk), 'risk', riskColor(c)),
-          ]),
+          StatsStrip(
+            keyPrefix: 'overall',
+            ids: const ['games', 'won', 'skill', 'risk'],
+            [
+              ('${s.games}', tr.homeGames, null),
+              (s.games == 0 ? '–' : '${s.winRate.round()}%', tr.homeWon, null),
+              (
+                whole(s.scored == 0 ? null : s.skill),
+                tr.gameSkill,
+                skillColor(c),
+              ),
+              (whole(s.risk), tr.gameRisk, riskColor(c)),
+            ],
+          ),
           const SizedBox(height: 8),
           s.games == 0 || top == null
               ? Text(
-                  'nothing to add up yet',
+                  tr.homeNothingToAdd,
                   key: const ValueKey('overall-line'),
                   style: dim,
                 )
@@ -356,13 +361,17 @@ class _Overall extends StatelessWidget {
                     children: [
                       metricSpan(
                         c,
-                        'luck ${s.scored == 0 ? '–' : luckText(s.luck)}',
+                        tr.gameLuckValue(
+                          s.scored == 0 ? '–' : luckText(s.luck),
+                        ),
                         'luck',
                       ),
                       TextSpan(
-                        text:
-                            ' · ${s.meanTries == null ? '–' : s.meanTries!.toStringAsFixed(1)}'
-                            ' guesses · ',
+                        text: tr.homeGuessesMean(
+                          s.meanTries == null
+                              ? '–'
+                              : s.meanTries!.toStringAsFixed(1),
+                        ),
                       ),
                       WidgetSpan(
                         alignment: PlaceholderAlignment.middle,
@@ -382,9 +391,7 @@ class _Overall extends StatelessWidget {
           if (s.stale > 0) ...[
             const SizedBox(height: 4),
             Text(
-              '${s.stale} ${s.stale == 1 ? 'game' : 'games'} saved under '
-              'older maths ${s.stale == 1 ? 'is' : 'are'} left out of skill, '
-              'luck and risk until scored again',
+              tr.homeStale(s.stale),
               key: const ValueKey('overall-stale'),
               style: dim,
             ),
@@ -425,10 +432,10 @@ class _PlaystyleRow extends StatelessWidget {
                 : behaviourColor(c, p.early.label),
           ),
           title: Text(
-            p?.name ?? 'not rated yet',
+            p?.name ?? tr.homeNotRated,
             key: const ValueKey('playstyle-row-name'),
           ),
-          subtitle: const Text('your playstyle'),
+          subtitle: Text(tr.homeYourPlaystyle),
           onTap: () {
             try {
               Navigator.pushNamed(context, Routes.playstyle);
@@ -441,6 +448,13 @@ class _PlaystyleRow extends StatelessWidget {
     );
   }
 }
+
+/// A line's name as shown; its [PeriodSeries.label] stays the colour's id.
+String _seriesName(PeriodSeries s) => switch (s) {
+  PeriodSeries.skill => tr.gameSkill,
+  PeriodSeries.luck => tr.gameLuck,
+  PeriodSeries.risk => tr.gameRisk,
+};
 
 /// The range of the trend plot.
 enum _Range { days, weeks, months }
@@ -566,7 +580,6 @@ class _TrendState extends State<_Trend> {
     final periods = _periodsNow();
     final sel = (_picked ?? periods.length - 1).clamp(0, periods.length - 1);
     final p = periods[sel];
-    final unit = _range.name.substring(0, _range.name.length - 1);
     final dim = TextStyle(
       fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
@@ -584,7 +597,7 @@ class _TrendState extends State<_Trend> {
         if (before == null) continue;
         final d = (now - before).round();
         changes[series] = d == 0
-            ? 'no change'
+            ? tr.homeNoChange
             : '${d > 0 ? '+' : '−'}${d.abs()}'
                   '${series == PeriodSeries.luck ? '%' : ''}';
         break;
@@ -600,11 +613,21 @@ class _TrendState extends State<_Trend> {
         children: [
           Row(
             children: [
-              Expanded(child: Caption('the last ${periods.length} ${unit}s')),
+              Expanded(
+                child: Caption(switch (_range) {
+                  _Range.days => tr.homeLastDays(periods.length),
+                  _Range.weeks => tr.homeLastWeeks(periods.length),
+                  _Range.months => tr.homeLastMonths(periods.length),
+                }),
+              ),
               for (final (i, r) in _Range.values.indexed) ...[
                 if (i > 0) const SizedBox(width: 4),
                 _RangePill(
-                  r.name,
+                  switch (r) {
+                    _Range.days => tr.homeDays,
+                    _Range.weeks => tr.homeWeeks,
+                    _Range.months => tr.homeMonths,
+                  },
                   selected: _range == r,
                   onTap: () => _setRange(r),
                 ),
@@ -627,7 +650,7 @@ class _TrendState extends State<_Trend> {
                 style: dim.copyWith(fontSize: captionSize),
               ),
               const Spacer(),
-              Text('now', style: dim.copyWith(fontSize: captionSize)),
+              Text(tr.homeNow, style: dim.copyWith(fontSize: captionSize)),
             ],
           ),
           const SizedBox(height: 10),
@@ -639,8 +662,8 @@ class _TrendState extends State<_Trend> {
               for (final series in PeriodSeries.values)
                 _SeriesPill(
                   switch (series) {
-                    PeriodSeries.luck => 'luck (50 = 0%)',
-                    _ => series.label,
+                    PeriodSeries.luck => tr.homeLuckMiddle,
+                    _ => _seriesName(series),
                   },
                   key: ValueKey('series-${series.name}'),
                   shown: _shown.contains(series),
@@ -654,32 +677,34 @@ class _TrendState extends State<_Trend> {
           ),
           const SizedBox(height: 12),
           Text(
-            _range == _Range.weeks ? '${p.start} to ${p.end}' : p.label,
+            _range == _Range.weeks ? tr.homeRange(p.start, p.end) : p.label,
             key: const ValueKey('period-label'),
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 2),
           Text.rich(
             s.isEmpty
-                ? const TextSpan(text: 'no games')
+                ? TextSpan(text: tr.homeNoGames)
                 : TextSpan(
                     children: [
                       TextSpan(
-                        text:
-                            '${s.games} ${s.games == 1 ? 'game' : 'games'} · '
-                            '${s.winRate.round()}% won · ',
+                        text: tr.homePeriodGames(s.games, s.winRate.round()),
                       ),
                       metricSpan(
                         c,
-                        'skill ${whole(s.scored == 0 ? null : s.skill)}',
+                        tr.gameSkillValue(
+                          whole(s.scored == 0 ? null : s.skill),
+                        ),
                         'skill',
                       ),
                       const TextSpan(text: ' · '),
-                      metricSpan(c, 'risk ${whole(s.risk)}', 'risk'),
+                      metricSpan(c, tr.homeRiskValue(whole(s.risk)), 'risk'),
                       const TextSpan(text: ' · '),
                       metricSpan(
                         c,
-                        'luck ${s.scored == 0 ? '–' : luckText(s.luck)}',
+                        tr.gameLuckValue(
+                          s.scored == 0 ? '–' : luckText(s.luck),
+                        ),
                         'luck',
                       ),
                     ],
@@ -694,9 +719,20 @@ class _TrendState extends State<_Trend> {
                 children: [
                   for (final (i, e) in changes.entries.indexed) ...[
                     if (i > 0) const TextSpan(text: ' · '),
-                    metricSpan(c, '${e.key.label} ${e.value}', e.key.label),
+                    metricSpan(
+                      c,
+                      '${_seriesName(e.key)} ${e.value}',
+                      e.key.label,
+                    ),
                   ],
-                  TextSpan(text: ' on the last $unit you played'),
+                  TextSpan(
+                    text:
+                        ' ${switch (_range) {
+                          _Range.days => tr.homeOnLastDay,
+                          _Range.weeks => tr.homeOnLastWeek,
+                          _Range.months => tr.homeOnLastMonth,
+                        }}',
+                  ),
                 ],
               ),
               key: const ValueKey('period-change'),
@@ -894,7 +930,7 @@ class _GameTile extends StatelessWidget {
         ? '–'
         : (scored.reduce((a, b) => a + b) / scored.length).round().toString();
     final tag = [
-      if (game.isDaily) 'daily',
+      if (game.isDaily) tr.homeDailyTag,
       if (game.mode != GameMode.classic) game.mode.label,
     ].join(' · ');
     final tones = tonesOf(context);
@@ -962,7 +998,9 @@ class _GameTile extends StatelessWidget {
                   children: [
                     Text(
                       [
-                        game.won ? '${rows.length}/${game.tries}' : 'missed',
+                        game.won
+                            ? '${rows.length}/${game.tries}'
+                            : tr.homeMissed,
                         if (game.ms != null) formatElapsed(game.ms!),
                       ].join(' · '),
                       style: TextStyle(
@@ -984,7 +1022,7 @@ class _GameTile extends StatelessWidget {
                           color: tones.s2,
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: Text('not scored', style: dim),
+                        child: Text(tr.homeNotScored, style: dim),
                       )
                     else
                       Row(
@@ -1002,7 +1040,7 @@ class _GameTile extends StatelessWidget {
                           ],
                           metricLine(
                             context,
-                            'skill $skill',
+                            tr.gameSkillValue(skill),
                             'skill',
                             style: dim,
                           ),

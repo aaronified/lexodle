@@ -12,23 +12,24 @@ import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// How a day of a daily log looks in the streak week and its month.
 enum _Mark { solved, double, ongoing, lost, none }
 
-const _months = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
+List<String> get _months => [
+  tr.homeMonth1,
+  tr.homeMonth2,
+  tr.homeMonth3,
+  tr.homeMonth4,
+  tr.homeMonth5,
+  tr.homeMonth6,
+  tr.homeMonth7,
+  tr.homeMonth8,
+  tr.homeMonth9,
+  tr.homeMonth10,
+  tr.homeMonth11,
+  tr.homeMonth12,
 ];
 
 /// The streak of one daily at a time: pills for the modes that have a daily and
@@ -130,7 +131,7 @@ class _StreakWeekState extends State<StreakWeek>
       if (why != null && mounted) showToast(context, why);
     } catch (e) {
       appLog.w('streak_week', 'could not open a day: ${e.runtimeType}');
-      if (mounted) showToast(context, 'could not open that day');
+      if (mounted) showToast(context, tr.homeCouldNotOpenDay);
     } finally {
       _opening = false;
     }
@@ -166,7 +167,7 @@ class _StreakWeekState extends State<StreakWeek>
       }
     } catch (e) {
       appLog.w('streak_week', 'could not open a day: ${e.runtimeType}');
-      if (mounted) showToast(context, 'could not open that day');
+      if (mounted) showToast(context, tr.homeCouldNotOpenDay);
     }
   }
 
@@ -213,7 +214,7 @@ class _StreakWeekState extends State<StreakWeek>
           final hi = index >= 0 && index < last ? 1.0 : 0.0;
           return Semantics(
             container: true,
-            label: 'streak',
+            label: tr.homeStreak,
             value: mode.label,
             increasedValue: index < last ? modes[index + 1].label : null,
             decreasedValue: index > 0 ? modes[index - 1].label : null,
@@ -255,7 +256,7 @@ class _StreakWeekState extends State<StreakWeek>
                         _viewing = null;
                       }),
                       child: Text(
-                        _month ? 'back to the week' : 'show the month',
+                        _month ? tr.homeBackToWeek : tr.homeShowMonth,
                       ),
                     ),
                   ),
@@ -418,11 +419,11 @@ class _StreakWeekState extends State<StreakWeek>
     };
 
     String describe(_Mark m) => switch (m) {
-      _Mark.solved => 'solved',
-      _Mark.double => 'super solved',
-      _Mark.ongoing => 'ongoing',
-      _Mark.lost => 'not solved',
-      _Mark.none => 'not played',
+      _Mark.solved => tr.gameSolved,
+      _Mark.double => tr.homeSuperSolved,
+      _Mark.ongoing => tr.homeOngoing,
+      _Mark.lost => tr.homeNotSolved,
+      _Mark.none => tr.homeNotPlayed,
     };
 
     // the days of the week a hint was used on, from the games kept
@@ -538,7 +539,7 @@ class _StreakWeekState extends State<StreakWeek>
         excludeSemantics: true,
         button: onTap != null,
         onTap: onTap,
-        label: mark ? '$date: ${describe(m)}' : date,
+        label: mark ? tr.homeDaySpoken(date, describe(m)) : date,
         child: onTap == null
             ? box
             : InkWell(
@@ -617,7 +618,15 @@ class _StreakWeekState extends State<StreakWeek>
         children: [
           Row(
             children: [
-              for (final h in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+              for (final h in [
+                tr.helpDayShort1,
+                tr.helpDayShort2,
+                tr.helpDayShort3,
+                tr.helpDayShort4,
+                tr.helpDayShort5,
+                tr.helpDayShort6,
+                tr.helpDayShort7,
+              ])
                 Expanded(child: Center(child: dim(h))),
             ],
           ),
@@ -670,11 +679,11 @@ class _StreakWeekState extends State<StreakWeek>
       spacing: 14,
       runSpacing: 8,
       children: [
-        legendItem('solved', flames('l-s', _Mark.solved, 16)),
-        legendItem('super solved', flames('l-d', _Mark.double, 16)),
-        legendItem('ongoing', flames('l-o', _Mark.ongoing, 16)),
-        legendItem('not solved', flames('l-w', _Mark.lost, 16)),
-        legendItem('not played', flames('l-n', _Mark.none, 16)),
+        legendItem(tr.gameSolved, flames('l-s', _Mark.solved, 16)),
+        legendItem(tr.homeSuperSolved, flames('l-d', _Mark.double, 16)),
+        legendItem(tr.homeOngoing, flames('l-o', _Mark.ongoing, 16)),
+        legendItem(tr.homeNotSolved, flames('l-w', _Mark.lost, 16)),
+        legendItem(tr.homeNotPlayed, flames('l-n', _Mark.none, 16)),
       ],
     );
 
@@ -701,7 +710,7 @@ class _StreakWeekState extends State<StreakWeek>
         Semantics(
           container: true,
           excludeSemantics: true,
-          label: '${mode.label} daily streak: $streak days, best $best',
+          label: tr.homeStreakSpoken(streak, mode.label, best),
           child: Row(
             children: [
               TablerIcon(
@@ -720,25 +729,25 @@ class _StreakWeekState extends State<StreakWeek>
                 ),
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 flex: 3,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Caption('day streak'),
+                  child: Caption(tr.homeDayStreak),
                 ),
               ),
-              _stat(c, '$best', 'best', const ValueKey('sw-streak-best')),
+              _stat(c, '$best', tr.homeBest, const ValueKey('sw-streak-best')),
               _stat(
                 c,
                 played.isEmpty ? '–' : '${played.winRate.round()}%',
-                'won',
+                tr.homeWon,
                 const ValueKey('sw-won'),
               ),
               _stat(
                 c,
                 played.scored == 0 ? '–' : '${played.skill.round()}',
-                'skill',
+                tr.gameSkill,
                 const ValueKey('sw-skill'),
                 color: skillColor(c),
               ),
@@ -770,7 +779,7 @@ class _StreakWeekState extends State<StreakWeek>
                 c,
                 const ValueKey('sw-month-prev'),
                 Icons.chevron_left,
-                'earlier month',
+                tr.homeEarlierMonth,
                 canBack ? () => goMonth(-1) : null,
               ),
               const SizedBox(width: 4),
@@ -778,7 +787,7 @@ class _StreakWeekState extends State<StreakWeek>
                 c,
                 const ValueKey('sw-month-next'),
                 Icons.chevron_right,
-                'later month',
+                tr.homeLaterMonth,
                 canForward ? () => goMonth(1) : null,
               ),
             ],

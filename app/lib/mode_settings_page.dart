@@ -15,6 +15,7 @@ import 'store.dart' show Helper;
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// The modes the player has opened, in the swipe's order.
 List<GameMode> openedModes() => [
@@ -29,15 +30,14 @@ List<GameMode> knownModes() => openedModes();
 String dailySettingsOf(GameMode m) {
   switch (m) {
     case GameMode.equations:
-      return '$equationDailyLength tiles, $equationDailyTries tries';
+      return tr.homeDailyTiles(equationDailyLength, equationDailyTries);
     case GameMode.lockdown:
-      return '$dailyLength letters, $lockdownTries tries, $dailyHearts hearts';
+      return tr.homeDailyHearts(dailyLength, lockdownTries, dailyHearts);
     case GameMode.quartet:
     case GameMode.relay:
-      return '$dailyLength letters, ${dailyTriesOf(m)} tries, '
-          '$dailyShare% shared';
+      return tr.homeDailyShared(dailyLength, dailyTriesOf(m), dailyShare);
     default:
-      return '$dailyLength letters, ${dailyTriesOf(m)} tries';
+      return tr.homeDailyPlain(dailyLength, dailyTriesOf(m));
   }
 }
 
@@ -62,30 +62,40 @@ String sharedNote(GameMode mode) {
       if (m.multi) m,
   ];
   final parts = [
-    'length: all word modes',
-    if (tries.contains(mode) && tries.length > 1) 'tries: ${_named(tries)}',
-    if (share.contains(mode) && share.length > 1) 'letters: ${_named(share)}',
+    tr.homeSharedLength,
+    if (tries.contains(mode) && tries.length > 1)
+      tr.homeSharedTries(_named(tries)),
+    if (share.contains(mode) && share.length > 1)
+      tr.homeSharedShare(_named(share)),
   ];
-  return 'same ${parts.join(' · ')}';
+  return tr.homeSharedNote(parts.join(' · '));
 }
 
 /// The word draws in one short line each, to fit the page on one screen.
-const _drawSub = {
-  Draw.sigmoid: 'common words evenly',
-  Draw.equal: 'rare words as likely',
-  Draw.frequency: 'common words more often',
+String _drawSub(Draw d) => switch (d) {
+  Draw.sigmoid => tr.homeDrawSigmoidShort,
+  Draw.equal => tr.homeDrawEqualShort,
+  Draw.frequency => tr.homeDrawFrequencyShort,
+};
+
+/// A helper's name, as shown.
+String helperName(Helper h) => switch (h) {
+  Helper.off => tr.homeHelperOff,
+  Helper.skill => tr.homeHelperSkill,
+  Helper.skillLuck => tr.homeHelperSkillLuck,
+  Helper.full => tr.homeHelperFull,
 };
 
 /// The helpers in one short line each.
-const _helperSub = {
-  Helper.off: 'nothing until the end',
-  Helper.skill: 'skill after each guess',
-  Helper.skillLuck: 'skill, luck per guess',
-  Helper.full: 'skill, luck, words left',
+String _helperSub(Helper h) => switch (h) {
+  Helper.off => tr.homeHelperOffSub,
+  Helper.skill => tr.homeHelperSkillSub,
+  Helper.skillLuck => tr.homeHelperSkillLuckSub,
+  Helper.full => tr.homeHelperFullSub,
 };
 
 /// What the greyed helper says in [mode], where it is not shown.
-String helperOffNote(GameMode mode) => 'classic + lockdown only';
+String helperOffNote(GameMode mode) => tr.homeHelperOnly;
 
 /// The shared letters of quartet and relay race as a [DotSlider]: 0 to
 /// [maxShare] percent in steps of 5, low to high. With [hints] the chosen stop
@@ -93,7 +103,8 @@ String helperOffNote(GameMode mode) => 'classic + lockdown only';
 /// under it does (the game modes popup).
 Widget shareSlider({required bool hints}) => DotSlider<int>(
   key: const ValueKey('share-slider'),
-  title: 'shared letters',
+  id: 'shared letters',
+  title: tr.homeSharedLetters,
   items: [
     for (var p = 0; p <= maxShare; p += 5)
       (
@@ -102,8 +113,8 @@ Widget shareSlider({required bool hints}) => DotSlider<int>(
         !hints
             ? ''
             : p == 0
-            ? 'never a shared letter'
-            : 'may share a letter',
+            ? tr.homeShareNever
+            : tr.homeShareMay,
       ),
   ],
   selected: ((appState.share / 5).round() * 5).clamp(0, maxShare),
@@ -152,12 +163,12 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return PageSheet(
-      title: 'mode settings',
+      title: tr.homeModeSettings,
       // one button opens what the daily always uses, as a sheet of its own
       trailing: [
         IconButton(
           key: const ValueKey('mode-settings-daily-info'),
-          tooltip: 'what the daily uses',
+          tooltip: tr.homeDailyUses,
           icon: TablerIcon('info-circle', size: 24, color: c.onSurface),
           onPressed: () => showDailyInfo(context),
         ),
@@ -175,10 +186,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
               if (mode == null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(2, 28, 2, 0),
-                  child: Text(
-                    'open a mode to change its settings here',
-                    style: _note(c),
-                  ),
+                  child: Text(tr.homeOpenAMode, style: _note(c)),
                 )
               else ...[
                 ModeFilter(
@@ -246,11 +254,11 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           StepperChoice<bool>(
             key: const ValueKey('largest-choice'),
             compact: true,
-            caption: 'pool choice',
-            semanticLabel: 'pool choice',
-            items: const [
-              (false, 'random', 'bigger pools likelier'),
-              (true, 'largest', 'always the biggest pool'),
+            caption: tr.homePoolChoice,
+            semanticLabel: tr.homePoolChoice,
+            items: [
+              (false, tr.homePoolRandom, tr.homePoolRandomSub),
+              (true, tr.homePoolLargest, tr.homePoolLargestSub),
             ],
             selected: appState.mastermindLargest,
             onChanged: (on) => appState.setup(mastermindLargest: on),
@@ -265,14 +273,18 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
               mode == GameMode.themed ? 'draw-stepper-themed' : 'draw-stepper',
             ),
             compact: true,
-            caption: 'word draw',
-            semanticLabel: 'word draw',
+            caption: tr.homeWordDraw,
+            semanticLabel: tr.homeWordDraw,
             items: mode == GameMode.themed
-                ? const [
-                    (Draw.sigmoid, 'well known', 'known places evenly'),
-                    (Draw.equal, 'all places', 'all equally likely'),
+                ? [
+                    (
+                      Draw.sigmoid,
+                      tr.homeDrawWellKnown,
+                      tr.homePlacesKnownShort,
+                    ),
+                    (Draw.equal, tr.homeDrawAllPlaces, tr.homePlacesAllShort),
                   ]
-                : [for (final d in Draw.values) (d, d.label, _drawSub[d])],
+                : [for (final d in Draw.values) (d, d.label, _drawSub(d))],
             selected: mode == GameMode.themed && draw == Draw.frequency
                 ? Draw.sigmoid
                 : draw,
@@ -283,11 +295,11 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
             StepperChoice<bool>(
               key: const ValueKey('assist-choice'),
               compact: true,
-              caption: 'colour logic',
-              semanticLabel: 'colour logic',
-              items: const [
-                (true, 'on', 'marks what is settled'),
-                (false, 'off', 'you mark everything'),
+              caption: tr.homeColourLogic,
+              semanticLabel: tr.homeColourLogic,
+              items: [
+                (true, tr.settingsOn, tr.homeAssistOnSub),
+                (false, tr.settingsOff, tr.homeAssistOffSub),
               ],
               selected: appState.blindAssist,
               onChanged: (on) => appState.setup(blindAssist: on),
@@ -298,7 +310,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(2, 0, 2, 0),
               child: Text(
-                'helper · ${helperOffNote(mode)}',
+                '${tr.homeHelper} · ${helperOffNote(mode)}',
                 key: const ValueKey('helper-off-note'),
                 style: TextStyle(
                   fontSize: captionSize,
@@ -319,16 +331,16 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
                   child: StepperChoice<Helper>(
                     key: const ValueKey('helper-stepper'),
                     compact: true,
-                    caption: 'helper',
+                    caption: tr.homeHelper,
                     off: _noHelper(mode),
-                    semanticLabel: 'helper',
+                    semanticLabel: tr.homeHelper,
                     // greyed out: the line under it says why
                     items: [
                       for (final h in Helper.values)
                         (
                           h,
-                          h.label,
-                          _noHelper(mode) ? helperOffNote(mode) : _helperSub[h],
+                          helperName(h),
+                          _noHelper(mode) ? helperOffNote(mode) : _helperSub(h),
                         ),
                     ],
                     selected: appState.helper,
@@ -387,7 +399,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           tries: appState.hearts,
           levels: [for (final (name, n) in lockdownHearts) (name, n)],
           unit: ('heart', 'hearts'),
-          extra: '$lockdownTries tries, ',
+          extra: tr.homeExtraTries(lockdownTries),
           length: length,
           lengths: lang.lengths,
           available: lang.counts[length],
@@ -400,7 +412,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           cellHeight: mode.multi ? 22 : null,
           tries: appState.tries,
           // a quartet and a relay race add tries, as the game does (triesFor)
-          extra: mode.multi ? '+${mode.extraTries} tries, ' : '',
+          extra: mode.multi ? tr.homeExtraTriesPlus(mode.extraTries) : '',
           length: length,
           lengths: themed
               ? [
@@ -438,15 +450,14 @@ class DailyInfoSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return PageSheet(
-      title: 'the daily',
+      title: tr.helpHeadDaily,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(2, 0, 2, 12),
             child: Text(
-              'these settings change free play only: the daily never changes. '
-              'it is the same for everyone, and always uses:',
+              tr.homeDailyNote,
               style: TextStyle(
                 fontSize: 13,
                 color: c.onSurface.withValues(alpha: dimAlpha),

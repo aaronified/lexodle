@@ -1,4 +1,5 @@
 import 'modes.dart';
+import 'l10n/tr.dart';
 
 /// The slow introduction: what a new player meets, and on which game of theirs it
 /// opens, one thing at a time. A veteran has all of it from the start.
@@ -25,6 +26,61 @@ class LadderStep {
 
   /// Whether a Today card may introduce it.
   final bool card;
+
+  /// The name as shown; [name] stays the id the app saves and compares.
+  String get title => switch (name) {
+    'theme' => tr.homeTheme,
+    'language' => tr.homeLanguage,
+    'settings' => tr.settingsTitle,
+    'backup' => tr.homeStepBackupName,
+    "what's new" => tr.homeStepNewsName,
+    'how to play' => tr.helpHowToPlay,
+    'lex and hints' => tr.homeStepLexName,
+    'skill, luck and risk' => tr.homeStepSkillName,
+    'reminders' => tr.homeStepRemindName,
+    'achievements' => tr.homeAchievements,
+    'your numbers' => tr.homeStepNumbersName,
+    'friends' => tr.homeStepFriendsName,
+    'every mode' => tr.homeStepEveryName,
+    'solver' => tr.homeSolver,
+    'diy' => tr.homeDiy,
+    'mode settings' => tr.homeModeSettings,
+    'support' => tr.homeStepSupportName,
+    'my words' => tr.homeMyWords,
+    'learn' => tr.homeSectionLearn,
+    _ => mode?.label ?? name,
+  };
+
+  /// The note as shown.
+  String get text => switch (name) {
+    'theme' => tr.homeStepTheme,
+    'language' => tr.homeStepLanguage,
+    'settings' => tr.homeStepSettings,
+    'backup' => tr.homeStepBackup,
+    "what's new" => tr.homeStepNews,
+    'how to play' => tr.homeStepHowTo,
+    'lex and hints' => tr.homeStepLex,
+    'skill, luck and risk' => tr.homeStepSkill,
+    'reminders' => tr.homeStepRemind,
+    'achievements' => tr.homeStepAchievements,
+    'quartet' => tr.homeSubQuartet,
+    'your numbers' => tr.homeStepNumbers,
+    'friends' => tr.homeStepFriends,
+    'every mode' => tr.homeStepEvery,
+    'solver' => tr.homeStepSolver,
+    'diy' => tr.homeDiySub,
+    'mode settings' => tr.homeStepModeSettings,
+    'lockdown' => tr.homeStepLockdown,
+    'support' => tr.homeStepSupport,
+    'my words' => tr.homeStepWords,
+    'relay race' => tr.homeSubRelay,
+    'blind' => tr.homeSubBlind,
+    'equations' => tr.homeSubEquations,
+    'mastermind' => tr.homeStepMastermind,
+    'geography' => tr.homeStepGeography,
+    'learn' => tr.homeStepLearn,
+    _ => note,
+  };
 }
 
 /// In order of [LadderStep.games]. The copy is a draft.
@@ -270,14 +326,14 @@ List<(int, String)> skipLadderLines(String lang, int level) {
     if (m != GameMode.classic && g > last) last = g;
   }
   final named = <(int, String)>[
-    (gamesOf('lex and hints'), 'lex, hints'),
-    (gamesOf('achievements'), 'achievements'),
+    (gamesOf('lex and hints'), tr.homeLadderLexHints),
+    (gamesOf('achievements'), tr.homeAchievements),
     // choose dailies opens with the second mode (see TodayPage)
-    (gamesToOpen(GameMode.quartet), 'quartet, choose dailies'),
+    (gamesToOpen(GameMode.quartet), tr.homeLadderQuartetChoose),
     // and the learn tab with it (see learnTabOpen)
-    (learnTabGames(), 'learn tab'),
-    (gamesOf('my words'), 'my words, words tab'),
-    (last, 'all ${loop.length} modes'),
+    (learnTabGames(), tr.homeLadderLearnTab),
+    (gamesOf('my words'), tr.homeLadderWordsTab),
+    (last, tr.homeLadderAllModes(loop.length)),
   ];
   final out = <(int, String)>[];
   for (final (g, what) in named) {

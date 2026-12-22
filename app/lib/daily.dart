@@ -6,6 +6,7 @@ import 'logic.dart' show Mark, evaluate;
 import 'modes.dart';
 import 'retired_words.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// The daily word: one word per language per day, the same for everyone on that
 /// date.
@@ -90,11 +91,30 @@ String dailyChangeTime([DateTime? now]) {
   return '${two(local.hour)}:${two(local.minute)}';
 }
 
-const _weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const _months = [
-  'jan', 'feb', 'mar', 'apr', 'may', 'jun',
-  'jul', 'aug', 'sep', 'oct', 'nov', 'dec', //
-];
+String _weekday(int d) => [
+  tr.helpDayShort1,
+  tr.helpDayShort2,
+  tr.helpDayShort3,
+  tr.helpDayShort4,
+  tr.helpDayShort5,
+  tr.helpDayShort6,
+  tr.helpDayShort7,
+][d - 1];
+
+String _month(int m) => [
+  tr.homeMonthShort1,
+  tr.homeMonthShort2,
+  tr.homeMonthShort3,
+  tr.homeMonthShort4,
+  tr.homeMonthShort5,
+  tr.homeMonthShort6,
+  tr.homeMonthShort7,
+  tr.homeMonthShort8,
+  tr.homeMonthShort9,
+  tr.homeMonthShort10,
+  tr.homeMonthShort11,
+  tr.homeMonthShort12,
+][m - 1];
 
 /// A daily's date as the app shows it, `fri 13 nov` from `2026-11-13`: the
 /// one format of Today and the game titles. A malformed [ymd] comes back as
@@ -102,7 +122,7 @@ const _months = [
 String dailyDateLabel(String ymd) {
   final d = DateTime.tryParse(ymd);
   if (d == null || ymd.length != 10) return ymd;
-  return '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
+  return tr.homeDate(_weekday(d.weekday), d.day, _month(d.month));
 }
 
 /// [date] moved by [days] (negative for earlier), still as `2026-10-24`.
@@ -144,7 +164,7 @@ List<String> dailyRolling(String today, [int days = 7]) {
 /// The weekday of [date] as one letter (m t w t f s s), for the calendar.
 String dailyLetter(String date) {
   final d = DateTime.tryParse(date);
-  return d == null ? '' : 'mtwtfss'[d.weekday - 1];
+  return d == null ? '' : tr.homeDayLetters[d.weekday - 1];
 }
 
 const _prime = 2147483647; // 2^31 - 1

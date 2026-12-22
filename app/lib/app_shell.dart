@@ -15,6 +15,7 @@ import 'today_page.dart';
 import 'words_page.dart';
 import 'you_page.dart';
 import 'ui_kit.dart';
+import 'l10n/tr.dart';
 
 /// The home route: the new four-tab shell unless the player turned the new look
 /// off in the settings, which gives the old home page.
@@ -72,6 +73,13 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   String _tab = 'today';
+
+  String _tabLabel(String id) => switch (id) {
+    'today' => tr.homeToday,
+    'words' => tr.homeTabWords,
+    'learn' => tr.homeSectionLearn,
+    _ => tr.homeSectionYou,
+  };
 
   bool _changesChecked = false;
 
@@ -167,6 +175,7 @@ class _AppShellState extends State<AppShell> {
           bottomNavigationBar: FlatTabBar(
             key: const ValueKey('tabs'),
             ids: tabs,
+            labels: [for (final t in tabs) _tabLabel(t)],
             icons: _icons,
             selected: at,
             onSelect: (i) => setState(() => _tab = tabs[i]),

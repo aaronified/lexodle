@@ -1,4 +1,5 @@
 import 'modes.dart';
+import 'l10n/tr.dart';
 
 /// How the dailies on Today are put in order.
 enum TodaySort {
@@ -15,10 +16,10 @@ enum TodaySort {
   streak;
 
   String get label => switch (this) {
-    status => 'status',
-    mine => 'my order',
-    name => 'name',
-    streak => 'streak',
+    status => tr.homeSortStatus,
+    mine => tr.homeSortMine,
+    name => tr.homeSortName,
+    streak => tr.homeSortStreak,
   };
 
   /// The sort stored as [i]; status when it is not one.

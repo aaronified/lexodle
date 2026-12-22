@@ -48,6 +48,7 @@ import 'saved_words.dart';
 import 'word_page.dart';
 import 'words.dart';
 import 'words_page.dart';
+import 'l10n/tr.dart';
 
 /// Every screen has an address, so the browser's refresh and back buttons work
 /// as they do on any site. The web build uses the hash strategy
@@ -103,10 +104,7 @@ class Routes {
 const onboardingArgument = 'onboarding';
 
 /// What the licences line and the about popup say.
-const aboutText =
-    'Words: wordfreq (CC BY-SA 4.0), filtered with spelling dictionaries. '
-    'Definitions: Wiktionary (CC BY-SA 4.0). Font: JetBrains Mono (OFL). '
-    'Icons: Tabler Icons (MIT). Every licence is listed below.';
+String get aboutText => tr.homeAboutText;
 
 /// The route inside an address. A link opened by the Android app arrives as
 /// the whole address, `https://…/lexodle/#/puzzle?l=en…`, and the route is
@@ -121,9 +119,8 @@ String routeOf(String? raw) {
 /// The page a link the app cannot open lands on: [screen], with a note that
 /// the link could not be opened when the link had a query (a page opened from
 /// inside the app has none).
-Widget _linkFallback(Uri uri, Widget screen) => uri.query.isEmpty
-    ? screen
-    : LinkNote(text: 'that link could not be opened', child: screen);
+Widget _linkFallback(Uri uri, Widget screen) =>
+    uri.query.isEmpty ? screen : LinkNote(text: tr.homeBadLink, child: screen);
 
 /// The page of a daily of [dailyMode] in [bank]'s language: today's, or the
 /// day [day] names (played as practice, as an ordinary game after its day, or
@@ -373,7 +370,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
     case Routes.reminders:
       return sheet(const RemindersPage());
     case Routes.about:
-      return sheet(const LicencesPage(about: aboutText));
+      return sheet(LicencesPage(about: aboutText));
     case Routes.firstGame:
       return practiceRoute();
     default:
@@ -545,13 +542,15 @@ class _BankGateState extends State<BankGate> {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) {
-        if (!appState.loaded) return _waiting('loading…');
+        if (!appState.loaded) return _waiting(tr.gameLoading);
         return FutureBuilder<WordBank>(
           future: _bank ??= _load(),
           builder: (context, snap) {
-            if (snap.hasError) return _waiting('could not load the words');
+            if (snap.hasError) return _waiting(tr.homeCouldNotLoadWords);
             final bank = snap.data;
-            return bank == null ? _waiting('loading…') : widget.builder(bank);
+            return bank == null
+                ? _waiting(tr.gameLoading)
+                : widget.builder(bank);
           },
         );
       },
@@ -603,9 +602,9 @@ class _PuzzleGateState extends State<PuzzleGate> {
     return FutureBuilder<WordBank?>(
       future: _bank,
       builder: (context, snap) {
-        if (snap.hasError) return _waiting('could not load the words');
+        if (snap.hasError) return _waiting(tr.homeCouldNotLoadWords);
         if (snap.connectionState != ConnectionState.done) {
-          return _waiting('loading…');
+          return _waiting(tr.gameLoading);
         }
         final bank = snap.data;
         if (bank == null) return const HomeSwitch();

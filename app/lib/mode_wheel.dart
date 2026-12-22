@@ -5,6 +5,7 @@ import 'haptics.dart';
 import 'logic.dart' show Mark;
 import 'modes.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// How many modes a drag across the whole button turns.
 const modeDetents = 3;
@@ -30,7 +31,7 @@ String modeIconName(GameMode m) => switch (m) {
 
 /// The mode under the modes' own line: "four words at once · +3 tries".
 String modeSub(GameMode m) =>
-    m.extraTries == 0 ? m.sub : '${m.sub} · +${m.extraTries} tries';
+    m.extraTries == 0 ? m.sub : tr.homeSubExtra(m.sub, m.extraTries);
 
 /// The mode button of the home page, with the play row under it: a loop of the
 /// game modes (classic, quartet, relay race, and round to classic again, in both
@@ -368,7 +369,7 @@ class _ModeSwitchState extends State<ModeSwitch>
                 width: double.infinity,
                 height: widget.height,
                 child: Tooltip(
-                  message: widget.plain ? 'free play' : 'game modes',
+                  message: widget.plain ? tr.homeFreePlay : tr.homeGameModes,
                   child: OutlinedButton(
                     key: widget.buttonKey,
                     style: OutlinedButton.styleFrom(
@@ -406,7 +407,7 @@ class _ModeSwitchState extends State<ModeSwitch>
                   child: arrow(
                     'mode-prev',
                     Icons.chevron_left,
-                    'previous mode',
+                    tr.homePreviousMode,
                     -1,
                   ),
                 ),
@@ -416,7 +417,7 @@ class _ModeSwitchState extends State<ModeSwitch>
                   child: arrow(
                     'mode-next',
                     Icons.chevron_right,
-                    'next mode',
+                    tr.homeNextMode,
                     1,
                   ),
                 ),

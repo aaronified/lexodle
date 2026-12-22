@@ -1,23 +1,49 @@
 import 'dart:math';
 
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'multi_analysis.dart';
 
 /// How a game is played. Classic is one word; the others have four boards that
 /// share every guess (and one pool of tries).
 enum GameMode {
-  classic('classic', 'one word', 1, 0),
-  quartet('quartet', 'four words at once', 4, 3),
-  relay('relay race', 'four words, one after the other', 4, 4),
-  lockdown('lockdown', 'right places lock · bad words cost hearts', 1, 0),
-  themed('geography', 'place names only · english', 1, 0),
-  blind('blind', 'only counts, no tile colours', 1, 0),
+  classic(1, 0),
+  quartet(4, 3),
+  relay(4, 4),
+  lockdown(1, 0),
+  themed(1, 0),
+  blind(1, 0),
   // the two last were added after the others: a saved game or setting keeps its
   // mode by position, so the order here must not change
-  equations('equations', 'find the true equation', 1, 0),
-  mastermind('mastermind', 'the word dodges you · no limit', 1, 0);
+  equations(1, 0),
+  mastermind(1, 0);
 
-  const GameMode(this.label, this.sub, this.boards, this.extraTries);
+  const GameMode(this.boards, this.extraTries);
+
+  /// The mode's name as shown, in the interface language. Never stored or
+  /// compared with a fixed text: that is what [name] is for.
+  String get label => switch (this) {
+    classic => tr.gameClassic,
+    quartet => tr.gameQuartet,
+    relay => tr.homeModeRelay,
+    lockdown => tr.gameLockdown,
+    themed => tr.gameGeography,
+    blind => tr.homeModeBlind,
+    equations => tr.homeModeEquations,
+    mastermind => tr.homeModeMastermind,
+  };
+
+  /// The line under the name, as shown.
+  String get sub => switch (this) {
+    classic => tr.homeSubClassic,
+    quartet => tr.homeSubQuartet,
+    relay => tr.homeSubRelay,
+    lockdown => tr.homeSubLockdown,
+    themed => tr.homeSubThemed,
+    blind => tr.homeSubBlind,
+    equations => tr.homeSubEquations,
+    mastermind => tr.homeSubMastermind,
+  };
 
   /// The modes of a swipe, in order, for the language [lang]: every mode, and
   /// themed (the last) only in English.
@@ -44,8 +70,6 @@ enum GameMode {
   /// Whether the game has no tries to run out of (the word dodges for as long
   /// as it can, so the guesses are the score).
   bool get endless => this == mastermind;
-  final String label;
-  final String sub;
 
   /// How many words are hidden.
   final int boards;
@@ -60,13 +84,16 @@ enum GameMode {
 /// common each word is (the default), with every word of the length equally
 /// likely, or by how common each word is.
 enum Draw {
-  sigmoid('sigmoid curve', 'common words about equally likely'),
-  equal('every word', 'rare words as likely as common ones'),
-  frequency('by frequency', 'common words come up more often');
+  sigmoid,
+  equal,
+  frequency;
 
-  const Draw(this.label, this.sub);
-  final String label;
-  final String sub;
+  /// The draw's name and what it does, as shown.
+  String get label => switch (this) {
+    sigmoid => tr.homeDrawSigmoid,
+    equal => tr.homeDrawEqual,
+    frequency => tr.homeDrawFrequency,
+  };
 
   /// How a game record keeps it: 0 equal and 1 frequency, as the two values of
   /// the flag it replaced, and 2 the sigmoid curve.
