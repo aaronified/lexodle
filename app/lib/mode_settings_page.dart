@@ -394,6 +394,8 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
         return DifficultyMatrix(
           compact: true,
           tries: appState.tries,
+          // a quartet and a relay race add tries, as the game does (triesFor)
+          extra: mode.multi ? '+${mode.extraTries} tries, ' : '',
           length: length,
           lengths: themed
               ? [

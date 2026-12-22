@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Mode settings: a quartet and a relay race say the tries they add
+  The summary of their tries under the grid now shows the extra tries ("+3 tries" for a quartet, "+4 tries" for a relay race), as the game adds them. Classic shows none (#416).
+
 - Settings: a disabled switch is faded, not like an off one
   The "true black" switch is greyed out unless the theme is dark, and it looked like any switch that is off. Its track and knob are faded now, in both themes (#405).
 
