@@ -150,11 +150,13 @@ Future<CompareNumbers> _scoreSender(
 }
 
 class _Sender {
-  _Sender(this.sender, this.label);
+  _Sender(this.sender, this.suffix);
   final LinkSender sender;
 
-  /// The name, told apart from another of the same name.
-  final String label;
+  /// What tells this name from another of the same name, or ''.
+  final String suffix;
+
+  String get label => '${sender.shown}$suffix';
 
   /// Null until the guesses have been replayed.
   CompareNumbers? numbers;
@@ -199,22 +201,29 @@ class _CompareSectionState extends State<CompareSection> {
     }
     _senders = [
       for (final s in all)
-        _Sender(
-          s,
-          names[s.shown]! > 1 ? '${s.shown} ${s.id.substring(0, 2)}' : s.shown,
-        ),
+        _Sender(s, names[s.shown]! > 1 ? ' ${s.id.substring(0, 2)}' : ''),
     ];
     WidgetsBinding.instance.addPostFrameCallback((_) => _work());
   }
 
+  /// The senders replayed, each in the game it played.
+  final _replayed = <_Sender, GameRow>{};
+  bool _scoring = false;
+
+  @override
+  void didUpdateWidget(CompareSection old) {
+    super.didUpdateWidget(old);
+    // skill and risk can unlock while the sheet is up
+    if (widget.measures && !old.measures) _score();
+  }
+
   Future<void> _work() async {
-    final replayed = <_Sender, GameRow>{};
     for (final s in List.of(_senders)) {
       try {
         final r = _replaySender(widget.bank, widget.game, s.sender.guesses);
         if (r != null) {
           s.numbers = r.numbers;
-          replayed[s] = r.row;
+          _replayed[s] = r.row;
           continue;
         }
         appLog.w('compare', 'left out a sender: not replayable');
@@ -225,10 +234,16 @@ class _CompareSectionState extends State<CompareSection> {
     }
     if (!mounted) return;
     setState(() {});
-    if (!widget.measures) return;
+    if (widget.measures) await _score();
+  }
+
+  Future<void> _score() async {
+    // (nothing replayed yet: [_work] calls this once it has)
+    if (_scoring || _replayed.isEmpty) return;
+    _scoring = true;
     // the first guess is made in one position for every sender
     final opening = <String, Landscape>{};
-    for (final MapEntry(key: s, value: row) in replayed.entries) {
+    for (final MapEntry(key: s, value: row) in List.of(_replayed.entries)) {
       if (!mounted) return;
       final base = s.numbers!;
       try {
@@ -384,11 +399,14 @@ class _CompareSectionState extends State<CompareSection> {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 118),
                   child: Text(
-                    s?.label ?? 'everyone',
+                    s?.sender.shown ?? 'everyone',
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: captionSize),
                   ),
                 ),
+                // (after the name, so a long one does not cut it off)
+                if (s != null && s.suffix.isNotEmpty)
+                  Text(s.suffix, style: const TextStyle(fontSize: captionSize)),
                 if (hinted) ...[
                   const SizedBox(width: 4),
                   Icon(Icons.lightbulb, size: 14, color: c.onSurfaceVariant),
@@ -458,22 +476,11 @@ class _CompareSectionState extends State<CompareSection> {
     double place(double v) => high <= low
         ? .5
         : ((v - low) / (high - low)).clamp(.04, .96).toDouble();
-    final dots = <(LinkSender, double)>[];
-    for (final s in shown) {
-      final n = s.numbers;
-      final v = pending(n) ? null : value(n!);
-      if (v == null) continue;
-      var at = place(v);
-      bool taken(double x) => dots.any((d) => (d.$2 - x).abs() < .059);
-      // to the right while it lands on another, or to the left at the end
-      final step = at + .06 * dots.where((d) => d.$2 >= at).length > .965
-          ? -.06
-          : .06;
-      while (taken(at) && at + step >= 0 && at + step <= 1) {
-        at += step;
-      }
-      dots.add((s.sender, at));
-    }
+    final values = <(LinkSender, double)>[
+      for (final s in shown)
+        if (!pending(s.numbers))
+          if (value(s.numbers!) case final v?) (s.sender, v),
+    ];
     const style = TextStyle(fontSize: captionSize);
     return Semantics(
       key: ValueKey('compare-$name'),
@@ -485,12 +492,16 @@ class _CompareSectionState extends State<CompareSection> {
         child: Row(
           children: [
             SizedBox(
-              width: 80,
-              child: Text(
-                '$name $myText',
-                style: style.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.bold,
+              width: 88,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '$name $myText',
+                  style: style.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -501,6 +512,12 @@ class _CompareSectionState extends State<CompareSection> {
                 child: LayoutBuilder(
                   builder: (context, box) {
                     final w = box.maxWidth;
+                    final dots = _spread(
+                      values,
+                      mine: my,
+                      place: place,
+                      width: w,
+                    );
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
@@ -513,6 +530,7 @@ class _CompareSectionState extends State<CompareSection> {
                         ),
                         for (final (s, at) in dots)
                           Positioned(
+                            key: ValueKey('compare-dot-$name-${s.id}'),
                             left: at * w - 10,
                             top: 24,
                             child: _Avatar(s),
@@ -565,6 +583,34 @@ class _CompareSectionState extends State<CompareSection> {
       ),
     );
   }
+}
+
+/// Where each sender's circle is drawn on a line [width] wide: at [place] of
+/// its value, moved just enough to keep the initials apart. The order of the
+/// values is kept, and a value below [mine] moves left, away from "you".
+List<(LinkSender, double)> _spread(
+  List<(LinkSender, double)> values, {
+  required double? mine,
+  required double Function(double) place,
+  required double width,
+}) {
+  if (values.isEmpty) return const [];
+  final sorted = List.of(values)..sort((a, b) => a.$2.compareTo(b.$2));
+  final n = sorted.length;
+  // 14 dp shows an initial; closer when there is no room for them all
+  final gap = min(max(.06, 14 / max(width, 1)), n > 1 ? .92 / (n - 1) : .92);
+  final x = [for (final (_, v) in sorted) place(v)];
+  final below = mine == null ? 0 : sorted.where((d) => d.$2 < mine).length;
+  for (var i = below - 2; i >= 0; i--) {
+    x[i] = min(x[i], x[i + 1] - gap);
+  }
+  for (var i = 0; i < n; i++) {
+    x[i] = max(x[i], i == 0 ? .04 : x[i - 1] + gap);
+  }
+  for (var i = n - 1; i >= 0; i--) {
+    x[i] = min(x[i], i == n - 1 ? .96 : x[i + 1] - gap);
+  }
+  return [for (var i = 0; i < n; i++) (sorted[i].$1, x[i])];
 }
 
 String _ordinal(int n) => switch (n % 100) {

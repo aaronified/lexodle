@@ -166,6 +166,40 @@ void main() {
     expect(said(tester, 'tries'), contains('of 3'));
   });
 
+  testWidgets('circles keep the order of the values and stay apart', (
+    tester,
+  ) async {
+    final bank = await english(tester);
+    final game = row(GameMode.classic, ['crane']);
+    final senders = [
+      for (final (i, n) in [2, 4, 4, 5].indexed)
+        LinkSender(
+          id: 'aaa$i',
+          guesses: [
+            ...['slate', 'pound', 'moist', 'brick'].take(n - 1),
+            'crane',
+          ],
+        ),
+    ];
+    await show(tester, bank, game, senders);
+    double x(int i) =>
+        tester.getTopLeft(find.byKey(ValueKey('compare-dot-tries-aaa$i'))).dx;
+    for (var i = 1; i < senders.length; i++) {
+      expect(x(i) - x(i - 1), greaterThanOrEqualTo(13.9), reason: 'circle $i');
+    }
+  });
+
+  testWidgets('skill and risk are worked out once they unlock', (tester) async {
+    final bank = await english(tester);
+    final game = row(GameMode.classic, ['crane']);
+    final senders = [
+      LinkSender(id: 'aaaa', guesses: const ['slate', 'crane']),
+    ];
+    await show(tester, bank, game, senders, measures: false);
+    await show(tester, bank, game, senders);
+    expect(said(tester, 'skill'), isNot(contains('still working')));
+  });
+
   testWidgets('before the measures open, the tries alone', (tester) async {
     final bank = await english(tester);
     await show(tester, bank, row(GameMode.classic, ['crane']), [
