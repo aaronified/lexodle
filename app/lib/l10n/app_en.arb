@@ -1,5 +1,462 @@
 {
   "@@locale": "en",
+  "firstrunClose": "close",
+  "firstrunOkay": "okay",
+  "firstrunGotIt": "got it",
+  "firstrunPractice": "practice",
+  "firstrunWordsNotLoaded": "the words could not be loaded.",
+  "firstrunFixArrow": "↑ change",
+  "firstrunBlankCannotBeSent": "a blank cannot be sent. fill it first.",
+  "firstrunFiveLettersFirst": "five letters first.",
+  "firstrunEightTilesFirst": "eight tiles first.",
+  "firstrunAlreadyGuessed": "already guessed.",
+  "firstrunNotAWord": "not a word.",
+  "firstrunNotAWordArrow": "not a word. tap the arrow to change a letter.",
+  "firstrunNotAWordSwipe": "not a word. swipe the row to clear it, or press ⌫.",
+  "firstrunNotAWordSwipeArrow": "not a word. swipe the row to clear it, or press ⌫. tap the arrow to change a letter.",
+  "firstrunTryThere": "try {letter} there.",
+  "@firstrunTryThere": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunHintLock": "double tap a right place to lock it.",
+  "firstrunHintBlank": "press _ for a blank.",
+  "firstrunFirstGameTitle": "your first game",
+  "firstrunNothingLeftToHint": "nothing left to hint at",
+  "firstrunFreeHintFailed": "could not use the free hint",
+  "firstrunNotEnoughLex": "not enough lex",
+  "firstrunFreeHintUsed": "free hint used. this game pays 0 lex.",
+  "firstrunHintUsedFirstGame": "hint used. nothing is charged in your first game.",
+  "firstrunSolvedIn": "solved in {count}.",
+  "@firstrunSolvedIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunCoachType": "type any five-letter word, then press enter.",
+  "firstrunCoachKeepTyping": "{count} of {length}. keep typing.",
+  "@firstrunCoachKeepTyping": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunCoachPressEnter": "five letters. press enter.",
+  "firstrunCoachColours": "a letter is in the right place. colours tell you about each letter.",
+  "firstrunCoachBlank": "not sure of a letter? press _ for a blank. blanks cannot be sent. tap a tile to move the cursor.{keyboard, select, yes{ keyboard: space, ← →.} other{}}",
+  "@firstrunCoachBlank": {
+    "placeholders": {
+      "keyboard": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunCoachLock": "double tap a letter to lock it. it stays for your next guess.{keyboard, select, yes{ keyboard: tap shift.} other{}}",
+  "@firstrunCoachLock": {
+    "placeholders": {
+      "keyboard": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunCoachSwipe": "swipe the row to clear it, locks too. ⌫ deletes one letter and keeps locks.{keyboard, select, yes{ keyboard: shift + ⌫.} other{}}",
+  "@firstrunCoachSwipe": {
+    "placeholders": {
+      "keyboard": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunCoachStuck": "stuck? tap the lamp. hints cost lex. medals earn lex.",
+  "firstrunCoachFree": "now find the word. no guess limit here; a real game has one.",
+  "firstrunLegendRight": "right place",
+  "firstrunLegendPresent": "in the word, wrong place",
+  "firstrunLegendAbsent": "not in the word",
+  "firstrunTryNext": "try this next. the letters in the wrong place are moved.",
+  "firstrunContinue": "continue",
+  "firstrunSkipTutorial": "skip tutorial",
+  "firstrunPaysZero": "this game pays 0 lex",
+  "firstrunHintWarning": "a hint makes this game pay 0 lex. your streak is safe.",
+  "firstrunGatewayTitle": "play it again any time",
+  "firstrunGatewayBody": "open you, then tap how to play classic.",
+  "firstrunGatewayPath": "you · learn",
+  "firstrunGatewayHowTo": "how to play classic",
+  "firstrunReplay": "replay",
+  "firstrunTagline": "guess the word. colours tell you how close.",
+  "firstrunWordLanguage": "word language",
+  "firstrunTheme": "theme",
+  "firstrunThemeLight": "light",
+  "firstrunThemeDark": "dark",
+  "firstrunThemeSystem": "system",
+  "firstrunTrueBlack": "true black",
+  "firstrunTrueBlackHint": "for OLED screens: pure #000000 when dark",
+  "firstrunFewerLanguages": "fewer languages",
+  "firstrunMoreLanguages": "{count} more languages",
+  "@firstrunMoreLanguages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunStartPlaying": "start playing",
+  "firstrunIKnow": "i know how lexodle works",
+  "firstrunLexTitle": "lex and hints",
+  "firstrunLexIntro": "you won your first game. two things you will see from now on.",
+  "firstrunLexIsWhat": " is what hints cost. medals earn it.",
+  "firstrunAHint": "a hint",
+  "firstrunHintPrices": " shows one letter: grey {grey}, wrong place {yellow}, right place {green} lex.{free, plural, =0{} =1{ your first is free.} other{ your next {free} are free.}}",
+  "@firstrunHintPrices": {
+    "placeholders": {
+      "grey": {
+        "type": "int"
+      },
+      "yellow": {
+        "type": "int"
+      },
+      "green": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunHintPaysZero": "a game with a hint pays 0 lex. your streak is safe.",
+  "firstrunAfterEachGame": "after each game",
+  "firstrunSkill": "skill",
+  "firstrunLuck": "luck",
+  "firstrunRisk": "risk",
+  "firstrunTheMaths": "the maths",
+  "firstrunMedalPays": "what a medal pays",
+  "firstrunMedalValues": "bronze {bronze} · silver {silver} · gold {gold} · platinum {platinum}",
+  "@firstrunMedalValues": {
+    "placeholders": {
+      "bronze": {
+        "type": "int"
+      },
+      "silver": {
+        "type": "int"
+      },
+      "gold": {
+        "type": "int"
+      },
+      "platinum": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunReviewNames": "the review after each game names each letter.",
+  "firstrunNumber0": "zero",
+  "firstrunNumber1": "one",
+  "firstrunNumber2": "two",
+  "firstrunNumber3": "three",
+  "firstrunNumber4": "four",
+  "firstrunNumber5": "five",
+  "firstrunNumber6": "six",
+  "firstrunNumber7": "seven",
+  "firstrunNumber8": "eight",
+  "firstrunBasicsTitle": "that is the basics",
+  "firstrunOfferIntro": "lexodle has {total} modes. you just played classic. the other {others}:",
+  "@firstrunOfferIntro": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunPickFavourites": "pick your favourites later: this button on today chooses which dailies you see and in what order.",
+  "firstrunLearnModes": "learn the modes",
+  "firstrunSkip": "skip",
+  "firstrunSkipTitle": "skip the modes?",
+  "firstrunBack": "back",
+  "firstrunSkipAnyway": "skip anyway",
+  "firstrunOpenOneByOne": "then they open one by one as you play:",
+  "firstrunGamesCount": "{count, plural, one{{count} game} other{{count} games}}",
+  "@firstrunGamesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSkipCards": "each one gets a card on today when it opens. or open them all at once from the card “more opens as you play” on today.",
+  "firstrunTourTitle": "the modes",
+  "firstrunTourClose": "close the tour",
+  "firstrunTourLearn": "learn",
+  "firstrunTourNext": "next",
+  "firstrunTourFinish": "finish",
+  "firstrunIdeaQuartet": "four words at once. one guess plays on all four.",
+  "firstrunIdeaRelay": "four words, one after the other.",
+  "firstrunIdeaLockdown": "right places lock for good, and bad words cost hearts.",
+  "firstrunIdeaThemed": "place names, in english.",
+  "firstrunIdeaBlind": "only counts, no tile colours.",
+  "firstrunIdeaEquations": "find the true equation.",
+  "firstrunIdeaMastermind": "the word dodges you.",
+  "firstrunRuleQuartet": "every key is split in four. a solved board drops out. you get nine tries.",
+  "firstrunRuleRelay": "the next word opens with every guess played.",
+  "firstrunRuleLockdown": "a word not in the list costs a heart. no hearts left, you lose.",
+  "firstrunRuleThemed": "only places count. tap the i to learn about one.",
+  "firstrunRuleBlind": "you see how many letters are right, and how many are elsewhere.",
+  "firstrunRuleEquations": "digits and signs are the tiles. a true sum with one =.",
+  "firstrunRuleMastermind": "no word is chosen. each reply fits a word still possible. no limit on tries in free play; the daily gives you {tries}.",
+  "@firstrunRuleMastermind": {
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunLesson": "lesson",
+  "firstrunNotOneOfEquations": "not one of the equations.",
+  "firstrunNotTrueEquation": "not a true equation.",
+  "firstrunNotInList": "not in the word list.",
+  "firstrunNotAPlace": "not a place name.",
+  "firstrunCornered": "cornered.",
+  "firstrunAllFourSolved": "all four solved.",
+  "firstrunAllFourWordsSolved": "all four words solved.",
+  "firstrunSolved": "solved.",
+  "firstrunQuartetStart": "four boards. one guess goes to all four.",
+  "firstrunQuartetSecond": "each board answers on its own.",
+  "firstrunQuartetLater": "solve a board and it is done.",
+  "firstrunRelayStart": "four words, one after another. solve this one to open the next.",
+  "firstrunRelayLocks": "letters you lock carry to the next word.",
+  "firstrunRelayNext": "next word. your locks stay, and old guesses can solve it.",
+  "firstrunLockdownStart": "right places lock by themselves. a bad word costs a heart.",
+  "firstrunLockdownLater": "the letters in place are locked. fill in the rest.",
+  "firstrunBlindStart": "no colours. you see counts: right place, wrong place.",
+  "firstrunEquationsStart": "find the equation. eight tiles, one = sign. it must be true.",
+  "firstrunEquationsLater": "each tile answers: right place, wrong place or not in it.",
+  "firstrunMastermindStart": "the word dodges you. it settles only when cornered.",
+  "firstrunMastermindLater": "the number shows the words still possible.",
+  "firstrunThemedLine": "place names only. in english.",
+  "firstrunSolvedOfFour": "{count} of 4 solved",
+  "@firstrunSolvedOfFour": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunWordOfFour": "word {number} of 4",
+  "@firstrunWordOfFour": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunPossibleWords": "{count} possible words",
+  "@firstrunPossibleWords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunBoardSolved": "{board} · solved in {guesses}",
+  "@firstrunBoardSolved": {
+    "placeholders": {
+      "board": {
+        "type": "int"
+      },
+      "guesses": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunBoardNow": "{board} · now",
+  "@firstrunBoardNow": {
+    "placeholders": {
+      "board": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunPencilLine": "the plain tiles are yours: tap one to pencil a colour.",
+  "firstrunBlindFirstDot": "a dot is worked out for you, for convenience. only basic sums are done, so not every tile gets one. a {dot, select, white{white} other{black}} dot: settled by the counts. {why}",
+  "@firstrunBlindFirstDot": {
+    "placeholders": {
+      "dot": {
+        "type": "String"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunBlindAllOut": "0 right, 0 elsewhere, so {letters} {count, plural, one{is} other{are}} out.",
+  "@firstrunBlindAllOut": {
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunBlindSettled": "the {letter} of guess {guess} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}}.",
+  "@firstrunBlindSettled": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunBlindSettledBecause": "the {letter} of guess {guess} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}}: {reason}",
+  "@firstrunBlindSettledBecause": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      },
+      "colour": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunBlindDotSaysSo": "{why} the {dot, select, white{white} other{black}} dot says so.",
+  "@firstrunBlindDotSaysSo": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      },
+      "dot": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunBlindOutBy": "{letters} {count, plural, one{is} other{are}} out by {guessCount, plural, one{guess} other{guesses}} {guesses}, so {count, plural, one{it is} other{they are}} grey here too, with the {dot, select, white{white} other{black}} dot. the plain tiles are yours: tap one to pencil a colour.",
+  "@firstrunBlindOutBy": {
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "guessCount": {
+        "type": "int"
+      },
+      "guesses": {
+        "type": "String"
+      },
+      "dot": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunListAnd": "{first} and {last}",
+  "@firstrunListAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunSeenFirstKeys": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot on a plain tile: that letter is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} on the keys.",
+  "@firstrunSeenFirstKeys": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunSeenFirstMine": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot on a plain tile: you marked that letter {colour, select, correct{in the right place} present{in the wrong place} other{grey}} elsewhere on this board. {letter} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} in guess {guess}.",
+  "@firstrunSeenFirstMine": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSeenFirstElsewhere": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot on a plain tile: that letter is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} elsewhere on this board. {letter} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} in guess {guess}.",
+  "@firstrunSeenFirstElsewhere": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSeenKeys": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot: {letter} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} on the keys.",
+  "@firstrunSeenKeys": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunSeenMine": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot: {letter} is marked {colour, select, correct{in the right place} present{in the wrong place} other{grey}} elsewhere on this board, in guess {guess}.",
+  "@firstrunSeenMine": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSeenElsewhere": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot: {letter} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} elsewhere on this board, in guess {guess}.",
+  "@firstrunSeenElsewhere": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSeenAsMarked": "grey, wrong place or right place: as marked there.",
   "settingsTitle": "settings",
   "settingsLook": "look",
   "settingsPlay": "play",

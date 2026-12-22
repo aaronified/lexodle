@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_log.dart';
+import '../l10n/tr.dart';
 import '../main.dart' show appState;
 import '../ui.dart';
 import '../words.dart';
@@ -118,7 +119,9 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
             children: [
               Expanded(
                 child: Text(
-                  _more ? 'fewer languages' : '$n more languages',
+                  _more
+                      ? tr.firstrunFewerLanguages
+                      : tr.firstrunMoreLanguages(n),
                   style: TextStyle(
                     color: c.primary,
                     fontWeight: FontWeight.w500,
@@ -175,7 +178,7 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                           const SizedBox(height: 4),
                           Center(
                             child: Text(
-                              'guess the word. colours tell you how close.',
+                              tr.firstrunTagline,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 13,
@@ -184,7 +187,7 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                             ),
                           ),
                           const SizedBox(height: 20),
-                          const Caption('word language'),
+                          Caption(tr.firstrunWordLanguage),
                           const SizedBox(height: 8),
                           if (top != null) _langRow(c, top),
                           if (rest.isNotEmpty) _fold(c, rest.length),
@@ -202,18 +205,30 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Caption('theme'),
+                                  Caption(tr.firstrunTheme),
                                   const SizedBox(height: 10),
                                   Row(
                                     children: [
-                                      for (final (m, label) in const [
-                                        (ThemeMode.light, 'light'),
-                                        (ThemeMode.dark, 'dark'),
-                                        (ThemeMode.system, 'system'),
+                                      for (final (m, id, label) in [
+                                        (
+                                          ThemeMode.light,
+                                          'light',
+                                          tr.firstrunThemeLight,
+                                        ),
+                                        (
+                                          ThemeMode.dark,
+                                          'dark',
+                                          tr.firstrunThemeDark,
+                                        ),
+                                        (
+                                          ThemeMode.system,
+                                          'system',
+                                          tr.firstrunThemeSystem,
+                                        ),
                                       ])
                                         Expanded(
                                           child: InkWell(
-                                            key: ValueKey('theme-$label'),
+                                            key: ValueKey('theme-$id'),
                                             onTap: () => _setTheme(m),
                                             child: Container(
                                               constraints: const BoxConstraints(
@@ -225,6 +240,7 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                                                   : c.surfaceContainerHigh,
                                               child: Text(
                                                 label,
+                                                textAlign: TextAlign.center,
                                                 style: TextStyle(
                                                   fontWeight:
                                                       appState.themeMode == m
@@ -243,9 +259,9 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                                   SwitchListTile(
                                     key: const ValueKey('black-switch'),
                                     contentPadding: EdgeInsets.zero,
-                                    title: const Text('true black'),
+                                    title: Text(tr.firstrunTrueBlack),
                                     subtitle: Text(
-                                      'for OLED screens: pure #000000 when dark',
+                                      tr.firstrunTrueBlackHint,
                                       style: TextStyle(
                                         fontSize: captionSize,
                                         color: c.onSurface.withValues(
@@ -281,7 +297,10 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                               minimumSize: const Size.fromHeight(48),
                             ),
                             onPressed: widget.onStart,
-                            child: const Text('start playing'),
+                            child: Text(
+                              tr.firstrunStartPlaying,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           TextButton(
@@ -290,7 +309,10 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                               minimumSize: const Size.fromHeight(44),
                             ),
                             onPressed: widget.onSkip,
-                            child: const Text('i know how lexodle works'),
+                            child: Text(
+                              tr.firstrunIKnow,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         ],
                       ),

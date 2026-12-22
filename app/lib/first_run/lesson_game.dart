@@ -1,5 +1,6 @@
 import '../blind_pencil.dart';
 import '../equations.dart' show equationProblem;
+import '../l10n/tr.dart';
 import '../logic.dart';
 import '../modes.dart';
 import 'first_game_engine.dart';
@@ -63,7 +64,7 @@ class LessonGame {
 
   /// Why [w] is not a guess, for an equation: the rule it breaks.
   String? whyNot(String w) => mode.isEquations
-      ? equationProblem(w) ?? 'not one of the equations.'
+      ? equationProblem(w) ?? tr.firstrunNotOneOfEquations
       : null;
 
   /// Whether board [i] takes the row being typed.

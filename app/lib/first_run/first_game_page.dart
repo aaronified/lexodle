@@ -8,6 +8,7 @@ import '../game_header.dart';
 import '../guess_input.dart';
 import '../hint_pick.dart';
 import '../keyboard.dart';
+import '../l10n/tr.dart';
 import '../lex.dart';
 import '../lex_widgets.dart';
 import '../logic.dart';
@@ -245,14 +246,14 @@ class _FirstGamePageState extends State<FirstGamePage> {
     if (!_input.complete) {
       setState(() {
         _message = _input.hasBlank
-            ? 'a blank cannot be sent. fill it first.'
-            : 'five letters first.';
+            ? tr.firstrunBlankCannotBeSent
+            : tr.firstrunFiveLettersFirst;
       });
       return;
     }
     final word = _input.word;
     if (_guesses.contains(word)) {
-      setState(() => _message = 'already guessed.');
+      setState(() => _message = tr.firstrunAlreadyGuessed);
       return;
     }
     if (!engine.isValid(word)) {
@@ -345,7 +346,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
     if (_done || _target.isEmpty) return;
     final pick = pickHint(kind, _target, _guesses, _letters, taken: _picks);
     if (pick == null) {
-      showToast(context, 'nothing left to hint at');
+      showToast(context, tr.firstrunNothingLeftToHint);
       return;
     }
     final free = _free > 0;
@@ -359,11 +360,11 @@ class _FirstGamePageState extends State<FirstGamePage> {
             free: true,
           ) ==
           null) {
-        showToast(context, 'could not use the free hint');
+        showToast(context, tr.firstrunFreeHintFailed);
         return;
       }
     } else if (appState.lexBalance < kind.price) {
-      showToast(context, 'not enough lex');
+      showToast(context, tr.firstrunNotEnoughLex);
       return;
     }
     setState(() {
@@ -373,9 +374,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
     });
     showToast(
       context,
-      free
-          ? 'free hint used. this game pays 0 lex.'
-          : 'hint used. nothing is charged in your first game.',
+      free ? tr.firstrunFreeHintUsed : tr.firstrunHintUsedFirstGame,
     );
   });
 
@@ -384,37 +383,33 @@ class _FirstGamePageState extends State<FirstGamePage> {
   /// The one quiet line under the board, or empty.
   String get _line {
     final p = _progress;
-    if (_done) return 'solved in ${_guesses.length}.';
+    if (_done) return tr.firstrunSolvedIn(_guesses.length);
     if (_invalid != null) {
-      return p.invalidHint(hasFix: _fix != null) ?? 'not a word.';
+      return p.invalidHint(hasFix: _fix != null) ?? tr.firstrunNotAWord;
     }
     if (_message.isNotEmpty) return _message;
-    if (_fixTried.isNotEmpty) return 'try ${_fixTried.toLowerCase()} there.';
+    if (_fixTried.isNotEmpty) {
+      return tr.firstrunTryThere(_fixTried.toLowerCase());
+    }
     final kb = _kbSeen;
     final n = [
       for (var i = 0; i < _len; i++)
         if (_input.isLetter(i)) i,
     ].length;
+    final keys = kb ? 'yes' : 'no';
     return switch (p.step) {
       0 =>
         n == 0
-            ? 'type any five-letter word, then press enter.'
+            ? tr.firstrunCoachType
             : n < _len
-            ? '$n of $_len. keep typing.'
-            : 'five letters. press enter.',
-      1 =>
-        'a letter is in the right place. colours tell you about each letter.',
-      2 =>
-        'not sure of a letter? press _ for a blank. blanks cannot be sent. '
-            'tap a tile to move the cursor.${kb ? ' keyboard: space, ← →.' : ''}',
-      3 =>
-        'double tap a letter to lock it. it stays for your next guess.'
-            '${kb ? ' keyboard: tap shift.' : ''}',
-      4 =>
-        'swipe the row to clear it, locks too. ⌫ deletes one letter and keeps '
-            'locks.${kb ? ' keyboard: shift + ⌫.' : ''}',
-      5 => 'stuck? tap the lamp. hints cost lex. medals earn lex.',
-      _ => 'now find the word. no guess limit here; a real game has one.',
+            ? tr.firstrunCoachKeepTyping(n, _len)
+            : tr.firstrunCoachPressEnter,
+      1 => tr.firstrunCoachColours,
+      2 => tr.firstrunCoachBlank(keys),
+      3 => tr.firstrunCoachLock(keys),
+      4 => tr.firstrunCoachSwipe(keys),
+      5 => tr.firstrunCoachStuck,
+      _ => tr.firstrunCoachFree,
     };
   }
 
@@ -423,7 +418,9 @@ class _FirstGamePageState extends State<FirstGamePage> {
   @override
   Widget build(BuildContext context) {
     final lang = _language;
-    final title = widget.practice ? 'practice' : 'your first game';
+    final title = widget.practice
+        ? tr.firstrunPractice
+        : tr.firstrunFirstGameTitle;
     return Focus(
       focusNode: _focus,
       autofocus: true,
@@ -443,7 +440,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
           actions: [
             IconButton(
               key: const ValueKey('first-close'),
-              tooltip: 'close',
+              tooltip: tr.firstrunClose,
               onPressed: () => _guard('close', widget.onClose),
               icon: const Icon(Icons.close),
             ),
@@ -456,7 +453,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
               child: _engine == null
                   ? Center(
                       child: _failed
-                          ? const Caption('the words could not be loaded.')
+                          ? Caption(tr.firstrunWordsNotLoaded)
                           : null,
                     )
                   : _game(Theme.of(context).colorScheme),
@@ -467,13 +464,19 @@ class _FirstGamePageState extends State<FirstGamePage> {
     );
   }
 
-  Widget _game(ColorScheme c) => Column(
-    children: [
-      Expanded(child: _board(c)),
-      _coach(c),
-      if (!_done) ..._bottom(c),
-      const SizedBox(height: 12),
-    ],
+  Widget _game(ColorScheme c) => LayoutBuilder(
+    builder: (context, box) => Column(
+      children: [
+        Expanded(child: _board(c)),
+        // long lines on a small phone scroll, the board and keys keep room
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: box.maxHeight * .35),
+          child: SingleChildScrollView(child: _coach(c)),
+        ),
+        if (!_done) ..._bottom(c),
+        const SizedBox(height: 12),
+      ],
+    ),
   );
 
   Widget _board(ColorScheme c) => LayoutBuilder(
@@ -531,7 +534,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
                       Positioned(
                         top: tile + 2,
                         child: Text(
-                          '↑ change',
+                          tr.firstrunFixArrow,
                           key: const ValueKey('fix-arrow'),
                           maxLines: 1,
                           softWrap: false,
@@ -588,19 +591,21 @@ class _FirstGamePageState extends State<FirstGamePage> {
           ),
         ],
         const SizedBox(width: 6),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: captionSize,
-            color: c.onSurface.withValues(alpha: dimAlpha),
+        Flexible(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: captionSize,
+              color: c.onSurface.withValues(alpha: dimAlpha),
+            ),
           ),
         ),
       ],
     );
-    const text = {
-      Mark.correct: 'right place',
-      Mark.present: 'in the word, wrong place',
-      Mark.absent: 'not in the word',
+    final text = {
+      Mark.correct: tr.firstrunLegendRight,
+      Mark.present: tr.firstrunLegendPresent,
+      Mark.absent: tr.firstrunLegendAbsent,
     };
     var groups = const <(Mark, List<String>)>[];
     try {
@@ -656,7 +661,8 @@ class _FirstGamePageState extends State<FirstGamePage> {
               _legend(c),
               const SizedBox(height: 8),
               Text(
-                'try this next. the letters in the wrong place are moved.',
+                tr.firstrunTryNext,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: captionSize,
                   color: c.onSurface.withValues(alpha: dimAlpha),
@@ -691,7 +697,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
                     minimumSize: const Size(160, 44),
                   ),
                   onPressed: _finish,
-                  child: const Text('continue'),
+                  child: Text(tr.firstrunContinue),
                 ),
               ),
             if (canSkip)
@@ -701,14 +707,14 @@ class _FirstGamePageState extends State<FirstGamePage> {
                 onPressed: () => _guard('skip a line', () {
                   setState(() => _progress = _progress.onNext());
                 }),
-                child: const Text('got it'),
+                child: Text(tr.firstrunGotIt),
               ),
             if (!_done && step >= 6 && _invalid == null)
               TextButton(
                 key: const ValueKey('first-pass'),
                 style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
                 onPressed: _leave,
-                child: const Text('skip tutorial'),
+                child: Text(tr.firstrunSkipTutorial),
               ),
           ],
         ),
@@ -732,7 +738,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
                   pos: h.pos,
                   length: _len,
                 ),
-              Caption('this game pays 0 lex'),
+              Caption(tr.firstrunPaysZero),
             ],
           ),
         ),
@@ -764,7 +770,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
   Widget _trayView(ColorScheme c) => HintTray(
     onBack: () => setState(() => _tray = false),
     children: [
-      const Caption('a hint makes this game pay 0 lex. your streak is safe.'),
+      Caption(tr.firstrunHintWarning),
       const SizedBox(height: 6),
       for (final k in HintKind.values)
         HintHoldRow(

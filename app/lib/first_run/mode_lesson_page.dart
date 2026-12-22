@@ -9,6 +9,7 @@ import '../geography.dart';
 import '../guess_input.dart';
 import '../hearts.dart';
 import '../keyboard.dart';
+import '../l10n/tr.dart';
 import '../logic.dart';
 import '../main.dart' show appState;
 import '../modes.dart';
@@ -114,9 +115,10 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
   String? _dismissed;
 
   /// The blind lesson's line about the dots the board shows, chosen when they
-  /// appear (`{dot}` stands for the colour of a settled dot, named at build),
-  /// and the tile under it that shows the dot explained.
-  String? _dotLine;
+  /// appear (worded at build, for the language and the theme: it takes the
+  /// colour of a settled dot, `white` or `black`), and the tile under it that
+  /// shows the dot explained.
+  String Function(String dot)? _dotLine;
   ({String ch, Mark? mark, bool helper, Mark? seen})? _dotExample;
 
   /// What the blind lesson has explained: the settled tiles (row, place), and
@@ -294,14 +296,16 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     if (!input.complete) {
       setState(() {
         _message = input.hasBlank
-            ? 'a blank cannot be sent. fill it first.'
-            : '${g.length == 8 ? 'eight tiles' : 'five letters'} first.';
+            ? tr.firstrunBlankCannotBeSent
+            : g.length == 8
+            ? tr.firstrunEightTilesFirst
+            : tr.firstrunFiveLettersFirst;
       });
       return;
     }
     final word = input.word;
     if (g.boards.any((b) => b.any((r) => r.word == word))) {
-      setState(() => _message = 'already guessed.');
+      setState(() => _message = tr.firstrunAlreadyGuessed);
       return;
     }
     if (!g.isValid(word)) {
@@ -363,35 +367,17 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
 
   // --- the coach ---
 
-  static const _pencilLine =
-      'the plain tiles are yours: tap one to pencil a colour.';
-  static const _dotWhy =
-      'a dot is worked out for you, for convenience. only basic sums are '
-      'done, so not every tile gets one.';
+  static String _pencilLine(String dot) => tr.firstrunPencilLine;
 
   /// a, b and c.
   static String _list(Iterable<Object> xs) {
     final l = [for (final x in xs) '$x'];
     if (l.length <= 1) return l.join();
-    return '${l.sublist(0, l.length - 1).join(', ')} and ${l.last}';
+    return tr.firstrunListAnd(l.sublist(0, l.length - 1).join(', '), l.last);
   }
 
-  /// What a tile of the colour [m] is, in words.
-  static String _colour(Mark m) => switch (m) {
-    Mark.correct => 'in the right place',
-    Mark.present => 'in the wrong place',
-    Mark.absent => 'grey',
-  };
-
-  /// The dot of a colour, as the line names it: what the colour means.
-  static String _dotKind(Mark m) => switch (m) {
-    Mark.correct => 'right-place',
-    Mark.present => 'wrong-place',
-    Mark.absent => 'grey',
-  };
-
-  /// The colour of a settled dot, as the line names it.
-  String get _dotWord =>
+  /// The colour of a settled dot in the theme, as the messages select it.
+  String get _dotColour =>
       Theme.of(context).brightness == Brightness.dark ? 'white' : 'black';
 
   /// A blind lesson: picks the line about the dots from what the board shows,
@@ -436,18 +422,21 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
   /// the rule that settled it.
   String _settledWhy(LessonGame g, BlindFacts facts, (int, int) t) {
     final (r, i) = t;
-    final why = facts
-        .why(r, i)
-        ?.replaceFirst(RegExp(r'^(grey|right place|wrong place): '), '');
-    return 'the ${g.boards[0][r].word[i]} of guess ${r + 1} is '
-        '${_colour(facts.tile(r, i)!)}${why == null ? '.' : ': $why'}';
+    // the rule opens with its colour ("grey: "), said here already
+    final why = facts.why(r, i)?.replaceFirst(RegExp(r'^[^:]*:\s*'), '');
+    final ch = g.boards[0][r].word[i];
+    final colour = facts.tile(r, i)!.name;
+    return why == null
+        ? tr.firstrunBlindSettled(ch, r + 1, colour)
+        : tr.firstrunBlindSettledBecause(ch, r + 1, colour, why);
   }
 
   /// The line for the tiles [fresh] the counts have just settled.
   void _settledLine(LessonGame g, BlindFacts facts, List<(int, int)> fresh) {
     final rows = g.boards[0];
-    String letters(Iterable<(int, int)> ts) =>
-        _list({for (final (r, i) in ts) rows[r].word[i]});
+    Set<String> letters(Iterable<(int, int)> ts) => {
+      for (final (r, i) in ts) rows[r].word[i],
+    };
     if (_taughtTiles.isEmpty) {
       // the first dot of the lesson: what a dot is, and this one
       final r = fresh.first.$1;
@@ -456,13 +445,15 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
           row.green + row.yellow == 0 &&
           fresh.length == g.length &&
           fresh.every((t) => t.$1 == r);
-      final n = {for (final (_, i) in fresh) row.word[i]}.length;
-      final why = zero
-          ? '0 right, 0 elsewhere, so ${letters(fresh)} '
-                '${n == 1 ? 'is' : 'are'} out.'
-          : _settledWhy(g, facts, fresh.first);
+      final out = letters(fresh);
+      final first = fresh.first;
+      _dotLine = (dot) => tr.firstrunBlindFirstDot(
+        dot,
+        zero
+            ? tr.firstrunBlindAllOut(_list(out), out.length)
+            : _settledWhy(g, facts, first),
+      );
       final (lr, li) = fresh.last;
-      _dotLine = '$_dotWhy a {dot} dot: settled by the counts. $why';
       _dotExample = (
         ch: rows[lr].word[li],
         mark: facts.tile(lr, li),
@@ -489,16 +480,19 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     _dotExample = null;
     final other = fresh.where((t) => outBy(t) == null).toList();
     if (other.isNotEmpty) {
-      _dotLine = '${_settledWhy(g, facts, other.first)} the {dot} dot says so.';
+      _dotLine = (dot) =>
+          tr.firstrunBlindDotSaysSo(_settledWhy(g, facts, other.first), dot);
       return;
     }
     final from = {for (final t in fresh) outBy(t)! + 1}.toList()..sort();
-    final n = {for (final (r, i) in fresh) rows[r].word[i]}.length;
-    _dotLine =
-        '${letters(fresh)} ${n == 1 ? 'is' : 'are'} out by '
-        '${from.length == 1 ? 'guess' : 'guesses'} ${_list(from)}, so '
-        '${n == 1 ? 'it is' : 'they are'} grey here too, with the {dot} dot. '
-        '$_pencilLine';
+    final out = letters(fresh);
+    _dotLine = (dot) => tr.firstrunBlindOutBy(
+      _list(out),
+      out.length,
+      from.length,
+      _list(from),
+      dot,
+    );
   }
 
   /// The line for the dot [m] on the plain tile [i] of row [r]: its letter is
@@ -506,7 +500,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
   void _seenLine(LessonGame g, BlindFacts facts, int r, int i, Mark m) {
     final rows = g.boards[0];
     final ch = rows[r].word[i];
-    final col = _colour(m), dot = _dotKind(m);
+    final colour = m.name;
     (int, int)? src;
     for (var r2 = 0; r2 < rows.length && src == null; r2++) {
       for (var j = 0; j < g.length; j++) {
@@ -518,32 +512,30 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       }
     }
     final mine = src != null && facts.tile(src.$1, src.$2) == null;
-    final guess = src == null ? '' : 'guess ${src.$1 + 1}';
-    if (_taughtSeen.isEmpty) {
-      _dotLine = src == null
-          ? 'a $dot dot on a plain tile: that letter is $col on the keys.'
-          : mine
-          ? 'a $dot dot on a plain tile: you marked that letter $col '
-                'elsewhere on this board. $ch is $col in $guess.'
-          : 'a $dot dot on a plain tile: that letter is $col elsewhere on '
-                'this board. $ch is $col in $guess.';
-    } else {
-      _dotLine = src == null
-          ? 'a $dot dot: $ch is $col on the keys.'
-          : 'a $dot dot: $ch is ${mine ? 'marked ' : ''}$col elsewhere on '
-                'this board, in $guess.';
-      if (_taughtSeen.length == 2) {
-        _dotLine =
-            '$_dotLine grey, wrong place or right place: as marked there.';
+    final guess = src == null ? 0 : src.$1 + 1;
+    final onKeys = src == null;
+    final first = _taughtSeen.isEmpty;
+    final third = _taughtSeen.length == 2;
+    _dotLine = (_) {
+      if (first) {
+        return onKeys
+            ? tr.firstrunSeenFirstKeys(colour)
+            : mine
+            ? tr.firstrunSeenFirstMine(colour, ch, guess)
+            : tr.firstrunSeenFirstElsewhere(colour, ch, guess);
       }
-    }
+      final line = onKeys
+          ? tr.firstrunSeenKeys(colour, ch)
+          : mine
+          ? tr.firstrunSeenMine(colour, ch, guess)
+          : tr.firstrunSeenElsewhere(colour, ch, guess);
+      return third ? '$line ${tr.firstrunSeenAsMarked}' : line;
+    };
     _dotExample = (ch: ch, mark: null, helper: false, seen: m);
   }
 
-  /// The blind lesson's line about the dots, with the colour of a settled dot
-  /// named for the theme.
-  String get _dotShown =>
-      (_dotLine ?? _pencilLine).replaceAll('{dot}', _dotWord);
+  /// The blind lesson's line about the dots, worded now.
+  String get _dotShown => (_dotLine ?? _pencilLine)(_dotColour);
 
   /// The one quiet line under the board.
   String get _line {
@@ -551,55 +543,49 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     if (_message.isNotEmpty) return _message;
     if (_invalid != null) {
       return switch (_mode) {
-        GameMode.equations => g.whyNot(_invalid!) ?? 'not a true equation.',
+        GameMode.equations => g.whyNot(_invalid!) ?? tr.firstrunNotTrueEquation,
         GameMode.lockdown =>
-          _refusedBefore ? 'not in the word list.' : lockdownBadWord,
-        GameMode.themed => 'not a place name.',
+          _refusedBefore ? tr.firstrunNotInList : lockdownBadWord,
+        GameMode.themed => tr.firstrunNotAPlace,
         _ =>
-          'not a word.'
-              '${_fix != null && !_fixLearned ? ' tap the arrow to change a letter.' : ''}',
+          _fix != null && !_fixLearned
+              ? tr.firstrunNotAWordArrow
+              : tr.firstrunNotAWord,
       };
     }
-    if (_fixTried.isNotEmpty) return 'try ${_fixTried.toLowerCase()} there.';
+    if (_fixTried.isNotEmpty) {
+      return tr.firstrunTryThere(_fixTried.toLowerCase());
+    }
     final n = g.made;
     if (g.done) {
       return switch (_mode) {
-        GameMode.mastermind => 'cornered.',
-        GameMode.quartet => 'all four solved.',
-        GameMode.relay => 'all four words solved.',
-        _ => 'solved.',
+        GameMode.mastermind => tr.firstrunCornered,
+        GameMode.quartet => tr.firstrunAllFourSolved,
+        GameMode.relay => tr.firstrunAllFourWordsSolved,
+        _ => tr.firstrunSolved,
       };
     }
     return switch (_mode) {
       GameMode.quartet =>
         n == 0
-            ? 'four boards. one guess goes to all four.'
+            ? tr.firstrunQuartetStart
             : n < 2
-            ? 'each board answers on its own.'
-            : 'solve a board and it is done.',
+            ? tr.firstrunQuartetSecond
+            : tr.firstrunQuartetLater,
       GameMode.relay =>
         g.active == 0 && n == 0
-            ? 'four words, one after another. solve this one to open the next.'
+            ? tr.firstrunRelayStart
             : g.active == 0
-            ? 'letters you lock carry to the next word.'
-            : 'next word. your locks stay, and old guesses can solve it.',
+            ? tr.firstrunRelayLocks
+            : tr.firstrunRelayNext,
       GameMode.lockdown =>
-        n == 0
-            ? 'right places lock by themselves. a bad word costs a heart.'
-            : 'the letters in place are locked. fill in the rest.',
-      GameMode.blind =>
-        n == 0
-            ? 'no colours. you see counts: right place, wrong place.'
-            : _dotShown,
+        n == 0 ? tr.firstrunLockdownStart : tr.firstrunLockdownLater,
+      GameMode.blind => n == 0 ? tr.firstrunBlindStart : _dotShown,
       GameMode.equations =>
-        n == 0
-            ? 'find the equation. eight tiles, one = sign. it must be true.'
-            : 'each tile answers: right place, wrong place or not in it.',
+        n == 0 ? tr.firstrunEquationsStart : tr.firstrunEquationsLater,
       GameMode.mastermind =>
-        n == 0
-            ? 'the word dodges you. it settles only when cornered.'
-            : 'the number shows the words still possible.',
-      GameMode.themed => 'place names only. in english.',
+        n == 0 ? tr.firstrunMastermindStart : tr.firstrunMastermindLater,
+      GameMode.themed => tr.firstrunThemedLine,
       _ => '',
     };
   }
@@ -609,9 +595,11 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
   String? get _status {
     final g = _game!;
     return switch (_mode) {
-      GameMode.quartet => '${g.solved.where((s) => s).length} of 4 solved',
-      GameMode.relay => 'word ${g.done ? 4 : g.active + 1} of 4',
-      GameMode.mastermind => '${g.candidates.length} possible words',
+      GameMode.quartet => tr.firstrunSolvedOfFour(
+        g.solved.where((s) => s).length,
+      ),
+      GameMode.relay => tr.firstrunWordOfFour(g.done ? 4 : g.active + 1),
+      GameMode.mastermind => tr.firstrunPossibleWords(g.candidates.length),
       _ => null,
     };
   }
@@ -638,12 +626,17 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
           centerTitle: true,
           automaticallyImplyLeading: false,
           title: lang == null
-              ? const Text('lesson', key: ValueKey('game-title'))
-              : gameTitle(context, language: lang, mode: _mode, text: 'lesson'),
+              ? Text(tr.firstrunLesson, key: const ValueKey('game-title'))
+              : gameTitle(
+                  context,
+                  language: lang,
+                  mode: _mode,
+                  text: tr.firstrunLesson,
+                ),
           actions: [
             IconButton(
               key: const ValueKey('lesson-close'),
-              tooltip: 'close',
+              tooltip: tr.firstrunClose,
               onPressed: () => _guard('close', () => _end(taught: false)),
               icon: const Icon(Icons.close),
             ),
@@ -656,7 +649,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
               child: _game == null
                   ? Center(
                       child: _failed
-                          ? const Caption('the words could not be loaded.')
+                          ? Caption(tr.firstrunWordsNotLoaded)
                           : null,
                     )
                   : _lesson(Theme.of(context).colorScheme),
@@ -669,14 +662,20 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
 
   Widget _lesson(ColorScheme c) {
     final g = _game!;
-    return Column(
-      children: [
-        Expanded(child: _board(g)),
-        _statusRow(g),
-        _coach(c, g),
-        if (!g.done) _keyboard(g),
-        const SizedBox(height: 12),
-      ],
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        children: [
+          Expanded(child: _board(g)),
+          _statusRow(g),
+          // long lines on a small phone scroll, the board and keys keep room
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight * .3),
+            child: SingleChildScrollView(child: _coach(c, g)),
+          ),
+          if (!g.done) _keyboard(g),
+          const SizedBox(height: 12),
+        ],
+      ),
     );
   }
 
@@ -773,7 +772,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
                         ),
                         onPressed: () =>
                             _guard('finish', () => _end(taught: true)),
-                        child: const Text('got it'),
+                        child: Text(tr.firstrunGotIt),
                       )
                     : TextButton(
                         key: const ValueKey('lesson-got-it'),
@@ -784,7 +783,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
                           appState.markTaught(_mode);
                           setState(() => _dismissed = line);
                         }),
-                        child: const Text('got it'),
+                        child: Text(tr.firstrunGotIt),
                       ),
               ),
           ],
