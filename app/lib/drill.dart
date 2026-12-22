@@ -9,6 +9,7 @@ import 'learn_text.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 export 'learn_log.dart' show drillRoundLength;
 
@@ -100,11 +101,17 @@ class DrillQuestion {
           ? 0
           : others.map((g) => g.words.length).reduce(max);
       final win = ((x.win ?? 0) * 100).round();
-      return '${x.word}: ${fits ? 'can be right now' : 'cannot be right now'}'
-          '${others.isEmpty ? '' : ', then ${others.length} '
-                    '${others.length == 1 ? 'group' : 'groups'} (the biggest '
-                    '$biggest ${biggest == 1 ? 'word' : 'words'})'}'
-          ' · wins within $tries ${tries == 1 ? 'try' : 'tries'} in $win%';
+      final now = fits ? 'yes' : 'no';
+      return others.isEmpty
+          ? tr.learnClosingLine(x.word, now, tries, win)
+          : tr.learnClosingLineGroups(
+              x.word,
+              now,
+              others.length,
+              biggest,
+              tries,
+              win,
+            );
     }
 
     // which habit of the playstyle each counts as: a closer fits the clues, a
@@ -120,22 +127,18 @@ class DrillQuestion {
     );
     final styled = landscape.top.isNotEmpty;
     if (isRight(o)) {
-      return [
-        line(o),
-        'nothing here wins in time more often',
-        if (styled) styleLine(profile(o)),
-      ];
+      return [line(o), tr.learnNoneWinsMore, if (styled) styleLine(profile(o))];
     }
     final bestStyle = styled ? profile(best).behaviour : null;
     return [
       line(o),
       line(best),
-      '${best.word} splits the ${eligible.length} words so that the next '
-          'guess is more often right',
+      tr.learnSplitsNextRight(best.word, eligible.length),
       if (styled) styleLine(profile(o)),
       if (styled)
-        'the best, ${best.word}, counts as '
-            '${bestStyle == null ? 'no habit' : 'a ${bestStyle.label}'}',
+        bestStyle == null
+            ? tr.learnBestCountsNone(best.word)
+            : tr.learnStyleBest(best.word, bestStyle.label),
     ];
   }
 
@@ -148,16 +151,16 @@ class DrillQuestion {
       final biggest = groups.isEmpty
           ? 0
           : groups.map((g) => g.words.length).reduce(max);
-      return '${x.word}: ${groups.length} '
-          '${groups.length == 1 ? 'group' : 'groups'}, the biggest '
-          '$biggest, ${(x.left ?? 0).toStringAsFixed(1)} left on average';
+      return tr.learnSplitLine(
+        x.word,
+        groups.length,
+        biggest,
+        (x.left ?? 0).toStringAsFixed(1),
+      );
     }
 
     if (isRight(o)) {
-      return [
-        line(o),
-        'nothing here splits the ${eligible.length} words better',
-      ];
+      return [line(o), tr.learnNoneSplitsBetter(eligible.length)];
     }
     return [line(o), line(best)];
   }

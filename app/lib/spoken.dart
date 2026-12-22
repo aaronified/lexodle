@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'equations.dart' show faceOf;
 import 'guess_input.dart' show GuessInput;
 import 'logic.dart';
+import 'l10n/tr.dart';
 
 /// What a screen reader says of the boards and the keys (#343): a row of a
 /// board is one sentence, not a letter at a time, and the colours are said by
@@ -10,9 +11,9 @@ import 'logic.dart';
 
 /// What the colour [m] of a tile means.
 String markWords(Mark m) => switch (m) {
-  Mark.correct => 'right place',
-  Mark.present => 'wrong place',
-  Mark.absent => 'not in',
+  Mark.correct => tr.sharedMarkRight,
+  Mark.present => tr.sharedMarkWrong,
+  Mark.absent => tr.sharedMarkAbsent,
 };
 
 /// A guess made, as one sentence: "guess 1, after: a right place, f not in, t
@@ -33,10 +34,11 @@ String guessRowLabel(
         if (i < marks.length && marks[i] != null) markWords(marks[i]!),
       ].join(' '),
   ].join(', ');
-  return '${board.isEmpty ? '' : '$board, '}'
-      'guess $n, ${word.split('').map(faceOf).join()}: $tiles'
-      '${counts == null ? '' : '; ${counts.$1} right place, '
-                '${counts.$2} wrong place'}';
+  var row = tr.sharedSpokenGuess(n, word.split('').map(faceOf).join(), tiles);
+  if (counts != null) {
+    row = tr.sharedSpokenCounts(row, counts.$1, counts.$2);
+  }
+  return board.isEmpty ? row : tr.sharedSpokenBoard(board, row);
 }
 
 /// The row being typed: "typing: a, b, blank, u, t; cursor on 3". A slot not
@@ -44,29 +46,32 @@ String guessRowLabel(
 String typedRowLabel(GuessInput input, {String board = ''}) {
   final slots = input.slots;
   final what = slots.every((s) => s.isEmpty)
-      ? 'nothing yet'
+      ? tr.sharedSpokenNothing
       : [
           for (final s in slots)
             s.isEmpty
-                ? 'empty'
+                ? tr.sharedSpokenEmpty
                 : s == GuessInput.blank
-                ? 'blank'
+                ? tr.sharedKeyBlank
                 : faceOf(s),
         ].join(', ');
-  return '${board.isEmpty ? '' : '$board, '}typing: $what'
-      '${input.cursor < input.length ? '; cursor on ${input.cursor + 1}' : ''}';
+  final row = input.cursor < input.length
+      ? tr.sharedSpokenTypingCursor(what, input.cursor + 1)
+      : tr.sharedSpokenTyping(what);
+  return board.isEmpty ? row : tr.sharedSpokenBoard(board, row);
 }
 
 /// A key of the keyboard: its letter, and what the game has said of it ("e,
 /// not in the word"). [boards] are what each board of a quartet says.
 String keyLabel(String face, {Mark? mark, List<Mark?>? boards}) {
-  String words(Mark m) => m == Mark.absent ? 'not in the word' : markWords(m);
+  String words(Mark m) =>
+      m == Mark.absent ? tr.sharedMarkAbsentWord : markWords(m);
   return [
     face,
     if (mark != null) words(mark),
     if (boards != null)
       for (final (i, m) in boards.indexed)
-        if (m != null) 'board ${i + 1} ${words(m)}',
+        if (m != null) tr.sharedSpokenBoardState(i + 1, words(m)),
   ].join(', ');
 }
 

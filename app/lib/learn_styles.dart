@@ -3,6 +3,7 @@
 import 'logic.dart' hide freshLetters;
 import 'logic.dart' as logic show freshLetters;
 import 'playstyle.dart';
+import 'l10n/tr.dart';
 
 /// What the playstyle would make of a guess: the numbers it reads (risk, rank,
 /// fresh letters, whether the guess fits, the phase) and the habit they add up
@@ -95,7 +96,7 @@ StyleProfile profileGuess({
   );
 }
 
-String _n(double? v) => v == null ? 'unknown' : v.round().toString();
+String _n(double? v) => v == null ? tr.learnUnknown : v.round().toString();
 
 /// The line that says which habit a guess counts as and the numbers behind it,
 /// or why it counts as none.
@@ -103,32 +104,30 @@ String styleLine(StyleProfile p) {
   final b = p.behaviour;
   if (b != null) {
     final why = switch (b) {
-      Behaviour.gambler => 'risk ${_n(p.risk)}, ${b.rule}',
-      Behaviour.maximiser =>
-        'ranks in the top ${_n(p.rank)}% of the guesses scored, ${b.rule}',
-      Behaviour.eliminator =>
-        '${p.fresh} letters never tried in the game, ${b.rule}',
-      Behaviour.closer => 'it fits every clue, so it can win',
-      Behaviour.prober =>
-        'it cannot win, but ranks in the top ${_n(p.rank)}% with '
-            '${p.before} words left',
+      Behaviour.gambler => tr.learnWhyGambler(_n(p.risk), b.rule),
+      Behaviour.maximiser => tr.learnWhyMaximiser(_n(p.rank), b.rule),
+      Behaviour.eliminator => tr.learnWhyEliminator(p.fresh, b.rule),
+      Behaviour.closer => tr.learnWhyCloser,
+      Behaviour.prober => tr.learnWhyProber(_n(p.rank), p.before),
     };
-    return 'style: ${b.label} · $why';
+    return tr.learnStyleLine(b.label, why);
   }
   switch (p.phase) {
     case null:
-      return 'style: none · one word left, nothing to choose';
+      return tr.learnStyleNoneOne;
     case Phase.middle:
-      return 'style: none · the middle game ($endUpTo to ${earlyFrom - 1} '
-          'words, under $endGreens right places) counts for no habit';
+      return tr.learnStyleNoneMiddle(endUpTo, earlyFrom - 1, endGreens);
     case Phase.early:
-      return 'style: none · not a gamble (risk ${_n(p.risk)} under '
-          '$gamblerRisk), not in the top $topRank% (rank ${_n(p.rank)}%), '
-          'and ${p.fresh} fresh letters is under $freshLetters';
+      return tr.learnStyleNoneEarly(
+        _n(p.risk),
+        gamblerRisk,
+        topRank,
+        _n(p.rank),
+        p.fresh,
+        freshLetters,
+      );
     case Phase.end:
-      return 'style: none · it does not fit the clues, and is not in the '
-          'top $topRank% with 3 or more words left to split '
-          '(rank ${_n(p.rank)}%, ${p.before} words)';
+      return tr.learnStyleNoneEnd(topRank, _n(p.rank), p.before);
   }
 }
 
@@ -136,13 +135,6 @@ String styleLine(StyleProfile p) {
 /// be learned, so the line only says what happened.
 String luckExplained(double luck) {
   final r = luck.round();
-  if (r == 0) {
-    return 'luck 0 · the answer fell about where it usually does for this guess';
-  }
-  final sign = r > 0 ? '+$r' : '−${-r}';
-  return r > 0
-      ? 'luck $sign · the answer fell in a smaller group than usual, so the '
-            'clues gained more. that was the answer, not your choice'
-      : 'luck $sign · the answer fell in a bigger group than usual, so the '
-            'clues gained less. that was the answer, not your choice';
+  if (r == 0) return tr.learnLuckZero;
+  return r > 0 ? tr.learnLuckGood('+$r') : tr.learnLuckBad('−${-r}');
 }

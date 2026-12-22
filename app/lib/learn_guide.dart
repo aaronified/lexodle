@@ -4,139 +4,140 @@ import 'help.dart';
 import 'modes.dart';
 import 'settings_button.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// The strategy guide of [mode]: headed paragraphs on how to play it well.
 List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
-  GameMode.classic => const [
-    HelpSection('the first guesses', [
-      'open with common, different letters.',
-      'you are finding letters, not winning.',
-      'a new letter tells you more than an old one.',
+  GameMode.classic => [
+    HelpSection(tr.learnGuideFirstGuesses, [
+      tr.learnGuideCommonLetters,
+      tr.learnGuideFinding,
+      tr.learnGuideNewLetter,
     ], crop: 'opening'),
-    HelpSection('the middle', [
-      'play the word that splits the rest best.',
-      'not the one that merely fits.',
-      '_atch: test several letters at once.',
+    HelpSection(tr.learnGuideMiddle, [
+      tr.learnGuidePlaySplit,
+      tr.learnGuideNotMerely,
+      tr.learnGuideAtch,
     ], crop: 'groups'),
-    HelpSection('the end', [
-      'count the words left and the tries left.',
-      'a word that could win and still splits is best.',
+    HelpSection(tr.learnGuideEnd, [
+      tr.learnGuideCount,
+      tr.learnGuideWinAndSplit,
     ]),
   ],
-  GameMode.quartet => const [
-    HelpSection('one guess, four boards', [
-      'every guess plays on all four.',
-      'spend the first on letters new to every board.',
-      'the split keys show what each board knows.',
+  GameMode.quartet => [
+    HelpSection(tr.learnGuideFourBoards, [
+      tr.learnGuideAllFour,
+      tr.learnGuideFirstNew,
+      tr.learnGuideSplitKeys,
     ], crop: 'split'),
-    HelpSection('order', [
-      'solve the clearest board first.',
-      'its letters then work on the others.',
-      'late on, one word can solve one and test another.',
+    HelpSection(tr.learnGuideOrder, [
+      tr.learnGuideClearest,
+      tr.learnGuideLettersOthers,
+      tr.learnGuideLateOn,
     ]),
-    HelpSection('tries', [
-      'a few more than for one word, not four times.',
-      'do not repeat what the boards have answered.',
+    HelpSection(tr.learnGuideTries, [
+      tr.learnGuideFewMore,
+      tr.learnGuideNoRepeat,
     ]),
   ],
-  GameMode.relay => const [
-    HelpSection('the first board does double work', [
-      'later boards open with every guess played.',
-      'so keep the early guesses varied.',
+  GameMode.relay => [
+    HelpSection(tr.learnGuideRelayDouble, [
+      tr.learnGuideLaterOpen,
+      tr.learnGuideVaried,
     ], crop: 'relay'),
-    HelpSection('free rides', [
-      'a board can be solved the moment it opens.',
-      'prefer a word that fits the next board too.',
+    HelpSection(tr.learnGuideFreeRides, [
+      tr.learnGuideSolvedOpens,
+      tr.learnGuidePreferNext,
     ]),
-    HelpSection('locks', [
-      'only the board in play locks.',
-      'locks clear when it is solved.',
-      'lock what you know, then let go.',
+    HelpSection(tr.learnGuideLocks, [
+      tr.learnGuideOnlyPlay,
+      tr.learnGuideLocksClear,
+      tr.learnGuideLetGo,
     ]),
   ],
-  GameMode.lockdown => const [
-    HelpSection('right places are permanent', [
-      'a letter in the right place stays for good.',
-      'you guess the other tiles only.',
-      'every guess must fill the locked tiles.',
+  GameMode.lockdown => [
+    HelpSection(tr.learnGuidePermanent, [
+      tr.learnGuideStays,
+      tr.learnGuideOtherTiles,
+      tr.learnGuideFillLocked,
     ], crop: 'lockdown'),
-    HelpSection('hearts', [
-      'a word not in the list costs a heart, not a try.',
-      'few words fit? check it exists first.',
+    HelpSection(tr.learnGuideHearts, [
+      tr.learnGuideHeartCost,
+      tr.learnGuideCheckExists,
     ]),
-    HelpSection('tries', [
-      'six, whatever the hearts.',
-      'find right places early: each removes a tile.',
+    HelpSection(tr.learnGuideTries, [
+      tr.learnGuideSixTries,
+      tr.learnGuideFindEarly,
     ]),
   ],
-  GameMode.blind => const [
-    HelpSection('what a count says', [
-      'both counts together: letters of the guess in the word.',
-      'zero rules every letter out.',
-      'all of them: an anagram of the answer.',
+  GameMode.blind => [
+    HelpSection(tr.learnGuideCounts, [
+      tr.learnGuideBothCounts,
+      tr.learnGuideZero,
+      tr.learnGuideAnagram,
     ], crop: 'counts'),
-    HelpSection('comparing guesses', [
-      'change one letter and compare the counts.',
-      'the total up: the new letter is in.',
-      'the total down: the old one was.',
-      'the right-place count moves: the place matters.',
+    HelpSection(tr.learnGuideComparing, [
+      tr.learnGuideChangeOne,
+      tr.learnGuideTotalUp,
+      tr.learnGuideTotalDown,
+      tr.learnGuidePlaceMatters,
     ], crop: 'compare'),
-    HelpSection('pencil', [
-      'pencil what you worked out.',
-      'the game refuses colours that cannot be true.',
-      'notes score nothing.',
-    ], crop: 'pencil'),
+    HelpSection(tr.learnGuidePencil, [
+      tr.learnGuidePencilWorked,
+      tr.learnGuideRefuses,
+      tr.learnGuideNotes,
+    ], crop: tr.learnGuidePencil),
   ],
-  GameMode.equations => const [
-    HelpSection('the shape', [
-      'the = sits in the row; the number after it is the answer.',
-      'a long row, a short answer: a big sum.',
-      'a long answer: mostly multiplying.',
+  GameMode.equations => [
+    HelpSection(tr.learnGuideShape, [
+      tr.learnGuideEquals,
+      tr.learnGuideLongRow,
+      tr.learnGuideLongAnswer,
     ], crop: 'equation'),
-    HelpSection('the first guesses', [
-      'open with different digits and different signs.',
-      'one guess with + − × ÷ once tells most.',
+    HelpSection(tr.learnGuideFirstGuesses, [
+      tr.learnGuideDigitsSigns,
+      tr.learnGuideOneGuessSigns,
     ], crop: 'signs'),
-    HelpSection('checking', [
-      'work the sum out before you submit.',
-      '× and ÷ first, then + and −.',
-      'no number starts with 0.',
-      'a wrong guess costs nothing, and says why.',
+    HelpSection(tr.learnGuideChecking, [
+      tr.learnGuideWorkOut,
+      tr.learnGuidePrecedence,
+      tr.learnGuideNoZero,
+      tr.learnGuideWrongFree,
     ]),
-    HelpSection('using what you know', [
-      'a grey digit is out everywhere.',
-      'a sign in the right place pins the shape.',
-      '÷ needs numbers that divide.',
+    HelpSection(tr.learnGuideUsing, [
+      tr.learnGuideGreyDigit,
+      tr.learnGuideSignPins,
+      tr.learnGuideDivide,
     ]),
   ],
-  GameMode.mastermind => const [
-    HelpSection('a reply is a promise', [
-      'every reply fits at least one word.',
-      'each guess shrinks the words left.',
-      'win when one is left and you say it.',
+  GameMode.mastermind => [
+    HelpSection(tr.learnGuidePromise, [
+      tr.learnGuideFitsOne,
+      tr.learnGuideShrinks,
+      tr.learnGuideWinOne,
     ], crop: 'reply'),
-    HelpSection('splitting', [
-      'pick the guess that makes many small groups.',
-      'the reply you get is one group.',
-      'big groups are likelier.',
-      'a word that could be it ends the game, once the group is small.',
+    HelpSection(tr.learnGuideSplitting, [
+      tr.learnGuideManySmall,
+      tr.learnGuideOneGroup,
+      tr.learnGuideBigLikelier,
+      tr.learnGuideEndsSmall,
     ], crop: 'groups'),
-    HelpSection('the two pools', [
-      'random: luck matters.',
-      'largest: the reply is always the biggest group.',
-      'so you can plan the whole game.',
+    HelpSection(tr.learnGuideTwoPools, [
+      tr.learnGuideRandom,
+      tr.learnGuideLargest,
+      tr.learnGuidePlanAll,
     ]),
   ],
-  GameMode.themed => const [
-    HelpSection('places', [
-      'the words are places, spaces left out.',
-      'think of the kinds: countries, cities, rivers.',
-      'test endings early: land, ia, ton.',
+  GameMode.themed => [
+    HelpSection(tr.learnGuidePlaces, [
+      tr.learnGuideArePlaces,
+      tr.learnGuideKinds,
+      tr.learnGuideEndings,
     ], crop: 'place'),
-    HelpSection('the info dot', [
-      'every guess has a small i.',
-      'it says what the place is, and where.',
-      'use it to learn the kind of place.',
+    HelpSection(tr.learnGuideInfoDot, [
+      tr.learnGuideSmallI,
+      tr.learnGuideWhatWhere,
+      tr.learnGuideLearnKind,
     ]),
   ],
 };
@@ -163,7 +164,7 @@ class ModeGuidePage extends StatelessWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'learn · ${mode.label}',
+                tr.learnGuideTitle(mode.label),
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
               ),

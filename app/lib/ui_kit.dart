@@ -854,7 +854,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
       ],
     );
     final cap = widget.caption;
-    final shown = cap == null
+    Widget shown = cap == null
         ? row
         : Column(
             mainAxisSize: MainAxisSize.min,
@@ -871,6 +871,13 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
               ),
             ],
           );
+    // the pill is 48 high in the top bar: its two lines stop growing there
+    if (widget.pill && cap != null) {
+      shown = MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.15,
+        child: shown,
+      );
+    }
     if (!tap) return shown;
     return InkWell(
       key: ValueKey('${widget.id}-name'),
@@ -932,7 +939,12 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
         children: [
           // one choice: no arrows, the name centred in the same width
           if (items.length > 1)
-            arrow(ValueKey('$id-prev'), Icons.chevron_left, 'previous', -1),
+            arrow(
+              ValueKey('$id-prev'),
+              Icons.chevron_left,
+              tr.sharedPrevious,
+              -1,
+            ),
           Expanded(
             child: LayoutBuilder(
               builder: (context, box) {
@@ -973,7 +985,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
             ),
           ),
           if (items.length > 1)
-            arrow(ValueKey('$id-next'), Icons.chevron_right, 'next', 1),
+            arrow(ValueKey('$id-next'), Icons.chevron_right, tr.sharedNext, 1),
         ],
       ),
     );

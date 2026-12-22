@@ -1,0 +1,2107 @@
+{
+  "learnCount": "{thing, select, equation{{count, plural, one{{n} equation} other{{n} equations}}} place{{count, plural, one{{n} place} other{{n} places}}} other{{count, plural, one{{n} word} other{{n} words}}}}",
+  "@learnCount": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnStartHere": "start here",
+  "learnTrain": "train",
+  "learnHowToPlay": "how to play {mode}",
+  "@learnHowToPlay": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "learnHowToPlaySub": "the rules and the screen, as a short game",
+  "learnHowToMaster": "how to master {mode}",
+  "@learnHowToMaster": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "learnMasterAbout": "play a word with every number to hand: the words that fit, the best guesses and the logic of each colour",
+  "learnGuideAbout": "strategy for the mode you have selected",
+  "learnOpeningTitle": "the opening",
+  "learnOpeningAboutFour": "the best first guess, then the best second and third for any colours it can show",
+  "learnOpeningAbout": "the best first guess, then the best second guess for each colour it can show",
+  "learnGuessBest": "guess the best",
+  "learnGuessBestAbout": "four guesses: which splits the rest best, or got the luckiest reply",
+  "learnStylesTitle": "the styles",
+  "learnStylesAbout": "the three habits of the opening and the two of the end, and luck, explained",
+  "learnClueTitle": "read the clue",
+  "learnClueAbout": "{thing, select, equation{a guess and its clues, four equations: which one fits} place{a guess and its clues, four places: which one fits} other{a guess and its clues, four words: which one fits}}",
+  "@learnClueAbout": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnPractise": "{thing, select, equation{practise an equation} place{practise a place} other{practise a word}}",
+  "@learnPractise": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnPractiseMastermind": "the opponent answers as in the game. find the best split at each step",
+  "learnPractiseAbout": "the answer is shown. find the best guess at each step",
+  "learnChooseTitle": "choose the best",
+  "learnChooseAbout": "{thing, select, equation{ten positions, four equations each: which splits the rest best} place{ten positions, four places each: which splits the rest best} other{ten positions, four words each: which splits the rest best}}",
+  "@learnChooseAbout": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnClosingTitle": "closing",
+  "learnClosingMastermind": "ten endgames: few words left. which guess splits them best",
+  "learnClosingAbout": "{thing, select, equation{ten endgames: few equations left, few tries. which guess wins in time} place{ten endgames: few places left, few tries. which guess wins in time} other{ten endgames: few words left, few tries. which guess wins in time}}",
+  "@learnClosingAbout": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnThree": "{thing, select, equation{three equations} place{three places} other{three words}}",
+  "@learnThree": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnThreeAbout": "{thing, select, equation{find three equations to play first that tell the answers apart best} place{find three places to play first that tell the answers apart best} other{find three words to play first that tell the answers apart best}}",
+  "@learnThreeAbout": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnDaysInRow": "{n, plural, one{{n} day in a row} other{{n} days in a row}}",
+  "@learnDaysInRow": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnDrillsAhead": "drills for every mode",
+  "learnDrillsOpenAt": "{left, plural, one{opens at game {at} · {left} game to go} other{opens at game {at} · {left} games to go}}",
+  "@learnDrillsOpenAt": {
+    "placeholders": {
+      "at": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "learnSolver": "solver",
+  "learnSolverNot": "not for {mode}",
+  "@learnSolverNot": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSolverAbout": "enter your colours, see the words left",
+  "learnNew": "new",
+  "learnLastFree": "{thing, select, equation{last equation: {right} of {questions} guesses the best} place{last place: {right} of {questions} guesses the best} other{last word: {right} of {questions} guesses the best}}",
+  "@learnLastFree": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "right": {
+        "type": "int"
+      },
+      "questions": {
+        "type": "int"
+      }
+    }
+  },
+  "learnLastSet": "last set",
+  "learnLastRound": "last round: {right} of {questions} right",
+  "@learnLastRound": {
+    "placeholders": {
+      "right": {
+        "type": "int"
+      },
+      "questions": {
+        "type": "int"
+      }
+    }
+  },
+  "learnProgress": "{what} · skill {skill}",
+  "@learnProgress": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "skill": {
+        "type": "int"
+      }
+    }
+  },
+  "learnCaptionLetters": "{thing, select, equation{get better at the first guesses, and at seeing which equation splits the rest best · {n} letters} place{get better at the first guesses, and at seeing which place splits the rest best · {n} letters} other{get better at the first guesses, and at seeing which word splits the rest best · {n} letters}}",
+  "@learnCaptionLetters": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnCaptionTiles": "get better at the first guesses, and at seeing which equation splits the rest best · {n} tiles",
+  "@learnCaptionTiles": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnTitle": "learn · {language} · {length}",
+  "@learnTitle": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "learnIntroMastermind": "the opponent has no word yet. find the guess that splits the words that fit best",
+  "learnIntro": "{thing, select, equation{you know the answer. find the guess that cuts the equations that fit down the most} place{you know the answer. find the guess that cuts the places that fit down the most} other{you know the answer. find the guess that cuts the words that fit down the most}}",
+  "@learnIntro": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTheAnswer": "the answer: {answer}",
+  "@learnTheAnswer": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFillBlanks": "fill the blanks",
+  "learnNeedTiles": "need {n} tiles",
+  "@learnNeedTiles": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnNeedLetters": "need {n} letters",
+  "@learnNeedLetters": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnNotInEquations": "not in the equation list",
+  "learnNotInWords": "not in the word list",
+  "learnAlreadyInSet": "already in the set",
+  "learnNothingToLock": "no letters in place to lock",
+  "learnLocked": "locked the letters in place",
+  "learnDoneIn": "done in {n}",
+  "@learnDoneIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnSolvedIn": "solved in {n}",
+  "@learnSolvedIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnAnotherEquation": "another equation",
+  "learnAnotherWord": "another word",
+  "learnWorkingSkill": "working out how it did…",
+  "learnWorkingBest": "working out the best guess…",
+  "learnHint": "hint",
+  "learnMore": "more",
+  "learnUndo": "undo",
+  "learnFitSoFar": "{thing, select, equation{{count, plural, one{{n} equation fits the clues so far} other{{n} equations fit the clues so far}}} place{{count, plural, one{{n} place fits the clues so far} other{{n} places fit the clues so far}}} other{{count, plural, one{{n} word fits the clues so far} other{{n} words fit the clues so far}}}}",
+  "@learnFitSoFar": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnMostCommon": "the {n} most common of them",
+  "@learnMostCommon": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnGuideTitle": "learn · {mode}",
+  "@learnGuideTitle": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "learnVerdictAsGood": "skill 100 · as good as any guess ({top})",
+  "@learnVerdictAsGood": {
+    "placeholders": {
+      "top": {
+        "type": "String"
+      }
+    }
+  },
+  "learnVerdictBest": "skill {skill} · the best: {top}",
+  "@learnVerdictBest": {
+    "placeholders": {
+      "skill": {
+        "type": "String"
+      },
+      "top": {
+        "type": "String"
+      }
+    }
+  },
+  "learnStyleBest": "the best, {word}, counts as a {style}",
+  "@learnStyleBest": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "learnOneFitted": "one word fitted, so only that word could win",
+  "learnNoneFitted": "no word fitted the clues",
+  "learnYourSplit": "your {guess}: {groups, plural, one{{groups} group} other{{groups} groups}}, the biggest {largest}; about {expected} left ({bits} bits expected)",
+  "@learnYourSplit": {
+    "placeholders": {
+      "guess": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "largest": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBestSplit": "the best, {word}: {groups, plural, one{{groups} group} other{{groups} groups}}, the biggest {largest}; about {expected} left ({bits} bits expected)",
+  "@learnBestSplit": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "largest": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "learnNoBetterSplit": "no guess splits {words} better than this",
+  "@learnNoBetterSplit": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "learnOthersAsGood": "others as good: {words}",
+  "@learnOthersAsGood": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTellsApart": "it tells {words} apart in {best} groups, yours in {yours}",
+  "@learnTellsApart": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      },
+      "best": {
+        "type": "int"
+      },
+      "yours": {
+        "type": "int"
+      }
+    }
+  },
+  "learnWorstCase": "its worst case is {best}, not {yours}",
+  "@learnWorstCase": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "yours": {
+        "type": "String"
+      }
+    }
+  },
+  "learnCouldWin": "it could also have been the answer, yours could not",
+  "learnFewerLeft": "it leaves fewer words on average",
+  "learnReasons": "{reasons}.",
+  "@learnReasons": {
+    "placeholders": {
+      "reasons": {
+        "type": "String"
+      }
+    }
+  },
+  "learnHintFirstLetter": "the best guess starts with {letter}",
+  "@learnHintFirstLetter": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "learnHintBest": "the best guess: {word}",
+  "@learnHintBest": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnHintOnly": "only {word} fits: nothing is left to split.",
+  "@learnHintOnly": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnHintSplit": "the best guess: {word}. it splits {words} into {groups, plural, one{{groups} group} other{{groups} groups}}, the biggest {largest}; about {expected} left ({bits} bits expected).",
+  "@learnHintSplit": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "words": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "largest": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "learnUnknown": "unknown",
+  "learnStyleLine": "style: {style} · {why}",
+  "@learnStyleLine": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "learnWhyGambler": "risk {risk}, {rule}",
+  "@learnWhyGambler": {
+    "placeholders": {
+      "risk": {
+        "type": "String"
+      },
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "learnWhyMaximiser": "ranks in the top {rank}% of the guesses scored, {rule}",
+  "@learnWhyMaximiser": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "learnWhyEliminator": "{n} letters never tried in the game, {rule}",
+  "@learnWhyEliminator": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "learnWhyCloser": "it fits every clue, so it can win",
+  "learnWhyProber": "it cannot win, but ranks in the top {rank}% with {n} words left",
+  "@learnWhyProber": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnStyleNoneOne": "style: none · one word left, nothing to choose",
+  "learnStyleNoneMiddle": "style: none · the middle game ({low} to {high} words, under {greens} right places) counts for no habit",
+  "@learnStyleNoneMiddle": {
+    "placeholders": {
+      "low": {
+        "type": "int"
+      },
+      "high": {
+        "type": "int"
+      },
+      "greens": {
+        "type": "int"
+      }
+    }
+  },
+  "learnStyleNoneEarly": "style: none · not a gamble (risk {risk} under {gamble}), not in the top {top}% (rank {rank}%), and {fresh} fresh letters is under {need}",
+  "@learnStyleNoneEarly": {
+    "placeholders": {
+      "risk": {
+        "type": "String"
+      },
+      "gamble": {
+        "type": "int"
+      },
+      "top": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "String"
+      },
+      "fresh": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "learnStyleNoneEnd": "style: none · it does not fit the clues, and is not in the top {top}% with 3 or more words left to split (rank {rank}%, {n} words)",
+  "@learnStyleNoneEnd": {
+    "placeholders": {
+      "top": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnLuckZero": "luck 0 · the answer fell about where it usually does for this guess",
+  "learnLuckGood": "luck {sign} · the answer fell in a smaller group than usual, so the clues gained more. that was the answer, not your choice",
+  "@learnLuckGood": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLuckBad": "luck {sign} · the answer fell in a bigger group than usual, so the clues gained less. that was the answer, not your choice",
+  "@learnLuckBad": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "learnClosingLine": "{word}: {fits, select, yes{can be right now} other{cannot be right now}} · {tries, plural, one{wins within {tries} try in {win}%} other{wins within {tries} tries in {win}%}}",
+  "@learnClosingLine": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "fits": {
+        "type": "String"
+      },
+      "tries": {
+        "type": "int"
+      },
+      "win": {
+        "type": "int"
+      }
+    }
+  },
+  "learnClosingLineGroups": "{word}: {fits, select, yes{can be right now} other{cannot be right now}}, then {groups, plural, one{{groups} group} other{{groups} groups}} (the biggest {biggest, plural, one{{biggest} word} other{{biggest} words}}) · {tries, plural, one{wins within {tries} try in {win}%} other{wins within {tries} tries in {win}%}}",
+  "@learnClosingLineGroups": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "fits": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "biggest": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      },
+      "win": {
+        "type": "int"
+      }
+    }
+  },
+  "learnNoneWinsMore": "nothing here wins in time more often",
+  "learnSplitsNextRight": "{word} splits the {n} words so that the next guess is more often right",
+  "@learnSplitsNextRight": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnBestCountsNone": "the best, {word}, counts as no habit",
+  "@learnBestCountsNone": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSplitLine": "{word}: {groups, plural, one{{groups} group} other{{groups} groups}}, the biggest {biggest}, {left} left on average",
+  "@learnSplitLine": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "biggest": {
+        "type": "int"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "learnNoneSplitsBetter": "nothing here splits the {n} words better",
+  "@learnNoneSplitsBetter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnHead": "{title} · {language} · {length}",
+  "@learnHead": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "learnHeadOf": "{head} · {n} of {total}",
+  "@learnHeadOf": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnDrillNoPosition": "this list has no position to choose in at this length",
+  "learnFindingPosition": "finding a position…",
+  "learnAskSplitsLast": "which guess splits the last words best?",
+  "learnAskWinInTime": "{tries, plural, one{{tries} try left (this one included): which guess is most likely to win in time?} other{{tries} tries left (this one included): which guess is most likely to win in time?}}",
+  "@learnAskWinInTime": {
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "learnAskTellsApart": "{thing, select, equation{which guess tells the equations that fit apart best?} place{which guess tells the places that fit apart best?} other{which guess tells the words that fit apart best?}}",
+  "@learnAskTellsApart": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFitsClues": "{thing, select, equation{{count, plural, one{{n} equation fits the clues} other{{n} equations fit the clues}}} place{{count, plural, one{{n} place fits the clues} other{{n} places fit the clues}}} other{{count, plural, one{{n} word fits the clues} other{{n} words fit the clues}}}}",
+  "@learnFitsClues": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnHideGroups": "hide the groups",
+  "learnShowGroups": "show the groups",
+  "learnSeeResult": "see the result",
+  "learnNext": "next",
+  "learnCalcExplained": "every word that fits is tried as the answer, and the words that show the same colours are one group. chance is the share of the {n} words in the group; bits is log2 of 1 over the chance; a group adds chance x chance x {n} to the words left, and the sum over the groups is the words left on average. expected bits is the sum of chance x bits, and skill is that over the best guess: {best}.",
+  "@learnCalcExplained": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "best": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTheBestTag": "{word} · the best",
+  "@learnTheBestTag": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnWalkSums": "{groups} groups · words left on average {left} of {words} · expected bits {bits} · skill {bits} / {best} = {skill}",
+  "@learnWalkSums": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "left": {
+        "type": "String"
+      },
+      "words": {
+        "type": "int"
+      },
+      "bits": {
+        "type": "String"
+      },
+      "best": {
+        "type": "String"
+      },
+      "skill": {
+        "type": "int"
+      }
+    }
+  },
+  "learnMoreGroups": "{n, plural, one{+ {n} more group, {words}} other{+ {n} more groups, {words}}}",
+  "@learnMoreGroups": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "learnGroupLine": "{words} · chance {chance}% · {bits} bits · adds {share}",
+  "@learnGroupLine": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      },
+      "chance": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "learnAnswerHere": "← the answer was here",
+  "learnOptionLeft": "{left} left",
+  "@learnOptionLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "learnOptionWins": "wins {win}%",
+  "@learnOptionWins": {
+    "placeholders": {
+      "win": {
+        "type": "int"
+      }
+    }
+  },
+  "learnOptionBestTag": "best · {value}",
+  "@learnOptionBestTag": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSkillValue": "skill {value}",
+  "@learnSkillValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLuckValue": "luck {value}",
+  "@learnLuckValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "learnRightSplits": "right: nothing here splits better",
+  "learnRightWins": "right: nothing here wins more often",
+  "learnRightBetter": "right: nothing here does better",
+  "learnNotBestIs": "not the best: {word} is",
+  "@learnNotBestIs": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnScoreRight": "{right} of {total} right",
+  "@learnScoreRight": {
+    "placeholders": {
+      "right": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnAverageSkill": "average skill {value}",
+  "@learnAverageSkill": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "learnSummaryRow": "{n}  {word}  skill {value}",
+  "@learnSummaryRow": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "learnAnotherRound": "another round",
+  "learnClueNoPosition": "could not find a position",
+  "learnClueAsk": "{thing, select, equation{which equation fits every clue?} place{which place fits every clue?} other{which word fits every clue?}}",
+  "@learnClueAsk": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnClueYes": "yes: it gives every clue.",
+  "learnClueNo": "{option} would give this for {guess}, not the clue above.",
+  "@learnClueNo": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "String"
+      }
+    }
+  },
+  "learnClueFits": "the one that fits is {word}.",
+  "@learnClueFits": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnClueScore": "{right} of {total} read right",
+  "@learnClueScore": {
+    "placeholders": {
+      "right": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnClueHead": "read the clue · {language}",
+  "@learnClueHead": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSequenceHead": "{thing, select, equation{three equations · {language} · {length}} place{three places · {language} · {length}} other{three words · {language} · {length}}}",
+  "@learnSequenceHead": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "learnSequenceIntro": "{thing, select, equation{pick three equations to play first, whatever the answer. the more finely the colours of the three tell the answers apart, the surer the fourth or fifth guess} place{pick three places to play first, whatever the answer. the more finely the colours of the three tell the answers apart, the surer the fourth or fifth guess} other{pick three words to play first, whatever the answer. the more finely the colours of the three tell the answers apart, the surer the fourth or fifth guess}}",
+  "@learnSequenceIntro": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnScoring": "scoring…",
+  "learnSequenceWorking": "working out the best sequence to compare with…",
+  "learnSequenceAsGood": "skill 100 · as good as the best found",
+  "learnSequenceSkill": "skill {skill} · the best found does {best} bits, yours {yours}",
+  "@learnSequenceSkill": {
+    "placeholders": {
+      "skill": {
+        "type": "int"
+      },
+      "best": {
+        "type": "String"
+      },
+      "yours": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSequenceBits": "{thing, select, equation{information after each equation: {steps} bits, of {needed} needed to know the answer outright} place{information after each place: {steps} bits, of {needed} needed to know the answer outright} other{information after each word: {steps} bits, of {needed} needed to know the answer outright}}",
+  "@learnSequenceBits": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "steps": {
+        "type": "String"
+      },
+      "needed": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSequenceGroups": "the {answers} answers fall into {groups} groups: the biggest has {largest}, and {alone} answers are alone in theirs",
+  "@learnSequenceGroups": {
+    "placeholders": {
+      "answers": {
+        "type": "int"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "largest": {
+        "type": "String"
+      },
+      "alone": {
+        "type": "int"
+      }
+    }
+  },
+  "learnSequenceLeft": "about {words} left on average after the three",
+  "@learnSequenceLeft": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSequenceWins": "win by the fourth guess in {four} of games, by the fifth in {five}",
+  "@learnSequenceWins": {
+    "placeholders": {
+      "four": {
+        "type": "String"
+      },
+      "five": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSequenceWinsMore": "win by the fourth guess in {four} of games, by the fifth in {five} or more",
+  "@learnSequenceWinsMore": {
+    "placeholders": {
+      "four": {
+        "type": "String"
+      },
+      "five": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSequenceOrder": "the order does not matter for what they tell: any of the three can come first",
+  "learnAnotherThree": "another three",
+  "learnHideBest": "hide the best",
+  "learnShowBest": "show the best found",
+  "learnSequenceBestLine": "{bits} bits · {groups} groups · the biggest {largest} · about {left} left · wins by the fourth guess in {four}, by the fifth in {five}",
+  "@learnSequenceBestLine": {
+    "placeholders": {
+      "bits": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "largest": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      },
+      "four": {
+        "type": "String"
+      },
+      "five": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSequenceSearched": "found by a search, not proved: there may be a better set",
+  "learnWhenMaximiser": "the habit to learn. the best split keeps every later guess cheap, and it is the guess a player with the list in their head plays. the opening lesson has the words.",
+  "learnWhenEliminator": "right when you do not have the best words to hand: new letters clear the board, and it never wastes a letter. but it gives up skill, which is what the example below costs.",
+  "learnWhenGambler": "right only when you must catch up. it usually gains less than expected and now and then much more; on average it loses skill, and luck decides the rest.",
+  "learnWhenCloser": "right when a word that fits wins as often as anything else can: with few words left, or one try. it ends the game on the spot when it is right. closing trains it.",
+  "learnWhenProber": "right when many words look alike and tries remain (the trap of a word that differs in one letter): spend a guess that cannot win to split them, so the next is nearly sure. closing trains it.",
+  "learnStylesHead": "the styles · {language} · {length}",
+  "@learnStylesHead": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "learnStylesIntro": "your playstyle is two habits: one in the opening, one at the end. every guess you make counts as one of five habits, or none",
+  "learnStylesOpening": "{thing, select, equation{the opening · {n} or more equations possible} place{the opening · {n} or more places possible} other{the opening · {n} or more words possible}}",
+  "@learnStylesOpening": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnStylesEnd": "{thing, select, equation{the end · {n} or fewer equations, or {greens} right places known} place{the end · {n} or fewer places, or {greens} right places known} other{the end · {n} or fewer words, or {greens} right places known}}",
+  "@learnStylesEnd": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "greens": {
+        "type": "int"
+      }
+    }
+  },
+  "learnBetweenThem": "between them",
+  "learnStylesMiddle": "{thing, select, equation{from {low} to {high} equations, with under {greens} right places, is the middle game: it counts for no habit.} place{from {low} to {high} places, with under {greens} right places, is the middle game: it counts for no habit.} other{from {low} to {high} words, with under {greens} right places, is the middle game: it counts for no habit.}}",
+  "@learnStylesMiddle": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "low": {
+        "type": "int"
+      },
+      "high": {
+        "type": "int"
+      },
+      "greens": {
+        "type": "int"
+      }
+    }
+  },
+  "learnCountedWhen": "counted when: {rule}",
+  "@learnCountedWhen": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "learnExampleWorking": "working out an example…",
+  "learnExampleStart": "an example, at the start of a game:",
+  "learnExampleAfter": "{thing, select, equation{an example, after {first} showed these colours ({n} equations fit):} place{an example, after {first} showed these colours ({n} places fit):} other{an example, after {first} showed these colours ({n} words fit):}}",
+  "@learnExampleAfter": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnExampleNumbers": "skill {skill} · risk {risk} · rank {rank}% · {fresh} fresh letters",
+  "@learnExampleNumbers": {
+    "placeholders": {
+      "skill": {
+        "type": "int"
+      },
+      "risk": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      },
+      "fresh": {
+        "type": "int"
+      }
+    }
+  },
+  "learnExampleSplit": "{thing, select, equation{{groups} groups · about {left} of {words} equations left · the biggest group {top}} place{{groups} groups · about {left} of {words} places left · the biggest group {top}} other{{groups} groups · about {left} of {words} words left · the biggest group {top}}}",
+  "@learnExampleSplit": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "left": {
+        "type": "String"
+      },
+      "words": {
+        "type": "int"
+      },
+      "top": {
+        "type": "int"
+      }
+    }
+  },
+  "learnGivesUp": "it gives up {n} skill against the best guess for clearing letters",
+  "@learnGivesUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnNoneQualifies": "no guess in this position counts as a {style}; this is the nearest",
+  "@learnNoneQualifies": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "learnNoExample": "no example of this was found in the positions tried",
+  "learnExampleLooking": "looking for an example…",
+  "learnExampleClosing": "{thing, select, equation{{tries, plural, one{an example: {n} equations fit, {tries} try left} other{an example: {n} equations fit, {tries} tries left}}} place{{tries, plural, one{an example: {n} places fit, {tries} try left} other{an example: {n} places fit, {tries} tries left}}} other{{tries, plural, one{an example: {n} words fit, {tries} try left} other{an example: {n} words fit, {tries} tries left}}}}",
+  "@learnExampleClosing": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "learnExampleOption": "{word} · {fits, select, yes{fits} other{cannot win now}} · wins in time {win}%",
+  "@learnExampleOption": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "fits": {
+        "type": "String"
+      },
+      "win": {
+        "type": "int"
+      }
+    }
+  },
+  "learnTheBestMark": "← the best",
+  "learnProbeOnly": "a probe such as {word} would win only {win}%",
+  "@learnProbeOnly": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "win": {
+        "type": "int"
+      }
+    }
+  },
+  "learnFitOnly": "a word that fits, {word}, would win only {win}%",
+  "@learnFitOnly": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "win": {
+        "type": "int"
+      }
+    }
+  },
+  "learnLuckCaption": "luck: explained, not taught",
+  "learnLuckExplained": "{thing, select, equation{luck is what the answer did for your guess. the same guess on different answers lands in different groups: a big group leaves many equations (unlucky), a small one few (lucky). you choose the guess, never the answer, so there is nothing to practise: skill and risk are yours, luck is not. over every answer it averages exactly nothing.} place{luck is what the answer did for your guess. the same guess on different answers lands in different groups: a big group leaves many places (unlucky), a small one few (lucky). you choose the guess, never the answer, so there is nothing to practise: skill and risk are yours, luck is not. over every answer it averages exactly nothing.} other{luck is what the answer did for your guess. the same guess on different answers lands in different groups: a big group leaves many words (unlucky), a small one few (lucky). you choose the guess, never the answer, so there is nothing to practise: skill and risk are yours, luck is not. over every answer it averages exactly nothing.}}",
+  "@learnLuckExplained": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLuckGuessBy": "the guess {word}, by where the answer is:",
+  "@learnLuckGuessBy": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLuckRow": "in a group of {words} ({pct}% of answers): luck {luck}",
+  "@learnLuckRow": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "luck": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLuckMean": "weighted by those chances, luck over all answers is {mean}",
+  "@learnLuckMean": {
+    "placeholders": {
+      "mean": {
+        "type": "String"
+      }
+    }
+  },
+  "learnPairStyle": "the pair is your style",
+  "learnOpeningHead": "the opening · {language} · {length}",
+  "@learnOpeningHead": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "learnThreeToOpen": "three guesses to open with",
+  "learnWorkingFirst": "working out the best first guess…",
+  "learnWorkingOrdinal": "{level, select, first{working out the first guess…} second{working out the second guess…} other{working out the third guess…}}",
+  "@learnWorkingOrdinal": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "learnOrdinalGuess": "{level, select, first{first guess} second{second guess} other{third guess}}",
+  "@learnOrdinalGuess": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBestOrdinal": "{level, select, first{best first guess} second{best second guess} other{best third guess}}",
+  "@learnBestOrdinal": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTheBestOrdinal": "{level, select, first{the best first guess} second{the best second guess} other{the best third guess}}",
+  "@learnTheBestOrdinal": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "learnThreeIn": "{thing, select, equation{three guesses in: about {n} equations left on average.} place{three guesses in: about {n} places left on average.} other{three guesses in: about {n} words left on average.}}",
+  "@learnThreeIn": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnNoWordColours": "no word gives these colours.",
+  "learnCalcFirstIntro": "{thing, select, equation{{word} splits the {n} equations into {groups} groups, the most information of any word.} place{{word} splits the {n} places into {groups} groups, the most information of any word.} other{{word} splits the {n} words into {groups} groups, the most information of any word.}}",
+  "@learnCalcFirstIntro": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "groups": {
+        "type": "int"
+      }
+    }
+  },
+  "learnCalcLaterIntro": "{thing, select, equation{after the replies so far, {n} equations fit. {word} splits them best.} place{after the replies so far, {n} places fit. {word} splits them best.} other{after the replies so far, {n} words fit. {word} splits them best.}}",
+  "@learnCalcLaterIntro": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnThatFit": "{thing, select, equation{equations that fit} place{places that fit} other{words that fit}}",
+  "@learnThatFit": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnGroupsMade": "groups it makes",
+  "learnBitsGainedH": "bits it gains on average (H)",
+  "learnBitsValue": "{value} bits",
+  "@learnBitsValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBitsToFind": "bits still to find",
+  "learnLeftAvgFormula": "{thing, select, equation{equations left on average ≈ N/2^H} place{places left on average ≈ N/2^H} other{words left on average ≈ N/2^H}}",
+  "@learnLeftAvgFormula": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnScoredAll": "{thing, select, equation{scored over every equation as a guess.} place{scored over every place as a guess.} other{scored over every word as a guess.}}",
+  "@learnScoredAll": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnScoredAllFit": "{thing, select, equation{scored over every equation as a guess, fitting or not.} place{scored over every place as a guess, fitting or not.} other{scored over every word as a guess, fitting or not.}}",
+  "@learnScoredAllFit": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnStripBits": "bits expected",
+  "learnStripLeft": "words left on average",
+  "learnStripCover": "in these five replies",
+  "learnRepliesTitle": "the likeliest replies",
+  "learnRepliesIntro": "{thing, select, equation{every word gives one reply to this guess. these five are the commonest. together they cover only part of the equations, so any other reply is one tap away.} place{every word gives one reply to this guess. these five are the commonest. together they cover only part of the places, so any other reply is one tap away.} other{every word gives one reply to this guess. these five are the commonest. together they cover only part of the words, so any other reply is one tap away.}}",
+  "@learnRepliesIntro": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFiveCover": "the five cover",
+  "learnRepliesPossible": "replies this guess can give",
+  "learnNotCovered": "not covered",
+  "learnRepliesNote": "{thing, select, equation{below, set any colours yourself, or draw a reply by chance (each as likely as its share of the equations).} place{below, set any colours yourself, or draw a reply by chance (each as likely as its share of the places).} other{below, set any colours yourself, or draw a reply by chance (each as likely as its share of the words).}}",
+  "@learnRepliesNote": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "learnThen": "then",
+  "learnLeftOnAverage": "{words} left on average",
+  "@learnLeftOnAverage": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "learnFiveLikeliest": "the five likeliest replies",
+  "learnFiveCoverOf": "{thing, select, equation{the five cover {pct} of the equations.} place{the five cover {pct} of the places.} other{the five cover {pct} of the words.}}",
+  "@learnFiveCoverOf": {
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSetColours": "set colours",
+  "learnRandomise": "randomise",
+  "learnUseThese": "use these",
+  "learnTheNumbers": "the numbers",
+  "learnThePlot": "the plot",
+  "learnPlotTap": "tap or hover a column: its chance, its bits and its size",
+  "learnPlotReadout": "chance {pct}% · gains {bits} bits · {more, select, yes{more} other{less}} than expected",
+  "@learnPlotReadout": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "learnPlotLanded": "chance {pct}% · gains {bits} bits · where the answer fell · {more, select, yes{more} other{less}} than expected",
+  "@learnPlotLanded": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "learnPlotWords": "{n, plural, one{{n} word · {rest}} other{{n} words · {rest}}}",
+  "@learnPlotWords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "learnPlotCaption": "each column is one outcome: as wide as its chance, as tall as the bits it gains. the area under them is H, the expected gain (dashed). the yellow line splits the chance in half, where luck is 0. green columns gain more than expected.",
+  "learnMasterHead": "learn · how to master",
+  "learnMasterHeadMode": "learn · how to master {mode}",
+  "@learnMasterHeadMode": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "learnMasterHintClassic": "guess the hidden word",
+  "learnMasterHintBlind": "blind: the counts only. work out the colours",
+  "learnMasterHintMastermind": "the opponent answers as a word that still fits. split the words best",
+  "learnNewWord": "new word",
+  "learnItWas": "it was {word}. solved in {n}.",
+  "@learnItWas": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnWordWas": "the word was {word}. solved in {n}.",
+  "@learnWordWas": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnLikeliest": "likeliest",
+  "learnBestForSkill": "best for skill",
+  "learnBestForLuck": "best for luck",
+  "learnLogic": "logic",
+  "learnWordFits": "{count, plural, one{{n} word fits} other{{n} words fit}}",
+  "@learnWordFits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnPoolAll": "all the words",
+  "learnPoolTitle": "how we got to the pool",
+  "learnPoolIntroBlind": "a word fits when it would have given exactly the counts you got, for every guess so far: the same number of its letters in place and the same number elsewhere.",
+  "learnPoolIntro": "a word fits when it would have given exactly the colours you got, for every guess so far: the letters in the right place there, those in the wrong place elsewhere in the word, the greys not in it.",
+  "learnPoolResult": "words that fit now",
+  "learnPoolNote": "each guess keeps only the words that agree with it, so the pool only shrinks. bits found: log₂ ({all} ÷ {now}) = {bits}.",
+  "@learnPoolNote": {
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "learnPoolWordsTitle": "{count, plural, one{the {n} word that fits} other{the {n} words that fit}}",
+  "@learnPoolWordsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnPoolOrder": "in the order of how common they are.",
+  "learnLikeliestTitle": "likeliest answers",
+  "learnLikeliestAdversary": "the opponent answers as a word that still fits, so every one of the {n} words that fit is possible.",
+  "@learnLikeliestAdversary": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLikeliestDrawn": "the answer is drawn from the commonest words, so the commonest words that fit are the likeliest. every one of the {n} words that fit is possible.",
+  "@learnLikeliestDrawn": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnChance": "{pct} chance",
+  "@learnChance": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "learnSkillTitle": "best for skill",
+  "learnLuckTitle": "best bets for luck",
+  "learnSkillExplain": "skill is how many bits a guess is expected to gain, against the best guess there is. these two are the best.",
+  "learnLuckBetExplain": "a bet is a guess most likely to get a reply better than its average. luck is then up to the answer.",
+  "learnLastGuess": "your last guess {word}",
+  "@learnLastGuess": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBestWorking": "working out the best guesses…",
+  "learnBestNotWorked": "the best guesses are not worked out in this game.",
+  "learnGroupsSkill": " · {groups} groups · skill {skill}",
+  "@learnGroupsSkill": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "skill": {
+        "type": "int"
+      }
+    }
+  },
+  "learnSkillIntro": "{word} is among the guesses that split the {n} words that fit most evenly. it can be a word that cannot win.",
+  "@learnSkillIntro": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBestBits": "best bits among all guesses (H*)",
+  "learnSkillFormula": "skill = H ÷ H* × 100",
+  "learnSkillNoteBlind": "in blind a group is a pair of counts, so there are far fewer groups than with colours.",
+  "learnSkillNote": "a guess that splits well is not always a word that fits.",
+  "learnLucky": "{pct} lucky",
+  "@learnLucky": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBitsOnAverage": " · {value} bits on average",
+  "@learnBitsOnAverage": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLuckIntro": "a bet: {word} gets a reply that gains more than its average {pct} of the time. the rest of the time it gains less, sometimes much less.",
+  "@learnLuckIntro": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "learnAverageGain": "its average gain (H)",
+  "learnChanceMore": "chance of gaining more than H",
+  "learnChanceLess": "chance of gaining less than H",
+  "learnLuckIsReply": "luck is the reply you get",
+  "learnNotTheGuess": "not the guess",
+  "learnLuckNote": "a bet is picked for its chance of a good reply. it is not the best guess: skill is.",
+  "learnUse": "use",
+  "learnLogicTitle": "the logic, letter by letter",
+  "learnLogicEmpty": "guess a word and its logic is written here, letter by letter.",
+  "learnLogicBlind": "a blind guess gives two counts: right place, how many of its letters are in place, and wrong place, how many are in the word elsewhere. the colours are worked out from them: a tile is coloured for you when the counts leave it one colour, and each coloured tile has a small i to tap for its reason. a tile still open shows how the words that fit split.",
+  "learnLogicColours": "right place: the letter is here. wrong place: it is in the word, but not here. grey: it is not in the word (or no more copies than the coloured ones). each tile cuts the words that fit.",
+  "learnNoExplanation": "no explanation.",
+  "learnKeyNotGuessed": "not guessed yet: {k} of the {n} words that fit have {letter}.",
+  "@learnKeyNotGuessed": {
+    "placeholders": {
+      "k": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "learnKeyGuessed": "of the {n} words that fit: {green} have {letter} in a place it was guessed ({places}): the right-place part of the key. {yellow} have a copy of it somewhere else: the wrong-place part (a word can be in both). {none} lack it.\n\nthe key fills by chance, not by count: a word counts as often as it is used, so the right-place part is {gp} and the wrong-place part {yp}. while a word that fits lacks the letter, the key never fills to the top.",
+  "@learnKeyGuessed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "green": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      },
+      "yellow": {
+        "type": "String"
+      },
+      "none": {
+        "type": "String"
+      },
+      "gp": {
+        "type": "String"
+      },
+      "yp": {
+        "type": "String"
+      }
+    }
+  },
+  "learnAnd": "{rest} and {last}",
+  "@learnAnd": {
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "learnAlsoAt": " ({letter} also stands at place {places} of this guess)",
+  "@learnAlsoAt": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLogicCorrect": "right place: {letter} is in place {place}. of the {p} words that fitted, {k} have {letter} there.",
+  "@learnLogicCorrect": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      },
+      "p": {
+        "type": "String"
+      },
+      "k": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLogicPresent": "wrong place: {letter} is in the word, but not in place {place}. {k} of {p} have it elsewhere. it can still be in any other place.{more}",
+  "@learnLogicPresent": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      },
+      "k": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLogicNoMore": "grey: no more copies of {letter} than the coloured one{more}. the word has it only as often as the guess shows it.",
+  "@learnLogicNoMore": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLogicAbsent": "grey: {letter} is not in the word at all. {k} of {p} words lack it.",
+  "@learnLogicAbsent": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "k": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "learnColourGrey": "grey",
+  "learnBlindNoOther": "{colour}: the counts of the guesses leave this tile no other colour.",
+  "@learnBlindNoOther": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindForcedOne": "{colour}: forced by guess {guess} alone: no string of letters that fits its counts gives this tile another colour.",
+  "@learnBlindForcedOne": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindForcedMany": "{colour}: forced by guesses {guesses} together: no string of letters that fits those counts gives this tile another colour.",
+  "@learnBlindForcedMany": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "guesses": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindMine": "you marked {letter} as {colour}",
+  "@learnBlindMine": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindDoNotFit": "{mine}. red dot: the colours pencilled do not fit the counts.",
+  "@learnBlindDoNotFit": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindCannot": "{mine}. red dot: it cannot be. no string of letters that fits the counts gives this tile that colour.",
+  "@learnBlindCannot": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindOtherTile": "the {colour, select, correct{right-place} present{wrong-place} absent{grey} other{marked}} {letter} of guess {guess}",
+  "@learnBlindOtherTile": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "learnBlindTogether": "{mine}. red dot: it cannot be true together with {others}. no string of letters that fits the counts gives them all.",
+  "@learnBlindTogether": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindFitsNone": "{mine}. it fits the counts, but none of the {n} words that fit agrees.",
+  "@learnBlindFitsNone": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindCanBe": "{mine}. it can be: {k} of the {n} words that fit agree ({pct}).",
+  "@learnBlindCanBe": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      },
+      "k": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindOpen": "not settled: of the {n} words that fit, {here} have {letter} in place {place} (right place), {elsewhere} have it elsewhere (wrong place), {none} lack it (grey).",
+  "@learnBlindOpen": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "here": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      },
+      "elsewhere": {
+        "type": "String"
+      },
+      "none": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindOpenTwice": "not settled: of the {n} words that fit, {here} have {letter} in place {place} (right place), {elsewhere} have a copy for it elsewhere (wrong place), {none} have none left for it (grey).",
+  "@learnBlindOpenTwice": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "here": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      },
+      "elsewhere": {
+        "type": "String"
+      },
+      "none": {
+        "type": "String"
+      }
+    }
+  },
+  "learnBlindCounts": "{green} in place · {yellow} elsewhere",
+  "@learnBlindCounts": {
+    "placeholders": {
+      "green": {
+        "type": "int"
+      },
+      "yellow": {
+        "type": "int"
+      }
+    }
+  },
+  "learnWhyThisColour": "why this colour",
+  "learnWordHasLetters": "a word has {n} letters",
+  "@learnWordHasLetters": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learnKeyRuledOut": "grey: the counts of the guesses rule {letter} out. none of the {n} words that fit has it.",
+  "@learnKeyRuledOut": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "learnGuideFirstGuesses": "the first guesses",
+  "learnGuideCommonLetters": "open with common, different letters.",
+  "learnGuideFinding": "you are finding letters, not winning.",
+  "learnGuideNewLetter": "a new letter tells you more than an old one.",
+  "learnGuideMiddle": "the middle",
+  "learnGuidePlaySplit": "play the word that splits the rest best.",
+  "learnGuideNotMerely": "not the one that merely fits.",
+  "learnGuideAtch": "_atch: test several letters at once.",
+  "learnGuideEnd": "the end",
+  "learnGuideCount": "count the words left and the tries left.",
+  "learnGuideWinAndSplit": "a word that could win and still splits is best.",
+  "learnGuideFourBoards": "one guess, four boards",
+  "learnGuideAllFour": "every guess plays on all four.",
+  "learnGuideFirstNew": "spend the first on letters new to every board.",
+  "learnGuideSplitKeys": "the split keys show what each board knows.",
+  "learnGuideOrder": "order",
+  "learnGuideClearest": "solve the clearest board first.",
+  "learnGuideLettersOthers": "its letters then work on the others.",
+  "learnGuideLateOn": "late on, one word can solve one and test another.",
+  "learnGuideTries": "tries",
+  "learnGuideFewMore": "a few more than for one word, not four times.",
+  "learnGuideNoRepeat": "do not repeat what the boards have answered.",
+  "learnGuideRelayDouble": "the first board does double work",
+  "learnGuideLaterOpen": "later boards open with every guess played.",
+  "learnGuideVaried": "so keep the early guesses varied.",
+  "learnGuideFreeRides": "free rides",
+  "learnGuideSolvedOpens": "a board can be solved the moment it opens.",
+  "learnGuidePreferNext": "prefer a word that fits the next board too.",
+  "learnGuideLocks": "locks",
+  "learnGuideOnlyPlay": "only the board in play locks.",
+  "learnGuideLocksClear": "locks clear when it is solved.",
+  "learnGuideLetGo": "lock what you know, then let go.",
+  "learnGuidePermanent": "right places are permanent",
+  "learnGuideStays": "a letter in the right place stays for good.",
+  "learnGuideOtherTiles": "you guess the other tiles only.",
+  "learnGuideFillLocked": "every guess must fill the locked tiles.",
+  "learnGuideHearts": "hearts",
+  "learnGuideHeartCost": "a word not in the list costs a heart, not a try.",
+  "learnGuideCheckExists": "few words fit? check it exists first.",
+  "learnGuideSixTries": "six, whatever the hearts.",
+  "learnGuideFindEarly": "find right places early: each removes a tile.",
+  "learnGuideCounts": "what a count says",
+  "learnGuideBothCounts": "both counts together: letters of the guess in the word.",
+  "learnGuideZero": "zero rules every letter out.",
+  "learnGuideAnagram": "all of them: an anagram of the answer.",
+  "learnGuideComparing": "comparing guesses",
+  "learnGuideChangeOne": "change one letter and compare the counts.",
+  "learnGuideTotalUp": "the total up: the new letter is in.",
+  "learnGuideTotalDown": "the total down: the old one was.",
+  "learnGuidePlaceMatters": "the right-place count moves: the place matters.",
+  "learnGuidePencil": "pencil",
+  "learnGuidePencilWorked": "pencil what you worked out.",
+  "learnGuideRefuses": "the game refuses colours that cannot be true.",
+  "learnGuideNotes": "notes score nothing.",
+  "learnGuideShape": "the shape",
+  "learnGuideEquals": "the = sits in the row; the number after it is the answer.",
+  "learnGuideLongRow": "a long row, a short answer: a big sum.",
+  "learnGuideLongAnswer": "a long answer: mostly multiplying.",
+  "learnGuideDigitsSigns": "open with different digits and different signs.",
+  "learnGuideOneGuessSigns": "one guess with + − × ÷ once tells most.",
+  "learnGuideChecking": "checking",
+  "learnGuideWorkOut": "work the sum out before you submit.",
+  "learnGuidePrecedence": "× and ÷ first, then + and −.",
+  "learnGuideNoZero": "no number starts with 0.",
+  "learnGuideWrongFree": "a wrong guess costs nothing, and says why.",
+  "learnGuideUsing": "using what you know",
+  "learnGuideGreyDigit": "a grey digit is out everywhere.",
+  "learnGuideSignPins": "a sign in the right place pins the shape.",
+  "learnGuideDivide": "÷ needs numbers that divide.",
+  "learnGuidePromise": "a reply is a promise",
+  "learnGuideFitsOne": "every reply fits at least one word.",
+  "learnGuideShrinks": "each guess shrinks the words left.",
+  "learnGuideWinOne": "win when one is left and you say it.",
+  "learnGuideSplitting": "splitting",
+  "learnGuideManySmall": "pick the guess that makes many small groups.",
+  "learnGuideOneGroup": "the reply you get is one group.",
+  "learnGuideBigLikelier": "big groups are likelier.",
+  "learnGuideEndsSmall": "a word that could be it ends the game, once the group is small.",
+  "learnGuideTwoPools": "the two pools",
+  "learnGuideRandom": "random: luck matters.",
+  "learnGuideLargest": "largest: the reply is always the biggest group.",
+  "learnGuidePlanAll": "so you can plan the whole game.",
+  "learnGuidePlaces": "places",
+  "learnGuideArePlaces": "the words are places, spaces left out.",
+  "learnGuideKinds": "think of the kinds: countries, cities, rivers.",
+  "learnGuideEndings": "test endings early: land, ia, ton.",
+  "learnGuideInfoDot": "the info dot",
+  "learnGuideSmallI": "every guess has a small i.",
+  "learnGuideWhatWhere": "it says what the place is, and where.",
+  "learnGuideLearnKind": "use it to learn the kind of place."
+}

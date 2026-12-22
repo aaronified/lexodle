@@ -10,6 +10,7 @@ import 'logic.dart';
 import 'modes.dart';
 import 'review_plots.dart' show Outcome;
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// The kinds of game how-to-master is played in.
 enum MasterKind { classic, blind, mastermind }
@@ -163,9 +164,9 @@ class MasterGame extends ChangeNotifier {
   /// in the list), or null.
   Future<String?> submit() async {
     if (done) return null;
-    if (typed.length < length) return 'a word has $length letters';
+    if (typed.length < length) return tr.learnWordHasLetters(length);
     final word = typed;
-    if (!guessable.contains(word)) return 'not in the word list';
+    if (!guessable.contains(word)) return tr.learnNotInWords;
     final before = pool;
     final marks = adversary
         ? mastermindReply(before, word, _rng)

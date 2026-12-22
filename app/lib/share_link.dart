@@ -74,7 +74,7 @@ class LinkSender {
       : n;
 
   /// The name to show: the name, or "someone" when it was left out.
-  String get shown => name.isEmpty ? 'someone' : name;
+  String get shown => name.isEmpty ? tr.sharedSomeone : name;
 
   /// The query the link carries for the sender.
   String get query =>

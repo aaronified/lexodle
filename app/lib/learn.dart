@@ -18,6 +18,7 @@ import 'typing_keys.dart';
 import 'ui.dart';
 import 'modes.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// Learn mode: the answer is shown, and the job is to find the best guess at
 /// each step. After every guess it says how good it was and what the best was,
@@ -188,19 +189,18 @@ class _LearnPageState extends State<LearnPage> {
     if (!input.complete) {
       setState(
         () => message = input.hasBlank
-            ? 'fill the blanks'
+            ? tr.learnFillBlanks
             : _equations
-            ? 'need $length tiles'
-            : 'need $length letters',
+            ? tr.learnNeedTiles(length)
+            : tr.learnNeedLetters(length),
       );
       return;
     }
     final word = input.word;
     if (!widget.bank.valid.contains(word)) {
       setState(
-        () => message = _equations
-            ? 'not in the equation list'
-            : 'not in the word list',
+        () =>
+            message = _equations ? tr.learnNotInEquations : tr.learnNotInWords,
       );
       return;
     }
@@ -382,12 +382,7 @@ class _LearnPageState extends State<LearnPage> {
     ];
     setState(() => input.lockAll(greens));
     Haptics.fire(Haptic.lock);
-    showToast(
-      context,
-      greens.isEmpty
-          ? 'no letters in place to lock'
-          : 'locked the letters in place',
-    );
+    showToast(context, greens.isEmpty ? tr.learnNothingToLock : tr.learnLocked);
   }
 
   late final _keys = TypingKeys(
@@ -430,7 +425,7 @@ class _LearnPageState extends State<LearnPage> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'learn · $lang · $length',
+                  tr.learnTitle(lang, length),
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
                 ),
@@ -450,15 +445,13 @@ class _LearnPageState extends State<LearnPage> {
                       children: [
                         Caption(
                           _mastermind
-                              ? 'the opponent has no word yet. find the guess '
-                                    'that splits the words that fit best'
-                              : 'you know the answer. find the guess that cuts '
-                                    'the ${thingOf(appState.learnMode)} that fit down the most',
+                              ? tr.learnIntroMastermind
+                              : tr.learnIntro(thingKey(appState.learnMode)),
                         ),
                         const SizedBox(height: 10),
                         if (!_mastermind)
                           Text(
-                            'the answer: $answer',
+                            tr.learnTheAnswer(answer),
                             key: const ValueKey('learn-answer'),
                             style: TextStyle(
                               fontSize: 20,
@@ -552,8 +545,8 @@ class _LearnPageState extends State<LearnPage> {
                           const SizedBox(height: 8),
                           Text(
                             _mastermind
-                                ? 'done in ${guesses.length}'
-                                : 'solved in ${guesses.length}',
+                                ? tr.learnDoneIn(guesses.length)
+                                : tr.learnSolvedIn(guesses.length),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -568,7 +561,9 @@ class _LearnPageState extends State<LearnPage> {
                             key: const ValueKey('learn-next'),
                             onPressed: () => setState(_reset),
                             child: Text(
-                              _equations ? 'another equation' : 'another word',
+                              _equations
+                                  ? tr.learnAnotherEquation
+                                  : tr.learnAnotherWord,
                             ),
                           ),
                         ],
@@ -606,7 +601,7 @@ class _LearnPageState extends State<LearnPage> {
     if (f == null) {
       return metricLine(
         context,
-        'working out how it did…',
+        tr.learnWorkingSkill,
         'skill',
         key: ValueKey('learn-feedback-$g'),
         style: dim,
@@ -652,7 +647,7 @@ class _LearnPageState extends State<LearnPage> {
     final text = hint == 0
         ? ''
         : _landNow == null
-        ? 'working out the best guess…'
+        ? tr.learnWorkingBest
         : learnHint(hint, best, _bestReport);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -663,13 +658,13 @@ class _LearnPageState extends State<LearnPage> {
               TextButton(
                 key: const ValueKey('learn-hint'),
                 onPressed: hint >= 3 ? null : _hint,
-                child: Text(hint == 0 ? 'hint' : 'more'),
+                child: Text(hint == 0 ? tr.learnHint : tr.learnMore),
               ),
             if (guesses.isNotEmpty)
               TextButton(
                 key: const ValueKey('learn-undo'),
                 onPressed: _undo,
-                child: const Text('undo'),
+                child: Text(tr.learnUndo),
               ),
           ],
         ),
@@ -696,9 +691,7 @@ class _LearnPageState extends State<LearnPage> {
       key: const ValueKey('learn-words'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Caption(
-          '$n ${thingOf(appState.learnMode, plural: n != 1)} ${n == 1 ? 'fits' : 'fit'} the clues so far',
-        ),
+        Caption(tr.learnFitSoFar(thingKey(appState.learnMode), n, '$n')),
         const SizedBox(height: 6),
         Wrap(
           spacing: 12,
@@ -718,7 +711,7 @@ class _LearnPageState extends State<LearnPage> {
         ),
         if (n > 120) ...[
           const SizedBox(height: 6),
-          Text('the 120 most common of them', style: dim),
+          Text(tr.learnMostCommon(120), style: dim),
         ],
       ],
     );
