@@ -2049,6 +2049,7 @@
   "reviewWhyNotAmong": "{hits, plural, one{der richtige buchstabe aus versuch {g} ist gefunden} other{die {hits} richtigen buchstaben aus versuch {g} sind alle gefunden}}, und {ch} ist nicht dabei: es scheidet aus.",
   "reviewRuledOut": "durch die zahlen ausgeschlossen",
   "reviewRoundTitle": "analyse · {mode}",
+  "reviewWhyAllKnown": "alle {length} buchstaben des wortes sind gefunden ({found}), also ist {ch} nicht darin",
   "settingsTitle": "einstellungen",
   "settingsLook": "aussehen",
   "settingsPlay": "spiel",

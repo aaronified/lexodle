@@ -2903,20 +2903,52 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// The colours of the keys.
   Map<String, Mark> get _keyColours => blind
-      ? (_assist ? _keys() : const {})
+      ? (_assist ? _blindKeys() : const {})
       // a yellow or green hint colours its key as a guess would have
       : withHintedKeys({
           // once every letter of the word is found the others are grey
           // (once the row that found them has turned); in a mastermind too:
           // every word that fits what it said has just those letters
           if (_keysBefore == null)
-            for (final l in ruledOut(guesses, marks, length, _letters))
+            for (final l in ruledOut(
+              guesses,
+              marks,
+              length,
+              _letters,
+              known: knownFrom(_picks),
+            ))
               l: Mark.absent,
           // a grey hint rules its letter out on the keys too
           for (final h in _picks)
             if (h.kind == HintKind.grey) h.letter: Mark.absent,
           ..._keysSoFar,
         }, _picks);
+
+  /// The keys of a blind game: the pencil's and the counts', and what the
+  /// hints bought say on top. A hint may be the last letter of the word to be
+  /// found: the others are then out.
+  Map<String, Mark> _blindKeys() {
+    final keys = _keys();
+    if (_picks.isEmpty) return keys;
+    final facts = _facts;
+    final settled = [
+      for (var r = 0; r < marks.length; r++)
+        [for (var i = 0; i < length; i++) facts.tile(r, i) ?? Mark.absent],
+    ];
+    return withHintedKeys({
+      ...keys,
+      for (final l in ruledOut(
+        guesses,
+        settled,
+        length,
+        _letters,
+        known: knownFrom(_picks),
+      ))
+        l: Mark.absent,
+      for (final h in _picks)
+        if (h.kind == HintKind.grey) h.letter: Mark.absent,
+    }, _picks);
+  }
 
   /// A long press on key [ch]: what the board says of it (see key_why.dart).
   void _keyWhy(String ch) {

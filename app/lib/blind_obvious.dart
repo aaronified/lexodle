@@ -17,6 +17,8 @@
 ///  5. TOGETHER. Guesses that share no letter and whose right letters add up
 ///     to the length of the word hold every letter of it: every other letter
 ///     is out.
+///  6. ALL KNOWN. When the letters found in the word, with their copies, add
+///     up to its length, every other letter is out.
 ///
 /// So the rules read one guess's counts at a time, with the letters that are
 /// out and the greens found: a tile that is not green in one guess says nothing
@@ -44,7 +46,7 @@ class BlindObvious {
     if (n == 0 || rows.any((r) => r.word.length != n)) return;
     _together();
     var guard = 0;
-    while (_pass() && ++guard < 1000) {}
+    while ((_pass() | _allKnown()) && ++guard < 1000) {}
     for (final e in _out.keys) {
       letters[e] = Mark.absent;
     }
@@ -177,6 +179,43 @@ class BlindObvious {
               _list(rowList.map((x) => '${x + 1}')),
             ),
     );
+  }
+
+  /// Rule 6: true when a letter was newly ruled out by it.
+  bool _allKnown() {
+    final most = <String, int>{for (final ch in _in) ch: 1};
+    void atLeast(String ch, int k) {
+      if (k > (most[ch] ?? 0)) most[ch] = k;
+    }
+
+    for (var r = 0; r < rows.length; r++) {
+      final here = <String, int>{};
+      for (var i = 0; i < rows[r].word.length; i++) {
+        final m = tiles[r][i];
+        if (m == Mark.correct || m == Mark.present) {
+          final ch = rows[r].word[i];
+          atLeast(ch, here[ch] = (here[ch] ?? 0) + 1);
+        }
+      }
+    }
+    final places = <String, int>{};
+    for (final (ch, _) in _at.values) {
+      atLeast(ch, places[ch] = (places[ch] ?? 0) + 1);
+    }
+    final length = rows.first.word.length;
+    if (most.values.fold(0, (a, b) => a + b) != length) return false;
+    final found = [for (final e in most.entries) ...List.filled(e.value, e.key)];
+    final all = <String>{
+      ...?_alphabet,
+      for (final r in rows) ...r.word.split(''),
+    };
+    var changed = false;
+    for (final ch in all) {
+      if (most.containsKey(ch) || _out.containsKey(ch)) continue;
+      _rule(ch, () => tr.reviewWhyAllKnown(length, _list(found), ch), const []);
+      changed = true;
+    }
+    return changed;
   }
 
   /// One round of the rules over every row. True when something new followed.

@@ -278,3 +278,11 @@ Map<String, Mark> withHintedKeys(
   }
   return out;
 }
+
+/// The letters [hints] say are in the word, each with its place when the hint
+/// gives it, as `ruledOut` takes them.
+Iterable<(String, int?)> knownFrom(Iterable<HintPick> hints) => [
+  for (final h in hints)
+    if (h.kind != HintKind.grey)
+      (h.letter, h.kind == HintKind.green ? h.pos : null),
+];

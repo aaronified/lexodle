@@ -1873,6 +1873,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         game.boards[a].marks,
         game.boards[a].answer.length,
         _letters,
+        known: knownFrom(_picks.where((h) => h.board == a)),
       ))
         l: Mark.absent,
     };
@@ -1901,6 +1902,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                   game.boards[b].marks,
                   game.boards[b].answer.length,
                   _letters,
+                  known: knownFrom(_picks.where((h) => h.board == b)),
                 )
               : <String>{},
       ],

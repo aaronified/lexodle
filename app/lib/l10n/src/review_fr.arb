@@ -245,5 +245,6 @@
   "reviewWhyNotOneMore": "gris : {hits, plural, one{la bonne lettre de l’essai {g} est trouvée} other{les {hits} bonnes lettres de l’essai {g} sont toutes trouvées}} ({found}), {ch} n’en est donc pas une de plus.",
   "reviewWhyNotAmong": "{hits, plural, one{la bonne lettre de l’essai {g} est trouvée} other{les {hits} bonnes lettres de l’essai {g} sont toutes trouvées}}, et {ch} n’en fait pas partie : elle est éliminée.",
   "reviewRuledOut": "exclu par les comptes",
-  "reviewRoundTitle": "analyse · {mode}"
+  "reviewRoundTitle": "analyse · {mode}",
+  "reviewWhyAllKnown": "les {length} lettres du mot sont trouvées ({found}), donc {ch} n’y est pas"
 }

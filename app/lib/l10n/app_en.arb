@@ -7880,6 +7880,20 @@
       }
     }
   },
+  "reviewWhyAllKnown": "the {length} letters of the word are all found ({found}), so {ch} is not in it",
+  "@reviewWhyAllKnown": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "found": {
+        "type": "String"
+      },
+      "ch": {
+        "type": "String"
+      }
+    }
+  },
   "settingsTitle": "settings",
   "settingsLook": "look",
   "settingsPlay": "play",

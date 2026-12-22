@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- Keyboard: once every letter of the word is found, all the others grey
+  Blind games now add up the letters their counts settle, a letter a hint
+  told counts too, and so do two greens of one letter.
+
 - A medal that paid nothing shows what it is worth, and why
   The end of a game says how much lex it had already paid today, or that the
   balance is full, instead of only "paid today".

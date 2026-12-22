@@ -2049,6 +2049,7 @@
   "reviewWhyNotAmong": "{hits, plural, one{la letra acertada del intento {g} ya está hallada} other{las {hits} letras acertadas del intento {g} ya están halladas}}, y {ch} no está entre ellas: queda fuera.",
   "reviewRuledOut": "descartado por los números",
   "reviewRoundTitle": "repaso · {mode}",
+  "reviewWhyAllKnown": "ya se conocen las {length} letras de la palabra ({found}), así que {ch} no está",
   "settingsTitle": "ajustes",
   "settingsLook": "aspecto",
   "settingsPlay": "juego",

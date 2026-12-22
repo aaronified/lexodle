@@ -165,4 +165,19 @@ void main() {
     expect(keys['t'], [a, null, a, null]);
     expect(keys.containsKey('z'), isFalse);
   });
+
+  test('two greens of one letter, and a hinted letter, count as found', () {
+    const n = Mark.absent;
+    final marks = [
+      [g, g, n, n, n],
+      [n, n, n, n, g],
+    ];
+    const guesses = ['elxyz', 'mnope'];
+    // e at two places and l: three of five, nothing ruled out yet
+    expect(ruledOut(guesses, marks, 5, ['q']), isEmpty);
+    expect(
+      ruledOut(guesses, marks, 5, ['q'], known: [('a', 2), ('v', null)]),
+      {'q'},
+    );
+  });
 }
