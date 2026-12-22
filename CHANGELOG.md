@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Restore preview: achievements are counted in levels, as the file holds them
+  The preview of a backup said "achievements" in two ways: the file counted each achievement once, and the save counted the levels of the current language only. Both now count levels over the whole save, every language, so an achievement earned twice is two ("2 levels", "1 level") (#418).
+
 - Mode settings: a quartet and a relay race say the tries they add
   The summary of their tries under the grid now shows the extra tries ("+3 tries" for a quartet, "+4 tries" for a relay race), as the game adds them. Classic shows none (#416).
 
