@@ -64,6 +64,14 @@ void main() {
       expect(rules, contains('$mastermindDailyTries tries'));
     });
 
+    test('relay: a later word can be solved in an earlier try', () {
+      final rules = modeHelp(GameMode.relay).first.lines;
+      expect(
+        rules,
+        contains('so a later word can be solved in an earlier try.'),
+      );
+    });
+
     test('blind: a past guess is pencilled, your row moves the cursor', () {
       String lines(String heading) =>
           modeHelp(GameMode.blind)

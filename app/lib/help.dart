@@ -36,6 +36,7 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
     GameMode.relay => const HelpSection('the rules', [
       'four words, one after the other.',
       'the next opens with every guess played.',
+      'so a later word can be solved in an earlier try.',
     ], crop: 'relay'),
     GameMode.lockdown => const HelpSection('the rules', [
       'a letter in the right place locks for good.',

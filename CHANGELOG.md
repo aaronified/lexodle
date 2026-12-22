@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Relay: the rules say old guesses can solve a later word
+  Each word opens with every earlier guess played on it, so it can show as solved in an earlier try than the word before. The relay rules and the lesson now say so (#280).
+
 - How to play: hints, lex, the timer and streaks
   The page covered only the colours, the blanks and locks, and the maths. A short section now says when hints open and how to buy one, what lex is, when the timer runs and what a daily streak counts (#303).
 
