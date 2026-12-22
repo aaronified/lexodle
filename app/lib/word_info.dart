@@ -95,25 +95,24 @@ class _WordInfoViewState extends State<WordInfoView> {
       children: [
         Row(
           children: [
-            if (widget.showWord)
-              Flexible(
-                child: Text(
-                  widget.word,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: widget.wordColor ?? c.primary,
-                  ),
-                ),
-              ),
+            Expanded(
+              child: widget.showWord
+                  ? Text(
+                      widget.word,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: widget.wordColor ?? c.primary,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
             if (widget.trailing != null)
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: widget.trailing,
-                ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 200),
+                child: FittedBox(fit: BoxFit.scaleDown, child: widget.trailing),
               ),
           ],
         ),

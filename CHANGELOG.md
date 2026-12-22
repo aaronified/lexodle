@@ -16,6 +16,18 @@ it to the version.
 - Links the app cannot open now say why
   A shared link that could not be opened landed on home or the maker with no word about it. It now shows a note once: "that link could not be opened", or "that puzzle is not out yet" for a daily that is not out yet. A page opened from inside the app says nothing (#429).
 
+- Today: the status of a daily is no longer cut off or split
+  On a tile the hint bulb and the streak flame sit on their own line under the state, which now has the card's full width. In the list the state line keeps the bulb and flame together, and the progress reads "2 of 6 tries" (was "tries used"), so it no longer breaks into three lines at 360 wide (#404).
+
+- Today: a missed daily says "streak ended" only when a streak ended
+  "streak ended" showed on every missed daily, even one with no streak before it. It now shows only when yesterday's daily of that mode was solved; otherwise a missed daily says just "missed" (#411).
+
+- Today: the count says "solved today", not "done today"
+  "1 of 4 dailies solved today" counts only the dailies solved, as before; a missed one is not counted (#403).
+
+- Game: the bookmark stays at the right while a word's meaning loads
+  While the end sheet was still asking Wiktionary (or had no entry, or could not reach it) the bookmark beside the answer sat in the middle of the row, and jumped to the right when the entry came.
+
 - Game: long press a key to see what the board says of its letter
   In every mode, the quartet, the relay race and the equations too: "wrong place: guess 1, place 4", "not in the word: guess 2", or that it was not guessed yet; a quartet says it board by board. It tells nothing the board does not: no words that fit and no odds. In a blind game it also says how the app worked a colour out from your counts ("guess 2 scored 0 and 0, so none of its letters is in the word"), apart from the tiles you marked yourself. The tip of the gesture shows as an extra once a key has a colour, and a screen reader has it as the long press action of the key (#281).
 
