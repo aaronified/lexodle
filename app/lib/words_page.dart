@@ -551,7 +551,7 @@ class _WordsPageState extends State<WordsPage> {
     child: Text(
       text,
       style: TextStyle(
-        fontSize: 12,
+        fontSize: captionSize,
         color: c.onSurface.withValues(alpha: dimAlpha),
       ),
     ),
@@ -685,7 +685,7 @@ class _WordsPageState extends State<WordsPage> {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: captionSize,
                 color: c.onSurface.withValues(alpha: dimAlpha),
               ),
             ),
@@ -900,7 +900,10 @@ class _WordsPageState extends State<WordsPage> {
                   ),
                 ),
                 if (ipa != null)
-                  Text(ipa, style: TextStyle(fontSize: 12, color: dim)),
+                  Text(
+                    ipa,
+                    style: TextStyle(fontSize: captionSize, color: dim),
+                  ),
               ],
             ),
             if (meaning.isNotEmpty) ...[
@@ -920,7 +923,7 @@ class _WordsPageState extends State<WordsPage> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 softWrap: false,
-                style: TextStyle(fontSize: 12, color: c.primary),
+                style: TextStyle(fontSize: captionSize, color: c.primary),
               ),
             ],
             const SizedBox(height: 6),
@@ -928,7 +931,10 @@ class _WordsPageState extends State<WordsPage> {
               children: [
                 languageBadge(w.lang, size: 12),
                 const SizedBox(width: 8),
-                Text(w.date, style: TextStyle(fontSize: 12, color: dim)),
+                Text(
+                  w.date,
+                  style: TextStyle(fontSize: captionSize, color: dim),
+                ),
               ],
             ),
           ],
@@ -1017,7 +1023,7 @@ class _WordsPageState extends State<WordsPage> {
               '${place.kind} · ${place.country}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: dim),
+              style: TextStyle(fontSize: captionSize, color: dim),
             ),
         ],
       ),

@@ -268,7 +268,7 @@ class _RemindersPageState extends State<RemindersPage> {
             Text(
               'the dailies you chose on today',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: captionSize,
                 color: c.onSurface.withValues(alpha: dimAlpha),
               ),
             ),
@@ -382,7 +382,7 @@ class _RemindersPageState extends State<RemindersPage> {
         '${nudgeLines.length} lines, turning each day. tapping the nudge opens '
         'the daily it names.',
         style: TextStyle(
-          fontSize: 12,
+          fontSize: captionSize,
           color: c.onSurface.withValues(alpha: dimAlpha),
         ),
       ),
@@ -448,7 +448,7 @@ class _RemindersPageState extends State<RemindersPage> {
             _days[weekday - 1].substring(0, 3),
             maxLines: 1,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: captionSize,
               color: on ? c.onSecondaryContainer : c.onSurface,
               fontWeight: on ? FontWeight.bold : null,
             ),

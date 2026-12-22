@@ -20,7 +20,7 @@ import 'update_check.dart';
 import 'update_section.dart';
 import 'app_log.dart';
 import 'tonal.dart';
-import 'ui.dart' show radiusContainer, radiusElement, radiusSheet;
+import 'ui.dart' show captionSize, radiusContainer, radiusElement, radiusSheet;
 import 'wiktionary.dart' show Wiktionary;
 
 /// The look of the app: flat tonal surfaces on a generated tonal ramp (see
@@ -92,6 +92,12 @@ ThemeData buildTheme(
       shape: container,
     ),
     fontFamily: _font,
+    // Material's own small text (12 and 11) is raised to the app's floor
+    textTheme: const TextTheme(
+      bodySmall: TextStyle(fontSize: captionSize),
+      labelMedium: TextStyle(fontSize: captionSize),
+      labelSmall: TextStyle(fontSize: captionSize),
+    ),
     dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.surface,

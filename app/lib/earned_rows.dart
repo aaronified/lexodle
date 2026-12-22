@@ -88,7 +88,7 @@ class EarnedStrip extends StatelessWidget {
         if (earned.length > shown)
           Text(
             '+${earned.length - shown}',
-            style: TextStyle(fontSize: 11, color: c.primary),
+            style: TextStyle(fontSize: captionSize, color: c.primary),
           ),
       ],
     );

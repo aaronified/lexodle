@@ -62,7 +62,11 @@ class CalcBody extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final colour = metricColor(c, spec.metric);
     final dim = c.onSurface.withValues(alpha: dimAlpha);
-    final mono = TextStyle(fontSize: 12, height: 1.4, color: c.onSurface);
+    final mono = TextStyle(
+      fontSize: captionSize,
+      height: 1.4,
+      color: c.onSurface,
+    );
     Widget line(String a, String b, {Color? color, bool bold = false}) =>
         Padding(
           padding: const EdgeInsets.only(bottom: 3),
@@ -112,7 +116,7 @@ class CalcBody extends StatelessWidget {
             padding: const EdgeInsets.only(top: 6),
             child: Text.rich(
               TextSpan(children: measureSpans(c, spec.note!)),
-              style: TextStyle(fontSize: 11, height: 1.5, color: dim),
+              style: TextStyle(fontSize: captionSize, height: 1.5, color: dim),
             ),
           ),
         if (spec.plot != null) ...[
@@ -167,7 +171,7 @@ class CalcDot extends StatelessWidget {
           child: Text(
             'i',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: captionSize,
               fontWeight: FontWeight.bold,
               fontStyle: FontStyle.italic,
               color: dim,
@@ -252,7 +256,7 @@ class _InteractiveGainPlotState extends State<InteractiveGainPlot> {
         Text(
           readout,
           key: const ValueKey('plot-readout'),
-          style: TextStyle(fontSize: 12, height: 1.4, color: dim),
+          style: TextStyle(fontSize: captionSize, height: 1.4, color: dim),
         ),
         const SizedBox(height: 4),
         Text(
@@ -260,7 +264,7 @@ class _InteractiveGainPlotState extends State<InteractiveGainPlot> {
           'bits it gains. the area under them is H, the expected gain '
           '(dashed). the yellow line splits the chance in half, where luck is 0. '
           'green columns gain more than expected.',
-          style: TextStyle(fontSize: 11, height: 1.5, color: dim),
+          style: TextStyle(fontSize: captionSize, height: 1.5, color: dim),
         ),
       ],
     );

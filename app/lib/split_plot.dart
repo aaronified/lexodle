@@ -110,6 +110,8 @@ class _SplitPlotState extends State<SplitPlot> {
     final hl = widget.highlight;
     final lit = _indexOfHighlight();
     final litCount = lit < 0 ? 0 : groups[lit].$2;
+    final ifShown =
+        '$litCount ${litCount == 1 ? 'word' : 'words'} if the game shows this';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -141,7 +143,7 @@ class _SplitPlotState extends State<SplitPlot> {
                       ),
                     ],
                   ),
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: captionSize),
                 ),
               ),
               if (widget.onUse != null) ...[
@@ -154,7 +156,7 @@ class _SplitPlotState extends State<SplitPlot> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     textStyle: const TextStyle(
-                      fontSize: 12,
+                      fontSize: captionSize,
                       fontWeight: FontWeight.bold,
                     ),
                     side: hairline(c),
@@ -210,33 +212,32 @@ class _SplitPlotState extends State<SplitPlot> {
               child: hl == null
                   ? Text(
                       widget.idle,
-                      style: TextStyle(fontSize: 12, color: dim),
+                      style: TextStyle(fontSize: captionSize, color: dim),
+                    )
+                  : widget.label != null
+                  // one text, so it wraps as a line on a narrow phone
+                  ? Text(
+                      '${widget.label!(hl)} · $ifShown',
+                      style: TextStyle(fontSize: captionSize, color: dim),
                     )
                   : Row(
                       children: [
-                        if (widget.label != null)
-                          Text(
-                            '${widget.label!(hl)} · ',
-                            style: TextStyle(fontSize: 12, color: dim),
-                          )
-                        else
-                          for (final m in _marksOf(hl)) ...[
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                color: markColors(c, m).$1,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
+                        for (final m in _marksOf(hl)) ...[
+                          Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: markColors(c, m).$1,
+                              borderRadius: BorderRadius.circular(2),
                             ),
-                            const SizedBox(width: 2),
-                          ],
+                          ),
+                          const SizedBox(width: 2),
+                        ],
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            '$litCount ${litCount == 1 ? 'word' : 'words'} '
-                            'if the game shows this',
-                            style: TextStyle(fontSize: 12, color: dim),
+                            ifShown,
+                            style: TextStyle(fontSize: captionSize, color: dim),
                           ),
                         ),
                       ],
@@ -248,7 +249,7 @@ class _SplitPlotState extends State<SplitPlot> {
             'each bar is the words left for one '
             '${widget.label != null ? 'pair of counts' : 'colouring'}, not the '
             'bits of information that the review plots.',
-            style: TextStyle(fontSize: 10, color: dim),
+            style: TextStyle(fontSize: captionSize, color: dim),
           ),
         ],
       ),

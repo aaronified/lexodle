@@ -55,7 +55,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 4),
       child: Text(
         t,
-        style: TextStyle(fontSize: 10, letterSpacing: 1.2, color: dim),
+        style: TextStyle(fontSize: captionSize, letterSpacing: 1.2, color: dim),
       ),
     );
     return SafeArea(

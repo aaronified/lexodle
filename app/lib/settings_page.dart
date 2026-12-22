@@ -515,7 +515,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                       ),
                                   ],
                                   fontSize: (i) =>
-                                      const [12.0, 14.0, 16.0, 19.0][i],
+                                      const [captionSize, 14.0, 16.0, 19.0][i],
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.fromLTRB(
@@ -979,7 +979,7 @@ class _BackupSectionState extends State<_BackupSection> {
             '${_plural(appState.stats.played, 'game')}, '
             '${_plural(appState.unlockedCount, 'achievement')}.',
             key: const ValueKey('backup-summary'),
-            style: const TextStyle(fontSize: 12, height: 1.4),
+            style: const TextStyle(fontSize: captionSize, height: 1.4),
           ),
           const SizedBox(height: 8),
           Row(
@@ -1006,7 +1006,7 @@ class _BackupSectionState extends State<_BackupSection> {
             _note!,
             key: const ValueKey('backup-note'),
             style: TextStyle(
-              fontSize: 12,
+              fontSize: captionSize,
               color: _error ? c.error : c.secondary,
             ),
           ),

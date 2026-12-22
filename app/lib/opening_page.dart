@@ -247,7 +247,7 @@ class _OpeningPageState extends State<OpeningPage> {
     final c = Theme.of(context).colorScheme;
     final lang = widget.bank.language.name.toLowerCase();
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     return Scaffold(
@@ -578,7 +578,7 @@ class _OpeningPageState extends State<OpeningPage> {
               '${g.words.length} '
               '${thingOf(appState.learnMode, plural: g.words.length != 1)}'
               ' · ${_pc(g.chance)}',
-              style: dim.copyWith(fontSize: 12),
+              style: dim.copyWith(fontSize: captionSize),
             ),
             if (on) then(),
           ],

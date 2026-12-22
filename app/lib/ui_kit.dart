@@ -97,7 +97,10 @@ class HeaderInfo extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (leading != null) ...[leading!, const SizedBox(width: 6)],
-        Text(text, style: TextStyle(fontSize: 12, color: c.onSurfaceVariant)),
+        Text(
+          text,
+          style: TextStyle(fontSize: captionSize, color: c.onSurfaceVariant),
+        ),
       ],
     );
   }
@@ -121,7 +124,7 @@ class SectionLabel extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: flat ? 11 : 12,
+          fontSize: captionSize,
           letterSpacing: flat ? 2 : 1,
           color: c.onSurfaceVariant,
         ),
@@ -380,7 +383,10 @@ class StatsStrip extends StatelessWidget {
                 ),
                 Text(
                   label,
-                  style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: captionSize,
+                    color: c.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -847,7 +853,10 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
               Text(
                 cap,
                 maxLines: 1,
-                style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: captionSize,
+                  color: c.onSurfaceVariant,
+                ),
               ),
             ],
           );
@@ -1249,7 +1258,7 @@ class FlatTabBar extends StatelessWidget {
                                     Text(
                                       ids[i],
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: captionSize,
                                         letterSpacing: .5,
                                         fontWeight: i == selected
                                             ? FontWeight.w700
@@ -1586,7 +1595,7 @@ class DotSlider<T> extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: captionSize,
                     letterSpacing: 1.5,
                     color: dim,
                   ),
@@ -1601,7 +1610,10 @@ class DotSlider<T> extends StatelessWidget {
               ),
               if (it.$3.isNotEmpty) ...[
                 const SizedBox(width: 6),
-                Text(it.$3, style: TextStyle(fontSize: 11, color: dim)),
+                Text(
+                  it.$3,
+                  style: TextStyle(fontSize: captionSize, color: dim),
+                ),
               ],
             ],
           ),

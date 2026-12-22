@@ -120,7 +120,10 @@ class _HomePageState extends State<HomePage> {
       mainAxisSize: MainAxisSize.min,
       children: [
         const Text('daily'),
-        Text(status, style: const TextStyle(fontSize: 11, height: 1.1)),
+        Text(
+          status,
+          style: const TextStyle(fontSize: captionSize, height: 1.1),
+        ),
       ],
     );
   }

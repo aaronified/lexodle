@@ -303,7 +303,7 @@ class _ToastShadowPainter extends CustomPainter {
 /// The sizes of the one-line choosers (the steppers and the mode button): the
 /// label, the line under it, and the icons, so they read alike wherever they are.
 const chooserLabelSize = 16.0;
-const chooserSubSize = 11.0;
+const chooserSubSize = captionSize;
 const chooserIconSize = 24.0;
 
 /// The mode icon in the title of a game screen.
@@ -894,7 +894,7 @@ class MarkTile extends StatelessWidget {
                 Text(
                   isBlank ? '_' : faceOf(ch),
                   style: TextStyle(
-                    fontSize: squished == true ? 11 : size * .5,
+                    fontSize: squished == true ? captionSize : size * .5,
                     height: squished == true ? 1 : null,
                     fontWeight: FontWeight.bold,
                     color: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
@@ -1008,7 +1008,8 @@ class _Squish extends StatelessWidget {
   );
 }
 
-/// The size of a [Caption]: 13, the floor for small text (#342).
+/// The smallest text of the app: 13 (#342). Every caption, note and label under
+/// the normal text takes it; only a letter that scales with a tiny tile is less.
 const captionSize = 13.0;
 
 /// Small tracked lowercase caption, the section label of the whole app.
@@ -1186,7 +1187,7 @@ class InfoDot extends StatelessWidget {
                   Text(
                     head,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: captionSize,
                       letterSpacing: 1,
                       color: c.onSurface.withValues(alpha: dimAlpha),
                     ),
@@ -1228,7 +1229,7 @@ class InfoDot extends StatelessWidget {
           child: Text(
             'i',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: captionSize,
               fontWeight: FontWeight.bold,
               fontStyle: FontStyle.italic,
               color: dim,

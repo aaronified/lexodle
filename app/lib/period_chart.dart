@@ -85,7 +85,7 @@ class _ChartPainter extends CustomPainter {
   });
 
   /// Room at the left for the numbers of the axis.
-  static const axis = 26.0;
+  static const axis = 28.0;
 
   /// Per line, its value at each period (0 to 100, null for none).
   final Map<PeriodSeries, List<double?>> lines;
@@ -96,7 +96,7 @@ class _ChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const top = 6.0, bottom = 4.0;
+    const top = 8.0, bottom = 6.0;
     final plotW = size.width - axis;
     final plotH = size.height - top - bottom;
     double y(double v) => top + plotH * (1 - v / 100);
@@ -113,7 +113,11 @@ class _ChartPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: v.round().toString(),
-          style: TextStyle(fontSize: 9, color: label, fontFamily: font),
+          style: TextStyle(
+            fontSize: captionSize,
+            color: label,
+            fontFamily: font,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

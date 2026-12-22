@@ -239,7 +239,7 @@ class LetterKeyboard extends StatelessWidget {
       final letter = Text(
         label,
         style: TextStyle(
-          fontSize: label.length > 1 ? (phone ? 13 : 11) : (phone ? 21 : 16),
+          fontSize: label.length > 1 ? captionSize : (phone ? 21 : 16),
           fontWeight: FontWeight.bold,
           color: fg,
         ),

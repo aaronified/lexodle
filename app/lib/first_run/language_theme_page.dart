@@ -250,7 +250,7 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                                     subtitle: Text(
                                       'for OLED screens: pure #000000 when dark',
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: captionSize,
                                         color: c.onSurface.withValues(
                                           alpha: dimAlpha,
                                         ),

@@ -224,7 +224,7 @@ class _SequencePageState extends State<SequencePage> {
     final c = Theme.of(context).colorScheme;
     final lang = widget.bank.language.name.toLowerCase();
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     return Focus(

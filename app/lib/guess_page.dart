@@ -220,7 +220,7 @@ class _GuessPageState extends State<GuessPage> {
 
   List<Widget> _body(BuildContext context, ColorScheme c) {
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     if (failed) {
@@ -400,7 +400,7 @@ class _GuessPageState extends State<GuessPage> {
                       child: Text(
                         numbers,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: captionSize,
                           fontWeight: isRight ? FontWeight.bold : null,
                           color: isRight ? ink : colour,
                         ),
@@ -437,7 +437,7 @@ class _GuessPageState extends State<GuessPage> {
             child: Text(
               'the word was ${q.answer}.',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: captionSize,
                 color: c.onSurface.withValues(alpha: dimAlpha),
               ),
             ),

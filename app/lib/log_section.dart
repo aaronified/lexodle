@@ -46,7 +46,7 @@ class _LogSectionState extends State<LogSection> {
           SelectableText(
             appLog.tail(200).join('\n'),
             key: const ValueKey('log-text'),
-            style: const TextStyle(fontSize: 11, height: 1.4),
+            style: const TextStyle(fontSize: captionSize, height: 1.4),
           ),
         ],
       );

@@ -152,7 +152,7 @@ class HelpCrop extends StatelessWidget {
   Widget _label(BuildContext context, String text) => Text(
     text,
     style: TextStyle(
-      fontSize: 12,
+      fontSize: captionSize,
       color: Theme.of(context).colorScheme.onSurface
           .withValues(alpha: dimAlpha),
     ),
@@ -336,7 +336,7 @@ class HelpCrop extends StatelessWidget {
             child: Text(
               'i',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: captionSize,
                 height: 1,
                 fontStyle: FontStyle.italic,
                 fontWeight: FontWeight.bold,

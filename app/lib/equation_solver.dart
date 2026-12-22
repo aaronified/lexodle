@@ -244,7 +244,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
                           Text(
                             'type a guess, tap its tiles to match the game',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: captionSize,
                               color: c.onSurface.withValues(alpha: dimAlpha),
                             ),
                           ),
@@ -409,7 +409,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
       } else if (typed != null) {
         plot = Text(
           '${_face(typed)} is not in the equation list',
-          style: TextStyle(fontSize: 12, color: dim),
+          style: TextStyle(fontSize: captionSize, color: dim),
         );
       } else {
         final word = alts[min(altSel, alts.length - 1)].word;
@@ -487,7 +487,7 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
               Text(
                 '${r.expected.toStringAsFixed(1)} left',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: captionSize,
                   color: c.onSurface.withValues(alpha: dimAlpha),
                 ),
               ),

@@ -39,7 +39,7 @@ class NotScoredNote extends StatelessWidget {
         Text(
           'made or opened from a link: it does not count',
           style: TextStyle(
-            fontSize: 12,
+            fontSize: captionSize,
             color: c.onSurface.withValues(alpha: dimAlpha),
           ),
         ),
@@ -443,7 +443,7 @@ class _ReviewPageState extends State<ReviewPage> {
               Text(
                 which,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: captionSize,
                   letterSpacing: .4,
                   color: c.onSurface.withValues(alpha: dimAlpha),
                 ),
@@ -479,16 +479,17 @@ class _ReviewPageState extends State<ReviewPage> {
   /// The board with the table beside it. Guesses after the current step stay
   /// blank, so stepping through gives nothing away.
   Widget _board(ColorScheme c) {
+    // each as wide as its heading, with a gap before it
     const wordsW = 36.0,
-        skillW = 32.0,
-        riskW = 46.0,
+        skillW = 42.0,
+        riskW = 42.0,
         timeW = 34.0,
-        typeW = 30.0;
+        typeW = 34.0;
     const gap = 2.0;
-    const padX = 8.0, padY = 7.0;
+    const padX = 4.0, padY = 7.0;
     final head = TextStyle(
-      fontSize: 9,
-      letterSpacing: .4,
+      fontSize: captionSize,
+      letterSpacing: -.5,
       height: 1.2,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
@@ -503,9 +504,12 @@ class _ReviewPageState extends State<ReviewPage> {
       key: key,
       maxLines: 1,
       softWrap: false,
+      // a count of five digits runs a little into the gap after it
+      overflow: TextOverflow.visible,
       textAlign: TextAlign.right,
       style: TextStyle(
-        fontSize: 12,
+        fontSize: captionSize,
+        height: 1.3,
         fontWeight: strong ? FontWeight.bold : FontWeight.normal,
         color: color != null
             ? (strong ? color : color.withValues(alpha: dimmed ? .5 : .75))
@@ -1054,7 +1058,7 @@ class _ReviewPageState extends State<ReviewPage> {
     final guessAt = words.indexOf(r.guesses[step]);
     final answerAt = words.indexOf(r.answer);
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     Widget key(Color color, String label) => Row(
@@ -1120,7 +1124,7 @@ class _ReviewPageState extends State<ReviewPage> {
               child: Text(
                 title,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: captionSize,
                   letterSpacing: .4,
                   color: metricColor(c, which),
                 ),
@@ -1180,7 +1184,7 @@ class _ReviewPageState extends State<ReviewPage> {
                 : 'each of the ${fits.length} words that fit is equally likely',
             key: const ValueKey('pick-each'),
             style: TextStyle(
-              fontSize: 11,
+              fontSize: captionSize,
               color: c.onSurface.withValues(alpha: dimAlpha),
             ),
           ),
@@ -1479,7 +1483,7 @@ class _FrequencyPlotState extends State<_FrequencyPlot> {
                               maxLines: 1,
                               softWrap: false,
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: captionSize,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),

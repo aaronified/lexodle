@@ -259,7 +259,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
           Text(
             'a guess from a game in progress stops the solver until that '
             'game is finished.',
-            style: TextStyle(fontSize: 11, color: dim),
+            style: TextStyle(fontSize: captionSize, color: dim),
           ),
           const SizedBox(height: 24),
         ],

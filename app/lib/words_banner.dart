@@ -88,7 +88,7 @@ class WordsBanner extends StatelessWidget {
           ),
           Text(
             '$line · next trophy at $target',
-            style: TextStyle(fontSize: 12, color: dim),
+            style: TextStyle(fontSize: captionSize, color: dim),
           ),
           const SizedBox(height: 12),
           ClipRRect(

@@ -99,7 +99,7 @@ class _StylesPageState extends State<StylesPage> {
     final c = Theme.of(context).colorScheme;
     final lang = widget.bank.language.name.toLowerCase();
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     return Scaffold(
@@ -279,7 +279,7 @@ class _StylesPageState extends State<StylesPage> {
           Text(
             'no guess in this position counts as a ${b.label}; this is the '
             'nearest',
-            style: TextStyle(fontSize: 11, color: c.error),
+            style: TextStyle(fontSize: captionSize, color: c.error),
           ),
       ],
     );

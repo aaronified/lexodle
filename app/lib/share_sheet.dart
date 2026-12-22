@@ -176,6 +176,10 @@ class _ShareSheetState extends State<_ShareSheet> {
                     decoration: const InputDecoration(
                       labelText: 'your name',
                       hintText: 'your name (optional)',
+                      // the label floats at three quarters of its size
+                      floatingLabelStyle: TextStyle(
+                        fontSize: captionSize / .75,
+                      ),
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -202,7 +206,10 @@ class _ShareSheetState extends State<_ShareSheet> {
                     child: Text(
                       _text,
                       key: const ValueKey('share-preview'),
-                      style: const TextStyle(fontSize: 12, height: 1.5),
+                      style: const TextStyle(
+                        fontSize: captionSize,
+                        height: 1.5,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),

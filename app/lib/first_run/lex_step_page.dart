@@ -110,14 +110,21 @@ class _LexStepPageState extends State<LexStepPage> {
           Expanded(
             child: Text(
               measureLines[which]!,
-              style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: captionSize,
+                color: c.onSurfaceVariant,
+              ),
             ),
           ),
         ],
       ),
     );
 
-    final mono = TextStyle(fontSize: 11.5, height: 1.5, color: c.onSurface);
+    final mono = TextStyle(
+      fontSize: captionSize,
+      height: 1.5,
+      color: c.onSurface,
+    );
     Widget code(List<String> lines) => Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Text.rich(
@@ -153,7 +160,7 @@ class _LexStepPageState extends State<LexStepPage> {
           ],
           Text(
             'the review after each game names each letter.',
-            style: TextStyle(fontSize: 11, color: dim),
+            style: TextStyle(fontSize: captionSize, color: dim),
           ),
         ],
       ),

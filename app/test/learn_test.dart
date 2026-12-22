@@ -38,7 +38,7 @@ void main() {
           .replaceFirst('the answer: ', '');
 
   Future<void> open(WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 1100));
+    await tester.binding.setSurfaceSize(const Size(420, 1400));
     appState.setup(lang: 'fr', length: 4);
     final b = await bank(tester);
     await tester.pumpWidget(MaterialApp(home: LearnPage(bank: b, seed: 3)));
@@ -66,7 +66,7 @@ void main() {
   testWidgets(
     'mastermind: no answer is shown, a guess is judged by its split',
     (tester) async {
-      await tester.binding.setSurfaceSize(const Size(420, 1100));
+      await tester.binding.setSurfaceSize(const Size(420, 1400));
       appState.setup(lang: 'fr', length: 4, mode: GameMode.mastermind);
       final b = await bank(tester);
       await tester.pumpWidget(MaterialApp(home: LearnPage(bank: b, seed: 3)));

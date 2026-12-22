@@ -9,6 +9,7 @@ import 'package:lexodle/review.dart';
 import 'package:lexodle/review_plots.dart';
 import 'package:lexodle/words.dart';
 
+import 'support/fonts.dart';
 import 'support/text_of.dart';
 
 void main() {
@@ -59,6 +60,8 @@ void main() {
     late GameRecord record;
 
     setUpAll(() async {
+      // the rows are measured, down to 320 wide, in the app's own font
+      await loadAppFonts();
       bank = await WordBank.load(
         (await WordBank.languages()).firstWhere((l) => l.code == 'fr'),
       );

@@ -18,7 +18,7 @@ void showBehaviourPopup(
   final phase = phaseOf(row.before, row.greens);
   const body = TextStyle(fontSize: 13, height: 1.5);
   final dim = TextStyle(
-    fontSize: 12,
+    fontSize: captionSize,
     height: 1.5,
     color: c.onSurface.withValues(alpha: dimAlpha),
   );

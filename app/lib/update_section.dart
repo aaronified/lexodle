@@ -8,7 +8,7 @@ import 'apk_install.dart';
 import 'auto_backup.dart';
 import 'download_keeper.dart';
 import 'main.dart';
-import 'ui.dart' show toastDuration;
+import 'ui.dart' show toastDuration, captionSize;
 import 'ui_kit.dart';
 import 'update_check.dart';
 import 'app_log.dart';
@@ -455,7 +455,7 @@ class _UpdateSectionState extends State<UpdateSection>
                 message,
                 key: const ValueKey('update-message'),
                 style: _c.installFailure != null || _c.checkFailure != null
-                    ? TextStyle(color: c.error, fontSize: 12)
+                    ? TextStyle(color: c.error, fontSize: captionSize)
                     : dim,
               ),
             ],
@@ -465,7 +465,7 @@ class _UpdateSectionState extends State<UpdateSection>
                 _backupNote,
                 key: const ValueKey('update-backup-note'),
                 style: _backupFailed
-                    ? TextStyle(color: c.error, fontSize: 12)
+                    ? TextStyle(color: c.error, fontSize: captionSize)
                     : dim,
               ),
             ],

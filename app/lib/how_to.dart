@@ -32,7 +32,7 @@ class HowToPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final dim = TextStyle(
-      fontSize: 12,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: .65),
     );
 
@@ -284,7 +284,7 @@ class _HowToTryState extends State<HowToTry> {
                             '${locked.isEmpty ? '' : ' · locked: ${locked.map((i) => i + 1).join(', ')}'}',
                   key: const ValueKey('try-status'),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: captionSize,
                     color: c.onSurface.withValues(alpha: .65),
                   ),
                 ),

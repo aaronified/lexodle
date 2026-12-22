@@ -61,7 +61,7 @@ class StepperChoice<T> extends StatefulWidget {
 
   /// Everything in one box (the game modes popup): the caption (if any) on
   /// top, the label, the description on one line, and the dots at the bottom.
-  /// With a caption it is a small box (52 high, a 12 label) for two in a row;
+  /// With a caption it is a small box (52 high, a 13 label) for two in a row;
   /// without, a full-width box (56 high, a 15 label).
   final bool inside;
 
@@ -260,7 +260,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       textAlign: TextAlign.center,
       style: TextStyle(
         fontSize: widget.inside
-            ? (widget.caption != null ? 12 : 15)
+            ? (widget.caption != null ? captionSize : 15)
             : widget.compact
             ? 15
             : 18,
@@ -296,8 +296,9 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
                 maxLines: widget.inside ? 1 : null,
                 overflow: widget.inside ? TextOverflow.ellipsis : null,
                 style: TextStyle(
-                  fontSize: widget.compact ? 12 : 13,
-                  letterSpacing: widget.compact ? 0 : null,
+                  fontSize: captionSize,
+                  // set close, so `skill, luck, words left` keeps to one line at 360
+                  letterSpacing: widget.compact ? -.55 : null,
                   color: c.onSurface.withValues(alpha: dimAlpha),
                 ),
               ),
@@ -452,7 +453,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 10,
+            fontSize: captionSize,
             letterSpacing: 1,
             height: 1.1,
             color: c.onSurfaceVariant,
@@ -485,8 +486,8 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
                   Text(
                     widget.caption!,
                     style: TextStyle(
-                      fontSize: 11,
-                      letterSpacing: 1,
+                      fontSize: captionSize,
+                      letterSpacing: 0,
                       color: c.onSurfaceVariant,
                     ),
                   ),

@@ -33,7 +33,7 @@ Widget nameCounter(ColorScheme c, int length) {
     '$length/$profileNameMax',
     key: const ValueKey('profile-name-count'),
     style: TextStyle(
-      fontSize: 12,
+      fontSize: captionSize,
       color: full ? c.primary : c.onSurfaceVariant,
       fontWeight: full ? FontWeight.bold : null,
     ),

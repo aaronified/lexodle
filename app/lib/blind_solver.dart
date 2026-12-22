@@ -363,7 +363,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
                           Text(
                             'type a guess, tap its counts to match the game',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: captionSize,
                               color: c.onSurface.withValues(alpha: dimAlpha),
                             ),
                           ),
@@ -577,7 +577,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
     } else if (typed != null) {
       plot = Text(
         '$typed is not in the word list',
-        style: TextStyle(fontSize: 12, color: dim),
+        style: TextStyle(fontSize: captionSize, color: dim),
       );
     } else {
       final word = alts[min(altSel, alts.length - 1)].word;
@@ -650,7 +650,7 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
             Text(
               '${r.expected.toStringAsFixed(1)} left',
               style: TextStyle(
-                fontSize: 10,
+                fontSize: captionSize,
                 color: c.onSurface.withValues(alpha: dimAlpha),
               ),
             ),

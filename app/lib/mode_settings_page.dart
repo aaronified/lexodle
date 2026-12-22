@@ -222,7 +222,9 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
               sharedNote(mode),
               key: const ValueKey('shared-note'),
               style: TextStyle(
-                fontSize: 12,
+                fontSize: captionSize,
+                height: 1.25,
+                letterSpacing: 0,
                 color: c.onSurface.withValues(alpha: dimAlpha),
               ),
             ),
@@ -295,7 +297,8 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
                 'helper · ${helperOffNote(mode)}',
                 key: const ValueKey('helper-off-note'),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: captionSize,
+                  height: 1.25,
                   color: c.onSurface.withValues(alpha: dimAlpha),
                 ),
               ),

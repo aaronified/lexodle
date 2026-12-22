@@ -77,7 +77,7 @@ class GainPlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return SizedBox(
-      height: 170,
+      height: 182,
       width: double.infinity,
       child: CustomPaint(
         key: const ValueKey('gain-plot'),
@@ -133,7 +133,7 @@ class GainPainter extends CustomPainter {
     Offset at, {
     Color? color,
     TextAlign align = TextAlign.left,
-    double fontSize = 10,
+    double fontSize = captionSize,
   }) {
     final tp = TextPainter(
       text: TextSpan(
@@ -157,7 +157,7 @@ class GainPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (outcomes.isEmpty) return;
-    const left = 30.0, right = 4.0, top = 8.0, bottom = 38.0;
+    const left = 30.0, right = 4.0, top = 8.0, bottom = 50.0;
     final w = size.width - left - right, h = size.height - top - bottom;
     final topGain = max(outcomes.last.gain, best ?? 0);
     final max_ = max(topGain, 1e-9) * 1.08;
@@ -230,7 +230,7 @@ class GainPainter extends CustomPainter {
     _text(
       canvas,
       hLabel,
-      Offset(size.width - right, y(max(expected, best ?? expected)) - 12),
+      Offset(size.width - right, y(max(expected, best ?? expected)) - 16),
       color: skill,
       align: TextAlign.right,
     );
@@ -252,16 +252,16 @@ class GainPainter extends CustomPainter {
       _text(
         canvas,
         word,
-        Offset(cx.clamp(left + 20, size.width - right - 20), top + h + 15),
+        Offset(cx.clamp(left + 26, size.width - right - 26), top + h + 15),
         color: ink,
         align: TextAlign.center,
       );
     }
-    _text(canvas, 'least gain', Offset(left, size.height - 12));
+    _text(canvas, 'least gain', Offset(left, size.height - 17));
     _text(
       canvas,
       'most gain',
-      Offset(size.width - right, size.height - 12),
+      Offset(size.width - right, size.height - 17),
       align: TextAlign.right,
     );
     _text(
@@ -270,7 +270,7 @@ class GainPainter extends CustomPainter {
       Offset(left - 4, top),
       align: TextAlign.right,
     );
-    _text(canvas, '0', Offset(left - 4, top + h - 11), align: TextAlign.right);
+    _text(canvas, '0', Offset(left - 4, top + h - 15), align: TextAlign.right);
   }
 
   @override
@@ -361,7 +361,7 @@ class WaterfallPainter extends CustomPainter {
       text: TextSpan(
         text: t,
         style: TextStyle(
-          fontSize: 10,
+          fontSize: captionSize,
           color: color ?? label,
           fontFamily: font,
           fontWeight: bold ? FontWeight.bold : FontWeight.normal,
@@ -374,7 +374,10 @@ class WaterfallPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 62.0, right = 36.0, rowH = 34.0;
+    const right = 45.0, rowH = 34.0;
+    // room for the number and the word of a guess (a letter is .6 of the size)
+    final longest = steps.fold<int>(5, (n, s) => max(n, s.word.length));
+    final left = (longest + 2) * captionSize * .6 + 8;
     final top = max(12.0, (needed / 2).ceilToDouble() * 2);
     double x(double v) => left + v / top * (size.width - left - right);
     final bottom = size.height - 20;
@@ -384,7 +387,7 @@ class WaterfallPainter extends CustomPainter {
         Offset(x(t), bottom),
         Paint()..color = grid,
       );
-      _text(canvas, t.round().toString(), Offset(x(t) - 3, size.height - 14));
+      _text(canvas, t.round().toString(), Offset(x(t) - 4, size.height - 18));
     }
     var cum = 0.0;
     for (var i = 0; i < steps.length; i++) {
@@ -394,7 +397,7 @@ class WaterfallPainter extends CustomPainter {
       _text(
         canvas,
         '${i + 1} ${s.word}',
-        Offset(0, y + 1),
+        Offset(0, y - 1),
         color: i == current ? ink : label,
         bold: i == current,
       );
@@ -448,7 +451,7 @@ class WaterfallPainter extends CustomPainter {
       _text(
         canvas,
         end.toStringAsFixed(2),
-        Offset(x(max(end, exp)) + 5, y + 1),
+        Offset(x(max(end, exp)) + 5, y - 1),
         color: ink,
       );
       cum = end;

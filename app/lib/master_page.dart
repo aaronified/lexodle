@@ -546,7 +546,7 @@ class _MasterPageState extends State<MasterPage> {
         Text(
           game.pool.join(' '),
           key: const ValueKey('master-all-words'),
-          style: const TextStyle(fontSize: 12, height: 1.8),
+          style: const TextStyle(fontSize: captionSize, height: 1.8),
         ),
       ],
     );
@@ -634,7 +634,7 @@ class _MasterPageState extends State<MasterPage> {
               Expanded(
                 child: Text(
                   'your last guess ${last.guess}',
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: captionSize),
                 ),
               ),
               Text(
@@ -642,7 +642,7 @@ class _MasterPageState extends State<MasterPage> {
                     ? 'skill ${last.skill.round()}'
                     : 'luck ${luckText(last.luck)}',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: captionSize,
                   fontWeight: FontWeight.bold,
                   color: skill ? skillColor(c) : luckColor(c),
                 ),
@@ -815,7 +815,7 @@ class _MasterPageState extends State<MasterPage> {
   }
 
   TextStyle _dimStyle(ColorScheme c) => TextStyle(
-    fontSize: 12,
+    fontSize: captionSize,
     height: 1.4,
     color: c.onSurface.withValues(alpha: dimAlpha),
   );
@@ -914,7 +914,10 @@ class _MasterPageState extends State<MasterPage> {
                         Expanded(
                           child: Text(
                             '${i + 1}. ${_tileLogic(r, i)}',
-                            style: const TextStyle(fontSize: 12, height: 1.45),
+                            style: const TextStyle(
+                              fontSize: captionSize,
+                              height: 1.45,
+                            ),
                           ),
                         ),
                       ],
@@ -1113,7 +1116,7 @@ class _Pill extends StatelessWidget {
           border: Border.all(color: c.outline, width: hairlineWidth),
           borderRadius: BorderRadius.circular(3),
         ),
-        child: Text(label, style: const TextStyle(fontSize: 12)),
+        child: Text(label, style: const TextStyle(fontSize: captionSize)),
       ),
     );
   }

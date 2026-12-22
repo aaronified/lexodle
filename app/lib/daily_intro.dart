@@ -80,7 +80,7 @@ class _DailyIntro extends StatelessWidget {
             Text(
               'just want to practise? use free play on today instead.',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: captionSize,
                 height: 1.5,
                 color: c.onSurface.withValues(alpha: dimAlpha),
               ),

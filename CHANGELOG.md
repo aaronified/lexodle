@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- The smallest text is now 13 everywhere: captions, notes, charts and tables
+  About 190 places still used 9 to 12 (headings of tables, notes under a setting, the labels of the charts, the weekday letters of a streak, the letters of the strips of a quartet). They all take one size now, and a test fails when a smaller one is written. To make room, the review's table and charts, the difficulty grid and the mode settings are set a little closer; the mode settings still fit a 360 by 640 phone without scrolling. On the home page a long line under a mode no longer makes the mode's name small. Letters that are a share of a tiny tile, and text that shrinks to fit its box, can still be smaller (#342).
+
 - A shared daily of an earlier day now counts, like any free game
   A link to an earlier day's daily, in every mode, was played for nothing; it now counts in the statistics, the achievements and the lex like any other free game. It is still not that day's daily: no streak, no daily record and no day in the daily log. It is in the history once, keeps its place when left half played, and the link opens how it went when it was played here already.
 

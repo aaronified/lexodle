@@ -573,7 +573,7 @@ class _Recent extends StatelessWidget {
                 TextSpan(
                   text: ' ${lvl.medal.name}',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: captionSize,
                     fontWeight: FontWeight.w700,
                     color: color,
                   ),
@@ -637,7 +637,7 @@ class _PaidEarlier extends StatelessWidget {
       ),
       child: Text(
         'paid earlier',
-        style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+        style: TextStyle(fontSize: captionSize, color: c.onSurfaceVariant),
       ),
     );
   }
@@ -820,7 +820,7 @@ GroupRow _achievementRow(
               Text(
                 '${a.levels[i].target}',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: captionSize,
                   color: c.onSurface.withValues(alpha: dimAlpha),
                 ),
               ),
@@ -845,7 +845,7 @@ GroupRow _achievementRow(
         next.medal.name,
         key: ValueKey('medal-${a.id}'),
         style: TextStyle(
-          fontSize: 11,
+          fontSize: captionSize,
           fontWeight: FontWeight.w700,
           color: medal,
         ),
@@ -979,7 +979,7 @@ class MasteryPage extends StatelessWidget {
                         'win once at every length and every difficulty '
                         '(tries and word length) of a language to earn its '
                         'badge. only classic games count.',
-                        style: TextStyle(fontSize: 12, height: 1.5),
+                        style: TextStyle(fontSize: captionSize, height: 1.5),
                       ),
                       const SizedBox(height: 14),
                       for (final l in langs)
@@ -1074,7 +1074,7 @@ class _Bar extends StatelessWidget {
         Text(
           '$progress/$target',
           style: TextStyle(
-            fontSize: 11,
+            fontSize: captionSize,
             color: c.onSurface.withValues(alpha: dimAlpha),
           ),
         ),
@@ -1128,7 +1128,7 @@ class _LevelBar extends StatelessWidget {
         const SizedBox(width: 12),
         Text(
           '$progress/$target',
-          style: TextStyle(fontSize: 11, color: c.onSurfaceVariant),
+          style: TextStyle(fontSize: captionSize, color: c.onSurfaceVariant),
         ),
       ],
     );
@@ -1259,11 +1259,11 @@ class _History extends StatelessWidget {
     }
 
     final head = TextStyle(
-      fontSize: 10,
+      fontSize: captionSize,
       letterSpacing: .8,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
-    const cell = TextStyle(fontSize: 11);
+    const cell = TextStyle(fontSize: captionSize);
     Widget pad(Widget w) =>
         Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: w);
     return Table(

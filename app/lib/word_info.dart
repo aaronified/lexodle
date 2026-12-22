@@ -365,7 +365,7 @@ class _WordInfoBodyState extends State<WordInfoBody> {
         child: Text(
           '$n',
           style: TextStyle(
-            fontSize: 11,
+            fontSize: captionSize,
             fontWeight: FontWeight.bold,
             color: c.onSurface,
           ),

@@ -220,7 +220,7 @@ class _PlaceInfoViewState extends State<PlaceInfoView> {
               Text(
                 s.extract,
                 key: const ValueKey('place-extract'),
-                style: const TextStyle(fontSize: 12),
+                style: const TextStyle(fontSize: captionSize),
               ),
             ],
             if (lat != null && lon != null) ...[

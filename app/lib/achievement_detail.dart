@@ -44,7 +44,7 @@ void showAchievementDetail(BuildContext context, Achievement a, AchState st) {
                         Text(
                           a.levels[i].medal.name,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: captionSize,
                             color: medalColor(c, a.levels[i].medal),
                           ),
                         ),
@@ -52,7 +52,10 @@ void showAchievementDetail(BuildContext context, Achievement a, AchState st) {
                     ),
                     Text(
                       a.atLevel(i).description,
-                      style: const TextStyle(fontSize: 12, height: 1.4),
+                      style: const TextStyle(
+                        fontSize: captionSize,
+                        height: 1.4,
+                      ),
                     ),
                     if (i < done && i < st.dates.length) Caption(st.dates[i]),
                   ],

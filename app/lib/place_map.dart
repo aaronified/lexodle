@@ -163,7 +163,7 @@ class PlaceMap extends StatelessWidget {
           Text(
             '${lat.toStringAsFixed(1)}, ${lon.toStringAsFixed(1)}',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: captionSize,
               color: c.onSurface.withValues(alpha: dimAlpha),
             ),
           ),
