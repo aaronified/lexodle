@@ -84,6 +84,10 @@ class _LearnPageState extends State<LearnPage> {
   /// still possible would, so nothing is shown or named.
   bool get _mastermind => appState.learnMode == GameMode.mastermind;
 
+  /// In the equations mode the tiles are digits and signs, and the list is of
+  /// equations.
+  bool get _equations => appState.learnMode == GameMode.equations;
+
   /// In the mastermind a round is this many guesses at most.
   static const int _mastermindGuesses = 5;
 
@@ -185,13 +189,19 @@ class _LearnPageState extends State<LearnPage> {
       setState(
         () => message = input.hasBlank
             ? 'fill the blanks'
+            : _equations
+            ? 'need $length tiles'
             : 'need $length letters',
       );
       return;
     }
     final word = input.word;
     if (!widget.bank.valid.contains(word)) {
-      setState(() => message = 'not in the word list');
+      setState(
+        () => message = _equations
+            ? 'not in the equation list'
+            : 'not in the word list',
+      );
       return;
     }
     final List<Mark> m;

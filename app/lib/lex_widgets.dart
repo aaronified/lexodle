@@ -20,18 +20,30 @@ import 'ui_kit.dart' show floatShadow;
 /// The widgets of lex and hints (issue #93): pure, they take values and
 /// callbacks and never touch the app state.
 
-/// What each hint is called in the tray and on the lex page.
-String hintTitle(HintKind k) => switch (k) {
+/// What each hint is called in the tray and on the lex page. [equations] says
+/// the tiles are digits and signs, not letters (the equations mode).
+String hintTitle(HintKind k, {bool equations = false}) => switch (k) {
   HintKind.grey => 'rule one out',
-  HintKind.yellow => 'a letter that is in',
-  HintKind.green => 'a letter in its place',
+  HintKind.yellow =>
+    equations ? 'a digit or sign that is in' : 'a letter that is in',
+  HintKind.green =>
+    equations ? 'a digit or sign in its place' : 'a letter in its place',
 };
 
 /// What each hint does, in a few words.
-String hintDoes(HintKind k) => switch (k) {
-  HintKind.grey => 'a letter that is not in the word',
-  HintKind.yellow => 'a letter that is in the word',
-  HintKind.green => 'a letter and where it goes',
+String hintDoes(HintKind k, {bool equations = false}) => switch (k) {
+  HintKind.grey =>
+    equations
+        ? 'a digit or sign that is not in it'
+        : 'a letter that is not in the word',
+  HintKind.yellow =>
+    equations
+        ? 'a digit or sign that is in it'
+        : 'a letter that is in the word',
+  HintKind.green =>
+    equations
+        ? 'a digit or sign and where it goes'
+        : 'a letter and where it goes',
 };
 
 Mark _markOf(HintKind k) => switch (k) {
@@ -329,12 +341,16 @@ class HintHoldRow extends StatefulWidget {
     required this.free,
     required this.lex,
     required this.onBuy,
+    this.equations = false,
   });
   final HintKind kind;
   final int price;
   final int free;
   final int lex;
   final VoidCallback onBuy;
+
+  /// The equations mode: its tiles are digits and signs.
+  final bool equations;
 
   @override
   State<HintHoldRow> createState() => _HintHoldRowState();
@@ -459,9 +475,9 @@ class _HintHoldRowState extends State<HintHoldRow>
         ? 'press again to buy for ${free ? 'a free hint' : '${widget.price} lex'}'
         : _short
         ? tooShortText
-        : 'hold to buy · ${hintDoes(widget.kind)}';
+        : 'hold to buy · ${hintDoes(widget.kind, equations: widget.equations)}';
     final tooShort = _canBuy && !_armed && _short;
-    final title = hintTitle(widget.kind);
+    final title = hintTitle(widget.kind, equations: widget.equations);
     return Semantics(
       button: true,
       enabled: _canBuy,
