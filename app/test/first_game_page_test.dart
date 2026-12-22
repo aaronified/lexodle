@@ -226,8 +226,8 @@ void main() {
   });
 
   testWidgets('after the lines: no guess limit, and skip tutorial', (t) async {
-    var done = 0;
-    await open(t, onDone: () => done++);
+    var done = 0, closed = 0;
+    await open(t, onDone: () => done++, onClose: () => closed++);
     await typeWord(t, words.first);
     await enter(t);
     await t.tap(find.byKey(const ValueKey('suggestion')));
@@ -240,7 +240,9 @@ void main() {
     expect(find.text('that is enough'), findsNothing);
     await t.tap(find.text('skip tutorial'));
     await t.pump();
-    expect(done, 1);
+    // leaving is not a win: no onDone, only onClose
+    expect(done, 0);
+    expect(closed, 1);
   });
 
   testWidgets('x calls onClose', (t) async {

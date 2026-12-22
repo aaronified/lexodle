@@ -56,7 +56,11 @@ class GatewayPage extends StatelessWidget {
                   border: Border.fromBorderSide(hairline(c)),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Row(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const Text(
                       'you · learn',
@@ -65,7 +69,6 @@ class GatewayPage extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const Spacer(),
                     Text(
                       'how to play classic',
                       style: TextStyle(fontSize: 14, color: c.primary),

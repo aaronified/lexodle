@@ -160,34 +160,38 @@ class ModesOfferPage extends StatelessWidget {
     );
   }
 
-  Widget _row(ColorScheme c, GameMode m, double height) => Container(
-    key: ValueKey('offer-mode-${m.name}'),
-    height: height,
-    padding: const EdgeInsets.symmetric(horizontal: 2),
-    decoration: BoxDecoration(border: Border(bottom: hairline(c))),
-    child: Row(
-      children: [
-        TablerIcon(modeIconName(m), size: 24, color: c.primary),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 96,
-          child: Text(
-            m.label,
-            maxLines: 1,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+  Widget _row(ColorScheme c, GameMode m, double height) => ConstrainedBox(
+    constraints: BoxConstraints(minHeight: height),
+    child: Container(
+      key: ValueKey('offer-mode-${m.name}'),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+      decoration: BoxDecoration(border: Border(bottom: hairline(c))),
+      child: Row(
+        children: [
+          TablerIcon(modeIconName(m), size: 24, color: c.primary),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 96,
+            child: Text(
+              m.label,
+              maxLines: 1,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            m.sub,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: captionSize, color: c.onSurfaceVariant),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              m.sub,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: captionSize,
+                color: c.onSurfaceVariant,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }

@@ -25,6 +25,18 @@ it to the version.
 - Today: the count says "solved today", not "done today"
   "1 of 4 dailies solved today" counts only the dailies solved, as before; a missed one is not counted (#403).
 
+- Gateway: "you · learn" and "how to play classic" no longer run together
+  On the gateway screen the two parts sat in a row with no space between them. They now sit across the full width, and wrap onto two lines when the phone is too narrow (#428).
+
+- You: how to play classic shows from the first game
+  The row "how to play classic" in you was held back until one game was counted, but the screen after the tutorial already tells you to open you and tap it. It now shows with no game played; the learn tab still takes it over once a second mode opens (#414).
+
+- Modes offer: a mode's description wraps to two lines
+  The rows of the modes offer cut the descriptions off after one line ("right places lock · b..."). A description now wraps to a second line, and each row is at least its height, with a little padding, so a longer one grows the row (#413).
+
+- First game: skip tutorial no longer says you won
+  Skipping the tutorial is not a win any more: the next screen no longer says "you won your first game". The hint line counts the free hints you have left, so it no longer says the first is free once it is used (#412).
+
 - Game: the bookmark stays at the right while a word's meaning loads
   While the end sheet was still asking Wiktionary (or had no entry, or could not reach it) the bookmark beside the answer sat in the middle of the row, and jumped to the right when the entry came.
 
