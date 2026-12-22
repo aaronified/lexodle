@@ -5,6 +5,7 @@ import 'daily.dart';
 import 'equations.dart';
 import 'geography.dart';
 import 'history.dart';
+import 'l10n/tr.dart';
 import 'main.dart';
 import 'modes.dart';
 import 'replay.dart';
@@ -35,7 +36,7 @@ Future<String?> openGameReview(
     return null;
   } catch (e) {
     appLog.w('review', 'could not rebuild a game: ${e.runtimeType}');
-    return 'could not rebuild that game';
+    return tr.reviewCouldNotRebuild;
   }
 }
 

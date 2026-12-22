@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'analysis_worker.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 
 /// The maths of the quartet and the relay race.
@@ -328,53 +329,51 @@ String multiComment(
       if (!b.solved && b.metrics.before > 1) b,
   ]..sort((a, b) => b.metrics.skill.compareTo(a.metrics.skill));
   if (!ready) {
-    out.add('Working out the alternatives…');
+    out.add(tr.reviewMcWorking);
   } else if (s.finalTry) {
     // the last try: only a word that fits a board can win one
     final mine = yourSolved ?? 0;
     final n = s.boards.length;
     out.add(
       mine == 0
-          ? 'Last try: ${s.guess} fits no open board, so it could not win one.'
-          : 'Last try: ${s.guess} could solve about ${mine.toStringAsFixed(2)} '
-                'of the $n boards left.',
+          ? tr.reviewMcLastNone(s.guess)
+          : tr.reviewMcLastSome(s.guess, mine.toStringAsFixed(2), n),
     );
     if (bestFinalWord != null &&
         bestSolved != null &&
         bestSolved > mine + 1e-9) {
-      facts.add('$bestFinalWord was better: ${bestSolved.toStringAsFixed(2)}.');
+      facts.add(
+        tr.reviewMcWasBetter(bestFinalWord, bestSolved.toStringAsFixed(2)),
+      );
     }
   } else if (bestWord != null && bestSkill != null) {
     final gap = bestSkill - s.skill;
     if (gap <= 0.5) {
-      out.add('Terrific choice: ${s.guess} was as good as any I found.');
+      out.add(tr.reviewMcTerrific(s.guess));
     } else if (gap <= 4) {
-      out.add('Good choice, but $bestWord was a touch sharper.');
+      out.add(tr.reviewMcGood(bestWord));
     } else if (gap <= 12) {
-      out.add('Decent, but $bestWord was a better split.');
+      out.add(tr.reviewMcDecent(bestWord));
     } else {
-      out.add('A missed chance: $bestWord was a much better split.');
+      out.add(tr.reviewMcMissed(bestWord));
     }
   }
   if (names.isNotEmpty) {
     facts.add(
       names.length == 1
-          ? 'It solved board ${names.single}.'
-          : 'It solved boards ${names.join(' and ')}.',
+          ? tr.reviewMcSolvedOne('${names.single}')
+          : tr.reviewMcSolvedMany(names.map((n) => '$n').reduce(tr.reviewAnd)),
     );
   }
   if (open.length >= 2 &&
       open.first.metrics.skill - open.last.metrics.skill >= 15) {
-    facts.add(
-      'It helped board ${open.first.board + 1} most and board '
-      '${open.last.board + 1} least.',
-    );
+    facts.add(tr.reviewMcHelped(open.first.board + 1, open.last.board + 1));
   }
   if (!s.finalTry) {
     if (s.luck >= 25) {
-      facts.add('You got lucky: the clues were kind.');
+      facts.add(tr.reviewMcLucky);
     } else if (s.luck <= -25) {
-      facts.add('Unlucky: the clues were harsh.');
+      facts.add(tr.reviewMcUnlucky);
     }
   }
   if (facts.isNotEmpty) out.add(facts.first);

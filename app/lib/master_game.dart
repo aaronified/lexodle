@@ -6,6 +6,7 @@ import 'analysis_worker.dart';
 import 'app_log.dart';
 import 'blind_pencil.dart';
 import 'calc_dialog.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'review_plots.dart' show Outcome;
@@ -163,9 +164,9 @@ class MasterGame extends ChangeNotifier {
   /// in the list), or null.
   Future<String?> submit() async {
     if (done) return null;
-    if (typed.length < length) return 'a word has $length letters';
+    if (typed.length < length) return tr.reviewWordHasLetters(length);
     final word = typed;
-    if (!guessable.contains(word)) return 'not in the word list';
+    if (!guessable.contains(word)) return tr.gameNotInWordList;
     final before = pool;
     final marks = adversary
         ? mastermindReply(before, word, _rng)

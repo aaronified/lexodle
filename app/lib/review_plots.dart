@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'review_text.dart';
 import 'ui.dart';
@@ -219,7 +220,7 @@ class GainPainter extends CustomPainter {
     );
     _text(
       canvas,
-      'luck 0',
+      tr.reviewPlotLuckZero,
       Offset(mid - 4, top),
       color: luck,
       align: TextAlign.right,
@@ -257,10 +258,10 @@ class GainPainter extends CustomPainter {
         align: TextAlign.center,
       );
     }
-    _text(canvas, 'least gain', Offset(left, size.height - 17));
+    _text(canvas, tr.reviewPlotLeastGain, Offset(left, size.height - 17));
     _text(
       canvas,
-      'most gain',
+      tr.reviewPlotMostGain,
       Offset(size.width - right, size.height - 17),
       align: TextAlign.right,
     );
@@ -465,7 +466,7 @@ class WaterfallPainter extends CustomPainter {
     );
     _text(
       canvas,
-      'needed ${needed.toStringAsFixed(2)} bits',
+      tr.reviewPlotNeeded(needed.toStringAsFixed(2)),
       Offset(x(needed) - 4, 2),
       color: ink,
       right: true,
@@ -515,11 +516,7 @@ class EqualChancePlot extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Caption(
-          ch == null
-              ? 'every word that fits was as likely'
-              : 'the words that fit, by how likely each was',
-        ),
+        Caption(ch == null ? tr.reviewFitAsLikely : tr.reviewFitByLikely),
         const SizedBox(height: 8),
         SizedBox(
           height: 56,
@@ -537,29 +534,26 @@ class EqualChancePlot extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           lastTryLine,
-          key: ValueKey('chance-caption'),
-          style: TextStyle(fontSize: 13, height: 1.4),
+          key: const ValueKey('chance-caption'),
+          style: const TextStyle(fontSize: 13, height: 1.4),
         ),
         const SizedBox(height: 6),
         metricLine(
           context,
           guessAt >= 0
-              ? 'luck ${signedLuck(luck)}: your guess was one of the '
-                    '${_n(fitting)} words that fit, a '
-                    '${chance < 10 ? chance.toStringAsFixed(1) : chance.round()}'
-                    '% chance.'
-              : 'luck 0: your guess did not fit the clues, so it had no '
-                    'chance.',
+              ? tr.reviewLuckWasOne(
+                  signedLuck(luck),
+                  _n(fitting),
+                  chance < 10 ? chance.toStringAsFixed(1) : '${chance.round()}',
+                )
+              : tr.reviewLuckNoFit,
           'luck',
           key: const ValueKey('chance-luck'),
           style: const TextStyle(fontSize: 13, height: 1.4),
         ),
-        reviewLink(
-          WikiPage.skillLuckRisk,
-          label: 'how skill, luck and risk work',
-        ),
+        reviewLink(WikiPage.skillLuckRisk, label: tr.reviewHowSkillLuckRisk),
       ],
     );
   }

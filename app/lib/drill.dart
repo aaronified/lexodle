@@ -3,6 +3,7 @@ import 'dart:math';
 import 'analysis_worker.dart';
 import 'closing.dart';
 import 'drill_calc.dart';
+import 'l10n/tr.dart';
 import 'learn_log.dart';
 import 'learn_styles.dart';
 import 'learn_text.dart';
@@ -100,11 +101,17 @@ class DrillQuestion {
           ? 0
           : others.map((g) => g.words.length).reduce(max);
       final win = ((x.win ?? 0) * 100).round();
-      return '${x.word}: ${fits ? 'can be right now' : 'cannot be right now'}'
-          '${others.isEmpty ? '' : ', then ${others.length} '
-                    '${others.length == 1 ? 'group' : 'groups'} (the biggest '
-                    '$biggest ${biggest == 1 ? 'word' : 'words'})'}'
-          ' · wins within $tries ${tries == 1 ? 'try' : 'tries'} in $win%';
+      final yn = fits ? 'yes' : 'no';
+      return others.isEmpty
+          ? tr.reviewDrillNow(x.word, yn, tries, win)
+          : tr.reviewDrillNowGroups(
+              x.word,
+              yn,
+              others.length,
+              biggest,
+              tries,
+              win,
+            );
     }
 
     // which habit of the playstyle each counts as: a closer fits the clues, a
@@ -122,7 +129,7 @@ class DrillQuestion {
     if (isRight(o)) {
       return [
         line(o),
-        'nothing here wins in time more often',
+        tr.reviewDrillWinNone,
         if (styled) styleLine(profile(o)),
       ];
     }
@@ -130,12 +137,12 @@ class DrillQuestion {
     return [
       line(o),
       line(best),
-      '${best.word} splits the ${eligible.length} words so that the next '
-          'guess is more often right',
+      tr.reviewDrillBestSplits(best.word, eligible.length),
       if (styled) styleLine(profile(o)),
       if (styled)
-        'the best, ${best.word}, counts as '
-            '${bestStyle == null ? 'no habit' : 'a ${bestStyle.label}'}',
+        bestStyle == null
+            ? tr.reviewDrillNoHabit(best.word)
+            : tr.reviewDrillCountsAs(best.word, bestStyle.label),
     ];
   }
 
@@ -148,16 +155,16 @@ class DrillQuestion {
       final biggest = groups.isEmpty
           ? 0
           : groups.map((g) => g.words.length).reduce(max);
-      return '${x.word}: ${groups.length} '
-          '${groups.length == 1 ? 'group' : 'groups'}, the biggest '
-          '$biggest, ${(x.left ?? 0).toStringAsFixed(1)} left on average';
+      return tr.reviewDrillSplit(
+        x.word,
+        groups.length,
+        biggest,
+        (x.left ?? 0).toStringAsFixed(1),
+      );
     }
 
     if (isRight(o)) {
-      return [
-        line(o),
-        'nothing here splits the ${eligible.length} words better',
-      ];
+      return [line(o), tr.reviewDrillSplitNone(eligible.length)];
     }
     return [line(o), line(best)];
   }

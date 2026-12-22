@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'l10n/tr.dart';
 import 'motion.dart';
 
 import 'modes.dart';
@@ -9,7 +10,7 @@ import 'ui.dart';
 
 /// What a word that is not in the list costs in lockdown, said the same way in
 /// the game and in its lesson.
-const lockdownBadWord = 'not in the word list. you lose a heart.';
+String get lockdownBadWord => tr.reviewLockdownBad;
 
 /// How strongly a lost heart's cracked outline shows.
 const lostHeartAlpha = .75;
@@ -115,7 +116,7 @@ class _HeartsRowState extends State<HeartsRow> with TickerProviderStateMixin {
     return Semantics(
       key: const ValueKey('hearts'),
       container: true,
-      label: '${widget.left} ${widget.left == 1 ? 'heart' : 'hearts'} left',
+      label: tr.reviewHeartsLeft(widget.left),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,

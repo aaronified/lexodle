@@ -1,0 +1,2115 @@
+{
+  "reviewAnd": "{a} and {b}",
+  "@reviewAnd": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBack": "back",
+  "reviewDone": "done",
+  "reviewNext": "next",
+  "reviewUndo": "undo",
+  "reviewAddGuess": "add guess",
+  "reviewAdd": "add",
+  "reviewUse": "use",
+  "reviewBits": "bits",
+  "reviewNotScored": "not scored",
+  "reviewNotScoredWhy": "made or opened from a link: it does not count",
+  "reviewYourGuess": "{n, select, first{your first guess} second{your second guess} third{your third guess} fourth{your fourth guess} fifth{your fifth guess} sixth{your sixth guess} seventh{your seventh guess} eighth{your eighth guess} ninth{your ninth guess} tenth{your tenth guess} eleventh{your eleventh guess} other{your twelfth guess}}",
+  "@reviewYourGuess": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewEquationWas": "the equation was {answer}",
+  "@reviewEquationWas": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWordWas": "the word was {answer}",
+  "@reviewWordWas": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWholeGame": "the whole game",
+  "reviewTime": "time {time}",
+  "@reviewTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewColLeft": "left",
+  "reviewColSkill": "skill",
+  "reviewColRisk": "risk",
+  "reviewColTime": "time",
+  "reviewColType": "type",
+  "reviewSkillOneWord": "skill: one word left, the only play",
+  "reviewRiskOneOutcome": "risk: one outcome, no gamble",
+  "reviewLuckOneOutcome": "luck: one outcome",
+  "reviewChanceIsAnswer": "chance this guess is the answer",
+  "reviewSkillChanceFormula": "skill = chance ÷ best chance × 100",
+  "reviewLuckOutcomeFormula": "luck = outcome − chance of it",
+  "reviewSideLess": "usually less than expected, with a small chance of much more.",
+  "reviewSideMore": "usually more than expected, with a small chance of much less: no gamble, so risk is 0.",
+  "reviewSideEven": "less and more than expected are about equally likely, so there is little gamble.",
+  "reviewExpectedGain": "expected gain, H = Σ chance × bits",
+  "reviewBitsValue": "{bits} bits",
+  "@reviewBitsValue": {
+    "placeholders": {
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBestGuessH": "best guess, H*",
+  "reviewBestGuessHWord": "best guess, H* ({word})",
+  "@reviewBestGuessHWord": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSkillFormulaNumbers": "skill = {h} ÷ {best} × 100",
+  "@reviewSkillFormulaNumbers": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      },
+      "best": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSkillFormula": "skill = H ÷ H* × 100",
+  "reviewChanceLessExpected": "chance of less than expected",
+  "reviewChanceMoreExpected": "chance of more than expected",
+  "reviewLessMinusMore": "less − more, at least 0",
+  "reviewRiskiestD": "riskiest guess, D*",
+  "reviewRiskiestDWord": "riskiest guess, D* ({word})",
+  "@reviewRiskiestDWord": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewRiskNothing": "risk: nothing to gamble on",
+  "reviewRiskFormula": "risk = {d} ÷ {best} × 100",
+  "@reviewRiskFormula": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      },
+      "best": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewChanceLessBits": "chance of gaining less than {bits} bits",
+  "@reviewChanceLessBits": {
+    "placeholders": {
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewChanceMoreBits": "chance of gaining more than {bits} bits",
+  "@reviewChanceMoreBits": {
+    "placeholders": {
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLuckFormula": "luck = less − more",
+  "reviewBitsGained": "bits gained",
+  "reviewSkillPlusLuck": "this guess: skill + luck",
+  "reviewGainSum": "{expected} {luck} = {gain} bits",
+  "@reviewGainSum": {
+    "placeholders": {
+      "expected": {
+        "type": "String"
+      },
+      "luck": {
+        "type": "String"
+      },
+      "gain": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSoFar": "so far, of {needed} needed",
+  "@reviewSoFar": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewByHowCommon": "the {n} possible words, by how common",
+  "@reviewByHowCommon": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMostCommon": "most common",
+  "reviewRarest": "rarest",
+  "reviewLegendGuess": "your guess",
+  "reviewLegendAnswer": "the answer",
+  "reviewLikeliest": "likeliest",
+  "reviewByHowLikely": "by how likely each of the {n} words that fit is",
+  "@reviewByHowLikely": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewEquallyLikely": "each of the {n} words that fit is equally likely",
+  "@reviewEquallyLikely": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewBestSkill": "best skill",
+  "reviewTopRisk": "top risk",
+  "reviewLuckiest": "luckiest",
+  "reviewHowPicks": "how my picks are chosen",
+  "reviewTipAnswer": "{word} · the answer",
+  "@reviewTipAnswer": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTipGuess": "{word} · your guess",
+  "@reviewTipGuess": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCouldNotRebuild": "could not rebuild that game",
+  "reviewStepTime": "step time {time}",
+  "@reviewStepTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewHideExplain": "hide explanation",
+  "reviewExplainTable": "explain this table",
+  "reviewHowDaring": "how skill, luck and daring work",
+  "reviewWordsLeftLine": "words left: the words still possible on that board, before and after.",
+  "reviewAllAverage": "all: the average over the boards, bigger boards counting more.",
+  "reviewRelayJudged": "a relay guess is judged on the board that is on.",
+  "reviewLastTryLuck": "last try: luck is how the pick turned out against its chance.",
+  "reviewHeadStart": "head start: a board opens with earlier guesses already applied.",
+  "reviewColGuess": "guess",
+  "reviewColSolved": "solved",
+  "reviewColSkillWide": "skill",
+  "reviewColLuck": "luck",
+  "reviewColBoard": "board",
+  "reviewWordsLeft": "words left",
+  "reviewSolved": "solved",
+  "reviewAll": "all",
+  "reviewBoards": "{n} boards",
+  "@reviewBoards": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewOpened": "board {board} opened with {words, plural, one{one word} other{{count} words}} possible of {total}: earlier guesses cut {cut}%.",
+  "@reviewOpened": {
+    "placeholders": {
+      "board": {
+        "type": "int"
+      },
+      "words": {
+        "type": "int"
+      },
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "cut": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOpenedSolved": "board {board} opened with {words, plural, one{one word} other{{count} words}} possible of {total}: earlier guesses cut {cut}% and solved it.",
+  "@reviewOpenedSolved": {
+    "placeholders": {
+      "board": {
+        "type": "int"
+      },
+      "words": {
+        "type": "int"
+      },
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "cut": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewYourGuessHead": "your guess",
+  "reviewYourGuessBoards": "your guess · boards",
+  "reviewMyPicks": "my picks",
+  "reviewMyPicksBoards": "my picks · boards",
+  "reviewWorkingItOut": "working it out…",
+  "reviewMcWorking": "Working out the alternatives…",
+  "reviewMcLastNone": "Last try: {guess} fits no open board, so it could not win one.",
+  "@reviewMcLastNone": {
+    "placeholders": {
+      "guess": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMcLastSome": "Last try: {guess} could solve about {mine} of the {n} boards left.",
+  "@reviewMcLastSome": {
+    "placeholders": {
+      "guess": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMcWasBetter": "{word} was better: {solved}.",
+  "@reviewMcWasBetter": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "solved": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMcTerrific": "Terrific choice: {guess} was as good as any I found.",
+  "@reviewMcTerrific": {
+    "placeholders": {
+      "guess": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMcGood": "Good choice, but {word} was a touch sharper.",
+  "@reviewMcGood": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMcDecent": "Decent, but {word} was a better split.",
+  "@reviewMcDecent": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMcMissed": "A missed chance: {word} was a much better split.",
+  "@reviewMcMissed": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMcSolvedOne": "It solved board {board}.",
+  "@reviewMcSolvedOne": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMcSolvedMany": "It solved boards {boards}.",
+  "@reviewMcSolvedMany": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMcHelped": "It helped board {most} most and board {least} least.",
+  "@reviewMcHelped": {
+    "placeholders": {
+      "most": {
+        "type": "int"
+      },
+      "least": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMcLucky": "You got lucky: the clues were kind.",
+  "reviewMcUnlucky": "Unlucky: the clues were harsh.",
+  "reviewPlotLuckZero": "luck 0",
+  "reviewPlotLeastGain": "least gain",
+  "reviewPlotMostGain": "most gain",
+  "reviewPlotNeeded": "needed {bits} bits",
+  "@reviewPlotNeeded": {
+    "placeholders": {
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewFitAsLikely": "every word that fits was as likely",
+  "reviewFitByLikely": "the words that fit, by how likely each was",
+  "reviewLuckWasOne": "luck {luck}: your guess was one of the {n} words that fit, a {chance}% chance.",
+  "@reviewLuckWasOne": {
+    "placeholders": {
+      "luck": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      },
+      "chance": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLuckNoFit": "luck 0: your guess did not fit the clues, so it had no chance.",
+  "reviewHowSkillLuckRisk": "how skill, luck and risk work",
+  "reviewTheNumbers": "the numbers",
+  "reviewThePlot": "the plot",
+  "reviewExplain": "explain",
+  "reviewPlotHint": "tap or hover a column: its chance, its bits and its size",
+  "reviewPlotColumn": "chance {chance}% · gains {gain} bits · {more, select, yes{more} other{less}} than expected",
+  "@reviewPlotColumn": {
+    "placeholders": {
+      "chance": {
+        "type": "String"
+      },
+      "gain": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPlotColumnAnswer": "chance {chance}% · gains {gain} bits · where the answer fell · {more, select, yes{more} other{less}} than expected",
+  "@reviewPlotColumnAnswer": {
+    "placeholders": {
+      "chance": {
+        "type": "String"
+      },
+      "gain": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPlotWords": "{n, plural, one{{n} word} other{{n} words}} · {rest}",
+  "@reviewPlotWords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPlotCaption": "each column is one outcome: as wide as its chance, as tall as the bits it gains. the area under them is H, the expected gain (dashed). the yellow line splits the chance in half, where luck is 0. green columns gain more than expected.",
+  "reviewNotCounted": "not counted",
+  "reviewPhaseLine": "{phase, select, early{early game} other{end game}}: {rule}. this guess had {words, plural, one{{words} word} other{{words} words}} possible and {greens, plural, one{{greens} right place} other{{greens} right places}}.",
+  "@reviewPhaseLine": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "rule": {
+        "type": "String"
+      },
+      "words": {
+        "type": "int"
+      },
+      "greens": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTheCalculation": "the calculation",
+  "reviewCountedWhen": "counted when {rule}.",
+  "@reviewCountedWhen": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPhaseEarly": "{from} or more words possible",
+  "@reviewPhaseEarly": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPhaseEnd": "{upTo} or fewer words possible, or {greens} or more right places",
+  "@reviewPhaseEnd": {
+    "placeholders": {
+      "upTo": {
+        "type": "int"
+      },
+      "greens": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCalcGambler": "risk = {risk}. counted when {min} or more.",
+  "@reviewCalcGambler": {
+    "placeholders": {
+      "risk": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCalcMaximiser": "rank = the share of the guesses scored that gain more than this one = {rank}. counted when {top}% or less.",
+  "@reviewCalcMaximiser": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "top": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCalcEliminator": "new letters = letters of the guess never used before = {fresh}. counted when {min} or more, and the guess is neither a gambler nor a maximiser.",
+  "@reviewCalcEliminator": {
+    "placeholders": {
+      "fresh": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCalcCloser": "the guess {fits, select, yes{fits} other{does not fit}} the {words} words still possible. counted when it fits.",
+  "@reviewCalcCloser": {
+    "placeholders": {
+      "fits": {
+        "type": "String"
+      },
+      "words": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewCalcProber": "the guess does not fit the {words} words still possible, and its rank is {rank}. counted when {top}% or less and 3 or more words are left.",
+  "@reviewCalcProber": {
+    "placeholders": {
+      "words": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "String"
+      },
+      "top": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWhyOneWord": "with one word left there was nothing to choose.",
+  "reviewWhyMiddle": "between {low} and {high} words possible, with fewer than {greens} right places, guesses are not counted: the middle game is where the early habit hands over to the end habit.",
+  "@reviewWhyMiddle": {
+    "placeholders": {
+      "low": {
+        "type": "int"
+      },
+      "high": {
+        "type": "int"
+      },
+      "greens": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWhyEarly": "it did not meet the rule of a gambler, a maximiser or an eliminator.",
+  "reviewWhyEnd": "it did not meet the rule of a closer or a prober.",
+  "reviewLockdownBad": "not in the word list. you lose a heart.",
+  "reviewHeartsLeft": "{n, plural, one{{n} heart left} other{{n} hearts left}}",
+  "@reviewHeartsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewEqOneEquals": "needs exactly one =",
+  "reviewEqRightNumber": "the right of = is one number",
+  "reviewEqSigns": "check the signs",
+  "reviewEqSum": "needs a sum on the left",
+  "reviewEqZeroStart": "no number starts with 0",
+  "reviewEqDivZero": "no dividing by 0",
+  "reviewEqEqual": "both sides must be equal",
+  "reviewEqLoneZero": "a lone 0 is not allowed",
+  "reviewSolverGate": "a game in progress has this guess. finish it first.",
+  "reviewSolver": "solver",
+  "reviewSolverMode": "solver · {mode}",
+  "@reviewSolverMode": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSolverSettings": "solver settings",
+  "reviewLanguage": "language",
+  "reviewLength": "length",
+  "reviewSolverStops": "a guess from a game in progress stops the solver until that game is finished.",
+  "reviewTypeTiles": "type a guess, tap its tiles to match the game",
+  "reviewTypeCounts": "type a guess, tap its counts to match the game",
+  "reviewCountsIdle": "use it, then tap its counts to see where the game puts you",
+  "reviewTilesIdle": "use it, then tap its tiles to see where the game puts you",
+  "reviewCountsOver": "the counts add up to more than {length}",
+  "@reviewCountsOver": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewNoWordColours": "no word matches. check the colours or the list.",
+  "reviewNoWordCounts": "no word matches. check the counts or the list.",
+  "reviewNoEquation": "no equation matches. check the colours.",
+  "reviewOnlyWord": "the only word that fits: {word}",
+  "@reviewOnlyWord": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOnlyEquation": "the only equation that fits: {word}",
+  "@reviewOnlyEquation": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWordsFit": "{n, plural, one{{n} word fits} other{{n} words fit}}",
+  "@reviewWordsFit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewEquationsFit": "{n, plural, one{{n} equation fits} other{{n} equations fit}}",
+  "@reviewEquationsFit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTriesLeft": "{n, plural, =0{out of tries} one{{n} try left} other{{n} tries left}}",
+  "@reviewTriesLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWorkingBest": "working out the best guesses…",
+  "reviewNotInWords": "{word} is not in the word list",
+  "@reviewNotInWords": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNotInEquations": "{word} is not in the equation list",
+  "@reviewNotInEquations": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewAlternatives": "alternatives",
+  "reviewValueLeft": "{value} left",
+  "@reviewValueLeft": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewValueSolved": "{value} solved",
+  "@reviewValueSolved": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewValueSkill": "skill {value}",
+  "@reviewValueSkill": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewValueLuck": "luck {value}",
+  "@reviewValueLuck": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewInPlace": "{green} in place · {yellow} elsewhere",
+  "@reviewInPlace": {
+    "placeholders": {
+      "green": {
+        "type": "int"
+      },
+      "yellow": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewBoard": "board {board}",
+  "@reviewBoard": {
+    "placeholders": {
+      "board": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewBoardSolved": "board {board} · solved: {word}",
+  "@reviewBoardSolved": {
+    "placeholders": {
+      "board": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBoardWaiting": "board {board} · waiting",
+  "@reviewBoardWaiting": {
+    "placeholders": {
+      "board": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewBoardsSolved": "every board is solved",
+  "reviewOutOfTries": "out of tries",
+  "reviewFitBoards": "fit: {list}",
+  "@reviewFitBoards": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNoWordBoard": "no word matches board {boards}. check its colours.",
+  "@reviewNoWordBoard": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNothingRecommend": "nothing to recommend",
+  "reviewIfShows": "{n, plural, one{{n} word} other{{n} words}} if the game shows this",
+  "@reviewIfShows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSplitSummary": " · {n, plural, one{{n} group} other{{n} groups}} · {average} left on average",
+  "@reviewSplitSummary": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBarColouring": "each bar is the words left for one colouring, not the bits of information that the review plots.",
+  "reviewBarCounts": "each bar is the words left for one pair of counts, not the bits of information that the review plots.",
+  "reviewSkillIntro": "skill is how much a guess is expected to teach you, judged before you know the answer. the answer does not change it. 100 means as informative as the best guess available. 0 means the guess tells you nothing.",
+  "reviewSkillExample": "8 words are possible. the best guess could split them into 8 groups of 1, so H* = log₂ 8 = 3 bits. guess A splits them 4, 2, 1 and 1:\n\ngroup    chance          bits gained\n4 words  4 ÷ 8 = 50%     log₂(8 ÷ 4) = 1\n2 words  2 ÷ 8 = 25%     log₂(8 ÷ 2) = 2\n1 word   1 ÷ 8 = 12.5%   log₂(8 ÷ 1) = 3\n1 word   1 ÷ 8 = 12.5%   log₂(8 ÷ 1) = 3\n\nH = 0.5×1 + 0.25×2 + 0.125×3 + 0.125×3 = 1.75 bits\nskill = 1.75 ÷ 3 × 100 = 58\n\nthink of yes/no questions: a question that splits the options evenly is worth more than one that leaves most of them standing.",
+  "reviewSkillWhere": "o an outcome (a pattern of tiles) · s(o) words that give it · N words still possible · H* the largest H among all accepted guesses",
+  "reviewLuckIntro": "luck is which outcome you actually got. after a guess, the answer sits in one group. some groups are small and teach you a lot. some are large and teach you little. luck compares your group with every group the guess could have given. +100% is the best outcome, −100% the worst, 0% the middle.",
+  "reviewLuckExample": "same guess A as under skill, H = 1.75 bits.\n\nanswer in a group of 1: gain 3 bits\n  P(less) = 50% + 25% = 75%, P(more) = 0%\n  luck = +75%, luck in bits = 3 − 1.75 = +1.25\n\nanswer in the group of 4: gain 1 bit\n  P(less) = 0%, P(more) = 50%\n  luck = −50%, luck in bits = 1 − 1.75 = −0.75\n\nluck says nothing about how good the guess was. a poor guess can be lucky and a great guess unlucky.",
+  "reviewLuckF1": "luck = 100 · [ P(G < g) − P(G > g) ]",
+  "reviewLuckF3": "luck in bits: ε = g − H,   E[ε] = 0",
+  "reviewLuckWhere": "G the gain of the outcome the unknown answer will give · g the gain you got · ε luck in bits, which averages 0 over all answers",
+  "reviewRiskIntro": "risk is how much a guess gambles on a lucky tail. a risky guess usually gains less than expected, and sometimes gains a lot. a safe guess gains about the same whatever the answer. risk belongs to the guess, not to the result: whether the gamble paid off is luck.",
+  "reviewRiskExample": "8 words are possible.\n\nguess B splits 2 / 2 / 2 / 2\n  every outcome gains 2 bits = H, so D = 0: no risk\n\nguess A splits 4 / 2 / 1 / 1, H = 1.75\n  P(less) = 50% (the 4), P(more) = 50%, D = 0\n\nguess C splits 5 / 1 / 1 / 1\n  gains 0.68 bits (5 words) or 3 bits (1 word)\n  H = 5/8 × 0.68 + 3/8 × 3 = 1.55\n  P(less) = 62.5%, P(more) = 37.5%, D = 25%\n  if D* = 50%, risk = 25 ÷ 50 × 100 = 50\n\nguess C almost always leaves 5 words. it pays off only when the answer is one of the 3 loners.",
+  "reviewRiskF2": "risk = 100 · D ÷ D*",
+  "reviewRiskWhere": "G the gain of the outcome the unknown answer will give · H = E[G] the expected gain · D* the largest D among all accepted guesses",
+  "reviewBitsIntro": "a bit is the information in one yes/no answer with even odds. each bit halves the number of possible words. finding one word among N takes log₂ N bits, however you play. each guess supplies some of them.",
+  "reviewBitsExample": "64 words, a guess leaves 8:  log₂(64 ÷ 8) = 3 bits\n8 words, a guess leaves 1:   log₂(8 ÷ 1)  = 3 bits\ntotal 6 bits = log₂ 64, all the bits needed\n\n3,000 words need log₂ 3,000 = 11.55 bits\n\nexpected gain is what a guess gives on average. the bits it actually gives depend on which group the answer is in.",
+  "reviewBitsWhere": "N(t) words still possible after guess t · g(t) bits gained by guess t · the last guess takes everything that is left",
+  "reviewLineSkill": "how close your guesses were to the best possible",
+  "reviewLineLuck": "how much the answer helped or hurt you",
+  "reviewLineRisk": "how often you gambled instead of playing safe",
+  "reviewExample": "example",
+  "reviewTheMaths": "the maths",
+  "reviewHowWorks": "how {which, select, skill{skill} luck{luck} risk{risk} other{bits}} works",
+  "@reviewHowWorks": {
+    "placeholders": {
+      "which": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMeasureValue": "{which, select, skill{skill} luck{luck} other{risk}} {value}",
+  "@reviewMeasureValue": {
+    "placeholders": {
+      "which": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTipPlot": "each column is one possible outcome of your guess. its width is the chance of that outcome. its height is the bits it would gain. the area under all the columns is the expected gain, H. the yellow line splits the chance in half: the middle outcome, where luck is 0.",
+  "reviewTipSkill": "skill is how many bits the guess is expected to gain, averaged over all possible answers, compared with the best guess. any answer gives the same skill. H* comes from scoring every accepted word as a guess, so it is not on the plot.",
+  "reviewTipRisk": "risk is how much the guess gambles on the tail. a risky guess usually gains less than expected and sometimes much more. a gain of exactly H counts for neither side. risk is scored against the riskiest guess, as skill is against the best. D* comes from scoring every accepted word.",
+  "reviewTipLuck": "the answer decides luck. your gain is outlined on the plot. luck is the chance of gaining less than you did minus the chance of gaining more, from −100% to +100%.",
+  "reviewTipBits": "a game ends when the word is found. finding one among N words takes log₂ N bits, whatever you play. each guess adds its expected gain (blue, your skill), then luck (yellow adds, dashed takes away). the thin line shows where the best guess was expected to land. the last guess takes everything that is left. risk is not added: it gauges the gamble, and whether the gamble paid off is luck.",
+  "reviewLineSkillN": "skill {n}: the bits this guess was expected to gain, as a share of the best guess's (100).",
+  "@reviewLineSkillN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewLineLuck0": "luck 0: the clues were about average for this guess.",
+  "reviewLineLuckMore": "luck {n}: the clues gained more than usual for this guess.",
+  "@reviewLineLuckMore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLineLuckLess": "luck {n}: the clues gained less than usual for this guess.",
+  "@reviewLineLuckLess": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLineRiskNone": "risk –: nothing to gamble on, one word or one try was left.",
+  "reviewLineRisk0": "risk 0: the guess gained about the same however the clues fell.",
+  "reviewLineRiskN": "risk {n}: usually gains less than expected, sometimes much more; 100 is the riskiest guess.",
+  "@reviewLineRiskN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewLineBits": "bits {gain}: the clues cut the words by {gain} bits; the guess was expected to cut {expected}.",
+  "@reviewLineBits": {
+    "placeholders": {
+      "gain": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBitsHelp": "a bit halves the words still possible. each guess gains bits; the line at the right is the bits needed to find the word. the bar of a guess starts where the last ended: its mark is what was expected, its length what the clues gave.",
+  "reviewTableSkill": "skill: the expected bits of the guess, against the best guess (100).",
+  "reviewTableLuck": "luck: plus means the clues gained more than usual, minus less.",
+  "reviewTableRisk": "risk: how much the guess leaned on a rare big gain (0 for a safe one).",
+  "reviewLastTry": "last try: only a word that fits can win; skill is its chance against the best.",
+  "reviewDrawCurve": "the commonest 2,500 words about equally likely, then fewer and fewer, and almost none past the 3,500th",
+  "reviewDrawOldDaily": "the {n} commonest words, each equally likely",
+  "@reviewDrawOldDaily": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDrawEqual": "every word of the length equally likely",
+  "reviewDrawFrequency": "each word by how common it is",
+  "reviewDrawPlacesCurve": "the best known 600 places about equally likely, then fewer and fewer, and almost none past the 1,000th",
+  "reviewDrawPlacesKnown": "the places read about most, a well-known one {times} times as likely as another read as much",
+  "@reviewDrawPlacesKnown": {
+    "placeholders": {
+      "times": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDrawPlacesEqual": "every place of the length equally likely",
+  "reviewDrawChosen": "a word a friend chose, as likely as any word of the list",
+  "reviewDrawEquations": "every equation of the length equally likely",
+  "reviewDrawDodging": "no word is drawn: each reply is as one of the words still possible would give, each as likely as the next",
+  "reviewSkillDraw": "skill counts each word still possible by its chance of being {daily, select, yes{the daily's word} other{the answer}}: {phrase}.",
+  "@reviewSkillDraw": {
+    "placeholders": {
+      "daily": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLuckDraw": "luck is measured against the same chances{daily, select, yes{ as the daily was drawn by} other{ as the answer was drawn by}}: {phrase}.",
+  "@reviewLuckDraw": {
+    "placeholders": {
+      "daily": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBlind": "a blind guess shows only how many letters are right and in place, and how many are right elsewhere: its outcomes are those count pairs, at most 20 for five letters, not the tile patterns.",
+  "reviewWhyNoRight": "guess {g} has no right letter, so {ch} is out.",
+  "@reviewWhyNoRight": {
+    "placeholders": {
+      "g": {
+        "type": "int"
+      },
+      "ch": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyZero": "guess {g} scored 0 and 0, so none of its letters is in the word.",
+  "@reviewWhyZero": {
+    "placeholders": {
+      "g": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWhyTogetherOne": "guess {g} has {length} right letters, as many as the word has letters: {ch} is not among them, so it is out.",
+  "@reviewWhyTogetherOne": {
+    "placeholders": {
+      "g": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      },
+      "ch": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyTogetherMany": "guesses {guesses} share no letter and have {length} right letters together, as many as the word has letters: {ch} is not among them, so it is out.",
+  "@reviewWhyTogetherMany": {
+    "placeholders": {
+      "guesses": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      },
+      "ch": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyGuessesIn": "{n, plural, one{ (guess {list})} other{ (guesses {list})}}",
+  "@reviewWhyGuessesIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyGone": "{n, plural, one{{letters} is out{from}; } other{{letters} are out{from}; }}",
+  "@reviewWhyGone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "letters": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyGreyOut": "grey: {why}",
+  "@reviewWhyGreyOut": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyShows": "right place: {ch} is in place {place}, as guess {g} shows.",
+  "@reviewWhyShows": {
+    "placeholders": {
+      "ch": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      },
+      "g": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWhyHolds": "place {place} holds {ch} (guess {g})",
+  "@reviewWhyHolds": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      },
+      "ch": {
+        "type": "String"
+      },
+      "g": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWhyAtPlace": "{ch} (place {place})",
+  "@reviewWhyAtPlace": {
+    "placeholders": {
+      "ch": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWhyInPlace": "right place: {gone}guess {g} has {green} in place{found, select, 0{} other{, {found} found}}, and only {left} can still be{cannot, select, none{} other{: {cannot}}}.",
+  "@reviewWhyInPlace": {
+    "placeholders": {
+      "gone": {
+        "type": "String"
+      },
+      "g": {
+        "type": "int"
+      },
+      "green": {
+        "type": "int"
+      },
+      "found": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      },
+      "cannot": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyLead": "{gone}guess {g} has {hits, plural, one{{hits} right letter} other{{hits} right letters}} and only {left} {open, plural, =1{is left, so it is} =2{are left, so both are} other{are left, so all are}} in the word",
+  "@reviewWhyLead": {
+    "placeholders": {
+      "gone": {
+        "type": "String"
+      },
+      "g": {
+        "type": "int"
+      },
+      "hits": {
+        "type": "int"
+      },
+      "left": {
+        "type": "String"
+      },
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWhyIn": "{lead}.",
+  "@reviewWhyIn": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyWrongFound": "wrong place: {lead}; {green, plural, =0{0 in place} =1{its {green} in place is found} other{its {green} in place are found}}, so it is elsewhere.",
+  "@reviewWhyWrongFound": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      },
+      "green": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewWhyWrongHolds": "wrong place: {lead}; {holds}.",
+  "@reviewWhyWrongHolds": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      },
+      "holds": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyCopy": "grey: {hits, plural, one{the right letter of guess {g} is found} other{the {hits} right letters of guess {g} are all found}} ({found}), so this {ch} is a copy too many.",
+  "@reviewWhyCopy": {
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "g": {
+        "type": "int"
+      },
+      "found": {
+        "type": "String"
+      },
+      "ch": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyNotOneMore": "grey: {hits, plural, one{the right letter of guess {g} is found} other{the {hits} right letters of guess {g} are all found}} ({found}), so {ch} is not one more.",
+  "@reviewWhyNotOneMore": {
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "g": {
+        "type": "int"
+      },
+      "found": {
+        "type": "String"
+      },
+      "ch": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyNotAmong": "{hits, plural, one{the right letter of guess {g} is found} other{the {hits} right letters of guess {g} are all found}}, and {ch} is not among them: it is out.",
+  "@reviewWhyNotAmong": {
+    "placeholders": {
+      "hits": {
+        "type": "int"
+      },
+      "g": {
+        "type": "int"
+      },
+      "ch": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewRuledOut": "ruled out by the counts",
+  "reviewMasterTitle": "learn · how to master{kind, select, blind{ blind} mastermind{ mastermind} other{}}",
+  "@reviewMasterTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewKeyRuledOut": "grey: the counts of the guesses rule {ch} out. none of the {words} words that fit has it.",
+  "@reviewKeyRuledOut": {
+    "placeholders": {
+      "ch": {
+        "type": "String"
+      },
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewKeyNotGuessed": "not guessed yet: {k} of the {words} words that fit have {ch}.",
+  "@reviewKeyNotGuessed": {
+    "placeholders": {
+      "k": {
+        "type": "String"
+      },
+      "words": {
+        "type": "String"
+      },
+      "ch": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewKeyChances": "of the {words} words that fit: {green} have {ch} in a place it was guessed ({places}): the right-place part of the key. {yellow} have a copy of it somewhere else: the wrong-place part (a word can be in both). {none} lack it.\n\nthe key fills by chance, not by count: a word counts as often as it is used, so the right-place part is {g} and the wrong-place part {y}. while a word that fits lacks the letter, the key never fills to the top.",
+  "@reviewKeyChances": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      },
+      "green": {
+        "type": "String"
+      },
+      "ch": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      },
+      "yellow": {
+        "type": "String"
+      },
+      "none": {
+        "type": "String"
+      },
+      "g": {
+        "type": "String"
+      },
+      "y": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNoExplanation": "no explanation.",
+  "reviewMasterClassic": "guess the hidden word",
+  "reviewMasterBlind": "blind: the counts only. work out the colours",
+  "reviewMasterMind": "the opponent answers as a word that still fits. split the words best",
+  "reviewNewWord": "new word",
+  "reviewItWas": "it was {word}. solved in {n}.",
+  "@reviewItWas": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTheWordWasSolved": "the word was {word}. solved in {n}.",
+  "@reviewTheWordWasSolved": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewBtnLikeliest": "likeliest",
+  "reviewBtnSkill": "best for skill",
+  "reviewBtnLuck": "best for luck",
+  "reviewBtnLogic": "logic",
+  "reviewPoolFits": "{n, plural, one{{count} word fits} other{{count} words fit}}",
+  "@reviewPoolFits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPoolTitle": "the {n, plural, one{{count} word that fits} other{{count} words that fit}}",
+  "@reviewPoolTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewAllWords": "all the words",
+  "reviewPoolHow": "how we got to the pool",
+  "reviewPoolIntroBlind": "a word fits when it would have given exactly the counts you got, for every guess so far: the same number of its letters in place and the same number elsewhere.",
+  "reviewPoolIntro": "a word fits when it would have given exactly the colours you got, for every guess so far: the letters in the right place there, those in the wrong place elsewhere in the word, the greys not in it.",
+  "reviewFitNow": "words that fit now",
+  "reviewPoolNote": "each guess keeps only the words that agree with it, so the pool only shrinks. bits found: log₂ ({all} ÷ {now}) = {bits}.",
+  "@reviewPoolNote": {
+    "placeholders": {
+      "all": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCommonOrder": "in the order of how common they are.",
+  "reviewLikeliestAnswers": "likeliest answers",
+  "reviewLikelyAdversary": "the opponent answers as a word that still fits, so every one of the {n} words that fit is possible.",
+  "@reviewLikelyAdversary": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLikelyDrawn": "the answer is drawn from the commonest words, so the commonest words that fit are the likeliest. every one of the {n} words that fit is possible.",
+  "@reviewLikelyDrawn": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewChanceOf": "{p} chance",
+  "@reviewChanceOf": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBestSkillTitle": "best for skill",
+  "reviewBestLuckTitle": "best bets for luck",
+  "reviewBestSkillIntro": "skill is how many bits a guess is expected to gain, against the best guess there is. these two are the best.",
+  "reviewBetIntro": "a bet is a guess most likely to get a reply better than its average. luck is then up to the answer.",
+  "reviewLastGuess": "your last guess {word}",
+  "@reviewLastGuess": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNotWorkedOut": "the best guesses are not worked out in this game.",
+  "reviewGroupsSkill": " · {groups} groups · skill {skill}",
+  "@reviewGroupsSkill": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "skill": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSplitIntro": "{word} is among the guesses that split the {n} words that fit most evenly. it can be a word that cannot win.",
+  "@reviewSplitIntro": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewGroupsMade": "groups it makes",
+  "reviewBitsAverage": "bits it gains on average (H)",
+  "reviewBestBits": "best bits among all guesses (H*)",
+  "reviewStillToFind": "bits still to find",
+  "reviewBlindGroups": "in blind a group is a pair of counts, so there are far fewer groups than with colours.",
+  "reviewSplitNote": "a guess that splits well is not always a word that fits.",
+  "reviewLucky": "{p} lucky",
+  "@reviewLucky": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBitsOnAverage": " · {bits} bits on average",
+  "@reviewBitsOnAverage": {
+    "placeholders": {
+      "bits": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBetDot": "a bet: {word} gets a reply that gains more than its average {p} of the time. the rest of the time it gains less, sometimes much less.",
+  "@reviewBetDot": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewAverageGain": "its average gain (H)",
+  "reviewMoreThanH": "chance of gaining more than H",
+  "reviewLessThanH": "chance of gaining less than H",
+  "reviewLuckIsReply": "luck is the reply you get",
+  "reviewNotTheGuess": "not the guess",
+  "reviewBetNote": "a bet is picked for its chance of a good reply. it is not the best guess: skill is.",
+  "reviewLogicTitle": "the logic, letter by letter",
+  "reviewLogicEmpty": "guess a word and its logic is written here, letter by letter.",
+  "reviewLogicIntroBlind": "a blind guess gives two counts: right place, how many of its letters are in place, and wrong place, how many are in the word elsewhere. the colours are worked out from them: a tile is coloured for you when the counts leave it one colour, and each coloured tile has a small i to tap for its reason. a tile still open shows how the words that fit split.",
+  "reviewLogicIntro": "right place: the letter is here. wrong place: it is in the word, but not here. grey: it is not in the word (or no more copies than the coloured ones). each tile cuts the words that fit.",
+  "reviewAlsoAt": " ({ch} also stands at place {places} of this guess)",
+  "@reviewAlsoAt": {
+    "placeholders": {
+      "ch": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTileRight": "right place: {ch} is in place {place}. of the {p} words that fitted, {k} have {ch} there.",
+  "@reviewTileRight": {
+    "placeholders": {
+      "ch": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      },
+      "p": {
+        "type": "String"
+      },
+      "k": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTileWrong": "wrong place: {ch} is in the word, but not in place {place}. {k} of {p} have it elsewhere. it can still be in any other place.{more}",
+  "@reviewTileWrong": {
+    "placeholders": {
+      "ch": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      },
+      "k": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTileNoCopies": "grey: no more copies of {ch} than the coloured one{more}. the word has it only as often as the guess shows it.",
+  "@reviewTileNoCopies": {
+    "placeholders": {
+      "ch": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTileAbsent": "grey: {ch} is not in the word at all. {k} of {p} words lack it.",
+  "@reviewTileAbsent": {
+    "placeholders": {
+      "ch": {
+        "type": "String"
+      },
+      "k": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewColourName": "{m, select, correct{right place} present{wrong place} other{grey}}",
+  "@reviewColourName": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCountsLeaveOne": "{colour}: the counts of the guesses leave this tile no other colour.",
+  "@reviewCountsLeaveOne": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewForcedByOne": "{colour}: forced by guess {g} alone: no string of letters that fits its counts gives this tile another colour.",
+  "@reviewForcedByOne": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "g": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewForcedByMany": "{colour}: forced by guesses {guesses} together: no string of letters that fits those counts gives this tile another colour.",
+  "@reviewForcedByMany": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "guesses": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewYouMarked": "you marked {ch} as {colour}",
+  "@reviewYouMarked": {
+    "placeholders": {
+      "ch": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDotPencils": "{mine}. red dot: the colours pencilled do not fit the counts.",
+  "@reviewDotPencils": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDotCannot": "{mine}. red dot: it cannot be. no string of letters that fits the counts gives this tile that colour.",
+  "@reviewDotCannot": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDotOther": "the {colour, select, correct{right-place} present{wrong-place} absent{grey} other{marked}} {ch} of guess {g}",
+  "@reviewDotOther": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "ch": {
+        "type": "String"
+      },
+      "g": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDotTogether": "{mine}. red dot: it cannot be true together with {others}. no string of letters that fits the counts gives them all.",
+  "@reviewDotTogether": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMineNone": "{mine}. it fits the counts, but none of the {n} words that fit agrees.",
+  "@reviewMineNone": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMineSome": "{mine}. it can be: {k} of the {n} words that fit agree ({p}).",
+  "@reviewMineSome": {
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      },
+      "k": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNotSettled": "not settled: of the {n} words that fit, {here} have {ch} in place {place} (right place), {elsewhere} have {twice, select, yes{a copy for it} other{it}} elsewhere (wrong place), {none} {twice, select, yes{have none left for it} other{lack it}} (grey).",
+  "@reviewNotSettled": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "here": {
+        "type": "String"
+      },
+      "ch": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      },
+      "elsewhere": {
+        "type": "String"
+      },
+      "twice": {
+        "type": "String"
+      },
+      "none": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyColour": "why this colour",
+  "reviewWordHasLetters": "a word has {n} letters",
+  "@reviewWordHasLetters": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewThingCount": "{kind, select, equations{{n, plural, one{{n} equation} other{{n} equations}}} places{{n, plural, one{{n} place} other{{n} places}}} other{{n, plural, one{{n} word} other{{n} words}}}}",
+  "@reviewThingCount": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDrillNow": "{word}: {fits, select, yes{can be right now} other{cannot be right now}} · wins within {tries, plural, one{{tries} try} other{{tries} tries}} in {win}%",
+  "@reviewDrillNow": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "fits": {
+        "type": "String"
+      },
+      "tries": {
+        "type": "int"
+      },
+      "win": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDrillNowGroups": "{word}: {fits, select, yes{can be right now} other{cannot be right now}}, then {groups, plural, one{{groups} group} other{{groups} groups}} (the biggest {biggest, plural, one{{biggest} word} other{{biggest} words}}) · wins within {tries, plural, one{{tries} try} other{{tries} tries}} in {win}%",
+  "@reviewDrillNowGroups": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "fits": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "biggest": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      },
+      "win": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDrillWinNone": "nothing here wins in time more often",
+  "reviewDrillBestSplits": "{word} splits the {n} words so that the next guess is more often right",
+  "@reviewDrillBestSplits": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDrillCountsAs": "the best, {word}, counts as a {habit}",
+  "@reviewDrillCountsAs": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDrillNoHabit": "the best, {word}, counts as no habit",
+  "@reviewDrillNoHabit": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDrillSplit": "{word}: {groups, plural, one{{groups} group} other{{groups} groups}}, the biggest {biggest}, {left} left on average",
+  "@reviewDrillSplit": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "biggest": {
+        "type": "int"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewDrillSplitNone": "nothing here splits the {n} words better",
+  "@reviewDrillSplitNone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewClosing": "closing",
+  "reviewChooseBest": "choose the best",
+  "reviewNoPosition": "this list has no position to choose in at this length",
+  "reviewFindingPosition": "finding a position…",
+  "reviewAskSplit": "which guess splits the last words best?",
+  "reviewAskWin": "{n, plural, one{{n} try} other{{n} tries}} left (this one included): which guess is most likely to win in time?",
+  "@reviewAskWin": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewAskApart": "which guess tells the {kind, select, equations{equations} places{places} other{words}} that fit apart best?",
+  "@reviewAskApart": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewFitsClues": "{kind, select, equations{{n, plural, one{{n} equation fits} other{{n} equations fit}}} places{{n, plural, one{{n} place fits} other{{n} places fit}}} other{{n, plural, one{{n} word fits} other{{n} words fit}}}} the clues",
+  "@reviewFitsClues": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewHideGroups": "hide the groups",
+  "reviewShowGroups": "show the groups",
+  "reviewSeeResult": "see the result",
+  "reviewGroupsHelp": "every word that fits is tried as the answer, and the words that show the same colours are one group. chance is the share of the {n} words in the group; bits is log2 of 1 over the chance; a group adds chance x chance x {n} to the words left, and the sum over the groups is the words left on average. expected bits is the sum of chance x bits, and skill is that over the best guess: {best}.",
+  "@reviewGroupsHelp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "best": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTheBest": "{word} · the best",
+  "@reviewTheBest": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWalkSums": "{groups} groups · words left on average {left} of {words} · expected bits {bits} · skill {bits} / {best} = {skill}",
+  "@reviewWalkSums": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "left": {
+        "type": "String"
+      },
+      "words": {
+        "type": "int"
+      },
+      "bits": {
+        "type": "String"
+      },
+      "best": {
+        "type": "String"
+      },
+      "skill": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMoreGroups": "+ {groups, plural, one{{groups} more group} other{{groups} more groups}}, {things}",
+  "@reviewMoreGroups": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewGroupSums": "{things} · chance {chance}% · {bits} bits · adds {adds}",
+  "@reviewGroupSums": {
+    "placeholders": {
+      "things": {
+        "type": "String"
+      },
+      "chance": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      },
+      "adds": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewAnswerHere": "{words}   ← the answer was here",
+  "@reviewAnswerHere": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOptBest": "best · {value}",
+  "@reviewOptBest": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOptWins": "wins {p}%",
+  "@reviewOptWins": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewRightSplit": "right: nothing here splits better",
+  "reviewRightWin": "right: nothing here wins more often",
+  "reviewRightBetter": "right: nothing here does better",
+  "reviewNotTheBest": "not the best: {word} is",
+  "@reviewNotTheBest": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewRightOf": "{n} of {total} right",
+  "@reviewRightOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewAverageSkill": "average skill {n}",
+  "@reviewAverageSkill": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSummaryRow": "{i}  {word}  skill {skill}",
+  "@reviewSummaryRow": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      },
+      "skill": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewAnotherRound": "another round",
+  "reviewOpeningTitle": "the opening · {lang} · {length}",
+  "@reviewOpeningTitle": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewOpeningIntro": "three guesses to open with",
+  "reviewOpeningFirst": "working out the best first guess…",
+  "reviewOpeningWorking": "working out the {ord, select, second{second} third{third} other{first}} guess…",
+  "@reviewOpeningWorking": {
+    "placeholders": {
+      "ord": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOpeningEnd": "three guesses in: about {kind, select, equations{{n} equations} places{{n} places} other{{n} words}} left on average.",
+  "@reviewOpeningEnd": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewNoColours": "no word gives these colours.",
+  "reviewBestOrdGuess": "the best {ord, select, second{second} third{third} other{first}} guess",
+  "@reviewBestOrdGuess": {
+    "placeholders": {
+      "ord": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBestOrdShort": "best {ord, select, second{second} third{third} other{first}} guess",
+  "@reviewBestOrdShort": {
+    "placeholders": {
+      "ord": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOrdGuess": "{ord, select, second{second} third{third} other{first}} guess",
+  "@reviewOrdGuess": {
+    "placeholders": {
+      "ord": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOpeningSplitFirst": "{word} splits the {kind, select, equations{{n} equations} places{{n} places} other{{n} words}} into {groups} groups, the most information of any word.",
+  "@reviewOpeningSplitFirst": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "groups": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewOpeningSplitLater": "after the replies so far, {kind, select, equations{{n} equations} places{{n} places} other{{n} words}} fit. {word} splits them best.",
+  "@reviewOpeningSplitLater": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewThingThatFit": "{kind, select, equations{equations} places{places} other{words}} that fit",
+  "@reviewThingThatFit": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOpeningResult": "{kind, select, equations{equations} places{places} other{words}} left on average ≈ N/2^H",
+  "@reviewOpeningResult": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewScoredAll": "scored over every {kind, select, equations{equation} places{place} other{word}} as a guess.",
+  "@reviewScoredAll": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewScoredAny": "scored over every {kind, select, equations{equation} places{place} other{word}} as a guess, fitting or not.",
+  "@reviewScoredAny": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBitsExpected": "bits expected",
+  "reviewWordsLeftAvg": "words left on average",
+  "reviewInFive": "in these five replies",
+  "reviewLikeliestReplies": "the likeliest replies",
+  "reviewRepliesIntro": "every word gives one reply to this guess. these five are the commonest. together they cover only part of the {kind, select, equations{equations} places{places} other{words}}, so any other reply is one tap away.",
+  "@reviewRepliesIntro": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewFiveCover": "the five cover",
+  "reviewRepliesCan": "replies this guess can give",
+  "reviewNotCovered": "not covered",
+  "reviewRepliesNote": "below, set any colours yourself, or draw a reply by chance (each as likely as its share of the {kind, select, equations{equations} places{places} other{words}}).",
+  "@reviewRepliesNote": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewThen": "then",
+  "reviewThingLeftAvg": "{kind, select, equations{{n} equations} places{{n} places} other{{n} words}} left on average",
+  "@reviewThingLeftAvg": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewFiveLikeliest": "the five likeliest replies",
+  "reviewFiveCoverOf": "the five cover {p} of the {kind, select, equations{equations} places{places} other{words}}.",
+  "@reviewFiveCoverOf": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSetColours": "set colours",
+  "reviewRandomise": "randomise",
+  "reviewUseThese": "use these",
+  "reviewHeadOf": "{head} · {n} of {total}",
+  "@reviewHeadOf": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewRoundTitle": "review · {mode}",
+  "@reviewRoundTitle": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  }
+}

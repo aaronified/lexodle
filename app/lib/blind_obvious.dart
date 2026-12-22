@@ -27,6 +27,7 @@
 library;
 
 import 'blind_logic.dart' show BlindRow;
+import 'l10n/tr.dart';
 import 'logic.dart' show Mark;
 
 /// What the obvious rules settle of [rows], and why.
@@ -34,7 +35,10 @@ class BlindObvious {
   BlindObvious(this.rows, {Iterable<String>? alphabet})
     : _alphabet = alphabet?.toSet() {
     tiles = [for (final r in rows) List<Mark?>.filled(r.word.length, null)];
-    why = [for (final r in rows) List<String?>.filled(r.word.length, null)];
+    why = [
+      for (final r in rows)
+        List<String Function()?>.filled(r.word.length, null),
+    ];
     if (rows.isEmpty) return;
     final n = rows.first.word.length;
     if (n == 0 || rows.any((r) => r.word.length != n)) return;
@@ -55,35 +59,39 @@ class BlindObvious {
   /// The colour settled for each tile of each row, or null.
   late final List<List<Mark?>> tiles;
 
-  /// Why each settled tile has its colour, in plain words.
-  late final List<List<String?>> why;
+  /// Why each settled tile has its colour, in plain words. A sentence is made
+  /// when it is asked for, in the interface's language of that moment.
+  late final List<List<String Function()?>> why;
 
   /// The letters settled: out of the word ([Mark.absent]) or in it.
   final letters = <String, Mark>{};
 
   /// A letter that is out: the sentence that says why, and the rows used.
-  final _out = <String, String>{};
+  final _out = <String, String Function()>{};
   final _outRows = <String, List<int>>{};
   final _in = <String>{};
 
   /// Why a letter is out of the word, or in it by rule 3, by letter: a
   /// sentence for the key of the letter.
-  final outWhy = <String, String>{};
-  final inWhy = <String, String>{};
+  final outWhy = <String, String Function()>{};
+  final inWhy = <String, String Function()>{};
 
   /// A letter known at a place (by the row that showed it).
   final _at = <int, (String, int)>{};
-
-  static String _guess(int r) => 'guess ${r + 1}';
 
   /// a, b and c.
   static String _list(Iterable<String> xs) {
     final l = xs.toList();
     if (l.length <= 1) return l.join();
-    return '${l.sublist(0, l.length - 1).join(', ')} and ${l.last}';
+    return tr.reviewAnd(l.sublist(0, l.length - 1).join(', '), l.last);
   }
 
-  void _rule(String ch, String text, List<int> from, {String? key}) {
+  void _rule(
+    String ch,
+    String Function() text,
+    List<int> from, {
+    String Function()? key,
+  }) {
     if (_out.containsKey(ch)) return;
     _out[ch] = text;
     outWhy[ch] = key ?? text;
@@ -96,14 +104,9 @@ class BlindObvious {
       final row = rows[r];
       if (row.green + row.yellow != 0) continue;
       for (final ch in row.word.split('')) {
-        _rule(
-          ch,
-          '${_guess(r)} has no right letter, so $ch is out.',
-          [r],
-          key:
-              '${_guess(r)} scored 0 and 0, so none of its letters is in '
-              'the word.',
-        );
+        _rule(ch, () => tr.reviewWhyNoRight(r + 1, ch), [
+          r,
+        ], key: () => tr.reviewWhyZero(r + 1));
       }
     }
     // rows that share no letter, taken one more at a time while their right
@@ -116,16 +119,20 @@ class BlindObvious {
     var steps = 0;
     void grow(int from, int sum) {
       if (sum == length) {
-        final who = used.length == 1
-            ? '${_guess(used[0])} has $length right letters, as many as the '
-                  'word has letters'
-            : 'guesses ${_list(used.map((r) => '${r + 1}'))} share no letter '
-                  'and have $length right letters together, as many as the '
-                  'word has letters';
         final from = List.of(used);
         for (final ch in all) {
           if (!union.contains(ch)) {
-            _rule(ch, '$who: $ch is not among them, so it is out.', from);
+            _rule(
+              ch,
+              from.length == 1
+                  ? () => tr.reviewWhyTogetherOne(from[0] + 1, length, ch)
+                  : () => tr.reviewWhyTogetherMany(
+                      _list(from.map((r) => '${r + 1}')),
+                      length,
+                      ch,
+                    ),
+              from,
+            );
           }
         }
         return;
@@ -148,7 +155,7 @@ class BlindObvious {
 
   /// The letters of row [r] that are out, with the guesses that say so: the
   /// start of a sentence about what is left of the row.
-  String _outOf(int r) {
+  String Function() _outOf(int r) {
     final word = rows[r].word;
     final gone = <String>[];
     final from = <int>{};
@@ -158,12 +165,18 @@ class BlindObvious {
       gone.add(ch);
       from.addAll(_outRows[ch]!.where((x) => x != r));
     }
-    if (gone.isEmpty) return '';
-    final rowsText = from.isEmpty
-        ? ''
-        : ' (${from.length == 1 ? 'guess' : 'guesses'} '
-              '${_list((from.toList()..sort()).map((x) => '${x + 1}'))})';
-    return '${_list(gone)} ${gone.length == 1 ? 'is' : 'are'} out$rowsText; ';
+    if (gone.isEmpty) return () => '';
+    final rowList = from.toList()..sort();
+    return () => tr.reviewWhyGone(
+      gone.length,
+      _list(gone),
+      rowList.isEmpty
+          ? ''
+          : tr.reviewWhyGuessesIn(
+              rowList.length,
+              _list(rowList.map((x) => '${x + 1}')),
+            ),
+    );
   }
 
   /// One round of the rules over every row. True when something new followed.
@@ -174,7 +187,7 @@ class BlindObvious {
       final word = row.word;
       final n = word.length;
       final t = tiles[r], w = why[r];
-      void set(int i, Mark m, String text) {
+      void set(int i, Mark m, String Function() text) {
         t[i] = m;
         w[i] = text;
         changed = true;
@@ -187,21 +200,18 @@ class BlindObvious {
         final out = _out[ch];
         final at = _at[i];
         if (out != null) {
-          set(i, Mark.absent, 'grey: $out');
+          set(i, Mark.absent, () => tr.reviewWhyGreyOut(out()));
         } else if (at != null && at.$1 == ch) {
-          set(
-            i,
-            Mark.correct,
-            'right place: $ch is in place ${i + 1}, as ${_guess(at.$2)} shows.',
-          );
+          final shownBy = at.$2;
+          set(i, Mark.correct, () => tr.reviewWhyShows(ch, i + 1, shownBy + 1));
         }
       }
       // a place a green of another guess holds cannot be green for another
       // letter; what a guess says is not there is not carried to the others
       bool canGreen(int i) => _at[i] == null || _at[i]!.$1 == word[i];
-      String notHere(int i) {
-        final at = _at[i];
-        return 'place ${i + 1} holds ${at!.$1} (${_guess(at.$2)})';
+      String Function() notHere(int i) {
+        final (held, by) = _at[i]!;
+        return () => tr.reviewWhyHolds(i + 1, held, by + 1);
       }
 
       var gFix = 0, yFix = 0;
@@ -222,12 +232,8 @@ class BlindObvious {
       if (gMiss < 0 || yMiss < 0 || miss > open.length || gMiss > can.length) {
         continue;
       }
-      final g = _guess(r);
+      final g = r + 1;
       final hits = row.green + row.yellow;
-      final rightText = '$hits right letter${hits == 1 ? '' : 's'}';
-      final allFound = hits == 1
-          ? 'the right letter of $g is found'
-          : 'the $hits right letters of $g are all found';
       if (open.isNotEmpty && miss == 0) {
         // rule 2
         final found = [
@@ -240,10 +246,8 @@ class BlindObvious {
             i,
             Mark.absent,
             found.contains(ch)
-                ? 'grey: $allFound '
-                      '(${_list(found)}), so this $ch is a copy too many.'
-                : 'grey: $allFound '
-                      '(${_list(found)}), so $ch is not one more.',
+                ? () => tr.reviewWhyCopy(hits, g, _list(found), ch)
+                : () => tr.reviewWhyNotOneMore(hits, g, _list(found), ch),
           );
         }
       } else if (gMiss > 0 && gMiss == can.length) {
@@ -252,41 +256,48 @@ class BlindObvious {
           for (final i in open)
             if (!can.contains(i)) notHere(i),
         ];
-        final left = _list(can.map((i) => '${word[i]} (place ${i + 1})'));
+        final places = List.of(can);
+        final found = gFix;
         for (final i in can) {
+          final gone = _outOf(r);
           set(
             i,
             Mark.correct,
-            'right place: ${_outOf(r)}$g has ${row.green} in place'
-            '${gFix > 0 ? ', $gFix found' : ''}, and only $left can still '
-            'be${cannot.isEmpty ? '' : ': ${cannot.join(', ')}'}.',
+            () => tr.reviewWhyInPlace(
+              gone(),
+              g,
+              row.green,
+              '$found',
+              _list(places.map((i) => tr.reviewWhyAtPlace(word[i], i + 1))),
+              cannot.isEmpty ? 'none' : cannot.map((c) => c()).join(', '),
+            ),
           );
         }
       } else if (open.isNotEmpty && miss == open.length) {
         // rule 3
-        final left = _list(open.map((i) => word[i]));
-        final lead =
-            '${_outOf(r)}$g has $rightText and only $left '
-            '${open.length == 1 ? 'is' : 'are'} left, so '
-            '${open.length == 1
-                ? 'it is'
-                : open.length == 2
-                ? 'both are'
-                : 'all are'} in the word';
+        final letterList = [for (final i in open) word[i]];
+        final gone = _outOf(r);
+        String lead() => tr.reviewWhyLead(
+          gone(),
+          g,
+          hits,
+          _list(letterList),
+          letterList.length,
+        );
         for (final i in open) {
           _in.add(word[i]);
-          inWhy[word[i]] ??= '$lead.';
+          inWhy[word[i]] ??= () => tr.reviewWhyIn(lead());
           if (can.contains(i)) continue;
-          set(
-            i,
-            Mark.present,
-            gMiss == 0
-                ? 'wrong place: $lead; '
-                      '${row.green == 0 ? '0 in place' : 'its ${row.green} in place '
-                                '${row.green == 1 ? 'is' : 'are'} found'}, so '
-                      'it is elsewhere.'
-                : 'wrong place: $lead; ${notHere(i)}.',
-          );
+          if (gMiss == 0) {
+            set(
+              i,
+              Mark.present,
+              () => tr.reviewWhyWrongFound(lead(), row.green),
+            );
+          } else {
+            final holds = notHere(i);
+            set(i, Mark.present, () => tr.reviewWhyWrongHolds(lead(), holds()));
+          }
         }
       }
       // what the row now says of the places and the letters
@@ -308,7 +319,7 @@ class BlindObvious {
           if (word[i] == ch && t[i] != Mark.absent) grey = false;
         }
         if (grey) {
-          _rule(ch, '$allFound, and $ch is not among them: it is out.', [r]);
+          _rule(ch, () => tr.reviewWhyNotAmong(hits, g, ch), [r]);
           changed = true;
         }
       }

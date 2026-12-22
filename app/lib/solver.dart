@@ -9,6 +9,7 @@ import 'keyboard.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'app_log.dart';
+import 'l10n/tr.dart';
 import 'modes.dart';
 import 'solver_gate.dart';
 import 'split_plot.dart';
@@ -187,8 +188,8 @@ class _SolverPageState extends State<SolverPage> {
       Haptics.fire(Haptic.reject);
       setState(
         () => message = input.hasBlank
-            ? 'fill the blanks'
-            : 'need $length letters',
+            ? tr.gameFillBlanks
+            : tr.gameNeedLetters(length),
       );
       return;
     }
@@ -244,7 +245,7 @@ class _SolverPageState extends State<SolverPage> {
                       children: [
                         if (history.isEmpty)
                           Text(
-                            'type a guess, tap its tiles to match the game',
+                            tr.reviewTypeTiles,
                             style: TextStyle(
                               fontSize: captionSize,
                               color: c.onSurface.withValues(alpha: dimAlpha),
@@ -316,13 +317,13 @@ class _SolverPageState extends State<SolverPage> {
                           children: [
                             OutlinedButton(
                               onPressed: history.isEmpty ? null : _undo,
-                              child: const Text('undo'),
+                              child: Text(tr.reviewUndo),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: FilledButton(
                                 onPressed: _add,
-                                child: const Text('add guess'),
+                                child: Text(tr.reviewAddGuess),
                               ),
                             ),
                           ],
@@ -339,7 +340,7 @@ class _SolverPageState extends State<SolverPage> {
                     onCursor: _move,
                     onEnter: _add,
                     onBack: _back,
-                    enterLabel: 'add',
+                    enterLabel: tr.reviewAdd,
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -370,19 +371,18 @@ class _SolverPageState extends State<SolverPage> {
     if (_stopped) return const SolverGateNote();
     if (n == 0) {
       return Text(
-        'no word matches. check the colours or the list.',
+        tr.reviewNoWordColours,
         style: TextStyle(color: c.error, fontSize: 13),
       );
     }
     if (n == 1) {
       return Text(
-        'the only word that fits: ${eligible.first}',
+        tr.reviewOnlyWord(eligible.first),
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       );
     }
     final line = Caption(
-      '$n ${n == 1 ? 'word fits' : 'words fit'} · '
-      '${left > 0 ? '$left ${left == 1 ? 'try' : 'tries'} left' : 'out of tries'}',
+      '${tr.reviewWordsFit(n)} · ${tr.reviewTriesLeft(max(left, 0))}',
     );
     if (busy || alts.isEmpty) {
       return Column(
@@ -390,7 +390,7 @@ class _SolverPageState extends State<SolverPage> {
         children: [
           line,
           const SizedBox(height: 10),
-          const Caption('working out the best guesses…'),
+          Caption(tr.reviewWorkingBest),
         ],
       );
     }
@@ -408,7 +408,7 @@ class _SolverPageState extends State<SolverPage> {
       );
     } else if (typed != null) {
       plot = Text(
-        '$typed is not in the word list',
+        tr.reviewNotInWords(typed),
         style: TextStyle(fontSize: captionSize, color: dim),
       );
     } else {
@@ -427,7 +427,7 @@ class _SolverPageState extends State<SolverPage> {
       children: [
         line,
         const SizedBox(height: 12),
-        const Caption('alternatives'),
+        Caption(tr.reviewAlternatives),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,
@@ -478,7 +478,7 @@ class _SolverPageState extends State<SolverPage> {
               ),
             ),
             Text(
-              '${r.expected.toStringAsFixed(1)} left',
+              tr.reviewValueLeft(r.expected.toStringAsFixed(1)),
               style: TextStyle(
                 fontSize: captionSize,
                 color: c.onSurface.withValues(alpha: dimAlpha),

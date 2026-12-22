@@ -275,13 +275,13 @@ class BlindFacts {
   String? why(int r, int i) {
     final o = _obvious;
     if (o == null || r < 0 || r >= o.why.length) return null;
-    return i < 0 || i >= o.why[r].length ? null : o.why[r][i];
+    return i < 0 || i >= o.why[r].length ? null : o.why[r][i]?.call();
   }
 
   /// Why letter [ch] is out of the word, or in it, when the obvious rules say
   /// so of the letter itself. Null when they do not.
-  String? whyOut(String ch) => _obvious?.outWhy[ch];
-  String? whyIn(String ch) => _obvious?.inWhy[ch];
+  String? whyOut(String ch) => _obvious?.outWhy[ch]?.call();
+  String? whyIn(String ch) => _obvious?.inWhy[ch]?.call();
 
   final _forcing = <int, List<int>>{};
 

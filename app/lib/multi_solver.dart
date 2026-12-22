@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'guess_input.dart';
 import 'keyboard.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
@@ -251,7 +252,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
             for (final p in picks)
               (
                 word: p.word,
-                note: '${p.expectedSolved.toStringAsFixed(1)} solved',
+                note: tr.reviewValueSolved(p.expectedSolved.toStringAsFixed(1)),
               ),
           ];
           busy = false;
@@ -269,7 +270,10 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
         pick = picks.isEmpty ? null : picks.first;
         alts = [
           for (final p in picks)
-            (word: p.word, note: 'skill ${p.skill.toStringAsFixed(1)}'),
+            (
+              word: p.word,
+              note: tr.reviewValueSkill(p.skill.toStringAsFixed(1)),
+            ),
         ];
         busy = false;
       });
@@ -319,15 +323,16 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
   void _add() {
     if (state.live.isEmpty) {
       setState(
-        () => message = state.done ? 'every board is solved' : 'out of tries',
+        () =>
+            message = state.done ? tr.reviewBoardsSolved : tr.reviewOutOfTries,
       );
       return;
     }
     if (!input.complete) {
       setState(
         () => message = input.hasBlank
-            ? 'fill the blanks'
-            : 'need $length letters',
+            ? tr.gameFillBlanks
+            : tr.gameNeedLetters(length),
       );
       return;
     }
@@ -385,10 +390,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
                       children: [
-                        if (state.guesses.isEmpty)
-                          const Caption(
-                            'type a guess, tap its tiles to match the game',
-                          ),
+                        if (state.guesses.isEmpty) Caption(tr.reviewTypeTiles),
                         const SizedBox(height: 14),
                         LayoutBuilder(
                           builder: (context, box) {
@@ -413,13 +415,13 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
                           children: [
                             OutlinedButton(
                               onPressed: state.guesses.isEmpty ? null : _undo,
-                              child: const Text('undo'),
+                              child: Text(tr.reviewUndo),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: FilledButton(
                                 onPressed: _add,
-                                child: const Text('add guess'),
+                                child: Text(tr.reviewAddGuess),
                               ),
                             ),
                           ],
@@ -436,7 +438,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
                     onCursor: _move,
                     onEnter: _add,
                     onBack: _back,
-                    enterLabel: 'add',
+                    enterLabel: tr.reviewAdd,
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -496,12 +498,11 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'board ${i + 1}'
-            '${solved
-                ? ' · solved: ${state.guesses[state.solvedAt(i)!]}'
+            solved
+                ? tr.reviewBoardSolved(i + 1, state.guesses[state.solvedAt(i)!])
                 : open
-                ? ''
-                : ' · waiting'}',
+                ? tr.reviewBoard(i + 1)
+                : tr.reviewBoardWaiting(i + 1),
             style: dim,
           ),
           const SizedBox(height: 4),
@@ -550,13 +551,13 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
       for (final i in state.live) 'b${i + 1} ${state.eligibleOf(i).length}',
     ];
     final line = Caption(
-      '${fit.isEmpty ? '' : 'fit: ${fit.join(' · ')} · '}'
-      '${left > 0 ? '$left ${left == 1 ? 'try' : 'tries'} left' : 'out of tries'}',
+      '${fit.isEmpty ? '' : '${tr.reviewFitBoards(fit.join(' · '))} · '}'
+      '${tr.reviewTriesLeft(max(left, 0))}',
     );
     if (state.done) {
-      return const Text(
-        'every board is solved',
-        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      return Text(
+        tr.reviewBoardsSolved,
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       );
     }
     final empty = [
@@ -565,7 +566,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
     ];
     if (empty.isNotEmpty) {
       return Text(
-        'no word matches board ${empty.join(' and ')}. check its colours.',
+        tr.reviewNoWordBoard(empty.map((n) => '$n').reduce(tr.reviewAnd)),
         style: TextStyle(color: c.error, fontSize: 13),
       );
     }
@@ -575,9 +576,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
         children: [
           line,
           const SizedBox(height: 10),
-          Caption(
-            busy ? 'working out the best guesses…' : 'nothing to recommend',
-          ),
+          Caption(busy ? tr.reviewWorkingBest : tr.reviewNothingRecommend),
         ],
       );
     }
@@ -598,7 +597,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
       );
     } else if (typed != null) {
       plot = Text(
-        '$typed is not in the word list',
+        tr.reviewNotInWords(typed),
         style: TextStyle(fontSize: captionSize, color: dim),
       );
     } else {
@@ -618,7 +617,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
       children: [
         line,
         const SizedBox(height: 12),
-        const Caption('alternatives'),
+        Caption(tr.reviewAlternatives),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,

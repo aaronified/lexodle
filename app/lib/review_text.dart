@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'daily.dart';
+import 'l10n/tr.dart';
 import 'modes.dart';
 import 'wiki_links.dart';
 
@@ -14,7 +15,7 @@ import 'wiki_links.dart';
 Future<bool> Function(Uri uri)? wikiOpener;
 
 /// A "learn more" link to [page] for under an explanation.
-Widget reviewLink(WikiPage page, {String label = 'learn more'}) => Align(
+Widget reviewLink(WikiPage page, {String? label}) => Align(
   alignment: Alignment.centerLeft,
   child: WikiLink(
     page,
@@ -23,6 +24,22 @@ Widget reviewLink(WikiPage page, {String label = 'learn more'}) => Align(
   ),
 );
 
+/// The name of a measure ('skill', 'luck', 'risk' or 'bits') as it is shown;
+/// the id itself stays what colours and keys go by.
+String measureName(String which) => switch (which) {
+  'skill' => tr.gameSkill,
+  'luck' => tr.gameLuck,
+  'risk' => tr.gameRisk,
+  _ => tr.reviewBits,
+};
+
+/// What the words of [mode] are, for a sentence that picks its wording by it.
+String thingKind(GameMode mode) => switch (mode) {
+  GameMode.equations => 'equations',
+  GameMode.themed => 'places',
+  _ => 'words',
+};
+
 /// Luck as a signed whole number, with a real minus sign: +40, −25, 0.
 String signedLuck(double v) {
   final r = v.round();
@@ -30,53 +47,40 @@ String signedLuck(double v) {
 }
 
 /// skill: the guess's expected gain against the best guess's (100).
-String skillLine(double skill) =>
-    'skill ${skill.round()}: the bits this guess was expected to gain, as a '
-    'share of the best guess\'s (100).';
+String skillLine(double skill) => tr.reviewLineSkillN(skill.round());
 
 /// luck: the sign says whether the clues were kinder or harsher than usual.
 String luckLine(double luck) {
   final r = luck.round();
   return r == 0
-      ? 'luck 0: the clues were about average for this guess.'
+      ? tr.reviewLineLuck0
       : r > 0
-      ? 'luck ${signedLuck(luck)}: the clues gained more than usual for this '
-            'guess.'
-      : 'luck ${signedLuck(luck)}: the clues gained less than usual for this '
-            'guess.';
+      ? tr.reviewLineLuckMore(signedLuck(luck))
+      : tr.reviewLineLuckLess(signedLuck(luck));
 }
 
 /// risk: how far the guess leaned on a rare big gain.
 String riskLine(double? risk) => risk == null
-    ? 'risk –: nothing to gamble on, one word or one try was left.'
+    ? tr.reviewLineRiskNone
     : risk.round() == 0
-    ? 'risk 0: the guess gained about the same however the clues fell.'
-    : 'risk ${risk.round()}: usually gains less than expected, sometimes much '
-          'more; 100 is the riskiest guess.';
+    ? tr.reviewLineRisk0
+    : tr.reviewLineRiskN(risk.round());
 
 /// bits: what the clues gave, against what was expected.
 String bitsLine(double gain, double expected) =>
-    'bits ${gain.toStringAsFixed(2)}: the clues cut the words by '
-    '${gain.toStringAsFixed(2)} bits; the guess was expected to cut '
-    '${expected.toStringAsFixed(2)}.';
+    tr.reviewLineBits(gain.toStringAsFixed(2), expected.toStringAsFixed(2));
 
-const bitsHelp =
-    'a bit halves the words still possible. each guess gains bits; the line '
-    'at the right is the bits needed to find the word. the bar of a guess '
-    'starts where the last ended: its mark is what was expected, its length '
-    'what the clues gave.';
+String get bitsHelp => tr.reviewBitsHelp;
 
 /// What the table columns mean, in one line each.
-const tableHelp = [
-  'skill: the expected bits of the guess, against the best guess (100).',
-  'luck: plus means the clues gained more than usual, minus less.',
-  'risk: how much the guess leaned on a rare big gain (0 for a safe one).',
+List<String> get tableHelp => [
+  tr.reviewTableSkill,
+  tr.reviewTableLuck,
+  tr.reviewTableRisk,
 ];
 
 /// The last try: nothing is left to learn.
-const lastTryLine =
-    'last try: only a word that fits can win; skill is its chance against '
-    'the best.';
+String get lastTryLine => tr.reviewLastTry;
 
 /// How the answer of a game was drawn, which is also the chances the scores
 /// weigh the possible words by: the curve (a daily from [dailyCurveFrom], or the
@@ -140,49 +144,26 @@ String _thousands(int n) => n.toString().replaceAllMapped(
 );
 
 /// The chances in a few words.
-String drawPhrase(DrawKind kind) {
-  switch (kind) {
-    case DrawKind.curve:
-      return 'the commonest 2,500 words about equally likely, then fewer and '
-          'fewer, and almost none past the 3,500th';
-    case DrawKind.oldDaily:
-      return 'the ${_thousands(dailyAnswers)} commonest words, each equally '
-          'likely';
-    case DrawKind.equal:
-      return 'every word of the length equally likely';
-    case DrawKind.frequency:
-      return 'each word by how common it is';
-    case DrawKind.placesCurve:
-      return 'the best known 600 places about equally likely, then fewer '
-          'and fewer, and almost none past the 1,000th';
-    case DrawKind.placesKnown:
-      return 'the places read about most, a well-known one '
-          '$dailyKnownTimes times as likely as another read as much';
-    case DrawKind.placesEqual:
-      return 'every place of the length equally likely';
-    case DrawKind.chosen:
-      return 'a word a friend chose, as likely as any word of the list';
-    case DrawKind.equations:
-      return 'every equation of the length equally likely';
-    case DrawKind.dodging:
-      return 'no word is drawn: each reply is as one of the words still '
-          'possible would give, each as likely as the next';
-  }
-}
+String drawPhrase(DrawKind kind) => switch (kind) {
+  DrawKind.curve => tr.reviewDrawCurve,
+  DrawKind.oldDaily => tr.reviewDrawOldDaily(_thousands(dailyAnswers)),
+  DrawKind.equal => tr.reviewDrawEqual,
+  DrawKind.frequency => tr.reviewDrawFrequency,
+  DrawKind.placesCurve => tr.reviewDrawPlacesCurve,
+  DrawKind.placesKnown => tr.reviewDrawPlacesKnown(dailyKnownTimes),
+  DrawKind.placesEqual => tr.reviewDrawPlacesEqual,
+  DrawKind.chosen => tr.reviewDrawChosen,
+  DrawKind.equations => tr.reviewDrawEquations,
+  DrawKind.dodging => tr.reviewDrawDodging,
+};
 
 /// The sentence for the skill section: the chances it is worked out under.
 String skillDrawLine(DrawKind kind, {bool daily = false}) =>
-    'skill counts each word still possible by its chance of being '
-    '${daily ? "the daily's word" : 'the answer'}: ${drawPhrase(kind)}.';
+    tr.reviewSkillDraw(daily ? 'yes' : 'no', drawPhrase(kind));
 
 /// The sentence for the luck section: the same chances.
 String luckDrawLine(DrawKind kind, {bool daily = false}) =>
-    'luck is measured against the same chances'
-    '${daily ? ' as the daily was drawn by' : ' as the answer was drawn by'}: '
-    '${drawPhrase(kind)}.';
+    tr.reviewLuckDraw(daily ? 'yes' : 'no', drawPhrase(kind));
 
 /// For the skill section of a blind game: what its outcomes are.
-const blindLine =
-    'a blind guess shows only how many letters are right and in place, and '
-    'how many are right elsewhere: its outcomes are those count pairs, at '
-    'most 20 for five letters, not the tile patterns.';
+String get blindLine => tr.reviewBlind;
