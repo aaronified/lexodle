@@ -3,7 +3,7 @@ name: Deploy web app to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/pages.yml']
+    paths: ['app/**', 'CHANGELOG.md', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,16 @@ jobs:
       run:
         working-directory: app
     steps:
+      # one commit is enough: the list below is read from CHANGELOG.md alone
       - uses: actions/checkout@v4
+      # The summaries the app shows as "what's new", written as release.yml
+      # writes them. The web app is built from main, where Unreleased is empty
+      # right after a release, so this takes the first section that has any.
+      - name: Write the app's changelog
+        working-directory: .
+        run: |
+          awk '/^## /{if(n)exit;on=1;next} on && /^- /{sub(/^- /,"");print;n++}' CHANGELOG.md > app/assets/changelog.txt
+          cat app/assets/changelog.txt
       - uses: subosito/flutter-action@v2
         with:
           # the version CI tests with: on the newest stable three widget tests fail

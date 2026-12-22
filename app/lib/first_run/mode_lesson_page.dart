@@ -582,7 +582,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
             ? 'four words, one after another. solve this one to open the next.'
             : g.active == 0
             ? 'letters you lock carry to the next word.'
-            : 'next word. your locks stay.',
+            : 'next word. your locks stay, and old guesses can solve it.',
       GameMode.lockdown =>
         n == 0
             ? 'right places lock by themselves. a bad word costs a heart.'

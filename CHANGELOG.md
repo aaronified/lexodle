@@ -7,6 +7,49 @@ it to the version.
 
 ## Unreleased
 
+- Narrow screens with large text: the title and hint pill are no longer cut
+  The header's share button drops its word where the title would not fit. Two
+  one-time achievements are renamed: home stretch and rotten luck.
+
+- The solver's greyed language choice is readable
+  In geography and equations its words are a solid grey instead of faded.
+
+- What's new now lists the changes in the web app too
+  The web build wrote no list, so the row said none came with it. The pages workflow now writes it from CHANGELOG.md as a release does; just after a release it shows that version's points. On the web the sheet is titled "what's new", as the web app can be ahead of the last version (#273).
+
+- Colour-blind: the trend lines differ in style, not only colour
+  With the setting on, the trend chart in history draws skill solid, luck dashed and risk dotted, and the legend shows each style beside its name. Lone and picked points are a circle, a square and a diamond; the other points are left off so the style stays clear. Nothing changes with the setting off (#340).
+
+- Mode settings: the note names the modes that share a setting
+  The line said "same in other modes: length, tries". It now says which: the length in all word modes, the tries in classic, quartet, relay race and geography, the shared letters in quartet and relay race. Only open modes are named. In quartet and relay race the difficulty grid is a little shorter, so the page still fits a 360 by 640 phone (#330).
+
+- Quartet: the rules explain the "hint" label on a board
+  A board number reads "1 · hint": the board a hint would be for. The quartet rules now say so, and that a tap on another number moves it. Relay has no such label, its hints are for the word in play (#314).
+
+- Relay: the rules say old guesses can solve a later word
+  Each word opens with every earlier guess played on it, so it can show as solved in an earlier try than the word before. The relay rules and the lesson now say so (#280).
+
+- How to play: hints, lex, the timer and streaks
+  The page covered only the colours, the blanks and locks, and the maths. A short section now says when hints open and how to buy one, what lex is, when the timer runs and what a daily streak counts (#303).
+
+- Words on switched-off controls are easier to read
+  Sliders that are off, the greyed helper and the caption of a board that waits faded their words with everything else. The words now take a solid grey with at least 3 to 1 contrast in dark and light, and the rest stays faded (#307).
+
+- Geography lesson: the info dot is as easy to tap as in a game
+  The lesson drew a small dot that was its own touch area. It now has the game's dot and its 48 wide area, the height of the row (#319).
+
+- Sort pills, stepper arrows and the toast close are easier to tap
+  The achievements sort pills, the narrow arrows of the small steppers and the × of a toast now each take 48 by 48 to tap, and look as before (#341).
+
+- The geography daily favours well-known places from 15 January
+  For dailies dated 2027-01-15 or later, a well-known place is four times as likely as another read about as much, so an obscure one comes up less often. Earlier dailies keep their places, and free play is unchanged (#318).
+
+- Each achievement has one name everywhere: its own and the medal
+  A card could say "first light silver" while the list of levels called silver "regular", and other screens used further names. Every screen now uses the achievement's name with the medal. A card marks the medal of the level it asks for next as "next:", the list of levels shows the medals, and "a to z" sorts by these names (#267, #266).
+
+- Game titles now say "5 letters · 6 tries"
+  The bare "5" was unclear. Equations say tiles. Where the bar is narrow, the title takes two lines rather than being cut off (#299).
+
 - The game header: the rules button is an icon, so the date fits
   The rules button said "rules" beside its icon and pushed the date and tries of the title into a cut-off space. It is now the icon alone, still 48 dp to tap and named "rules" for a screen reader (#426).
 

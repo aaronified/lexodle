@@ -49,12 +49,14 @@ void main() {
 
   test('the shared note says what else a change changes', () {
     // a veteran: every mode open, so the tries are shared too
-    expect(sharedNote(GameMode.classic), 'same in other modes: length, tries');
+    const length = 'same length: all word modes';
+    const tries = 'tries: classic, quartet, relay race, geography';
+    expect(sharedNote(GameMode.classic), '$length · $tries');
     expect(
       sharedNote(GameMode.quartet),
-      'same in other modes: length, tries, share',
+      '$length · $tries · letters: quartet, relay race',
     );
-    expect(sharedNote(GameMode.blind), 'same in other modes: length');
+    expect(sharedNote(GameMode.blind), length);
     expect(helperOffNote(GameMode.themed), 'classic + lockdown only');
   });
 

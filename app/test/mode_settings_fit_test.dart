@@ -96,4 +96,17 @@ void main() {
       );
     }
   }
+
+  // at large text the page may scroll, but nothing may overflow
+  for (final m in [GameMode.classic, GameMode.quartet]) {
+    testWidgets('${m.label} lays out at 360 dp and text scale 1.35', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.35;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await extentOf(tester, const Size(360, 640), m);
+      expect(find.byKey(const ValueKey('shared-note')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

@@ -41,30 +41,32 @@ String dailySettingsOf(GameMode m) {
   }
 }
 
-/// The open modes that share the letters and the length, as a sentence part:
-/// "classic and quartet". It never names a locked mode.
-String _sharers() {
-  final names = [
-    for (final m in openedModes())
-      if (m == GameMode.classic || m.multi || m == GameMode.themed) m.label,
-  ];
-  if (names.length < 2) return names.join();
-  return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
-}
+/// The labels of [modes], with commas alone: "classic, quartet, relay race".
+/// An "and" would push the line of the classic note onto a third one.
+String _named(List<GameMode> modes) =>
+    [for (final m in modes) m.label].join(', ');
 
-/// Which settings of [mode] are one setting with other modes, in one short
-/// line: the word length is one for every word mode, the tries one for
-/// classic, quartet, relay race and geography (when two of them are open), and
-/// the shared letters one for quartet and relay race.
+/// Which settings of [mode] are one setting with other modes, and which modes
+/// those are: the word length is one for every word mode, the tries one for
+/// classic, quartet, relay race and geography, and the shared letters one for
+/// quartet and relay race. It never names a locked mode, and leaves out a
+/// setting no other open mode shares.
 String sharedNote(GameMode mode) {
-  final shares =
-      mode == GameMode.classic || mode.multi || mode == GameMode.themed;
-  final parts = [
-    'length',
-    if (shares && _sharers().contains(' and ')) 'tries',
-    if (mode.multi) 'share',
+  final open = openedModes();
+  final tries = [
+    for (final m in open)
+      if (m == GameMode.classic || m.multi || m == GameMode.themed) m,
   ];
-  return 'same in other modes: ${parts.join(', ')}';
+  final share = [
+    for (final m in open)
+      if (m.multi) m,
+  ];
+  final parts = [
+    'length: all word modes',
+    if (tries.contains(mode) && tries.length > 1) 'tries: ${_named(tries)}',
+    if (share.contains(mode) && share.length > 1) 'letters: ${_named(share)}',
+  ];
+  return 'same ${parts.join(' · ')}';
 }
 
 /// The word draws in one short line each, to fit the page on one screen.
@@ -210,7 +212,9 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
         ? appState.length
         : lang.lengths.first;
     final draw = appState.drawOf(mode);
-    const gap = SizedBox(height: 4);
+    // the note is three lines in quartet and relay race: their gaps and grid
+    // cells are smaller, so they still fit a 360x640 phone without scrolling
+    final gap = SizedBox(height: mode.multi ? 2 : 4);
     return Column(
       key: ValueKey('settings-${mode.name}'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,9 +310,8 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           else
             // the helper only shows in classic and lockdown, so in geography
             // it is greyed out and out of reach, as in the game modes popup
-            Opacity(
+            KeyedSubtree(
               key: const ValueKey('helper-fade'),
-              opacity: _noHelper(mode) ? .38 : 1,
               child: AbsorbPointer(
                 absorbing: _noHelper(mode),
                 child: ExcludeFocus(
@@ -317,6 +320,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
                     key: const ValueKey('helper-stepper'),
                     compact: true,
                     caption: 'helper',
+                    off: _noHelper(mode),
                     semanticLabel: 'helper',
                     // greyed out: the line under it says why
                     items: [
@@ -393,6 +397,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
         final themed = mode == GameMode.themed;
         return DifficultyMatrix(
           compact: true,
+          cellHeight: mode.multi ? 22 : null,
           tries: appState.tries,
           // a quartet and a relay race add tries, as the game does (triesFor)
           extra: mode.multi ? '+${mode.extraTries} tries, ' : '',

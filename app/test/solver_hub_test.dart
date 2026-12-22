@@ -287,10 +287,10 @@ void main() {
     await show(tester);
     await pick(tester, GameMode.themed);
     await openSheet(tester);
-    final fade = tester.widget<Opacity>(
-      find.byKey(const ValueKey('solver-language-fade')),
+    final stepper = tester.widget<StepperChoice<String>>(
+      find.byKey(const ValueKey('solver-language')),
     );
-    expect(fade.opacity, lessThan(1));
+    expect(stepper.off, isTrue);
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey('solver-language')),

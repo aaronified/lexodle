@@ -161,56 +161,64 @@ class HintBar extends StatelessWidget {
           height: 44,
           child: Align(
             alignment: Alignment.centerRight,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: floatShadow(context),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    height: 40,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: tonesOf(context).s1,
-                      borderRadius: BorderRadius.horizontal(
-                        left: const Radius.circular(20),
-                        right: n == null
-                            ? const Radius.circular(20)
-                            : Radius.zero,
+            // (shrinks where large text leaves too little room, as at 320 dp)
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: floatShadow(context),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      height: 40,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: tonesOf(context).s1,
+                        borderRadius: BorderRadius.horizontal(
+                          left: const Radius.circular(20),
+                          right: n == null
+                              ? const Radius.circular(20)
+                              : Radius.zero,
+                        ),
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TablerIcon('bulb', size: 16, color: c.onSurfaceVariant),
-                        const SizedBox(width: 6),
-                        Text(
-                          'hint',
-                          style: TextStyle(
-                            fontSize: 13,
-                            height: 1,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TablerIcon(
+                            'bulb',
+                            size: 16,
                             color: c.onSurfaceVariant,
                           ),
-                        ),
-                        if (free > 0) ...[
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                           Text(
-                            '$free free',
+                            'hint',
                             style: TextStyle(
-                              fontSize: captionSize,
-                              letterSpacing: 0,
+                              fontSize: 13,
                               height: 1,
-                              color: c.onSurface.withValues(alpha: dimAlpha),
+                              color: c.onSurfaceVariant,
                             ),
                           ),
+                          if (free > 0) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              '$free free',
+                              style: TextStyle(
+                                fontSize: captionSize,
+                                letterSpacing: 0,
+                                height: 1,
+                                color: c.onSurface.withValues(alpha: dimAlpha),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  if (n != null) LexChip(n, joined: true),
-                ],
+                    if (n != null) LexChip(n, joined: true),
+                  ],
+                ),
               ),
             ),
           ),

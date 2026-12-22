@@ -101,14 +101,13 @@ class LessonBoard extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         const gap = 6.0;
-        const dotSlot = 26.0;
         final tile = blind
             ? min(56.0, (box.maxWidth - 32 - gap * (len - 1) - 14) / (len + 2))
             : min(
                 56.0,
                 (box.maxWidth -
                         32 -
-                        (themed ? 2 * dotSlot : 0) -
+                        (themed ? 2 * placeSlot : 0) -
                         gap * (len - 1)) /
                     len,
               );
@@ -159,19 +158,28 @@ class LessonBoard extends StatelessWidget {
               ],
             );
           } else if (themed) {
+            // as in the game: a slot each side and the page edge beyond it,
+            // the right one the info dot's touch area, the row's pitch high
             final place = Geography.placeOf(row.word);
-            line = Row(
+            return Row(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(width: dotSlot),
-                line,
+                const SizedBox(width: placeArea),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: gap),
+                  child: line,
+                ),
                 SizedBox(
-                  width: dotSlot,
+                  width: placeArea,
+                  height: tile + gap,
                   child: place == null
                       ? null
-                      : Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: PlaceDot(place, key: ValueKey('place-dot-$r')),
+                      : PlaceDot(
+                          place,
+                          key: ValueKey('place-dot-$r'),
+                          slot: placeSlot,
+                          below: gap,
                         ),
                 ),
               ],
@@ -235,9 +243,9 @@ class LessonBoard extends StatelessWidget {
             line = Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(width: dotSlot),
+                const SizedBox(width: placeArea),
                 line,
-                const SizedBox(width: dotSlot),
+                const SizedBox(width: placeArea),
               ],
             );
           }
@@ -249,7 +257,12 @@ class LessonBoard extends StatelessWidget {
 
         return SingleChildScrollView(
           key: const ValueKey('boards-scroll'),
-          padding: const EdgeInsets.fromLTRB(11, 8, 11, 8),
+          // a themed board's rows keep the page edge as part of the info dot's
+          // touch area
+          padding: EdgeInsets.symmetric(
+            horizontal: themed ? 0 : 11,
+            vertical: 8,
+          ),
           child: Center(
             child: Column(
               children: [
@@ -367,40 +380,47 @@ class LessonMultiBoard extends StatelessWidget {
         : relay && live
         ? '${i + 1} · now'
         : '${i + 1}';
-    return Opacity(
-      opacity: waiting ? .35 : 1,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: tile * len + gap * (len - 1),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Caption(caption, key: ValueKey('board-caption-$i')),
+    // a waiting word fades its rows; its caption takes a grey that still reads
+    Widget dim(Widget w) => Opacity(opacity: waiting ? .35 : 1, child: w);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: tile * len + gap * (len - 1),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Caption(
+                caption,
+                key: ValueKey('board-caption-$i'),
+                color: waiting
+                    ? disabledArrowColor(Theme.of(context).colorScheme)
+                    : null,
               ),
             ),
           ),
-          if (rows.isNotEmpty)
-            GestureDetector(
-              key: ValueKey('greens-area-$i'),
-              behavior: HitTestBehavior.opaque,
-              onDoubleTap: live ? () => onLockGreens(i) : null,
-              child: Column(
-                children: [
-                  for (var r = 0; r < rows.length; r++)
+        ),
+        if (rows.isNotEmpty)
+          GestureDetector(
+            key: ValueKey('greens-area-$i'),
+            behavior: HitTestBehavior.opaque,
+            onDoubleTap: live ? () => onLockGreens(i) : null,
+            child: Column(
+              children: [
+                for (var r = 0; r < rows.length; r++)
+                  dim(
                     tileRow(r, (k) => rows[r].word[k], (k) => rows[r].marks[k]),
-                ],
-              ),
+                  ),
+              ],
             ),
-          if (live)
-            tileRow(rows.length, input.slot, (_) => null, typing: true)
-          else if (waiting && rows.isEmpty)
-            tileRow(0, (_) => '', (_) => null),
-        ],
-      ),
+          ),
+        if (live)
+          tileRow(rows.length, input.slot, (_) => null, typing: true)
+        else if (waiting && rows.isEmpty)
+          dim(tileRow(0, (_) => '', (_) => null)),
+      ],
     );
   }
 }

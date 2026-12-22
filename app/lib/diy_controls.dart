@@ -412,42 +412,46 @@ class LineSlider<T> extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final idx = math.max(0, items.indexWhere((e) => e.$1 == selected));
     final it = items[idx];
-    final dim = c.onSurface.withValues(alpha: dimAlpha);
-    final body = Opacity(
-      opacity: enabled ? 1 : .35,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: captionSize,
-                  letterSpacing: 1.5,
-                  color: dim,
-                ),
+    // off, the words take a solid grey that still reads (#307); only the
+    // track fades
+    final off = enabled ? null : disabledArrowColor(c);
+    final dim = off ?? c.onSurface.withValues(alpha: dimAlpha);
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: captionSize,
+                letterSpacing: 1.5,
+                color: dim,
               ),
-              const Spacer(),
-              Text(
-                it.$2,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                ),
+            ),
+            const Spacer(),
+            Text(
+              it.$2,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: off,
               ),
-              if (it.$3.isNotEmpty) ...[
-                const SizedBox(width: 6),
-                Text(
-                  it.$3,
-                  style: TextStyle(fontSize: captionSize, color: dim),
-                ),
-              ],
+            ),
+            if (it.$3.isNotEmpty) ...[
+              const SizedBox(width: 6),
+              Text(
+                it.$3,
+                style: TextStyle(fontSize: captionSize, color: dim),
+              ),
             ],
-          ),
-          SizedBox(
+          ],
+        ),
+        Opacity(
+          opacity: enabled ? 1 : .35,
+          child: SizedBox(
             height: 28,
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
@@ -475,8 +479,8 @@ class LineSlider<T> extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
     if (enabled) return body;
     return GestureDetector(

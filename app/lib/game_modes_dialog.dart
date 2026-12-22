@@ -234,9 +234,8 @@ class _GameModesDialogState extends State<GameModesDialog> {
       );
     }
     final off = _noHelper(mode);
-    return Opacity(
+    return KeyedSubtree(
       key: const ValueKey('helper-fade'),
-      opacity: off ? .38 : 1,
       child: AbsorbPointer(
         absorbing: off,
         child: ExcludeFocus(
@@ -246,6 +245,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
             inside: true,
             narrow: true,
             caption: 'helper',
+            off: off,
             semanticLabel: off ? 'helper, classic and lockdown only' : 'helper',
             items: [for (final h in Helper.values) (h, h.label, null)],
             selected: appState.helper,

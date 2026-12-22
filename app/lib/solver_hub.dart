@@ -208,9 +208,8 @@ class _SolverHubPageState extends State<SolverHubPage> {
           const SizedBox(height: 14),
           // geography and equations are in english only: greyed out, as the
           // helper is in the mode settings
-          Opacity(
+          KeyedSubtree(
             key: const ValueKey('solver-language-fade'),
-            opacity: _fixedLanguage ? .38 : 1,
             child: AbsorbPointer(
               absorbing: _fixedLanguage,
               child: ExcludeFocus(
@@ -218,6 +217,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
                 child: StepperChoice<String>(
                   key: const ValueKey('solver-language'),
                   compact: true,
+                  off: _fixedLanguage,
                   caption: 'language',
                   semanticLabel: 'language',
                   items: _languageChoices,

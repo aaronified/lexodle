@@ -102,7 +102,7 @@ void main() {
     expect(appState.mode, GameMode.classic);
     expect(find.text('6 tries left'), findsOneWidget);
     expect(find.byKey(const ValueKey('game-title')), findsOneWidget);
-    expect(find.textContaining('5 · 6 tries'), findsOneWidget);
+    expect(find.textContaining('5 letters · 6 tries'), findsOneWidget);
     expect(find.text(_rule), findsNothing, reason: 'the page is replaced');
 
     // back from the game is the menu, not the how-to page again
@@ -179,6 +179,8 @@ void main() {
   testWidgets('the maths is one line, then one line each, then a link', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: HowToPage()));
     await tester.pump();
     expect(find.text('every guess gains bits of information'), findsOneWidget);
@@ -193,10 +195,38 @@ void main() {
     expect(find.byKey(const ValueKey('wiki-howToPlay')), findsOneWidget);
   });
 
+  testWidgets('one section covers hints, lex, the timer and streaks', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(1.35)),
+          child: child!,
+        ),
+        home: const HowToPage(),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('hints, the timer and streaks'), findsOneWidget);
+    for (final line in [
+      'hints open after your first game.',
+      'lex pays for hints.',
+      'timer runs from your first letter',
+      'streak counts the days in a row',
+    ]) {
+      expect(find.textContaining(line, findRichText: true), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the page is short: no setup, solver or achievements essay', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(420, 1700));
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
     await tester.pumpWidget(const MaterialApp(home: HowToPage()));
     await tester.pump();
     expect(find.text('setup'), findsNothing);

@@ -95,13 +95,15 @@ void main() {
     expect(when('wins'), 'today');
     expect(when('played'), 'yesterday');
     expect(when('skill_avg'), '2 days ago');
-    // the level reached: its name and medal
+    // the level reached: the family's name and its medal
     final wins = achievements.firstWhere((a) => a.id == 'wins');
     // the title and the medal are one line: the name, then the medal's name
     expect(
       find.descendant(
         of: recent,
-        matching: find.textContaining(wins.levels[1].name),
+        matching: find.textContaining(
+          '${wins.family} ${wins.levels[1].medal.name}',
+        ),
       ),
       findsOneWidget,
     );
@@ -118,6 +120,13 @@ void main() {
     await _open(tester);
     expect(find.byKey(const ValueKey('recent')), findsNothing);
     expect(find.byKey(const ValueKey('sort-closest')), findsOneWidget);
+    // 48 to touch, though the pill is 36 (#341)
+    for (final o in ['closest', 'medal', 'a to z']) {
+      final area = tester.getSize(find.byKey(ValueKey('sort-area-$o')));
+      expect(area.height, 48, reason: o);
+      expect(area.width, greaterThanOrEqualTo(48), reason: o);
+      expect(tester.getSize(find.byKey(ValueKey('sort-$o'))).height, 36);
+    }
   });
 
   test('days ago', () {
@@ -181,11 +190,7 @@ void main() {
     await _open(tester);
     await tester.tap(find.byKey(const ValueKey('sort-a to z')));
     await tester.pump();
-    final mine = appState.achOf('en');
-    String name(Achievement a) {
-      final d = (mine[a.id]?.times ?? 0).clamp(0, a.count);
-      return a.levels[d == 0 ? 0 : d - 1].name.toLowerCase();
-    }
+    String name(Achievement a) => a.family.toLowerCase();
 
     // equal names keep the order they are defined in
     final expected = [for (final a in achievements) a]
@@ -212,13 +217,13 @@ void main() {
     ]);
     await tester.tap(find.byKey(const ValueKey('sort-a to z')));
     await tester.pump();
-    // by the name the card shows, the bronze level's
+    // by the name the card shows, the family's
     expect(_listed(tester), [
-      'wins',
-      'last_try',
-      'played',
-      'quick',
       'skill_avg',
+      'quick',
+      'played',
+      'last_try',
+      'wins',
     ]);
     await tester.tap(find.byKey(const ValueKey('sort-closest')));
     await tester.pump();

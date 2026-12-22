@@ -1280,6 +1280,43 @@ void main() {
       expect(find.text('luck (50 = 0%)'), findsOneWidget);
     });
 
+    testWidgets('colour-blind: the lines differ in style, in the legend too', (
+      tester,
+    ) async {
+      await load(tester);
+      final h = History();
+      game(h, DateTime(2026, 10, 24));
+      // off: no samples beside the names, every point a dot
+      await show(tester, h);
+      expect(find.byType(LineSample), findsNothing);
+      final chart = find.descendant(
+        of: find.byType(PeriodChart),
+        matching: find.byType(CustomPaint),
+      );
+      expect(chart, isNot(paints..rect()));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.dark, colourBlind: true),
+          home: const HistoryPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      LineStyle sample(PeriodSeries s) => tester
+          .widget<LineSample>(
+            find.descendant(
+              of: find.byKey(ValueKey('series-${s.name}')),
+              matching: find.byType(LineSample),
+            ),
+          )
+          .style;
+      expect(sample(PeriodSeries.skill), LineStyle.solid);
+      expect(sample(PeriodSeries.luck), LineStyle.dashed);
+      expect(sample(PeriodSeries.risk), LineStyle.dotted);
+      // the luck point is a square
+      expect(chart, paints..rect());
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the series chips sit in a row, each as wide as its name', (
       tester,
     ) async {
