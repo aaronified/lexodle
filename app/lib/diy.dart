@@ -230,6 +230,10 @@ class _DiyPageState extends State<DiyPage> {
   WordBank? _placeBank;
   WordBank? _bank;
 
+  /// One key a word row of the list has, to scroll the row being typed into
+  /// view above the keyboard: four, the most a board has.
+  final _rowKeys = [for (var i = 0; i < 4; i++) GlobalKey()];
+
   /// The mode the pills make.
   GameMode get _mode => _geography
       ? GameMode.themed
@@ -455,6 +459,7 @@ class _DiyPageState extends State<DiyPage> {
     setState(() {
       _words[_active] = w + ch;
     });
+    _showActive();
   }
 
   /// Shift and backspace (or a swipe) clear the word being made.
@@ -462,6 +467,26 @@ class _DiyPageState extends State<DiyPage> {
     if (_words[_active].isEmpty) return;
     setState(() {
       _words[_active] = '';
+    });
+    _showActive();
+  }
+
+  /// Makes word [b] the one typed in, and scrolls it into view.
+  void _activate(int b) {
+    setState(() => _active = b);
+    _showActive();
+  }
+
+  /// Scrolls the word being typed above the keyboard, once the frame is drawn.
+  void _showActive() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        final row = _rowKeys[_active].currentContext;
+        if (row != null) Scrollable.ensureVisible(row);
+      } catch (e) {
+        appLog.w('diy', 'could not show the word: ${e.runtimeType}');
+      }
     });
   }
 
@@ -480,6 +505,7 @@ class _DiyPageState extends State<DiyPage> {
     setState(() {
       _words[_active] = w.substring(0, w.length - 1);
     });
+    _showActive();
   }
 
   /// What is wrong with word [i], in a few words, or null when it is fine.
@@ -585,8 +611,9 @@ class _DiyPageState extends State<DiyPage> {
     final bad = _problem(b) != null;
     return InkWell(
       key: ValueKey('diy-word-$b'),
-      onTap: () => setState(() => _active = b),
+      onTap: () => _activate(b),
       child: Padding(
+        key: _rowKeys[b],
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Wrap(
           spacing: 4,
