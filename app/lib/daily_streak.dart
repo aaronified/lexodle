@@ -109,7 +109,7 @@ class DailyStreak extends StatelessWidget {
               Text(
                 dailyLetter(date),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: captionSize,
                   color: c.onSurface.withValues(alpha: dimAlpha),
                 ),
               ),
@@ -178,7 +178,7 @@ class DailyStreak extends StatelessWidget {
                       mode.label,
                       key: const ValueKey('streak-mode'),
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: captionSize,
                         color: c.onSurface.withValues(alpha: dimAlpha),
                       ),
                     ),
@@ -186,7 +186,7 @@ class DailyStreak extends StatelessWidget {
                       'best $best',
                       key: const ValueKey('streak-best'),
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: captionSize,
                         color: c.onSurface.withValues(alpha: dimAlpha),
                       ),
                     ),

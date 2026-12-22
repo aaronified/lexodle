@@ -227,7 +227,10 @@ class LessonBoard extends StatelessWidget {
                           key: const ValueKey('fix-arrow'),
                           maxLines: 1,
                           softWrap: false,
-                          style: TextStyle(fontSize: 11, color: c.primary),
+                          style: TextStyle(
+                            fontSize: captionSize,
+                            color: c.primary,
+                          ),
                         ),
                       ),
                   ],

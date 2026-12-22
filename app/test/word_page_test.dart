@@ -149,7 +149,7 @@ void main() {
     tester,
   ) async {
     final entry = saveClub();
-    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.physicalSize = const Size(800, 3000);
     addTearDown(tester.view.resetPhysicalSize);
     await pumpPage(tester, entry);
     expect(find.byKey(const ValueKey('word-remove-yes')), findsNothing);
@@ -165,7 +165,7 @@ void main() {
 
   testWidgets('remove it removes the word and leaves the page', (tester) async {
     final entry = saveClub();
-    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.physicalSize = const Size(800, 3000);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
       MaterialApp(

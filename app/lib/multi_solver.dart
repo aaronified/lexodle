@@ -484,7 +484,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
     final solved = state.isSolved(i);
     final open = state.isOpen(i);
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     final live = state.isLive(i);
@@ -601,7 +601,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
     } else if (typed != null) {
       plot = Text(
         '$typed is not in the word list',
-        style: TextStyle(fontSize: 12, color: dim),
+        style: TextStyle(fontSize: captionSize, color: dim),
       );
     } else {
       final word = alts[min(altSel, alts.length - 1)].word;
@@ -666,7 +666,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
       child: Text(
         '${i + 1}',
         style: TextStyle(
-          fontSize: 12,
+          fontSize: captionSize,
           fontWeight: selected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
@@ -701,7 +701,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
           Text(
             r.note,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: captionSize,
               color: c.onSurface.withValues(alpha: dimAlpha),
             ),
           ),

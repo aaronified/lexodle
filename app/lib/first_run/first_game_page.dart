@@ -524,7 +524,10 @@ class _FirstGamePageState extends State<FirstGamePage> {
                           key: const ValueKey('fix-arrow'),
                           maxLines: 1,
                           softWrap: false,
-                          style: TextStyle(fontSize: 11, color: c.primary),
+                          style: TextStyle(
+                            fontSize: captionSize,
+                            color: c.primary,
+                          ),
                         ),
                       ),
                   ],
@@ -577,7 +580,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
         Text(
           text,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: captionSize,
             color: c.onSurface.withValues(alpha: dimAlpha),
           ),
         ),
@@ -644,7 +647,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
               Text(
                 'try this next. the letters in the wrong place are moved.',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: captionSize,
                   color: c.onSurface.withValues(alpha: dimAlpha),
                 ),
               ),

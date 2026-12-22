@@ -778,7 +778,7 @@ class _DiyPageState extends State<DiyPage> {
                                     'language\'s word list.'),
                       key: const ValueKey('diy-note'),
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: captionSize,
                         color: problem == null ? dim : c.error,
                       ),
                     ),
@@ -861,7 +861,7 @@ class _LinkDialogState extends State<_LinkDialog> {
           Text(
             _said,
             key: const ValueKey('diy-said'),
-            style: TextStyle(fontSize: 11, color: dim),
+            style: TextStyle(fontSize: captionSize, color: dim),
           ),
           const SizedBox(height: 10),
           Container(
@@ -873,7 +873,10 @@ class _LinkDialogState extends State<_LinkDialog> {
               border: Border.fromBorderSide(hairline(c)),
               borderRadius: BorderRadius.circular(3),
             ),
-            child: SelectableText(link, style: const TextStyle(fontSize: 11)),
+            child: SelectableText(
+              link,
+              style: const TextStyle(fontSize: captionSize),
+            ),
           ),
           const SizedBox(height: 12),
           Row(

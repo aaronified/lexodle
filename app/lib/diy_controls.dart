@@ -233,7 +233,7 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
                 maxLines: 1,
                 softWrap: false,
                 style: TextStyle(
-                  fontSize: filled ? 11 : 10,
+                  fontSize: captionSize,
                   height: 1.1,
                   letterSpacing: filled ? 1 : 1.2,
                   color: filled
@@ -424,7 +424,11 @@ class LineSlider<T> extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: TextStyle(fontSize: 11, letterSpacing: 1.5, color: dim),
+                style: TextStyle(
+                  fontSize: captionSize,
+                  letterSpacing: 1.5,
+                  color: dim,
+                ),
               ),
               const Spacer(),
               Text(
@@ -436,7 +440,10 @@ class LineSlider<T> extends StatelessWidget {
               ),
               if (it.$3.isNotEmpty) ...[
                 const SizedBox(width: 6),
-                Text(it.$3, style: TextStyle(fontSize: 11, color: dim)),
+                Text(
+                  it.$3,
+                  style: TextStyle(fontSize: captionSize, color: dim),
+                ),
               ],
             ],
           ),
@@ -536,7 +543,7 @@ class DropdownBox extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: filled ? 11 : 10,
+                      fontSize: captionSize,
                       height: 1.1,
                       letterSpacing: filled ? 1 : 1.2,
                       color: dim,

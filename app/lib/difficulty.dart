@@ -111,8 +111,9 @@ class DifficultyMatrix extends StatelessWidget {
         : '${levels[selCol].$1} · $length $lengthUnit: ${counted(tries)}, '
               '$extra$availText of this length';
     final head = TextStyle(
-      fontSize: 10,
-      letterSpacing: .8,
+      fontSize: captionSize,
+      // set close: five columns (lockdown's hearts) share a 360 wide phone
+      letterSpacing: -.4,
       height: compact ? 1.15 : 1.25,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
@@ -129,7 +130,7 @@ class DifficultyMatrix extends StatelessWidget {
                       unit.$2,
                       key: const ValueKey('difficulty-unit'),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: captionSize,
                         fontWeight: FontWeight.bold,
                       ),
                     )
@@ -142,8 +143,9 @@ class DifficultyMatrix extends StatelessWidget {
                     Text(
                       compact && n != 0 ? '$n' : counted(n),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
+                      style: TextStyle(
+                        fontSize: captionSize,
+                        height: compact ? 1.2 : null,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -164,7 +166,7 @@ class DifficultyMatrix extends StatelessWidget {
                   child: Text(
                     '${rows[r]} $lengthUnit',
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: captionSize,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -198,7 +200,8 @@ class DifficultyMatrix extends StatelessWidget {
                 summary,
                 key: const ValueKey('difficulty-summary'),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: captionSize,
+                  height: compact ? 1.25 : null,
                   color: c.onSurface.withValues(alpha: .8),
                 ),
               ),

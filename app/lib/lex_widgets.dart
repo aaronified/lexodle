@@ -187,7 +187,8 @@ class HintBar extends StatelessWidget {
                           Text(
                             '$free free',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: captionSize,
+                              letterSpacing: 0,
                               height: 1,
                               color: c.onSurface.withValues(alpha: dimAlpha),
                             ),
@@ -707,11 +708,14 @@ class HintMiniRow extends StatelessWidget {
       children: [
         ...tiles,
         const SizedBox(width: 10),
-        Text(
-          caption,
-          style: TextStyle(
-            fontSize: 11,
-            color: c.onSurface.withValues(alpha: dimAlpha),
+        // wraps under many letters on a narrow phone
+        Flexible(
+          child: Text(
+            caption,
+            style: TextStyle(
+              fontSize: captionSize,
+              color: c.onSurface.withValues(alpha: dimAlpha),
+            ),
           ),
         ),
       ],
@@ -859,7 +863,7 @@ class EarnedRow extends StatelessWidget {
                     : 'paid today',
                 key: const ValueKey('earned-unpaid'),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: captionSize,
                   color: c.onSurface.withValues(alpha: dimAlpha),
                 ),
               ),

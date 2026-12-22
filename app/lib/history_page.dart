@@ -312,7 +312,7 @@ class _Overall extends StatelessWidget {
           g,
     ]);
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     String whole(double? v) => v == null ? '–' : v.round().toString();
@@ -568,7 +568,7 @@ class _TrendState extends State<_Trend> {
     final p = periods[sel];
     final unit = _range.name.substring(0, _range.name.length - 1);
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
 
@@ -621,10 +621,13 @@ class _TrendState extends State<_Trend> {
           const SizedBox(height: 4),
           Row(
             children: [
-              const SizedBox(width: 26),
-              Text(periods.first.label, style: dim.copyWith(fontSize: 9)),
+              const SizedBox(width: 28),
+              Text(
+                periods.first.label,
+                style: dim.copyWith(fontSize: captionSize),
+              ),
               const Spacer(),
-              Text('now', style: dim.copyWith(fontSize: 9)),
+              Text('now', style: dim.copyWith(fontSize: captionSize)),
             ],
           ),
           const SizedBox(height: 10),
@@ -681,7 +684,7 @@ class _TrendState extends State<_Trend> {
                     ],
                   ),
             key: const ValueKey('period-detail'),
-            style: const TextStyle(fontSize: 12, height: 1.4),
+            style: const TextStyle(fontSize: captionSize, height: 1.4),
           ),
           if (changes.isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -811,7 +814,7 @@ class _Pill extends StatelessWidget {
                       label,
                       maxLines: 1,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: captionSize,
                         fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
                         color: textColor,
                       ),
@@ -871,7 +874,7 @@ class _GameTile extends StatelessWidget {
     ].join(' · ');
     final tones = tonesOf(context);
     final dim = TextStyle(
-      fontSize: 12,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     const round = Radius.circular(radiusContainer);

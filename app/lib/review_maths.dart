@@ -113,7 +113,7 @@ void showMeasureHelp(BuildContext context, String which) {
   final h = measureHelp[which]!;
   const body = TextStyle(fontSize: 13, height: 1.5);
   final mono = TextStyle(
-    fontSize: 12,
+    fontSize: captionSize,
     height: 1.5,
     color: c.onSurface.withValues(alpha: .85),
   );
@@ -149,7 +149,7 @@ void showMeasureHelp(BuildContext context, String which) {
       Text(
         h.where,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: captionSize,
           height: 1.5,
           color: c.onSurface.withValues(alpha: dimAlpha),
         ),
@@ -202,7 +202,10 @@ class MeasureBasics extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Text(line, style: TextStyle(fontSize: 11, color: dim)),
+              child: Text(
+                line,
+                style: TextStyle(fontSize: captionSize, color: dim),
+              ),
             ),
           ],
         ),
@@ -255,7 +258,7 @@ class MeasureBlock extends StatelessWidget {
                 child: Text(
                   a,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: captionSize,
                     height: 1.4,
                     fontWeight: bold ? FontWeight.bold : FontWeight.normal,
                     color: color ?? c.onSurface.withValues(alpha: .8),
@@ -266,7 +269,7 @@ class MeasureBlock extends StatelessWidget {
               Text(
                 b,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: captionSize,
                   height: 1.4,
                   fontWeight: bold ? FontWeight.bold : FontWeight.normal,
                   color: color ?? c.onSurface,
@@ -308,7 +311,11 @@ class MeasureBlock extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 note!,
-                style: TextStyle(fontSize: 11, height: 1.5, color: dim),
+                style: TextStyle(
+                  fontSize: captionSize,
+                  height: 1.5,
+                  color: dim,
+                ),
               ),
             ),
         ],

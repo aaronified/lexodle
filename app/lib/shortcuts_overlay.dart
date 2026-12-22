@@ -4,6 +4,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'ui.dart';
+
 /// How long Alt is held before the list of shortcuts shows.
 const shortcutsDelay = Duration(milliseconds: 100);
 
@@ -155,7 +157,7 @@ class _Pane extends StatelessWidget {
                       child: Text(
                         heading,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: captionSize,
                           letterSpacing: 1.5,
                           color: c.primary,
                         ),

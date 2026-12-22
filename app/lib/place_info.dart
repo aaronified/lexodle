@@ -49,7 +49,7 @@ class _PlaceDotState extends State<PlaceDot> {
       child: Text(
         'i',
         style: TextStyle(
-          fontSize: big ? 14 : 12,
+          fontSize: big ? 14 : captionSize,
           height: 1,
           fontStyle: FontStyle.italic,
           fontWeight: FontWeight.bold,
@@ -109,7 +109,7 @@ void showPlaceInfo(BuildContext context, Place place) {
       Text(
         'a place name in the geography theme.',
         style: TextStyle(
-          fontSize: 11,
+          fontSize: captionSize,
           color: c.onSurface.withValues(alpha: dimAlpha),
         ),
       ),
@@ -124,7 +124,7 @@ void showPlaceInfo(BuildContext context, Place place) {
             child: Text(
               'read about ${place.name.toLowerCase()} on wikipedia',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: captionSize,
                 color: c.primary,
                 decoration: TextDecoration.underline,
               ),

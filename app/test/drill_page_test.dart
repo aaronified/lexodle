@@ -119,6 +119,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('drill-option-0')));
       await tester.pump();
       await tester.ensureVisible(find.byKey(const ValueKey('drill-next')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('drill-next')));
       await tester.pump();
       if (q < drillRoundLength) {
@@ -203,6 +204,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('drill-option-0')));
       await tester.pump();
       await tester.ensureVisible(find.byKey(const ValueKey('drill-next')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('drill-next')));
       await tester.pump();
       if (q < drillRoundLength) {
@@ -239,6 +241,7 @@ void main() {
       expect(find.byKey(const ValueKey('drill-calc')), findsNothing);
       expect(find.textContaining('wins within'), findsWidgets);
       await tester.ensureVisible(find.byKey(const ValueKey('drill-next')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('drill-next')));
       await tester.pump();
       if (q < drillRoundLength) {

@@ -216,7 +216,7 @@ class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
                     child: Text(
                       s.shown.characters.first,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: captionSize,
                         fontWeight: FontWeight.bold,
                         color: profileFg(c, s.colour),
                       ),
@@ -230,7 +230,7 @@ class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
                           ? '${s.shown} ${s.id.substring(0, 2)}'
                           : s.shown,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12),
+                      style: const TextStyle(fontSize: captionSize),
                     ),
                   ),
                   if (senderResult(s, answers) case final r
@@ -238,7 +238,10 @@ class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
                     const SizedBox(width: 6),
                     Text(
                       r,
-                      style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: captionSize,
+                        color: c.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ],

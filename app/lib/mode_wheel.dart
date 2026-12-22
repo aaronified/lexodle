@@ -237,55 +237,67 @@ class _ModeSwitchState extends State<ModeSwitch>
 
   Widget _face(ColorScheme c, GameMode m) => Padding(
     padding: EdgeInsets.symmetric(horizontal: widget.showChevrons ? 44 : 16),
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TablerIcon(
-            modeIconName(m),
-            size: chooserIconSize,
-            color: widget.plain ? c.onSurface : c.primary,
-          ),
-          const SizedBox(width: 12),
-          if (widget.plain)
-            Text(
-              '${widget.facePrefix ?? ''}${m.label}',
-              key: ValueKey('mode-name-${m.name}'),
-              maxLines: 1,
-              softWrap: false,
-              style: const TextStyle(
-                fontSize: chooserLabelSize,
-                fontWeight: FontWeight.bold,
-                height: 1.1,
+    // the name and the line under it shrink each on their own, so a long line
+    // does not make the name small
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TablerIcon(
+          modeIconName(m),
+          size: chooserIconSize,
+          color: widget.plain ? c.onSurface : c.primary,
+        ),
+        const SizedBox(width: 12),
+        if (widget.plain)
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${widget.facePrefix ?? ''}${m.label}',
+                key: ValueKey('mode-name-${m.name}'),
+                maxLines: 1,
+                softWrap: false,
+                style: const TextStyle(
+                  fontSize: chooserLabelSize,
+                  fontWeight: FontWeight.bold,
+                  height: 1.1,
+                ),
               ),
-            )
-          else
-            Column(
+            ),
+          )
+        else
+          Flexible(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  m.label,
-                  key: ValueKey('mode-name-${m.name}'),
-                  style: const TextStyle(
-                    fontSize: chooserLabelSize,
-                    fontWeight: FontWeight.bold,
-                    height: 1.1,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    m.label,
+                    key: ValueKey('mode-name-${m.name}'),
+                    style: const TextStyle(
+                      fontSize: chooserLabelSize,
+                      fontWeight: FontWeight.bold,
+                      height: 1.1,
+                    ),
                   ),
                 ),
-                Text(
-                  modeSub(m),
-                  style: TextStyle(
-                    fontSize: chooserSubSize,
-                    height: 1.1,
-                    color: c.onSurface.withValues(alpha: dimAlpha),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    modeSub(m),
+                    style: TextStyle(
+                      fontSize: chooserSubSize,
+                      height: 1.1,
+                      color: c.onSurface.withValues(alpha: dimAlpha),
+                    ),
                   ),
                 ),
               ],
             ),
-        ],
-      ),
+          ),
+      ],
     ),
   );
 

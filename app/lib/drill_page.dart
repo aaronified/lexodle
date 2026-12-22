@@ -217,7 +217,7 @@ class _DrillPageState extends State<DrillPage> {
   List<Widget> _body(ColorScheme c) {
     final q = question;
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     if (failed) {
@@ -419,13 +419,13 @@ class _DrillPageState extends State<DrillPage> {
                   ' · chance ${(g.chance * 100).toStringAsFixed(1)}%'
                   ' · ${g.bits.toStringAsFixed(2)} bits'
                   ' · adds ${g.share.toStringAsFixed(2)}',
-                  style: const TextStyle(fontSize: 11),
+                  style: const TextStyle(fontSize: captionSize),
                 ),
                 Text(
                   '$words${g.words.length > 4 ? ', …' : ''}'
                   '${g.holdsAnswer ? '   ← the answer was here' : ''}',
                   style: g.holdsAnswer
-                      ? TextStyle(fontSize: 11, color: c.primary)
+                      ? TextStyle(fontSize: captionSize, color: c.primary)
                       : dim,
                 ),
               ],
@@ -482,7 +482,7 @@ class _DrillPageState extends State<DrillPage> {
                     ? 'best · ${o.skill.round()}'
                     : 'skill ${o.skill.round()}',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: captionSize,
                   fontWeight: isBest ? FontWeight.bold : null,
                   color: isBest ? c.onSecondaryContainer : c.onSurface,
                 ),

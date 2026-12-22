@@ -293,7 +293,7 @@ class TodayPage extends StatelessWidget {
                               date,
                               key: const ValueKey('today-date'),
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: captionSize,
                                 letterSpacing: 1,
                                 color: c.onSurfaceVariant,
                               ),
@@ -316,7 +316,7 @@ class TodayPage extends StatelessWidget {
                           child: Text(
                             'all done · the next dailies open in ${_untilNext()}',
                             key: const ValueKey('today-all-done'),
-                            style: TextStyle(fontSize: 12, color: dim),
+                            style: TextStyle(fontSize: captionSize, color: dim),
                           ),
                         ),
                       ],
@@ -470,7 +470,7 @@ class TodayPage extends StatelessWidget {
                       '${look.verb} ›',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: look.dim),
+                      style: TextStyle(fontSize: captionSize, color: look.dim),
                     ),
                   ),
                 ),
@@ -499,7 +499,7 @@ class TodayPage extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: captionSize,
                           color: look.lost ? heartColor(c) : look.dim,
                           fontWeight: look.lost ? FontWeight.w700 : null,
                         ),
@@ -508,7 +508,10 @@ class TodayPage extends StatelessWidget {
                     if (!look.lost) ...[
                       Text(
                         ' · ',
-                        style: TextStyle(fontSize: 11, color: look.dim),
+                        style: TextStyle(
+                          fontSize: captionSize,
+                          color: look.dim,
+                        ),
                       ),
                       if (r.hinted) ...[
                         TablerIcon('bulb', size: 12, color: yellowOf(c)),
@@ -517,7 +520,10 @@ class TodayPage extends StatelessWidget {
                       TablerIcon('flame', size: 12, color: look.flame),
                       Text(
                         ' ${r.streak}',
-                        style: TextStyle(fontSize: 11, color: look.flame),
+                        style: TextStyle(
+                          fontSize: captionSize,
+                          color: look.flame,
+                        ),
                       ),
                     ],
                   ],
@@ -731,7 +737,10 @@ class TodayPage extends StatelessWidget {
                   color: c.surface,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text('new', style: TextStyle(fontSize: 11)),
+                child: const Text(
+                  'new',
+                  style: TextStyle(fontSize: captionSize),
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -742,9 +751,15 @@ class TodayPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(s.note, style: TextStyle(fontSize: 12, color: dim)),
+              Text(
+                s.note,
+                style: TextStyle(fontSize: captionSize, color: dim),
+              ),
               const SizedBox(height: 8),
-              Text(_verb(s), style: TextStyle(fontSize: 12, color: c.primary)),
+              Text(
+                _verb(s),
+                style: TextStyle(fontSize: captionSize, color: c.primary),
+              ),
             ],
           ),
         ),
@@ -835,7 +850,7 @@ class TodayPage extends StatelessWidget {
               'you skipped the tour, so lexodle starts small: classic now, '
               'the rest a game at a time. each one gets a card here when it '
               'opens.',
-              style: TextStyle(fontSize: 12, height: 1.5, color: soft),
+              style: TextStyle(fontSize: captionSize, height: 1.5, color: soft),
             ),
             const SizedBox(height: 10),
             for (var i = 0; i < lines.length; i++)
@@ -850,7 +865,7 @@ class TodayPage extends StatelessWidget {
                         i == 0
                             ? '${lines[i].$1} game${lines[i].$1 == 1 ? '' : 's'}'
                             : '${lines[i].$1}',
-                        style: TextStyle(fontSize: 12, color: soft),
+                        style: TextStyle(fontSize: captionSize, color: soft),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -858,7 +873,7 @@ class TodayPage extends StatelessWidget {
                       child: Text(
                         lines[i].$2,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: captionSize,
                           fontWeight: FontWeight.w500,
                           color: fg,
                         ),

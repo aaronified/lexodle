@@ -119,7 +119,7 @@ class _CluePageState extends State<CluePage> {
       return [const Caption('could not find a position')];
     }
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     final blind = appState.learnMode == GameMode.blind;

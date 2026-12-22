@@ -122,7 +122,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
               ),
               Text(
                 n == 0 ? '–' : '${(share * 100).round()}%  ($k of $n)',
-                style: TextStyle(fontSize: 12, color: color),
+                style: TextStyle(fontSize: captionSize, color: color),
               ),
             ],
           ),
@@ -148,7 +148,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
     final lang = widget.lang;
     final mode = _mode;
     final dim = TextStyle(
-      fontSize: 12,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     // with no mode picked it is all of them: read from their games together,
@@ -197,11 +197,11 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
                 Expanded(child: Caption(title)),
                 Text(
                   '${h.opportunities[phase] ?? 0} guesses',
-                  style: dim.copyWith(fontSize: 11),
+                  style: dim.copyWith(fontSize: captionSize),
                 ),
               ],
             ),
-            Text(sub, style: dim.copyWith(fontSize: 11)),
+            Text(sub, style: dim.copyWith(fontSize: captionSize)),
             for (final b in Behaviour.values.where((b) => b.phase == phase))
               _behaviour(c, h, b, habit: b == habit),
           ],
@@ -275,7 +275,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
             Text(
               'the means over your last ${t.games} ${mode == null ? '' : '$label '}'
               '${t.games == 1 ? 'game' : 'games'}, up to $styleWindow',
-              style: dim.copyWith(fontSize: 11),
+              style: dim.copyWith(fontSize: captionSize),
             ),
           ],
         ],
@@ -314,7 +314,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
               'locked · a playstyle you have not been yet. it shows once you '
               'are rated it.',
               key: const ValueKey('style-detail'),
-              style: const TextStyle(fontSize: 12, height: 1.4),
+              style: const TextStyle(fontSize: captionSize, height: 1.4),
             )
           else if (_picked case final s?) ...[
             Text(
@@ -325,7 +325,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
                   ? ' (you have been this)'
                   : ' (not yet)'}',
               key: const ValueKey('style-detail'),
-              style: const TextStyle(fontSize: 12, height: 1.4),
+              style: const TextStyle(fontSize: captionSize, height: 1.4),
             ),
             const SizedBox(height: 4),
             Wrap(
@@ -361,7 +361,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
                   : 'tap a style to see what it is. changed '
                         '$changes '
                         '${changes == 1 ? 'time' : 'times'}',
-              style: dim.copyWith(fontSize: 11),
+              style: dim.copyWith(fontSize: captionSize),
             ),
         ],
       ),
@@ -432,7 +432,11 @@ class StatTile extends StatelessWidget {
         measure
             ? Text(
                 label,
-                style: TextStyle(fontSize: 11, letterSpacing: .8, color: color),
+                style: TextStyle(
+                  fontSize: captionSize,
+                  letterSpacing: .8,
+                  color: color,
+                ),
               )
             : Caption(label),
       ],
@@ -557,7 +561,7 @@ class _StyleDot extends StatelessWidget {
                   held || current ? style.name : 'locked',
                   maxLines: 1,
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: captionSize,
                     color: c.onSurface.withValues(alpha: held ? 1 : dimAlpha),
                   ),
                 ),

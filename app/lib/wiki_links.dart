@@ -43,7 +43,7 @@ class WikiLink extends StatelessWidget {
         child: Text(
           '$label ›',
           style: TextStyle(
-            fontSize: 12,
+            fontSize: captionSize,
             color: c.primary,
             decoration: TextDecoration.underline,
             decorationColor: c.primary.withValues(alpha: dimAlpha),

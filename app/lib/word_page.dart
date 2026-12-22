@@ -227,7 +227,7 @@ class _WordPageState extends State<WordPage> {
                         child: Text(
                           'this is a copy of the wiktionary entry from the day it was saved, so it opens without a connection. only listening needs one.',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: captionSize,
                             color: c.onSurface.withValues(alpha: dimAlpha),
                           ),
                         ),

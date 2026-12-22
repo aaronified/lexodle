@@ -147,7 +147,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
     final s = stepAt(step);
     final last = step == n - 1;
     final dim = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
 
@@ -529,7 +529,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
           '${r.guesses.take(h.opensAfter).contains(r.answers[h.board]) ? ' and solved it' : ''}.',
           key: ValueKey('opened-${h.board}'),
           style: TextStyle(
-            fontSize: 12,
+            fontSize: captionSize,
             height: 1.4,
             color: c.onSurface.withValues(alpha: .85),
           ),

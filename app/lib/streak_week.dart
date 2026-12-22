@@ -370,7 +370,7 @@ class _StreakWeekState extends State<StreakWeek>
         Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: captionSize,
             color: c.onSurface.withValues(alpha: dimAlpha),
           ),
         ),
@@ -553,7 +553,7 @@ class _StreakWeekState extends State<StreakWeek>
     Widget dim(String t) => Text(
       t,
       style: TextStyle(
-        fontSize: 11,
+        fontSize: captionSize,
         color: c.onSurface.withValues(alpha: dimAlpha),
       ),
     );
@@ -663,7 +663,7 @@ class _StreakWeekState extends State<StreakWeek>
       children: [
         icon,
         const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 12)),
+        Text(label, style: const TextStyle(fontSize: captionSize)),
       ],
     );
     final legend = Wrap(

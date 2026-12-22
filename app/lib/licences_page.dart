@@ -129,7 +129,7 @@ class _LicencesPageState extends State<LicencesPage> {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final dim = TextStyle(
-      fontSize: 12,
+      fontSize: captionSize,
       height: 1.5,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
@@ -242,7 +242,7 @@ class _LicencesPageState extends State<LicencesPage> {
                     l,
                     key: ValueKey('licences-index-$l'),
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: captionSize,
                       fontWeight: FontWeight.bold,
                       color: l == _bubble
                           ? c.primary
@@ -356,7 +356,7 @@ class _LicenceText extends StatelessWidget {
             for (final t in p.texts) ...[
               SelectableText(
                 t,
-                style: const TextStyle(fontSize: 12, height: 1.5),
+                style: const TextStyle(fontSize: captionSize, height: 1.5),
               ),
               const Divider(height: 32),
             ],

@@ -351,7 +351,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
   /// themes still to come can be looked at, and cannot be played yet.
   List<Widget> _themedChoices(ColorScheme c) {
     final note = TextStyle(
-      fontSize: 11,
+      fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     return [

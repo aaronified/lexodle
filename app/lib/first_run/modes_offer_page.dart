@@ -184,7 +184,7 @@ class ModesOfferPage extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+            style: TextStyle(fontSize: captionSize, color: c.onSurfaceVariant),
           ),
         ),
       ],
@@ -233,7 +233,10 @@ Future<bool?> showSkipModesDialog(BuildContext context) {
                 width: 62,
                 child: Text(
                   i == 0 ? '${gamesToOpen(m)} games' : '${gamesToOpen(m)}',
-                  style: TextStyle(fontSize: 12, color: c.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: captionSize,
+                    color: c.onSurfaceVariant,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),

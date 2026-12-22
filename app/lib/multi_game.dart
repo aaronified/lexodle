@@ -1487,15 +1487,17 @@ class _MultiGamePageState extends State<MultiGamePage>
                             Caption('${g.board + 1}'),
                             const SizedBox(width: 6),
                           ],
-                          HintMiniRow.group(
-                            kind: g.kind,
-                            picks: g.picks,
-                            length: length,
-                            // like a double tap on the board's greens, with
-                            // these added
-                            onDoubleTap: g.kind == HintKind.green
-                                ? () => _lockGreens(g.board, hints: true)
-                                : null,
+                          Flexible(
+                            child: HintMiniRow.group(
+                              kind: g.kind,
+                              picks: g.picks,
+                              length: length,
+                              // like a double tap on the board's greens, with
+                              // these added
+                              onDoubleTap: g.kind == HintKind.green
+                                  ? () => _lockGreens(g.board, hints: true)
+                                  : null,
+                            ),
                           ),
                         ],
                       ),
