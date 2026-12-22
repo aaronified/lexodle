@@ -115,6 +115,23 @@ void main() {
     expect(appState.todaySort, TodaySort.streak);
   });
 
+  testWidgets('at 360 wide the four sort labels fit the control', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _open(tester);
+    final control = tester.getRect(find.byKey(const ValueKey('sort')));
+    for (final s in TodaySort.values) {
+      final label = tester.getRect(find.byKey(ValueKey('sort-${s.name}')));
+      // shown in full: inside the control, scaled down if it had to be
+      expect(label.left, greaterThanOrEqualTo(control.left), reason: s.name);
+      expect(label.right, lessThanOrEqualTo(control.right), reason: s.name);
+      expect(label.center.dy, closeTo(control.center.dy, 2), reason: s.name);
+    }
+  });
+
   testWidgets('the handles show only under my order', (tester) async {
     appState.setTodaySort(TodaySort.status);
     await _open(tester);

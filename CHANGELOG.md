@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Choose your dailies: the four sort names fit one row on a small phone
+  At 360 wide the sort control cut "my order" to "my orde". The segments take less padding, and a label too wide for its segment now shrinks to fit rather than fade (#427).
+
 - Large text: the enter key stays whole, and the slider grows with it
   At a larger text size the enter key read "ente/r" and the create key of diy "crea/te", and the floating bar of the today page cut "free play" in half. A key label now shrinks to fit its key, and the compact slider bar is at least 48 high and grows with the text size (#408).
 
