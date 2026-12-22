@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/diy.dart';
 import 'package:lexodle/page_sheet.dart';
 import 'package:lexodle/app_shell.dart';
 import 'package:lexodle/licences_page.dart';
@@ -204,6 +205,45 @@ void main() {
     await tester.tap(find.text('play'));
     await tester.pumpAndSettle();
     expect(names.stack, ['/', Routes.play]);
+  });
+
+  /// Opens [route] and lets the first frame and its toast draw. It does not
+  /// settle: a toast leaves by itself after a while.
+  Future<void> openFresh(WidgetTester tester, String route) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1700));
+    await tester.pumpWidget(LexodleApp(initialRoute: route));
+    // the word lists are read with real file IO, which fake-async cannot await
+    await tester.runAsync(() => Future.delayed(const Duration(seconds: 2)));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('a link that cannot be opened says why, once, and lands on home '
+      'or the maker', (tester) async {
+    await openFresh(tester, '/puzzle?l=en&m=classic&d=2099-01-01');
+    expect(home(), findsOneWidget);
+    expect(find.text('that puzzle is not out yet'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    await openFresh(tester, '/puzzle?l=en&m=classic&d=nope');
+    expect(home(), findsOneWidget);
+    expect(find.text('that link could not be opened'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    await openFresh(tester, '/diy?l=en&t=99');
+    expect(find.byType(DiyPage), findsOneWidget);
+    expect(find.text('that link could not be opened'), findsOneWidget);
+  });
+
+  testWidgets('a page opened without a query says nothing', (tester) async {
+    await openFresh(tester, Routes.diy);
+    expect(find.byType(DiyPage), findsOneWidget);
+    expect(find.text('that link could not be opened'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await openFresh(tester, '/puzzle');
+    expect(home(), findsOneWidget);
+    expect(find.text('that link could not be opened'), findsNothing);
   });
 
   test('a link opened by the Android app is its fragment', () {

@@ -25,6 +25,15 @@ it to the version.
 - Settings: a disabled switch is faded, not like an off one
   The "true black" switch is greyed out unless the theme is dark, and it looked like any switch that is off. Its track and knob are faded now, in both themes (#405).
 
+- diy: the copy and share labels of "your link" stay on one line
+  On a phone 360 wide the two buttons of the dialog broke their words as "cop/y" and "sha/re". The labels now keep one line and shrink a little when they must (#409).
+
+- diy: the word being typed scrolls above the keyboard
+  On a quartet or a relay race the fourth word could be typed in behind the keyboard. Tapping a word, and each letter typed or erased, now scrolls the word being typed into view above the keyboard. Which word is typed in still changes as it did (#410).
+
+- Links the app cannot open now say why
+  A shared link that could not be opened landed on home or the maker with no word about it. It now shows a note once: "that link could not be opened", or "that puzzle is not out yet" for a daily that is not out yet. A page opened from inside the app says nothing (#429).
+
 - Today: the status of a daily is no longer cut off or split
   On a tile the hint bulb and the streak flame sit on their own line under the state, which now has the card's full width. In the list the state line keeps the bulb and flame together, and the progress reads "2 of 6 tries" (was "tries used"), so it no longer breaks into three lines at 360 wide (#404).
 
