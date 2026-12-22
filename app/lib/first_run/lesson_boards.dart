@@ -146,24 +146,8 @@ class LessonBoard extends StatelessWidget {
             ],
           );
           if (blind) {
-            Widget count(int n, Mark m, String kind) => Container(
-              key: ValueKey('count-$r-$kind'),
-              width: tile,
-              height: tile,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: markColors(c, m).$1,
-                borderRadius: BorderRadius.circular(3),
-              ),
-              child: Text(
-                '$n',
-                style: TextStyle(
-                  fontSize: tile * .5,
-                  fontWeight: FontWeight.bold,
-                  color: markColors(c, m).$2,
-                ),
-              ),
-            );
+            Widget count(int n, Mark m, String kind) =>
+                CountSquare(n, m, key: ValueKey('count-$r-$kind'), size: tile);
             line = Row(
               mainAxisSize: MainAxisSize.min,
               children: [

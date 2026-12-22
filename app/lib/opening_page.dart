@@ -379,10 +379,6 @@ class _OpeningPageState extends State<OpeningPage> {
   double _coverOf(GroupWalk w) =>
       w.groups.take(openingReplyCount).fold<double>(0, (s, g) => s + g.chance);
 
-  /// The colour of one letter of a reply: green right, yellow wrong place, and
-  /// the absent grey.
-  Color _squareOf(ColorScheme c, Mark m) => markColors(c, m).$1;
-
   /// A letter of a word, as a square tile on the tone above the group.
   Widget _tile(BuildContext context, String ch, double size, double font) =>
       Container(
@@ -485,14 +481,7 @@ class _OpeningPageState extends State<OpeningPage> {
       for (var i = 0; i < g.marks.length; i++)
         Padding(
           padding: EdgeInsets.only(left: i == 0 ? 0 : 4),
-          child: Container(
-            width: 18,
-            height: 18,
-            decoration: BoxDecoration(
-              color: _squareOf(c, g.marks[i]),
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
+          child: MarkSquare(g.marks[i], size: 18, radius: 4),
         ),
     ],
   );

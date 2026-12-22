@@ -161,17 +161,9 @@ class HelpCrop extends StatelessWidget {
 
   /// A colour chip and what it says.
   Widget _legend(BuildContext context, Mark m, String text) {
-    final c = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: markColors(c, m).$1,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
+        MarkSquare(m, size: 12, radius: 2),
         const SizedBox(width: 8),
         Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
       ],

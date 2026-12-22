@@ -382,28 +382,11 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
                               Key key,
                               VoidCallback? tap,
                             ) {
-                              final (fill, fg) = markColors(c, mark);
                               return GestureDetector(
                                 key: key,
                                 behavior: HitTestBehavior.opaque,
                                 onTap: tap,
-                                child: Container(
-                                  width: size,
-                                  height: size,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: fill,
-                                    borderRadius: BorderRadius.circular(3),
-                                  ),
-                                  child: Text(
-                                    '$n',
-                                    style: TextStyle(
-                                      fontSize: size * .5,
-                                      fontWeight: FontWeight.bold,
-                                      color: fg,
-                                    ),
-                                  ),
-                                ),
+                                child: CountSquare(n, mark, size: size),
                               );
                             }
 

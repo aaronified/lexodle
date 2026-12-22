@@ -223,14 +223,7 @@ class _SplitPlotState extends State<SplitPlot> {
                   : Row(
                       children: [
                         for (final m in _marksOf(hl)) ...[
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: markColors(c, m).$1,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
+                          MarkSquare(m, size: 12, radius: 2),
                           const SizedBox(width: 2),
                         ],
                         const SizedBox(width: 6),
