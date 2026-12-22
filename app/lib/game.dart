@@ -687,6 +687,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       _earnedHinted = row.hinted;
       final ms = row.ms;
       if (ms != null) _timer.restore(ms);
+      final limit = widget.limit;
+      _timeUp =
+          limit != null && !row.won && ms != null && ms >= limit.inMilliseconds;
       // the time of each step, from the rows kept with the game
       final rows = [...appState.history.guessesOf(row.id)]
         ..sort((x, y) => x.n.compareTo(y.n));
@@ -2394,7 +2397,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     final d = _daily;
     final lang = widget.bank.language.code;
     if (d != null && d.date.isNotEmpty) return dailyLink(lang, mode, d.date);
-    if (widget.replay.isNotEmpty) return null;
+    // a link's guesses are someone else's game; a game played back from the
+    // history is the player's own, but its hints are not kept, so a share of a
+    // hinted one would say none were used
+    if (widget.replay.isNotEmpty && (widget.played?.hinted ?? true))
+      return null;
     final diy = widget.diy;
     if (diy != null) return diy.link;
     if (_noDictionary) return null;

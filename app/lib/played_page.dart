@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
+import 'diy.dart' show DiyPuzzle;
 import 'daily.dart';
 import 'game.dart';
 import 'history.dart';
@@ -17,6 +18,8 @@ Widget? playedGamePage(
   History history,
   GameRow g, {
   required String linkKey,
+  DiyPuzzle? diy,
+  Duration? limit,
 }) {
   try {
     final rows = [...history.guessesOf(g.id)]
@@ -54,6 +57,8 @@ Widget? playedGamePage(
             draw: draw,
             replay: words,
             played: g,
+            diy: diy,
+            limit: limit,
           )
         : GamePage(
             bank: bank,
@@ -71,6 +76,8 @@ Widget? playedGamePage(
             draw: draw,
             replay: words,
             played: g,
+            diy: diy,
+            limit: limit,
           );
   } catch (e) {
     appLog.w('share', 'could not play a game back: ${e.runtimeType}');

@@ -1039,6 +1039,8 @@ class _DiyGateState extends State<DiyGate> {
       length: length,
       tries: p.tries,
       answers: p.words,
+      diy: p,
+      limit: p.limit,
       play: (linkKey) => p.mode.multi
           ? MultiGamePage(
               bank: bank,

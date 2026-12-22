@@ -185,6 +185,8 @@ void main() {
       expect(medals, findsNWidgets(earned));
       expect(find.byKey(const ValueKey('compare')), findsOneWidget);
       expect(find.text('not scored'), findsNothing);
+      // the player's own game can still be sent back
+      expect(find.byKey(const ValueKey('share-result')), findsOneWidget);
       await tester.tap(chip('k3x7'));
       await settle(tester);
       expect(find.textContaining('time '), findsNothing);

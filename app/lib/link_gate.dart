@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
+import 'diy.dart' show DiyPuzzle;
 import 'app_shell.dart' show HomeSwitch;
 import 'daily.dart';
 import 'history.dart';
@@ -46,6 +47,8 @@ Widget? playedBeforePage(
   required int length,
   required int tries,
   required List<String> answers,
+  DiyPuzzle? diy,
+  Duration? limit,
 }) {
   try {
     final g = playedGameOf(
@@ -67,6 +70,8 @@ Widget? playedBeforePage(
         tries: tries,
         answers: answers,
       ),
+      diy: diy,
+      limit: limit,
     );
   } catch (e) {
     appLog.w('share', 'could not open a game played: ${e.runtimeType}');
@@ -77,8 +82,21 @@ Widget? playedBeforePage(
 /// The finished game [g] as the link to [key] opens it: its own page, played
 /// back with the end sheet (and so the senders), or its review when the
 /// history cannot be turned into that page.
-Widget _endedPage(WordBank bank, GameRow g, String key) =>
-    playedGamePage(bank, appState.history, g, linkKey: key) ??
+Widget _endedPage(
+  WordBank bank,
+  GameRow g,
+  String key, {
+  DiyPuzzle? diy,
+  Duration? limit,
+}) =>
+    playedGamePage(
+      bank,
+      appState.history,
+      g,
+      linkKey: key,
+      diy: diy,
+      limit: limit,
+    ) ??
     reviewPageOf(reviewRecordOf(bank, appState.history, g));
 
 /// The page a link to a game that is not a daily opens: the game as it ended
@@ -92,6 +110,8 @@ Widget linkGamePage(
   required int tries,
   required List<String> answers,
   bool shown = false,
+  DiyPuzzle? diy,
+  Duration? limit,
   required Widget Function(String? linkKey) play,
 }) {
   final key = wordsGameKey(
@@ -102,13 +122,15 @@ Widget linkGamePage(
     answers: answers,
   );
   final before =
-      _countedPage(bank, key) ??
+      _countedPage(bank, key, diy: diy, limit: limit) ??
       playedBeforePage(
         bank,
         mode: mode,
         length: length,
         tries: tries,
         answers: answers,
+        diy: diy,
+        limit: limit,
       );
   if (before != null) {
     // (what was left of it, when it was played another way since)
@@ -138,12 +160,17 @@ Widget linkGamePage(
 /// The shared game [key] that counted here, as it ended, from the row kept
 /// with it (a mastermind settles on its own word, so its words do not find it);
 /// null when it did not count, or its row is gone.
-Widget? _countedPage(WordBank bank, String key) {
+Widget? _countedPage(
+  WordBank bank,
+  String key, {
+  DiyPuzzle? diy,
+  Duration? limit,
+}) {
   try {
     final id = appState.linkGames.counted[key];
     final g = id == null ? null : appState.history.byId(id);
     if (g == null || appState.history.guessesOf(g.id).isEmpty) return null;
-    return _endedPage(bank, g, key);
+    return _endedPage(bank, g, key, diy: diy, limit: limit);
   } catch (e) {
     appLog.w('share', 'could not open a game counted: ${e.runtimeType}');
     return null;
