@@ -117,6 +117,65 @@ void main() {
     expect(find.text('removed from my words'), findsOneWidget);
   });
 
+  testWidgets('a word with a note asks first: keep it keeps it and the note', (
+    tester,
+  ) async {
+    fakeEntry();
+    final lang = await english(tester);
+    await pumpButton(tester, lang);
+    appState.savedWords.add(
+      SavedWord(lang: 'en', word: 'clubs', date: '2026-01-01', note: 'a note'),
+    );
+    appState.notifyListeners();
+    await tester.pump();
+
+    await tapAndWait(tester);
+    expect(find.byKey(const ValueKey('save-word-remove-yes')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('save-word-remove-no')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(appState.isWordSaved('en', 'clubs'), isTrue);
+    expect(appState.savedWords.find('en', 'clubs')?.note, 'a note');
+  });
+
+  testWidgets('a word with a note is removed only on remove it', (
+    tester,
+  ) async {
+    fakeEntry();
+    final lang = await english(tester);
+    await pumpButton(tester, lang);
+    appState.savedWords.add(
+      SavedWord(lang: 'en', word: 'clubs', date: '2026-01-01', note: 'a note'),
+    );
+    appState.notifyListeners();
+    await tester.pump();
+
+    await tapAndWait(tester);
+    await tester.tap(find.byKey(const ValueKey('save-word-remove-yes')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(appState.isWordSaved('en', 'clubs'), isFalse);
+    expect(find.text('removed from my words'), findsOneWidget);
+  });
+
+  testWidgets('a word without a note is removed at once, no question', (
+    tester,
+  ) async {
+    fakeEntry();
+    final lang = await english(tester);
+    await pumpButton(tester, lang);
+    appState.savedWords.add(
+      SavedWord(lang: 'en', word: 'clubs', date: '2026-01-01'),
+    );
+    appState.notifyListeners();
+    await tester.pump();
+
+    await tapAndWait(tester);
+
+    expect(find.byKey(const ValueKey('save-word-remove-yes')), findsNothing);
+    expect(appState.isWordSaved('en', 'clubs'), isFalse);
+  });
+
   testWidgets('a failing lookup still saves the word, with no entry', (
     tester,
   ) async {

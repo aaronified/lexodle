@@ -118,6 +118,13 @@ String routeOf(String? raw) {
   return uri.hasScheme ? '/' : raw ?? '/';
 }
 
+/// The page a link the app cannot open lands on: [screen], with a note that
+/// the link could not be opened when the link had a query (a page opened from
+/// inside the app has none).
+Widget _linkFallback(Uri uri, Widget screen) => uri.query.isEmpty
+    ? screen
+    : LinkNote(text: 'that link could not be opened', child: screen);
+
 /// The page of a daily of [dailyMode] in [bank]'s language: today's, or the
 /// day [day] names (played as practice, as an ordinary game after its day, or
 /// played back from the history).
@@ -228,7 +235,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       final diy = DiyPuzzle.parse(diyUri);
       return page(
         diy == null
-            ? const DiyPage()
+            ? _linkFallback(diyUri, const DiyPage())
             : DiyGate(
                 puzzle: diy,
                 sender: LinkSender.parse(diyUri.queryParameters),
@@ -242,7 +249,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       final sender = LinkSender.parse(uri.queryParameters);
       return page(
         puzzle == null
-            ? const HomeSwitch()
+            ? _linkFallback(uri, const HomeSwitch())
             : puzzle.isDaily
             ? DailyLinkGate(puzzle: puzzle, sender: sender)
             : PuzzleGate(puzzle: puzzle, sender: sender),

@@ -126,8 +126,28 @@ void main() {
       appState.savedWords.find('en', 'clubs')?.info,
       isNotNull,
     ); // the hint no longer asks for a tap on a bookmark already filled
-    expect(find.text(collectedCaption(false)), findsNothing);
-    expect(find.text(collectedCaption(true)), findsOneWidget);
+    expect(find.text(collectedCaption(false, false)), findsNothing);
+    expect(find.text(collectedCaption(true, true)), findsOneWidget);
+  });
+
+  testWidgets('saved without an entry: the caption says no meaning was kept', (
+    tester,
+  ) async {
+    failingLookup();
+    appState.savedWords.add(
+      SavedWord(lang: 'en', word: 'clubs', date: '2026-01-01'),
+    );
+    await pumpPage(tester);
+    await settle(tester);
+
+    expect(find.text(collectedCaption(true, false)), findsOneWidget);
+    expect(find.textContaining('a copy is kept'), findsNothing);
+    expect(
+      find.text(
+        'collected · no meaning was kept yet: the entry is looked up as you read it. tap the bookmark to remove it.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a failed lookup can be tried again', (tester) async {

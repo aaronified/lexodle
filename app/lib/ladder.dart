@@ -65,17 +65,17 @@ const ladder = <LadderStep>[
     card: false,
   ),
   LadderStep(
-    1,
+    0,
     StepKind.feature,
-    'lex and hints',
-    'lex, and a hint for a lex',
+    'how to play',
+    'how to play each mode, in you, then in learn',
     card: false,
   ),
   LadderStep(
     1,
     StepKind.feature,
-    'how to play',
-    'how to play each mode, in you, then in learn',
+    'lex and hints',
+    'lex, and a hint for a lex',
     card: false,
   ),
   LadderStep(

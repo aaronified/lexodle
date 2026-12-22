@@ -65,6 +65,10 @@ void main() {
   testWidgets('a double tap on the guesses locks the greens, the gaps between '
       'the rows and the tiles too', (tester) async {
     await loadBank(tester);
+    // tall enough that the board never scrolls to the row being typed, so the
+    // places measured below stay put
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     appState.setup(lang: 'en', length: 5, mode: GameMode.classic);
     await tester.pumpWidget(
       MaterialApp(
@@ -114,6 +118,10 @@ void main() {
 
   testWidgets('on a quartet the gaps of a board count too', (tester) async {
     await loadBank(tester);
+    // tall enough that the board never scrolls to the row being typed, so the
+    // places measured below stay put
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     appState.setup(lang: 'en', length: 5, mode: GameMode.quartet);
     await tester.pumpWidget(
       MaterialApp(

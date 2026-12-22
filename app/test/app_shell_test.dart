@@ -141,4 +141,24 @@ void main() {
     expect(t.thumbColor!.resolve({WidgetState.selected}), c.onSecondary);
     expect(t.thumbColor!.resolve({}), c.onSurfaceVariant);
   });
+
+  testWidgets('a disabled switch is faded, unlike an enabled off one', (
+    tester,
+  ) async {
+    for (final b in [Brightness.light, Brightness.dark]) {
+      final t = buildTheme(b).switchTheme;
+      final c = buildTheme(b).colorScheme;
+      const disabled = {WidgetState.disabled};
+      expect(
+        t.trackColor!.resolve(disabled),
+        c.onSurface.withValues(alpha: 0.12),
+      );
+      expect(
+        t.thumbColor!.resolve(disabled),
+        c.onSurface.withValues(alpha: 0.38),
+      );
+      expect(t.trackColor!.resolve(disabled), isNot(t.trackColor!.resolve({})));
+      expect(t.thumbColor!.resolve(disabled), isNot(t.thumbColor!.resolve({})));
+    }
+  });
 }

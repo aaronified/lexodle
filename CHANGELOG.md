@@ -7,6 +7,36 @@ it to the version.
 
 ## Unreleased
 
+- Game: the board follows the row being typed
+  On a phone the last rows could sit under the tries left, the tips and the hint pill, so a guess was typed almost blind. After a guess, a letter or a change in those lines the board now scrolls just enough to show the row, in every mode, the quartet, the relay race and the first game too. Scrolling by hand still works.
+
+- Game: the way back to the keyboard stays on screen with the hints open
+  The hint tray was taller than its room on a phone, and "back to the keyboard" was below the screen. The hints now scroll and the link stays at the foot.
+
+- Share: a game is shared only once its scores are worked out
+  Shared right after the last guess, the text could carry half-worked-out skill and no risk. Share now says the skill is still being worked out until it is ready.
+
+- Restore preview: achievements are counted in levels, as the file holds them
+  The preview of a backup said "achievements" in two ways: the file counted each achievement once, and the save counted the levels of the current language only. Both now count levels over the whole save, every language, so an achievement earned twice is two ("2 levels", "1 level") (#418).
+
+- Mode settings: a quartet and a relay race say the tries they add
+  The summary of their tries under the grid now shows the extra tries ("+3 tries" for a quartet, "+4 tries" for a relay race), as the game adds them. Classic shows none (#416).
+
+- Settings: a disabled switch is faded, not like an off one
+  The "true black" switch is greyed out unless the theme is dark, and it looked like any switch that is off. Its track and knob are faded now, in both themes (#405).
+
+- diy: the copy and share labels of "your link" stay on one line
+  On a phone 360 wide the two buttons of the dialog broke their words as "cop/y" and "sha/re". The labels now keep one line and shrink a little when they must (#409).
+
+- diy: the word being typed scrolls above the keyboard
+  On a quartet or a relay race the fourth word could be typed in behind the keyboard. Tapping a word, and each letter typed or erased, now scrolls the word being typed into view above the keyboard. Which word is typed in still changes as it did (#410).
+
+- Links the app cannot open now say why
+  A shared link that could not be opened landed on home or the maker with no word about it. It now shows a note once: "that link could not be opened", or "that puzzle is not out yet" for a daily that is not out yet. A page opened from inside the app says nothing (#429).
+
+- Solver: a word has one "left" figure, on its chip and on its card
+  The card under the chips averaged over equally likely words, while the chips weigh each word by how often the game picks it, so the same guess read two ways (rates: 252.2 on the chip, 291.0 on the card). Cards and chips now use the weighted figure, in the classic, blind and quartet or relay solvers, with one or two tries left too. Which guesses are recommended, and their order, stay as they were (#421).
+
 - Today: the status of a daily is no longer cut off or split
   On a tile the hint bulb and the streak flame sit on their own line under the state, which now has the card's full width. In the list the state line keeps the bulb and flame together, and the progress reads "2 of 6 tries" (was "tries used"), so it no longer breaks into three lines at 360 wide (#404).
 
@@ -15,6 +45,30 @@ it to the version.
 
 - Today: the count says "solved today", not "done today"
   "1 of 4 dailies solved today" counts only the dailies solved, as before; a missed one is not counted (#403).
+
+- Gateway: "you · learn" and "how to play classic" no longer run together
+  On the gateway screen the two parts sat in a row with no space between them. They now sit across the full width, and wrap onto two lines when the phone is too narrow (#428).
+
+- You: how to play classic shows from the first game
+  The row "how to play classic" in you was held back until one game was counted, but the screen after the tutorial already tells you to open you and tap it. It now shows with no game played; the learn tab still takes it over once a second mode opens (#414).
+
+- Modes offer: a mode's description wraps to two lines
+  The rows of the modes offer cut the descriptions off after one line ("right places lock · b..."). A description now wraps to a second line, and each row is at least its height, with a little padding, so a longer one grows the row (#413).
+
+- First game: skip tutorial no longer says you won
+  Skipping the tutorial is not a win any more: the next screen no longer says "you won your first game". The hint line counts the free hints you have left, so it no longer says the first is free once it is used (#412).
+
+- A word saved without its entry no longer says a copy is kept
+  Its page and its collected caption say that no meaning was kept yet. The footnote about a copy of the Wiktionary entry only shows when an entry is kept.
+
+- Saved words: removing a word that has a note asks first
+  The bookmark used to remove a saved word at once, note and all. Now a word with a note of yours asks "remove it" or "keep it" first; a word without a note is removed at once, as before.
+
+- Achievements: the header says win streak and best run
+  The streak and the best in the strip at the top of the achievements count consecutive wins, not the daily streak, so they are named so.
+
+- Achievements: words no longer break in the middle at large text
+  At large and huge text a name could print as "firs / t / ligh / t": the count and date now go under the card, the medal under the name where there is no room, and a long word is drawn a little smaller. The log's column headings are as wide as their words, so "times" is whole on every screen.
 
 - Game: the bookmark stays at the right while a word's meaning loads
   While the end sheet was still asking Wiktionary (or had no entry, or could not reach it) the bookmark beside the answer sat in the middle of the row, and jumped to the right when the entry came.

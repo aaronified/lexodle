@@ -284,6 +284,39 @@ const holdDuration = Duration(milliseconds: 700);
 const holdSlop = 24.0;
 const armDuration = Duration(seconds: 4);
 
+/// The tray of hints in place of the keyboard: [children] scroll where they do
+/// not all fit, and the way back to the keyboard stays at its foot.
+class HintTray extends StatelessWidget {
+  const HintTray({super.key, required this.children, required this.onBack});
+  final List<Widget> children;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextButton(
+          onPressed: onBack,
+          child: const Text('back to the keyboard'),
+        ),
+      ],
+    ),
+  );
+}
+
 /// One row of the hint tray. Bought by holding until the ring around its price
 /// is full (the row fills along with it); a tap too short says so in the row,
 /// never in a toast that would cover the board (issue #305). For

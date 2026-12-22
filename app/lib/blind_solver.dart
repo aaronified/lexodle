@@ -83,15 +83,9 @@ Future<Recommendation?> blindRecommend(
   for (final w in eligible) {
     total += weightOf(w);
   }
-  final n = eligible.length;
-  // the sum of the squared sizes of the groups [g] makes, over n
-  double expected(String g) {
-    final sizes = <int, int>{};
-    for (final w in eligible) {
-      sizes.update(blindCode(w, g), (v) => v + 1, ifAbsent: () => 1);
-    }
-    return sizes.values.fold<int>(0, (a, s) => a + s * s) / n;
-  }
+  // the words expected to be left after [g], as the other picks are scored
+  double expected(String g) =>
+      expectedPool(eligible, g, weights: weights, blind: true);
 
   if (triesLeft <= 1) {
     var pick = eligible.first;
@@ -500,12 +494,15 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
 
   (List<(int, int)>, double) _split(String word) =>
       _splits.putIfAbsent(word, () {
-        final groups = blindGroups(eligible, word);
-        var sq = 0;
-        for (final g in groups) {
-          sq += g.$2 * g.$2;
-        }
-        return (groups, eligible.isEmpty ? 0.0 : sq / eligible.length);
+        final average = eligible.isEmpty
+            ? 0.0
+            : expectedPool(
+                eligible,
+                word,
+                weights: widget.bank.law(length, appState.draw),
+                blind: true,
+              );
+        return (blindGroups(eligible, word), average);
       });
 
   String _label(int code) {
