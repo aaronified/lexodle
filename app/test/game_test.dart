@@ -243,6 +243,11 @@ void main() {
     expect(find.text('working it out…'), findsNothing);
     expect(find.text('top risk'), findsOneWidget);
     expect(find.text('luckiest'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('gain-0')),
+      -100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const ValueKey('gain-0')), findsOneWidget);
 
     // browse one by one: next, then back with the arrow key
