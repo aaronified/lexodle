@@ -58,6 +58,15 @@ void main() {
     expect(row('how-to-play'), findsNothing);
   });
 
+  testWidgets('how to play classic is in you from the first game', (
+    tester,
+  ) async {
+    player(played: 0, veteran: false);
+    await show(tester);
+    expect(row('how-to-play'), findsOneWidget);
+    expect(find.text('how to play classic'), findsOneWidget);
+  });
+
   testWidgets('the player is the hero of the page, with no games yet', (
     tester,
   ) async {

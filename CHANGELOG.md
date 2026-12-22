@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- You: how to play classic shows from the first game
+  The row "how to play classic" in you was held back until one game was counted, but the screen after the tutorial already tells you to open you and tap it. It now shows with no game played; the learn tab still takes it over once a second mode opens (#414).
+
 - Modes offer: a mode's description wraps to two lines
   The rows of the modes offer cut the descriptions off after one line ("right places lock · b..."). A description now wraps to a second line, and each row is at least its height, with a little padding, so a longer one grows the row (#413).
 
