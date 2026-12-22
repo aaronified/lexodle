@@ -20,9 +20,10 @@ import 'words.dart';
 /// from the history, and starts nothing. The first time, it is played: today's
 /// daily as the receiver's own daily, scored; a daily of an earlier day as an
 /// ordinary free game, scored (statistics, achievements and lex) but not that
-/// day's daily (no streak, no daily record); any other game as practice, as a
-/// link always was. The sender is kept with
-/// the game, and shown on its page.
+/// day's daily (no streak, no daily record); any other game, drawn at random or
+/// made by someone, as an ordinary free game too. A puzzle made on this phone,
+/// and a link that shows someone's own guesses, are not scored. The sender is
+/// kept with the game, and shown on its page.
 
 /// Keeps [sender] (when the link named one) as a sender of the game [key].
 void keepSender(String key, LinkSender? sender) {
@@ -56,6 +57,75 @@ Widget? playedBeforePage(
     return reviewPageOf(reviewRecordOf(bank, appState.history, g));
   } catch (e) {
     appLog.w('share', 'could not open a game played: ${e.runtimeType}');
+    return null;
+  }
+}
+
+/// The page a link to a game that is not a daily opens: the game as it ended
+/// when it was played here, or else what [play] makes. [play] is given the
+/// identity the game is kept and counted under, or null for a game that is not
+/// scored: a puzzle made here, or one opened with guesses in it ([shown]).
+Widget linkGamePage(
+  WordBank bank, {
+  required GameMode mode,
+  required int length,
+  required int tries,
+  required List<String> answers,
+  bool shown = false,
+  required Widget Function(String? linkKey) play,
+}) {
+  final key = wordsGameKey(
+    bank.language.code,
+    mode,
+    length: length,
+    tries: tries,
+    answers: answers,
+  );
+  final before =
+      _countedPage(bank, key) ??
+      playedBeforePage(
+        bank,
+        mode: mode,
+        length: length,
+        tries: tries,
+        answers: answers,
+      );
+  if (before != null) {
+    // (what was left of it, when it was played another way since)
+    appState.clearProgress('f|$key');
+    return PlayedBefore(child: before);
+  }
+  if (shown || appState.linkGames.made.contains(key)) return play(null);
+  // a game played here that has no guess to show (its time ran out) is over too
+  if (!appState.linkGames.counted.containsKey(key) &&
+      playedGameOf(
+            appState.history,
+            lang: bank.language.code,
+            mode: mode,
+            length: length,
+            tries: tries,
+            answers: answers,
+          ) !=
+          null) {
+    appState.countLinkGame(key, null);
+  }
+  final page = play(key);
+  return appState.linkGames.counted.containsKey(key)
+      ? PlayedBefore(child: page)
+      : page;
+}
+
+/// The review of the shared game [key] that counted here, from the row kept
+/// with it (a mastermind settles on its own word, so its words do not find it);
+/// null when it did not count, or its row is gone.
+Widget? _countedPage(WordBank bank, String key) {
+  try {
+    final id = appState.linkGames.counted[key];
+    final g = id == null ? null : appState.history.byId(id);
+    if (g == null || appState.history.guessesOf(g.id).isEmpty) return null;
+    return reviewPageOf(reviewRecordOf(bank, appState.history, g));
+  } catch (e) {
+    appLog.w('share', 'could not open a game counted: ${e.runtimeType}');
     return null;
   }
 }
@@ -149,7 +219,11 @@ class _DailyLinkGateState extends State<DailyLinkGate> {
         // the played day when the game it opened ends)
         final lang = bank.language.code;
         final day = _day ??= dailyLinkDay(lang, p.mode, p.date);
-        final played = _played ??= keptDailyDay(lang, p.mode, p.date) != null;
+        final played = _played ??=
+            keptDailyDay(lang, p.mode, p.date) != null ||
+            appState.linkGames.counted.containsKey(
+              dailyGameKey(lang, p.mode, p.date),
+            );
         if (day == null) return const HomeSwitch();
         final page = dailyPage(bank, p.mode, day);
         return played ? PlayedBefore(child: page) : page;

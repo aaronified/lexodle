@@ -88,9 +88,11 @@ language until one matches; a hash is a disguise, not a secret.
 Opening a link:
 
 - **today's daily** opens as your own daily, scored as if you had opened it from today;
-- **a daily of an earlier day** plays as an ordinary game, as practice: it is not that day's daily
-  (no streak, daily score, statistics or achievements), and it is listed in the history *not scored*;
-- **any other game** plays as practice, as before;
+- **a daily of an earlier day** plays as an ordinary game: it counts in the statistics, the achievements
+  and the lex, but it is not that day's daily (no streak and no daily score);
+- **any other game**, drawn at random or made by someone, plays as an ordinary game and counts too,
+  once on a phone; left half played, it comes back as it was. A puzzle you made yourself is not
+  scored on your own phone;
 - **a game already played on this phone** (the same daily, or the same words in the same mode,
   length and tries) starts nothing and counts nothing again, however often the link is opened: it
   opens that game as it ended, from the history.
@@ -98,6 +100,6 @@ Opening a link:
 Who sent it shows under the bar of the game: each sender with their initial in their colour, their
 name and the try they finished on (✕ when they did not solve it). The senders are kept on the phone
 for 30 days, one per id, not backed up and never logged. An older link with the guesses in plain
-(`g=crane.slate`, as the history's link button still copies) opens already played, as before. A
+(`g=crane.slate`, as the history's link button still copies) opens already played, and is not scored. A
 link with a damaged hash, a day still to come, or a language or mode the app does not know, opens
 the home page instead. On Android the link opens the app itself; elsewhere it opens the web app.

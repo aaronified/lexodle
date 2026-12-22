@@ -54,7 +54,7 @@ the language offers and at every tries level of the difficulty grid (8, 6, 4 and
 bronze 1, silver 2, gold 3, platinum 5 at the least. A level that is hard to reach pays more: the lex of a level follows how rarely it is hit (about a quarter of the games it takes to hit it, measured over about 330 real games; never less than the medal, never more than 20, never less than the level below). Streaks pay 5, 15, 20 and 25 for their four levels, and a run that reaches the top level starts again for the achievements (the streak you see is not touched), so a long streak can earn them again. Then blind and quartet pay double, relay one and a half, and a one-time achievement pays its own lex (the most difficult pay the most). Only the highest level a game earns pays, an achievement
 pays once a day in each language (one that reaches a higher level the same day pays the balance: its
 medal's value less what it already paid that day), and a game in which a hint was used pays nothing
-(your streaks are untouched). The balance holds at most 250 lex: what would go past it is not paid. A made or linked puzzle is not scored, so it pays no lex. A **lex
+(your streaks are untouched). The balance holds at most 250 lex: what would go past it is not paid. A puzzle you made yourself is not scored, so it pays no lex; one opened from a link pays as any game does, once. A **lex
 chip** at the top right of the page shows your balance; tap it for a dropdown with the total earned
 and this rule. You see lex after your first game. The game summary folds what a game earned into one row, the lex, how many medals and their icons
 (*+7 lex · 5 medals*); a tap opens the list, and a tap again folds it. In the list, it says why an earned achievement

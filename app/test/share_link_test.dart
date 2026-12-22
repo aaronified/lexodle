@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/backup.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/diy.dart';
 import 'package:lexodle/game.dart';
+import 'package:lexodle/equations.dart';
+import 'package:lexodle/geography.dart';
+import 'package:lexodle/history.dart';
 import 'package:lexodle/lex.dart';
 import 'package:lexodle/link_gate.dart';
+import 'package:lexodle/logic.dart' show evaluate;
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
+import 'package:lexodle/multi_review.dart';
 import 'package:lexodle/puzzle.dart';
 import 'package:lexodle/review.dart';
 import 'package:lexodle/routes.dart';
@@ -256,7 +262,7 @@ void main() {
         expect(find.byType(ReviewPage), findsOneWidget);
         expect(appState.history.games, hasLength(1));
       }
-      expect(appState.stats.played, 0);
+      expect(appState.stats.played, 1);
     });
 
     testWidgets('a made puzzle is played once too', (tester) async {
@@ -435,6 +441,338 @@ void main() {
         expect(appState.history.games, hasLength(first.length));
         noDaily(GameMode.lockdown, date);
       }
+    });
+
+    Future<WordBank> bankOf(WidgetTester tester, GameMode mode) async =>
+        (await tester.runAsync(() async {
+          final en = (await WordBank.languages()).firstWhere(
+            (l) => l.code == 'en',
+          );
+          return mode == GameMode.equations
+              ? Equations.load(en)
+              : mode == GameMode.themed
+              ? Geography.load(en)
+              : WordBank.load(en);
+        }))!;
+
+    /// Lets the background analysis end, so that the game is recorded.
+    Future<void> settle(WidgetTester tester) async {
+      await tester.runAsync(() => Future.delayed(const Duration(seconds: 1)));
+      await tester.pumpAndSettle();
+    }
+
+    /// The link to a random game or a made puzzle of [mode], and its words.
+    (String, List<String>) sharedGame(
+      WordBank bank,
+      GameMode mode, {
+      required bool made,
+      Duration? limit,
+    }) {
+      final n = mode == GameMode.equations ? 6 : 5;
+      final answers = bank.answers(n).skip(40).take(mode.boards).toList();
+      final tries = mode.multi ? 9 : 6;
+      final link = made
+          ? DiyPuzzle(
+              'en',
+              answers.first,
+              tries,
+              mode: mode,
+              words: answers,
+              hearts: mode == GameMode.lockdown ? 7 : null,
+              limit: limit,
+            ).link
+          : Puzzle.hashed(
+              'en',
+              mode,
+              length: n,
+              tries: tries,
+              answers: answers,
+            ).link;
+      return (routeOf(link), answers);
+    }
+
+    Finder gamePage(GameMode mode) =>
+        find.byType(mode.multi ? MultiGamePage : GamePage);
+
+    for (final made in [false, true]) {
+      for (final mode in GameMode.values) {
+        if (made && !diyApplies(mode)) continue;
+        final what = made ? 'made puzzle' : 'random game';
+        testWidgets('a shared ${mode.name} $what resumes, counts once', (
+          tester,
+        ) async {
+          final bank = await bankOf(tester, mode);
+          await fresh();
+          appState.lex.veteran = true;
+          final (link, answers) = sharedGame(bank, mode, made: made);
+          final lex = appState.lexBalance;
+          await open(tester, link);
+          expect(gamePage(mode), findsOneWidget);
+          final wrong = bank
+              .answers(answers.first.length)
+              .firstWhere((w) => !answers.contains(w));
+          await play(tester, wrong);
+          // left half played: kept, and it comes back as it was
+          expect(appState.progress.keys.single, startsWith('f|w|en|'));
+          expect(appState.progress.toString(), isNot(contains(answers.first)));
+          expect(SolverGate.inPlay(), {wrong});
+          await tester.pumpWidget(const SizedBox());
+          await appState.load();
+          await open(tester, link);
+          if (mode == GameMode.mastermind) {
+            // (it settles on its own word: what is left is guessed in turn)
+            for (var i = 0; i < 60 && appState.history.games.isEmpty; i++) {
+              final m = appState.progress.values.single;
+              final row = bank.answers(5).firstWhere((w) {
+                final gs = m['g'] as List, ms = m['m'] as List;
+                for (var k = 0; k < gs.length; k++) {
+                  if (gs[k] == w) return false;
+                  final r = evaluate(w, gs[k] as String, plain: true);
+                  for (var j = 0; j < 5; j++) {
+                    if (r[j].index != (ms[k] as List)[j]) return false;
+                  }
+                }
+                return true;
+              });
+              await play(tester, row);
+              await settle(tester);
+            }
+          } else {
+            for (final a in answers) {
+              await play(tester, a);
+            }
+          }
+          await settle(tester);
+          expect(find.text('not scored'), findsNothing);
+          expect(find.text('replay'), findsNothing);
+          expect(find.byKey(const ValueKey('next-daily')), findsNothing);
+          final g = appState.history.scoredGames.single;
+          expect((g.mode, g.won, g.daily, g.past), (mode, true, '', false));
+          expect(appState.history.guessesOf(g.id).first.word, wrong);
+          expect(appState.stats.played, 1);
+          expect(appState.unlockedCount, greaterThan(0));
+          expect(appState.lexBalance, greaterThan(lex));
+          expect(appState.dailyLogOf('en', mode), isEmpty);
+          expect(appState.daily, isEmpty);
+          expect(appState.progress, isEmpty);
+          // opened again, also after a restart: how it went
+          await tester.pumpWidget(const SizedBox());
+          await appState.load();
+          await open(tester, link);
+          expect(gamePage(mode), findsNothing);
+          expect(
+            find.byType(mode.multi ? MultiReviewPage : ReviewPage),
+            findsOneWidget,
+          );
+          expect(appState.history.games, hasLength(1));
+          expect(appState.stats.played, 1);
+        });
+      }
+    }
+
+    testWidgets('left before the last guess was recorded, it counts once', (
+      tester,
+    ) async {
+      for (final mode in [GameMode.classic, GameMode.quartet]) {
+        final bank = await bankOf(tester, mode);
+        await fresh();
+        final (link, answers) = sharedGame(bank, mode, made: false);
+        // as the page keeps it when it is closed while skill is worked out
+        appState.saveProgress(
+          'f|${wordsGameKey('en', mode, length: 5, tries: mode.multi ? 9 : 6, answers: answers)}',
+          {'g': answers},
+          ms: 4000,
+        );
+        await open(tester, link);
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+        expect(appState.stats.played, 1);
+        expect(appState.history.games.single.won, isTrue);
+        expect(appState.progress, isEmpty);
+        await open(tester, link);
+        expect(gamePage(mode), findsNothing);
+        expect(appState.stats.played, 1);
+      }
+    });
+
+    testWidgets('a shared lockdown lost before any guess is over for good', (
+      tester,
+    ) async {
+      final bank = await bankOf(tester, GameMode.lockdown);
+      await fresh();
+      final (link, answers) = sharedGame(bank, GameMode.lockdown, made: true);
+      await open(tester, link);
+      for (var i = 0; i < 7; i++) {
+        for (final ch in 'zzzzz'.split('')) {
+          await tester.sendKeyEvent(_key(ch), character: ch);
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump(const Duration(seconds: 1));
+        for (var k = 0; k < 5; k++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+        }
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(appState.stats.played, 1);
+      // (nor when what was kept of its play is gone)
+      for (final gone in [false, true]) {
+        if (gone) appState.progress = {};
+        await open(tester, link);
+        expect(find.text('the word was ${answers.first}'), findsOneWidget);
+        await play(tester, answers.first);
+        expect(appState.stats.played, 1);
+        expect(appState.history.games, isEmpty);
+      }
+    });
+
+    for (final mode in [GameMode.classic, GameMode.quartet]) {
+      testWidgets('a made ${mode.name} out of time with no guess counts once', (
+        tester,
+      ) async {
+        final bank = await bankOf(tester, mode);
+        await fresh();
+        const limit = Duration(minutes: 1);
+        final (link, answers) = sharedGame(
+          bank,
+          mode,
+          made: true,
+          limit: limit,
+        );
+        appState.saveProgress(
+          'f|${wordsGameKey('en', mode, length: 5, tries: mode.multi ? 9 : 6, answers: answers)}',
+          {'g': <String>[]},
+          ms: 61000,
+        );
+        for (var i = 0; i < 2; i++) {
+          await open(tester, link);
+          expect(tester.takeException(), isNull);
+          expect(find.text('time is up'), findsOneWidget);
+          for (final a in answers) {
+            await play(tester, a);
+          }
+          expect(appState.stats.played, 1);
+          expect(appState.stats.wins, 0);
+          expect(appState.history.games, isEmpty);
+        }
+        // the history can be backed up and read
+        expect(parseBackup(backupToText(appState)).linkGames!.counted, {
+          ...appState.linkGames.counted,
+        });
+      });
+    }
+
+    testWidgets('its row gone, or a backup restored: it never counts again', (
+      tester,
+    ) async {
+      final bank = await bankOf(tester, GameMode.classic);
+      await fresh();
+      final before = parseBackup(backupToText(appState));
+      final (link, answers) = sharedGame(bank, GameMode.classic, made: false);
+      await open(tester, link);
+      await play(tester, answers.single);
+      expect(appState.stats.played, 1);
+      final after = parseBackup(backupToText(appState));
+      void restore(Backup b) => appState.restore(
+        settings: b.settings,
+        stats: b.stats,
+        ach: b.achievements,
+        languages: b.languages,
+        history: b.history,
+        collected: b.collected,
+        lex: b.lex,
+        linkGames: b.linkGames,
+      );
+      // a backup from before the game
+      restore(before);
+      expect(appState.stats.played, 0);
+      await open(tester, link);
+      expect(find.text('the word was ${answers.single}'), findsOneWidget);
+      await play(tester, answers.single);
+      expect(appState.stats.played, 0);
+      expect(appState.history.games, isEmpty);
+      // a new phone, with the backup from after it
+      await fresh();
+      expect(appState.linkGames.counted, isEmpty);
+      restore(after);
+      appState.history = History();
+      await open(tester, link);
+      await play(tester, answers.single);
+      expect(appState.stats.played, 1);
+      restore(after);
+      await open(tester, link);
+      expect(find.byType(ReviewPage), findsOneWidget);
+      expect(appState.stats.played, 1);
+    });
+
+    testWidgets('the same link open twice counts once', (tester) async {
+      final bank = await bankOf(tester, GameMode.classic);
+      await fresh();
+      final (link, answers) = sharedGame(bank, GameMode.classic, made: false);
+      await open(tester, link);
+      final nav = tester.state<NavigatorState>(find.byType(Navigator));
+      nav.pushNamed(link);
+      await tester.pump();
+      await settle(tester);
+      await play(tester, answers.single);
+      expect(appState.stats.played, 1);
+      nav.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(GamePage), findsOneWidget);
+      await tester.tapAt(const Offset(200, 300));
+      await play(tester, answers.single);
+      expect(appState.stats.played, 1);
+      expect(appState.history.games, hasLength(1));
+      expect(appState.progress, isEmpty);
+    });
+
+    testWidgets('the sender\'s own game opens as already played', (
+      tester,
+    ) async {
+      final bank = await bankOf(tester, GameMode.classic);
+      await fresh();
+      final (link, answers) = sharedGame(bank, GameMode.classic, made: false);
+      appState.recordHistory(
+        lang: 'en',
+        mode: GameMode.classic,
+        length: 5,
+        tries: 6,
+        pool: 100,
+        answers: answers,
+        won: true,
+        guesses: [
+          GuessRow(game: 0, n: 0, word: answers.single, skill: 1, luck: 0),
+        ],
+      );
+      await open(tester, link);
+      expect(find.byType(ReviewPage), findsOneWidget);
+      expect(appState.stats.played, 0);
+      expect(appState.history.games, hasLength(1));
+    });
+
+    testWidgets('a puzzle made on this phone is not scored on it', (
+      tester,
+    ) async {
+      final bank = await bankOf(tester, GameMode.classic);
+      await fresh();
+      final (link, answers) = sharedGame(bank, GameMode.classic, made: true);
+      await tester.binding.setSurfaceSize(const Size(420, 1700));
+      await tester.pumpWidget(const MaterialApp(home: DiyPage()));
+      await settle(tester);
+      for (final ch in answers.single.split('')) {
+        await tester.sendKeyEvent(_key(ch), character: ch);
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('diy-make')));
+      await tester.pumpAndSettle();
+      expect(appState.linkGames.made, hasLength(1));
+      await open(tester, link);
+      await play(tester, answers.single);
+      expect(find.text('not scored'), findsOneWidget);
+      expect(appState.stats.played, 0);
+      expect(appState.history.games.single.unscored, isTrue);
+      expect(appState.linkGames.counted, isEmpty);
+      await open(tester, link);
+      expect(find.byType(ReviewPage), findsOneWidget);
     });
 
     testWidgets('a day whose daily was played opens it, and counts nothing', (

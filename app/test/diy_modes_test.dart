@@ -877,7 +877,7 @@ void main() {
       );
       final g = tester.widget<GamePage>(find.byType(GamePage));
       expect((g.limit, g.draw), (const Duration(minutes: 1), Draw.frequency));
-      expect(g.practice, isTrue);
+      expect(g.practice, isFalse);
     });
 
     testWidgets('a quartet opens as a quartet with its tries', (tester) async {

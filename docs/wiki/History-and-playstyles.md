@@ -28,7 +28,7 @@ adds up every mode). It has:
   list), so its words left are those of the review at the end of the game. A game that earned [achievements](Achievements) shows
   a strip of their icons on its row (the first four and how many more), and its review lists them
   under "earned in this game". They are kept with the game (in the backup too); a game from
-  before that was kept shows none. A game played with a hint wears a bulb before its skill, and a practice game (a made puzzle, or one opened from a link) is listed with a "not scored" tag: it counts as no game played and gives no streak, medal, lex or playstyle.
+  before that was kept shows none. A game played with a hint wears a bulb before its skill, and a practice game (a missed day of a daily, or a puzzle you made yourself) is listed with a "not scored" tag: it counts as no game played and gives no streak, medal, lex or playstyle.
 
 ## Playstyles
 
@@ -80,7 +80,7 @@ whole or not at all.
 
 Each game of the list that is not a daily has a small link button: it copies a puzzle link for that
 game, either the puzzle alone (the word hashed, so the link does not give it away) or the puzzle with
-the guesses that were made, in plain, which opens already played. Whoever opens it plays it as
-practice: nothing is saved or counted. A daily is shared from its own end sheet (see [Daily word](Daily-word#sharing-a-game)). A link to a game already in the history opens that game as it ended, and is not played or counted again.
+the guesses that were made, in plain, which opens already played and counts for nothing. Whoever
+opens the puzzle alone plays it as an ordinary game: it counts, once. A daily is shared from its own end sheet (see [Daily word](Daily-word#sharing-a-game)). A link to a game already in the history opens that game as it ended, and is not played or counted again.
 To open a game's review, tap the left of its row.
 

@@ -10,6 +10,7 @@ import 'package:lexodle/multi_game.dart';
 import 'package:lexodle/puzzle.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/share_link.dart';
+import 'package:lexodle/store.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -113,7 +114,7 @@ void main() {
 
     String routeOf(Puzzle p) => p.link.substring(p.link.indexOf('#') + 1);
 
-    testWidgets('a classic puzzle is played as practice, nothing counted', (
+    testWidgets('a classic puzzle is played as an ordinary game, scored', (
       tester,
     ) async {
       final bank = await english(tester);
@@ -141,13 +142,12 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(find.text('solved in 1 of 6'), findsOneWidget);
-      expect(find.text('not scored'), findsOneWidget);
-      // listed in the history, as not scored, and nothing else
-      expect(appState.history.games.single.unscored, isTrue);
-      expect(appState.history.scoredGames, isEmpty);
-      expect(appState.stats.played, 0);
+      expect(find.text('not scored'), findsNothing);
+      // it counts, and is no daily
+      expect(appState.history.scoredGames, hasLength(1));
+      expect(appState.stats.played, 1);
       expect(appState.dailyLogOf('en'), isEmpty);
-      expect(appState.unlockedCount, 0);
+      expect(appState.unlockedCount, greaterThan(0));
     });
 
     testWidgets('the length and the tries are the link\'s', (tester) async {
@@ -186,7 +186,8 @@ void main() {
         ),
       );
       final page = tester.widget<MultiGamePage>(find.byType(MultiGamePage));
-      expect(page.practice, isTrue);
+      expect(page.practice, isFalse);
+      expect(page.linkKey, isNotNull);
       expect(page.daily!.answers, words);
       expect(page.daily!.tries, 9);
     });
@@ -241,6 +242,7 @@ void main() {
     testWidgets('a link with the guesses opens already played', (tester) async {
       final bank = await english(tester);
       final answer = bank.answers(5)[50];
+      appState.stats = Stats();
       await open(
         tester,
         routeOf(

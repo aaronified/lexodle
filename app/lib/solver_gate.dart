@@ -23,8 +23,8 @@ class SolverGate {
   static const message = 'a game in progress has this guess. finish it first.';
 
   /// The guesses of every game on this device that is not finished: the free
-  /// games kept under `p|language|mode|length|tries`, the past days' dailies
-  /// opened from a link under `f|language|date|mode` and the dailies kept
+  /// games kept under `p|language|mode|length|tries`, the games opened
+  /// from a link under `f|` (a past day's daily, or any other shared game) and the dailies kept
   /// under `d|language|date|mode`, from their guesses (`g`), and the daily
   /// entries that have no result yet.
   static Set<String> inPlay() {
