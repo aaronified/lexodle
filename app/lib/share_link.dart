@@ -18,8 +18,9 @@ import 'puzzle.dart';
 /// The link is the sync: nothing goes through a server. On top of the game
 /// (a daily by its date, any other game by its words, hashed) it carries the
 /// sender's name (`by=`, may be left out), a short id made once per install
-/// (`id=`), the avatar colour (`c=`) and the guesses (`r=`, obfuscated so a
-/// chat does not show the answer). None of it is ever logged.
+/// (`id=`), the avatar colour (`c=`), the guesses (`r=`, obfuscated so a
+/// chat does not show the answer) and the tries made after a hint (`x=`).
+/// None of it is ever logged.
 
 /// The longest id; ids are [senderIdLength] letters and digits.
 const senderIdLength = 4;
@@ -46,6 +47,7 @@ class LinkSender {
     required this.id,
     int colour = 0,
     this.guesses = const [],
+    this.hinted = const [],
   }) : name = _clip(name.trim()),
        colour = colour >= 0 && colour < profileColours ? colour : 0;
 
@@ -61,6 +63,11 @@ class LinkSender {
   /// The guesses, in order.
   final List<String> guesses;
 
+  /// The guesses (from 0) made after a hint.
+  final List<int> hinted;
+
+  static final _hintedRe = RegExp(r'^\d{1,2}(\.\d{1,2}){0,99}$');
+
   static String _clip(String n) => n.runes.length > profileNameMax
       ? String.fromCharCodes(n.runes.take(profileNameMax))
       : n;
@@ -72,7 +79,8 @@ class LinkSender {
   String get query =>
       '${name.isEmpty ? '' : 'by=${Uri.encodeQueryComponent(name)}&'}'
       'id=$id&c=$colour'
-      '${guesses.isEmpty ? '' : '&r=${hideGuesses(guesses)}'}';
+      '${guesses.isEmpty ? '' : '&r=${hideGuesses(guesses)}'}'
+      '${hinted.isEmpty ? '' : '&x=${hinted.join('.')}'}';
 
   /// The sender a link's query names, or null when it names none (no id, or a
   /// damaged one). A damaged name, colour or guesses are left out.
@@ -80,7 +88,7 @@ class LinkSender {
     try {
       final id = q['id'];
       if (id == null || !_idRe.hasMatch(id)) return null;
-      final r = q['r'];
+      final r = q['r'], x = q['x'];
       return LinkSender(
         name: q['by'] ?? '',
         id: id,
@@ -88,6 +96,9 @@ class LinkSender {
         guesses: r == null || r.isEmpty
             ? const []
             : (revealGuesses(r) ?? const []),
+        hinted: x == null || !_hintedRe.hasMatch(x)
+            ? const []
+            : [for (final i in x.split('.')) int.parse(i)],
       );
     } catch (e) {
       appLog.w('share', 'could not read a sender: ${e.runtimeType}');
@@ -100,17 +111,19 @@ class LinkSender {
     'id': id,
     'c': colour,
     'g': guesses,
+    if (hinted.isNotEmpty) 'x': hinted,
   };
 
   static LinkSender? fromJson(Object? j) {
     if (j is! Map) return null;
-    final id = j['id'], n = j['n'], c = j['c'], g = j['g'];
+    final id = j['id'], n = j['n'], c = j['c'], g = j['g'], x = j['x'];
     if (id is! String || !_idRe.hasMatch(id)) return null;
     return LinkSender(
       name: n is String ? n : '',
       id: id,
       colour: c is int ? c : 0,
-      guesses: g is List ? [for (final x in g) '$x'] : const [],
+      guesses: g is List ? [for (final w in g) '$w'] : const [],
+      hinted: x is List ? x.whereType<int>().toList() : const [],
     );
   }
 }

@@ -81,15 +81,17 @@ GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
     final plain = bank.language.code == 'en';
     final m = evaluate(answer, word, blind: blind, plain: plain);
     final after = filterEligible(eligible, word, m, blind: blind, plain: plain);
-    final mastermind = g.mode == GameMode.mastermind;
+    // (a free mastermind has no tries to run out of; a daily one has)
+    final limited =
+        g.mode != GameMode.mastermind ||
+        (g.daily.isNotEmpty && g.tries == mastermindDailyTries);
     final measured = scoreGuess(
       eligible,
       word,
       after.length,
-      // (the mastermind has no tries to run out of)
-      finalTry: !mastermind && i + 1 >= g.tries,
+      finalTry: limited && i + 1 >= g.tries,
       solved: word == answer,
-      triesLeft: mastermind ? 99 : g.tries - i,
+      triesLeft: limited ? g.tries - i : 99,
       weights: law,
       afterWords: after,
       provisional: true,

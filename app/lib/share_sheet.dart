@@ -78,6 +78,10 @@ class _ShareSheetState extends State<_ShareSheet> {
         id: id,
         colour: appState.profile.bg,
         guesses: widget.guesses,
+        hinted: [
+          for (final (i, t) in widget.result.tries.indexed)
+            if (t.hinted) i,
+        ],
       ),
     );
   }
