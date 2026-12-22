@@ -189,10 +189,6 @@ class _GuessPageState extends State<GuessPage> {
   int _maxLeftOf(GuessQuestion q) =>
       q.options.fold<int>(1, (m, o) => max(m, _leftOf(q, o)));
 
-  /// The colour of one letter of a guess: green right, yellow wrong place, and
-  /// the absent grey.
-  Color _squareOf(ColorScheme c, Mark m) => markColors(c, m).$1;
-
   /// A bar of [f] (0 to 1) of the width, on the tone three above the page.
   Widget _bar(BuildContext context, ColorScheme c, double f) {
     final v = f > 1 ? 1.0 : (f < 0 ? 0.0 : f);
@@ -256,14 +252,7 @@ class _GuessPageState extends State<GuessPage> {
               children: [
                 for (var i = 0; i < length; i++) ...[
                   if (i > 0) const SizedBox(width: 4),
-                  Container(
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: _squareOf(c, q.marks[i]),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
+                  MarkSquare(q.marks[i], size: 18, radius: 4),
                 ],
               ],
             ),

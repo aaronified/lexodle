@@ -384,14 +384,12 @@ class _MasterPageState extends State<MasterPage> {
                             key: ValueKey('count-green-$r'),
                             mark: Mark.correct,
                             size: size,
-                            isCount: true,
                           ),
                           MarkTile(
                             '${game.rows[r].yellow}',
                             key: ValueKey('count-yellow-$r'),
                             mark: Mark.present,
                             size: size,
-                            isCount: true,
                           ),
                         ]
                       : const [],

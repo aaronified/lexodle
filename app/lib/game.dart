@@ -1830,7 +1830,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   };
 
   Widget _withTrailing(int r, double tile, Widget row) {
-    final c = Theme.of(context).colorScheme;
     if (blind) {
       final done = r < marks.length;
       var green = 0, yellow = 0;
@@ -1841,29 +1840,20 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // every row has its two boxes, greyed and with no number until its
       // guess is made; then both flip to their counts at once, with the first
       // letter tile, as a tile does
-      Widget count(int n, Color fill, Color fg, String kind) => FlipReveal(
+      Widget count(int n, Mark mark, String kind) => FlipReveal(
         value: done,
         epoch: _flip.epoch,
-        builder: (context, shown) => Container(
-          key: ValueKey('count-$r-$kind'),
-          width: tile,
-          height: tile,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: shown == true ? fill : tonesOf(context).s2,
-            borderRadius: BorderRadius.circular(3),
-          ),
-          child: shown == true
-              ? Text(
-                  '$n',
-                  style: TextStyle(
-                    fontSize: tile * .5,
-                    fontWeight: FontWeight.bold,
-                    color: fg,
-                  ),
-                )
-              : null,
-        ),
+        builder: (context, shown) => shown == true
+            ? CountSquare(n, mark, key: ValueKey('count-$r-$kind'), size: tile)
+            : Container(
+                key: ValueKey('count-$r-$kind'),
+                width: tile,
+                height: tile,
+                decoration: BoxDecoration(
+                  color: tonesOf(context).s2,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
       );
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -1879,19 +1869,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             child: ExcludeSemantics(
               child: Row(
                 children: [
-                  count(
-                    green,
-                    markColors(c, Mark.correct).$1,
-                    markColors(c, Mark.correct).$2,
-                    'g',
-                  ),
+                  count(green, Mark.correct, 'g'),
                   const SizedBox(width: 6),
-                  count(
-                    yellow,
-                    markColors(c, Mark.present).$1,
-                    markColors(c, Mark.present).$2,
-                    'y',
-                  ),
+                  count(yellow, Mark.present, 'y'),
                 ],
               ),
             ),

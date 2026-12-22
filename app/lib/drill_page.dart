@@ -270,7 +270,6 @@ class _DrillPageState extends State<DrillPage> {
                             '${q.marks[g].where((x) => x == m).length}',
                             mark: m,
                             size: size,
-                            isCount: true,
                           ),
                           const SizedBox(width: 2),
                         ],

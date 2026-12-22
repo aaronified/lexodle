@@ -478,7 +478,12 @@ class _HintHoldRowState extends State<HintHoldRow>
                           color: fill,
                           borderRadius: BorderRadius.circular(3),
                         ),
-                        child: TablerIcon('bulb', size: 20, color: fg),
+                        child: TileMark.under(
+                          c,
+                          _markOf(widget.kind),
+                          36,
+                          TablerIcon('bulb', size: 20, color: fg),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -782,7 +787,12 @@ class HintEndLine extends StatelessWidget {
                 color: fill,
                 borderRadius: BorderRadius.circular(radiusInner),
               ),
-              child: Icon(Icons.lightbulb, size: 16, color: fg),
+              child: TileMark.under(
+                c,
+                _markOf(group.kind),
+                26,
+                Icon(Icons.lightbulb, size: 16, color: fg),
+              ),
             ),
             const SizedBox(width: 10),
             if (group.kind == HintKind.grey) ...[

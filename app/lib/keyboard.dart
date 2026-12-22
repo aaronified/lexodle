@@ -661,8 +661,31 @@ class _QuadKey extends StatelessWidget {
                   painter: QuadPainter(colors),
                 ),
                 Center(child: _HaloText(label, ink, halo)),
+                if (isColourBlind(c))
+                  for (var i = 0; i < 4; i++)
+                    if (i < marks.length) ?_quarterMark(c, i),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The mark of the quarter of board [i] (a row of two over a row of two), in
+  /// the middle of its width and at the key's outer edge, clear of the letter.
+  Widget? _quarterMark(ColorScheme c, int i) {
+    final sign = TileMark.onPart(c, marks[i]);
+    if (sign == null) return null;
+    return Align(
+      alignment: Alignment(i.isEven ? -1 : 1, i < 2 ? -1 : 1),
+      child: FractionallySizedBox(
+        widthFactor: .5,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: SizedBox(
+            height: TileMark.partHeight,
+            child: Center(child: sign),
           ),
         ),
       ),
@@ -736,9 +759,25 @@ class _ChanceKey extends StatelessWidget {
               ),
             ),
             Center(child: _HaloText(label, c.onSurface, c.surface)),
+            ?_fillMark(c, Mark.correct, 0, g * inner),
+            ?_fillMark(c, Mark.present, g * inner, y * inner),
           ],
         ),
       ),
+    );
+  }
+
+  /// The mark of the fill of [mark] that starts [from] the foot of the key and
+  /// is [high]: at its left, clear of the letter, half way up the fill. A
+  /// sliver too low to hold its mark has none.
+  Widget? _fillMark(ColorScheme c, Mark mark, double from, double high) {
+    final sign = TileMark.onPart(c, mark);
+    if (sign == null || high < (mark == Mark.correct ? 3.5 : 6.5)) return null;
+    return Positioned(
+      left: 1.5,
+      bottom: from,
+      height: high,
+      child: Center(widthFactor: 1, child: sign),
     );
   }
 }
