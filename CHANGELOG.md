@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Today: a missed daily says "streak ended" only when a streak ended
+  "streak ended" showed on every missed daily, even one with no streak before it. It now shows only when yesterday's daily of that mode was solved; otherwise a missed daily says just "missed" (#411).
+
 - Today: the count says "solved today", not "done today"
   "1 of 4 dailies solved today" counts only the dailies solved, as before; a missed one is not counted (#403).
 

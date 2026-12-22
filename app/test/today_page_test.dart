@@ -124,9 +124,28 @@ void main() {
     tester,
   ) async {
     veteran();
+    appState.recordDaily(
+      dailyShift(today, -1),
+      dailySolved,
+      mode: GameMode.relay,
+    );
     await show(tester);
     expect(find.text('missed'), findsOneWidget);
     expect(find.text(' · streak ended'), findsOneWidget);
+  });
+
+  testWidgets('a missed daily with no streak to end says only missed', (
+    tester,
+  ) async {
+    veteran();
+    await show(tester);
+    expect(find.text('missed'), findsOneWidget);
+    expect(find.text(' · streak ended'), findsNothing);
+    appState.todayTiles = true;
+    await tester.pumpWidget(const SizedBox());
+    await show(tester);
+    expect(find.text('missed'), findsOneWidget);
+    expect(find.textContaining('streak ended'), findsNothing);
   });
 
   testWidgets('the free play strip fits a narrow phone', (tester) async {

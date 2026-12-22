@@ -29,6 +29,7 @@ class _Row {
     this.tries,
     this.streak, [
     this.hinted = false,
+    this.streakEnded = false,
   ]);
   final GameMode mode;
   final _State state;
@@ -39,6 +40,10 @@ class _Row {
 
   /// Whether the daily was done with a hint: a bulb before the flame.
   final bool hinted;
+
+  /// Whether yesterday's daily of this mode was solved, so a miss today ends
+  /// a streak (issue #411).
+  final bool streakEnded;
 }
 
 /// The look of one daily: colours and words, for a row or a tile.
@@ -493,7 +498,7 @@ class TodayPage extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        look.lost
+                        look.lost && r.streakEnded
                             ? '${look.stateText} · streak ended'
                             : look.stateText,
                         maxLines: 1,
@@ -589,6 +594,8 @@ class TodayPage extends StatelessWidget {
           : null,
       appState.dailyStreakFor(lang, m),
       _hintedToday(lang, today, m),
+      (appState.dailyLogOf(lang, m)[dailyShift(today, -1)] ?? dailyMissed) >=
+          dailySolved,
     );
   }
 
@@ -640,12 +647,12 @@ class TodayPage extends StatelessWidget {
               fontWeight: look.lost ? FontWeight.w700 : null,
             ),
           ),
-          if (look.lost)
+          if (look.lost && r.streakEnded)
             Text(
               ' · streak ended',
               style: TextStyle(fontSize: 13, color: look.dim),
             )
-          else ...[
+          else if (!look.lost) ...[
             Text(' · ', style: TextStyle(fontSize: 13, color: look.dim)),
             if (r.hinted) ...[
               TablerIcon('bulb', size: 14, color: yellowOf(c)),
