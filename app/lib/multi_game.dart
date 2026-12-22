@@ -12,6 +12,7 @@ import 'daily_intro.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
 import 'screen_awake.dart';
+import 'gesture_tips.dart';
 import 'guess_input.dart';
 import 'help.dart';
 import 'spoken.dart';
@@ -59,6 +60,7 @@ class MultiGamePage extends StatefulWidget {
     this.random,
     this.daily,
     this.practice = false,
+    this.past = false,
     this.replay = const [],
     this.clock,
     this.limit,
@@ -90,6 +92,11 @@ class MultiGamePage extends StatefulWidget {
   /// practice. It is listed in the history, as not scored, and nothing else is
   /// saved or counted (no streak, statistics, achievements, lex or words).
   final bool practice;
+
+  /// The daily of an earlier day, opened from a shared link (#284): an ordinary
+  /// free game, scored, listed with its date, that leaves that day's record,
+  /// streak and log alone. With [practice] it is that game played back.
+  final bool past;
 
   /// Guesses a link carries, played at once when the page opens.
   final List<String> replay;
@@ -212,7 +219,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (live) Haptics.fire(Haptic.lose);
     _finish();
     final d = _daily;
-    if (d != null && !widget.practice) {
+    if (d != null && !widget.practice && !widget.past) {
       appState.saveDaily(
         widget.bank.language.code,
         d.date,
@@ -253,7 +260,13 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// The one-time introduction to the daily, on the first daily opened.
   void _introduce() {
     final d = _daily;
-    if (d == null || d.date.isEmpty || widget.practice || _over) return;
+    if (d == null ||
+        d.date.isEmpty ||
+        widget.practice ||
+        widget.past ||
+        _over) {
+      return;
+    }
     if (appState.dailyIntroSeen) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -293,6 +306,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         date,
         widget.bank.language.code,
         mode,
+        past: widget.past,
       );
       if (row == null) return;
       unlocked = earnedFrom(row.earned);
@@ -326,7 +340,16 @@ class _MultiGamePageState extends State<MultiGamePage>
     final d = _daily;
     final extra = appState.progressFor(key);
     List<String> saved;
-    if (d != null) {
+    if (d != null && widget.past) {
+      // (never the day's own save, played or half played)
+      if (extra == null) return;
+      try {
+        saved = [for (final g in extra['g'] as List) g as String];
+      } catch (e) {
+        appLog.w('multi', 'saved past day: ${e.runtimeType}');
+        return;
+      }
+    } else if (d != null) {
       saved =
           appState.dailyFor(widget.bank.language.code, d.date, mode)?.guesses ??
           const [];
@@ -415,7 +438,9 @@ class _MultiGamePageState extends State<MultiGamePage>
     final lang = widget.bank.language.code;
     final d = _daily;
     if (d != null) {
-      return d.date.isEmpty ? null : 'd|$lang|${d.date}|${mode.name}';
+      if (d.date.isEmpty) return null;
+      // (a past day's puzzle is kept apart from the day's own save)
+      return '${widget.past ? 'f' : 'd'}|$lang|${d.date}|${mode.name}';
     }
     return 'p|$lang|${mode.name}|$length|$tries';
   }
@@ -427,7 +452,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (_over) {
       // a daily keeps the hints bought, to show them on its boards again
       final d = _daily;
-      if (d != null && d.date.isNotEmpty && _picks.isNotEmpty) {
+      if (d != null && !widget.past && d.date.isNotEmpty && _picks.isNotEmpty) {
         appState.saveProgress(key, {'hints': hintsToJson(_picks)});
       } else {
         appState.clearProgress(key);
@@ -687,16 +712,22 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   /// A double tap on the submitted guesses of board [b] locks every green found
-  /// on it, replacing the locks the player had set.
-  void _lockGreens(int b) {
-    if (!game.isLive(b)) return;
+  /// on it, replacing the locks the player had set. A double tap on the green
+  /// hints bought for it (the strip under the boards) does the same with their
+  /// letters added (see GamePage's).
+  void _lockGreens(int b, {bool hints = false}) {
+    if (_over || !game.isLive(b)) return;
     final marks = game.boards[b].marks;
     final greens = <(int, String)>[
       for (var r = 0; r < marks.length; r++)
         for (var i = 0; i < length; i++)
           if (marks[r][i] == Mark.correct) (i, game.guesses[r][i]),
+      if (hints)
+        for (final h in _picks)
+          if (h.board == b && h.kind == HintKind.green) (h.pos, h.letter),
     ];
     setState(() => input.lockAll(greens));
+    appState.gestureUsed(Gesture.lockGreens);
     Haptics.fire(Haptic.lock);
     _save();
     showToast(
@@ -807,7 +838,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     }
     if (!restoring) _save();
     final d = _daily;
-    if (d != null && !restoring && !widget.practice) {
+    if (d != null && !restoring && !widget.practice && !widget.past) {
       appState.saveDaily(
         widget.bank.language.code,
         d.date,
@@ -951,7 +982,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         ms: _ms,
         freeRides: game.freeRides,
         lateSingles: game.lateSingles,
-        daily: d != null,
+        daily: d != null && !widget.past,
         hints: _hints.kinds,
       );
       // a step's skill and luck are the means over the boards it was made for;
@@ -980,8 +1011,9 @@ class _MultiGamePageState extends State<MultiGamePage>
         daily: d?.date ?? '',
         ms: _ms,
         hinted: _hints.kinds.isNotEmpty,
+        past: widget.past,
       );
-      final streak = d == null
+      final streak = d == null || widget.past
           ? 0
           : appState.recordDaily(
               d.date,
@@ -1005,8 +1037,8 @@ class _MultiGamePageState extends State<MultiGamePage>
             ms: _ms,
             freeRides: game.freeRides,
             lateSingles: game.lateSingles,
-            daily: d != null,
-            date: d?.date ?? '',
+            daily: d != null && !widget.past,
+            date: widget.past ? '' : d?.date ?? '',
             dailyStreak: streak,
             hints: _hints.kinds,
           ),
@@ -1050,7 +1082,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     daily: _daily != null && _daily.date.isNotEmpty,
     ms: _over ? _ms : null,
     stepMs: [for (var i = 0; i < game.steps.length; i++) _stepMs(i)],
-    unscored: widget.practice,
+    unscored: widget.practice && !widget.past,
   );
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
@@ -1457,6 +1489,11 @@ class _MultiGamePageState extends State<MultiGamePage>
                             kind: g.kind,
                             picks: g.picks,
                             length: length,
+                            // like a double tap on the board's greens, with
+                            // these added
+                            onDoubleTap: g.kind == HintKind.green
+                                ? () => _lockGreens(g.board, hints: true)
+                                : null,
                           ),
                         ],
                       ),
@@ -1827,10 +1864,11 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// The daily an end sheet's "next daily" opens: the first of the player's
   /// dailies not done today, as today lists them. None (so no button) when
-  /// every other daily is done, or for a practice game (decision for #308:
+  /// every other daily is done, or for a practice game or a past day's
+  /// (decision for #308:
   /// what to offer then is still open).
   GameMode? _nextDaily() {
-    if (_daily == null || widget.practice) return null;
+    if (_daily == null || widget.practice || widget.past) return null;
     try {
       return nextDailyOf(appState.lang, dailyDate(), except: mode);
     } catch (e) {
@@ -1885,7 +1923,9 @@ class _MultiGamePageState extends State<MultiGamePage>
           Caption('time ${formatElapsed(_ms)}'),
           if (_daily != null)
             Caption(
-              widget.practice
+              widget.past
+                  ? 'daily ${dailyDateLabel(_daily.date)}'
+                  : widget.practice
                   ? 'not scored'
                   : 'daily ${dailyDateLabel(_daily.date)} · streak '
                         '${appState.dailyStreakAt(widget.bank.language.code, mode, _daily.date)} · '

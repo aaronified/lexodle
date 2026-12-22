@@ -429,7 +429,7 @@ class _StreakWeekState extends State<StreakWeek>
     final hintedDays = <String>{};
     try {
       for (final e in dailyGamesOf(appState.history, lang, mode).entries) {
-        if (e.value.hinted) hintedDays.add(e.key);
+        if (e.value.hinted && e.value.countsAsDaily) hintedDays.add(e.key);
       }
     } catch (e) {
       appLog.w('streak_week', 'could not read the hints: ${e.runtimeType}');

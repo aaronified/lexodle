@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/gesture_tips.dart';
 import 'package:lexodle/hint_pick.dart';
 import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/lex.dart';
@@ -128,6 +129,83 @@ void main() {
           .length,
       2,
     );
+  });
+
+  for (final mode in [GameMode.quartet, GameMode.relay]) {
+    testWidgets('a double tap on the green hint of a ${mode.name} locks it '
+        'with the greens of its board', (tester) async {
+      await open(tester, mode);
+      final boards =
+          (tester.state(find.byType(MultiGamePage)) as dynamic).game.boards
+              as List;
+      final b = mode == GameMode.quartet ? 1 : 0;
+      final answer = boards[b].answer as String;
+      // a guess with one green on the board, and none of the others solved
+      final word = bank.answers(5).firstWhere((w) {
+        var n = 0;
+        for (var i = 0; i < 5; i++) {
+          if (w[i] == answer[i]) n++;
+        }
+        return n == 1;
+      });
+      for (final ch in word.split('')) {
+        await tester.sendKeyEvent(
+          LogicalKeyboardKey(ch.codeUnitAt(0)),
+          character: ch,
+        );
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      if (b > 0) {
+        await tester.tap(find.byKey(ValueKey('board-caption-$b')));
+        await tester.pump();
+      }
+      await buy(tester, HintKind.green);
+      final strip = find.byType(HintMiniRow);
+      final (letter, pos) = tester.widget<HintMiniRow>(strip).letters.single;
+      final input = (tester.state(find.byType(MultiGamePage)) as dynamic).input;
+      Set<int> lockedNow() => {
+        for (var i = 0; i < 5; i++)
+          if (input.isLocked(i) as bool) i,
+      };
+      final want = {
+        pos,
+        for (var i = 0; i < 5; i++)
+          if (word[i] == answer[i]) i,
+      };
+      // one tap does nothing
+      await tester.tap(strip);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(lockedNow(), isEmpty);
+      await tester.tap(strip);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(strip);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(lockedNow(), want);
+      expect(input.slot(pos), letter);
+      expect(
+        appState.gestureTips.counts[Gesture.lockGreens]!.lastUsed,
+        appState.gestureTips.games,
+      );
+      // a screen reader has the same as an action
+      input.lockAll(<(int, String)>[]);
+      expect(lockedNow(), isEmpty);
+      final s = tester.widget<Semantics>(
+        find.descendant(of: strip, matching: find.byType(Semantics)).first,
+      );
+      final actions = s.properties.customSemanticsActions!;
+      expect(actions.keys.single.label, 'lock greens');
+      actions.values.single();
+      await tester.pump(const Duration(seconds: 5));
+      expect(lockedNow(), want);
+    });
+  }
+
+  testWidgets('a yellow hint of a quartet has no double tap', (tester) async {
+    await open(tester, GameMode.quartet);
+    await buy(tester, HintKind.yellow);
+    final row = tester.widget<HintMiniRow>(find.byType(HintMiniRow));
+    expect(row.onDoubleTap, isNull);
   });
 
   testWidgets('a grey hint marks the keys of its board only', (tester) async {
