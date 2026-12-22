@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Settings: a disabled switch is faded, not like an off one
+  The "true black" switch is greyed out unless the theme is dark, and it looked like any switch that is off. Its track and knob are faded now, in both themes (#405).
+
 - Game: the bookmark stays at the right while a word's meaning loads
   While the end sheet was still asking Wiktionary (or had no entry, or could not reach it) the bookmark beside the answer sat in the middle of the row, and jumped to the right when the entry came.
 
