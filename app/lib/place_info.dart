@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'geography.dart';
+import 'l10n/tr.dart';
 import 'ui.dart';
 
 /// The slot of a themed row's info dot on each side of its tiles, and that
@@ -59,7 +60,7 @@ class _PlaceDotState extends State<PlaceDot> {
     );
     return Semantics(
       button: true,
-      label: 'about ${widget.place.name}',
+      label: tr.gameAboutPlace(widget.place.name),
       // a Listener, not a tap recognizer: the dot sits inside the area where a
       // double tap locks the greens, and a recognizer there would wait out the
       // double tap's time before it fired
@@ -107,7 +108,7 @@ void showPlaceInfo(BuildContext context, Place place) {
       ),
       const SizedBox(height: 8),
       Text(
-        'a place name in the geography theme.',
+        tr.gamePlaceNameNote,
         style: TextStyle(
           fontSize: captionSize,
           color: c.onSurface.withValues(alpha: dimAlpha),
@@ -122,7 +123,7 @@ void showPlaceInfo(BuildContext context, Place place) {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Text(
-              'read about ${place.name.toLowerCase()} on wikipedia',
+              tr.gameReadAbout(place.name.toLowerCase()),
               style: TextStyle(
                 fontSize: captionSize,
                 color: c.primary,

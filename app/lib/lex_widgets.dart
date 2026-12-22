@@ -9,6 +9,7 @@ import 'app_log.dart';
 import 'game_timer.dart';
 import 'equations.dart' show faceOf;
 import 'hint_pick.dart' show HintGroup, HintPick;
+import 'l10n/tr.dart';
 import 'lex.dart';
 import 'store.dart' show AchState, Achievement;
 import 'main.dart';
@@ -23,27 +24,20 @@ import 'ui_kit.dart' show floatShadow;
 /// What each hint is called in the tray and on the lex page. [equations] says
 /// the tiles are digits and signs, not letters (the equations mode).
 String hintTitle(HintKind k, {bool equations = false}) => switch (k) {
-  HintKind.grey => 'rule one out',
+  HintKind.grey => tr.gameHintGreyTitle,
   HintKind.yellow =>
-    equations ? 'a digit or sign that is in' : 'a letter that is in',
-  HintKind.green =>
-    equations ? 'a digit or sign in its place' : 'a letter in its place',
+    equations ? tr.gameHintYellowSign : tr.gameHintYellowLetter,
+  HintKind.green => equations ? tr.gameHintGreenSign : tr.gameHintGreenLetter,
 };
 
 /// What each hint does, in a few words.
 String hintDoes(HintKind k, {bool equations = false}) => switch (k) {
   HintKind.grey =>
-    equations
-        ? 'a digit or sign that is not in it'
-        : 'a letter that is not in the word',
+    equations ? tr.gameHintGreyDoesSign : tr.gameHintGreyDoesLetter,
   HintKind.yellow =>
-    equations
-        ? 'a digit or sign that is in it'
-        : 'a letter that is in the word',
+    equations ? tr.gameHintYellowDoesSign : tr.gameHintYellowDoesLetter,
   HintKind.green =>
-    equations
-        ? 'a digit or sign and where it goes'
-        : 'a letter and where it goes',
+    equations ? tr.gameHintGreenDoesSign : tr.gameHintGreenDoesLetter,
 };
 
 Mark _markOf(HintKind k) => switch (k) {
@@ -144,8 +138,8 @@ class HintBar extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final n = lex;
     final label = [
-      'hint',
-      if (free > 0) '$free free',
+      tr.gameHint,
+      if (free > 0) tr.gameHintFree(free),
       if (n != null) '$n lex',
     ].join(', ');
     return Semantics(
@@ -194,7 +188,7 @@ class HintBar extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'hint',
+                            tr.gameHint,
                             style: TextStyle(
                               fontSize: 13,
                               height: 1,
@@ -204,7 +198,7 @@ class HintBar extends StatelessWidget {
                           if (free > 0) ...[
                             const SizedBox(width: 8),
                             Text(
-                              '$free free',
+                              tr.gameHintFree(free),
                               style: TextStyle(
                                 fontSize: captionSize,
                                 letterSpacing: 0,
@@ -257,7 +251,7 @@ class TimerPill extends StatelessWidget {
             ? formatElapsed(timer.elapsedMs)
             : formatElapsed((left + 999) ~/ 1000 * 1000);
         return Semantics(
-          label: left == null ? 'time $text' : 'time left $text',
+          label: left == null ? tr.gameTime(text) : tr.gameTimeLeft(text),
           excludeSemantics: true,
           child: SizedBox(
             height: 44,
@@ -328,10 +322,7 @@ class HintTray extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        TextButton(
-          onPressed: onBack,
-          child: const Text('back to the keyboard'),
-        ),
+        TextButton(onPressed: onBack, child: Text(tr.gameBackToKeyboard)),
       ],
     ),
   );
@@ -478,12 +469,12 @@ class _HintHoldRowState extends State<HintHoldRow>
     final free = widget.free > 0;
     final short = widget.price - widget.lex;
     final sub = !_canBuy
-        ? 'you need $short more lex · earn it from achievement medals'
+        ? tr.gameNeedMoreLex(short)
         : _armed
-        ? 'press again to buy for ${free ? 'a free hint' : '${widget.price} lex'}'
+        ? (free ? tr.gamePressAgainFree : tr.gamePressAgainLex(widget.price))
         : _short
         ? tooShortText
-        : 'hold to buy · ${hintDoes(widget.kind, equations: widget.equations)}';
+        : tr.gameHoldToBuy(hintDoes(widget.kind, equations: widget.equations));
     final tooShort = _canBuy && !_armed && _short;
     final title = hintTitle(widget.kind, equations: widget.equations);
     return Semantics(
@@ -582,7 +573,7 @@ class _HintHoldRowState extends State<HintHoldRow>
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Text(
-                                  'free · ${widget.free}',
+                                  tr.gameFreeLeft(widget.free),
                                   style: const TextStyle(
                                     fontSize: 13,
                                     height: 1,
@@ -604,7 +595,7 @@ class _HintHoldRowState extends State<HintHoldRow>
 }
 
 /// What a hint row says after a tap too short to buy.
-const tooShortText = 'tap too short. are you sure?';
+String get tooShortText => tr.gameTapTooShort;
 
 /// The ring around a hint's price while it is held: a hairline track in
 /// [track], and over it, from the top left of the straight edge and clockwise,
@@ -731,12 +722,10 @@ class HintMiniRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final items = _items;
-    final many = items.length > 1;
     final caption = switch (kind) {
-      HintKind.green => many ? 'in their places' : 'in its place',
-      HintKind.yellow =>
-        many ? 'are in the word, somewhere' : 'is in the word, somewhere',
-      HintKind.grey => many ? 'are not in the word' : 'is not in the word',
+      HintKind.green => tr.gameInPlace(items.length),
+      HintKind.yellow => tr.gameInWordSomewhere(items.length),
+      HintKind.grey => tr.gameNotInWord(items.length),
     };
     Widget tile(String ch, {Mark? mark}) => ExcludeSemantics(
       child: SizedBox(
@@ -784,15 +773,16 @@ class HintMiniRow extends StatelessWidget {
     );
     return Semantics(
       label: kind == HintKind.green
-          ? 'hint: ${[for (final e in items) '${e.$1} position ${e.$2 + 1}'].join(', ')}, $caption'
-          : 'hint: ${[for (final e in items) e.$1].join(' ')} $caption',
+          ? tr.gameHintSpoken(
+              '${[for (final e in items) tr.gameLetterPosition(e.$1, e.$2 + 1)].join(', ')}, $caption',
+            )
+          : tr.gameHintSpoken(
+              '${[for (final e in items) e.$1].join(' ')} $caption',
+            ),
       excludeSemantics: true,
       customSemanticsActions: onDoubleTap == null
           ? null
-          : {
-              const CustomSemanticsAction(label: 'lock the letters in place'):
-                  onDoubleTap!,
-            },
+          : {CustomSemanticsAction(label: tr.gameLockLetters): onDoubleTap!},
       child: onDoubleTap == null
           ? row
           : GestureDetector(
@@ -825,12 +815,12 @@ class HintEndLine extends StatelessWidget {
     final first = group.picks.first;
     final letters = [for (final p in group.picks) faceOf(p.letter)];
     final said = switch (group.kind) {
-      HintKind.green => '${letters.first} in place ${first.pos + 1}',
-      HintKind.yellow => '${letters.first} is in',
-      HintKind.grey => 'not in: ${letters.join(' ')}',
+      HintKind.green => tr.gameLetterInPlace(letters.first, first.pos + 1),
+      HintKind.yellow => tr.gameLetterIsIn(letters.first),
+      HintKind.grey => tr.gameLettersNotIn(letters.join(' ')),
     };
     return Semantics(
-      label: 'hint: $prefix$said',
+      label: tr.gameHintSpoken('$prefix$said'),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -926,8 +916,8 @@ class EarnedRow extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 (hinted ?? appState.lex.lastHinted)
-                    ? 'hint used'
-                    : 'paid today',
+                    ? tr.gameHintWasUsed
+                    : tr.gamePaidToday,
                 key: const ValueKey('earned-unpaid'),
                 style: TextStyle(
                   fontSize: captionSize,
@@ -978,7 +968,7 @@ class _EarnedFoldState extends State<EarnedFold> {
     // row is just how many
     final chip = lex && total > 0;
     final n = earned.length;
-    final count = '$n ${n == 1 ? 'medal' : 'medals'}';
+    final count = tr.gameMedalCount(n);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -1,5 +1,877 @@
 {
   "@@locale": "en",
+  "gameNoLettersToLock": "no letters in place to lock",
+  "gameLockedLetters": "locked the letters in place",
+  "gameFillBlanks": "fill the blanks",
+  "gameNeedTiles": "need {length} tiles",
+  "@gameNeedTiles": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNeedLetters": "need {length} letters",
+  "@gameNeedLetters": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameAlreadyGuessed": "already guessed",
+  "gameNotInWordList": "not in the word list",
+  "gameNotAnEquation": "not an equation of the list",
+  "gameNotAPlaceName": "not a place name",
+  "gameNoLimitLargest": "no limit · it keeps the largest pool",
+  "gameNoLimitDodge": "no limit · it dodges as long as it can",
+  "gameGuessCount": "{n, plural, one{{n} guess} other{{n} guesses}}",
+  "@gameGuessCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTriesLeft": "{n, plural, one{{n} try left} other{{n} tries left}}",
+  "@gameTriesLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHeartCount": "{n, plural, one{{n} heart} other{{n} hearts}}",
+  "@gameHeartCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSkillValue": "skill {value}",
+  "@gameSkillValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLuckValue": "luck {value}",
+  "@gameLuckValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLastGuess": "last guess",
+  "gamePossibleWords": "{n, plural, one{{n} possible word} other{{n} possible words}}",
+  "@gamePossibleWords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolvedIn": "solved in {n}",
+  "@gameSolvedIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolvedInOf": "solved in {n} of {tries}",
+  "@gameSolvedInOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNotSolved": "not solved",
+  "gameNotSolvedIn": "not solved in {tries}",
+  "@gameNotSolvedIn": {
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHeartsLeftOf": "{hearts} of {total} hearts left",
+  "@gameHeartsLeftOf": {
+    "placeholders": {
+      "hearts": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gameStillWorkingSkill": "still working out the skill",
+  "gameShare": "share",
+  "gameReview": "review",
+  "gameReplay": "replay",
+  "gameNextDaily": "next daily",
+  "gameTimeUp": "time is up",
+  "gameTime": "time {time}",
+  "@gameTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTimeLeft": "time left {time}",
+  "@gameTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDailyOf": "daily {date}",
+  "@gameDailyOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNotScored": "not scored",
+  "gameDailyNextWord": "daily {date} · streak {streak} · the next word comes at {time} your time",
+  "@gameDailyNextWord": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "streak": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDailyNextWords": "daily {date} · streak {streak} · the next words come at {time} your time",
+  "@gameDailyNextWords": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "streak": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTheWordWas": "the word was {answer}",
+  "@gameTheWordWas": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTheEquationWas": "the equation was {answer}",
+  "@gameTheEquationWas": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "gameHintCosts": "a hint makes this game pay 0 lex. your streak is safe.",
+  "gameNotEnoughLex": "not enough lex",
+  "gameFreeHintUsed": "free hint used",
+  "gameHintBought": "hint bought · -{price} lex",
+  "@gameHintBought": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHint": "hint",
+  "gameHintFree": "{free} free",
+  "@gameHintFree": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "gameFreeLeft": "free · {free}",
+  "@gameFreeLeft": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHintGreyTitle": "rule one out",
+  "gameHintYellowLetter": "a letter that is in",
+  "gameHintYellowSign": "a digit or sign that is in",
+  "gameHintGreenLetter": "a letter in its place",
+  "gameHintGreenSign": "a digit or sign in its place",
+  "gameHintGreyDoesLetter": "a letter that is not in the word",
+  "gameHintGreyDoesSign": "a digit or sign that is not in it",
+  "gameHintYellowDoesLetter": "a letter that is in the word",
+  "gameHintYellowDoesSign": "a digit or sign that is in it",
+  "gameHintGreenDoesLetter": "a letter and where it goes",
+  "gameHintGreenDoesSign": "a digit or sign and where it goes",
+  "gameBackToKeyboard": "back to the keyboard",
+  "gameNeedMoreLex": "you need {short} more lex · earn it from achievement medals",
+  "@gameNeedMoreLex": {
+    "placeholders": {
+      "short": {
+        "type": "int"
+      }
+    }
+  },
+  "gamePressAgainFree": "press again to buy for a free hint",
+  "gamePressAgainLex": "press again to buy for {price} lex",
+  "@gamePressAgainLex": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHoldToBuy": "hold to buy · {what}",
+  "@gameHoldToBuy": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTapTooShort": "tap too short. are you sure?",
+  "gameInPlace": "{count, plural, one{in its place} other{in their places}}",
+  "@gameInPlace": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameInWordSomewhere": "{count, plural, one{is in the word, somewhere} other{are in the word, somewhere}}",
+  "@gameInWordSomewhere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNotInWord": "{count, plural, one{is not in the word} other{are not in the word}}",
+  "@gameNotInWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameLetterPosition": "{letter} position {position}",
+  "@gameLetterPosition": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHintSpoken": "hint: {what}",
+  "@gameHintSpoken": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLockLetters": "lock the letters in place",
+  "gameLetterInPlace": "{letter} in place {position}",
+  "@gameLetterInPlace": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "gameLetterIsIn": "{letter} is in",
+  "@gameLetterIsIn": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLettersNotIn": "not in: {letters}",
+  "@gameLettersNotIn": {
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "gameHintWasUsed": "hint used",
+  "gamePaidToday": "paid today",
+  "gameMedalCount": "{n, plural, one{{n} medal} other{{n} medals}}",
+  "@gameMedalCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameBoardsSolved": "{solved} of {boards} solved",
+  "@gameBoardsSolved": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "boards": {
+        "type": "int"
+      }
+    }
+  },
+  "gameWordOfBoards": "word {n} of {boards}",
+  "@gameWordOfBoards": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "boards": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNow": "now",
+  "gameWordNumber": "word {n}",
+  "@gameWordNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameBoardNumber": "board {n}",
+  "@gameBoardNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameForWord": "for word {n}",
+  "@gameForWord": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameForBoard": "for board {n}",
+  "@gameForBoard": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolved": "solved",
+  "gameSolvedAllIn": "solved all {boards} in {n} of {tries}",
+  "@gameSolvedAllIn": {
+    "placeholders": {
+      "boards": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolvedSomeIn": "solved {solved} of {boards} in {n}",
+  "@gameSolvedSomeIn": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "boards": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolvedSome": "solved {solved} of {boards}",
+  "@gameSolvedSome": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "boards": {
+        "type": "int"
+      }
+    }
+  },
+  "gameBoardsSolvedAt": "boards solved at {list}",
+  "@gameBoardsSolvedAt": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTitleSize": "{length} letters · {tries} tries",
+  "@gameTitleSize": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTitleTiles": "{length} tiles · {tries} tries",
+  "@gameTitleTiles": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTitleSizeEndless": "{length} letters · no limit",
+  "@gameTitleSizeEndless": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTitleTilesEndless": "{length} tiles · no limit",
+  "@gameTitleTilesEndless": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameShareYourGame": "share your game",
+  "gameGuessTitle": "guess the best · {language} · {length}",
+  "@gameGuessTitle": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSplitTitle": "splitting the rest",
+  "gameSplitIntro": "the best guess is the one expected to gain the most bits, so it leaves the fewest words on average. it does not depend on the hidden word.",
+  "gameWordsThatFit": "words that fit",
+  "gameBitsToFind": "bits to find",
+  "gameSplitNote": "the answer is shown with each guess's groups.",
+  "gameLuckiestTitle": "the luckiest reply",
+  "gameLuckiestIntro": "the hidden word is fixed. each guess gave it a reply, a group of words. the smaller the group, the luckier you were.",
+  "gameLuckNote": "luck is not skill: a poor guess can be lucky.",
+  "gameSplitsInto": "{word} splits the {n} words into {groups} groups.",
+  "@gameSplitsInto": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "groups": {
+        "type": "int"
+      }
+    }
+  },
+  "gameGroups": "groups",
+  "gameBitsGained": "bits gained on average (H)",
+  "gameBestH": "best H among all guesses",
+  "gameBiggestGroup": "biggest group",
+  "gameSkillFormula": "skill = H ÷ H* × 100",
+  "gameLuckIntro": "the hidden word was {answer}. {word} would have put it in a group of {group} of {n} words.",
+  "@gameLuckIntro": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      },
+      "word": {
+        "type": "String"
+      },
+      "group": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameGroup": "group",
+  "gameBitsOfReply": "bits that reply gains",
+  "gameAverageGain": "its average gain (H)",
+  "gameLuckFormula": "luck = P(less) − P(more)",
+  "gameNoPosition": "this list has no position to ask about at this length",
+  "gameFindingPosition": "finding a position…",
+  "gameAfterYouGot": "after {word} you got",
+  "@gameAfterYouGot": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "gameAskSkill": "{n} words fit. which guess splits the rest best?",
+  "@gameAskSkill": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameAskLuck": "{n} words fit. which guess got the luckiest reply?",
+  "@gameAskLuck": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameAllFourPlayed": "the hidden word is fixed; all four were played against it.",
+  "gamePickOne": "pick one",
+  "gameWordsLeftAfter": "words left on average after each guess",
+  "gameNext": "next ›",
+  "gameGroupCount": "{n} groups",
+  "@gameGroupCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameGroupOf": "group of {n}",
+  "@gameGroupOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameRight": "right.",
+  "gameNotThisOne": "not this one: the best is {word}.",
+  "@gameNotThisOne": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTheWordWasStop": "the word was {answer}.",
+  "@gameTheWordWasStop": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "gameHowYouCompare": "how you compare",
+  "gameTries": "tries",
+  "gameSkill": "skill",
+  "gameLuck": "luck",
+  "gameRisk": "risk",
+  "gameEveryone": "everyone",
+  "gameUsedHint": "{name}, used a hint",
+  "@gameUsedHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameYou": "you",
+  "gameSafest": "safest",
+  "gamePlaceSafest": "{place} safest",
+  "@gamePlaceSafest": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "gamePlaceOf": "{place} of {total}",
+  "@gamePlaceOf": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gameOrdinal": "{kind, select, one{{n}st} st{{n}st} nd{{n}nd} rd{{n}rd} other{{n}th}}",
+  "@gameOrdinal": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameStillWorking": "{name} still working",
+  "@gameStillWorking": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameStillWorkingHinted": "{name} still working with a hint",
+  "@gameStillWorkingHinted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameValueHinted": "{name} {value} with a hint",
+  "@gameValueHinted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNone": "none",
+  "gameCompareSaid": "{metric}: you {mine}, {others}",
+  "@gameCompareSaid": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "gameCompareSaidRanked": "{metric}: you {mine}, {others}. you are {rank}",
+  "@gameCompareSaidRanked": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "gameBoardsOpenLater": "{name}’s boards open once you finish",
+  "@gameBoardsOpenLater": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameBoardCannotShow": "their board cannot be shown",
+  "gameNamesAnd": "{names} and {last}",
+  "@gameNamesAnd": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "gameFinishedOnTry": "{count, plural, other{{names} finished on try {row}}}",
+  "@gameFinishedOnTry": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "gameStoppedAfterTry": "{count, plural, other{{names} did not solve it, stopped after try {row}}}",
+  "@gameStoppedAfterTry": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "gameDidNotSolveIn": "{count, plural, other{{names} did not solve it in {tries} tries}}",
+  "@gameDidNotSolveIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gamePlayedAlready": "played on this phone already: here is how it went",
+  "gameNotOutYet": "that puzzle is not out yet",
+  "gameCrossSolved": "✕ {solved} of {total}",
+  "@gameCrossSolved": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSentBy": "sent by",
+  "gameAboutPlace": "about {name}",
+  "@gameAboutPlace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gamePlaceNameNote": "a place name in the geography theme.",
+  "gameReadAbout": "read about {name} on wikipedia",
+  "@gameReadAbout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameGotIt": "got it",
+  "gameHideTip": "got it, hide the tip",
+  "gameTipLockTile": "tip · double tap a tile to lock it",
+  "gameTipLockCounts": "tip · double tap the counts to lock the right places",
+  "gameTipLockPlace": "tip · double tap a right place to lock it",
+  "gameTipSwipeClear": "tip · swipe left over the row to clear it",
+  "gameTipSpaceDrag": "tip · drag the space key to move the cursor",
+  "gameTipHoldHint": "tip · in the hints, hold a row to buy it",
+  "gameTipLongPress": "an extra, if you like · long press a key to see why",
+  "gameDiyTitle": "diy",
+  "gameClassic": "classic",
+  "gameQuartet": "quartet",
+  "gameRelay": "relay",
+  "gameLockdown": "lockdown",
+  "gameGeography": "geography",
+  "gameOneBoardLockdown": "lockdown is for one board: classic rules it is",
+  "gameOneBoardGeography": "geography is one board, classic rules",
+  "gameNoQuartetLockdown": "a quartet cannot be locked down",
+  "gameNoRelayLockdown": "a relay race cannot be locked down",
+  "gameGeographyEnglish": "geography is only in english",
+  "gameHeartsOnlyLockdown": "hearts only count in lockdown",
+  "gameNotAPlaceOfList": "not a place of the list",
+  "gameBoard": "board",
+  "gameRules": "rules",
+  "gameTimer": "timer",
+  "gameSource": "source",
+  "gameOneMinute": "1 min",
+  "gameFiveMinutes": "5 min",
+  "gameUnlimited": "unlimited",
+  "gameLength": "length",
+  "gameHearts": "hearts",
+  "gameEasy": "easy",
+  "gameEasier": "easier",
+  "gameEasiest": "easiest",
+  "gameNormal": "normal",
+  "gameHard": "hard",
+  "gameBrutal": "brutal",
+  "gameSuddenDeath": "sudden death",
+  "gameYourWord": "your word",
+  "gameYourWords": "your words",
+  "gameYourPlace": "your place",
+  "gameNotePlace": "a place of the list, of {length} letters, in english, with no spaces.",
+  "@gameNotePlace": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNoteFourWords": "four words of {length} letters, in this language's letters. tap a word to type in it. they must be in the word list.",
+  "@gameNoteFourWords": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNoteOneWord": "type a word of {length} letters from this language's word list.",
+  "@gameNoteOneWord": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameCreateLink": "create the link",
+  "gameCreate": "create",
+  "gameLanguage": "language",
+  "gameYourLink": "your link",
+  "gameCopiedToClipboard": "copied to the clipboard",
+  "gameCopied": "copied",
+  "gameNoShareMenu": "could not open the share menu",
+  "gameCopy": "copy",
+  "gameClose": "close",
+  "gameLoading": "loading…",
   "settingsTitle": "settings",
   "settingsLook": "look",
   "settingsPlay": "play",

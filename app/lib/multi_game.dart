@@ -12,6 +12,7 @@ import 'follow_row.dart';
 import 'daily_intro.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
+import 'l10n/tr.dart';
 import 'screen_awake.dart';
 import 'gesture_tip_line.dart';
 import 'gesture_tips.dart';
@@ -197,7 +198,9 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   late MultiGame game;
   late final input = GuessInput(length);
-  String message = '';
+
+  /// The line under the tries, asked when shown so it follows the language.
+  String Function()? message;
 
   /// What the finished game earned.
   List<Achievement> unlocked = [];
@@ -260,7 +263,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// Ends the game as a loss: the time is up.
   void _runOut({bool live = true}) {
     _timeUp = true;
-    message = '';
+    message = null;
     input.clear();
     if (live) Haptics.fire(Haptic.lose);
     _finish();
@@ -782,7 +785,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       weights: _law,
     );
     input.clear();
-    message = '';
+    message = null;
   }
 
   void _type(String ch) {
@@ -790,7 +793,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _timer.start();
     ScreenAwake.poke();
     setState(() {
-      if (input.type(ch, _letters) >= 0) message = '';
+      if (input.type(ch, _letters) >= 0) message = null;
     });
     _save();
   }
@@ -799,7 +802,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (_over) return;
     ScreenAwake.poke();
     setState(() {
-      if (input.back() >= 0) message = '';
+      if (input.back() >= 0) message = null;
     });
     _save();
   }
@@ -847,9 +850,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _save();
     showToast(
       context,
-      greens.isEmpty
-          ? 'no letters in place to lock'
-          : 'locked the letters in place',
+      greens.isEmpty ? tr.gameNoLettersToLock : tr.gameLockedLetters,
     );
   }
 
@@ -877,8 +878,8 @@ class _MultiGamePageState extends State<MultiGamePage>
       _shakeRow();
       setState(
         () => message = input.hasBlank
-            ? 'fill the blanks'
-            : 'need $length letters',
+            ? () => tr.gameFillBlanks
+            : () => tr.gameNeedLetters(length),
       );
       return;
     }
@@ -888,13 +889,13 @@ class _MultiGamePageState extends State<MultiGamePage>
     );
     if (game.guesses.contains(word)) {
       _shakeRow();
-      setState(() => message = 'already guessed');
+      setState(() => message = () => tr.gameAlreadyGuessed);
       return;
     }
     if (!widget.bank.valid.contains(word)) {
       Haptics.fire(Haptic.reject);
       _shakeRow();
-      setState(() => message = 'not in the word list');
+      setState(() => message = () => tr.gameNotInWordList);
       return;
     }
     setState(() => _apply(word));
@@ -929,7 +930,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     } else {
       input.next();
     }
-    message = '';
+    message = null;
     // analyse this guess in the background, at once: the best real split on
     // each board (for the skill) and the picks of the review
     final index = game.steps.length - 1;
@@ -1334,12 +1335,12 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   Widget _status(ColorScheme c) {
-    if (message.isNotEmpty) {
-      return Text(message, style: TextStyle(color: c.error));
+    if (message case final said?) {
+      return Text(said(), style: TextStyle(color: c.error));
     }
     if (_over) return const SizedBox();
     final n = tries - game.guesses.length;
-    final left = '$n ${n == 1 ? 'try' : 'tries'} left';
+    final left = tr.gameTriesLeft(n);
     final a = game.active;
     // a screen reader says it again when it changes
     return Semantics(
@@ -1347,8 +1348,8 @@ class _MultiGamePageState extends State<MultiGamePage>
       liveRegion: true,
       child: Caption(
         a == null
-            ? '${game.solvedCount} of ${mode.boards} solved · $left'
-            : 'word ${a + 1} of ${mode.boards} · $left',
+            ? '${tr.gameBoardsSolved(game.solvedCount, mode.boards)} · $left'
+            : '${tr.gameWordOfBoards(a + 1, mode.boards)} · $left',
       ),
     );
   }
@@ -1551,10 +1552,10 @@ class _MultiGamePageState extends State<MultiGamePage>
                 child: Caption(
                   color: locked ? disabledArrowColor(c) : null,
                   b.solved
-                      ? '${i + 1} · solved in ${b.solvedAt! + 1}'
+                      ? '${i + 1} · ${tr.gameSolvedIn(b.solvedAt! + 1)}'
                       : (live && mode == GameMode.relay
-                            ? '${i + 1} · now'
-                            : '${i + 1}${_hintFor == i && mode == GameMode.quartet && _hintable ? ' · hint' : ''}'),
+                            ? '${i + 1} · ${tr.gameNow}'
+                            : '${i + 1}${_hintFor == i && mode == GameMode.quartet && _hintable ? ' · ${tr.gameHint}' : ''}'),
                 ),
               ),
             ),
@@ -1650,8 +1651,9 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   /// How a board is named in the tray and the hints bought.
-  String _boardName(int i) =>
-      mode == GameMode.relay ? 'word ${i + 1}' : 'board ${i + 1}';
+  String _boardName(int i) => mode == GameMode.relay
+      ? tr.gameWordNumber(i + 1)
+      : tr.gameBoardNumber(i + 1);
 
   /// Whether the tray of hints is open in place of the pills and the keyboard.
   bool get _trayOpen => _hintable && _hintFor != null && _tray;
@@ -1783,13 +1785,12 @@ class _MultiGamePageState extends State<MultiGamePage>
           children: [
             if (target != null)
               Caption(
-                'for ${_boardName(target)}',
+                mode == GameMode.relay
+                    ? tr.gameForWord(target + 1)
+                    : tr.gameForBoard(target + 1),
                 key: const ValueKey('hint-target'),
               ),
-            const Caption(
-              'a hint makes this game pay 0 lex. your streak is safe.',
-              textAlign: TextAlign.center,
-            ),
+            Caption(tr.gameHintCosts, textAlign: TextAlign.center),
             const SizedBox(height: 6),
             for (final k in HintKind.values)
               HintHoldRow(
@@ -1833,7 +1834,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         free: appState.freeHints > 0,
       );
       if (bought == null) {
-        showToast(context, 'not enough lex');
+        showToast(context, tr.gameNotEnoughLex);
         return;
       }
       appState.gestureUsed(Gesture.holdHint);
@@ -1847,8 +1848,8 @@ class _MultiGamePageState extends State<MultiGamePage>
         }
       });
       final text = bought.free
-          ? 'free hint used'
-          : 'hint bought · -${kind.price} lex';
+          ? tr.gameFreeHintUsed
+          : tr.gameHintBought(kind.price);
       // shown above the keyboard, once the tray has made way for it
       if (_closeOnUp) {
         _trayToast = text;
@@ -1963,7 +1964,7 @@ class _MultiGamePageState extends State<MultiGamePage>
             for (final l in lines.isEmpty ? const [notGuessed] : lines)
               '${_boardName(b)} · $l'
           else if (!relay)
-            '${_boardName(b)} · solved',
+            '${_boardName(b)} · ${tr.gameSolved}',
       ].join('\n');
     });
   }
@@ -2143,11 +2144,15 @@ class _MultiGamePageState extends State<MultiGamePage>
       mode: mode,
       date: _daily?.date ?? '',
       result: game.won
-          ? 'solved all ${mode.boards} in $n of $tries'
-          : 'solved ${game.solvedCount} of ${mode.boards} in $n',
+          ? tr.gameSolvedAllIn(mode.boards, n, tries)
+          : tr.gameSolvedSomeIn(game.solvedCount, mode.boards, n),
       extra: [
-        'boards solved at '
-            '${[for (final b in game.boards) b.solvedAt == null ? '✕' : '${b.solvedAt! + 1}'].join(' · ')}',
+        tr.gameBoardsSolvedAt(
+          [
+            for (final b in game.boards)
+              b.solvedAt == null ? '✕' : '${b.solvedAt! + 1}',
+          ].join(' · '),
+        ),
       ],
       skill: game.steps.isEmpty
           ? null
@@ -2171,7 +2176,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       // the text must not carry half-worked-out scores (unless the analysis
       // failed for good)
       if (!_analysisFailed && game.steps.any((s) => !s.ready)) {
-        showToast(context, 'still working out the skill');
+        showToast(context, tr.gameStillWorkingSkill);
         return;
       }
       showShareSheet(
@@ -2199,7 +2204,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// The share button of the end sheet, when the game can be shared.
   Widget? _shareButton() => _shareLink == null
       ? null
-      : _smallButton('share', _share, key: const ValueKey('share-result'));
+      : _smallButton(tr.gameShare, _share, key: const ValueKey('share-result'));
 
   /// The average skill and luck of the guesses (see multi_analysis.dart for how
   /// a guess is scored), each with a line on what it is; a quartet or a relay
@@ -2232,7 +2237,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                 if (full && _shareButton() != null) const SizedBox(width: 8),
                 if (full)
                   _smallButton(
-                    'review',
+                    tr.gameReview,
                     () => Navigator.pushNamed(
                       context,
                       Routes.review,
@@ -2268,9 +2273,8 @@ class _MultiGamePageState extends State<MultiGamePage>
           Expanded(
             child: Text(
               game.won
-                  ? 'solved all ${mode.boards} in '
-                        '${game.guesses.length} of $tries'
-                  : 'solved ${game.solvedCount} of ${mode.boards}',
+                  ? tr.gameSolvedAllIn(mode.boards, game.guesses.length, tries)
+                  : tr.gameSolvedSome(game.solvedCount, mode.boards),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
@@ -2283,7 +2287,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                 padding: const EdgeInsets.symmetric(horizontal: 14),
               ),
               onPressed: _replayFree,
-              child: const Text('replay'),
+              child: Text(tr.gameReplay),
             )
           else if (_nextDaily() case final next?)
             OutlinedButton(
@@ -2293,7 +2297,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                 padding: const EdgeInsets.symmetric(horizontal: 14),
               ),
               onPressed: () => openNextDaily(context, next),
-              child: const Text('next daily'),
+              child: Text(tr.gameNextDaily),
             ),
         ],
       ),
@@ -2303,17 +2307,23 @@ class _MultiGamePageState extends State<MultiGamePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 6),
-          if (_timeUp) const Caption('time is up'),
-          if (_timed) Caption('time ${formatElapsed(_ms)}'),
+          if (_timeUp) Caption(tr.gameTimeUp),
+          if (_timed) Caption(tr.gameTime(formatElapsed(_ms))),
           if (_daily != null && widget.linkKey == null && widget.theirs == null)
             Caption(
               widget.past
-                  ? 'daily ${dailyDateLabel(_daily.date)}'
+                  ? tr.gameDailyOf(dailyDateLabel(_daily.date))
                   : widget.practice
-                  ? 'not scored'
-                  : 'daily ${dailyDateLabel(_daily.date)} · streak '
-                        '${appState.dailyStreakAt(widget.bank.language.code, mode, _daily.date)} · '
-                        'the next words come at ${dailyChangeTime()} your time',
+                  ? tr.gameNotScored
+                  : tr.gameDailyNextWords(
+                      dailyDateLabel(_daily.date),
+                      appState.dailyStreakAt(
+                        widget.bank.language.code,
+                        mode,
+                        _daily.date,
+                      ),
+                      dailyChangeTime(),
+                    ),
             ),
           const SizedBox(height: 10),
           // the hints bought, each with its board and what it gave
