@@ -8,6 +8,7 @@ import 'profile.dart';
 import 'share_link.dart';
 import 'share_text.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// Opens the sheet that shares a finished game (#284): the name from the
 /// profile (editable, and it can be left out), a preview of exactly what is
@@ -110,10 +111,10 @@ class _ShareSheetState extends State<_ShareSheet> {
     try {
       await Clipboard.setData(ClipboardData(text: _text));
       if (navigator.mounted) navigator.pop();
-      showToastOn(messenger, 'copied');
+      showToastOn(messenger, tr.sharedCopied);
     } catch (e) {
       appLog.w('share', 'could not copy: ${e.runtimeType}');
-      showToastOn(messenger, 'could not copy');
+      showToastOn(messenger, tr.sharedCouldNotCopy);
     }
   }
 
@@ -125,7 +126,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     final ok = await shareText(text);
     try {
       if (!ok) {
-        showToastOn(messenger, 'could not open the share menu');
+        showToastOn(messenger, tr.sharedNoShareMenu);
       } else if (navigator.mounted) {
         navigator.pop();
       }
@@ -150,17 +151,17 @@ class _ShareSheetState extends State<_ShareSheet> {
               padding: const EdgeInsets.fromLTRB(19, 8, 8, 0),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'share your game',
-                      style: TextStyle(
+                      tr.sharedShareYourGame,
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   IconButton(
-                    tooltip: 'close',
+                    tooltip: tr.sharedClose,
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -177,11 +178,11 @@ class _ShareSheetState extends State<_ShareSheet> {
                     controller: _name,
                     enabled: _withName,
                     maxLength: profileNameMax,
-                    decoration: const InputDecoration(
-                      labelText: 'your name',
-                      hintText: 'your name (optional)',
+                    decoration: InputDecoration(
+                      labelText: tr.sharedShareName,
+                      hintText: tr.sharedShareNameOptional,
                       // the label floats at three quarters of its size
-                      floatingLabelStyle: TextStyle(
+                      floatingLabelStyle: const TextStyle(
                         fontSize: captionSize / .75,
                       ),
                     ),
@@ -190,12 +191,12 @@ class _ShareSheetState extends State<_ShareSheet> {
                   SwitchListTile(
                     key: const ValueKey('share-with-name'),
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('add my name'),
+                    title: Text(tr.sharedShareAddName),
                     value: _withName,
                     onChanged: (v) => setState(() => _withName = v),
                   ),
                   const SizedBox(height: 4),
-                  const Caption('what is sent'),
+                  Caption(tr.sharedShareWhatSent),
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -223,13 +224,13 @@ class _ShareSheetState extends State<_ShareSheet> {
                       OutlinedButton(
                         key: const ValueKey('share-copy'),
                         onPressed: _copy,
-                        child: const Text('copy'),
+                        child: Text(tr.sharedCopy),
                       ),
                       const SizedBox(width: 10),
                       FilledButton(
                         key: const ValueKey('share-send'),
                         onPressed: _send,
-                        child: const Text('share'),
+                        child: Text(tr.sharedShare),
                       ),
                     ],
                   ),

@@ -8,15 +8,16 @@ import 'ui.dart';
 import 'ui_kit.dart';
 import 'word_info.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// The line under a collected word: how its entry is had, and what the
 /// bookmark does, by whether it is filled ([saved]) and, when it is, whether
 /// the saved copy keeps an entry ([hasInfo]).
 String collectedCaption(bool saved, bool hasInfo) => !saved
-    ? 'collected · the entry is looked up as you read it. tap the bookmark to keep a copy that opens without a connection.'
+    ? tr.sharedCollectedNotSaved
     : hasInfo
-    ? 'collected · a copy is kept in my words and opens without a connection. tap the bookmark to remove it.'
-    : 'collected · no meaning was kept yet: the entry is looked up as you read it. tap the bookmark to remove it.';
+    ? tr.sharedCollectedSaved
+    : tr.sharedCollectedNoMeaning;
 
 /// A collected word, with its entry fetched as it is looked at. The bookmark
 /// in the header keeps a copy of the entry in the personal dictionary.
@@ -109,7 +110,7 @@ class _CollectedWordPageState extends State<CollectedWordPage> {
   Widget _body(BuildContext context, bool done, Language? language) {
     if (!done) return const SizedBox.shrink();
     if (language == null) {
-      return const Center(child: Caption('this language could not be loaded'));
+      return Center(child: Caption(tr.sharedNoLanguageLoad));
     }
     final c = Theme.of(context).colorScheme;
     return ListView(

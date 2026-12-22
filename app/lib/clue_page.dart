@@ -12,6 +12,8 @@ import 'modes.dart';
 import 'typing_keys.dart';
 import 'ui.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
+import 'learn_text.dart' show thingKey;
 
 /// Read the clue: a guess and its colours (or counts, in blind), and four
 /// words; pick the one that fits every clue. Ten to a round.
@@ -111,7 +113,7 @@ class _CluePageState extends State<CluePage> {
   List<Widget> _body(ColorScheme c) {
     final q = question;
     if (q == null) {
-      return [const Caption('could not find a position')];
+      return [Caption(tr.learnClueNoPosition)];
     }
     final dim = TextStyle(
       fontSize: captionSize,
@@ -120,9 +122,7 @@ class _CluePageState extends State<CluePage> {
     final blind = appState.learnMode == GameMode.blind;
     final p = picked;
     return [
-      Caption(
-        'which ${thingOf(appState.learnMode, plural: false)} fits every clue?',
-      ),
+      Caption(tr.learnClueAsk(thingKey(appState.learnMode))),
       const SizedBox(height: 12),
       LayoutBuilder(
         builder: (context, box) {
@@ -180,11 +180,10 @@ class _CluePageState extends State<CluePage> {
       if (p != null) ...[
         const SizedBox(height: 6),
         if (p == q.fit)
-          Text('yes: it gives every clue.', key: const ValueKey('clue-verdict'))
+          Text(tr.learnClueYes, key: const ValueKey('clue-verdict'))
         else ...[
           Text(
-            '${q.options[p]} would give this for ${q.guesses[q.broken(q.options[p])!]}, not the '
-            'clue above.',
+            tr.learnClueNo(q.options[p], q.guesses[q.broken(q.options[p])!]),
             key: const ValueKey('clue-verdict'),
           ),
           const SizedBox(height: 8),
@@ -206,12 +205,14 @@ class _CluePageState extends State<CluePage> {
           ),
         ],
         const SizedBox(height: 4),
-        Text('the one that fits is ${q.options[q.fit]}.', style: dim),
+        Text(tr.learnClueFits(q.options[q.fit]), style: dim),
         const SizedBox(height: 10),
         FilledButton(
           key: const ValueKey('clue-next'),
           onPressed: _forward,
-          child: Text(asked >= clueRoundLength ? 'see the result' : 'next'),
+          child: Text(
+            asked >= clueRoundLength ? tr.learnSeeResult : tr.learnNext,
+          ),
         ),
       ],
     ];
@@ -219,7 +220,7 @@ class _CluePageState extends State<CluePage> {
 
   List<Widget> _summary() => [
     Text(
-      '$right of $clueRoundLength read right',
+      tr.learnClueScore(right, clueRoundLength),
       key: const ValueKey('clue-result'),
       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
     ),
@@ -231,14 +232,14 @@ class _CluePageState extends State<CluePage> {
     FilledButton(
       key: const ValueKey('clue-again'),
       onPressed: _again,
-      child: const Text('another round'),
+      child: Text(tr.learnAnotherRound),
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final head = 'read the clue · ${widget.bank.language.name.toLowerCase()}';
+    final head = tr.learnClueHead(widget.bank.language.name.toLowerCase());
     return Focus(
       autofocus: true,
       onKeyEvent: (_, e) => done
@@ -259,7 +260,7 @@ class _CluePageState extends State<CluePage> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  done ? head : '$head · $asked of $clueRoundLength',
+                  done ? head : tr.learnHeadOf(head, asked, clueRoundLength),
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
                 ),

@@ -17,6 +17,7 @@ import 'language_picker.dart' show LanguageBar, allLanguages;
 import 'language_sheet.dart';
 import 'language_switch.dart';
 import 'words_banner.dart';
+import 'l10n/tr.dart';
 
 /// The orders a list can be shown in; newest first is the stored order.
 enum _Sort { newest, oldest, az, za }
@@ -250,7 +251,7 @@ class _WordsPageState extends State<WordsPage> {
         _tab(
           c,
           key: const ValueKey('words-tab-saved'),
-          label: 'saved ${_savedCount()}',
+          label: tr.sharedWordsTabSaved(_savedCount()),
           selected: !_collected,
           onTap: () => _goTo(0),
         ),
@@ -258,7 +259,7 @@ class _WordsPageState extends State<WordsPage> {
         _tab(
           c,
           key: const ValueKey('words-tab-collected'),
-          label: 'collected ${_collectedCount()}',
+          label: tr.sharedWordsTabCollected(_collectedCount()),
           selected: _collected,
           onTap: () => _goTo(1),
         ),
@@ -312,11 +313,7 @@ class _WordsPageState extends State<WordsPage> {
   _Page _savedBody(BuildContext context, ColorScheme c) {
     final all = _all();
     if (all.isEmpty) {
-      return const _Page([
-        Caption(
-          'no words saved yet. tap the bookmark on the end screen of a game.',
-        ),
-      ]);
+      return _Page([Caption(tr.sharedWordsNoneSaved)]);
     }
 
     // a choice whose language has no saved word left is no choice
@@ -333,14 +330,14 @@ class _WordsPageState extends State<WordsPage> {
       compact: true,
       pill: true,
       dots: false,
-      title: 'filter by language',
-      caption: 'language filter',
+      title: tr.sharedWordsFilterLanguage,
+      caption: tr.sharedWordsLanguageFilter,
       footer: languagesFooter(context),
       items: [
-        const ChoiceItem<String?>(
+        ChoiceItem<String?>(
           value: null,
-          label: 'all',
-          name: 'all languages',
+          label: tr.sharedAll,
+          name: tr.sharedAllLanguages,
         ),
         for (final it in languageItems(
           languageStops(langs),
@@ -362,14 +359,14 @@ class _WordsPageState extends State<WordsPage> {
     final top = <Widget>[
       _searchRow(
         search: Semantics(
-          label: 'search words and notes',
+          label: tr.sharedWordsSearchSaved,
           textField: true,
           child: TextField(
             key: const ValueKey('words-search'),
             controller: _search,
             onChanged: (v) => setState(() => _query = v),
             style: const TextStyle(fontSize: 14),
-            decoration: _searchDecoration(c, 'search words and notes'),
+            decoration: _searchDecoration(c, tr.sharedWordsSearchSaved),
           ),
         ),
         sort: _sortButton(
@@ -379,7 +376,7 @@ class _WordsPageState extends State<WordsPage> {
           changed: _savedSort != _Sort.newest,
           onTap: () => _openSort(
             buttonKey: _savedSortKey,
-            title: 'sort saved',
+            title: tr.sharedWordsSortSaved,
             current: _savedSort,
             onPick: (s) => _savedSort = s,
           ),
@@ -387,8 +384,8 @@ class _WordsPageState extends State<WordsPage> {
       ),
       const SizedBox(height: 16),
       // the line under the search, the same on both lists
-      _subtext(c, '${all.length} saved · tap a word for its entry'),
-      if (rows.isEmpty) const Caption('no saved word matches.'),
+      _subtext(c, tr.sharedWordsSavedCount(all.length)),
+      if (rows.isEmpty) Caption(tr.sharedWordsNoSavedMatch),
     ];
     return _Page(
       top,
@@ -405,11 +402,7 @@ class _WordsPageState extends State<WordsPage> {
   _Page _collectedBody(BuildContext context, ColorScheme c) {
     final col = _collection();
     if (col == null || col.total == 0) {
-      return const _Page([
-        Caption(
-          'no words collected yet. every word you win is collected here.',
-        ),
-      ]);
+      return _Page([Caption(tr.sharedWordsNoneCollected)]);
     }
 
     final langs = col.languages;
@@ -435,16 +428,12 @@ class _WordsPageState extends State<WordsPage> {
         final i = k.indexOf('\t');
         return _saved(k.substring(0, i), k.substring(i + 1));
       }).length;
-      summary =
-          '${won.length} ${won.length == 1 ? 'word' : 'words'} won · '
-          '$savedHere saved';
+      summary = tr.sharedWordsWon(won.length, savedHere);
     } else if (sel != 'places') {
       final won = _cKeys(col, sel);
       final savedHere = won.where((w) => _saved(sel, w)).length;
       final name = (_langByCode?[sel]?.name ?? sel).toLowerCase();
-      summary =
-          '${won.length} ${won.length == 1 ? 'word' : 'words'} won in $name · '
-          '$savedHere saved here';
+      summary = tr.sharedWordsWonIn(won.length, name, savedHere);
     }
 
     final slider = ChoiceSlider<String>(
@@ -452,14 +441,14 @@ class _WordsPageState extends State<WordsPage> {
       compact: true,
       pill: true,
       dots: false,
-      title: 'filter by language',
-      caption: 'language filter',
+      title: tr.sharedWordsFilterLanguage,
+      caption: tr.sharedWordsLanguageFilter,
       footer: languagesFooter(context),
       items: [
-        const ChoiceItem<String>(
+        ChoiceItem<String>(
           value: allLanguages,
-          label: 'all',
-          name: 'all languages',
+          label: tr.sharedAll,
+          name: tr.sharedAllLanguages,
         ),
         for (final it in languageItems(
           languageStops(langs),
@@ -475,9 +464,9 @@ class _WordsPageState extends State<WordsPage> {
             popupLeading: languageBadge(it.value, size: 22),
           ),
         if (col.placeCount > 0)
-          const ChoiceItem<String>(
+          ChoiceItem<String>(
             value: 'places',
-            label: 'places',
+            label: tr.sharedWordsPlaces,
             icon: 'world',
           ),
       ],
@@ -487,14 +476,14 @@ class _WordsPageState extends State<WordsPage> {
     final top = <Widget>[
       _searchRow(
         search: Semantics(
-          label: 'search collected words',
+          label: tr.sharedWordsSearchCollected,
           textField: true,
           child: TextField(
             key: const ValueKey('collected-search'),
             controller: _cSearch,
             onChanged: (v) => setState(() => _cQuery = v),
             style: const TextStyle(fontSize: 14),
-            decoration: _searchDecoration(c, 'search collected words'),
+            decoration: _searchDecoration(c, tr.sharedWordsSearchCollected),
           ),
         ),
         sort: _sortButton(
@@ -504,7 +493,7 @@ class _WordsPageState extends State<WordsPage> {
           changed: _collectedSort != _Sort.newest,
           onTap: () => _openSort(
             buttonKey: _collectedSortKey,
-            title: 'sort collected',
+            title: tr.sharedWordsSortCollected,
             current: _collectedSort,
             onPick: (s) => _collectedSort = s,
           ),
@@ -512,7 +501,7 @@ class _WordsPageState extends State<WordsPage> {
       ),
       const SizedBox(height: 16),
       if (summary != null) _subtext(c, summary),
-      if (keys.isEmpty) const Caption('no collected word matches.'),
+      if (keys.isEmpty) Caption(tr.sharedWordsNoCollectedMatch),
     ];
     return _Page(
       top,
@@ -690,10 +679,22 @@ class _WordsPageState extends State<WordsPage> {
               ),
             ),
           ),
-          _sortItem(c, _Sort.newest, 'newest first', current, 'sort-newest'),
-          _sortItem(c, _Sort.oldest, 'oldest first', current, 'sort-oldest'),
-          _sortItem(c, _Sort.az, 'a to z', current, 'sort-az'),
-          _sortItem(c, _Sort.za, 'z to a', current, 'sort-za'),
+          _sortItem(
+            c,
+            _Sort.newest,
+            tr.sharedSortNewest,
+            current,
+            'sort-newest',
+          ),
+          _sortItem(
+            c,
+            _Sort.oldest,
+            tr.sharedSortOldest,
+            current,
+            'sort-oldest',
+          ),
+          _sortItem(c, _Sort.az, tr.sharedSortAz, current, 'sort-az'),
+          _sortItem(c, _Sort.za, tr.sharedSortZa, current, 'sort-za'),
         ],
       );
       if (picked != null && mounted) setState(() => onPick(picked));
@@ -743,7 +744,7 @@ class _WordsPageState extends State<WordsPage> {
     required VoidCallback onTap,
   }) {
     return Semantics(
-      label: 'sort',
+      label: tr.sharedSort,
       button: true,
       child: InkWell(
         key: key,

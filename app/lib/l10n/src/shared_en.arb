@@ -1,0 +1,332 @@
+{
+  "sharedClose": "close",
+  "sharedBack": "back",
+  "sharedExplain": "explain",
+  "sharedPrevious": "previous",
+  "sharedNext": "next",
+  "sharedChoose": "choose",
+  "sharedTabToday": "today",
+  "sharedTabWords": "words",
+  "sharedTabLearn": "learn",
+  "sharedTabYou": "you",
+  "sharedEnter": "enter",
+  "sharedKeyDelete": "delete",
+  "sharedKeyBlank": "blank",
+  "sharedDragCursor": "drag to move the cursor",
+  "sharedHearKey": "hear what is known of it",
+  "sharedHeartsLeft": "{n, plural, one{{n} heart left} other{{n} hearts left}}",
+  "@sharedHeartsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedBadWordHeart": "not in the word list. you lose a heart.",
+  "sharedMarkRight": "right place",
+  "sharedMarkWrong": "wrong place",
+  "sharedMarkAbsent": "not in",
+  "sharedMarkAbsentWord": "not in the word",
+  "sharedSpokenGuess": "guess {n}, {word}: {tiles}",
+  "@sharedSpokenGuess": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      },
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedSpokenCounts": "{row}; {right} right place, {wrong} wrong place",
+  "@sharedSpokenCounts": {
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "right": {
+        "type": "int"
+      },
+      "wrong": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedSpokenBoard": "{board}, {rest}",
+  "@sharedSpokenBoard": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedSpokenTyping": "typing: {what}",
+  "@sharedSpokenTyping": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedSpokenTypingCursor": "typing: {what}; cursor on {n}",
+  "@sharedSpokenTypingCursor": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedSpokenNothing": "nothing yet",
+  "sharedSpokenEmpty": "empty",
+  "sharedSpokenBoardState": "board {n} {state}",
+  "@sharedSpokenBoardState": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedLanguage": "language",
+  "sharedLanguages": "languages",
+  "sharedAll": "all",
+  "sharedAllLanguages": "all languages",
+  "sharedAllModes": "all modes",
+  "sharedChooseLanguages": "choose languages",
+  "sharedChooseLanguagesSub": "tick the ones in the switchers",
+  "sharedLanguageInUse": "in use",
+  "sharedLanguagesNote": "tick the languages you play. they are the stops of every language switcher. at least one stays ticked.",
+  "sharedSettings": "settings",
+  "sharedShareYourGame": "share your game",
+  "sharedShareName": "your name",
+  "sharedShareNameOptional": "your name (optional)",
+  "sharedShareAddName": "add my name",
+  "sharedShareWhatSent": "what is sent",
+  "sharedCopy": "copy",
+  "sharedShare": "share",
+  "sharedCopied": "copied",
+  "sharedCouldNotCopy": "could not copy",
+  "sharedNoShareMenu": "could not open the share menu",
+  "sharedSharePuzzle": "share this puzzle",
+  "sharedLinkCopied": "link copied",
+  "sharedPuzzleHashed": "the puzzle (the word is hashed)",
+  "sharedPuzzleGuesses": "the puzzle and my guesses",
+  "sharedSomeone": "someone",
+  "sharedTextDaily": "lexodle daily",
+  "sharedTextHints": "{n, plural, one{{n} hint} other{{n} hints}}",
+  "@sharedTextHints": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedTextSkill": "skill",
+  "sharedTextLuck": "luck",
+  "sharedTextRisk": "risk",
+  "sharedTextSkillValue": "skill {value}",
+  "@sharedTextSkillValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedTextLuckValue": "luck {value}",
+  "@sharedTextLuckValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedTextRiskValue": "risk {value}",
+  "@sharedTextRiskValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedTextEachTry": "each try: {names}",
+  "@sharedTextEachTry": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedTextHinted": "(hint)",
+  "sharedWiktUnreachable": "could not reach wiktionary",
+  "sharedLookupRetry": "try the lookup again",
+  "sharedLookingUpWikt": "looking up in wiktionary…",
+  "sharedNoWiktEntry": "no wiktionary entry for this word",
+  "sharedOrigin": "origin",
+  "sharedSynonyms": "synonyms",
+  "sharedAntonyms": "antonyms",
+  "sharedListen": "listen",
+  "sharedEntryHide": "hide the entry",
+  "sharedEntryShow": "show the entry",
+  "sharedNoEntryFound": "no entry found for this word",
+  "sharedLookupFailed": "could not look it up. try again later",
+  "sharedEntryNotShown": "could not show this entry",
+  "sharedSavedOn": "saved {date}",
+  "@sharedSavedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedNoEntryKept": "no entry was kept. add your own notes below.",
+  "sharedLookingItUp": "looking it up…",
+  "sharedYourNote": "your note",
+  "sharedNoteHint": "a line to remember it by",
+  "sharedKeptAsType": "kept as you type",
+  "sharedCopyExplained": "this is a copy of the wiktionary entry from the day it was saved, so it opens without a connection. only listening needs one.",
+  "sharedRemoveFromWords": "remove from my words",
+  "sharedSaveToWords": "save to my words",
+  "sharedRemoveIt": "remove it",
+  "sharedKeepIt": "keep it",
+  "sharedRemoveQuestion": "remove this word?",
+  "sharedRemoveNote": "its note goes with it.",
+  "sharedRemoved": "removed from my words",
+  "sharedSavedToWords": "saved to my words",
+  "sharedSavedEarned": "saved to my words · {earned}",
+  "@sharedSavedEarned": {
+    "placeholders": {
+      "earned": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedPhotoOf": "photo of {name}",
+  "@sharedPhotoOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedMapOf": "map: {name}",
+  "@sharedMapOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedWordsBannerSaved": "{n, plural, one{{n} word saved} other{{n} words saved}}",
+  "@sharedWordsBannerSaved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedWordsBannerCollected": "{n, plural, one{{n} word collected} other{{n} words collected}}",
+  "@sharedWordsBannerCollected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedWordsChosenLine": "the words you chose to keep · next trophy at {target}",
+  "@sharedWordsChosenLine": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedWordsWonLine": "every word you win is added here · next trophy at {target}",
+  "@sharedWordsWonLine": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedDismiss": "dismiss",
+  "sharedWordsTabSaved": "saved {n}",
+  "@sharedWordsTabSaved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedWordsTabCollected": "collected {n}",
+  "@sharedWordsTabCollected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedWordsNoneSaved": "no words saved yet. tap the bookmark on the end screen of a game.",
+  "sharedWordsFilterLanguage": "filter by language",
+  "sharedWordsLanguageFilter": "language filter",
+  "sharedWordsSearchSaved": "search words and notes",
+  "sharedWordsSearchCollected": "search collected words",
+  "sharedWordsSortSaved": "sort saved",
+  "sharedWordsSortCollected": "sort collected",
+  "sharedWordsSavedCount": "{n} saved · tap a word for its entry",
+  "@sharedWordsSavedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedWordsNoSavedMatch": "no saved word matches.",
+  "sharedWordsNoneCollected": "no words collected yet. every word you win is collected here.",
+  "sharedWordsPlaces": "places",
+  "sharedWordsWon": "{n, plural, one{{n} word won · {saved} saved} other{{n} words won · {saved} saved}}",
+  "@sharedWordsWon": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "saved": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedWordsWonIn": "{n, plural, one{{n} word won in {language} · {saved} saved here} other{{n} words won in {language} · {saved} saved here}}",
+  "@sharedWordsWonIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "language": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedWordsNoCollectedMatch": "no collected word matches.",
+  "sharedSortNewest": "newest first",
+  "sharedSortOldest": "oldest first",
+  "sharedSortAz": "a to z",
+  "sharedSortZa": "z to a",
+  "sharedSort": "sort",
+  "sharedCollectedNotSaved": "collected · the entry is looked up as you read it. tap the bookmark to keep a copy that opens without a connection.",
+  "sharedCollectedSaved": "collected · a copy is kept in my words and opens without a connection. tap the bookmark to remove it.",
+  "sharedCollectedNoMeaning": "collected · no meaning was kept yet: the entry is looked up as you read it. tap the bookmark to remove it.",
+  "sharedNoLanguageLoad": "this language could not be loaded"
+}

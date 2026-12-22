@@ -5,6 +5,7 @@ import 'motion.dart';
 import 'tonal.dart';
 import 'ui.dart' show radiusSheet;
 import 'ui_kit.dart';
+import 'l10n/tr.dart';
 
 /// The route of a settings or history page: a sheet that rises from the bottom
 /// to just below the app's top bar. The top bar stays on show and live (a tap
@@ -59,7 +60,7 @@ class PageSheetRoute<T> extends PopupRoute<T> {
   bool get barrierDismissible => false;
 
   @override
-  String? get barrierLabel => 'close';
+  String? get barrierLabel => tr.sharedClose;
 
   @override
   Duration get transitionDuration => routeTime(this, Motion.sheet);
@@ -197,7 +198,7 @@ class PageSheet extends StatelessWidget {
                         ...trailing,
                         IconButton(
                           key: const ValueKey('sheet-close'),
-                          tooltip: 'close',
+                          tooltip: tr.sharedClose,
                           icon: const Icon(Icons.close),
                           onPressed: () => Navigator.maybePop(context),
                         ),

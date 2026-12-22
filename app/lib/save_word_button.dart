@@ -7,6 +7,7 @@ import 'ui.dart';
 import 'root_meaning.dart';
 import 'wiktionary.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// The bookmark on an end screen: saves the answer word to the personal
 /// dictionary with its Wiktionary entry, or removes it again.
@@ -46,18 +47,18 @@ class _SaveWordButtonState extends State<SaveWordButton> {
     try {
       final yes = await showHairlineDialog<bool>(
         context,
-        title: 'remove this word?',
-        children: const [Text('its note goes with it.')],
+        title: tr.sharedRemoveQuestion,
+        children: [Text(tr.sharedRemoveNote)],
         actions: [
           OutlinedButton(
             key: const ValueKey('save-word-remove-yes'),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('remove it'),
+            child: Text(tr.sharedRemoveIt),
           ),
           OutlinedButton(
             key: const ValueKey('save-word-remove-no'),
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('keep it'),
+            child: Text(tr.sharedKeepIt),
           ),
         ],
       );
@@ -77,7 +78,7 @@ class _SaveWordButtonState extends State<SaveWordButton> {
         final note = appState.savedWords.find(code, word)?.note ?? '';
         if (note.trim().isNotEmpty && !await _confirmRemove()) return;
         appState.unsaveWord(code, word);
-        _snack('removed from my words');
+        _snack(tr.sharedRemoved);
         return;
       }
     } catch (e) {
@@ -106,8 +107,8 @@ class _SaveWordButtonState extends State<SaveWordButton> {
       // what saving earned (the keeper's levels, say) is told with it
       _snack(
         earned.isEmpty
-            ? 'saved to my words'
-            : 'saved to my words · ${earned.map((a) => a.title).join(', ')}',
+            ? tr.sharedSavedToWords
+            : tr.sharedSavedEarned(earned.map((a) => a.title).join(', ')),
       );
     } catch (e) {
       appLog.w('saveword', 'could not save a word: ${e.runtimeType}');
@@ -122,7 +123,7 @@ class _SaveWordButtonState extends State<SaveWordButton> {
       final saved = appState.isWordSaved(widget.language.code, widget.word);
       return Semantics(
         button: true,
-        label: saved ? 'remove from my words' : 'save to my words',
+        label: saved ? tr.sharedRemoveFromWords : tr.sharedSaveToWords,
         excludeSemantics: true,
         child: InkResponse(
           key: const ValueKey('save-word'),
@@ -148,7 +149,7 @@ class _SaveWordButtonState extends State<SaveWordButton> {
         final saved = appState.isWordSaved(widget.language.code, widget.word);
         return IconButton(
           key: const ValueKey('save-word'),
-          tooltip: saved ? 'remove from my words' : 'save to my words',
+          tooltip: saved ? tr.sharedRemoveFromWords : tr.sharedSaveToWords,
           icon: TablerIcon(
             saved ? 'bookmark-filled' : 'bookmark',
             size: 24,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'modes.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'ui_kit.dart';
+import 'l10n/tr.dart';
 
 /// Picks which mode a page is about, or all of them (null): the one slider of the
 /// app ([ChoiceSlider]), with the icon and name of the mode on show. [modes] are
@@ -37,9 +38,9 @@ class ModeFilter extends StatelessWidget {
       onChanged: onSelect,
       items: [
         if (showAll)
-          const ChoiceItem<GameMode?>(
+          ChoiceItem<GameMode?>(
             value: null,
-            label: 'all modes',
+            label: tr.sharedAllModes,
             icon: 'apps',
           ),
         for (final m in modes)

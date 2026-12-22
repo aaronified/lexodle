@@ -1,8 +1,9 @@
 import 'learn_styles.dart';
 import 'logic.dart';
 import 'main.dart' show appState;
-import 'modes.dart' show thingOf;
+import 'modes.dart' show GameMode;
 import 'playstyle.dart';
+import 'l10n/tr.dart';
 
 /// What learn mode knows about one guess once the position it was made in has
 /// been analysed: how it split the words that fitted, and how the best guess
@@ -70,8 +71,18 @@ class GuessReport {
   bool get trivial => before <= 1;
 }
 
+/// The noun of [mode] as the messages select on it.
+String thingKey(GameMode mode) => switch (mode) {
+  GameMode.equations => 'equation',
+  GameMode.themed => 'place',
+  _ => 'word',
+};
+
+/// '3 words', '1 equation', '12 places': [n] of what [mode] guesses.
+String countOf(GameMode mode, int n) => tr.learnCount(thingKey(mode), n, '$n');
+
 String _words(num n) =>
-    '${_trim(n)} ${thingOf(appState.learnMode, plural: n != 1)}';
+    tr.learnCount(thingKey(appState.learnMode), n == 1 ? 1 : 2, _trim(n));
 
 String _trim(num n) {
   if (n == n.roundToDouble()) return n.round().toString();
@@ -84,8 +95,8 @@ String _bits(double b) => b.toStringAsFixed(2);
 /// what the best was.
 String learnVerdict(GuessReport r) {
   final top = r.bestWords.take(3).join(', ');
-  if (r.asGoodAsAny) return 'skill 100 · as good as any guess ($top)';
-  return 'skill ${r.skill.toStringAsFixed(0)} · the best: $top';
+  if (r.asGoodAsAny) return tr.learnVerdictAsGood(top);
+  return tr.learnVerdictBest(r.skill.toStringAsFixed(0), top);
 }
 
 /// The lines that say why: how the guess split the words that fitted, how the
@@ -102,55 +113,57 @@ List<String> _styleLines(GuessReport r) {
   return [
     styleLine(st),
     if (r.bestBehaviour != null && r.bestWord != r.guess)
-      'the best, ${r.bestWord}, counts as a ${r.bestBehaviour!.label}',
+      tr.learnStyleBest(r.bestWord, r.bestBehaviour!.label),
     luckExplained(st.luck),
   ];
 }
 
 List<String> _split(GuessReport r) {
   if (r.trivial) {
-    return r.before == 1
-        ? ['one word fitted, so only that word could win']
-        : ['no word fitted the clues'];
+    return [r.before == 1 ? tr.learnOneFitted : tr.learnNoneFitted];
   }
   final yours = [
-    'your ${r.guess}: ${r.yourGroups} '
-        '${r.yourGroups == 1 ? 'group' : 'groups'}, the biggest '
-        '${_words(r.yourLargest)}; about ${_words(r.yourExpected)} left '
-        '(${_bits(r.yourGain)} bits expected)',
+    tr.learnYourSplit(
+      r.guess,
+      r.yourGroups,
+      _words(r.yourLargest),
+      _words(r.yourExpected),
+      _bits(r.yourGain),
+    ),
   ];
   if (r.asGoodAsAny) {
     return [
       ...yours,
-      'no guess splits ${_words(r.before)} better than this',
+      tr.learnNoBetterSplit(_words(r.before)),
       if (r.bestWords.length > 1)
-        'others as good: ${r.bestWords.where((w) => w != r.guess).take(3).join(', ')}',
+        tr.learnOthersAsGood(
+          r.bestWords.where((w) => w != r.guess).take(3).join(', '),
+        ),
     ];
   }
   final best = [
-    'the best, ${r.bestWord}: ${r.bestGroups} groups, the biggest '
-        '${_words(r.bestLargest)}; about ${_words(r.bestExpected)} left '
-        '(${_bits(r.bestGain)} bits expected)',
+    tr.learnBestSplit(
+      r.bestWord,
+      r.bestGroups,
+      _words(r.bestLargest),
+      _words(r.bestExpected),
+      _bits(r.bestGain),
+    ),
   ];
   final reasons = <String>[];
   if (r.bestGroups > r.yourGroups) {
     reasons.add(
-      'it tells ${_words(r.before)} apart in ${r.bestGroups} groups, '
-      'yours in ${r.yourGroups}',
+      tr.learnTellsApart(_words(r.before), r.bestGroups, r.yourGroups),
     );
   }
   if (r.bestLargest < r.yourLargest) {
     reasons.add(
-      'its worst case is ${_words(r.bestLargest)}, not ${_words(r.yourLargest)}',
+      tr.learnWorstCase(_words(r.bestLargest), _words(r.yourLargest)),
     );
   }
-  if (r.bestCanWin && !r.yourCanWin) {
-    reasons.add('it could also have been the answer, yours could not');
-  }
-  if (reasons.isEmpty) {
-    reasons.add('it leaves fewer words on average');
-  }
-  return [...yours, ...best, '${reasons.join('; ')}.'];
+  if (r.bestCanWin && !r.yourCanWin) reasons.add(tr.learnCouldWin);
+  if (reasons.isEmpty) reasons.add(tr.learnFewerLeft);
+  return [...yours, ...best, tr.learnReasons(reasons.join('; '))];
 }
 
 /// How the hint ladder reads at [level]: 1 the first letter, 2 the word, 3
@@ -158,16 +171,20 @@ List<String> _split(GuessReport r) {
 String learnHint(int level, List<String> bestWords, GuessReport? bestSplit) {
   if (bestWords.isEmpty || level < 1) return '';
   final w = bestWords.first;
-  if (level == 1) return 'the best guess starts with ${w[0]}';
-  if (level == 2) return 'the best guess: $w';
+  if (level == 1) return tr.learnHintFirstLetter(w[0]);
+  if (level == 2) return tr.learnHintBest(w);
   final s = bestSplit;
-  if (s == null) return 'the best guess: $w';
+  if (s == null) return tr.learnHintBest(w);
   // nothing to split: say so in a few words, not with a table of ones
-  if (s.before <= 1) return 'only $w fits: nothing is left to split.';
-  return 'the best guess: $w. it splits ${_words(s.before)} into '
-      '${s.bestGroups} ${s.bestGroups == 1 ? 'group' : 'groups'}, the biggest '
-      '${_words(s.bestLargest)}; about ${_words(s.bestExpected)} left '
-      '(${_bits(s.bestGain)} bits expected).';
+  if (s.before <= 1) return tr.learnHintOnly(w);
+  return tr.learnHintSplit(
+    w,
+    _words(s.before),
+    s.bestGroups,
+    _words(s.bestLargest),
+    _words(s.bestExpected),
+    _bits(s.bestGain),
+  );
 }
 
 /// The report for [guess] made when [before] words fitted and [after] did,

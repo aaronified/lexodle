@@ -16,6 +16,8 @@ import 'language_picker.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
+import 'learn_text.dart' show thingKey;
 
 /// The start of learn mode: the things to do, in two labelled groups (start
 /// here, and train), each with how it has been going in the language chosen
@@ -71,7 +73,7 @@ class LearnHomePage extends StatelessWidget {
                       // before step 'learn': how to play each open mode,
                       // then the drills still to come; no slider, no caption
                       if (!full) ...[
-                        const SectionLabel('start here', first: true),
+                        SectionLabel(tr.learnStartHere, first: true),
                         GroupedList(
                           rows: [
                             for (final m in modes)
@@ -84,7 +86,7 @@ class LearnHomePage extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const SectionLabel('train'),
+                        SectionLabel(tr.learnTrain),
                         GroupedList(
                           rows: [
                             _drillsAhead(context),
@@ -118,7 +120,7 @@ class LearnHomePage extends StatelessWidget {
                           modes: modes.isEmpty ? [mode] : modes,
                           selected: mode,
                         ),
-                        const SectionLabel('start here', first: true),
+                        SectionLabel(tr.learnStartHere, first: true),
                         GroupedList(
                           rows: [
                             howToPlayRow(
@@ -128,7 +130,7 @@ class LearnHomePage extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SectionLabel('train'),
+                        SectionLabel(tr.learnTrain),
                         GroupedList(
                           rows: [
                             // the master page for the modes with a board
@@ -136,11 +138,8 @@ class LearnHomePage extends StatelessWidget {
                             if (four)
                               _lesson(
                                 context,
-                                title: 'how to master ${mode.label}',
-                                about:
-                                    'play a word with every number to hand: '
-                                    'the words that fit, the best guesses and '
-                                    'the logic of each colour',
+                                title: tr.learnHowToMaster(mode.label),
+                                about: tr.learnMasterAbout,
                                 route: Routes.learnMaster,
                                 key: 'learn-card-master',
                                 icon: 'school',
@@ -148,23 +147,18 @@ class LearnHomePage extends StatelessWidget {
                             else
                               _lesson(
                                 context,
-                                title: 'how to master ${mode.label}',
-                                about:
-                                    'strategy for the mode you have selected',
+                                title: tr.learnHowToMaster(mode.label),
+                                about: tr.learnGuideAbout,
                                 route: Routes.learnGuide,
                                 key: 'learn-card-guide',
                                 icon: 'school',
                               ),
                             _lesson(
                               context,
-                              title: 'the opening',
+                              title: tr.learnOpeningTitle,
                               about: four
-                                  ? 'the best first guess, then the best '
-                                        'second and third for any colours it '
-                                        'can show'
-                                  : 'the best first guess, then the best '
-                                        'second guess for each colour it can '
-                                        'show',
+                                  ? tr.learnOpeningAboutFour
+                                  : tr.learnOpeningAbout,
                               route: Routes.learnOpening,
                               key: 'learn-card-opening',
                               icon: 'bolt',
@@ -172,10 +166,8 @@ class LearnHomePage extends StatelessWidget {
                             if (four)
                               _lesson(
                                 context,
-                                title: 'guess the best',
-                                about:
-                                    'four guesses: which splits the rest best, '
-                                    'or got the luckiest reply',
+                                title: tr.learnGuessBest,
+                                about: tr.learnGuessBestAbout,
                                 route: Routes.learnGuess,
                                 key: 'learn-card-guess',
                                 icon: 'bulb',
@@ -183,10 +175,8 @@ class LearnHomePage extends StatelessWidget {
                             if (!four) ...[
                               _lesson(
                                 context,
-                                title: 'the styles',
-                                about:
-                                    'the three habits of the opening and the '
-                                    'two of the end, and luck, explained',
+                                title: tr.learnStylesTitle,
+                                about: tr.learnStylesAbout,
                                 route: Routes.learnStyles,
                                 key: 'learn-card-styles',
                                 icon: 'sparkles',
@@ -194,8 +184,8 @@ class LearnHomePage extends StatelessWidget {
                               _card(
                                 context,
                                 LearnKind.clue,
-                                'read the clue',
-                                'a guess and its clues, four ${thingOf(mode)}: which one fits',
+                                tr.learnClueTitle,
+                                tr.learnClueAbout(thingKey(mode)),
                                 Routes.learnClue,
                                 log,
                                 'zoom-question',
@@ -203,12 +193,10 @@ class LearnHomePage extends StatelessWidget {
                               _card(
                                 context,
                                 LearnKind.free,
-                                'practise ${mode == GameMode.equations ? 'an equation' : 'a ${thingOf(mode, plural: false)}'}',
+                                tr.learnPractise(thingKey(mode)),
                                 mode == GameMode.mastermind
-                                    ? 'the opponent answers as in the game. '
-                                          'find the best split at each step'
-                                    : 'the answer is shown. find the best '
-                                          'guess at each step',
+                                    ? tr.learnPractiseMastermind
+                                    : tr.learnPractiseAbout,
                                 Routes.learnFree,
                                 log,
                                 'dice-5',
@@ -216,8 +204,8 @@ class LearnHomePage extends StatelessWidget {
                               _card(
                                 context,
                                 LearnKind.choose,
-                                'choose the best',
-                                'ten positions, four ${thingOf(mode)} each: which splits the rest best',
+                                tr.learnChooseTitle,
+                                tr.learnChooseAbout(thingKey(mode)),
                                 Routes.learnChoose,
                                 log,
                                 'scale',
@@ -225,12 +213,10 @@ class LearnHomePage extends StatelessWidget {
                               _card(
                                 context,
                                 LearnKind.closing,
-                                'closing',
+                                tr.learnClosingTitle,
                                 mode == GameMode.mastermind
-                                    ? 'ten endgames: few words left. which '
-                                          'guess splits them best'
-                                    : 'ten endgames: few ${thingOf(mode)} left, '
-                                          'few tries. which guess wins in time',
+                                    ? tr.learnClosingMastermind
+                                    : tr.learnClosingAbout(thingKey(mode)),
                                 Routes.learnClosing,
                                 log,
                                 'shield-check',
@@ -238,9 +224,8 @@ class LearnHomePage extends StatelessWidget {
                               _card(
                                 context,
                                 LearnKind.sequence,
-                                'three ${thingOf(mode)}',
-                                'find three ${thingOf(mode)} to play first that '
-                                    'tell the answers apart best',
+                                tr.learnThree(thingKey(mode)),
+                                tr.learnThreeAbout(thingKey(mode)),
                                 Routes.learnSequence,
                                 log,
                                 'square-number-3',
@@ -255,7 +240,7 @@ class LearnHomePage extends StatelessWidget {
                         const SizedBox(height: 12),
                         TonalCard(
                           child: Text(
-                            '$streak ${streak == 1 ? 'day' : 'days'} in a row',
+                            tr.learnDaysInRow(streak),
                             key: const ValueKey('learn-streak'),
                             style: TextStyle(
                               color: c.primary,
@@ -284,10 +269,8 @@ class LearnHomePage extends StatelessWidget {
     return GroupRow(
       key: const ValueKey('learn-drills-ahead'),
       leading: dim(const TonalTile('school')),
-      title: dim(const Text('drills for every mode')),
-      subtitle: dim(
-        Text('opens at game $at · $left ${left == 1 ? 'game' : 'games'} to go'),
-      ),
+      title: dim(Text(tr.learnDrillsAhead)),
+      subtitle: dim(Text(tr.learnDrillsOpenAt(at, left))),
       chevron: false,
     );
   }
@@ -302,16 +285,16 @@ class LearnHomePage extends StatelessWidget {
       return GroupRow(
         key: const ValueKey('learn-card-solver'),
         leading: dim(const TonalTile('calculator')),
-        title: dim(const Text('solver')),
-        subtitle: dim(Text('not for ${mode.label}')),
+        title: dim(Text(tr.learnSolver)),
+        subtitle: dim(Text(tr.learnSolverNot(mode.label))),
         chevron: false,
       );
     }
     return GroupRow(
       key: const ValueKey('learn-card-solver'),
       leading: const TonalTile('calculator'),
-      title: const Text('solver'),
-      subtitle: const Text('enter your colours, see the words left'),
+      title: Text(tr.learnSolver),
+      subtitle: Text(tr.learnSolverAbout),
       onTap: () {
         try {
           // on the mode learn shows; with none, on the free play mode
@@ -368,16 +351,19 @@ class LearnHomePage extends StatelessWidget {
     );
     final String progress;
     if (mine.isEmpty) {
-      progress = 'new';
+      progress = tr.learnNew;
     } else {
       final last = mine.last;
       final what = switch (kind) {
-        LearnKind.free =>
-          'last ${thingOf(appState.learnMode, plural: false)}: ${last.right} of ${last.questions} guesses the best',
-        LearnKind.sequence => 'last set',
-        _ => 'last round: ${last.right} of ${last.questions} right',
+        LearnKind.free => tr.learnLastFree(
+          thingKey(appState.learnMode),
+          last.right,
+          last.questions,
+        ),
+        LearnKind.sequence => tr.learnLastSet,
+        _ => tr.learnLastRound(last.right, last.questions),
       };
-      progress = '$what · skill ${last.avgSkill.round()}';
+      progress = tr.learnProgress(what, last.avgSkill.round());
     }
     return GroupRow(
       key: ValueKey('learn-card-${kind.name}'),
@@ -422,8 +408,8 @@ GroupRow howToPlayRow(BuildContext context, GameMode mode, {Key? key}) {
   return GroupRow(
     key: key,
     leading: TonalTile(modeIconName(mode)),
-    title: Text('how to play ${mode.label}'),
-    subtitle: const Text('the rules and the screen, as a short game'),
+    title: Text(tr.learnHowToPlay(mode.label)),
+    subtitle: Text(tr.learnHowToPlaySub),
     onTap: () {
       try {
         Navigator.of(context).push(
@@ -468,10 +454,9 @@ class LearnCaptionSlot extends StatelessWidget {
   /// The line for [m].
   static String textOf(GameMode m) {
     final n = AppState.learnLengthOf(m);
-    final unit = m == GameMode.equations ? 'tiles' : 'letters';
-    return 'get better at the first guesses, and at seeing '
-        'which ${thingOf(m, plural: false)} splits the rest best'
-        ' · $n $unit';
+    return m == GameMode.equations
+        ? tr.learnCaptionTiles(n)
+        : tr.learnCaptionLetters(thingKey(m), n);
   }
 
   @override

@@ -4,6 +4,7 @@ import 'save_word_button.dart';
 import 'ui.dart';
 import 'word_info.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// One answer of a quartet or a relay race on its end sheet: a word row the
 /// full width of the panel, its board named before the word ("board 2 · "),
@@ -79,7 +80,7 @@ class _EndWordRowState extends State<EndWordRow> {
                 SaveWordButton(word: widget.word, language: widget.language),
               IconButton(
                 key: ValueKey('end-word-open-${widget.word}'),
-                tooltip: _open ? 'hide the entry' : 'show the entry',
+                tooltip: _open ? tr.sharedEntryHide : tr.sharedEntryShow,
                 icon: TablerIcon(
                   _open ? 'chevron-up' : 'chevron-down',
                   size: 24,

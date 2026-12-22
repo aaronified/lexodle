@@ -16,6 +16,7 @@ import 'store.dart' show Achievement;
 import 'typing_keys.dart';
 import 'ui.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// Choose the best, or (with [LearnKind.closing]) the endgame: which of four
 /// guesses is most likely to win in the tries left:
@@ -164,8 +165,11 @@ class _DrillPageState extends State<DrillPage> {
     final c = Theme.of(context).colorScheme;
     final lang = widget.bank.language.name.toLowerCase();
     final n = min(_answers.length + (picked == null ? 1 : 0), _total);
-    final head =
-        '${_closing ? 'closing' : 'choose the best'} · $lang · $length';
+    final head = tr.learnHead(
+      _closing ? tr.learnClosingTitle : tr.learnChooseTitle,
+      lang,
+      length,
+    );
     return Focus(
       autofocus: true,
       onKeyEvent: (_, e) => handleChoiceKey(
@@ -191,7 +195,7 @@ class _DrillPageState extends State<DrillPage> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  done ? head : '$head · $n of $_total',
+                  done ? head : tr.learnHeadOf(head, n, _total),
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
                 ),
@@ -221,23 +225,20 @@ class _DrillPageState extends State<DrillPage> {
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     if (failed) {
-      return const [
-        Caption('this list has no position to choose in at this length'),
-      ];
+      return [Caption(tr.learnDrillNoPosition)];
     }
     if (q == null) {
-      return const [Caption('finding a position…')];
+      return [Caption(tr.learnFindingPosition)];
     }
     final p = picked;
     final fits = q.eligible.length;
     return [
       Caption(
         q.splits
-            ? 'which guess splits the last words best?'
+            ? tr.learnAskSplitsLast
             : q.closing
-            ? '${q.triesLeft} ${q.triesLeft == 1 ? 'try' : 'tries'} left (this one included): which guess is '
-                  'most likely to win in time?'
-            : 'which guess tells the ${thingOf(appState.learnMode)} that fit apart best?',
+            ? tr.learnAskWinInTime(q.triesLeft ?? 1)
+            : tr.learnAskTellsApart(thingKey(appState.learnMode)),
       ),
       const SizedBox(height: 12),
       LayoutBuilder(
@@ -283,7 +284,7 @@ class _DrillPageState extends State<DrillPage> {
       ),
       const SizedBox(height: 6),
       Text(
-        '$fits ${thingOf(appState.learnMode, plural: fits != 1)} ${fits == 1 ? 'fits' : 'fit'} the clues',
+        tr.learnFitsClues(thingKey(appState.learnMode), fits, '$fits'),
         key: const ValueKey('drill-fits'),
         style: dim,
       ),
@@ -300,14 +301,16 @@ class _DrillPageState extends State<DrillPage> {
               _calc = !_calc;
               _walks ??= {for (final o in q.options) o: q.walk(o)};
             }),
-            child: Text(_calc ? 'hide the groups' : 'show the groups'),
+            child: Text(_calc ? tr.learnHideGroups : tr.learnShowGroups),
           ),
         if (_calc) _calculations(c, q, dim),
         const SizedBox(height: 10),
         FilledButton(
           key: const ValueKey('drill-next'),
           onPressed: _forward,
-          child: Text(_answers.length >= _total ? 'see the result' : 'next'),
+          child: Text(
+            _answers.length >= _total ? tr.learnSeeResult : tr.learnNext,
+          ),
         ),
       ],
     ];
@@ -323,13 +326,7 @@ class _DrillPageState extends State<DrillPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'every word that fits is tried as the answer, and the words that '
-          'show the same colours are one group. chance is the share of the '
-          '$n words in the group; bits is log2 of 1 over the chance; a group '
-          'adds chance x chance x $n to the words left, and the sum over the '
-          'groups is the words left on average. expected bits is the sum of '
-          'chance x bits, and skill is that over the best guess: '
-          '${q.bestBits.toStringAsFixed(2)}.',
+          tr.learnCalcExplained(n, q.bestBits.toStringAsFixed(2)),
           style: dim,
         ),
         for (final o in q.options) ...[
@@ -359,7 +356,7 @@ class _DrillPageState extends State<DrillPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${o.word}${isBest ? ' · the best' : ''}',
+          isBest ? tr.learnTheBestTag(o.word) : o.word,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -368,11 +365,14 @@ class _DrillPageState extends State<DrillPage> {
         ),
         const SizedBox(height: 3),
         Text(
-          '${w.groups.length} groups · words left on average '
-          '${w.expectedLeft.toStringAsFixed(1)} of ${w.words} · expected bits '
-          '${w.expectedBits.toStringAsFixed(2)} · skill '
-          '${w.expectedBits.toStringAsFixed(2)} / '
-          '${q.bestBits.toStringAsFixed(2)} = ${w.skill(q.bestBits).round()}',
+          tr.learnWalkSums(
+            w.groups.length,
+            w.expectedLeft.toStringAsFixed(1),
+            w.words,
+            w.expectedBits.toStringAsFixed(2),
+            q.bestBits.toStringAsFixed(2),
+            w.skill(q.bestBits).round(),
+          ),
           key: ValueKey('drill-sums-${o.word}'),
           style: dim,
         ),
@@ -383,8 +383,10 @@ class _DrillPageState extends State<DrillPage> {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              '+ ${rest.length} more ${rest.length == 1 ? 'group' : 'groups'}, '
-              '$restWords ${thingOf(appState.learnMode, plural: restWords != 1)}',
+              tr.learnMoreGroups(
+                rest.length,
+                countOf(appState.learnMode, restWords),
+              ),
               style: dim,
             ),
           ),
@@ -414,15 +416,17 @@ class _DrillPageState extends State<DrillPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${g.words.length} ${thingOf(appState.learnMode, plural: g.words.length != 1)}'
-                  ' · chance ${(g.chance * 100).toStringAsFixed(1)}%'
-                  ' · ${g.bits.toStringAsFixed(2)} bits'
-                  ' · adds ${g.share.toStringAsFixed(2)}',
+                  tr.learnGroupLine(
+                    countOf(appState.learnMode, g.words.length),
+                    (g.chance * 100).toStringAsFixed(1),
+                    g.bits.toStringAsFixed(2),
+                    g.share.toStringAsFixed(2),
+                  ),
                   style: const TextStyle(fontSize: captionSize),
                 ),
                 Text(
                   '$words${g.words.length > 4 ? ', …' : ''}'
-                  '${g.holdsAnswer ? '   ← the answer was here' : ''}',
+                  '${g.holdsAnswer ? '   ${tr.learnAnswerHere}' : ''}',
                   style: g.holdsAnswer
                       ? TextStyle(fontSize: captionSize, color: c.primary)
                       : dim,
@@ -473,13 +477,7 @@ class _DrillPageState extends State<DrillPage> {
             ),
             if (p != null)
               Text(
-                q.splits
-                    ? '${isBest ? 'best · ' : ''}${(o.left ?? 0).toStringAsFixed(1)} left'
-                    : q.closing
-                    ? '${isBest ? 'best · ' : ''}wins ${((o.win ?? 0) * 100).round()}%'
-                    : isBest
-                    ? 'best · ${o.skill.round()}'
-                    : 'skill ${o.skill.round()}',
+                _score(q, o, isBest),
                 style: TextStyle(
                   fontSize: captionSize,
                   fontWeight: isBest ? FontWeight.bold : null,
@@ -490,6 +488,19 @@ class _DrillPageState extends State<DrillPage> {
         ),
       ),
     );
+  }
+
+  /// What an answered option shows at its end.
+  String _score(DrillQuestion q, DrillOption o, bool isBest) {
+    if (!q.splits && !q.closing) {
+      return isBest
+          ? tr.learnOptionBestTag('${o.skill.round()}')
+          : tr.learnSkillValue('${o.skill.round()}');
+    }
+    final value = q.splits
+        ? tr.learnOptionLeft((o.left ?? 0).toStringAsFixed(1))
+        : tr.learnOptionWins(((o.win ?? 0) * 100).round());
+    return isBest ? tr.learnOptionBestTag(value) : value;
   }
 
   Widget _verdict(
@@ -508,11 +519,11 @@ class _DrillPageState extends State<DrillPage> {
         Text(
           right
               ? (q.splits
-                    ? 'right: nothing here splits better'
+                    ? tr.learnRightSplits
                     : q.closing
-                    ? 'right: nothing here wins more often'
-                    : 'right: nothing here does better')
-              : 'not the best: $bestWord is',
+                    ? tr.learnRightWins
+                    : tr.learnRightBetter)
+              : tr.learnNotBestIs(bestWord),
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -533,13 +544,13 @@ class _DrillPageState extends State<DrillPage> {
     return [
       const SizedBox(height: 12),
       Text(
-        '${round.right} of $_total right',
+        tr.learnScoreRight(round.right, _total),
         key: const ValueKey('drill-score'),
         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
       ),
       const SizedBox(height: 6),
       Text(
-        'average skill ${round.averageSkill.round()}',
+        tr.learnAverageSkill(round.averageSkill.round()),
         key: const ValueKey('drill-average'),
       ),
       const SizedBox(height: 16),
@@ -547,7 +558,11 @@ class _DrillPageState extends State<DrillPage> {
         Padding(
           padding: const EdgeInsets.only(bottom: 3),
           child: Text(
-            '${i + 1}  ${_answers[i].word}  skill ${_answers[i].skill.round()}',
+            tr.learnSummaryRow(
+              i + 1,
+              _answers[i].word,
+              _answers[i].skill.round(),
+            ),
             style: TextStyle(
               color: _answers[i].right ? c.secondary : c.onSurface,
             ),
@@ -561,7 +576,7 @@ class _DrillPageState extends State<DrillPage> {
       FilledButton(
         key: const ValueKey('drill-again'),
         onPressed: () => setState(_begin),
-        child: const Text('another round'),
+        child: Text(tr.learnAnotherRound),
       ),
     ];
   }

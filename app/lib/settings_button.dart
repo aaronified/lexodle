@@ -5,6 +5,7 @@ import 'routes.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show topBarShadow;
+import 'l10n/tr.dart';
 
 /// Opens the settings page, once: while it is the page on top, another tap on
 /// a settings button does nothing, instead of stacking another one over it.
@@ -37,7 +38,7 @@ class SettingsButton extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final button = IconButton(
       key: const ValueKey('settings-button'),
-      tooltip: 'settings',
+      tooltip: tr.sharedSettings,
       icon: TablerIcon('settings', size: 24, color: c.onSurface),
       onPressed: () => openSettings(context),
     );

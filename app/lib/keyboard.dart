@@ -13,6 +13,7 @@ import 'logic.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show floatShadow;
+import 'l10n/tr.dart';
 
 /// The widest screen that counts as a phone: below it the keyboard is bigger.
 const phoneWidth = 600.0;
@@ -30,7 +31,7 @@ class LetterKeyboard extends StatelessWidget {
     this.onBlank,
     this.marks = const {},
     this.quadMarks = const {},
-    this.enterLabel = 'enter',
+    this.enterLabel,
     this.enterEnabled = true,
     this.numberPad = false,
     this.faces = faceOf,
@@ -84,7 +85,7 @@ class LetterKeyboard extends StatelessWidget {
   /// Types a blank, a pencil mark for a letter not worked out yet. When set, a
   /// wide key for it sits on a row of its own under the letters.
   final VoidCallback? onBlank;
-  final String enterLabel;
+  final String? enterLabel;
 
   /// False greys the enter key out and makes it do nothing (the maker's create
   /// key until the word is ready).
@@ -173,14 +174,14 @@ class LetterKeyboard extends StatelessWidget {
         button: true,
         enabled: tap != enterTap || enterEnabled,
         label: switch (label) {
-          '⌫' => 'delete',
-          '_' => 'blank',
+          '⌫' => tr.sharedKeyDelete,
+          '_' => tr.sharedKeyBlank,
           _ => keyLabel(label, mark: mark, boards: quad),
         },
-        hint: drag == null ? null : 'drag to move the cursor',
+        hint: drag == null ? null : tr.sharedDragCursor,
         onTap: press,
         onLongPress: long,
-        onLongPressHint: long == null ? null : 'hear what is known of it',
+        onLongPressHint: long == null ? null : tr.sharedHearKey,
         excludeSemantics: true,
         child: child,
       );
@@ -355,7 +356,7 @@ class LetterKeyboard extends StatelessWidget {
                       flex: 10,
                       child: tall(
                         key(
-                          enterLabel,
+                          enterLabel ?? tr.sharedEnter,
                           enterTap,
                           colors: enterColors,
                           feel: enterFeel,
@@ -387,7 +388,7 @@ class LetterKeyboard extends StatelessWidget {
                   Spacer(flex: (10 - rows[i].length) * 5),
                 if (i == actionRow)
                   key(
-                    enterLabel,
+                    enterLabel ?? tr.sharedEnter,
                     enterTap,
                     flex: 1.6,
                     colors: enterColors,

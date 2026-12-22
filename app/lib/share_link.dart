@@ -9,6 +9,7 @@ import 'history.dart';
 import 'modes.dart';
 import 'profile.dart';
 import 'puzzle.dart';
+import 'l10n/tr.dart';
 
 /// Sharing a finished game (#284): who sent it and how they played it, which a
 /// link carries on top of the game it names, the text that goes with the link,
@@ -73,7 +74,7 @@ class LinkSender {
       : n;
 
   /// The name to show: the name, or "someone" when it was left out.
-  String get shown => name.isEmpty ? 'someone' : name;
+  String get shown => name.isEmpty ? tr.sharedSomeone : name;
 
   /// The query the link carries for the sender.
   String get query =>
@@ -382,19 +383,23 @@ class ShareResult {
         [num(s), if (hasLuck) lk(l), if (hasRisk) num(r)].join(' · ');
     final head = [
       if (name.trim().isNotEmpty) name.trim(),
-      date.isEmpty ? 'lexodle' : 'lexodle daily',
+      date.isEmpty ? 'lexodle' : tr.sharedTextDaily,
       if (date.isNotEmpty) dailyDateLabel(date),
     ].join(' · ');
     final what = [
       mode.label,
       result,
-      if (hints > 0) hints == 1 ? '1 hint' : '$hints hints',
+      if (hints > 0) tr.sharedTextHints(hints),
     ].join(' · ');
-    final names = ['skill', if (hasLuck) 'luck', if (hasRisk) 'risk'];
+    final names = [
+      tr.sharedTextSkill,
+      if (hasLuck) tr.sharedTextLuck,
+      if (hasRisk) tr.sharedTextRisk,
+    ];
     final totals = [
-      'skill ${num(skill)}',
-      if (hasLuck) 'luck ${lk(luck)}',
-      if (hasRisk) 'risk ${num(risk)}',
+      tr.sharedTextSkillValue(num(skill)),
+      if (hasLuck) tr.sharedTextLuckValue(lk(luck)),
+      if (hasRisk) tr.sharedTextRiskValue(num(risk)),
     ].join(' · ');
     return [
       head,
@@ -402,10 +407,10 @@ class ShareResult {
       ...extra,
       if (tries.isNotEmpty) totals,
       if (tries.isNotEmpty) '',
-      if (tries.isNotEmpty) 'each try: ${names.join(' · ')}',
+      if (tries.isNotEmpty) tr.sharedTextEachTry(names.join(' · ')),
       for (final (i, t) in tries.indexed)
         '${i + 1}  ${line(t.skill, t.luck, t.risk)}'
-            '${t.hinted ? ' (hint)' : ''}',
+            '${t.hinted ? ' ${tr.sharedTextHinted}' : ''}',
       '',
       link,
     ].join('\n');

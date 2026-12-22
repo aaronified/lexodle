@@ -8,6 +8,7 @@ import 'app_log.dart';
 import 'geography.dart';
 import 'place_map.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// What English Wikipedia says about a place.
 class PlaceSummary {
@@ -195,7 +196,7 @@ class _PlaceInfoViewState extends State<PlaceInfoView> {
             if (s?.image != null) ...[
               const SizedBox(height: 10),
               Semantics(
-                label: 'photo of ${p.name}',
+                label: tr.sharedPhotoOf(p.name),
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
