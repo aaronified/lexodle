@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Game: long press a key to see what the board says of its letter
+  In every mode, the quartet, the relay race and the equations too: "wrong place: guess 1, place 4", "not in the word: guess 2", or that it was not guessed yet; a quartet says it board by board. It tells nothing the board does not: no words that fit and no odds. In a blind game it also says how the app worked a colour out from your counts ("guess 2 scored 0 and 0, so none of its letters is in the word"), apart from the tiles you marked yourself. The tip of the gesture shows as an extra once a key has a colour, and a screen reader has it as the long press action of the key (#281).
+
 - Game: once a game is over, the top bar says "share" where "rules" was
   The button has an icon and the word, as the rules do, and opens the same sheet as the share of the end sheet, which stays. Both do not fit a phone 360 wide, so the rules give way when the end sheet comes up, in every mode, the quartet and the relay race too. A game with nothing to share (an equation or a mastermind of free play, someone else's game played back) keeps the rules (#300).
 

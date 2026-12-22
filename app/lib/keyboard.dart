@@ -40,7 +40,8 @@ class LetterKeyboard extends StatelessWidget {
     this.onInfo,
   });
 
-  /// A long press on a letter key asks why it is coloured as it is.
+  /// A long press on a letter key (or a digit or a sign of the number pad)
+  /// asks why it is coloured as it is. Given the letter, not its face.
   final void Function(String letter)? onInfo;
 
   /// Per letter, the chance that a copy is in place (green) and that a copy is
@@ -152,14 +153,13 @@ class LetterKeyboard extends StatelessWidget {
       (double, double)? chance,
       Haptic feel = Haptic.key,
       void Function(int by)? drag,
+      String? ch,
     }) {
       // a single letter, digit or sign shows a popup; enter, delete, the space and
       // the words on the action keys do not
       final popup = popups && label.length == 1 && label != '_' && drag == null;
       final info = onInfo;
-      final long = info != null && label.length == 1 && drag == null
-          ? () => info(label)
-          : null;
+      final long = info != null && ch != null ? () => info(ch) : null;
       // each press has its own feel (see [Haptic])
       void press() {
         Haptics.fire(feel);
@@ -180,6 +180,7 @@ class LetterKeyboard extends StatelessWidget {
         hint: drag == null ? null : 'drag to move the cursor',
         onTap: press,
         onLongPress: long,
+        onLongPressHint: long == null ? null : 'hear what is known of it',
         excludeSemantics: true,
         child: child,
       );
@@ -196,6 +197,7 @@ class LetterKeyboard extends StatelessWidget {
                 popupFg: c.onSurface,
                 child: InkWell(
                   onTap: press,
+                  onLongPress: long,
                   borderRadius: BorderRadius.circular(radiusInner),
                   child: _QuadKey(label: label, marks: quad, height: keyHeight),
                 ),
@@ -294,7 +296,7 @@ class LetterKeyboard extends StatelessWidget {
       // one cell of the pad, and a key two cells tall for + and enter
       final cell = keyHeight + 2 * gap;
       Widget digit(String ch) =>
-          key(faces(ch), () => onLetter(ch), mark: marks[ch]);
+          key(faces(ch), () => onLetter(ch), mark: marks[ch], ch: ch);
       Widget tall(Widget k) => SizedBox(
         height: cell * 2,
         child: Column(children: [k]),
@@ -393,6 +395,7 @@ class LetterKeyboard extends StatelessWidget {
                     mark: marks[l],
                     quad: quadMarks[l],
                     chance: chances[l],
+                    ch: l,
                   ),
                 if (i == actionRow)
                   key(
@@ -418,6 +421,7 @@ class LetterKeyboard extends StatelessWidget {
                     mark: marks[l],
                     quad: quadMarks[l],
                     chance: chances[l],
+                    ch: l,
                   ),
                 key(
                   '_',
@@ -432,6 +436,7 @@ class LetterKeyboard extends StatelessWidget {
                     mark: marks[l],
                     quad: quadMarks[l],
                     chance: chances[l],
+                    ch: l,
                   ),
                 if (perSide < 2) Spacer(flex: (10 - 2 * perSide - 6) * 5),
               ],

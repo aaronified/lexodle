@@ -21,6 +21,7 @@ import 'swipe_clear.dart';
 import 'haptics.dart';
 import 'hint_pick.dart';
 import 'history.dart';
+import 'key_why.dart';
 import 'keyboard.dart';
 import 'lex.dart';
 import 'lex_widgets.dart';
@@ -1486,6 +1487,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     Gesture.swipeClear,
     Gesture.spaceDrag,
     if (_hintable && _hintFor != null) Gesture.holdHint,
+    if (_keyMarks.isNotEmpty || _quadKeys.isNotEmpty) Gesture.longPressKey,
   };
 
   /// What floats over the foot of the boards: the hints bought, the status and
@@ -1742,21 +1744,67 @@ class _MultiGamePageState extends State<MultiGamePage>
     );
   }
 
+  /// The colours of the keys of a relay race.
+  Map<String, Mark> get _keyMarks => mode == GameMode.relay
+      ? _keysSoFar(_marksBefore, {
+          ..._greyKeys,
+          ..._ruledOutKeys,
+          ...game.marksOf(game.active!),
+        })
+      : const {};
+
+  /// The colours of the split keys of a quartet.
+  Map<String, List<Mark?>> get _quadKeys =>
+      mode == GameMode.relay ? const {} : _keysSoFar(_quadBefore, _quadMarks);
+
+  /// A long press on key [ch]: what each board says of it, in a relay race the
+  /// one that is on (see key_why.dart).
+  void _keyWhy(String ch) {
+    if (!mounted) return;
+    appState.gestureUsed(Gesture.longPressKey);
+    // a row still turning is shown at once: the reason tells its colours
+    setState(() {
+      _flip.stop();
+      _quadBefore = null;
+      _marksBefore = null;
+    });
+    explainKey(context, ch, () {
+      final relay = mode == GameMode.relay;
+      final quad = relay ? null : _quadKeys[ch];
+      final said = <int, List<String>>{
+        for (var b = 0; b < game.boards.length; b++)
+          if (relay ? b == game.active : !game.boards[b].solved)
+            b: keyLines(
+              ch,
+              game.guesses,
+              game.boards[b].marks,
+              hints: [
+                for (final h in _picks)
+                  if (h.board == b) h,
+              ],
+              ruled: (relay ? _keyMarks[ch] : quad?[b]) == Mark.absent,
+            ),
+      };
+      if (said.values.every((l) => l.isEmpty)) return notGuessed;
+      return [
+        for (var b = 0; b < game.boards.length; b++)
+          if (said[b] case final lines?)
+            for (final l in lines.isEmpty ? const [notGuessed] : lines)
+              '${_boardName(b)} · $l'
+          else if (!relay)
+            '${_boardName(b)} · solved',
+      ].join('\n');
+    });
+  }
+
   Widget _keyboard() => LetterKeyboard(
     letters: _letters,
     popups: !_over,
     // a quartet splits each key by board; a relay race colours the keys by the
     // board that is on, as a single game would
-    marks: mode == GameMode.relay
-        ? _keysSoFar(_marksBefore, {
-            ..._greyKeys,
-            ..._ruledOutKeys,
-            ...game.marksOf(game.active!),
-          })
-        : const {},
-    quadMarks: mode == GameMode.relay
-        ? const {}
-        : _keysSoFar(_quadBefore, _quadMarks),
+    marks: _keyMarks,
+    quadMarks: _quadKeys,
+    onInfo: _keyWhy,
     onLetter: _type,
     onBlank: () => _type(GuessInput.blank),
     // a drag along the space key: the cursor moves, and the gesture is used

@@ -278,6 +278,11 @@ class BlindFacts {
     return i < 0 || i >= o.why[r].length ? null : o.why[r][i];
   }
 
+  /// Why letter [ch] is out of the word, or in it, when the obvious rules say
+  /// so of the letter itself. Null when they do not.
+  String? whyOut(String ch) => _obvious?.outWhy[ch];
+  String? whyIn(String ch) => _obvious?.inWhy[ch];
+
   final _forcing = <int, List<int>>{};
 
   /// A smallest set of rows whose counts alone already settle tile [i] of

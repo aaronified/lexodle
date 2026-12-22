@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'app_log.dart';
 import 'calc_dialog.dart';
+import 'key_why.dart';
 import 'keyboard.dart';
 import 'logic.dart';
 import 'main.dart';
@@ -82,21 +83,7 @@ class _MasterPageState extends State<MasterPage> {
   /// Why key [ch] is coloured as it is, in a dialog (a long press).
   void _keyWhy(String ch) {
     if (!mounted) return;
-    try {
-      showHairlineDialog<void>(
-        context,
-        title: '$ch · the key',
-        children: [
-          Text(
-            _keyText(ch),
-            key: const ValueKey('key-why'),
-            style: const TextStyle(fontSize: 13, height: 1.5),
-          ),
-        ],
-      );
-    } catch (e) {
-      appLog.w('learn', 'could not explain a key: ${e.runtimeType}');
-    }
+    explainKey(context, ch, () => _keyText(ch));
   }
 
   String _keyText(String ch) {

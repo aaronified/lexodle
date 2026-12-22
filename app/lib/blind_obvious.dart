@@ -66,6 +66,11 @@ class BlindObvious {
   final _outRows = <String, List<int>>{};
   final _in = <String>{};
 
+  /// Why a letter is out of the word, or in it by rule 3, by letter: a
+  /// sentence for the key of the letter.
+  final outWhy = <String, String>{};
+  final inWhy = <String, String>{};
+
   /// A letter known at a place (by the row that showed it).
   final _at = <int, (String, int)>{};
 
@@ -78,9 +83,10 @@ class BlindObvious {
     return '${l.sublist(0, l.length - 1).join(', ')} and ${l.last}';
   }
 
-  void _rule(String ch, String text, List<int> from) {
+  void _rule(String ch, String text, List<int> from, {String? key}) {
     if (_out.containsKey(ch)) return;
     _out[ch] = text;
+    outWhy[ch] = key ?? text;
     _outRows[ch] = from;
   }
 
@@ -90,7 +96,14 @@ class BlindObvious {
       final row = rows[r];
       if (row.green + row.yellow != 0) continue;
       for (final ch in row.word.split('')) {
-        _rule(ch, '${_guess(r)} has no right letter, so $ch is out.', [r]);
+        _rule(
+          ch,
+          '${_guess(r)} has no right letter, so $ch is out.',
+          [r],
+          key:
+              '${_guess(r)} scored 0 and 0, so none of its letters is in '
+              'the word.',
+        );
       }
     }
     // rows that share no letter, taken one more at a time while their right
@@ -262,6 +275,7 @@ class BlindObvious {
                 : 'all are'} in the word';
         for (final i in open) {
           _in.add(word[i]);
+          inWhy[word[i]] ??= '$lead.';
           if (can.contains(i)) continue;
           set(
             i,

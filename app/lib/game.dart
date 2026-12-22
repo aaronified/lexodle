@@ -34,6 +34,7 @@ import 'hint_pick.dart';
 import 'place_info.dart';
 import 'haptics.dart';
 import 'history.dart';
+import 'key_why.dart';
 import 'keyboard.dart';
 import 'lex.dart';
 import 'lex_widgets.dart';
@@ -2433,6 +2434,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     Gesture.swipeClear,
     Gesture.spaceDrag,
     if (_hintable) Gesture.holdHint,
+    if (_keyColours.isNotEmpty) Gesture.longPressKey,
   };
 
   void _trayFingerUp() {
@@ -2541,6 +2543,57 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   Map<String, Mark> _keys() => pencil.keyboard(_facts);
 
+  /// The colours of the keys.
+  Map<String, Mark> get _keyColours => blind
+      ? (_assist ? _keys() : const {})
+      // a yellow or green hint colours its key as a guess would have
+      : withHintedKeys({
+          // once every letter of the word is found the others are grey
+          // (once the row that found them has turned); in a mastermind too:
+          // every word that fits what it said has just those letters
+          if (_keysBefore == null)
+            for (final l in ruledOut(guesses, marks, length, _letters))
+              l: Mark.absent,
+          // a grey hint rules its letter out on the keys too
+          for (final h in _picks)
+            if (h.kind == HintKind.grey) h.letter: Mark.absent,
+          ..._keysSoFar,
+        }, _picks);
+
+  /// A long press on key [ch]: what the board says of it (see key_why.dart).
+  void _keyWhy(String ch) {
+    if (!mounted) return;
+    appState.gestureUsed(Gesture.longPressKey);
+    // a row still turning is shown at once: the reason tells its colours
+    setState(() {
+      _flip.stop();
+      _keysBefore = null;
+    });
+    explainKey(context, ch, () {
+      if (blind) {
+        return blindKeyWhy(
+          ch,
+          guesses,
+          _facts,
+          (r, i) => _assist
+              ? pencil.own(guesses[r], r, i)
+              : r < notes.length
+              ? notes[r][i]
+              : null,
+        );
+      }
+      final lines = keyLines(
+        ch,
+        guesses,
+        marks,
+        hints: _picks,
+        ruled: _keyColours[ch] == Mark.absent,
+        equation: equations,
+      );
+      return lines.isEmpty ? notGuessed : lines.join('\n');
+    });
+  }
+
   Widget _keyboard(ColorScheme c) => LetterKeyboard(
     letters: _letters,
     // no popup once the game is over: nothing is left to take the letter
@@ -2551,21 +2604,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       _move(by);
       appState.gestureUsed(Gesture.spaceDrag);
     },
-    marks: blind
-        ? (_assist ? _keys() : const {})
-        // a yellow or green hint colours its key as a guess would have
-        : withHintedKeys({
-            // once every letter of the word is found the others are grey
-            // (once the row that found them has turned); in a mastermind too:
-            // every word that fits what it said has just those letters
-            if (_keysBefore == null)
-              for (final l in ruledOut(guesses, marks, length, _letters))
-                l: Mark.absent,
-            // a grey hint rules its letter out on the keys too
-            for (final h in _picks)
-              if (h.kind == HintKind.grey) h.letter: Mark.absent,
-            ..._keysSoFar,
-          }, _picks),
+    marks: _keyColours,
+    onInfo: _keyWhy,
     onLetter: _type,
     onBlank: () => _type(GuessInput.blank),
     onEnter: _submit,
