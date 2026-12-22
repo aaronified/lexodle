@@ -316,7 +316,11 @@ class _ReviewPageState extends State<ReviewPage> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Caption('the word was ${r.answer}'),
+                        Caption(
+                          r.bank.anyChar
+                              ? 'the equation was ${r.answer}'
+                              : 'the word was ${r.answer}',
+                        ),
                         const SizedBox(height: 14),
                         if (r.unscored)
                           const NotScoredNote()
