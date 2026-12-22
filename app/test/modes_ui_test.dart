@@ -99,10 +99,14 @@ void main() {
       of: fade,
       matching: find.byIcon(Icons.chevron_right),
     );
-    Opacity opacity() => tester.widget<Opacity>(fade);
+    bool off() => tester
+        .widget<StepperChoice<Helper>>(
+          find.byKey(const ValueKey('helper-stepper')),
+        )
+        .off;
 
     // classic: the helper is live and a chevron changes it
-    expect(opacity().opacity, 1);
+    expect(off(), isFalse);
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(appState.helper, Helper.skill);
@@ -111,7 +115,7 @@ void main() {
     for (final m in [GameMode.quartet, GameMode.relay]) {
       appState.setup(mode: m);
       await tester.pumpAndSettle();
-      expect(opacity().opacity, lessThan(1), reason: '$m');
+      expect(off(), isTrue, reason: '$m');
       await tester.tap(next, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(appState.helper, Helper.skill, reason: '$m: a tap does nothing');
@@ -136,7 +140,7 @@ void main() {
     // back to classic and it is live again
     appState.setup(mode: GameMode.classic);
     await tester.pumpAndSettle();
-    expect(opacity().opacity, 1);
+    expect(off(), isFalse);
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(appState.helper, Helper.skillLuck);

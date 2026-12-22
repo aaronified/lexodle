@@ -235,35 +235,50 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: toastHeight),
-              child: Row(
+              child: Stack(
+                fit: StackFit.passthrough,
                 children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 0, 14),
-                      child: Text(widget.text),
-                    ),
-                  ),
-                  Semantics(
-                    container: true,
-                    button: true,
-                    label: 'close',
-                    excludeSemantics: true,
-                    onTap: () => _close(SnackBarClosedReason.dismiss),
-                    child: GestureDetector(
-                      key: const ValueKey('toast-close'),
-                      behavior: HitTestBehavior.opaque,
-                      excludeFromSemantics: true,
-                      onTap: () => _close(SnackBarClosedReason.dismiss),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 16, 4),
-                        child: Opacity(
-                          opacity: .8,
-                          child: Text(
-                            '×',
-                            style: DefaultTextStyle.of(context).style
-                                .copyWith(fontSize: 18, height: 1),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 0, 14),
+                          child: Text(widget.text),
+                        ),
+                      ),
+                      ExcludeSemantics(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 16, 4),
+                          child: Opacity(
+                            opacity: .8,
+                            child: Text(
+                              '×',
+                              style: DefaultTextStyle.of(context).style
+                                  .copyWith(fontSize: 18, height: 1),
+                            ),
                           ),
                         ),
+                      ),
+                    ],
+                  ),
+                  // the touch area of the ×: 48 wide and the toast's height,
+                  // over the end of the text's side, so nothing moves
+                  Positioned(
+                    top: 0,
+                    bottom: 0,
+                    right: 0,
+                    width: 48,
+                    child: Semantics(
+                      container: true,
+                      button: true,
+                      label: 'close',
+                      excludeSemantics: true,
+                      onTap: () => _close(SnackBarClosedReason.dismiss),
+                      child: GestureDetector(
+                        key: const ValueKey('toast-close'),
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: () => _close(SnackBarClosedReason.dismiss),
                       ),
                     ),
                   ),
@@ -590,7 +605,8 @@ bool isHighContrast(ColorScheme c) => c.onSurfaceVariant == c.onSurface;
 
 /// The colour of a stepper's chevron that cannot be pressed (at an end):
 /// 3:1 at least on the fills it sits on (n55 on n20 when dark, 3.74:1; n50 on
-/// n95 when light, 4.27:1).
+/// n95 when light, 4.27:1). The words of a control that is off take it too, in
+/// place of fading them (#307).
 Color disabledArrowColor(ColorScheme c) =>
     c.brightness == Brightness.dark ? Tonal.neutral(55) : Tonal.neutral(50);
 
@@ -1177,22 +1193,28 @@ const captionSize = 13.0;
 
 /// Small tracked lowercase caption, the section label of the whole app.
 class Caption extends StatelessWidget {
-  const Caption(this.text, {super.key, this.textAlign}) : span = null;
+  const Caption(this.text, {super.key, this.textAlign, this.color})
+    : span = null;
 
   /// A caption with parts of it in colour (see [metricParts]).
   const Caption.rich(TextSpan this.span, {super.key, this.textAlign})
-    : text = '';
+    : text = '',
+      color = null;
   final String text;
   final TextSpan? span;
   final TextAlign? textAlign;
+
+  /// In place of the usual dim ink (a board that waits).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
       fontSize: captionSize,
       letterSpacing: 2,
-      color: Theme.of(context).colorScheme.onSurface
-          .withValues(alpha: dimAlpha),
+      color:
+          color ??
+          Theme.of(context).colorScheme.onSurface.withValues(alpha: dimAlpha),
     );
     return span == null
         ? Text(text, textAlign: textAlign, style: style)

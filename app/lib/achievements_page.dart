@@ -317,10 +317,12 @@ class _AchievementsPageState extends State<AchievementsPage> {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        // each sort pill carries 6 of clear space above and
+                        // below in its touch area, taken from the gaps here
+                        // and under the row
+                        const SizedBox(height: 12 - _SortPill.pad),
                         Wrap(
                           spacing: 8,
-                          runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             const Caption('sort'),
@@ -358,7 +360,9 @@ class _AchievementsPageState extends State<AchievementsPage> {
                                 if (shown.isEmpty)
                                   const Padding(
                                     key: ValueKey('achievements-none'),
-                                    padding: EdgeInsets.only(top: 24),
+                                    padding: EdgeInsets.only(
+                                      top: 24 - _SortPill.pad,
+                                    ),
                                     child: Caption(
                                       'none earned at this level yet',
                                     ),
@@ -404,10 +408,15 @@ class _AchievementsPageState extends State<AchievementsPage> {
     for (final a in shown) {
       (groups[_sort == null ? _sectionOf(a) : ''] ??= []).add(a);
     }
+    // the list opens right under the sort pills, whose touch area already
+    // gives [_SortPill.pad] of the gap (an empty list's note is there instead)
+    final under = shown.isEmpty ? 0.0 : _SortPill.pad;
     // a sort has no section label to open the list: its own gap instead
-    final out = <Widget>[if (_sort != null) const SizedBox(height: 16)];
+    final out = <Widget>[if (_sort != null) SizedBox(height: 16 - under)];
     for (final e in groups.entries) {
-      if (_sort == null) out.add(SectionLabel(e.key));
+      if (_sort == null) {
+        out.add(SectionLabel(e.key, top: out.isEmpty ? 28 - under : null));
+      }
       final rows = [
         for (final a in e.value)
           _achievementRow(
@@ -738,15 +747,30 @@ class _LexDrop extends StatelessWidget {
 }
 
 /// One sort option of the list: a tonal pill, 36 high, its name in bold on the
-/// green when it is the sort in use.
+/// green when it is the sort in use. Its touch area is 48 high, [pad] beyond
+/// the pill above and below.
 class _SortPill extends StatelessWidget {
   const _SortPill(this.label, {required this.on, required this.onTap});
   final String label;
   final bool on;
   final VoidCallback onTap;
 
+  static const pad = 6.0;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GestureDetector(
+    key: ValueKey('sort-area-$label'),
+    behavior: HitTestBehavior.opaque,
+    // the pill inside says it is a button
+    excludeFromSemantics: true,
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: pad),
+      child: _pill(context),
+    ),
+  );
+
+  Widget _pill(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Material(
       color: on ? c.secondaryContainer : tonesOf(context).s1,

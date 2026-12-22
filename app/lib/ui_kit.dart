@@ -109,18 +109,22 @@ class HeaderInfo extends StatelessWidget {
 /// A label that opens a section: dim, small, with space above it. Sections are
 /// told apart by this space and the label, not by a rule.
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text, {super.key, this.first = false});
+  const SectionLabel(this.text, {super.key, this.first = false, this.top});
   final String text;
 
   /// The first label of a page has less space above it.
   final bool first;
+
+  /// The space above, in place of the usual, where what is over the label
+  /// already leaves some.
+  final double? top;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final flat = FlatGroups.on(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(2, first ? 12 : 28, 2, 8),
+      padding: EdgeInsets.fromLTRB(2, top ?? (first ? 12 : 28), 2, 8),
       child: Text(
         text,
         style: TextStyle(
@@ -1503,7 +1507,10 @@ class DotSlider<T> extends StatelessWidget {
     final idx = _index;
     final it = items[idx];
     final last = items.length - 1;
-    final dim = c.onSurface.withValues(alpha: dimAlpha);
+    // off, the words take a solid grey that still reads (#307); only the
+    // track fades
+    final off = enabled ? null : disabledArrowColor(c);
+    final dim = off ?? c.onSurface.withValues(alpha: dimAlpha);
     // the thumb's ring is the colour of what it sits on: the page, or a
     // dialog's or a sheet's own surface
     final under = context.findAncestorWidgetOfExactType<Material>()?.color;
@@ -1583,48 +1590,48 @@ class DotSlider<T> extends StatelessWidget {
         );
       },
     );
-    final body = Opacity(
-      opacity: enabled ? 1 : .35,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              // the title gives way first on a narrow line, so the value
-              // and its hint always show whole
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: captionSize,
-                    letterSpacing: 1.5,
-                    color: dim,
-                  ),
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            // the title gives way first on a narrow line, so the value
+            // and its hint always show whole
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: captionSize,
+                  letterSpacing: 1.5,
+                  color: dim,
                 ),
               ),
+            ),
+            Text(
+              it.$2,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: off,
+              ),
+            ),
+            if (it.$3.isNotEmpty) ...[
+              const SizedBox(width: 6),
               Text(
-                it.$2,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                ),
+                it.$3,
+                style: TextStyle(fontSize: captionSize, color: dim),
               ),
-              if (it.$3.isNotEmpty) ...[
-                const SizedBox(width: 6),
-                Text(
-                  it.$3,
-                  style: TextStyle(fontSize: captionSize, color: dim),
-                ),
-              ],
             ],
-          ),
-          ExcludeSemantics(child: track),
-        ],
-      ),
+          ],
+        ),
+        ExcludeSemantics(
+          child: Opacity(opacity: enabled ? 1 : .35, child: track),
+        ),
+      ],
     );
     final live = enabled && last > 0;
     final labelled = Semantics(
