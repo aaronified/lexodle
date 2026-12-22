@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Achievements: the header says win streak and best run
+  The streak and the best in the strip at the top of the achievements count consecutive wins, not the daily streak, so they are named so.
+
 - Game: the bookmark stays at the right while a word's meaning loads
   While the end sheet was still asking Wiktionary (or had no entry, or could not reach it) the bookmark beside the answer sat in the middle of the row, and jumped to the right when the entry came.
 
