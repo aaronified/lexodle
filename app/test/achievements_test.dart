@@ -108,7 +108,7 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('name-quick'))).data,
-      'two shot',
+      'fastest win',
     );
     // how often the top level reached was done, in words
     expect(
@@ -117,16 +117,16 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('name-wins'))).data,
-      'regular',
+      'wins',
     );
-    // not started: the first name; and the next level is what it asks
+    // one name each, started or not; the next level is said to be the next
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('name-luck'))).data,
-      'lucky break',
+      'average luck',
     );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('medal-wins'))).data,
-      'gold',
+      'next: gold',
       reason: 'the next level to earn',
     );
 
@@ -172,9 +172,11 @@ void main() {
     // a tap lists every level, its name and what it asks
     await tester.tap(find.byKey(const ValueKey('wins-row')));
     await tester.pumpAndSettle();
-    for (final n in ['first light', 'regular', 'veteran', 'dustwalker']) {
-      expect(find.text(n), findsWidgets, reason: n);
+    for (final m in Medal.values) {
+      expect(find.text(m.name), findsWidgets, reason: m.name);
     }
+    // the levels have no names of their own: the dialog's title is the name
+    expect(find.text('first light'), findsNothing);
     expect(find.text('win 500 games'), findsOneWidget);
     expect(find.text('2026-10-03'), findsWidgets);
     await tester.tapAt(const Offset(2, 2));
@@ -608,10 +610,10 @@ void main() {
     await tester.pump();
     final a = achievements.firstWhere((x) => x.id == 'quick');
     final row = find.byKey(const ValueKey('quick-row'));
-    // no filter: the next level (platinum) as before
+    // no filter: the next level (platinum), said to be the next
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('medal-quick'))).data,
-      'platinum',
+      'next: platinum',
     );
     // silver is the second level, earned on d1: its medal, requirement and day
     await pickMedal(tester, 'silver');

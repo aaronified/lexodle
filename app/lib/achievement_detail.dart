@@ -32,23 +32,13 @@ void showAchievementDetail(BuildContext context, Achievement a, AchState st) {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            a.levels[i].name,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          a.levels[i].medal.name,
-                          style: TextStyle(
-                            fontSize: captionSize,
-                            color: medalColor(c, a.levels[i].medal),
-                          ),
-                        ),
-                      ],
+                    // the dialog's title is the name: a row is its medal
+                    Text(
+                      a.levels[i].medal.name,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: medalColor(c, a.levels[i].medal),
+                      ),
                     ),
                     Text(
                       a.atLevel(i).description,

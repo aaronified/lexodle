@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Each achievement has one name everywhere: its own and the medal
+  A card could say "first light silver" while the list of levels called silver "regular", and other screens used further names. Every screen now uses the achievement's name with the medal. A card marks the medal of the level it asks for next as "next:", the list of levels shows the medals, and "a to z" sorts by these names (#267, #266).
+
 - Game titles now say "5 letters · 6 tries"
   The bare "5" was unclear. Equations say tiles. Where the bar is narrow, the title takes two lines rather than being cut off (#299).
 

@@ -182,7 +182,6 @@ class _AchievementsPageState extends State<AchievementsPage> {
         list,
         mine,
         sort,
-        medalShown: _medal,
         languages: languages,
         words: words,
       );
@@ -472,7 +471,6 @@ List<Achievement> sortAchievements(
   String sort, {
   int languages = 0,
   int words = 0,
-  Medal? medalShown,
 }) {
   int done(Achievement a) => (mine[a.id]?.times ?? 0).clamp(0, a.count);
   // how far the next level is: maxed ones last, ones with no count at 0
@@ -485,13 +483,6 @@ List<Achievement> sortAchievements(
     return t <= 0 ? 0 : ((mine[a.id]?.value ?? 0) / t).clamp(0.0, 1.0);
   }
 
-  String name(Achievement a) {
-    final d = done(a);
-    // under a medal filter the card is named for that level
-    final i = _topLevelOf(a, d, medalShown) ?? d - 1;
-    return (d == 0 ? a : a.atLevel(i)).title.toLowerCase();
-  }
-
   int medal(Achievement a) {
     final d = done(a);
     return d == 0 ? -1 : a.levels[d - 1].medal.index;
@@ -502,7 +493,7 @@ List<Achievement> sortAchievements(
     final c = switch (sort) {
       'closest' => ratio(y).compareTo(ratio(x)),
       'medal' => medal(y).compareTo(medal(x)),
-      'a to z' => name(x).compareTo(name(y)),
+      'a to z' => x.family.toLowerCase().compareTo(y.family.toLowerCase()),
       _ => 0,
     };
     return c != 0 ? c : order[x.id]!.compareTo(order[y.id]!);
@@ -603,7 +594,7 @@ class _Recent extends StatelessWidget {
           title: Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: lvl.title),
+                TextSpan(text: lvl.family),
                 TextSpan(
                   text: ' ${lvl.medal.name}',
                   style: TextStyle(
@@ -824,7 +815,8 @@ class _WholeWords extends StatelessWidget {
 }
 
 /// One achievement's row of the list: a big tile with its icon in the medal of
-/// the highest level earned, its name and the medal of the next level, what the
+/// the highest level earned, its family's name and "next:" with the medal of the
+/// next level, what the
 /// next level asks, a dot for each level, a bar towards the next, and the count
 /// and the day of the last. A locked one (nothing earned) is drawn at 55%. A tap
 /// lists every level.
@@ -929,19 +921,18 @@ GroupRow _achievementRow(
     spacing: 8,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      // the name changes as the levels are reached
-      _WholeWords(
-        (shown ?? top ?? next).title,
-        key: ValueKey('fit-${a.id}'),
-        id: a.id,
-      ),
+      // the family's name; the medal after it is that of the requirement below
+      _WholeWords(a.family, key: ValueKey('fit-${a.id}'), id: a.id),
       FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              head.medal.name,
+              // a level still to earn is said to be the next one
+              shown != null || complete
+                  ? head.medal.name
+                  : 'next: ${head.medal.name}',
               key: ValueKey('medal-${a.id}'),
               style: TextStyle(
                 fontSize: captionSize,
@@ -1406,7 +1397,13 @@ class _History extends StatelessWidget {
         for (final (a, st) in rows)
           TableRow(
             children: [
-              pad(Text(a.title, style: cell)),
+              // named for the highest level earned
+              pad(
+                Text(
+                  a.atLevel(st.times.clamp(1, a.count) - 1).title,
+                  style: cell,
+                ),
+              ),
               pad(Text('${st.times}', style: cell, textAlign: TextAlign.right)),
               pad(
                 Text(st.first ?? '', style: cell, textAlign: TextAlign.right),
