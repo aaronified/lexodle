@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Mode settings: the note names the modes that share a setting
+  The line said "same in other modes: length, tries". It now says which: the length in all word modes, the tries in classic, quartet, relay race and geography, the shared letters in quartet and relay race. Only open modes are named. In quartet and relay race the difficulty grid is a little shorter, so the page still fits a 360 by 640 phone (#330).
+
 - Quartet: the rules explain the "hint" label on a board
   A board number reads "1 · hint": the board a hint would be for. The quartet rules now say so, and that a tap on another number moves it. Relay has no such label, its hints are for the word in play (#314).
 
