@@ -32,10 +32,12 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       'four words. one guess plays on all.',
       'every key is split in four, one part a board.',
       'a solved board drops out.',
+      '“· hint” marks where a hint goes; tap a number to move it.',
     ], crop: 'split'),
     GameMode.relay => const HelpSection('the rules', [
       'four words, one after the other.',
       'the next opens with every guess played.',
+      'so a later word can be solved in an earlier try.',
     ], crop: 'relay'),
     GameMode.lockdown => const HelpSection('the rules', [
       'a letter in the right place locks for good.',
