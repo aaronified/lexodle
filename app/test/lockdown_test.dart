@@ -82,6 +82,20 @@ void main() {
     await tester.pump();
   }
 
+  Future<void> enter(WidgetTester tester) async {
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+  }
+
+  /// [guess] on a row that still holds a refused word.
+  Future<void> retype(WidgetTester tester, String w) async {
+    for (var i = 0; i < w.length; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+    }
+    await guess(tester, w);
+  }
+
   String heartState(WidgetTester tester, int i) {
     for (final s in ['breaking', 'throbbing', 'whole', 'lost']) {
       if (find.byKey(ValueKey('heart-$i-$s')).evaluate().isNotEmpty) return s;
@@ -166,7 +180,7 @@ void main() {
       await guess(tester, 'qqqq'); // 4 left
       await tester.pump(const Duration(seconds: 1));
       expect(heartState(tester, 0), 'whole');
-      await guess(tester, 'qqqq'); // 3 left: they beat
+      await retype(tester, 'wwww'); // 3 left: they beat
       await tester.pump(const Duration(seconds: 1));
       expect(heartState(tester, 0), 'throbbing');
       expect(heartState(tester, 2), 'throbbing');
@@ -177,6 +191,40 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('a refused word costs nothing again, also after leaving', (
+    tester,
+  ) async {
+    await open(tester);
+    await guess(tester, 'qqqq');
+    await enter(tester);
+    expect(find.text('not in the word list'), findsOneWidget);
+    expect(find.bySemanticsLabel('2 hearts left'), findsOneWidget);
+    // leave and come back: the row and the refused word are as they were
+    await tester.pumpWidget(const SizedBox());
+    await open(tester);
+    await enter(tester);
+    expect(find.text('not in the word list'), findsOneWidget);
+    expect(find.bySemanticsLabel('2 hearts left'), findsOneWidget);
+    // another word still costs a heart
+    await retype(tester, 'wwww');
+    expect(find.bySemanticsLabel('1 heart left'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a new game forgets the refused words', (tester) async {
+    await open(tester, hearts: 1);
+    final before = appState.stats.played;
+    await guess(tester, 'qqqq');
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.text('replay'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await guess(tester, 'qqqq');
+    await tester.pump(const Duration(seconds: 2));
+    expect(appState.stats.played, before + 2);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('with no hearts left the game is lost and ends like any other', (
     tester,
@@ -290,6 +338,14 @@ void main() {
     await guess(tester, 'qqqq');
     final saved = appState.dailyFor('fr', '2026-11-03', GameMode.lockdown);
     expect(saved?.hearts, dailyHearts - 1);
+    // the daily remembers what it refused
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, daily: d);
+    await enter(tester);
+    expect(
+      find.bySemanticsLabel('${dailyHearts - 1} hearts left'),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const SizedBox());
   });
 

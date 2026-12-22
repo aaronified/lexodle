@@ -217,6 +217,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                 : appState.hearts));
   late int hearts = heartsTotal;
 
+  /// The words lockdown has already refused in this game: entering one again
+  /// costs nothing. Kept with the saved game, never logged.
+  final _refused = <String>{};
+
   /// The shake of the board when a heart breaks: 0 at rest, then 1 to 0.
   late final AnimationController _rumble = AnimationController(
     vsync: this,
@@ -529,6 +533,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (lockdown && left is int && left >= 0 && left <= heartsTotal) {
       hearts = left;
     }
+    if (lockdown) {
+      try {
+        _refused.addAll([for (final w in extra?['x'] ?? []) w as String]);
+      } catch (e) {
+        appLog.w('game', 'saved refused words: ${e.runtimeType}');
+      }
+    }
     // a shared lockdown can be over with tries to spare, and not yet counted
     if (_linkKey != null && lockdown && hearts == 0) over = true;
     // a lockdown daily can be over with tries to spare: no hearts left
@@ -747,6 +758,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       'ah': ?hashed,
       'g': guesses,
       'h': hearts,
+      if (_refused.isNotEmpty) 'x': _refused.toList(),
       if (mastermind)
         'm': [
           for (final r in marks) [for (final m in r) m.index],
@@ -857,6 +869,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _look?.stop();
     _look = null;
     hearts = heartsTotal;
+    _refused.clear();
     unlocked = [];
     // score the opening while the first guess is being chosen
     if (analyseWhilePlaying) {
@@ -1029,10 +1042,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       return;
     }
     if (!widget.bank.valid.contains(word)) {
-      // in lockdown a word that is not in the list costs a heart
+      // in lockdown a word that is not in the list costs a heart, the first
+      // time it is entered
       _shakeRow();
       if (lockdown) {
-        setState(_loseHeart);
+        if (_refused.add(word)) {
+          setState(_loseHeart);
+        } else {
+          Haptics.fire(Haptic.reject);
+          setState(() => message = 'not in the word list');
+        }
         return;
       }
       Haptics.fire(Haptic.reject);

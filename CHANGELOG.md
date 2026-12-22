@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Lockdown: a word already refused costs no heart again
+  Entering a word the game has refused takes nothing for the rest of that game, and the line still says it is not in the word list. It holds after leaving and resuming, and in the lockdown lesson. A new game starts afresh (#400).
+
 - A board marks on which try each sender of a game finished
   In a game sent to you by link, a small circle with the sender's initial sits beside the row of the try they finished on (in a quartet or relay race, between the two boards), with a red ring when they did not solve it. Two on a row overlap or become a count. A tap says who and on which try.
 
