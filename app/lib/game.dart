@@ -73,6 +73,7 @@ class GamePage extends StatefulWidget {
     this.past = false,
     this.linkKey,
     this.replay = const [],
+    this.replayColours = const [],
     this.mode = GameMode.classic,
     this.chosen = false,
     this.hearts,
@@ -144,6 +145,10 @@ class GamePage extends StatefulWidget {
 
   /// Guesses a link carries, played at once when the page opens.
   final List<String> replay;
+
+  /// A blind game's colours on [replay], as the one who sent it left them (see
+  /// [LinkSender.colours]).
+  final List<String> replayColours;
 
   @override
   State<GamePage> createState() => _GamePageState();
@@ -307,7 +312,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// Whether a blind game marks what the counts settle and keeps the player's
   /// colours possible: the colour logic of the game modes.
-  bool get _assist => blind && appState.blindAssist;
+  // (a sender's board with colours shows those, not what this phone would
+  // settle for itself)
+  bool get _assist =>
+      blind &&
+      appState.blindAssist &&
+      !(widget.theirs != null && widget.replayColours.isNotEmpty);
   final metrics = <GuessMetrics>[];
 
   /// The words still possible before each guess, for the post-game analysis.
@@ -507,6 +517,44 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             : null,
       );
     }
+    if (blind) _colourReplay();
+  }
+
+  /// Puts the sender's colours on their guesses, both where the colour logic
+  /// keeps them and where a game without it does.
+  void _colourReplay() {
+    // (with none to put, the pencil holds the player's own: leave it)
+    if (widget.replayColours.isEmpty) return;
+    final tiles = <String, dynamic>{};
+    for (final (r, row) in widget.replayColours.indexed) {
+      if (r >= notes.length || row.length != length) continue;
+      for (var i = 0; i < length; i++) {
+        final m = colourOf(row[i]);
+        notes[r][i] = m;
+        tiles['$r:$i'] = m?.index ?? -1;
+      }
+    }
+    pencil.restore({'t': tiles});
+  }
+
+  /// The colours on the guesses of a blind game, as a share carries them.
+  List<String> _sharedColours() {
+    if (!blind) return const [];
+    final facts = _facts;
+    final rows = [
+      for (var r = 0; r < marks.length; r++)
+        [
+          for (var i = 0; i < length; i++)
+            colourCode(
+              _assist
+                  ? pencil.shown(facts, guesses[r], r, i)
+                  : notes[r][i],
+            ),
+        ].join(),
+    ];
+    return rows.every((r) => r.split('').every((c) => c == '-'))
+        ? const []
+        : rows;
   }
 
   /// A daily left half played, or finished, comes back as it was, so that
@@ -2342,6 +2390,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         chosen: widget.chosen,
         draw: draw,
         replay: sender.guesses,
+        replayColours: sender.colours,
         theirs: strip,
       ),
     );
@@ -2483,6 +2532,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         result: _shareResult(),
         link: link,
         guesses: List.of(guesses),
+        colours: _sharedColours(),
       );
     } catch (e) {
       appLog.w('share', 'could not open the share sheet: ${e.runtimeType}');

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'app_log.dart';
 import 'daily.dart';
 import 'history.dart';
+import 'logic.dart' show Mark;
 import 'modes.dart';
 import 'profile.dart';
 import 'puzzle.dart';
@@ -20,7 +21,9 @@ import 'l10n/tr.dart';
 /// (a daily by its date, any other game by its words, hashed) it carries the
 /// sender's name (`by=`, may be left out), a short id made once per install
 /// (`id=`), the avatar colour (`c=`), the guesses (`r=`, obfuscated so a
-/// chat does not show the answer) and the tries made after a hint (`x=`).
+/// chat does not show the answer), the tries made after a hint (`x=`) and, for
+/// a blind game, the colours the sender had on their guesses (`p=`, hidden as
+/// the guesses are).
 /// None of it is ever logged.
 
 /// The longest id; ids are [senderIdLength] letters and digits.
@@ -49,6 +52,7 @@ class LinkSender {
     int colour = 0,
     this.guesses = const [],
     this.hinted = const [],
+    this.colours = const [],
   }) : name = _clip(name.trim()),
        colour = colour >= 0 && colour < profileColours ? colour : 0;
 
@@ -67,6 +71,11 @@ class LinkSender {
   /// The guesses (from 0) made after a hint.
   final List<int> hinted;
 
+  /// A blind game's colours as the sender left them, a string for each guess
+  /// with a [colourCode] for each tile. Empty for any other game, and when
+  /// nothing was coloured.
+  final List<String> colours;
+
   static final _hintedRe = RegExp(r'^\d{1,2}(\.\d{1,2}){0,99}$');
 
   static String _clip(String n) => n.runes.length > profileNameMax
@@ -81,7 +90,8 @@ class LinkSender {
       '${name.isEmpty ? '' : 'by=${Uri.encodeQueryComponent(name)}&'}'
       'id=$id&c=$colour'
       '${guesses.isEmpty ? '' : '&r=${hideGuesses(guesses)}'}'
-      '${hinted.isEmpty ? '' : '&x=${hinted.join('.')}'}';
+      '${hinted.isEmpty ? '' : '&x=${hinted.join('.')}'}'
+      '${colours.isEmpty ? '' : '&p=${hideGuesses(colours)}'}';
 
   /// The sender a link's query names, or null when it names none (no id, or a
   /// damaged one). A damaged name, colour or guesses are left out.
@@ -89,7 +99,7 @@ class LinkSender {
     try {
       final id = q['id'];
       if (id == null || !_idRe.hasMatch(id)) return null;
-      final r = q['r'], x = q['x'];
+      final r = q['r'], x = q['x'], p = q['p'];
       return LinkSender(
         name: q['by'] ?? '',
         id: id,
@@ -100,6 +110,9 @@ class LinkSender {
         hinted: x == null || !_hintedRe.hasMatch(x)
             ? const []
             : [for (final i in x.split('.')) int.parse(i)],
+        colours: p == null || p.isEmpty
+            ? const []
+            : _colourRows(revealGuesses(p)),
       );
     } catch (e) {
       appLog.w('share', 'could not read a sender: ${e.runtimeType}');
@@ -113,11 +126,12 @@ class LinkSender {
     'c': colour,
     'g': guesses,
     if (hinted.isNotEmpty) 'x': hinted,
+    if (colours.isNotEmpty) 'm': colours,
   };
 
   static LinkSender? fromJson(Object? j) {
     if (j is! Map) return null;
-    final id = j['id'], n = j['n'], c = j['c'], g = j['g'], x = j['x'];
+    final id = j['id'], n = j['n'], c = j['c'], g = j['g'], x = j['x'], m = j['m'];
     if (id is! String || !_idRe.hasMatch(id)) return null;
     return LinkSender(
       name: n is String ? n : '',
@@ -125,9 +139,31 @@ class LinkSender {
       colour: c is int ? c : 0,
       guesses: g is List ? [for (final w in g) '$w'] : const [],
       hinted: x is List ? x.whereType<int>().toList() : const [],
+      colours: m is List
+          ? _colourRows([for (final w in m) '$w'])
+          : const [],
     );
   }
 }
+
+/// The letter of a tile's colour in a link: green, yellow, grey or none.
+String colourCode(Mark? m) => switch (m) {
+  Mark.correct => 'g',
+  Mark.present => 'y',
+  Mark.absent => 'x',
+  null => '-',
+};
+
+/// The colour a [colourCode] stands for.
+Mark? colourOf(String code) => switch (code) {
+  'g' => Mark.correct,
+  'y' => Mark.present,
+  'x' => Mark.absent,
+  _ => null,
+};
+
+List<String> _colourRows(List<String>? rows) =>
+    rows != null && rows.every(RegExp(r'^[gyx-]+$').hasMatch) ? rows : const [];
 
 /// The link to share, [link] with [sender] on it (null: the game alone).
 String linkWithSender(String link, LinkSender? sender) =>

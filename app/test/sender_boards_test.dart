@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/daily.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/history.dart';
+import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
@@ -104,6 +106,35 @@ void main() {
     );
     return (link, answers);
   }
+
+  testWidgets('blind: a sender\'s colours are on their board', (tester) async {
+    final bank = await english(tester);
+    final all = bank.answers(5);
+    final answer = all[200], other = all[11];
+    final link = linkWithSender(
+      Puzzle.hashed(
+        'en',
+        GameMode.blind,
+        length: 5,
+        tries: dailyTriesOf(GameMode.blind),
+        answers: [answer],
+      ).link,
+      LinkSender(
+        name: 'maya',
+        id: 'k3x7',
+        guesses: [other, answer],
+        colours: const ['yx---', '-----'],
+      ),
+    );
+    await open(tester, link);
+    await play(tester, answer);
+    await tester.tap(chip('k3x7'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    final page = tester.state<State<GamePage>>(find.byType(GamePage).last);
+    final notes = (page as dynamic).notes as List;
+    expect(notes[0].take(2).toList(), [Mark.present, Mark.absent]);
+  });
 
   for (final mode in [GameMode.classic, GameMode.quartet]) {
     testWidgets('${mode.name}: boards open after you finish, and back', (
