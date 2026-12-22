@@ -141,25 +141,26 @@ void main() {
     );
   });
 
-  testWidgets('a screen reader has the double tap as "lock greens"', (
-    tester,
-  ) async {
-    await open(tester);
-    final (pos, _) = pick(tester);
-    final semantics = tester.widget<Semantics>(
-      find
-          .descendant(
-            of: find.byType(HintMiniRow),
-            matching: find.byType(Semantics),
-          )
-          .first,
-    );
-    final actions = semantics.properties.customSemanticsActions!;
-    expect(actions.keys.single.label, 'lock greens');
-    actions.values.single();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(lockedAt(0, pos), isTrue);
-    // the strip still reads as before
-    expect(semantics.properties.label, startsWith('hint: '));
-  });
+  testWidgets(
+    'a screen reader has the double tap as "lock the letters in place"',
+    (tester) async {
+      await open(tester);
+      final (pos, _) = pick(tester);
+      final semantics = tester.widget<Semantics>(
+        find
+            .descendant(
+              of: find.byType(HintMiniRow),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      );
+      final actions = semantics.properties.customSemanticsActions!;
+      expect(actions.keys.single.label, 'lock the letters in place');
+      actions.values.single();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(lockedAt(0, pos), isTrue);
+      // the strip still reads as before
+      expect(semantics.properties.label, startsWith('hint: '));
+    },
+  );
 }

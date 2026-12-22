@@ -103,9 +103,9 @@ void main() {
       expect(show(f, 3), 'xxxyy');
       expect(
         f.why(3, 3),
-        'yellow: b, l and i are out (guesses 2 and 8); guess 4 has 2 right '
+        'wrong place: b, l and i are out (guesses 2 and 8); guess 4 has 2 right '
         'letters and only m and p are left, so both are in the word; 0 '
-        'greens, so not in place.',
+        'in place, so it is elsewhere.',
       );
     });
 

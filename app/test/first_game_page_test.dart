@@ -112,7 +112,7 @@ void main() {
     await enter(t);
     expect(find.byKey(const ValueKey('tile-0-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('suggestion')), findsOneWidget);
-    expect(coach(t), startsWith('you have a green'));
+    expect(coach(t), startsWith('a letter is in the right place'));
   });
 
   testWidgets('the legend is built from the first row', (t) async {
@@ -169,7 +169,7 @@ void main() {
     final g1 = words.first;
     await typeWord(t, g1);
     await enter(t);
-    expect(coach(t), startsWith('you have a green'));
+    expect(coach(t), startsWith('a letter is in the right place'));
 
     // the suggested word, as the chip offers it
     final chip = find.descendant(

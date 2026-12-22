@@ -48,7 +48,7 @@ void showBehaviourPopup(
         Text(
           '${phase.name} game: ${_phaseRule(phase)}. this guess had '
           '${row.before} ${row.before == 1 ? 'word' : 'words'} possible and '
-          '${row.greens} ${row.greens == 1 ? 'green' : 'greens'}.',
+          '${row.greens} ${row.greens == 1 ? 'right place' : 'right places'}.',
           style: dim,
         ),
       ],
@@ -70,7 +70,7 @@ String _pct(double v) => v < 10 ? '${v.toStringAsFixed(1)}%' : '${v.round()}%';
 
 String _phaseRule(Phase p) => p == Phase.early
     ? '$earlyFrom or more words possible'
-    : '$endUpTo or fewer words possible, or $endGreens or more greens';
+    : '$endUpTo or fewer words possible, or $endGreens or more right places';
 
 /// The numbers of [row] against the rule of [b].
 String _calculation(Behaviour b, GuessRow row) => switch (b) {
@@ -98,7 +98,7 @@ String _whyNot(GuessRow row, Phase? phase) => switch (phase) {
   null => 'with one word left there was nothing to choose.',
   Phase.middle =>
     'between $endUpTo and $earlyFrom words possible, with fewer than '
-        '$endGreens greens, guesses are not counted: the middle game is where '
+        '$endGreens right places, guesses are not counted: the middle game is where '
         'the early habit hands over to the end habit.',
   Phase.early =>
     'it did not meet the rule of a gambler, a maximiser or an eliminator.',

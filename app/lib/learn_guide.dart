@@ -55,8 +55,8 @@ List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
     ]),
   ],
   GameMode.lockdown => const [
-    HelpSection('greens are permanent', [
-      'a green stays in its tile for good.',
+    HelpSection('right places are permanent', [
+      'a letter in the right place stays for good.',
       'you guess the other tiles only.',
       'every guess must fill the locked tiles.',
     ], crop: 'lockdown'),
@@ -66,12 +66,12 @@ List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
     ]),
     HelpSection('tries', [
       'six, whatever the hearts.',
-      'find greens early: each removes a tile.',
+      'find right places early: each removes a tile.',
     ]),
   ],
   GameMode.blind => const [
     HelpSection('what a count says', [
-      'green plus yellow: letters of the guess in the word.',
+      'both counts together: letters of the guess in the word.',
       'zero rules every letter out.',
       'all of them: an anagram of the answer.',
     ], crop: 'counts'),
@@ -79,7 +79,7 @@ List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
       'change one letter and compare the counts.',
       'the total up: the new letter is in.',
       'the total down: the old one was.',
-      'green moves: the place matters.',
+      'the right-place count moves: the place matters.',
     ], crop: 'compare'),
     HelpSection('pencil', [
       'pencil what you worked out.',
@@ -105,7 +105,7 @@ List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
     ]),
     HelpSection('using what you know', [
       'a grey digit is out everywhere.',
-      'a green sign pins the shape.',
+      'a sign in the right place pins the shape.',
       '÷ needs numbers that divide.',
     ]),
   ],

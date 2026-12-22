@@ -1,7 +1,7 @@
 # Blind auto-colouring
 
-A blind guess shows only two counts: how many letters are right and in place (green) and how many are
-right elsewhere (yellow). Which letters they are is left to you. The game can colour the tiles that the
+A blind guess shows only two counts: how many letters are in the right place and how many are
+in the word but in the wrong place. Which letters they are is left to you. The game can colour the tiles that the
 counts settle on their own, and mark the colours you pencil that cannot be true. It does this in two
 places, with two different depths:
 
@@ -21,20 +21,20 @@ nothing shown can tell which dictionary words still fit.
 The word is a string of letters. A tile (a letter at a place of a guess) has a colour that depends on
 the word alone:
 
-- **green** when the word has that letter at that place;
-- **yellow** when the word has the letter elsewhere, and a copy of it left for this tile;
+- **right place** when the word has that letter at that place;
+- **wrong place** when the word has the letter elsewhere, and a copy of it left for this tile;
 - **grey** otherwise.
 
-For a letter the guess has once, grey means the letter is not in the word, and yellow means it is in
+For a letter the guess has once, grey means the letter is not in the word, and wrong place means it is in
 the word and not here. For a letter the guess has twice or more, a grey copy only says the word has
-fewer copies than the guess shows. So the yellow or grey of a doubled letter belongs to that row and
+fewer copies than the guess shows. So the wrong place or grey of a doubled letter belongs to that row and
 carries to no other.
 
-A row's two counts are the constraints. The greens are the places where the word has the guess's
-letter. Greens and yellows together are the right letters: for each letter, as many copies as the
+A row's two counts are the constraints. The right places are those where the word has the guess's
+letter. Right and wrong places together are the right letters: for each letter, as many copies as the
 word and the guess both have.
 
-What carries from one row to another: a green is a fact of a letter and a place, so it is the same on
+What carries from one row to another: a right place is a fact of a letter and a place, so it is the same on
 that tile in every row. A letter that is out of the word is grey wherever it stands.
 
 ## In a game
@@ -43,9 +43,9 @@ With the **colour logic** on, the game colours what its **obvious rules** settle
 guess's counts, given the tiles already settled, and they are repeated until nothing new follows:
 
 1. **None right.** A guess with no right letter rules all its letters out. A letter that is out is grey on every tile.
-2. **All found.** When the settled tiles of a guess already make up all its right letters, its other tiles are grey, and a letter whose tiles in that guess are all grey is out. *Savvy* with 2 greens, once s and a are settled, leaves v, v and y grey, and v and y are out.
-3. **All right.** When the open tiles of a guess are as many as the right letters it still lacks, each of them is right: its letter is in the word, and it is yellow when it cannot be green.
-4. **In place.** A green tile is its letter at its place, so that letter at that place is green in every guess and no other letter is green there. When the tiles that can still be green are as many as the greens the guess still lacks, they are green.
+2. **All found.** When the settled tiles of a guess already make up all its right letters, its other tiles are grey, and a letter whose tiles in that guess are all grey is out. *Savvy* with 2 right places, once s and a are settled, leaves v, v and y grey, and v and y are out.
+3. **All right.** When the open tiles of a guess are as many as the right letters it still lacks, each of them is right: its letter is in the word, and it is in the wrong place when it cannot be in the right one.
+4. **In place.** A right-place tile is its letter at its place, so that letter at that place is right in every guess and no other letter is right there. When the tiles that can still be right are as many as the right places the guess still lacks, they are right.
 5. **Together.** Guesses that share no letter and whose right letters add up to the length of the word hold every letter of it, so every other letter is out.
 
 A tile the rules settle carries a small dot and you cannot change it. The dot is black in the light
@@ -61,15 +61,15 @@ not, until you find it. A won game adds nothing to the colours.
 
 ### Your pencil and the red dots
 
-A tap on a tile of a past guess pencils a colour on it (green, yellow, grey, none, passing over any
+A tap on a tile of a past guess pencils a colour on it (right place, wrong place, grey, none, passing over any
 colour the row's counts have no room for); a tap on a tile of the row you are typing moves the cursor
 instead. Each tile keeps its own colour. In a game a pencilled tile gets a **red
 dot** when its colour cannot be true by what is plain on the board:
 
-- a row with more greens or more yellows than its counts, or a row coloured all over that does not match them;
-- two different letters green at one place (both get the dot);
-- **a letter cannot be grey and yellow.** When every copy of a letter in a guess is grey, the letter is out of the word, so a yellow or green of that letter in any guess clashes with it, and both tiles get the dot (a grey *l* in *loads*, a yellow *l* in *child*);
-- **a green is a place.** A letter green at a place cannot be grey or yellow at that place in another guess;
+- a row with more right places or more wrong places than its counts, or a row coloured all over that does not match them;
+- two different letters right at one place (both get the dot);
+- **a letter cannot be grey and in the word.** When every copy of a letter in a guess is grey, the letter is out of the word, so a wrong place or right place of that letter in any guess clashes with it, and both tiles get the dot (a grey *l* in *loads*, a wrong-place *l* in *child*);
+- **a right place is a place.** A letter right at a place cannot be grey or in the wrong place at that place in another guess;
 - a tile with no colour of its own counts as the colour the logic proves for it, so a grey pencilled on a letter the logic proves is in the word gets the dot.
 
 The game does not give away a long deduction with a dot: a colour that only a chain of guesses rules
@@ -77,11 +77,11 @@ out is left for you to find.
 
 ### Dots on plain tiles
 
-A tile with no colour carries a small dot in the corner when its letter is coloured on another tile: grey if the letter is grey there, yellow if yellow, green if green (green before yellow before grey, as on the key). It only says the letter has a colour somewhere; the plain tile's own place may well be a different one. Learn mode shows the same dots, and the help sheet teaches them with the auto-colour rules. The blind lesson's first guess always gets 0 right, 0 elsewhere (its word is one that shares no letter with the guess, fixed among those at the second guess), so all five tiles are settled and dotted at once; its coach line then explains each kind of dot the first time the board shows it, with an example tile: a settled dot, then a grey, yellow or green dot on a plain tile.
+A tile with no colour carries a small dot in the corner when its letter is coloured on another tile: grey if the letter is grey there, wrong place if it is in the wrong place there, right place if it is right there (right place before wrong place before grey, as on the key). It only says the letter has a colour somewhere; the plain tile's own place may well be a different one. Learn mode shows the same dots, and the help sheet teaches them with the auto-colour rules. The blind lesson's first guess always gets 0 right, 0 elsewhere (its word is one that shares no letter with the guess, fixed among those at the second guess), so all five tiles are settled and dotted at once; its coach line then explains each kind of dot the first time the board shows it, with an example tile: a settled dot, then a grey, wrong-place or right-place dot on a plain tile.
 
 ### At the end
 
-The finished board keeps the colours the player gave it (pencilled, or fixed by the counts); a tile left plain stays plain, and the winning guess is all green. A tile whose pencilled colour was not the real one has a red edge and a soft red glow. The red dots and the plain-tile dots are gone by then.
+The finished board keeps the colours the player gave it (pencilled, or fixed by the counts); a tile left plain stays plain, and the winning guess is all right places. A tile whose pencilled colour was not the real one has a red edge and a soft red glow. The red dots and the plain-tile dots are gone by then.
 
 ## In learn mode
 
@@ -94,7 +94,7 @@ rules, which find less and never lie.
 
 - **Every settled tile is coloured.** A tile is *forced* when it has the same colour in every word that fits the counts, whether one guess says so or several do together. A letter is in (out) when every word that fits has it (lacks it). The *minds* and *blimp* case above is coloured here.
 - **Every colour has its reason.** A coloured tile has a small *i*: solid on a tile the counts set, faint on one you pencilled. It opens why: *forced by guess 3 alone* or *forced by guesses 2 and 4 together*, with the sentence of the obvious rule when one applies; for a colour you pencilled, how many of the words that fit agree with it, or that none does.
-- **Exact red dots.** A pencil is *conflicting* when no word that fits gives every pencilled tile its colour. The red dot is on every pencilled tile that takes part in a smallest conflict, so a pencil that can be true has no dot, and a tile that every way of mending the pencil keeps is not dotted. The *i* names the partners ("it cannot be true together with the yellow m of guess 3"), or says that no word gives the tile that colour.
+- **Exact red dots.** A pencil is *conflicting* when no word that fits gives every pencilled tile its colour. The red dot is on every pencilled tile that takes part in a smallest conflict, so a pencil that can be true has no dot, and a tile that every way of mending the pencil keeps is not dotted. The *i* names the partners ("it cannot be true together with the wrong-place m of guess 3"), or says that no word gives the tile that colour.
 - **Keys.** A long press on a key explains how likely its letter is in place, elsewhere or out, over the words that fit; a letter that is not certain never fills its key.
 - **The first lessons** of the blind mode use the obvious rules of a game.
 

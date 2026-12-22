@@ -374,7 +374,9 @@ class _LearnPageState extends State<LearnPage> {
     Haptics.fire(Haptic.lock);
     showToast(
       context,
-      greens.isEmpty ? 'no greens to lock' : 'all greens are locked',
+      greens.isEmpty
+          ? 'no letters in place to lock'
+          : 'locked the letters in place',
     );
   }
 

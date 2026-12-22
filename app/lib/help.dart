@@ -37,7 +37,7 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       'the next opens with every guess played.',
     ], crop: 'relay'),
     GameMode.lockdown => const HelpSection('the rules', [
-      'a green letter locks for good.',
+      'a letter in the right place locks for good.',
       'a word not in the list costs a heart.',
       'no hearts left, you lose.',
     ], crop: 'lockdown'),
@@ -80,7 +80,7 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       const HelpSection('dots', [
         'the obvious is coloured for you: a small dot.',
         'a dot on a plain tile: its letter is coloured elsewhere.',
-        'grey, yellow or green, as there.',
+        'grey, wrong place or right place, as there.',
         'a red dot: those colours cannot all be true.',
       ]),
     const HelpSection('typing', [
@@ -95,9 +95,9 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
     HelpSection('locks', [
       'double tap a tile: lock it.',
       if (blind)
-        'double tap the counts: lock greens.'
+        'double tap the counts: lock right places.'
       else
-        'double tap the guesses: lock greens.',
+        'double tap the guesses: lock right places.',
       if (mode == GameMode.relay) 'only the board in play locks.',
     ], crop: blind ? 'locks-blind' : 'locks'),
     const HelpSection('erase', [
@@ -181,9 +181,9 @@ class HelpCrop extends StatelessWidget {
     padding: const EdgeInsets.only(top: 10),
     child: Column(
       children: [
-        _legend(context, Mark.correct, 'green: right letter, right place'),
+        _legend(context, Mark.correct, 'right letter, right place'),
         const SizedBox(height: 6),
-        _legend(context, Mark.present, 'yellow: right letter, wrong place'),
+        _legend(context, Mark.present, 'right letter, wrong place'),
         if (grey) ...[
           const SizedBox(height: 6),
           _legend(context, Mark.absent, 'grey: not in the word'),

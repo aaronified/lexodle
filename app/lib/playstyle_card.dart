@@ -59,7 +59,10 @@ class PlaystyleCard extends StatefulWidget {
 final howStyleIsRead = <(String?, String)>[
   (null, 'a playstyle is two habits: one early, one at the end.'),
   ('early game', '$earlyFrom or more words possible'),
-  ('end game', '$endUpTo or fewer words possible, or $endGreens greens known'),
+  (
+    'end game',
+    '$endUpTo or fewer words possible, or $endGreens right places known',
+  ),
   (
     'each guess counts once, the first that fits',
     'early: gambler (risk $gamblerRisk+), then maximiser (top $topRank% by '
@@ -387,7 +390,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
         phaseBlock(
           Phase.end,
           'end game',
-          '$endUpTo or fewer words possible, or $endGreens greens',
+          '$endUpTo or fewer words possible, or $endGreens right places',
         ),
         const SizedBox(height: 6),
         picker,

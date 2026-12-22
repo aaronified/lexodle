@@ -319,7 +319,7 @@ ColorScheme schemeOf(
     onSecondary: dark ? Tonal.green(20) : Tonal.neutral(98),
     secondaryContainer: dark ? Tonal.green(30) : Tonal.green(85),
     onSecondaryContainer: dark ? Tonal.green(85) : Tonal.green(20),
-    tertiary: dark ? Tonal.yellow(85) : Tonal.yellow(70),
+    tertiary: dark ? Tonal.yellow(85) : Tonal.yellow(60),
     onTertiary: Tonal.neutral(10),
     tertiaryContainer: dark ? Tonal.yellow(30) : Tonal.yellow(90),
     onTertiaryContainer: dark ? Tonal.yellow(90) : Tonal.yellow(30),

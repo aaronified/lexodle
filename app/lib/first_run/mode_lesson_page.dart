@@ -373,9 +373,17 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     return '${l.sublist(0, l.length - 1).join(', ')} and ${l.last}';
   }
 
+  /// What a tile of the colour [m] is, in words.
   static String _colour(Mark m) => switch (m) {
-    Mark.correct => 'green',
-    Mark.present => 'yellow',
+    Mark.correct => 'in the right place',
+    Mark.present => 'in the wrong place',
+    Mark.absent => 'grey',
+  };
+
+  /// The dot of a colour, as the line names it: what the colour means.
+  static String _dotKind(Mark m) => switch (m) {
+    Mark.correct => 'right-place',
+    Mark.present => 'wrong-place',
     Mark.absent => 'grey',
   };
 
@@ -427,7 +435,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     final (r, i) = t;
     final why = facts
         .why(r, i)
-        ?.replaceFirst(RegExp(r'^(grey|green|yellow): '), '');
+        ?.replaceFirst(RegExp(r'^(grey|right place|wrong place): '), '');
     return 'the ${g.boards[0][r].word[i]} of guess ${r + 1} is '
         '${_colour(facts.tile(r, i)!)}${why == null ? '.' : ': $why'}';
   }
@@ -495,7 +503,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
   void _seenLine(LessonGame g, BlindFacts facts, int r, int i, Mark m) {
     final rows = g.boards[0];
     final ch = rows[r].word[i];
-    final col = _colour(m);
+    final col = _colour(m), dot = _dotKind(m);
     (int, int)? src;
     for (var r2 = 0; r2 < rows.length && src == null; r2++) {
       for (var j = 0; j < g.length; j++) {
@@ -510,19 +518,20 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     final guess = src == null ? '' : 'guess ${src.$1 + 1}';
     if (_taughtSeen.isEmpty) {
       _dotLine = src == null
-          ? 'a $col dot on a plain tile: that letter is $col on the keys.'
+          ? 'a $dot dot on a plain tile: that letter is $col on the keys.'
           : mine
-          ? 'a $col dot on a plain tile: you marked that letter $col '
+          ? 'a $dot dot on a plain tile: you marked that letter $col '
                 'elsewhere on this board. $ch is $col in $guess.'
-          : 'a $col dot on a plain tile: that letter is $col elsewhere on '
+          : 'a $dot dot on a plain tile: that letter is $col elsewhere on '
                 'this board. $ch is $col in $guess.';
     } else {
       _dotLine = src == null
-          ? 'a $col dot: $ch is $col on the keys.'
-          : 'a $col dot: $ch is ${mine ? 'marked ' : ''}$col elsewhere on '
+          ? 'a $dot dot: $ch is $col on the keys.'
+          : 'a $dot dot: $ch is ${mine ? 'marked ' : ''}$col elsewhere on '
                 'this board, in $guess.';
       if (_taughtSeen.length == 2) {
-        _dotLine = '$_dotLine grey, yellow or green: as marked there.';
+        _dotLine =
+            '$_dotLine grey, wrong place or right place: as marked there.';
       }
     }
     _dotExample = (ch: ch, mark: null, helper: false, seen: m);
@@ -568,12 +577,12 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
         g.active == 0 && n == 0
             ? 'four words, one after another. solve this one to open the next.'
             : g.active == 0
-            ? 'greens you lock carry to the next word.'
+            ? 'letters you lock carry to the next word.'
             : 'next word. your locks stay.',
       GameMode.lockdown =>
         n == 0
-            ? 'greens lock by themselves. a bad word costs a heart.'
-            : 'your greens are locked. fill in the rest.',
+            ? 'right places lock by themselves. a bad word costs a heart.'
+            : 'the letters in place are locked. fill in the rest.',
       GameMode.blind =>
         n == 0
             ? 'no colours. you see counts: right place, wrong place.'
@@ -581,7 +590,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       GameMode.equations =>
         n == 0
             ? 'find the equation. eight tiles, one = sign. it must be true.'
-            : 'green is right. yellow is elsewhere.',
+            : 'each tile answers: right place, wrong place or not in it.',
       GameMode.mastermind =>
         n == 0
             ? 'the word dodges you. it settles only when cornered.'

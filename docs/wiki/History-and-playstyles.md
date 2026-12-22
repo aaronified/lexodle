@@ -45,7 +45,7 @@ Each guess is counted as one thing, the first that applies.
 | early: 64 or more words left | **gambler** | has a risk of 75 or more |
 | | **maximiser** | is in the top 10% of the guesses scored, by expected gain |
 | | **eliminator** | has four or more letters never tried in the game |
-| end: 16 or fewer words left, or 3 greens known | **closer** | fits every clue, so it can win |
+| end: 16 or fewer words left, or 3 right places known | **closer** | fits every clue, so it can win |
 | | **prober** | does not fit, is in the top 10%, and 3 or more words are left |
 
 A **habit** is the behaviour with the largest share of a phase's guesses, if that is 40% or more.

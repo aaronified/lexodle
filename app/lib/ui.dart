@@ -324,9 +324,10 @@ const dimAlpha = .66;
 /// The wrong-place yellow. The scheme's tertiary is too close to its green in
 /// a muted Material You palette, so the yellow is its own warm hue, kept at a
 /// lightness that reads in both themes: a bright yellow on the dark page, and
-/// a deeper amber on the light one, where a pale yellow would vanish.
+/// a deeper amber on the light one, where a pale yellow would vanish (3.20:1 on
+/// the cream page, 3.55:1 on the white one of high contrast).
 Color yellowOf(ColorScheme c) =>
-    c.brightness == Brightness.dark ? Tonal.yellow(85) : Tonal.yellow(70);
+    c.brightness == Brightness.dark ? Tonal.yellow(85) : Tonal.yellow(60);
 
 /// Feedback colours. Green (secondary) is the right letter in the right place,
 /// yellow the right letter in the wrong place; both are solid tiles with no
@@ -642,13 +643,19 @@ Color difficultyColor(ColorScheme c, double t) => HSLColor.lerp(
 )!.toColor();
 
 /// Readable text on [bg]: the lighter or the darker of the scheme's two
-/// surface colours, whichever contrasts more.
+/// surface colours, whichever contrasts more (measured on the light grounds,
+/// where the amber of the wrong place sits near the middle; by the lightness of
+/// [bg] on the dark ones).
 Color onColor(ColorScheme c, Color bg) {
   final light = c.surface.computeLuminance() > c.onSurface.computeLuminance()
       ? c.surface
       : c.onSurface;
   final dark = identical(light, c.surface) ? c.onSurface : c.surface;
-  return bg.computeLuminance() > .35 ? dark : light;
+  final l = bg.computeLuminance();
+  if (c.brightness == Brightness.dark) return l > .35 ? dark : light;
+  final onLight = (light.computeLuminance() + .05) / (l + .05);
+  final onDark = (l + .05) / (dark.computeLuminance() + .05);
+  return onDark >= onLight ? dark : light;
 }
 
 /// A language's flag, drawn as an icon from assets/flags: `svg:<name>`, or

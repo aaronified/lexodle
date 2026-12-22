@@ -131,7 +131,7 @@ void main() {
     test('the lines carry the code\'s numbers', () {
       expect(
         hintPricesLine(),
-        ' shows one letter: grey 10, yellow 25, green 50 lex. '
+        ' shows one letter: grey 10, wrong place 25, right place 50 lex. '
         'your first is free.',
       );
       expect(medalPayLines(), [

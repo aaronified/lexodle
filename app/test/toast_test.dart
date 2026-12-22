@@ -74,7 +74,7 @@ void main() {
             builder: (context) => Column(
               children: [
                 TextButton(
-                  onPressed: () => showToast(context, 'all greens are locked'),
+                  onPressed: () => showToast(context, 'letters locked'),
                   child: const Text('show'),
                 ),
                 const Spacer(),
@@ -94,7 +94,7 @@ void main() {
     );
     await tester.tap(find.text('show'));
     await wait(tester, 400);
-    expect(find.text('all greens are locked'), findsOneWidget);
+    expect(find.text('letters locked'), findsOneWidget);
   }
 
   testWidgets('a toast sits just above a keyboard, not over its keys', (
@@ -142,7 +142,7 @@ void main() {
     expect(find.bySemanticsLabel('close'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('toast-close')));
     await wait(tester, 600);
-    expect(find.text('all greens are locked'), findsNothing);
+    expect(find.text('letters locked'), findsNothing);
   });
 
   for (final (name, drag) in [
@@ -156,13 +156,13 @@ void main() {
     ) async {
       await page(tester, anchor: 300);
       await tester.drag(
-        find.text('all greens are locked'),
+        find.text('letters locked'),
         drag,
         touchSlopY: 0,
         touchSlopX: 0,
       );
       await wait(tester, 600);
-      expect(find.text('all greens are locked'), findsNothing);
+      expect(find.text('letters locked'), findsNothing);
     });
   }
 
@@ -170,12 +170,12 @@ void main() {
     await page(tester, anchor: 300);
     final before = tester.getRect(find.byKey(const ValueKey('toast')));
     await tester.drag(
-      find.text('all greens are locked'),
+      find.text('letters locked'),
       const Offset(0, -40),
       touchSlopY: 0,
     );
     await wait(tester, 300);
-    expect(find.text('all greens are locked'), findsOneWidget);
+    expect(find.text('letters locked'), findsOneWidget);
     expect(
       tester.getRect(find.byKey(const ValueKey('toast'))).top,
       moreOrLessEquals(before.top),

@@ -3,11 +3,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/backup.dart';
+import 'package:lexodle/gesture_tips.dart';
+import 'package:lexodle/help.dart';
 import 'package:lexodle/keyboard.dart';
+import 'package:lexodle/learn_guide.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
+import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
-import 'package:lexodle/store.dart';
 import 'package:lexodle/tonal.dart';
 import 'package:lexodle/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -113,12 +116,7 @@ void main() {
           final (right, onRight) = markColors(on, Mark.correct);
           final (wrong, onWrong) = markColors(on, Mark.present);
           expect(_contrast(right, on.surface), greaterThanOrEqualTo(3));
-          // the yellow is today's: on the cream page its edge is 2.27:1, and
-          // the letter and the ring carry the tile
-          expect(
-            _contrast(wrong, on.surface),
-            greaterThanOrEqualTo(g == Ground.cream ? 2.2 : 3),
-          );
+          expect(_contrast(wrong, on.surface), greaterThanOrEqualTo(3));
           expect(_contrast(onRight, right), greaterThanOrEqualTo(4.5));
           expect(_contrast(onWrong, wrong), greaterThanOrEqualTo(4.5));
         });
@@ -137,6 +135,33 @@ void main() {
       }
     }
 
+    test(
+      'the yellow of the cream ground is dark enough, the others as ever',
+      () {
+        for (final contrast in [false, true]) {
+          final c = schemeOf(Ground.cream, contrast: contrast);
+          final (wrong, letter) = markColors(c, Mark.present);
+          expect(wrong, Tonal.yellow(60));
+          expect(c.tertiary, wrong);
+          expect(letter, c.onSurface);
+          // the green it stands beside when the setting is off
+          final right = markColors(c, Mark.correct).$1;
+          expect(_distance(right, wrong, _vision['normal']!), greaterThan(20));
+          for (final e in _vision.entries) {
+            expect(
+              _distance(right, wrong, e.value),
+              greaterThan(17),
+              reason: e.key,
+            );
+          }
+          for (final g in [Ground.black, Ground.night]) {
+            final d = schemeOf(g, contrast: contrast);
+            expect(markColors(d, Mark.present), (Tonal.yellow(85), d.surface));
+          }
+        }
+      },
+    );
+
     test('the change of theme keeps the setting on every frame', () {
       final dark = schemeOf(Ground.night, colourBlind: true);
       final light = schemeOf(Ground.cream, colourBlind: true);
@@ -152,6 +177,23 @@ void main() {
         isFalse,
       );
     });
+  });
+
+  test('the help and the tips name what a colour means, not the colour', () {
+    final colour = RegExp(r'\b(greens?|yellows?)\b');
+    for (final m in GameMode.values) {
+      expect(m.sub, isNot(contains(colour)));
+      for (final s in [...modeHelp(m, daily: true), ...modeGuide(m)]) {
+        for (final line in [s.heading, ...s.lines]) {
+          expect(line, isNot(contains(colour)));
+        }
+      }
+    }
+    for (final g in Gesture.values) {
+      for (final blind in [false, true]) {
+        expect(tipText(g, blind: blind), isNot(contains(colour)));
+      }
+    }
   });
 
   group('the setting', () {
