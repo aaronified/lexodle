@@ -118,6 +118,28 @@ void main() {
       );
     });
 
+    testWidgets('the tour finisher sees the same card (issue #415)', (
+      tester,
+    ) async {
+      await fresh();
+      addTearDown(() => appState.setShowEverything(false));
+      await show(tester);
+      expect(card, findsNothing);
+      appState.markFirstRunToured();
+      await tester.pump();
+      await show(tester);
+      expect(card, findsOneWidget);
+      expect(find.text('more opens as you play'), findsOneWidget);
+      expect(find.text('all 8 modes'), findsOneWidget);
+      // kept across a restart, and carried by a backup
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('firstRunToured'), isTrue);
+      await appState.load();
+      expect(appState.firstRunToured, isTrue);
+      final b = parseBackup(backupToText(appState));
+      expect(b.settings['firstRunToured'], isTrue);
+    });
+
     testWidgets('a veteran never sees it', (tester) async {
       await fresh({'skippedFirstRun': true});
       appState.lex.veteran = true;

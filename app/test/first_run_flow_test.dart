@@ -101,6 +101,7 @@ void main() {
     await tap(tester, 'tour_done');
     expect(find.text('gateway'), findsOneWidget);
     expect(appState.firstRunDone, isFalse);
+    expect(appState.firstRunToured, isTrue);
     await tap(tester, 'gateway_okay');
     expect(appState.firstRunDone, isTrue);
     expect(find.byType(AppShell), findsOneWidget);

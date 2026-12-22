@@ -813,7 +813,9 @@ class TodayPage extends StatelessWidget {
   /// plays, from the ladder, and a switch that opens everything now. Gone once
   /// play has opened every line.
   List<Widget> _skipCard(BuildContext context, String lang) {
-    if (!appState.skippedFirstRun) return const [];
+    if (!appState.skippedFirstRun && !appState.firstRunToured) {
+      return const [];
+    }
     final lines = skipLadderLines(lang, appState.earnedLevel);
     if (lines.isEmpty) return const [];
     final c = Theme.of(context).colorScheme;

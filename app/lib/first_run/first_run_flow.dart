@@ -150,6 +150,15 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
     _finish(chooseDailies: true);
   }
 
+  // the tour is done: Today then shows the same "more opens" card as a skip
+  void _markToured() {
+    try {
+      appState.markFirstRunToured();
+    } catch (e) {
+      appLog.w('first-run', 'tour not saved ${e.runtimeType}');
+    }
+  }
+
   // the game played again from a gateway: back to it when it ends
   void _replay() => _push(_s.game(_pop, _pop, true));
 
@@ -171,6 +180,7 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
     _offer => _s.offer(() => _go(_tour), _skip),
     _ => _s.tour(_lesson, () {
       _after = _tour;
+      _markToured();
       _go(_gateway);
     }),
   };

@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Finishing the tour says more modes open as you play
+  Someone who finishes the first-run tour now gets the same "more opens as you play" card on today as someone who skips it, so the modes that open later are not a surprise (#415).
+
 - A board marks on which try each sender of a game finished
   In a game sent to you by link, a small circle with the sender's initial sits beside the row of the try they finished on (in a quartet or relay race, between the two boards), with a red ring when they did not solve it. Two on a row overlap or become a count. A tap says who and on which try.
 
