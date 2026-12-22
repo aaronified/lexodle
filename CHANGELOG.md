@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A word saved without its entry no longer says a copy is kept
+  Its page and its collected caption say that no meaning was kept yet. The footnote about a copy of the Wiktionary entry only shows when an entry is kept.
+
 - Saved words: removing a word that has a note asks first
   The bookmark used to remove a saved word at once, note and all. Now a word with a note of yours asks "remove it" or "keep it" first; a word without a note is removed at once, as before.
 
