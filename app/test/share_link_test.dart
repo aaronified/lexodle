@@ -421,7 +421,7 @@ void main() {
           await play(tester, w);
         }
         for (var i = 0; i < dailyHearts; i++) {
-          for (final ch in 'zzzzz'.split('')) {
+          for (final ch in '${'qxjvkwy'[i]}zzzz'.split('')) {
             await tester.sendKeyEvent(_key(ch), character: ch);
           }
           await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -603,7 +603,7 @@ void main() {
       final (link, answers) = sharedGame(bank, GameMode.lockdown, made: true);
       await open(tester, link);
       for (var i = 0; i < 7; i++) {
-        for (final ch in 'zzzzz'.split('')) {
+        for (final ch in '${'qxjvkwy'[i]}zzzz'.split('')) {
           await tester.sendKeyEvent(_key(ch), character: ch);
         }
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
