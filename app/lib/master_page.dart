@@ -38,6 +38,9 @@ class MasterPage extends StatefulWidget {
 }
 
 class _MasterPageState extends State<MasterPage> {
+  // the row being typed, kept in view as the guesses grow
+  final _typingKey = GlobalKey();
+
   late final MasterGame game =
       widget.game ??
       MasterGame(
@@ -147,8 +150,31 @@ class _MasterPageState extends State<MasterPage> {
     try {
       final why = await game.submit();
       if (why != null) _toast(why);
+      if (why == null) {
+        _showTyping();
+      }
     } catch (e) {
       appLog.w('learn', 'could not play a guess: ${e.runtimeType}');
+    }
+  }
+
+  /// After a guess, scroll the list so the row being typed is in view.
+  void _showTyping() {
+    try {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          final box = _typingKey.currentContext;
+          if (!mounted || box == null) return;
+          Scrollable.ensureVisible(
+            box,
+            duration: const Duration(milliseconds: 200),
+          );
+        } catch (e) {
+          appLog.w('learn', 'could not scroll to the row: ${e.runtimeType}');
+        }
+      });
+    } catch (e) {
+      appLog.w('learn', 'could not scroll to the row: ${e.runtimeType}');
     }
   }
 
@@ -244,18 +270,30 @@ class _MasterPageState extends State<MasterPage> {
               constraints: const BoxConstraints(maxWidth: 480),
               child: ListenableBuilder(
                 listenable: game,
-                builder: (context, _) => ListView(
-                  padding: const EdgeInsets.fromLTRB(19, 4, 19, 24),
+                builder: (context, _) => Column(
                   children: [
-                    _hint(c),
-                    const SizedBox(height: 10),
-                    _board(),
-                    const SizedBox(height: 10),
-                    if (game.done) _over(c) else _keyboard(),
-                    const SizedBox(height: 10),
-                    _buttons(),
-                    const SizedBox(height: 14),
-                    _poolBlock(c),
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
+                        children: [
+                          _hint(c),
+                          const SizedBox(height: 10),
+                          _board(),
+                          const SizedBox(height: 10),
+                          if (game.done) _over(c),
+                          const SizedBox(height: 10),
+                          _buttons(),
+                          const SizedBox(height: 14),
+                          _poolBlock(c),
+                        ],
+                      ),
+                    ),
+                    // the keyboard stays put under the scroll, not with the guesses
+                    if (!game.done)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(19, 0, 19, 12),
+                        child: _keyboard(),
+                      ),
                   ],
                 ),
               ),
@@ -312,25 +350,29 @@ class _MasterPageState extends State<MasterPage> {
           20.0,
           min(44.0, (box.maxWidth - gap * (length - 1) - extra) / slots),
         );
-        Widget row(List<Widget> tiles, {List<Widget> counts = const []}) =>
-            Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: Row(
-                children: [
-                  for (var i = 0; i < tiles.length; i++) ...[
-                    if (i > 0) const SizedBox(width: gap),
-                    tiles[i],
-                  ],
-                  if (counts.isNotEmpty) ...[
-                    const SizedBox(width: gap * 2),
-                    for (var i = 0; i < counts.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 4),
-                      counts[i],
-                    ],
-                  ],
+        Widget row(
+          List<Widget> tiles, {
+          List<Widget> counts = const [],
+          Key? key,
+        }) => Padding(
+          key: key,
+          padding: const EdgeInsets.only(bottom: 5),
+          child: Row(
+            children: [
+              for (var i = 0; i < tiles.length; i++) ...[
+                if (i > 0) const SizedBox(width: gap),
+                tiles[i],
+              ],
+              if (counts.isNotEmpty) ...[
+                const SizedBox(width: gap * 2),
+                for (var i = 0; i < counts.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  counts[i],
                 ],
-              ),
-            );
+              ],
+            ],
+          ),
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -384,6 +426,7 @@ class _MasterPageState extends State<MasterPage> {
               ),
             if (!game.done)
               row(
+                key: _typingKey,
                 [
                   for (var i = 0; i < length; i++)
                     MarkTile(

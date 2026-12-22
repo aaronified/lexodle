@@ -80,6 +80,22 @@ void main() {
     expect(game.typed.length, 5);
   });
 
+  testWidgets('at 360x640 the enter key stays on screen after eight guesses', (
+    tester,
+  ) async {
+    final (bank, game) = await open(tester, MasterKind.classic);
+    tester.view.physicalSize = const Size(360, 640);
+    await tester.pump();
+    for (final w in bank.guessable(5).where((w) => w != 'prism').take(8)) {
+      await play(tester, game, w);
+    }
+    expect(game.rows.length, 8);
+    await tester.pumpAndSettle();
+    final enter = tester.getRect(find.text('enter'));
+    expect(enter.top, greaterThanOrEqualTo(0));
+    expect(enter.bottom, lessThanOrEqualTo(640));
+  });
+
   testWidgets('blind: two count tiles, and a tap on a tile does not throw', (
     tester,
   ) async {

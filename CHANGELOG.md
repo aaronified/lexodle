@@ -7,6 +7,15 @@ it to the version.
 
 ## Unreleased
 
+- How to master: the keyboard stays on screen as the guesses grow
+  The keyboard scrolled away with the guesses, so after a few it was off the screen. It now stays under the guesses, and after each guess the row being typed scrolls into view (#422).
+
+- Choose your dailies: the four sort names fit one row on a small phone
+  At 360 wide the sort control cut "my order" to "my orde". The segments take less padding, and a label too wide for its segment now shrinks to fit rather than fade (#427).
+
+- Large text: the enter key stays whole, and the slider grows with it
+  At a larger text size the enter key read "ente/r" and the create key of diy "crea/te", and the floating bar of the today page cut "free play" in half. A key label now shrinks to fit its key, and the compact slider bar is at least 48 high and grows with the text size (#408).
+
 - Equations: the mode says tiles, digits and signs, not letters or words
   The equations mode said "need 6 letters", "the word was" and "a letter that is in the word" in its messages, hints and review. It now says tiles, equation, digit or sign. The classic mode is unchanged.
 

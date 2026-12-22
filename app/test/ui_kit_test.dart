@@ -77,6 +77,34 @@ void main() {
         ChoiceItem<String>(value: n, label: n),
     ];
 
+    testWidgets('the compact bar grows with the text, never below 48', (
+      tester,
+    ) async {
+      Future<double> barHeight(double scale) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: Scaffold(
+                body: ChoiceSlider<String>(
+                  id: 's',
+                  items: items,
+                  selected: 'one',
+                  onChanged: (_) {},
+                  compact: true,
+                ),
+              ),
+            ),
+          ),
+        );
+        return tester.getSize(find.byKey(const ValueKey('s'))).height;
+      }
+
+      expect(await barHeight(1.0), 48);
+      expect(await barHeight(1.35), closeTo(48 * 1.35, 0.5));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('shows the chosen item, its dots, and moves by the arrows', (
       tester,
     ) async {

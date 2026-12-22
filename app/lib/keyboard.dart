@@ -238,12 +238,17 @@ class LetterKeyboard extends StatelessWidget {
       var fg = c.onSurface;
       if (mark != null) (fill, fg) = markColors(c, mark);
       if (colors != null) (fill, fg) = colors;
-      final letter = Text(
-        label,
-        style: TextStyle(
-          fontSize: label.length > 1 ? captionSize : (phone ? 21 : 16),
-          fontWeight: FontWeight.bold,
-          color: fg,
+      // a long label ("enter", "create") shrinks to fit the key, not break
+      final letter = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: label.length > 1 ? captionSize : (phone ? 21 : 16),
+            fontWeight: FontWeight.bold,
+            color: fg,
+          ),
         ),
       );
       final foot = colors == null ? TileMark.onKey(c, mark) : null;

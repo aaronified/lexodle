@@ -33,6 +33,37 @@ void main() {
       )
       .width;
 
+  testWidgets('the enter label stays on one line at text scale 1.35', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 640),
+            textScaler: TextScaler.linear(1.35),
+          ),
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: LetterKeyboard(
+                letters: latin.split('').toSet(),
+                onLetter: (_) {},
+                onEnter: () {},
+                onBack: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    // one line of the label: about 18 high at this size, two lines would be 36
+    expect(tester.getSize(find.text('enter')).height, lessThan(30));
+    expect(tester.getRect(find.text('enter')).right, lessThanOrEqualTo(360));
+  });
+
   testWidgets('a short row of extra letters keeps keys of the usual size', (
     tester,
   ) async {

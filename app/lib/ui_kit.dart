@@ -878,6 +878,11 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
     if (items.isEmpty) return const SizedBox.shrink();
     final at = _at;
     final item = items[at];
+    // the compact bar is 48 at the normal text size and grows with the text
+    final scaled = 48 * MediaQuery.textScalerOf(context).scale(10) / 10;
+    final compactH = scaled > 48 ? scaled : 48.0;
+    final barH = widget.pill ? 48.0 : (widget.compact ? compactH : 52.0);
+    final arrowH = widget.pill ? 48.0 : (widget.compact ? compactH : 48.0);
     Widget arrow(Key key, IconData icon, String label, int by) {
       // (no tooltip: a phone has no hover, and a long press is hidden)
       return Semantics(
@@ -887,7 +892,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
         // 48 by 48 to touch, in the pill as in the bar
         child: SizedBox(
           width: 48,
-          height: 48,
+          height: arrowH,
           child: IconButton(
             key: key,
             padding: EdgeInsets.zero,
@@ -901,7 +906,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
 
     final bar = Container(
       key: ValueKey(id),
-      height: widget.pill ? 48 : (widget.compact ? 48 : 52),
+      height: barH,
       padding: EdgeInsets.symmetric(horizontal: widget.pill ? 2 : 4),
       decoration: BoxDecoration(
         color: tones.s1,

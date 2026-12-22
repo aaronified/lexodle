@@ -134,16 +134,24 @@ class _ChooseDailiesSheet extends StatelessWidget {
       child: SegmentedButton<TodaySort>(
         key: const ValueKey('sort'),
         showSelectedIcon: false,
+        // a narrow padding, so the four labels fit one row on a small phone
+        style: SegmentedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+        ),
         segments: [
           for (final s in TodaySort.values)
             ButtonSegment(
               value: s,
-              label: Text(
-                s.label,
-                key: ValueKey('sort-${s.name}'),
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.fade,
+              // a label too wide for its segment shrinks, not cut off
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  s.label,
+                  key: ValueKey('sort-${s.name}'),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                ),
               ),
             ),
         ],
