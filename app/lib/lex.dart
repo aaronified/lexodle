@@ -185,6 +185,10 @@ class Lex {
   /// reason an achievement pays none is that it was paid already that day).
   bool lastHinted = false;
 
+  /// The achievements of the last finished game that paid nothing because the
+  /// balance was full (by id).
+  final lastFull = <String>{};
+
   /// The day each achievement last paid, per language (`lang|id` -> `date|lex`,
   /// or just `date` from before the amount was kept): an achievement pays once
   /// a day in a language, up to the value of the highest level it reached that
@@ -254,6 +258,7 @@ class Lex {
     int? now,
   }) {
     lastPaid.clear();
+    lastFull.clear();
     lastHinted = hinted;
     if (hinted) return 0;
     var paid = 0;
@@ -267,8 +272,10 @@ class Lex {
       final v = value - before;
       _paid[key] = '$today|$value';
       final got = _credit(v);
-      if (got == 0)
-        continue; // the balance is full: the day is used, nothing paid
+      if (got == 0) {
+        lastFull.add(a.id); // the balance is full: the day is used
+        continue;
+      }
       paid += got;
       lastPaid[a.id] = (lastPaid[a.id] ?? 0) + got;
       _log(at, got, 'earn:${a.id}:${a.level}', lang);

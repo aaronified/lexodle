@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- A medal that paid nothing shows what it is worth, and why
+  The end of a game says how much lex it had already paid today, or that the
+  balance is full, instead of only "paid today".
+
 - The app now speaks español, français and deutsch
   It follows the phone's language, or pick one under app language in the
   settings, apart from the language of the words (#282).
