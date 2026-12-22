@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- What's new now lists the changes in the web app too
+  The web build wrote no list, so the row said none came with it. The pages workflow now writes it from CHANGELOG.md as a release does; just after a release it shows that version's points. On the web the sheet is titled "what's new", as the web app can be ahead of the last version (#273).
+
 - Colour-blind: the trend lines differ in style, not only colour
   With the setting on, the trend chart in history draws skill solid, luck dashed and risk dotted, and the legend shows each style beside its name. Lone and picked points are a circle, a square and a diamond; the other points are left off so the style stays clear. Nothing changes with the setting off (#340).
 

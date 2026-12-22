@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -11,8 +12,9 @@ import 'update_check.dart' show appVersion;
 bool showWhatsNew = true;
 
 /// The summaries of what changed in this version, one per line. The release
-/// workflow writes them into assets/changelog.txt from CHANGELOG.md; the file
-/// is empty in the repository, and so in a build made from it (the web app).
+/// and web (pages) workflows write them into assets/changelog.txt from
+/// CHANGELOG.md; the file is empty in the repository, and so in a build made
+/// from it by hand.
 List<String> parseChangelog(String raw) => [
   for (final l in raw.split('\n'))
     if (l.trim().isNotEmpty) l.trim(),
@@ -47,7 +49,8 @@ class ChangelogSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PageSheet(
-      title: 'new in $appVersion',
+      // the web app is built from main, which can be ahead of [appVersion]
+      title: kIsWeb ? "what's new" : 'new in $appVersion',
       child: ListView(
         padding: const EdgeInsets.fromLTRB(19, 8, 19, 32),
         children: [
