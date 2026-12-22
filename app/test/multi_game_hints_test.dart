@@ -194,7 +194,7 @@ void main() {
         find.descendant(of: strip, matching: find.byType(Semantics)).first,
       );
       final actions = s.properties.customSemanticsActions!;
-      expect(actions.keys.single.label, 'lock greens');
+      expect(actions.keys.single.label, 'lock the letters in place');
       actions.values.single();
       await tester.pump(const Duration(seconds: 5));
       expect(lockedNow(), want);
