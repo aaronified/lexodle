@@ -13,6 +13,7 @@ import 'ui_kit.dart';
 import 'update_check.dart';
 import 'app_log.dart';
 import 'wiki_links.dart';
+import 'l10n/tr.dart';
 
 /// Whether this build can update itself: an installed Android app (the web page
 /// is always the latest, and nothing else installs an APK).
@@ -83,22 +84,30 @@ class _UpdateToastState extends State<_UpdateToast> {
   }
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-    TextSpan(
-      children: [
-        TextSpan(text: 'version ${widget.version} is out · '),
-        TextSpan(
-          text: 'download it',
-          recognizer: _tap,
-          style: const TextStyle(
-            decoration: TextDecoration.underline,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    ),
-    key: const ValueKey('update-toast-text'),
-  );
+  Widget build(BuildContext context) {
+    // the link is where the language puts it in the sentence
+    const mark = '\u0001';
+    final parts = tr.helpUpdateToast(widget.version, mark).split(mark);
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (final (i, part) in parts.indexed) ...[
+            if (i > 0)
+              TextSpan(
+                text: tr.helpUpdateLink,
+                recognizer: _tap,
+                style: const TextStyle(
+                  decoration: TextDecoration.underline,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            if (part.isNotEmpty) TextSpan(text: part),
+          ],
+        ],
+      ),
+      key: const ValueKey('update-toast-text'),
+    );
+  }
 }
 
 /// What the link of the toast does: saves a backup (as the settings do), then
@@ -117,14 +126,14 @@ Future<void> startUpdateFromToast({ScaffoldMessengerState? messenger}) async {
     );
   final c = UpdateController.shared;
   if (c.step == UpdateStep.downloading) return;
-  say('saving a backup, then downloading…');
+  say(tr.helpUpdateSavingThenDownloading);
   final r = await AutoBackup.run(
     appState,
     downloads: appState.downloadsBackup,
     label: 'update',
   );
   if (!r.any) {
-    say('no backup saved. open settings, update, to go on without one');
+    say(tr.helpUpdateNoBackupToast);
     return;
   }
   await c.update();
@@ -234,7 +243,7 @@ class UpdateController extends ChangeNotifier {
     notifyListeners();
     // the service keeps the download going when the player leaves the app; a
     // download whose connection drops starts again, twice, a few seconds later
-    await DownloadKeeper.run('downloading the update', () async {
+    await DownloadKeeper.run(tr.helpUpdateDownloadingNotice, () async {
       for (var attempt = 1; ; attempt++) {
         await _follow(
           _installer.install(r.apkUrl, fileName: r.apkName, sha256: r.sha256),
@@ -315,19 +324,17 @@ class UpdateController extends ChangeNotifier {
 }
 
 String _checkMessage(CheckFailure f) => switch (f) {
-  CheckFailure.offline => 'could not reach GitHub. check the connection',
-  CheckFailure.rateLimited => 'GitHub is limiting requests. try again later',
-  CheckFailure.badReply => 'GitHub gave an answer that could not be read',
+  CheckFailure.offline => tr.helpUpdateOffline,
+  CheckFailure.rateLimited => tr.helpUpdateRateLimited,
+  CheckFailure.badReply => tr.helpUpdateBadReply,
 };
 
 String _installMessage(InstallFailure f) => switch (f) {
-  InstallFailure.notAllowed =>
-    'allow "Install unknown apps" for lexodle, then try again',
-  InstallFailure.download => 'the download failed. try again',
-  InstallFailure.checksum =>
-    'the download was damaged, so it was not installed',
-  InstallFailure.install => 'Android could not start the install',
-  InstallFailure.internal => 'something went wrong on the phone',
+  InstallFailure.notAllowed => tr.helpUpdateNotAllowed,
+  InstallFailure.download => tr.helpUpdateDownloadFailed,
+  InstallFailure.checksum => tr.helpUpdateDamaged,
+  InstallFailure.install => tr.helpUpdateInstallFailed,
+  InstallFailure.internal => tr.helpUpdateInternal,
   InstallFailure.cancelled => '',
 };
 
@@ -371,8 +378,9 @@ class _UpdateSectionState extends State<UpdateSection>
     super.dispose();
   }
 
-  /// The note under the buttons about the backup made before the update.
-  String _backupNote = '';
+  /// The note under the buttons about the backup made before the update, said
+  /// when shown so that it follows the language.
+  String Function()? _backupNote;
   bool _backupFailed = false;
 
   /// Whether the next press goes ahead although no backup could be saved (set
@@ -386,7 +394,7 @@ class _UpdateSectionState extends State<UpdateSection>
   /// installed until the player presses again.
   Future<void> _backupThenUpdate() async {
     setState(() {
-      _backupNote = 'saving a backup first…';
+      _backupNote = () => tr.helpUpdateSavingFirst;
       _backupFailed = false;
     });
     final r = await AutoBackup.run(
@@ -399,15 +407,20 @@ class _UpdateSectionState extends State<UpdateSection>
       setState(() {
         _backupFailed = true;
         _goAhead = true;
-        _backupNote =
-            'no backup saved. press update again to go on without one';
+        _backupNote = () => tr.helpUpdateNoBackup;
       });
       return;
     }
     setState(() {
       _backupFailed = false;
       _goAhead = false;
-      _backupNote = r.any ? 'backup saved to ${r.where}: ${r.name}' : '';
+      _backupNote = r.any
+          ? () => r.internal && r.downloads
+                ? tr.helpUpdateSavedBoth(r.name)
+                : r.downloads
+                ? tr.helpUpdateSavedDownloads(r.name)
+                : tr.helpUpdateSavedApp(r.name)
+          : null;
     });
     await _c.update();
   }
@@ -432,22 +445,23 @@ class _UpdateSectionState extends State<UpdateSection>
             : _c.checkFailure != null
             ? _checkMessage(_c.checkFailure!)
             : switch (_c.step) {
-                UpdateStep.checking => 'checking…',
-                UpdateStep.upToDate => 'lexodle is up to date',
-                UpdateStep.downloading => 'downloading… ${_c.percent}%',
-                UpdateStep.installing =>
-                  'Android is installing it. confirm there',
-                UpdateStep.downloaded =>
-                  'downloaded. install opens it again, with no new download',
-                _ when newer != null => 'version $newer is available',
+                UpdateStep.checking => tr.helpUpdateChecking,
+                UpdateStep.upToDate => tr.helpUpdateUpToDate,
+                UpdateStep.downloading => tr.helpUpdateDownloading(_c.percent),
+                UpdateStep.installing => tr.helpUpdateInstalling,
+                UpdateStep.downloaded => tr.helpUpdateDownloaded,
+                _ when newer != null => tr.helpUpdateAvailable(newer),
                 _ => '',
               };
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('version $appVersion', key: const ValueKey('app-version')),
+            Text(
+              tr.helpUpdateVersion(appVersion),
+              key: const ValueKey('app-version'),
+            ),
             const SizedBox(height: 4),
-            Text('check for a new version.', style: dim),
+            Text(tr.helpUpdateCheckNew, style: dim),
             const WikiLink(WikiPage.updatesAndSupport),
             if (message.isNotEmpty) ...[
               const SizedBox(height: 6),
@@ -459,10 +473,10 @@ class _UpdateSectionState extends State<UpdateSection>
                     : dim,
               ),
             ],
-            if (_backupNote.isNotEmpty) ...[
+            if (_backupNote != null) ...[
               const SizedBox(height: 6),
               Text(
-                _backupNote,
+                _backupNote!(),
                 key: const ValueKey('update-backup-note'),
                 style: _backupFailed
                     ? TextStyle(color: c.error, fontSize: captionSize)
@@ -481,12 +495,12 @@ class _UpdateSectionState extends State<UpdateSection>
                       ? OutlinedButton(
                           key: const ValueKey('update-cancel'),
                           onPressed: _c.cancel,
-                          child: const Text('cancel'),
+                          child: Text(tr.helpUpdateCancel),
                         )
                       : OutlinedButton(
                           key: const ValueKey('update-check'),
                           onPressed: busy ? null : _c.checkNow,
-                          child: const Text('check for updates'),
+                          child: Text(tr.helpUpdateCheck),
                         ),
                 ),
                 if (newer != null) ...[
@@ -503,12 +517,12 @@ class _UpdateSectionState extends State<UpdateSection>
                           : _backupThenUpdate,
                       child: Text(
                         _c.step == UpdateStep.installing
-                            ? 'install again'
+                            ? tr.helpUpdateInstallAgain
                             : _c.step == UpdateStep.downloaded
-                            ? 'install'
+                            ? tr.helpUpdateInstall
                             : _c.installFailure != null
-                            ? 'try again'
-                            : 'update',
+                            ? tr.helpUpdateTryAgain
+                            : tr.helpUpdateUpdate,
                       ),
                     ),
                   ),
@@ -520,10 +534,8 @@ class _UpdateSectionState extends State<UpdateSection>
               bare: true,
               rows: [
                 GroupRow(
-                  title: const Text('also back up to downloads'),
-                  subtitle: const Text(
-                    'a copy outside the app, kept after any update.',
-                  ),
+                  title: Text(tr.helpUpdateDownloads),
+                  subtitle: Text(tr.helpUpdateDownloadsHint),
                   trailing: Switch(
                     key: const ValueKey('update-downloads-backup'),
                     value: appState.downloadsBackup,
@@ -531,10 +543,8 @@ class _UpdateSectionState extends State<UpdateSection>
                   ),
                 ),
                 GroupRow(
-                  title: const Text('check automatically'),
-                  subtitle: const Text(
-                    'at every launch, with a toast if one is out.',
-                  ),
+                  title: Text(tr.helpUpdateAuto),
+                  subtitle: Text(tr.helpUpdateAutoHint),
                   trailing: Switch(
                     key: const ValueKey('update-auto'),
                     value: appState.autoUpdateCheck,

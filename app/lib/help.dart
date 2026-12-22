@@ -6,6 +6,7 @@ import 'game_header.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// One part of a mode's how to play: a heading, a crop of the real screen (when
 /// it has one) and a few short lines.
@@ -23,92 +24,82 @@ class HelpSection {
 /// are part of playing it. [daily] adds what a daily is.
 List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
   final blind = mode == GameMode.blind;
+  HelpSection rule(List<String> lines, String crop) =>
+      HelpSection(tr.helpHeadRules, lines, crop: crop);
   final rules = switch (mode) {
-    GameMode.classic => const HelpSection('the rules', [
-      'find the hidden word in your tries.',
-      'every guess must be a real word.',
-    ], crop: 'colours'),
-    GameMode.quartet => const HelpSection('the rules', [
-      'four words. one guess plays on all.',
-      'every key is split in four, one part a board.',
-      'a solved board drops out.',
-      '“· hint” marks where a hint goes; tap a number to move it.',
-    ], crop: 'split'),
-    GameMode.relay => const HelpSection('the rules', [
-      'four words, one after the other.',
-      'the next opens with every guess played.',
-      'so a later word can be solved in an earlier try.',
-    ], crop: 'relay'),
-    GameMode.lockdown => const HelpSection('the rules', [
-      'a letter in the right place locks for good.',
-      'a word not in the list costs a heart.',
-      'no hearts left, you lose.',
-    ], crop: 'lockdown'),
-    GameMode.blind => const HelpSection('the rules', [
-      'find the hidden word in your tries.',
-      'no tile colours. only these counts.',
-      'every guess must be a real word.',
-    ], crop: 'counts'),
-    GameMode.equations => const HelpSection('the rules', [
-      'find the hidden equation.',
-      'a true sum: one =, a number on the right.',
-      '× and ÷ go before + and −.',
-      'no leading 0. no lone 0.',
-    ], crop: 'equation'),
-    GameMode.mastermind => const HelpSection('the rules', [
-      'no word is chosen.',
-      'each reply fits a word still possible.',
-      'guess the one left.',
-      'no limit in free play. the daily gives $mastermindDailyTries tries.',
-    ], crop: 'reply'),
-    GameMode.themed => const HelpSection('the rules', [
-      'the words are places.',
-      'only places count. no spaces.',
-      'tap the i to learn about one.',
-    ], crop: 'place'),
+    GameMode.classic => rule([tr.helpFindWord, tr.helpRealWord], 'colours'),
+    GameMode.quartet => rule([
+      tr.helpQuartetWords,
+      tr.helpQuartetKeys,
+      tr.helpQuartetDrop,
+      tr.helpQuartetHint,
+    ], 'split'),
+    GameMode.relay => rule([
+      tr.helpRelayWords,
+      tr.helpRelayOpens,
+      tr.helpRelayEarlier,
+    ], 'relay'),
+    GameMode.lockdown => rule([
+      tr.helpLockdownLocks,
+      tr.helpLockdownHeart,
+      tr.helpLockdownLose,
+    ], 'lockdown'),
+    GameMode.blind => rule([
+      tr.helpFindWord,
+      tr.helpBlindCounts,
+      tr.helpRealWord,
+    ], 'counts'),
+    GameMode.equations => rule([
+      tr.helpEquationFind,
+      tr.helpEquationSum,
+      tr.helpEquationOrder,
+      tr.helpEquationZero,
+    ], 'equation'),
+    GameMode.mastermind => rule([
+      tr.helpMasterNoWord,
+      tr.helpMasterReply,
+      tr.helpMasterLeft,
+      tr.helpMasterLimit(mastermindDailyTries),
+    ], 'reply'),
+    GameMode.themed => rule([
+      tr.helpPlacesWords,
+      tr.helpPlacesOnly,
+      tr.helpPlacesInfo,
+    ], 'place'),
   };
   return [
     rules,
     if (mode == GameMode.mastermind)
-      const HelpSection('the pool', [
-        'random: a bigger pool is likelier.',
-        'largest: always the biggest. no chance.',
-      ]),
+      HelpSection(tr.helpHeadPool, [tr.helpPoolRandom, tr.helpPoolLargest]),
     if (blind)
-      const HelpSection('pencil', [
-        'tap a tile of a past guess to colour it.',
-        'ctrl does it under the cursor.',
+      HelpSection(tr.helpHeadPencil, [
+        tr.helpPencilTap,
+        tr.helpPencilCtrl,
       ], crop: 'pencil'),
     if (blind)
-      const HelpSection('dots', [
-        'the obvious is coloured for you: a small dot.',
-        'a dot on a plain tile: its letter is coloured elsewhere.',
-        'grey, wrong place or right place, as there.',
-        'a red dot: those colours cannot all be true.',
+      HelpSection(tr.helpHeadDots, [
+        tr.helpDotsObvious,
+        tr.helpDotsPlain,
+        tr.helpDotsAsThere,
+        tr.helpDotsRed,
       ]),
-    const HelpSection('typing', [
-      'type, or tap the keys.',
-      'tap a tile of your row to move the cursor.',
-      'drag the space key to move it.',
-      'backspace or delete clears a tile.',
+    HelpSection(tr.helpHeadTyping, [
+      tr.helpTypingKeys,
+      tr.helpTypingCursor,
+      tr.helpTypingSpaceDrag,
+      tr.helpTypingClear,
     ]),
-    const HelpSection('spaces', [
-      'space makes a blank. fill it first.',
-    ], crop: 'blank'),
-    HelpSection('locks', [
-      'double tap a tile: lock it.',
-      if (blind)
-        'double tap the counts: lock right places.'
-      else
-        'double tap the guesses: lock right places.',
-      if (mode == GameMode.relay) 'only the board in play locks.',
+    HelpSection(tr.helpHeadSpaces, [tr.helpSpacesBlank], crop: 'blank'),
+    HelpSection(tr.helpHeadLocks, [
+      tr.helpLocksTile,
+      if (blind) tr.helpLocksCounts else tr.helpLocksGuesses,
+      if (mode == GameMode.relay) tr.helpLocksRelay,
     ], crop: blind ? 'locks-blind' : 'locks'),
-    const HelpSection('erase', [
-      'swipe left over the row. it clears.',
-      'or shift and backspace.',
+    HelpSection(tr.helpHeadErase, [
+      tr.helpEraseSwipe,
+      tr.helpEraseShift,
     ], crop: 'erase'),
-    if (daily)
-      const HelpSection('the daily', ['same for everyone. once a day.']),
+    if (daily) HelpSection(tr.helpHeadDaily, [tr.helpDailySame]),
   ];
 }
 
@@ -176,12 +167,12 @@ class HelpCrop extends StatelessWidget {
     padding: const EdgeInsets.only(top: 10),
     child: Column(
       children: [
-        _legend(context, Mark.correct, 'right letter, right place'),
+        _legend(context, Mark.correct, tr.helpLegendCorrect),
         const SizedBox(height: 6),
-        _legend(context, Mark.present, 'right letter, wrong place'),
+        _legend(context, Mark.present, tr.helpLegendPresent),
         if (grey) ...[
           const SizedBox(height: 6),
-          _legend(context, Mark.absent, 'grey: not in the word'),
+          _legend(context, Mark.absent, tr.helpLegendAbsent),
         ],
       ],
     ),
@@ -217,11 +208,11 @@ class HelpCrop extends StatelessWidget {
         return _frame(context, [
           _word('crane', [a, y, g, a, y]),
           const SizedBox(width: 12),
-          _label(context, 'five new letters'),
+          _label(context, tr.helpCropNewLetters),
           const SizedBox(width: 12),
           _word('eerie', [a, a, a, a, a]),
           const SizedBox(width: 12),
-          _label(context, 'repeats: less to learn'),
+          _label(context, tr.helpCropRepeats),
         ]);
       case 'groups':
         return _frame(context, [
@@ -233,7 +224,7 @@ class HelpCrop extends StatelessWidget {
           _label(context, '  '),
           _word('patch'),
           const SizedBox(width: 12),
-          _label(context, 'one guess, many groups'),
+          _label(context, tr.helpCropGroups),
         ]);
       case 'compare':
         return _frame(context, [
@@ -247,7 +238,7 @@ class HelpCrop extends StatelessWidget {
         return _frame(context, [
           _word('4+5×7', [g, y, a, a, a]),
           const SizedBox(width: 12),
-          _label(context, 'try the signs early'),
+          _label(context, tr.helpCropSigns),
         ]);
       case 'colours':
         return Column(
@@ -276,7 +267,7 @@ class HelpCrop extends StatelessWidget {
           const SizedBox(width: 10),
           _row([_tile('e', mark: a), _tile('e')]),
           const SizedBox(width: 12),
-          _label(context, 'one key, four boards'),
+          _label(context, tr.helpCropSplit),
         ]);
       case 'relay':
         return _frame(context, [
@@ -287,7 +278,7 @@ class HelpCrop extends StatelessWidget {
             _tile('4', locked: true),
           ]),
           const SizedBox(width: 12),
-          _label(context, 'one in play, the rest wait'),
+          _label(context, tr.helpCropRelay),
         ]);
       case 'lockdown':
         return _frame(context, [
@@ -314,7 +305,7 @@ class HelpCrop extends StatelessWidget {
         return _frame(context, [
           _word('crane', [a, y, g, a, a]),
           _arrow(context),
-          _label(context, 'a word that could still be it'),
+          _label(context, tr.helpCropReply),
         ]);
       case 'place':
         return _frame(context, [
@@ -411,8 +402,8 @@ class ModeHelpButton extends StatelessWidget {
   Widget build(BuildContext context) => HeaderButton(
     key: const ValueKey('help-button'),
     icon: 'info-circle',
-    spoken: 'rules',
-    tooltip: 'how to play',
+    spoken: tr.helpRulesSpoken,
+    tooltip: tr.helpHowToPlay,
     onTap: () => showModeHelp(context, mode, daily: daily),
   );
 }
@@ -444,7 +435,7 @@ Future<void> showModeHelp(
                 children: [
                   Expanded(
                     child: Text(
-                      'how to play · ${mode.label}',
+                      tr.helpDialogTitle(mode.label),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -453,7 +444,7 @@ Future<void> showModeHelp(
                   ),
                   IconButton(
                     key: const ValueKey('help-close'),
-                    tooltip: 'close',
+                    tooltip: tr.helpClose,
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
                   ),

@@ -1,5 +1,1969 @@
 {
   "@@locale": "en",
+  "firstrunClose": "close",
+  "firstrunOkay": "okay",
+  "firstrunGotIt": "got it",
+  "firstrunPractice": "practice",
+  "firstrunWordsNotLoaded": "the words could not be loaded.",
+  "firstrunFixArrow": "↑ change",
+  "firstrunBlankCannotBeSent": "a blank cannot be sent. fill it first.",
+  "firstrunFiveLettersFirst": "five letters first.",
+  "firstrunEightTilesFirst": "eight tiles first.",
+  "firstrunAlreadyGuessed": "already guessed.",
+  "firstrunNotAWord": "not a word.",
+  "firstrunNotAWordArrow": "not a word. tap the arrow to change a letter.",
+  "firstrunNotAWordSwipe": "not a word. swipe the row to clear it, or press ⌫.",
+  "firstrunNotAWordSwipeArrow": "not a word. swipe the row to clear it, or press ⌫. tap the arrow to change a letter.",
+  "firstrunTryThere": "try {letter} there.",
+  "@firstrunTryThere": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunHintLock": "double tap a right place to lock it.",
+  "firstrunHintBlank": "press _ for a blank.",
+  "firstrunFirstGameTitle": "your first game",
+  "firstrunNothingLeftToHint": "nothing left to hint at",
+  "firstrunFreeHintFailed": "could not use the free hint",
+  "firstrunNotEnoughLex": "not enough lex",
+  "firstrunFreeHintUsed": "free hint used. this game pays 0 lex.",
+  "firstrunHintUsedFirstGame": "hint used. nothing is charged in your first game.",
+  "firstrunSolvedIn": "solved in {count}.",
+  "@firstrunSolvedIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunCoachType": "type any five-letter word, then press enter.",
+  "firstrunCoachKeepTyping": "{count} of {length}. keep typing.",
+  "@firstrunCoachKeepTyping": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunCoachPressEnter": "five letters. press enter.",
+  "firstrunCoachColours": "a letter is in the right place. colours tell you about each letter.",
+  "firstrunCoachBlank": "not sure of a letter? press _ for a blank. blanks cannot be sent. tap a tile to move the cursor.{keyboard, select, yes{ keyboard: space, ← →.} other{}}",
+  "@firstrunCoachBlank": {
+    "placeholders": {
+      "keyboard": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunCoachLock": "double tap a letter to lock it. it stays for your next guess.{keyboard, select, yes{ keyboard: tap shift.} other{}}",
+  "@firstrunCoachLock": {
+    "placeholders": {
+      "keyboard": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunCoachSwipe": "swipe the row to clear it, locks too. ⌫ deletes one letter and keeps locks.{keyboard, select, yes{ keyboard: shift + ⌫.} other{}}",
+  "@firstrunCoachSwipe": {
+    "placeholders": {
+      "keyboard": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunCoachStuck": "stuck? tap the lamp. hints cost lex. medals earn lex.",
+  "firstrunCoachFree": "now find the word. no guess limit here; a real game has one.",
+  "firstrunLegendRight": "right place",
+  "firstrunLegendPresent": "in the word, wrong place",
+  "firstrunLegendAbsent": "not in the word",
+  "firstrunTryNext": "try this next. the letters in the wrong place are moved.",
+  "firstrunContinue": "continue",
+  "firstrunSkipTutorial": "skip tutorial",
+  "firstrunPaysZero": "this game pays 0 lex",
+  "firstrunHintWarning": "a hint makes this game pay 0 lex. your streak is safe.",
+  "firstrunGatewayTitle": "play it again any time",
+  "firstrunGatewayBody": "open you, then tap how to play classic.",
+  "firstrunGatewayPath": "you · learn",
+  "firstrunGatewayHowTo": "how to play classic",
+  "firstrunReplay": "replay",
+  "firstrunTagline": "guess the word. colours tell you how close.",
+  "firstrunWordLanguage": "word language",
+  "firstrunTheme": "theme",
+  "firstrunThemeLight": "light",
+  "firstrunThemeDark": "dark",
+  "firstrunThemeSystem": "system",
+  "firstrunTrueBlack": "true black",
+  "firstrunTrueBlackHint": "for OLED screens: pure #000000 when dark",
+  "firstrunFewerLanguages": "fewer languages",
+  "firstrunMoreLanguages": "{count} more languages",
+  "@firstrunMoreLanguages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunStartPlaying": "start playing",
+  "firstrunIKnow": "i know how lexodle works",
+  "firstrunLexTitle": "lex and hints",
+  "firstrunLexIntro": "you won your first game. two things you will see from now on.",
+  "firstrunLexIsWhat": " is what hints cost. medals earn it.",
+  "firstrunAHint": "a hint",
+  "firstrunHintPrices": " shows one letter: grey {grey}, wrong place {yellow}, right place {green} lex.{free, plural, =0{} =1{ your first is free.} other{ your next {free} are free.}}",
+  "@firstrunHintPrices": {
+    "placeholders": {
+      "grey": {
+        "type": "int"
+      },
+      "yellow": {
+        "type": "int"
+      },
+      "green": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunHintPaysZero": "a game with a hint pays 0 lex. your streak is safe.",
+  "firstrunAfterEachGame": "after each game",
+  "firstrunSkill": "skill",
+  "firstrunLuck": "luck",
+  "firstrunRisk": "risk",
+  "firstrunTheMaths": "the maths",
+  "firstrunMedalPays": "what a medal pays",
+  "firstrunMedalValues": "bronze {bronze} · silver {silver} · gold {gold} · platinum {platinum}",
+  "@firstrunMedalValues": {
+    "placeholders": {
+      "bronze": {
+        "type": "int"
+      },
+      "silver": {
+        "type": "int"
+      },
+      "gold": {
+        "type": "int"
+      },
+      "platinum": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunReviewNames": "the review after each game names each letter.",
+  "firstrunNumber0": "zero",
+  "firstrunNumber1": "one",
+  "firstrunNumber2": "two",
+  "firstrunNumber3": "three",
+  "firstrunNumber4": "four",
+  "firstrunNumber5": "five",
+  "firstrunNumber6": "six",
+  "firstrunNumber7": "seven",
+  "firstrunNumber8": "eight",
+  "firstrunBasicsTitle": "that is the basics",
+  "firstrunOfferIntro": "lexodle has {total} modes. you just played classic. the other {others}:",
+  "@firstrunOfferIntro": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunPickFavourites": "pick your favourites later: this button on today chooses which dailies you see and in what order.",
+  "firstrunLearnModes": "learn the modes",
+  "firstrunSkip": "skip",
+  "firstrunSkipTitle": "skip the modes?",
+  "firstrunBack": "back",
+  "firstrunSkipAnyway": "skip anyway",
+  "firstrunOpenOneByOne": "then they open one by one as you play:",
+  "firstrunGamesCount": "{count, plural, one{{count} game} other{{count} games}}",
+  "@firstrunGamesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSkipCards": "each one gets a card on today when it opens. or open them all at once from the card “more opens as you play” on today.",
+  "firstrunTourTitle": "the modes",
+  "firstrunTourClose": "close the tour",
+  "firstrunTourLearn": "learn",
+  "firstrunTourNext": "next",
+  "firstrunTourFinish": "finish",
+  "firstrunIdeaQuartet": "four words at once. one guess plays on all four.",
+  "firstrunIdeaRelay": "four words, one after the other.",
+  "firstrunIdeaLockdown": "right places lock for good, and bad words cost hearts.",
+  "firstrunIdeaThemed": "place names, in english.",
+  "firstrunIdeaBlind": "only counts, no tile colours.",
+  "firstrunIdeaEquations": "find the true equation.",
+  "firstrunIdeaMastermind": "the word dodges you.",
+  "firstrunRuleQuartet": "every key is split in four. a solved board drops out. you get nine tries.",
+  "firstrunRuleRelay": "the next word opens with every guess played.",
+  "firstrunRuleLockdown": "a word not in the list costs a heart. no hearts left, you lose.",
+  "firstrunRuleThemed": "only places count. tap the i to learn about one.",
+  "firstrunRuleBlind": "you see how many letters are right, and how many are elsewhere.",
+  "firstrunRuleEquations": "digits and signs are the tiles. a true sum with one =.",
+  "firstrunRuleMastermind": "no word is chosen. each reply fits a word still possible. no limit on tries in free play; the daily gives you {tries}.",
+  "@firstrunRuleMastermind": {
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunLesson": "lesson",
+  "firstrunNotOneOfEquations": "not one of the equations.",
+  "firstrunNotTrueEquation": "not a true equation.",
+  "firstrunNotInList": "not in the word list.",
+  "firstrunNotAPlace": "not a place name.",
+  "firstrunCornered": "cornered.",
+  "firstrunAllFourSolved": "all four solved.",
+  "firstrunAllFourWordsSolved": "all four words solved.",
+  "firstrunSolved": "solved.",
+  "firstrunQuartetStart": "four boards. one guess goes to all four.",
+  "firstrunQuartetSecond": "each board answers on its own.",
+  "firstrunQuartetLater": "solve a board and it is done.",
+  "firstrunRelayStart": "four words, one after another. solve this one to open the next.",
+  "firstrunRelayLocks": "letters you lock carry to the next word.",
+  "firstrunRelayNext": "next word. your locks stay, and old guesses can solve it.",
+  "firstrunLockdownStart": "right places lock by themselves. a bad word costs a heart.",
+  "firstrunLockdownLater": "the letters in place are locked. fill in the rest.",
+  "firstrunBlindStart": "no colours. you see counts: right place, wrong place.",
+  "firstrunEquationsStart": "find the equation. eight tiles, one = sign. it must be true.",
+  "firstrunEquationsLater": "each tile answers: right place, wrong place or not in it.",
+  "firstrunMastermindStart": "the word dodges you. it settles only when cornered.",
+  "firstrunMastermindLater": "the number shows the words still possible.",
+  "firstrunThemedLine": "place names only. in english.",
+  "firstrunSolvedOfFour": "{count} of 4 solved",
+  "@firstrunSolvedOfFour": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunWordOfFour": "word {number} of 4",
+  "@firstrunWordOfFour": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunPossibleWords": "{count} possible words",
+  "@firstrunPossibleWords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunBoardSolved": "{board} · solved in {guesses}",
+  "@firstrunBoardSolved": {
+    "placeholders": {
+      "board": {
+        "type": "int"
+      },
+      "guesses": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunBoardNow": "{board} · now",
+  "@firstrunBoardNow": {
+    "placeholders": {
+      "board": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunPencilLine": "the plain tiles are yours: tap one to pencil a colour.",
+  "firstrunBlindFirstDot": "a dot is worked out for you, for convenience. only basic sums are done, so not every tile gets one. a {dot, select, white{white} other{black}} dot: settled by the counts. {why}",
+  "@firstrunBlindFirstDot": {
+    "placeholders": {
+      "dot": {
+        "type": "String"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunBlindAllOut": "0 right, 0 elsewhere, so {letters} {count, plural, one{is} other{are}} out.",
+  "@firstrunBlindAllOut": {
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunBlindSettled": "the {letter} of guess {guess} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}}.",
+  "@firstrunBlindSettled": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunBlindSettledBecause": "the {letter} of guess {guess} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}}: {reason}",
+  "@firstrunBlindSettledBecause": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      },
+      "colour": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunBlindDotSaysSo": "{why} the {dot, select, white{white} other{black}} dot says so.",
+  "@firstrunBlindDotSaysSo": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      },
+      "dot": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunBlindOutBy": "{letters} {count, plural, one{is} other{are}} out by {guessCount, plural, one{guess} other{guesses}} {guesses}, so {count, plural, one{it is} other{they are}} grey here too, with the {dot, select, white{white} other{black}} dot. the plain tiles are yours: tap one to pencil a colour.",
+  "@firstrunBlindOutBy": {
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "guessCount": {
+        "type": "int"
+      },
+      "guesses": {
+        "type": "String"
+      },
+      "dot": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunListAnd": "{first} and {last}",
+  "@firstrunListAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunSeenFirstKeys": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot on a plain tile: that letter is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} on the keys.",
+  "@firstrunSeenFirstKeys": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunSeenFirstMine": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot on a plain tile: you marked that letter {colour, select, correct{in the right place} present{in the wrong place} other{grey}} elsewhere on this board. {letter} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} in guess {guess}.",
+  "@firstrunSeenFirstMine": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSeenFirstElsewhere": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot on a plain tile: that letter is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} elsewhere on this board. {letter} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} in guess {guess}.",
+  "@firstrunSeenFirstElsewhere": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSeenKeys": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot: {letter} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} on the keys.",
+  "@firstrunSeenKeys": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunSeenMine": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot: {letter} is marked {colour, select, correct{in the right place} present{in the wrong place} other{grey}} elsewhere on this board, in guess {guess}.",
+  "@firstrunSeenMine": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSeenElsewhere": "a {colour, select, correct{right-place} present{wrong-place} other{grey}} dot: {letter} is {colour, select, correct{in the right place} present{in the wrong place} other{grey}} elsewhere on this board, in guess {guess}.",
+  "@firstrunSeenElsewhere": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "firstrunSeenAsMarked": "grey, wrong place or right place: as marked there.",
+  "gameNoLettersToLock": "no letters in place to lock",
+  "gameLockedLetters": "locked the letters in place",
+  "gameFillBlanks": "fill the blanks",
+  "gameNeedTiles": "need {length} tiles",
+  "@gameNeedTiles": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNeedLetters": "need {length} letters",
+  "@gameNeedLetters": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameAlreadyGuessed": "already guessed",
+  "gameNotInWordList": "not in the word list",
+  "gameNotAnEquation": "not an equation of the list",
+  "gameNotAPlaceName": "not a place name",
+  "gameNoLimitLargest": "no limit · it keeps the largest pool",
+  "gameNoLimitDodge": "no limit · it dodges as long as it can",
+  "gameGuessCount": "{n, plural, one{{n} guess} other{{n} guesses}}",
+  "@gameGuessCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTriesLeft": "{n, plural, one{{n} try left} other{{n} tries left}}",
+  "@gameTriesLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHeartCount": "{n, plural, one{{n} heart} other{{n} hearts}}",
+  "@gameHeartCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSkillValue": "skill {value}",
+  "@gameSkillValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLuckValue": "luck {value}",
+  "@gameLuckValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLastGuess": "last guess",
+  "gamePossibleWords": "{n, plural, one{{n} possible word} other{{n} possible words}}",
+  "@gamePossibleWords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolvedIn": "solved in {n}",
+  "@gameSolvedIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolvedInOf": "solved in {n} of {tries}",
+  "@gameSolvedInOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNotSolved": "not solved",
+  "gameNotSolvedIn": "not solved in {tries}",
+  "@gameNotSolvedIn": {
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHeartsLeftOf": "{hearts} of {total} hearts left",
+  "@gameHeartsLeftOf": {
+    "placeholders": {
+      "hearts": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gameStillWorkingSkill": "still working out the skill",
+  "gameShare": "share",
+  "gameReview": "review",
+  "gameReplay": "replay",
+  "gameNextDaily": "next daily",
+  "gameTimeUp": "time is up",
+  "gameTime": "time {time}",
+  "@gameTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTimeLeft": "time left {time}",
+  "@gameTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDailyOf": "daily {date}",
+  "@gameDailyOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNotScored": "not scored",
+  "gameDailyNextWord": "daily {date} · streak {streak} · the next word comes at {time} your time",
+  "@gameDailyNextWord": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "streak": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDailyNextWords": "daily {date} · streak {streak} · the next words come at {time} your time",
+  "@gameDailyNextWords": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "streak": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTheWordWas": "the word was {answer}",
+  "@gameTheWordWas": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTheEquationWas": "the equation was {answer}",
+  "@gameTheEquationWas": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "gameHintCosts": "a hint makes this game pay 0 lex. your streak is safe.",
+  "gameNotEnoughLex": "not enough lex",
+  "gameFreeHintUsed": "free hint used",
+  "gameHintBought": "hint bought · -{price} lex",
+  "@gameHintBought": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHint": "hint",
+  "gameHintFree": "{free} free",
+  "@gameHintFree": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "gameFreeLeft": "free · {free}",
+  "@gameFreeLeft": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHintGreyTitle": "rule one out",
+  "gameHintYellowLetter": "a letter that is in",
+  "gameHintYellowSign": "a digit or sign that is in",
+  "gameHintGreenLetter": "a letter in its place",
+  "gameHintGreenSign": "a digit or sign in its place",
+  "gameHintGreyDoesLetter": "a letter that is not in the word",
+  "gameHintGreyDoesSign": "a digit or sign that is not in it",
+  "gameHintYellowDoesLetter": "a letter that is in the word",
+  "gameHintYellowDoesSign": "a digit or sign that is in it",
+  "gameHintGreenDoesLetter": "a letter and where it goes",
+  "gameHintGreenDoesSign": "a digit or sign and where it goes",
+  "gameBackToKeyboard": "back to the keyboard",
+  "gameNeedMoreLex": "you need {short} more lex · earn it from achievement medals",
+  "@gameNeedMoreLex": {
+    "placeholders": {
+      "short": {
+        "type": "int"
+      }
+    }
+  },
+  "gamePressAgainFree": "press again to buy for a free hint",
+  "gamePressAgainLex": "press again to buy for {price} lex",
+  "@gamePressAgainLex": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHoldToBuy": "hold to buy · {what}",
+  "@gameHoldToBuy": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTapTooShort": "tap too short. are you sure?",
+  "gameInPlace": "{count, plural, one{in its place} other{in their places}}",
+  "@gameInPlace": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameInWordSomewhere": "{count, plural, one{is in the word, somewhere} other{are in the word, somewhere}}",
+  "@gameInWordSomewhere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNotInWord": "{count, plural, one{is not in the word} other{are not in the word}}",
+  "@gameNotInWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameLetterPosition": "{letter} position {position}",
+  "@gameLetterPosition": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHintSpoken": "hint: {what}",
+  "@gameHintSpoken": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLockLetters": "lock the letters in place",
+  "gameLetterInPlace": "{letter} in place {position}",
+  "@gameLetterInPlace": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "gameLetterIsIn": "{letter} is in",
+  "@gameLetterIsIn": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLettersNotIn": "not in: {letters}",
+  "@gameLettersNotIn": {
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "gameHintWasUsed": "hint used",
+  "gamePaidToday": "paid today",
+  "gameMedalCount": "{n, plural, one{{n} medal} other{{n} medals}}",
+  "@gameMedalCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameBoardsSolved": "{solved} of {boards} solved",
+  "@gameBoardsSolved": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "boards": {
+        "type": "int"
+      }
+    }
+  },
+  "gameWordOfBoards": "word {n} of {boards}",
+  "@gameWordOfBoards": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "boards": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNow": "now",
+  "gameWordNumber": "word {n}",
+  "@gameWordNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameBoardNumber": "board {n}",
+  "@gameBoardNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameForWord": "for word {n}",
+  "@gameForWord": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameForBoard": "for board {n}",
+  "@gameForBoard": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolved": "solved",
+  "gameSolvedAllIn": "solved all {boards} in {n} of {tries}",
+  "@gameSolvedAllIn": {
+    "placeholders": {
+      "boards": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolvedSomeIn": "solved {solved} of {boards} in {n}",
+  "@gameSolvedSomeIn": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "boards": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSolvedSome": "solved {solved} of {boards}",
+  "@gameSolvedSome": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "boards": {
+        "type": "int"
+      }
+    }
+  },
+  "gameBoardsSolvedAt": "boards solved at {list}",
+  "@gameBoardsSolvedAt": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTitleSize": "{length} letters · {tries} tries",
+  "@gameTitleSize": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTitleTiles": "{length} tiles · {tries} tries",
+  "@gameTitleTiles": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTitleSizeEndless": "{length} letters · no limit",
+  "@gameTitleSizeEndless": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTitleTilesEndless": "{length} tiles · no limit",
+  "@gameTitleTilesEndless": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameShareYourGame": "share your game",
+  "gameGuessTitle": "guess the best · {language} · {length}",
+  "@gameGuessTitle": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSplitTitle": "splitting the rest",
+  "gameSplitIntro": "the best guess is the one expected to gain the most bits, so it leaves the fewest words on average. it does not depend on the hidden word.",
+  "gameWordsThatFit": "words that fit",
+  "gameBitsToFind": "bits to find",
+  "gameSplitNote": "the answer is shown with each guess's groups.",
+  "gameLuckiestTitle": "the luckiest reply",
+  "gameLuckiestIntro": "the hidden word is fixed. each guess gave it a reply, a group of words. the smaller the group, the luckier you were.",
+  "gameLuckNote": "luck is not skill: a poor guess can be lucky.",
+  "gameSplitsInto": "{word} splits the {n} words into {groups} groups.",
+  "@gameSplitsInto": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "groups": {
+        "type": "int"
+      }
+    }
+  },
+  "gameGroups": "groups",
+  "gameBitsGained": "bits gained on average (H)",
+  "gameBestH": "best H among all guesses",
+  "gameBiggestGroup": "biggest group",
+  "gameSkillFormula": "skill = H ÷ H* × 100",
+  "gameLuckIntro": "the hidden word was {answer}. {word} would have put it in a group of {group} of {n} words.",
+  "@gameLuckIntro": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      },
+      "word": {
+        "type": "String"
+      },
+      "group": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameGroup": "group",
+  "gameBitsOfReply": "bits that reply gains",
+  "gameAverageGain": "its average gain (H)",
+  "gameLuckFormula": "luck = P(less) − P(more)",
+  "gameNoPosition": "this list has no position to ask about at this length",
+  "gameFindingPosition": "finding a position…",
+  "gameAfterYouGot": "after {word} you got",
+  "@gameAfterYouGot": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "gameAskSkill": "{n} words fit. which guess splits the rest best?",
+  "@gameAskSkill": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameAskLuck": "{n} words fit. which guess got the luckiest reply?",
+  "@gameAskLuck": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameAllFourPlayed": "the hidden word is fixed; all four were played against it.",
+  "gamePickOne": "pick one",
+  "gameWordsLeftAfter": "words left on average after each guess",
+  "gameNext": "next ›",
+  "gameGroupCount": "{n} groups",
+  "@gameGroupCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameGroupOf": "group of {n}",
+  "@gameGroupOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameRight": "right.",
+  "gameNotThisOne": "not this one: the best is {word}.",
+  "@gameNotThisOne": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "gameTheWordWasStop": "the word was {answer}.",
+  "@gameTheWordWasStop": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "gameHowYouCompare": "how you compare",
+  "gameTries": "tries",
+  "gameSkill": "skill",
+  "gameLuck": "luck",
+  "gameRisk": "risk",
+  "gameEveryone": "everyone",
+  "gameUsedHint": "{name}, used a hint",
+  "@gameUsedHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameYou": "you",
+  "gameSafest": "safest",
+  "gamePlaceSafest": "{place} safest",
+  "@gamePlaceSafest": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "gamePlaceOf": "{place} of {total}",
+  "@gamePlaceOf": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gameOrdinal": "{kind, select, one{{n}st} st{{n}st} nd{{n}nd} rd{{n}rd} other{{n}th}}",
+  "@gameOrdinal": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameStillWorking": "{name} still working",
+  "@gameStillWorking": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameStillWorkingHinted": "{name} still working with a hint",
+  "@gameStillWorkingHinted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameValueHinted": "{name} {value} with a hint",
+  "@gameValueHinted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNone": "none",
+  "gameCompareSaid": "{metric}: you {mine}, {others}",
+  "@gameCompareSaid": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "gameCompareSaidRanked": "{metric}: you {mine}, {others}. you are {rank}",
+  "@gameCompareSaidRanked": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "gameBoardsOpenLater": "{name}’s boards open once you finish",
+  "@gameBoardsOpenLater": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameBoardCannotShow": "their board cannot be shown",
+  "gameNamesAnd": "{names} and {last}",
+  "@gameNamesAnd": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "gameFinishedOnTry": "{count, plural, other{{names} finished on try {row}}}",
+  "@gameFinishedOnTry": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "gameStoppedAfterTry": "{count, plural, other{{names} did not solve it, stopped after try {row}}}",
+  "@gameStoppedAfterTry": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "gameDidNotSolveIn": "{count, plural, other{{names} did not solve it in {tries} tries}}",
+  "@gameDidNotSolveIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "gamePlayedAlready": "played on this phone already: here is how it went",
+  "gameNotOutYet": "that puzzle is not out yet",
+  "gameCrossSolved": "✕ {solved} of {total}",
+  "@gameCrossSolved": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gameSentBy": "sent by",
+  "gameAboutPlace": "about {name}",
+  "@gameAboutPlace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gamePlaceNameNote": "a place name in the geography theme.",
+  "gameReadAbout": "read about {name} on wikipedia",
+  "@gameReadAbout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameGotIt": "got it",
+  "gameHideTip": "got it, hide the tip",
+  "gameTipLockTile": "tip · double tap a tile to lock it",
+  "gameTipLockCounts": "tip · double tap the counts to lock the right places",
+  "gameTipLockPlace": "tip · double tap a right place to lock it",
+  "gameTipSwipeClear": "tip · swipe left over the row to clear it",
+  "gameTipSpaceDrag": "tip · drag the space key to move the cursor",
+  "gameTipHoldHint": "tip · in the hints, hold a row to buy it",
+  "gameTipLongPress": "an extra, if you like · long press a key to see why",
+  "gameDiyTitle": "diy",
+  "gameClassic": "classic",
+  "gameQuartet": "quartet",
+  "gameRelay": "relay",
+  "gameLockdown": "lockdown",
+  "gameGeography": "geography",
+  "gameOneBoardLockdown": "lockdown is for one board: classic rules it is",
+  "gameOneBoardGeography": "geography is one board, classic rules",
+  "gameNoQuartetLockdown": "a quartet cannot be locked down",
+  "gameNoRelayLockdown": "a relay race cannot be locked down",
+  "gameGeographyEnglish": "geography is only in english",
+  "gameHeartsOnlyLockdown": "hearts only count in lockdown",
+  "gameNotAPlaceOfList": "not a place of the list",
+  "gameBoard": "board",
+  "gameRules": "rules",
+  "gameTimer": "timer",
+  "gameSource": "source",
+  "gameOneMinute": "1 min",
+  "gameFiveMinutes": "5 min",
+  "gameUnlimited": "unlimited",
+  "gameLength": "length",
+  "gameHearts": "hearts",
+  "gameEasy": "easy",
+  "gameEasier": "easier",
+  "gameEasiest": "easiest",
+  "gameNormal": "normal",
+  "gameHard": "hard",
+  "gameBrutal": "brutal",
+  "gameSuddenDeath": "sudden death",
+  "gameYourWord": "your word",
+  "gameYourWords": "your words",
+  "gameYourPlace": "your place",
+  "gameNotePlace": "a place of the list, of {length} letters, in english, with no spaces.",
+  "@gameNotePlace": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNoteFourWords": "four words of {length} letters, in this language's letters. tap a word to type in it. they must be in the word list.",
+  "@gameNoteFourWords": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNoteOneWord": "type a word of {length} letters from this language's word list.",
+  "@gameNoteOneWord": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "gameCreateLink": "create the link",
+  "gameCreate": "create",
+  "gameLanguage": "language",
+  "gameYourLink": "your link",
+  "gameCopiedToClipboard": "copied to the clipboard",
+  "gameCopied": "copied",
+  "gameNoShareMenu": "could not open the share menu",
+  "gameCopy": "copy",
+  "gameClose": "close",
+  "gameLoading": "loading…",
+  "helpClose": "close",
+  "helpRulesSpoken": "rules",
+  "helpHowToPlay": "how to play",
+  "helpDialogTitle": "how to play · {mode}",
+  "@helpDialogTitle": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "helpHeadRules": "the rules",
+  "helpHeadPool": "the pool",
+  "helpHeadPencil": "pencil",
+  "helpHeadDots": "dots",
+  "helpHeadTyping": "typing",
+  "helpHeadSpaces": "spaces",
+  "helpHeadLocks": "locks",
+  "helpHeadErase": "erase",
+  "helpHeadDaily": "the daily",
+  "helpFindWord": "find the hidden word in your tries.",
+  "helpRealWord": "every guess must be a real word.",
+  "helpQuartetWords": "four words. one guess plays on all.",
+  "helpQuartetKeys": "every key is split in four, one part a board.",
+  "helpQuartetDrop": "a solved board drops out.",
+  "helpQuartetHint": "“· hint” marks where a hint goes; tap a number to move it.",
+  "helpRelayWords": "four words, one after the other.",
+  "helpRelayOpens": "the next opens with every guess played.",
+  "helpRelayEarlier": "so a later word can be solved in an earlier try.",
+  "helpLockdownLocks": "a letter in the right place locks for good.",
+  "helpLockdownHeart": "a word not in the list costs a heart.",
+  "helpLockdownLose": "no hearts left, you lose.",
+  "helpBlindCounts": "no tile colours. only these counts.",
+  "helpEquationFind": "find the hidden equation.",
+  "helpEquationSum": "a true sum: one =, a number on the right.",
+  "helpEquationOrder": "× and ÷ go before + and −.",
+  "helpEquationZero": "no leading 0. no lone 0.",
+  "helpMasterNoWord": "no word is chosen.",
+  "helpMasterReply": "each reply fits a word still possible.",
+  "helpMasterLeft": "guess the one left.",
+  "helpMasterLimit": "no limit in free play. the daily gives {tries} tries.",
+  "@helpMasterLimit": {
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "helpPlacesWords": "the words are places.",
+  "helpPlacesOnly": "only places count. no spaces.",
+  "helpPlacesInfo": "tap the i to learn about one.",
+  "helpPoolRandom": "random: a bigger pool is likelier.",
+  "helpPoolLargest": "largest: always the biggest. no chance.",
+  "helpPencilTap": "tap a tile of a past guess to colour it.",
+  "helpPencilCtrl": "ctrl does it under the cursor.",
+  "helpDotsObvious": "the obvious is coloured for you: a small dot.",
+  "helpDotsPlain": "a dot on a plain tile: its letter is coloured elsewhere.",
+  "helpDotsAsThere": "grey, wrong place or right place, as there.",
+  "helpDotsRed": "a red dot: those colours cannot all be true.",
+  "helpTypingKeys": "type, or tap the keys.",
+  "helpTypingCursor": "tap a tile of your row to move the cursor.",
+  "helpTypingSpaceDrag": "drag the space key to move it.",
+  "helpTypingClear": "backspace or delete clears a tile.",
+  "helpSpacesBlank": "space makes a blank. fill it first.",
+  "helpLocksTile": "double tap a tile: lock it.",
+  "helpLocksCounts": "double tap the counts: lock right places.",
+  "helpLocksGuesses": "double tap the guesses: lock right places.",
+  "helpLocksRelay": "only the board in play locks.",
+  "helpEraseSwipe": "swipe left over the row. it clears.",
+  "helpEraseShift": "or shift and backspace.",
+  "helpDailySame": "same for everyone. once a day.",
+  "helpLegendCorrect": "right letter, right place",
+  "helpLegendPresent": "right letter, wrong place",
+  "helpLegendAbsent": "grey: not in the word",
+  "helpCropNewLetters": "five new letters",
+  "helpCropRepeats": "repeats: less to learn",
+  "helpCropGroups": "one guess, many groups",
+  "helpCropSigns": "try the signs early",
+  "helpCropSplit": "one key, four boards",
+  "helpCropRelay": "one in play, the rest wait",
+  "helpCropReply": "a word that could still be it",
+  "helpGuessInTries": "guess the word in as many tries as your difficulty allows.",
+  "helpRightLength": "every guess must be a real word of the right length.",
+  "helpHeadColours": "the colours",
+  "helpInRight": "{letter} is in the word and in the correct spot.",
+  "@helpInRight": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "helpInWrong": "{letter} is in the word but in the wrong spot.",
+  "@helpInWrong": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "helpNotIn": "{letter} is not in the word in any spot.",
+  "@helpNotIn": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "helpExamplesEnglish": "the examples are in english; every language plays the same.",
+  "helpHeadBlanks": "blanks, the cursor and locks",
+  "helpHeadHints": "hints, the timer and streaks",
+  "helpTermHints": "hints",
+  "helpHintsWhat": "{term} open after your first game. hold one to buy it, the first is free. mastermind has none.",
+  "@helpHintsWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpLexWhat": "{term} pays for hints. achievement medals earn it. a game with a hint pays no lex.",
+  "@helpLexWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpTermTimer": "timer",
+  "helpTimerWhat": "{term} runs from your first letter to the end of the game. it pauses when you leave the app.",
+  "@helpTimerWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpTermStreak": "streak",
+  "helpStreakWhat": "{term} counts the days in a row you solve a daily, for each mode and language. a hint keeps it.",
+  "@helpStreakWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpHeadMaths": "the maths",
+  "helpMathsLine": "every guess gains bits of information",
+  "helpTermSkill": "skill",
+  "helpSkillWhat": "{term} is the bits a guess was expected to gain, against the best guess.",
+  "@helpSkillWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpTermLuck": "luck",
+  "helpLuckWhat": "{term} is whether the clues gained more or less than usual.",
+  "@helpLuckWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpTermRisk": "risk",
+  "helpRiskWhat": "{term} is how much you gambled on a rare big gain.",
+  "@helpRiskWhat": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "helpSkillLink": "how skill, luck and risk work",
+  "helpWikiRest": "everything else, on the wiki",
+  "helpStartPlaying": "start playing",
+  "helpTryBlank": "not sure of a letter? press space (or _) to leave a blank. a blank cannot be submitted.",
+  "helpTryCursor": "the outlined tile is the cursor: the next letter goes there. tap any tile to move it.",
+  "helpTryLock": "double tap a tile to lock its letter, again to unlock. a locked letter stays for the next guess. try it here.",
+  "helpCursorAfter": "cursor: after the last tile",
+  "helpCursorOn": "cursor on tile {tile}",
+  "@helpCursorOn": {
+    "placeholders": {
+      "tile": {
+        "type": "int"
+      }
+    }
+  },
+  "helpCursorOnLocked": "cursor on tile {tile} · locked: {tiles}",
+  "@helpCursorOnLocked": {
+    "placeholders": {
+      "tile": {
+        "type": "int"
+      },
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpStartAgain": "start again",
+  "helpKeysGame": "keyboard · game",
+  "helpKeysLearn": "keyboard · learn",
+  "helpKeysEverywhere": "keyboard · everywhere",
+  "helpGestures": "gestures",
+  "helpKeyType": "type in the tile with the thick border",
+  "helpKeyTimes": "types × in an equation",
+  "helpKeySpace": "space",
+  "helpKeySpaceWhat": "a blank: a pencil mark for a tile not worked out",
+  "helpKeyEnter": "enter",
+  "helpKeySubmit": "submit the guess",
+  "helpKeyDelete": "backspace · delete",
+  "helpKeyClear": "clear a tile",
+  "helpKeyShiftBack": "shift + backspace",
+  "helpKeyEraseRow": "erase the whole row being typed",
+  "helpKeyMove": "move the cursor",
+  "helpKeyShift": "shift (tap)",
+  "helpKeyLock": "lock or unlock the letter under the cursor",
+  "helpKeyCtrl": "ctrl (tap)",
+  "helpKeyColour": "blind: next colour on the letter under the cursor",
+  "helpKeyChoose": "choose that answer, in choose the best, closing and read the clue",
+  "helpKeyNext": "go on to the next, once one is chosen",
+  "helpKeyScroll": "scroll whatever the mouse is over",
+  "helpKeyStep": "step a swiper, a review, or the mode on the home page",
+  "helpKeyAlt": "alt (hold)",
+  "helpKeyThisList": "this list",
+  "helpGestureTap": "tap a tile",
+  "helpGestureTapWhat": "move the cursor there",
+  "helpGestureDrag": "drag along the space key",
+  "helpGestureDragWhat": "move the cursor, a tile at a time",
+  "helpGestureDouble": "double tap a tile",
+  "helpGestureDoubleWhat": "lock or unlock its letter",
+  "helpGestureDoubleGuesses": "double tap the guesses",
+  "helpGestureDoubleGuessesWhat": "lock every right place found so far, gaps too",
+  "helpGestureSwipe": "swipe right to left on the row",
+  "helpGestureSwipeWhat": "erase the row being typed",
+  "helpGestureBlindLetter": "blind: tap a guess letter",
+  "helpGestureBlindLetterWhat": "pencil a colour: right place, wrong place, grey",
+  "helpGestureBlindCounts": "blind: double tap the counts",
+  "helpGestureBlindCountsWhat": "lock the pencilled right places",
+  "helpGestureMode": "swipe the mode button",
+  "helpGestureModeWhat": "turn through the modes, three to a drag",
+  "helpGesturePanel": "drag the end panel",
+  "helpGesturePanelWhat": "raise or lower it",
+  "helpWhyNotGuessed": "not guessed yet",
+  "helpWhyTitle": "{face} · the key",
+  "@helpWhyTitle": {
+    "placeholders": {
+      "face": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyTile": "guess {guess}, place {place}",
+  "@helpWhyTile": {
+    "placeholders": {
+      "guess": {
+        "type": "int"
+      },
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "helpWhyGuess": "guess {guess}",
+  "@helpWhyGuess": {
+    "placeholders": {
+      "guess": {
+        "type": "int"
+      }
+    }
+  },
+  "helpWhyRight": "right place: {tiles}",
+  "@helpWhyRight": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyRightHint": "right place: place {place}, a hint",
+  "@helpWhyRightHint": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "helpWhyWrong": "wrong place: {tiles}",
+  "@helpWhyWrong": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyInWordHint": "in the word: a hint",
+  "helpWhyInEquationHint": "in the equation: a hint",
+  "helpWhyExtra": "a copy too many: {tiles}",
+  "@helpWhyExtra": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyNotInWordAt": "not in the word: {guesses}",
+  "@helpWhyNotInWordAt": {
+    "placeholders": {
+      "guesses": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyNotInEquationAt": "not in the equation: {guesses}",
+  "@helpWhyNotInEquationAt": {
+    "placeholders": {
+      "guesses": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyNotInWordHint": "not in the word: a hint",
+  "helpWhyNotInEquationHint": "not in the equation: a hint",
+  "helpWhyAllWord": "not in the word: all its letters are found",
+  "helpWhyAllEquation": "not in the equation: all its digits and signs are found",
+  "helpWhyNotInWord": "not in the word",
+  "helpWhyInWord": "in the word",
+  "helpWhyFromCounts": "worked out from the counts: {why}",
+  "@helpWhyFromCounts": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyRightPlace": "right place",
+  "helpWhyWrongPlace": "wrong place",
+  "helpWhyGrey": "grey",
+  "helpWhyMarked": "you marked it {colour}: {tiles}",
+  "@helpWhyMarked": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      },
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWhyNoColour": "no colour yet: {tiles}",
+  "@helpWhyNoColour": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateToast": "version {version} is out · {link}",
+  "@helpUpdateToast": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateLink": "download it",
+  "helpUpdateSavingThenDownloading": "saving a backup, then downloading…",
+  "helpUpdateNoBackupToast": "no backup saved. open settings, update, to go on without one",
+  "helpUpdateDownloadingNotice": "downloading the update",
+  "helpUpdateOffline": "could not reach GitHub. check the connection",
+  "helpUpdateRateLimited": "GitHub is limiting requests. try again later",
+  "helpUpdateBadReply": "GitHub gave an answer that could not be read",
+  "helpUpdateNotAllowed": "allow \"Install unknown apps\" for lexodle, then try again",
+  "helpUpdateDownloadFailed": "the download failed. try again",
+  "helpUpdateDamaged": "the download was damaged, so it was not installed",
+  "helpUpdateInstallFailed": "Android could not start the install",
+  "helpUpdateInternal": "something went wrong on the phone",
+  "helpUpdateSavingFirst": "saving a backup first…",
+  "helpUpdateNoBackup": "no backup saved. press update again to go on without one",
+  "helpUpdateSavedApp": "backup saved to app memory: {name}",
+  "@helpUpdateSavedApp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateSavedDownloads": "backup saved to downloads: {name}",
+  "@helpUpdateSavedDownloads": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateSavedBoth": "backup saved to app memory and downloads: {name}",
+  "@helpUpdateSavedBoth": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateChecking": "checking…",
+  "helpUpdateUpToDate": "lexodle is up to date",
+  "helpUpdateDownloading": "downloading… {percent}%",
+  "@helpUpdateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "helpUpdateInstalling": "Android is installing it. confirm there",
+  "helpUpdateDownloaded": "downloaded. install opens it again, with no new download",
+  "helpUpdateAvailable": "version {version} is available",
+  "@helpUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateVersion": "version {version}",
+  "@helpUpdateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "helpUpdateCheckNew": "check for a new version.",
+  "helpUpdateCancel": "cancel",
+  "helpUpdateCheck": "check for updates",
+  "helpUpdateInstallAgain": "install again",
+  "helpUpdateInstall": "install",
+  "helpUpdateTryAgain": "try again",
+  "helpUpdateUpdate": "update",
+  "helpUpdateDownloads": "also back up to downloads",
+  "helpUpdateDownloadsHint": "a copy outside the app, kept after any update.",
+  "helpUpdateAuto": "check automatically",
+  "helpUpdateAutoHint": "at every launch, with a toast if one is out.",
+  "helpNudge1Title": "your {n} day {mode} streak is looking at the door with a suitcase",
+  "@helpNudge1Title": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudge1Body": "it would be a shame to leave it standing there",
+  "helpNudge2Title": "{mode} has been waiting for you since this morning",
+  "@helpNudge2Title": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "helpNudge2Body": "it has started talking to the cushions",
+  "helpNudge3Title": "five letters. six tries. one very patient {mode} daily",
+  "@helpNudge3Title": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "helpNudge3Body": "your {n} day streak says hi",
+  "@helpNudge3Body": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudge4Title": "the word of the day is not going to guess itself",
+  "helpNudge4Body": "your {n} day {mode} streak is counting on you",
+  "@helpNudge4Body": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudge5Title": "quick, before the streak notices: {mode} is still open",
+  "@helpNudge5Title": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "helpNudge5Body": "{n} days is a lot to lose over a cup of tea",
+  "@helpNudge5Body": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudge6Title": "your streak asked us to remind you, politely, once more",
+  "helpNudge6Body": "{mode} · {n} days and counting",
+  "@helpNudge6Body": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpNudgeMore": "{body} · +{more} more waiting",
+  "@helpNudgeMore": {
+    "placeholders": {
+      "body": {
+        "type": "String"
+      },
+      "more": {
+        "type": "int"
+      }
+    }
+  },
+  "helpRemindOpenTitle": "your dailies are open",
+  "helpRemindChannel": "reminders",
+  "helpRemindChannelWhat": "a nudge when a daily you chose is waiting",
+  "helpDay1": "monday",
+  "helpDayShort1": "mon",
+  "helpDay2": "tuesday",
+  "helpDayShort2": "tue",
+  "helpDay3": "wednesday",
+  "helpDayShort3": "wed",
+  "helpDay4": "thursday",
+  "helpDayShort4": "thu",
+  "helpDay5": "friday",
+  "helpDayShort5": "fri",
+  "helpDay6": "saturday",
+  "helpDayShort6": "sat",
+  "helpDay7": "sunday",
+  "helpDayShort7": "sun",
+  "helpRemindUnsupported": "reminders work on the phone app",
+  "helpRemindMe": "remind me",
+  "helpRemindMeHint": "when a daily you chose is still waiting",
+  "helpRemindDenied": "notifications are not allowed. turn them on in the phone settings.",
+  "helpRemindOpenSwitch": "tell me when the dailies open",
+  "helpRemindOpenHint": "one notification a day, no matter what is done",
+  "helpRemindChangeTime": "change time",
+  "helpRemindAbout": "reminding you about",
+  "helpRemindChosen": "the dailies you chose on today",
+  "helpRemindNudge": "nudge me if one is still waiting · up to two a day",
+  "helpRemindRemove": "remove",
+  "helpRemindAdd": "add a second reminder",
+  "helpRemindSample": "what it might say",
+  "helpRemindAnother": "another",
+  "helpRemindLines": "{count} lines, turning each day. tapping the nudge opens the daily it names.",
+  "@helpRemindLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "helpDonateCopied": "copied {id}",
+  "@helpDonateCopied": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDonateNoApp": "no UPI app opened. copy the ID or scan the code",
+  "helpDonateIntro": "free, no ads. chip in by UPI if you like it.",
+  "helpDonateQr": "UPI QR code for {id}",
+  "@helpDonateQr": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDonateCopy": "copy the UPI ID",
+  "helpDonatePay": "pay with a UPI app",
+  "helpLogSaveFailed": "could not save the log to downloads on this device",
+  "helpLogSaved": "saved to downloads: {name}",
+  "@helpLogSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpLogTitle": "log of this run",
+  "helpLogIntro": "what the app did, to send with a problem report.",
+  "helpLogLines": "{count} lines since this start",
+  "@helpLogLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "helpLogFailed": "{count, plural, one{{count} save failed} other{{count} saves failed}}",
+  "@helpLogFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "helpLogView": "view this run",
+  "helpLogExportRun": "export run",
+  "helpLogExportAll": "export all",
+  "helpNewsNone": "no list of changes comes with this build",
+  "helpNewsTitle": "what's new",
+  "helpNewsIn": "new in {version}",
+  "@helpNewsIn": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWikiMore": "learn more",
   "settingsTitle": "settings",
   "settingsLook": "look",
   "settingsPlay": "play",

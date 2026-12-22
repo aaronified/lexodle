@@ -5,63 +5,52 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'ui.dart';
+import 'l10n/tr.dart';
 
 /// How long Alt is held before the list of shortcuts shows.
 const shortcutsDelay = Duration(milliseconds: 100);
 
 /// Every shortcut and gesture of the app, by heading: the keys or the gesture,
 /// and what they do.
-const shortcutGroups = <(String, List<(String, String)>)>[
+List<(String, List<(String, String)>)> get shortcutGroups => [
   (
-    'keyboard · game',
+    tr.helpKeysGame,
     [
-      ('a–z · 0–9 · + − * /', 'type in the tile with the thick border'),
-      ('x', 'types × in an equation'),
-      ('space', 'a blank: a pencil mark for a tile not worked out'),
-      ('enter', 'submit the guess'),
-      ('backspace · delete', 'clear a tile'),
-      ('shift + backspace', 'erase the whole row being typed'),
-      ('← →', 'move the cursor'),
-      ('shift (tap)', 'lock or unlock the letter under the cursor'),
-      ('ctrl (tap)', 'blind: next colour on the letter under the cursor'),
+      ('a–z · 0–9 · + − * /', tr.helpKeyType),
+      ('x', tr.helpKeyTimes),
+      (tr.helpKeySpace, tr.helpKeySpaceWhat),
+      (tr.helpKeyEnter, tr.helpKeySubmit),
+      (tr.helpKeyDelete, tr.helpKeyClear),
+      (tr.helpKeyShiftBack, tr.helpKeyEraseRow),
+      ('← →', tr.helpKeyMove),
+      (tr.helpKeyShift, tr.helpKeyLock),
+      (tr.helpKeyCtrl, tr.helpKeyColour),
     ],
   ),
   (
-    'keyboard · learn',
+    tr.helpKeysLearn,
+    [('1 – 4', tr.helpKeyChoose), (tr.helpKeyEnter, tr.helpKeyNext)],
+  ),
+  (
+    tr.helpKeysEverywhere,
     [
-      (
-        '1 – 4',
-        'choose that answer, in choose the best, closing and read the clue',
-      ),
-      ('enter', 'go on to the next, once one is chosen'),
+      ('↑ ↓', tr.helpKeyScroll),
+      ('← →', tr.helpKeyStep),
+      (tr.helpKeyAlt, tr.helpKeyThisList),
     ],
   ),
   (
-    'keyboard · everywhere',
+    tr.helpGestures,
     [
-      ('↑ ↓', 'scroll whatever the mouse is over'),
-      ('← →', 'step a swiper, a review, or the mode on the home page'),
-      ('alt (hold)', 'this list'),
-    ],
-  ),
-  (
-    'gestures',
-    [
-      ('tap a tile', 'move the cursor there'),
-      ('drag along the space key', 'move the cursor, a tile at a time'),
-      ('double tap a tile', 'lock or unlock its letter'),
-      (
-        'double tap the guesses',
-        'lock every right place found so far, gaps too',
-      ),
-      ('swipe right to left on the row', 'erase the row being typed'),
-      (
-        'blind: tap a guess letter',
-        'pencil a colour: right place, wrong place, grey',
-      ),
-      ('blind: double tap the counts', 'lock the pencilled right places'),
-      ('swipe the mode button', 'turn through the modes, three to a drag'),
-      ('drag the end panel', 'raise or lower it'),
+      (tr.helpGestureTap, tr.helpGestureTapWhat),
+      (tr.helpGestureDrag, tr.helpGestureDragWhat),
+      (tr.helpGestureDouble, tr.helpGestureDoubleWhat),
+      (tr.helpGestureDoubleGuesses, tr.helpGestureDoubleGuessesWhat),
+      (tr.helpGestureSwipe, tr.helpGestureSwipeWhat),
+      (tr.helpGestureBlindLetter, tr.helpGestureBlindLetterWhat),
+      (tr.helpGestureBlindCounts, tr.helpGestureBlindCountsWhat),
+      (tr.helpGestureMode, tr.helpGestureModeWhat),
+      (tr.helpGesturePanel, tr.helpGesturePanelWhat),
     ],
   ),
 ];

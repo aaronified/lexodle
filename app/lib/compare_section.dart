@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'daily.dart';
 import 'history.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'profile_sheet.dart';
@@ -300,7 +301,7 @@ class _CompareSectionState extends State<CompareSection> {
       key: const ValueKey('compare-section'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Caption('how you compare'),
+        Caption(tr.gameHowYouCompare),
         const SizedBox(height: 4),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -372,8 +373,10 @@ class _CompareSectionState extends State<CompareSection> {
       button: true,
       selected: on,
       label: s == null
-          ? 'everyone'
-          : '${s.label}${hinted ? ', used a hint' : ''}',
+          ? tr.gameEveryone
+          : hinted
+          ? tr.gameUsedHint(s.label)
+          : s.label,
       excludeSemantics: true,
       onTap: () => _pick(s),
       child: InkWell(
@@ -402,7 +405,7 @@ class _CompareSectionState extends State<CompareSection> {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 118),
                   child: Text(
-                    s?.sender.shown ?? 'everyone',
+                    s?.sender.shown ?? tr.gameEveryone,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: captionSize),
                   ),
@@ -455,26 +458,39 @@ class _CompareSectionState extends State<CompareSection> {
       }
       final place = _ordinal(better + 1);
       rank = safest
-          ? (better == 0 ? 'safest' : '$place safest')
-          : '$place of $ranked';
+          ? (better == 0 ? tr.gameSafest : tr.gamePlaceSafest(place))
+          : tr.gamePlaceOf(place, ranked);
     }
     final myText = my != null ? say(mine, my) : (pending(mine) ? '…' : '–');
 
+    // the metric's name as shown; [name] stays its id
+    final word = switch (name) {
+      'tries' => tr.gameTries,
+      'skill' => tr.gameSkill,
+      'luck' => tr.gameLuck,
+      _ => tr.gameRisk,
+    };
+
     String theirs(_Sender s) {
       final n = s.numbers;
-      final hint = isTries && s.sender.hinted.isNotEmpty ? ' with a hint' : '';
-      if (pending(n)) return '${s.label} still working$hint';
+      final hinted = isTries && s.sender.hinted.isNotEmpty;
+      if (pending(n)) {
+        return hinted
+            ? tr.gameStillWorkingHinted(s.label)
+            : tr.gameStillWorking(s.label);
+      }
       final v = value(n!);
       final t = v == null
-          ? 'none'
-          : (isTries && !n.solved ? 'not solved' : say(n, v));
-      return '${s.label} $t$hint';
+          ? tr.gameNone
+          : (isTries && !n.solved ? tr.gameNotSolved : say(n, v));
+      return hinted ? tr.gameValueHinted(s.label, t) : '${s.label} $t';
     }
 
-    final said =
-        '$name: you ${isTries && !mine.solved ? 'not solved' : myText}, '
-        '${shown.map(theirs).join(', ')}'
-        '${waiting || rank.isEmpty ? '' : '. you are $rank'}';
+    final myself = isTries && !mine.solved ? tr.gameNotSolved : myText;
+    final others = shown.map(theirs).join(', ');
+    final said = waiting || rank.isEmpty
+        ? tr.gameCompareSaid(word, myself, others)
+        : tr.gameCompareSaidRanked(word, myself, others, rank);
 
     double place(double v) => high <= low
         ? .5
@@ -500,7 +516,7 @@ class _CompareSectionState extends State<CompareSection> {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  '$name $myText',
+                  '$word $myText',
                   style: style.copyWith(
                     color: color,
                     fontWeight: FontWeight.bold,
@@ -554,7 +570,7 @@ class _CompareSectionState extends State<CompareSection> {
                                   borderRadius: BorderRadius.circular(5),
                                 ),
                                 child: Text(
-                                  'you',
+                                  tr.gameYou,
                                   textScaler: TextScaler.noScaling,
                                   style: style.copyWith(
                                     height: 1.3,
@@ -576,7 +592,9 @@ class _CompareSectionState extends State<CompareSection> {
               width: 84,
               child: Text(
                 // (a long one wraps before "of", not after it)
-                rank.replaceFirst('of ', 'of\u00a0'),
+                !safest && !waiting
+                    ? rank.replaceFirst(RegExp(r' (?=\S+$)'), '\u00a0')
+                    : rank,
                 textAlign: TextAlign.right,
                 style: style.copyWith(color: c.onSurfaceVariant),
               ),
@@ -616,15 +634,16 @@ List<(LinkSender, double)> _spread(
   return [for (var i = 0; i < n; i++) (sorted[i].$1, x[i])];
 }
 
-String _ordinal(int n) => switch (n % 100) {
-  11 || 12 || 13 => '${n}th',
+String _ordinal(int n) => tr.gameOrdinal(switch (n % 100) {
+  _ when n == 1 => 'one',
+  11 || 12 || 13 => 'th',
   _ => switch (n % 10) {
-    1 => '${n}st',
-    2 => '${n}nd',
-    3 => '${n}rd',
-    _ => '${n}th',
+    1 => 'st',
+    2 => 'nd',
+    3 => 'rd',
+    _ => 'th',
   },
-};
+}, n);
 
 /// A sender's initial in their colour.
 class SenderAvatar extends StatelessWidget {

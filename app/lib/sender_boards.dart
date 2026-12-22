@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'history.dart';
+import 'l10n/tr.dart';
 import 'link_gate.dart' show SendersStrip;
 import 'modes.dart';
 import 'sender_marks.dart';
@@ -37,7 +38,7 @@ PreferredSizeWidget sendersStrip({
           if (sender != null) {
             showToast(
               context,
-              '${_nameOf(sender, senders)}’s boards open once you finish',
+              tr.gameBoardsOpenLater(_nameOf(sender, senders)),
             );
           }
           return;
@@ -48,7 +49,7 @@ PreferredSizeWidget sendersStrip({
           return;
         }
         if (!boardsCanShow(bank, game, sender)) {
-          showToast(context, 'their board cannot be shown');
+          showToast(context, tr.gameBoardCannotShow);
           return;
         }
         // no transition: it is a switch, not a way further in
