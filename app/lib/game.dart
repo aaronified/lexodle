@@ -10,6 +10,7 @@ import 'app_log.dart';
 import 'background.dart';
 import 'blind_pencil.dart';
 import 'flip_reveal.dart';
+import 'follow_row.dart';
 import 'daily.dart';
 import 'daily_intro.dart';
 import 'equations.dart';
@@ -201,6 +202,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   int get _boardRows => _endless ? guesses.length + (over ? 0 : 1) : tries;
   final _scroll = ScrollController();
 
+  /// Keeps the row being typed in view above what floats over the boards.
+  late final _follower = RowFollower(_scroll);
+
   /// The hearts of a lockdown game, and how many are left: a daily has its own
   /// number, any other game the one chosen in the game modes.
   late final int heartsTotal = !lockdown
@@ -326,6 +330,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// The review's best picks for each guess, begun the moment it was made.
   var _jobs = JobQueue();
   final _analysis = <Future<Landscape>?>[];
+  bool _analysisFailed = false;
 
   /// Counts the games begun, so work for an earlier one is ignored.
   var _epoch = 0;
@@ -825,6 +830,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _jobs = JobQueue();
     _epoch++;
     _analysis.clear();
+    _analysisFailed = false;
     _flip.stop();
     _keysBefore = null;
     guesses.clear();
@@ -1034,18 +1040,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       return;
     }
     setState(() => _apply(word));
-    // an endless board grows: keep the row being typed in view
-    if (_endless) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!_scroll.hasClients) return;
-        final end = _scroll.position.maxScrollExtent;
-        if (!mounted || Motion.off(context)) {
-          _scroll.jumpTo(end);
-        } else {
-          _scroll.animateTo(end, duration: Motion.scroll, curve: Motion.enter);
-        }
-      });
-    }
   }
 
   /// A word that is not in the list: it costs a heart, which breaks with a
@@ -1245,12 +1239,18 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         ),
       );
       _analysis.add(job);
-      job.then<void>((land) {
-        if (!mounted || epoch != _epoch) return;
-        setState(() {
-          metrics[index] = metrics[index].withLandscape(land);
-        });
-      }, onError: (_) {});
+      job.then<void>(
+        (land) {
+          if (!mounted || epoch != _epoch) return;
+          setState(() {
+            metrics[index] = metrics[index].withLandscape(land);
+          });
+        },
+        onError: (Object e) {
+          appLog.w('game', 'could not analyse a guess: ${e.runtimeType}');
+          if (epoch == _epoch) _analysisFailed = true;
+        },
+      );
     } else {
       _analysis.add(null);
     }
@@ -1727,6 +1727,14 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               ),
             ),
           ),
+        );
+
+        // the row being typed stays above the tries left and the pills
+        _follower.follow(
+          (guesses.length, input.slots.join(','), _floatH, box.maxHeight, over),
+          rows: () => [if (!over) _rowKeys[guesses.length]],
+          cover: _hintable && _tray ? 0 : _floatH,
+          animate: !Motion.off(context),
         );
 
         return SingleChildScrollView(
@@ -2235,6 +2243,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     final link = _shareLink;
     if (link == null) return;
     try {
+      // the text must not carry half-worked-out scores (unless the analysis
+      // failed for good)
+      if (!_analysisFailed && metrics.any((m) => !m.ready)) {
+        showToast(context, 'still working out the skill');
+        return;
+      }
       showShareSheet(
         context,
         result: _shareResult(),
@@ -2529,35 +2543,24 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       onPointerDown: (_) => _fingers++,
       onPointerUp: (_) => _trayFingerUp(),
       onPointerCancel: (_) => _trayFingerUp(),
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Caption(
-                'a hint makes this game pay 0 lex. your streak is safe.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 6),
-              for (final k in HintKind.values)
-                HintHoldRow(
-                  key: ValueKey('hint-${k.name}'),
-                  kind: k,
-                  price: k.price,
-                  free: appState.freeHints,
-                  lex: appState.lexBalance,
-                  onBuy: () => _buyHint(k),
-                ),
-              const SizedBox(height: 6),
-              TextButton(
-                onPressed: () => setState(() => _tray = false),
-                child: const Text('back to the keyboard'),
-              ),
-            ],
+      child: HintTray(
+        onBack: () => setState(() => _tray = false),
+        children: [
+          const Caption(
+            'a hint makes this game pay 0 lex. your streak is safe.',
+            textAlign: TextAlign.center,
           ),
-        ),
+          const SizedBox(height: 6),
+          for (final k in HintKind.values)
+            HintHoldRow(
+              key: ValueKey('hint-${k.name}'),
+              kind: k,
+              price: k.price,
+              free: appState.freeHints,
+              lex: appState.lexBalance,
+              onBuy: () => _buyHint(k),
+            ),
+        ],
       ),
     ),
   );

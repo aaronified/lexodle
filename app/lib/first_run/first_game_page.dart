@@ -750,33 +750,20 @@ class _FirstGamePageState extends State<FirstGamePage> {
     ];
   }
 
-  Widget _trayView(ColorScheme c) => SingleChildScrollView(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Caption(
-            'a hint makes this game pay 0 lex. your streak is safe.',
-          ),
-          const SizedBox(height: 6),
-          for (final k in HintKind.values)
-            HintHoldRow(
-              key: ValueKey('hint-${k.name}'),
-              kind: k,
-              price: k.price,
-              free: _free,
-              lex: appState.lexBalance,
-              onBuy: () => _buyHint(k),
-            ),
-          const SizedBox(height: 6),
-          TextButton(
-            onPressed: () => setState(() => _tray = false),
-            child: const Text('back to the keyboard'),
-          ),
-        ],
-      ),
-    ),
+  Widget _trayView(ColorScheme c) => HintTray(
+    onBack: () => setState(() => _tray = false),
+    children: [
+      const Caption('a hint makes this game pay 0 lex. your streak is safe.'),
+      const SizedBox(height: 6),
+      for (final k in HintKind.values)
+        HintHoldRow(
+          key: ValueKey('hint-${k.name}'),
+          kind: k,
+          price: k.price,
+          free: _free,
+          lex: appState.lexBalance,
+          onBuy: () => _buyHint(k),
+        ),
+    ],
   );
 }

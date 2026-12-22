@@ -7,6 +7,15 @@ it to the version.
 
 ## Unreleased
 
+- Game: the board follows the row being typed
+  On a phone the last rows could sit under the tries left, the tips and the hint pill, so a guess was typed almost blind. After a guess, a letter or a change in those lines the board now scrolls just enough to show the row, in every mode, the quartet, the relay race and the first game too. Scrolling by hand still works.
+
+- Game: the way back to the keyboard stays on screen with the hints open
+  The hint tray was taller than its room on a phone, and "back to the keyboard" was below the screen. The hints now scroll and the link stays at the foot.
+
+- Share: a game is shared only once its scores are worked out
+  Shared right after the last guess, the text could carry half-worked-out skill and no risk. Share now says the skill is still being worked out until it is ready.
+
 - Game: the bookmark stays at the right while a word's meaning loads
   While the end sheet was still asking Wiktionary (or had no entry, or could not reach it) the bookmark beside the answer sat in the middle of the row, and jumped to the right when the entry came.
 
