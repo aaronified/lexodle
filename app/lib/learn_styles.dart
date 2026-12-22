@@ -110,7 +110,7 @@ String styleLine(StyleProfile p) {
       Behaviour.closer => tr.learnWhyCloser,
       Behaviour.prober => tr.learnWhyProber(_n(p.rank), p.before),
     };
-    return tr.learnStyleLine(b.label, why);
+    return tr.learnStyleLine(b.title, why);
   }
   switch (p.phase) {
     case null:

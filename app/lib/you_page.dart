@@ -287,7 +287,10 @@ class _YouPageState extends State<YouPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      appState.profile.name,
+                      // the name nobody changed, in the app's language
+                      appState.profile.name == 'player'
+                          ? tr.restPlayer
+                          : appState.profile.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

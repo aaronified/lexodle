@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the download notification, when the app has not said it itself -->
+    <string name="download_title">descargando</string>
+    <string name="download_channel">descargas</string>
+</resources>

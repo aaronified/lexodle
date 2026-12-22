@@ -5,6 +5,7 @@ import 'main.dart';
 import 'precomputed.dart';
 import 'precomputed_local.dart';
 import 'words.dart';
+import 'l10n/tr.dart';
 
 /// "12 MB", "340 KB": a size as a person reads it.
 String sizeText(int bytes) => bytes >= 1024 * 1024
@@ -29,7 +30,7 @@ class _PrecomputedSectionState extends State<PrecomputedSection> {
   String _language = '';
   String? _busy;
   double _done = 0;
-  String? _note;
+  String Function()? _note;
 
   @override
   void initState() {
@@ -60,7 +61,7 @@ class _PrecomputedSectionState extends State<PrecomputedSection> {
     });
     // the service keeps the download going when the player leaves the app
     final ok = await DownloadKeeper.run(
-      'downloading openings',
+      tr.restDownloadingOpenings,
       () => PrecomputedLocal.download(
         m,
         lists,
@@ -74,7 +75,7 @@ class _PrecomputedSectionState extends State<PrecomputedSection> {
     setState(() {
       _busy = null;
       _have = PrecomputedLocal.downloaded();
-      _note = ok ? 'downloaded' : 'some files could not be fetched: try again';
+      _note = () => ok ? tr.restDownloaded : tr.restDownloadFailed;
     });
   }
 
@@ -82,7 +83,7 @@ class _PrecomputedSectionState extends State<PrecomputedSection> {
     PrecomputedLocal.remove();
     setState(() {
       _have = {};
-      _note = 'removed';
+      _note = () => tr.restRemoved;
     });
   }
 
@@ -103,8 +104,8 @@ class _PrecomputedSectionState extends State<PrecomputedSection> {
             working
                 ? '$label · ${(100 * _done).round()}%'
                 : done
-                ? '$label · ${sizeText(bytes)} · downloaded'
-                : '$label · download ${sizeText(bytes)}',
+                ? tr.restHave(label, sizeText(bytes))
+                : tr.restDownload(label, sizeText(bytes)),
           ),
         ),
       ),
@@ -120,38 +121,35 @@ class _PrecomputedSectionState extends State<PrecomputedSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'the first guess of every list, scored ahead: nothing waits.',
-          style: dim,
-        ),
+        Text(tr.restOpeningsIntro, style: dim),
         const SizedBox(height: 8),
         if (!_checked)
-          Text('checking what there is…', style: dim)
+          Text(tr.restChecking, style: dim)
         else if (m == null)
           Text(
-            'nothing to download: offline, or none made yet.',
+            tr.restNothingToDownload,
             key: const ValueKey('precomputed-none'),
             style: dim,
           )
         else ...[
           _row('mine', _language, [appState.lang]),
-          _row('equations', 'equations', const ['equations']),
-          _row('places', 'places', const ['places']),
-          _row('all', 'every list', m.lists.keys.toList()),
+          _row('equations', tr.restEquations, const ['equations']),
+          _row('places', tr.restPlaces, const ['places']),
+          _row('all', tr.restEveryList, m.lists.keys.toList()),
         ],
         if (_note != null)
-          Text(_note!, key: const ValueKey('precomputed-note'), style: dim),
+          Text(_note!(), key: const ValueKey('precomputed-note'), style: dim),
         if (onDisk > 0) ...[
           const SizedBox(height: 4),
           Row(
             children: [
               Expanded(
-                child: Text('${sizeText(onDisk)} on this device', style: dim),
+                child: Text(tr.restOnDevice(sizeText(onDisk)), style: dim),
               ),
               TextButton(
                 key: const ValueKey('precomputed-remove'),
                 onPressed: _busy != null ? null : _remove,
-                child: const Text('remove'),
+                child: Text(tr.restRemove),
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'app_log.dart';
+import 'l10n/tr.dart';
 
 /// Keeps the app running while a download goes on after the player leaves it.
 /// On Android that is a foreground service (a notification with the progress);
@@ -30,7 +31,12 @@ class DownloadKeeper {
   }
 
   static Future<T> _hold<T>(String title, Future<T> Function() job) async {
-    if (_jobs++ == 0) await _call('start', {'title': title});
+    if (_jobs++ == 0) {
+      await _call('start', {
+        'title': title,
+        'channel': tr.restDownloadsChannel,
+      });
+    }
     try {
       return await job();
     } finally {

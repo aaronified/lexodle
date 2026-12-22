@@ -3,6 +3,7 @@ import 'dart:math';
 import 'app_log.dart';
 import 'lex.dart';
 import 'logic.dart' show Mark;
+import 'l10n/tr.dart';
 
 /// What a bought hint reveals: [letter], and for a green one its place [pos].
 /// In a quartet or a relay race it is for one [board] (0 in a single game).
@@ -175,9 +176,8 @@ HintPick? pickGreen(
 
 /// What a hint of [kind] says when there is nothing to reveal (and costs
 /// nothing): for a yellow one, that every letter of the word is known.
-String noHintText(HintKind kind) => kind == HintKind.yellow
-    ? 'every letter of the word is already known'
-    : 'nothing left to hint at';
+String noHintText(HintKind kind) =>
+    kind == HintKind.yellow ? tr.restHintAllKnown : tr.restHintNothing;
 
 /// The hint of [kind], or null when there is nothing to reveal.
 HintPick? pickHint(
