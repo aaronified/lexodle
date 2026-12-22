@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Game: long press a key to see what the board says of its letter
+  In every mode, the quartet, the relay race and the equations too: "wrong place: guess 1, place 4", "not in the word: guess 2", or that it was not guessed yet; a quartet says it board by board. It tells nothing the board does not: no words that fit and no odds. In a blind game it also says how the app worked a colour out from your counts ("guess 2 scored 0 and 0, so none of its letters is in the word"), apart from the tiles you marked yourself. The tip of the gesture shows as an extra once a key has a colour, and a screen reader has it as the long press action of the key (#281).
+
 - Colour-blind tiles: the marks are now on every coloured square, small ones too
   With the setting on, the bar (right place) and the ring (wrong place) are also on the squished strips of a quartet and a relay race (beside the letter, or under a smaller one when the word is long), on each part of a quartet's four-part keys, on the fills of the keys that show a letter's chances, on the counts of a blind game, on the squares of the hints, and on the small squares and legend chips of learn, help and settings. On small tiles the mark is smaller and the letter sits a little higher, so they no longer touch. A fill of a few pixels, for a chance of a few percent, has no room for a mark. Nothing changes with the setting off (#340).
 

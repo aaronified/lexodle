@@ -176,6 +176,5 @@ String tipText(Gesture g, {bool blind = false}) => switch (g) {
   Gesture.swipeClear => 'tip · swipe left over the row to clear it',
   Gesture.spaceDrag => 'tip · drag the space key to move the cursor',
   Gesture.holdHint => 'tip · in the hints, hold a row to buy it',
-  Gesture.longPressKey =>
-    'an extra, if you like · long press a key to see its colour',
+  Gesture.longPressKey => 'an extra, if you like · long press a key to see why',
 };
