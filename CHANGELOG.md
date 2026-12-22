@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.18.0
+
 - Keyboard: once every letter of the word is found, all the others grey
   Blind games now add up the letters their counts settle, a letter a hint
   told counts too, and so do two greens of one letter.
