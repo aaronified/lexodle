@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+
+import 'app_log.dart';
+import 'daily.dart';
+import 'game.dart';
+import 'history.dart';
+import 'modes.dart';
+import 'multi_game.dart';
+import 'words.dart';
+
+/// A game finished on this phone as its own page, played back from the history
+/// with its end sheet: nothing is scored, saved or counted again. Null when the
+/// history cannot be turned into that page. [linkKey] is the identity of the
+/// shared game that opens it (its senders are kept under it).
+Widget? playedGamePage(
+  WordBank bank,
+  History history,
+  GameRow g, {
+  required String linkKey,
+}) {
+  try {
+    final rows = [...history.guessesOf(g.id)]
+      ..sort((a, b) => a.n.compareTo(b.n));
+    final words = [for (final r in rows) r.word];
+    final answers = g.answers;
+    if (words.isEmpty ||
+        answers.length != (g.mode.multi ? g.mode.boards : 1) ||
+        answers.any((a) => a.length != g.length)) {
+      return null;
+    }
+    // (an answer since taken out of the list is still a guess of this game)
+    for (final a in answers) {
+      bank = bank.withWord(a);
+    }
+    if ((g.tries > 0 && words.length > g.tries) ||
+        words.any((w) => w.length != g.length || !bank.valid.contains(w)) ||
+        (g.won && !answers.every(words.contains))) {
+      return null;
+    }
+    // (a daily has its own rule for how its words were drawn)
+    final draw = g.daily.isEmpty ? g.draw : null;
+    return g.mode.multi
+        ? MultiGamePage(
+            bank: bank,
+            daily: DailyMulti(
+              g.daily,
+              g.mode,
+              answers,
+              length: g.length,
+              tries: g.tries,
+            ),
+            practice: true,
+            linkKey: linkKey,
+            draw: draw,
+            replay: words,
+            played: g,
+          )
+        : GamePage(
+            bank: bank,
+            mode: g.mode,
+            daily: Daily(
+              g.daily,
+              answers.single,
+              length: g.length,
+              tries: g.mode == GameMode.mastermind && g.daily.isEmpty
+                  ? 0
+                  : g.tries,
+            ),
+            practice: true,
+            linkKey: linkKey,
+            draw: draw,
+            replay: words,
+            played: g,
+          );
+  } catch (e) {
+    appLog.w('share', 'could not play a game back: ${e.runtimeType}');
+    return null;
+  }
+}

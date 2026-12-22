@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'app_shell.dart' show HomeSwitch;
 import 'daily.dart';
+import 'history.dart';
 import 'main.dart';
 import 'modes.dart';
 import 'multi_review.dart';
 import 'open_review.dart';
+import 'played_page.dart';
 import 'profile_sheet.dart' show profileBg, profileFg;
 import 'puzzle.dart';
 import 'review.dart';
@@ -36,7 +38,8 @@ void keepSender(String key, LinkSender? sender) {
 }
 
 /// The game of [lang] already played on this phone that a link to these
-/// words names, as its review page; null when it was not played here.
+/// words names, as it ended (see [_endedPage]); null when it was not played
+/// here.
 Widget? playedBeforePage(
   WordBank bank, {
   required GameMode mode,
@@ -54,12 +57,29 @@ Widget? playedBeforePage(
       answers: answers,
     );
     if (g == null || appState.history.guessesOf(g.id).isEmpty) return null;
-    return reviewPageOf(reviewRecordOf(bank, appState.history, g));
+    return _endedPage(
+      bank,
+      g,
+      wordsGameKey(
+        bank.language.code,
+        mode,
+        length: length,
+        tries: tries,
+        answers: answers,
+      ),
+    );
   } catch (e) {
     appLog.w('share', 'could not open a game played: ${e.runtimeType}');
     return null;
   }
 }
+
+/// The finished game [g] as the link to [key] opens it: its own page, played
+/// back with the end sheet (and so the senders), or its review when the
+/// history cannot be turned into that page.
+Widget _endedPage(WordBank bank, GameRow g, String key) =>
+    playedGamePage(bank, appState.history, g, linkKey: key) ??
+    reviewPageOf(reviewRecordOf(bank, appState.history, g));
 
 /// The page a link to a game that is not a daily opens: the game as it ended
 /// when it was played here, or else what [play] makes. [play] is given the
@@ -115,7 +135,7 @@ Widget linkGamePage(
       : page;
 }
 
-/// The review of the shared game [key] that counted here, from the row kept
+/// The shared game [key] that counted here, as it ended, from the row kept
 /// with it (a mastermind settles on its own word, so its words do not find it);
 /// null when it did not count, or its row is gone.
 Widget? _countedPage(WordBank bank, String key) {
@@ -123,7 +143,7 @@ Widget? _countedPage(WordBank bank, String key) {
     final id = appState.linkGames.counted[key];
     final g = id == null ? null : appState.history.byId(id);
     if (g == null || appState.history.guessesOf(g.id).isEmpty) return null;
-    return reviewPageOf(reviewRecordOf(bank, appState.history, g));
+    return _endedPage(bank, g, key);
   } catch (e) {
     appLog.w('share', 'could not open a game counted: ${e.runtimeType}');
     return null;
@@ -282,10 +302,28 @@ String senderResult(LinkSender s, List<String> answers) {
 }
 
 /// The strip under the bar of a game that was sent by link: each sender, the
-/// initial in their colour, the name and how their game went.
+/// initial in their colour, the name and how their game went. Once the game is
+/// over it is a switch between your board and theirs (see sender_boards.dart):
+/// "you" comes first, and the chip of the board shown is filled.
 class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
-  const SendersStrip({super.key, required this.senders, required this.answers});
+  const SendersStrip({
+    super.key,
+    required this.senders,
+    required this.answers,
+    this.you,
+    this.viewing,
+    this.onTap,
+  });
   final List<LinkSender> senders;
+
+  /// How your game went; null until it is over (no "you" chip).
+  final String? you;
+
+  /// The sender whose board is shown; null for your own.
+  final LinkSender? viewing;
+
+  /// A tap on a chip: the sender, or null for "you".
+  final void Function(BuildContext context, LinkSender? sender)? onTap;
 
   /// The words of the game, to tell a sender's result ([senderResult]).
   final List<String> answers;
@@ -301,25 +339,53 @@ class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
     for (final s in senders) {
       names[s.shown] = (names[s.shown] ?? 0) + 1;
     }
+    Widget chip({
+      required Key key,
+      required LinkSender? sender,
+      required bool selected,
+      required EdgeInsets padding,
+      required List<Widget> children,
+    }) => _StripChip(
+      key: key,
+      selected: selected,
+      onTap: onTap == null ? null : (context) => onTap!(context, sender),
+      padding: padding,
+      children: children,
+    );
+    Widget result(String r) => Text(
+      r,
+      style: TextStyle(fontSize: captionSize, color: c.onSurfaceVariant),
+    );
     return SizedBox(
       height: 40,
-      child: ListView(
+      child: SingleChildScrollView(
         key: const ValueKey('senders-strip'),
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-        children: [
-          Center(child: Caption('sent by')),
-          for (final s in senders) ...[
-            const SizedBox(width: 8),
-            Container(
-              height: 28,
-              padding: const EdgeInsets.fromLTRB(4, 0, 10, 0),
-              decoration: BoxDecoration(
-                border: Border.all(color: c.outlineVariant),
-                borderRadius: BorderRadius.circular(14),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            if (you case final mine?) ...[
+              chip(
+                key: const ValueKey('you-chip'),
+                sender: null,
+                selected: viewing == null,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  const Text('you', style: TextStyle(fontSize: captionSize)),
+                  const SizedBox(width: 6),
+                  result(mine),
+                ],
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 8),
+            ],
+            Caption('sent by'),
+            for (final s in senders) ...[
+              const SizedBox(width: 8),
+              chip(
+                key: ValueKey('sender-chip-${s.id}'),
+                sender: s,
+                selected: viewing?.id == s.id,
+                padding: const EdgeInsets.fromLTRB(4, 0, 10, 0),
                 children: [
                   CircleAvatar(
                     radius: 10,
@@ -347,19 +413,80 @@ class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
                   if (senderResult(s, answers) case final r
                       when r.isNotEmpty) ...[
                     const SizedBox(width: 6),
-                    Text(
-                      r,
-                      style: TextStyle(
-                        fontSize: captionSize,
-                        color: c.onSurfaceVariant,
-                      ),
-                    ),
+                    result(r),
                   ],
                 ],
               ),
-            ),
+            ],
           ],
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A chip of the strip: the whole height of the strip answers a tap, and the
+/// chip of the board shown is filled and scrolled into view.
+class _StripChip extends StatefulWidget {
+  const _StripChip({
+    super.key,
+    required this.selected,
+    required this.onTap,
+    required this.padding,
+    required this.children,
+  });
+  final bool selected;
+  final void Function(BuildContext context)? onTap;
+  final EdgeInsets padding;
+  final List<Widget> children;
+
+  @override
+  State<_StripChip> createState() => _StripChipState();
+}
+
+class _StripChipState extends State<_StripChip> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.selected) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        if (mounted) Scrollable.ensureVisible(context, alignment: .5);
+      } catch (e) {
+        appLog.w('share', 'could not show a chip: ${e.runtimeType}');
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      child: InkWell(
+        // (the game keeps the keyboard)
+        canRequestFocus: false,
+        borderRadius: BorderRadius.circular(14),
+        onTap: widget.onTap == null ? null : () => widget.onTap!(context),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
+          child: Container(
+            height: 28,
+            padding: widget.padding,
+            decoration: BoxDecoration(
+              color: widget.selected ? c.primary.withValues(alpha: .14) : null,
+              border: Border.all(
+                color: widget.selected ? c.primary : c.outlineVariant,
+              ),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: widget.children,
+            ),
+          ),
+        ),
       ),
     );
   }
