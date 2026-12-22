@@ -256,14 +256,18 @@ class _SettingsPageState extends State<SettingsPage> {
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(radiusInner),
                     ),
-                    child: Text(
-                      items[i].$1,
-                      style: TextStyle(
-                        fontSize: fontSize?.call(i),
-                        fontWeight: items[i].$2 ? FontWeight.bold : null,
-                        color: items[i].$2
-                            ? c.onSecondaryContainer
-                            : c.onSurface,
+                    // (a long word in another language shrinks, not wraps)
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        items[i].$1,
+                        style: TextStyle(
+                          fontSize: fontSize?.call(i),
+                          fontWeight: items[i].$2 ? FontWeight.bold : null,
+                          color: items[i].$2
+                              ? c.onSecondaryContainer
+                              : c.onSurface,
+                        ),
                       ),
                     ),
                   ),
@@ -904,9 +908,15 @@ class _BackupSectionState extends State<_BackupSection> {
     } on FormatException catch (e) {
       if (mounted) {
         _say(
-          () => e.message.startsWith('that')
-              ? e.message
-              : tr.settingsBackupNotLexodle,
+          () => switch (e is BackupRefused ? e.problem : null) {
+            BackupProblem.tooBig => tr.settingsBackupTooBig,
+            // (with the part that is damaged, where the reader named one)
+            BackupProblem.damaged =>
+              '${tr.settingsBackupDamaged}'
+                  '${RegExp(r' \(.*\)$').firstMatch(e.message)?[0] ?? ''}',
+            BackupProblem.newer => tr.settingsBackupNewer,
+            BackupProblem.notBackup || null => tr.settingsBackupNotLexodle,
+          },
           error: true,
         );
       }

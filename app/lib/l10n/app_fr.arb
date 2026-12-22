@@ -60,5 +60,8 @@
   "settingsBackupRestoreLatest": "restaurer la dernière sauvegarde auto",
   "settingsBackupSummary": "du {date} : {games} ({wins, plural, one{{wins} gagnée} other{{wins} gagnées}}), {levels}. remplace ce qui est enregistré ici : {savedGames}, {savedLevels}.",
   "settingsBackupReplace": "remplacer ma progression",
-  "settingsBackupCancel": "annuler"
+  "settingsBackupCancel": "annuler",
+  "settingsBackupTooBig": "ce fichier est trop gros pour être une sauvegarde",
+  "settingsBackupDamaged": "cette sauvegarde est abîmée",
+  "settingsBackupNewer": "cette sauvegarde vient d’une version plus récente de lexodle"
 }

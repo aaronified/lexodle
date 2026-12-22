@@ -24,7 +24,7 @@
   "settingsOff": "no",
   "settingsTextSmall": "mini",
   "settingsTextNormal": "normal",
-  "settingsTextLarge": "gran",
+  "settingsTextLarge": "grande",
   "settingsTextHuge": "máx",
   "settingsTextSizeNote": "el tamaño del texto se aplica en todas partes.",
   "settingsAppLanguage": "idioma de la app",
@@ -39,7 +39,7 @@
   "settingsSquishHint": "cuarteto y relevo: las filas jugadas se vuelven tiras finas",
   "settingsWhatsNew": "novedades",
   "settingsWhatsNewHint": "qué cambió en esta versión",
-  "settingsAboutLicences": "acerca de y licencias",
+  "settingsAboutLicences": "información y licencias",
   "settingsGames": "{count, plural, one{{count} partida} other{{count} partidas}}",
   "settingsLevels": "{count, plural, one{{count} nivel} other{{count} niveles}}",
   "settingsBackupIntro": "tu progreso está en este dispositivo. guarda una copia.",
@@ -60,5 +60,8 @@
   "settingsBackupRestoreLatest": "restaurar la última copia automática",
   "settingsBackupSummary": "del {date}: {games} ({wins, plural, one{{wins} ganada} other{{wins} ganadas}}), {levels}. reemplaza lo guardado aquí: {savedGames}, {savedLevels}.",
   "settingsBackupReplace": "reemplazar mi progreso",
-  "settingsBackupCancel": "cancelar"
+  "settingsBackupCancel": "cancelar",
+  "settingsBackupTooBig": "ese archivo es demasiado grande para ser una copia",
+  "settingsBackupDamaged": "esa copia está dañada",
+  "settingsBackupNewer": "esa copia es de una versión más nueva de lexodle"
 }

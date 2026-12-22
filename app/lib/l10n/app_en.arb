@@ -120,5 +120,8 @@
     }
   },
   "settingsBackupReplace": "replace my progress",
-  "settingsBackupCancel": "cancel"
+  "settingsBackupCancel": "cancel",
+  "settingsBackupTooBig": "that file is too big to be a backup",
+  "settingsBackupDamaged": "that backup is damaged",
+  "settingsBackupNewer": "that backup was made by a newer version of lexodle"
 }

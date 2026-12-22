@@ -33,7 +33,13 @@ const mergedDir = 'lib/l10n';
       continue;
     }
     final text = f.readAsStringSync();
-    final entries = jsonDecode(text) as Map<String, dynamic>;
+    final Map<String, dynamic> entries;
+    try {
+      entries = jsonDecode(text) as Map<String, dynamic>;
+    } catch (e) {
+      problems.add('$name: not a JSON object ($e)');
+      continue;
+    }
     // jsonDecode keeps the last of two equal keys in one file, silently
     for (final k in _topKeys(text).toSet()) {
       if (_topKeys(text).where((other) => other == k).length > 1) {
