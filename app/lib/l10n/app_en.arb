@@ -2043,7 +2043,22 @@
     }
   },
   "gameHintWasUsed": "hint used",
-  "gamePaidToday": "paid today",
+  "gamePaidToday": "{lex} lex paid today",
+  "gameLexFull": "{lex} lex · balance full",
+  "@gamePaidToday": {
+    "placeholders": {
+      "lex": {
+        "type": "int"
+      }
+    }
+  },
+  "@gameLexFull": {
+    "placeholders": {
+      "lex": {
+        "type": "int"
+      }
+    }
+  },
   "gameMedalCount": "{n, plural, one{{n} medal} other{{n} medals}}",
   "@gameMedalCount": {
     "placeholders": {
@@ -7861,6 +7876,20 @@
   "@reviewRoundTitle": {
     "placeholders": {
       "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhyAllKnown": "the {length} letters of the word are all found ({found}), so {ch} is not in it",
+  "@reviewWhyAllKnown": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "found": {
+        "type": "String"
+      },
+      "ch": {
         "type": "String"
       }
     }

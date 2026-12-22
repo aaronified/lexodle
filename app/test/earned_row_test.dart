@@ -31,7 +31,7 @@ void main() {
     expect(find.textContaining(a.description), findsNothing);
   });
 
-  testWidgets('an achievement that paid nothing shows no number', (
+  testWidgets('an achievement paid earlier today says how much', (
     tester,
   ) async {
     appState.lex.veteran = true;
@@ -40,8 +40,18 @@ void main() {
     await show(tester, a);
     expect(find.text(a.title), findsOneWidget);
     expect(find.textContaining('+'), findsNothing);
-    // and says why, in two words
-    expect(find.text('paid today'), findsOneWidget);
+    // and says why, with the amount
+    expect(find.text('${lexValue(a)} lex paid today'), findsOneWidget);
+  });
+
+  testWidgets('a full balance is named as the reason', (tester) async {
+    appState.lex.veteran = true;
+    final a = achievements.first;
+    appState.lex.lastPaid.clear();
+    appState.lex.lastFull.add(a.id);
+    addTearDown(appState.lex.lastFull.clear);
+    await show(tester, a);
+    expect(find.text('${lexValue(a)} lex · balance full'), findsOneWidget);
   });
 
   testWidgets('a game with a hint says so where the lex would be', (
@@ -54,7 +64,7 @@ void main() {
     addTearDown(() => appState.lex.lastHinted = false);
     await show(tester, a);
     expect(find.text('hint used'), findsOneWidget);
-    expect(find.text('paid today'), findsNothing);
+    expect(find.textContaining('paid today'), findsNothing);
   });
 
   testWidgets('a tap opens the achievement with its levels', (tester) async {

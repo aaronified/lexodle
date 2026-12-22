@@ -356,6 +356,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// (null when this game was just played) and whether it had a hint.
   Map<String, int>? _earnedPaid;
   bool _earnedHinted = false;
+  Set<String> _earnedFull = const {};
 
   /// The review's best picks for each guess, begun the moment it was made.
   var _jobs = JobQueue();
@@ -546,9 +547,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         [
           for (var i = 0; i < length; i++)
             colourCode(
-              _assist
-                  ? pencil.shown(facts, guesses[r], r, i)
-                  : notes[r][i],
+              _assist ? pencil.shown(facts, guesses[r], r, i) : notes[r][i],
             ),
         ].join(),
     ];
@@ -745,6 +744,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       unlocked = earnedFrom(row.earned);
       _earnedPaid = paidFrom(row.earned);
       _earnedHinted = row.hinted;
+      _earnedFull = fullFrom(row.earned);
       final ms = row.ms;
       if (ms != null) _timer.restore(ms);
       final limit = widget.limit;
@@ -2682,6 +2682,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               unlocked,
               paid: _earnedPaid,
               hinted: _earnedPaid == null ? null : _earnedHinted,
+              full: _earnedPaid == null ? null : _earnedFull,
             ),
           const SizedBox(height: 10),
           const Divider(),
@@ -2900,20 +2901,82 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// The colours of the keys.
   Map<String, Mark> get _keyColours => blind
-      ? (_assist ? _keys() : const {})
+      ? (_assist ? _blindKeys() : const {})
       // a yellow or green hint colours its key as a guess would have
       : withHintedKeys({
           // once every letter of the word is found the others are grey
           // (once the row that found them has turned); in a mastermind too:
           // every word that fits what it said has just those letters
           if (_keysBefore == null)
-            for (final l in ruledOut(guesses, marks, length, _letters))
+            for (final l in ruledOut(
+              guesses,
+              marks,
+              length,
+              _letters,
+              known: knownFrom(
+                _picks,
+                plain: widget.bank.language.code == 'en',
+              ),
+            ))
               l: Mark.absent,
           // a grey hint rules its letter out on the keys too
           for (final h in _picks)
             if (h.kind == HintKind.grey) h.letter: Mark.absent,
           ..._keysSoFar,
         }, _picks);
+
+  /// The keys of a blind game: the pencil's and the counts', and what the
+  /// hints bought say on top. A hint may be the last letter of the word to be
+  /// found: the others are then out.
+  Map<String, Mark> _blindKeys() {
+    final keys = _keys();
+    if (_picks.isEmpty) return keys;
+    return withHintedKeys({
+      ...keys,
+      for (final l in _blindRuled(_facts)) l: Mark.absent,
+    }, _picks);
+  }
+
+  /// The letters out by the hints: a grey one's, and all the others once the
+  /// hints and the counts between them have found every letter.
+  Set<String> _blindRuled(BlindFacts facts) => {
+    ...ruledOut(
+      guesses,
+      [
+        for (var r = 0; r < marks.length; r++)
+          [for (var i = 0; i < length; i++) facts.tile(r, i) ?? Mark.absent],
+      ],
+      length,
+      _letters,
+      known: [
+        ...knownFrom(_picks, plain: widget.bank.language.code == 'en'),
+        // (a letter the counts put in the word, its tile not settled)
+        for (final e in facts.letters.entries)
+          if (e.value == Mark.present) (e.key, null),
+      ],
+    ),
+    for (final h in _picks)
+      if (h.kind == HintKind.grey) h.letter,
+  };
+
+  /// What the hints add to the reason [text] for a blind game's key [ch].
+  String _withHintWhy(String ch, String text) {
+    if (!_assist || _picks.isEmpty) return text;
+    final facts = _facts;
+    if (facts.letters[ch] == Mark.absent) return text;
+    final extra = keyLines(
+      ch,
+      const [],
+      const [],
+      hints: _picks,
+      ruled: _blindRuled(facts).contains(ch),
+      equation: equations,
+    );
+    if (extra.isEmpty) return text;
+    return text == notGuessed
+        ? extra.join('\n')
+        : '$text\n\n${extra.join('\n')}';
+  }
 
   /// A long press on key [ch]: what the board says of it (see key_why.dart).
   void _keyWhy(String ch) {
@@ -2926,15 +2989,18 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     });
     explainKey(context, ch, () {
       if (blind) {
-        return blindKeyWhy(
+        return _withHintWhy(
           ch,
-          guesses,
-          _facts,
-          (r, i) => _assist
-              ? pencil.own(guesses[r], r, i)
-              : r < notes.length
-              ? notes[r][i]
-              : null,
+          blindKeyWhy(
+            ch,
+            guesses,
+            _facts,
+            (r, i) => _assist
+                ? pencil.own(guesses[r], r, i)
+                : r < notes.length
+                ? notes[r][i]
+                : null,
+          ),
         );
       }
       final lines = keyLines(

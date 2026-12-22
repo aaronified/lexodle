@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/backup.dart';
 import 'package:lexodle/lex.dart';
+import 'package:lexodle/history.dart';
 import 'package:lexodle/medal.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/store.dart';
@@ -75,10 +76,31 @@ void main() {
           l.earn([a], lang: lang, today: day, hinted: false);
       expect(earn('en', '2026-11-13', wins(2)), 3);
       expect(earn('en', '2026-11-13', wins(2)), 0); // same level, same day
+      // and the lex really paid for it is at hand
+      expect(l.lastToday[wins(2).id], 3);
       expect(earn('en', '2026-11-13', wins(1)), 0); // a lower one, same day
       expect(earn('fr', '2026-11-13', wins(2)), 3); // another language
       expect(earn('en', '2026-11-14', wins(2)), 3); // next day, full again
       expect(l.balance, 9);
+    });
+
+    test('every row markEarned writes is read back by the history', () {
+      // paid, paid nothing for a full balance, and paid earlier that day
+      for (final kept in ['two_shot:0:3', 'two_shot:0:0', 'two_shot:0']) {
+        final row = GameRow(
+          id: 1,
+          at: 0,
+          lang: 'en',
+          mode: GameMode.classic,
+          length: 5,
+          tries: 6,
+          pool: 0,
+          answers: const ['crane'],
+          won: true,
+          earned: [kept],
+        );
+        expect(GameRow.fromJson(row.toJson()).earned, [kept]);
+      }
     });
 
     test('a higher level the same day pays the balance', () {

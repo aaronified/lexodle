@@ -7,6 +7,17 @@ it to the version.
 
 ## Unreleased
 
+- Keyboard: once every letter of the word is found, all the others grey
+  Blind games now add up the letters their counts settle, a letter a hint
+  told counts too, and so do two greens of one letter.
+
+- A medal that paid nothing shows what it is worth, and why
+  The end of a game says how much lex it had already paid today, or that the
+  balance is full, instead of only "paid today".
+
+- Quartet: a key is fully grey once no open board has the letter
+  A solved board that never tried the letter left a quarter of the key blank.
+
 - The app now speaks español, français and deutsch
   It follows the phone's language, or pick one under app language in the
   settings, apart from the language of the words (#282).

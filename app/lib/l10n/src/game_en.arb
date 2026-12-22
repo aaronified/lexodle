@@ -325,7 +325,10 @@
     }
   },
   "gameHintWasUsed": "hint used",
-  "gamePaidToday": "paid today",
+  "gamePaidToday": "{lex} lex paid today",
+  "gameLexFull": "{lex} lex · balance full",
+  "@gamePaidToday": {"placeholders": {"lex": {"type": "int"}}},
+  "@gameLexFull": {"placeholders": {"lex": {"type": "int"}}},
   "gameMedalCount": "{n, plural, one{{n} medal} other{{n} medals}}",
   "@gameMedalCount": {
     "placeholders": {

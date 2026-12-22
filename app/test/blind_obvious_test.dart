@@ -1,3 +1,4 @@
+import 'package:lexodle/blind_obvious.dart';
 // The obvious rules of a blind game: what the game itself colours for the
 // player. The exact logic (the study page) fixes more, and its red dots are
 // exact; in the game the red dots are the plain ones (counts and coloured
@@ -179,5 +180,27 @@ void main() {
     p.tap(f, 'chart', 1, 2);
     expect(p.conflict(f, 0, 2), [(1, 2)]);
     expect(p.conflict(f, 1, 2), [(0, 2)]);
+  });
+
+  test('once the letters of the word are all found, the others are out', () {
+    // the word is faith: the last guesses find a, i, t, f and h
+    final o = BlindObvious(const [
+      BlindRow('tares', 1, 1),
+      BlindRow('child', 1, 1),
+      BlindRow('young', 0, 0),
+      BlindRow('ching', 1, 1),
+      BlindRow('chits', 2, 1),
+      BlindRow('fowls', 1, 0),
+      BlindRow('coins', 1, 0),
+      BlindRow('caddy', 1, 0),
+      BlindRow('cords', 0, 0),
+    ], alphabet: 'abcdefghijklmnopqrstuvwxyz'.split(''));
+    for (final ch in 'aithf'.split('')) {
+      expect(o.letters[ch], Mark.present, reason: ch);
+    }
+    for (final ch in 'bcdegjklmnopqrsuvwxyz'.split('')) {
+      expect(o.letters[ch], Mark.absent, reason: ch);
+    }
+    expect(o.outWhy['q']!(), contains('all found'));
   });
 }

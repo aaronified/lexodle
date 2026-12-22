@@ -19,19 +19,31 @@ Set<String> ruledOut(
   List<String> guesses,
   List<List<Mark>> marks,
   int length,
-  Iterable<String> letters,
-) {
+  Iterable<String> letters, {
+  // letters told apart from the guesses (hints), each with its place if known
+  Iterable<(String, int?)> known = const [],
+}) {
   final most = <String, int>{};
+  // the places each letter is known at: two of them are two copies
+  final at = <String, Set<int>>{};
+  for (final (letter, place) in known) {
+    most[letter] ??= 1;
+    if (place != null) (at[letter] ??= {}).add(place);
+  }
   for (var r = 0; r < guesses.length && r < marks.length; r++) {
     final here = <String, int>{};
     for (var i = 0; i < marks[r].length && i < guesses[r].length; i++) {
       if (marks[r][i] != Mark.absent) {
         here[guesses[r][i]] = (here[guesses[r][i]] ?? 0) + 1;
       }
+      if (marks[r][i] == Mark.correct) (at[guesses[r][i]] ??= {}).add(i);
     }
     for (final e in here.entries) {
       if (e.value > (most[e.key] ?? 0)) most[e.key] = e.value;
     }
+  }
+  for (final e in at.entries) {
+    if (e.value.length > (most[e.key] ?? 0)) most[e.key] = e.value.length;
   }
   final found = most.values.fold(0, (a, b) => a + b);
   if (found < length) return const {};
@@ -1458,8 +1470,8 @@ String chooseWord(List<String> words, List<int> weights, Random rng) {
 /// asked for on that board. A board that is [solved] has nothing left to tell:
 /// a letter its own guesses marked (green, yellow or grey as played) is grey on
 /// it, so only the boards still to solve show colour, and a letter it never
-/// tried stays unmarked on it, deduced or not. A key is filled only when every
-/// board has marked it.
+/// tried stays unmarked on it, unless the letter is out of every board still in
+/// play, which greys the whole key.
 Map<String, List<Mark?>> quartetKeys({
   required Map<String, List<Mark?>> guessed,
   required List<bool> live,
@@ -1474,7 +1486,7 @@ Map<String, List<Mark?>> quartetKeys({
         ..length = boards, // (a short list gets null parts)
   };
   final deduced = <String>{for (final r in ruled) ...r, ...hinted.keys};
-  for (final l in deduced) {
+  for (final l in <String>{...out.keys, ...deduced}) {
     final per = out[l] ??= List<Mark?>.filled(boards, null);
     bool certain(int b) =>
         per[b] == Mark.absent ||
@@ -1485,10 +1497,8 @@ Map<String, List<Mark?>> quartetKeys({
         if (live[b]) b,
     ];
     if (play.isNotEmpty && play.every(certain)) {
-      // (a solved board keeps only what its guesses marked, greyed below)
-      for (final b in play) {
-        per[b] ??= Mark.absent;
-      }
+      // out of every board still in play: the whole key, solved boards' too
+      per.fillRange(0, boards, Mark.absent);
     } else {
       for (final b in hinted[l] ?? const <int>{}) {
         if (b < boards) per[b] ??= Mark.absent;

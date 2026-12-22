@@ -45,8 +45,21 @@ void main() {
         {'q'},
       ],
     );
-    // the solved board never tried q: its quarter stays unmarked
-    expect(keys['q'], [null, a, a, a]);
+    // the solved board never tried q, and is greyed with the rest
+    expect(keys['q'], [a, a, a, a]);
+  });
+
+  test('a letter guessed grey on every open board greys the whole key', () {
+    // board 3 was solved before y was tried
+    final keys = quartetKeys(
+      guessed: {
+        'y': [a, a, null, a],
+      },
+      live: [true, true, false, true],
+      solved: [false, false, true, false],
+      ruled: [{}, {}, {}, {}],
+    );
+    expect(keys['y'], [a, a, a, a]);
   });
 
   test('a key every board has marked is all marked, solved ones too', () {
@@ -151,5 +164,19 @@ void main() {
     expect(keys['a'], [a, a, a, a]);
     expect(keys['t'], [a, null, a, null]);
     expect(keys.containsKey('z'), isFalse);
+  });
+
+  test('two greens of one letter, and a hinted letter, count as found', () {
+    const n = Mark.absent;
+    final marks = [
+      [g, g, n, n, n],
+      [n, n, n, n, g],
+    ];
+    const guesses = ['elxyz', 'mnope'];
+    // e at two places and l: three of five, nothing ruled out yet
+    expect(ruledOut(guesses, marks, 5, ['q']), isEmpty);
+    expect(ruledOut(guesses, marks, 5, ['q'], known: [('a', 2), ('v', null)]), {
+      'q',
+    });
   });
 }
