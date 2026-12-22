@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Today: the status of a daily is no longer cut off or split
+  On a tile the hint bulb and the streak flame sit on their own line under the state, which now has the card's full width. In the list the state line keeps the bulb and flame together, and the progress reads "2 of 6 tries" (was "tries used"), so it no longer breaks into three lines at 360 wide (#404).
+
 - Today: a missed daily says "streak ended" only when a streak ended
   "streak ended" showed on every missed daily, even one with no streak before it. It now shows only when yesterday's daily of that mode was solved; otherwise a missed daily says just "missed" (#411).
 

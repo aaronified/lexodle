@@ -494,30 +494,22 @@ class TodayPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        look.lost && r.streakEnded
-                            ? '${look.stateText} · streak ended'
-                            : look.stateText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: captionSize,
-                          color: look.lost ? heartColor(c) : look.dim,
-                          fontWeight: look.lost ? FontWeight.w700 : null,
-                        ),
-                      ),
-                    ),
-                    if (!look.lost) ...[
-                      Text(
-                        ' · ',
-                        style: TextStyle(
-                          fontSize: captionSize,
-                          color: look.dim,
-                        ),
-                      ),
+                Text(
+                  look.lost && r.streakEnded
+                      ? '${look.stateText} · streak ended'
+                      : look.stateText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: captionSize,
+                    color: look.lost ? heartColor(c) : look.dim,
+                    fontWeight: look.lost ? FontWeight.w700 : null,
+                  ),
+                ),
+                if (!look.lost)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       if (r.hinted) ...[
                         TablerIcon('bulb', size: 12, color: yellowOf(c)),
                         const SizedBox(width: 6),
@@ -531,8 +523,7 @@ class TodayPage extends StatelessWidget {
                         ),
                       ),
                     ],
-                  ],
-                ),
+                  ),
               ],
             ),
           ],
@@ -560,7 +551,7 @@ class TodayPage extends StatelessWidget {
       lost: r.state == _State.lost,
       stateText: switch (r.state) {
         _State.fresh => 'not started',
-        _State.progress => '${r.tries ?? 0} of ${dailyTriesOf(m)} tries used',
+        _State.progress => '${r.tries ?? 0} of ${dailyTriesOf(m)} tries',
         _State.solved =>
           r.tries == null || r.tries == 0 ? 'solved' : 'solved in ${r.tries}',
         _State.lost => 'missed',
@@ -638,6 +629,7 @@ class TodayPage extends StatelessWidget {
       title: Text(m.label, overflow: TextOverflow.ellipsis),
       subtitle: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
         children: [
           Text(
             look.stateText,
@@ -652,18 +644,21 @@ class TodayPage extends StatelessWidget {
               ' · streak ended',
               style: TextStyle(fontSize: 13, color: look.dim),
             )
-          else if (!look.lost) ...[
-            Text(' · ', style: TextStyle(fontSize: 13, color: look.dim)),
-            if (r.hinted) ...[
-              TablerIcon('bulb', size: 14, color: yellowOf(c)),
-              const SizedBox(width: 6),
-            ],
-            TablerIcon('flame', size: 14, color: look.flame),
-            Text(
-              ' ${r.streak}',
-              style: TextStyle(fontSize: 13, color: look.flame),
+          else if (!look.lost)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (r.hinted) ...[
+                  TablerIcon('bulb', size: 14, color: yellowOf(c)),
+                  const SizedBox(width: 6),
+                ],
+                TablerIcon('flame', size: 14, color: look.flame),
+                Text(
+                  ' ${r.streak}',
+                  style: TextStyle(fontSize: 13, color: look.flame),
+                ),
+              ],
             ),
-          ],
         ],
       ),
       trailing: Text(

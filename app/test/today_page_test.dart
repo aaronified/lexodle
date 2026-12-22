@@ -75,7 +75,7 @@ void main() {
     appState.saveDaily('en', today, ['crane'], mode: GameMode.lockdown);
   }
 
-  testWidgets('an in-progress mastermind daily reads N of 6 tries used', (
+  testWidgets('an in-progress mastermind daily reads N of 6 tries', (
     tester,
   ) async {
     veteran();
@@ -85,7 +85,7 @@ void main() {
       'sloth',
     ], mode: GameMode.mastermind);
     await show(tester);
-    expect(find.text('2 of 6 tries used'), findsOneWidget);
+    expect(find.text('2 of 6 tries'), findsOneWidget);
   });
 
   testWidgets('counts the dailies solved today, a lost one is not done', (
@@ -115,7 +115,7 @@ void main() {
         tester.getTopLeft(row(m)).dy,
     ];
     expect(y, [...y]..sort());
-    expect(find.text('1 of 6 tries used'), findsOneWidget);
+    expect(find.text('1 of 6 tries'), findsOneWidget);
     expect(find.text('not started'), findsOneWidget);
     expect(find.textContaining('continue'), findsWidgets);
   });
@@ -146,6 +146,35 @@ void main() {
     await show(tester);
     expect(find.text('missed'), findsOneWidget);
     expect(find.textContaining('streak ended'), findsNothing);
+  });
+
+  testWidgets('at 360 by 780 no status line overflows, in tiles or list', (
+    tester,
+  ) async {
+    veteran();
+    appState.chooseDaily('en', GameMode.mastermind, on: true);
+    appState.saveDaily('en', today, [
+      'crane',
+      'sloth',
+    ], mode: GameMode.mastermind);
+    await tester.binding.setSurfaceSize(const Size(360, 780));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final tiles in [false, true]) {
+      appState.todayTiles = tiles;
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: TodayPage())),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: tiles ? 'tiles' : 'list');
+      expect(find.text('2 of 6 tries'), findsOneWidget, reason: '$tiles');
+      expect(find.text('not started'), findsOneWidget, reason: '$tiles');
+      expect(find.text('missed'), findsOneWidget, reason: '$tiles');
+      expect(
+        find.text('1 of ${dailyTriesOf(GameMode.lockdown)} tries'),
+        findsOneWidget,
+        reason: '$tiles',
+      );
+    }
   });
 
   testWidgets('the free play strip fits a narrow phone', (tester) async {
