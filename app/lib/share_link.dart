@@ -259,6 +259,49 @@ class LinkSenders {
   }
 }
 
+/// The games opened from a link that counted on this install, by their identity
+/// ([dailyGameKey], [wordsGameKey]), so that none counts twice, whatever became
+/// of its history row; and the puzzles made here, which are not scored for
+/// their maker. Kept with the settings and in a backup, never logged.
+class LinkGames {
+  LinkGames({Map<String, int>? counted, Set<String>? made})
+    : counted = counted ?? {},
+      made = made ?? {};
+
+  /// The history id of each game that counted, or [noRow] when it has none (it
+  /// was lost before any guess, or its row is gone).
+  final Map<String, int> counted;
+  static const noRow = -1;
+
+  /// The puzzles made on this install.
+  final Set<String> made;
+
+  /// These games after a backup holding [kept] (null: it has none) and its
+  /// history were restored: a game that counted here never counts again, but
+  /// its row is only known when the backup has it, as ids are of a history.
+  LinkGames restoredWith(LinkGames? kept) => LinkGames(
+    counted: {for (final k in counted.keys) k: noRow, ...?kept?.counted},
+    made: {...made, ...?kept?.made},
+  );
+
+  Map<String, dynamic> toJson() => {'counted': counted, 'made': made.toList()};
+
+  /// Reads what [toJson] wrote; an entry that is not one is left out.
+  static LinkGames fromJson(Object? j) {
+    final out = LinkGames();
+    if (j is! Map) return out;
+    final c = j['counted'], m = j['made'];
+    if (c is Map) {
+      for (final e in c.entries) {
+        final k = e.key, v = e.value;
+        if (k is String && v is int && v >= noRow) out.counted[k] = v;
+      }
+    }
+    if (m is List) out.made.addAll(m.whereType<String>());
+    return out;
+  }
+}
+
 /// One try of a shared game: its skill and luck, its risk where the mode has
 /// it, and whether a hint came before it.
 class ShareTry {

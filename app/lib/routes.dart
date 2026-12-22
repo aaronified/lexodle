@@ -553,9 +553,9 @@ class _BankGateState extends State<BankGate> {
 }
 
 /// Opens the puzzle a link names: loads the language it is in (whatever the
-/// player's own language is), then plays it as practice; a puzzle already
-/// played on this phone opens as it ended, from the history (#284). A language
-/// the app does not have goes home.
+/// player's own language is), then plays it as an ordinary scored game, once; a
+/// puzzle already played on this phone opens as it ended, from the history
+/// (#284). A language the app does not have goes home.
 class PuzzleGate extends StatefulWidget {
   const PuzzleGate({super.key, required this.puzzle, this.sender});
   final Puzzle puzzle;
@@ -581,6 +581,8 @@ class _PuzzleGateState extends State<PuzzleGate> {
     // a themed puzzle's word is a place, not a word of the list
     return widget.puzzle.mode == GameMode.themed
         ? Geography.load(found.first)
+        : widget.puzzle.mode == GameMode.equations
+        ? Equations.load(found.first)
         : WordBank.load(found.first);
   }
 
@@ -619,35 +621,43 @@ class _PuzzleGateState extends State<PuzzleGate> {
       ),
       widget.sender,
     );
-    // played here before: it opens as it ended, and nothing starts
-    final before = playedBeforePage(
-      bank,
+    // (a link made with a word since taken out of the list still plays)
+    for (final a in answers) {
+      bank = bank.withWord(a);
+    }
+    final all = bank;
+    // a mastermind of free play has no limit: the tries of the link are those
+    // the sender took
+    final tries = p.mode == GameMode.mastermind ? 0 : p.tries;
+    return linkGamePage(
+      all,
       mode: p.mode,
       length: p.length,
       tries: p.tries,
       answers: answers,
-    );
-    if (before != null) return PlayedBefore(child: before);
-    if (p.mode.multi) {
-      return MultiGamePage(
-        bank: bank,
-        practice: true,
-        replay: p.guesses,
-        daily: DailyMulti(
-          '',
-          p.mode,
-          answers,
-          length: p.length,
-          tries: p.tries,
-        ),
-      );
-    }
-    return GamePage(
-      bank: bank,
-      mode: p.mode,
-      practice: true,
-      replay: p.guesses,
-      daily: Daily('', answers.first, length: p.length, tries: p.tries),
+      shown: p.guesses.isNotEmpty,
+      play: (linkKey) => p.mode.multi
+          ? MultiGamePage(
+              bank: all,
+              practice: linkKey == null,
+              linkKey: linkKey,
+              replay: p.guesses,
+              daily: DailyMulti(
+                '',
+                p.mode,
+                answers,
+                length: p.length,
+                tries: tries,
+              ),
+            )
+          : GamePage(
+              bank: all,
+              mode: p.mode,
+              practice: linkKey == null,
+              linkKey: linkKey,
+              replay: p.guesses,
+              daily: Daily('', answers.first, length: p.length, tries: tries),
+            ),
     );
   }
 }

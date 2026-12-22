@@ -14,7 +14,7 @@ import 'main.dart';
 import 'modes.dart';
 import 'multi_game.dart';
 import 'puzzle.dart';
-import 'link_gate.dart' show keepSender, playedBeforePage, PlayedBefore;
+import 'link_gate.dart' show keepSender, linkGamePage;
 import 'share_link.dart';
 import 'routes.dart';
 import 'share_text.dart';
@@ -31,7 +31,9 @@ import 'words.dart';
 /// its code point times a prime, shifted by its place so a repeated letter
 /// looks different, modulo 10,000). It is a disguise, not a secret.
 /// `https://…/lexodle/#/diy?l=en&t=6&w=<digits>`. Whoever opens it plays the
-/// word as practice: it is listed in the history as not scored, and nothing else counts.
+/// word as an ordinary scored game, once (see link_gate.dart); for its maker,
+/// on the phone it was made on, it is listed in the history as not scored, and
+/// nothing else counts.
 const _mul = 7919, _shift = 2713, _offset = 4093;
 
 /// The tries a made wordle can have, hardest first.
@@ -511,7 +513,7 @@ class _DiyPageState extends State<DiyPage> {
   Future<void> _make() async {
     if (!_ready) return;
     try {
-      final link = DiyPuzzle(
+      final made = DiyPuzzle(
         _lang,
         _words.first,
         _tries,
@@ -519,7 +521,18 @@ class _DiyPageState extends State<DiyPage> {
         words: List.of(_words),
         hearts: _mode == GameMode.lockdown ? _hearts : null,
         limit: _seconds == null ? null : Duration(seconds: _seconds!),
-      ).link;
+      );
+      final link = made.link;
+      // its maker knows the word: opened here, it is not scored
+      appState.addMadePuzzle(
+        wordsGameKey(
+          made.lang,
+          made.mode,
+          length: made.word.length,
+          tries: made.tries,
+          answers: made.words,
+        ),
+      );
       await _copy(link);
       if (!mounted) return;
       await showDialog<void>(
@@ -911,8 +924,8 @@ class _LinkDialogState extends State<_LinkDialog> {
   }
 }
 
-/// Plays a made puzzle opened by a link, as practice, in its mode; one
-/// already played on this phone opens as it ended, from the history (#284).
+/// Plays a made puzzle opened by a link, scored once, in its mode (not scored
+/// where it was made); one already played on this phone opens as it ended, from the history (#284).
 class DiyGate extends StatefulWidget {
   const DiyGate({super.key, required this.puzzle, this.sender});
   final DiyPuzzle puzzle;
@@ -981,35 +994,40 @@ class _DiyGateState extends State<DiyGate> {
       ),
       widget.sender,
     );
-    // played here before: it opens as it ended, and nothing starts
-    final before = playedBeforePage(
+    return linkGamePage(
       bank,
       mode: p.mode,
       length: length,
       tries: p.tries,
       answers: p.words,
-    );
-    if (before != null) return PlayedBefore(child: before);
-    if (p.mode.multi) {
-      return MultiGamePage(
-        bank: bank,
-        practice: true,
-        daily: DailyMulti('', p.mode, p.words, length: length, tries: p.tries),
-        limit: p.limit,
-        draw: p.draw,
-        diy: p,
-      );
-    }
-    return GamePage(
-      bank: bank,
-      mode: p.mode,
-      practice: true,
-      chosen: true,
-      hearts: p.hearts,
-      limit: p.limit,
-      draw: p.draw,
-      daily: Daily('', p.word, length: length, tries: p.tries),
-      diy: p,
+      play: (linkKey) => p.mode.multi
+          ? MultiGamePage(
+              bank: bank,
+              practice: linkKey == null,
+              linkKey: linkKey,
+              daily: DailyMulti(
+                '',
+                p.mode,
+                p.words,
+                length: length,
+                tries: p.tries,
+              ),
+              limit: p.limit,
+              draw: p.draw,
+              diy: p,
+            )
+          : GamePage(
+              bank: bank,
+              mode: p.mode,
+              practice: linkKey == null,
+              linkKey: linkKey,
+              chosen: true,
+              hearts: p.hearts,
+              limit: p.limit,
+              draw: p.draw,
+              daily: Daily('', p.word, length: length, tries: p.tries),
+              diy: p,
+            ),
     );
   }
 }

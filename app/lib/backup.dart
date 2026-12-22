@@ -13,6 +13,7 @@ import 'modes.dart';
 import 'playstyle.dart';
 import 'saved_words.dart';
 import 'reminders.dart' show ReminderSettings;
+import 'share_link.dart' show LinkGames;
 import 'store.dart';
 
 /// The version of the backup file; a file from a later one is refused rather
@@ -38,6 +39,7 @@ class Backup {
     this.words,
     this.collected,
     this.lex,
+    this.linkGames,
   });
 
   final DateTime exported;
@@ -67,6 +69,10 @@ class Backup {
   /// The lex balance and ledger; null in a backup from before it, which gets
   /// the veterans' starting grant from its achievements.
   final Lex? lex;
+
+  /// The games opened from a link that counted, and the puzzles made; null in
+  /// a backup from before they were kept.
+  final LinkGames? linkGames;
 
   /// The settings present in the file (a missing one keeps its current value).
   final Map<String, Object> settings;
@@ -143,6 +149,7 @@ String backupToText(AppState state, {DateTime? now}) {
     'words': jsonEncode(state.savedWords.toJson()),
     'collection': jsonEncode(state.collection.toJson()),
     'lex': jsonEncode(state.lex.toJson()),
+    'linkGames': jsonEncode(state.linkGames.toJson()),
   });
 }
 
@@ -253,6 +260,7 @@ Backup parseBackup(String text) {
       words: _words(raw['words']),
       collected: _collected(raw['collection']),
       lex: _lex(raw['lex']),
+      linkGames: _linkGames(raw['linkGames']),
     );
   } on FormatException {
     rethrow;
@@ -504,6 +512,17 @@ Collection? _collected(Object? raw) {
     return Collection.fromJson(raw is String ? jsonDecode(raw) : raw);
   } on FormatException {
     _bad('collection');
+  }
+}
+
+/// The games counted from a link, or null when the file has none. Entries that
+/// are not games are left out rather than refusing the file.
+LinkGames? _linkGames(Object? raw) {
+  if (raw == null) return null;
+  try {
+    return LinkGames.fromJson(raw is String ? jsonDecode(raw) : raw);
+  } on FormatException {
+    _bad('link games');
   }
 }
 

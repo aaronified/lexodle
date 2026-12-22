@@ -29,7 +29,7 @@ import 'modes.dart';
 import 'playstyle.dart';
 import 'saved_words.dart';
 import 'share_link.dart'
-    show LinkSender, LinkSenders, newSenderId, senderIdLength;
+    show LinkGames, LinkSender, LinkSenders, newSenderId, senderIdLength;
 import 'words.dart';
 import 'wiktionary.dart' show WordInfo;
 
@@ -3747,7 +3747,8 @@ class AppState extends ChangeNotifier {
   Map<String, Map<String, dynamic>> progress = {};
 
   /// A daily's key is `d|language|date[|mode]`; a past day's daily played from
-  /// a link as an ordinary game `f|language|date|mode`; any other game's
+  /// a link as an ordinary game `f|language|date|mode`, any other game from a
+  /// link `f|` and its identity (see wordsGameKey); any other game's
   /// `p|language|mode|length|tries`.
   Map<String, dynamic>? progressFor(String key) => progress[key];
 
@@ -4634,6 +4635,43 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// The games opened from a link that counted here, each once, and the
+  /// puzzles made here (see [LinkGames]). In a backup, never logged.
+  LinkGames linkGames = LinkGames();
+
+  /// Notes that the shared game [key] counted; [gameId] is its history row, or
+  /// null when it has none.
+  void countLinkGame(String key, int? gameId) {
+    linkGames.counted[key] = gameId ?? LinkGames.noRow;
+    _saveLinkGames();
+  }
+
+  /// Notes that the puzzle [key] was made here: it is not scored here.
+  void addMadePuzzle(String key) {
+    if (linkGames.made.add(key)) _saveLinkGames();
+  }
+
+  void _saveLinkGames() {
+    try {
+      _w(
+        'linkGames',
+        _prefs?.setString('linkGames', jsonEncode(linkGames.toJson())),
+      );
+    } catch (e) {
+      appLog.w('share', 'could not keep the link games: ${e.runtimeType}');
+    }
+  }
+
+  void _readLinkGames(SharedPreferences p) {
+    linkGames = LinkGames();
+    try {
+      final raw = p.getString('linkGames');
+      if (raw != null) linkGames = LinkGames.fromJson(jsonDecode(raw));
+    } catch (e) {
+      appLog.w('share', 'the link games could not be read: ${e.runtimeType}');
+    }
+  }
+
   void _readLinkSenders(SharedPreferences p) {
     _senderId = null;
     linkSenders = LinkSenders();
@@ -5222,6 +5260,7 @@ class AppState extends ChangeNotifier {
       _readTodayView(p);
       _readProfile(p);
       _readLinkSenders(p);
+      _readLinkGames(p);
       // the achievements were changed to levels: once, work them all out again
       // from the games kept. The flag is kept with the rest; without it (a
       // first start of this version, or it was lost) it is done again.
@@ -5549,6 +5588,7 @@ class AppState extends ChangeNotifier {
     SavedWords? words,
     Collection? collected,
     Lex? lex,
+    LinkGames? linkGames,
   }) {
     appLog.i(
       'restore',
@@ -5593,7 +5633,11 @@ class AppState extends ChangeNotifier {
     _saveStyle();
     _saveDailyLog();
     // likewise a backup from before the history
-    if (history != null) _replaceHistory(history);
+    if (history != null) {
+      _replaceHistory(history);
+      this.linkGames = this.linkGames.restoredWith(linkGames);
+      _saveLinkGames();
+    }
     // a backup from before the saved words leaves what is saved alone
     if (words != null) {
       savedWords = words;

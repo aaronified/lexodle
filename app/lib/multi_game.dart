@@ -62,6 +62,7 @@ class MultiGamePage extends StatefulWidget {
     this.daily,
     this.practice = false,
     this.past = false,
+    this.linkKey,
     this.replay = const [],
     this.clock,
     this.limit,
@@ -89,7 +90,7 @@ class MultiGamePage extends StatefulWidget {
   /// daily difficulty, instead of a game drawn at random.
   final DailyMulti? daily;
 
-  /// A daily or a puzzle opened by a link, or a made puzzle: played as
+  /// A missed day, a puzzle made here, or a link that shows guesses: played as
   /// practice. It is listed in the history, as not scored, and nothing else is
   /// saved or counted (no streak, statistics, achievements, lex or words).
   final bool practice;
@@ -98,6 +99,11 @@ class MultiGamePage extends StatefulWidget {
   /// free game, scored, listed with its date, that leaves that day's record,
   /// streak and log alone. With [practice] it is that game played back.
   final bool past;
+
+  /// The identity of the shared game this is (see wordsGameKey), when a link
+  /// opened one that is not a daily: an ordinary scored game, kept under it
+  /// while it is played, and counted once on this install.
+  final String? linkKey;
 
   /// Guesses a link carries, played at once when the page opens.
   final List<String> replay;
@@ -121,6 +127,24 @@ class _MultiGamePageState extends State<MultiGamePage>
   );
 
   late final DailyMulti? _daily = widget.daily;
+
+  /// The identity of the shared game being played (a past day's daily, or any
+  /// other from a link), or null for a game that is not one, and for one only
+  /// played back or not scored.
+  late final String? _linkKey = widget.practice || widget.replay.isNotEmpty
+      ? null
+      : widget.linkKey ??
+            (widget.past && _daily != null
+                ? dailyGameKey(widget.bank.language.code, mode, _daily.date)
+                : null);
+
+  /// Whether that game has counted here already: it never counts again.
+  bool get _counted =>
+      _linkKey != null && appState.linkGames.counted.containsKey(_linkKey);
+
+  /// Whether this is an ordinary game whose words a link gave: it is no daily.
+  bool get _asFree => widget.past || widget.linkKey != null;
+
   late final GameMode mode = _daily?.mode ?? appState.mode;
   late final int length;
   late final int tries;
@@ -192,8 +216,12 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// Whether the game was lost to its time limit.
   bool _timeUp = false;
 
+  /// Whether this is a shared game that has counted here and has no history row
+  /// to show: it opens over.
+  bool _ended = false;
+
   /// Whether the game is over: played out, or lost to its time limit.
-  bool get _over => game.over || _timeUp;
+  bool get _over => game.over || _timeUp || _ended;
 
   /// Whether the time limit has run out and the game is not over yet.
   bool get _expired =>
@@ -220,7 +248,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (live) Haptics.fire(Haptic.lose);
     _finish();
     final d = _daily;
-    if (d != null && !widget.practice && !widget.past) {
+    if (d != null && !widget.practice && !_asFree) {
       appState.saveDaily(
         widget.bank.language.code,
         d.date,
@@ -246,8 +274,21 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (_over && widget.replay.isNotEmpty && _daily != null) {
       _loadEarned(_daily.date);
     }
-    // a game saved past its time limit opens over, and is recorded once
-    if (_expired) _runOut(live: false);
+    // a shared game left between its last guess and its record counts now
+    // (after the frame: the record tells the screens)
+    if (_linkKey != null && !_counted && (_over || _expired)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          if (!mounted || _counted) return;
+          setState(() => _expired ? _runOut(live: false) : _finish());
+        } catch (e) {
+          appLog.w('multi', 'could not count a game: ${e.runtimeType}');
+        }
+      });
+    } else if (_expired) {
+      // a game saved past its time limit opens over, and is recorded once
+      _runOut(live: false);
+    }
     // a game already over when opened shows its time frozen
     if (_over) {
       _timer.stop();
@@ -341,13 +382,20 @@ class _MultiGamePageState extends State<MultiGamePage>
     final d = _daily;
     final extra = appState.progressFor(key);
     List<String> saved;
-    if (d != null && widget.past) {
+    if (d != null && _linkKey != null) {
+      // one that has counted opens over: it is not played twice
+      if (_counted) {
+        final limit = widget.limit;
+        _ended = true;
+        _timeUp = limit != null && _timer.elapsedMs >= limit.inMilliseconds;
+        return;
+      }
       // (never the day's own save, played or half played)
       if (extra == null) return;
       try {
         saved = [for (final g in extra['g'] as List) g as String];
       } catch (e) {
-        appLog.w('multi', 'saved past day: ${e.runtimeType}');
+        appLog.w('multi', 'saved shared game: ${e.runtimeType}');
         return;
       }
     } else if (d != null) {
@@ -384,7 +432,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     } catch (e) {
       appLog.w('multi', 'step times: ${e.runtimeType}');
     }
-    if (_over && d != null) _loadEarned(d.date);
+    if (_over && d != null && _linkKey == null) _loadEarned(d.date);
     if (extra == null) return;
     // the hints bought are back, not paid for again (a finished game shows
     // them on its boards and in its summary)
@@ -398,7 +446,9 @@ class _MultiGamePageState extends State<MultiGamePage>
       _picks
         ..clear()
         ..addAll(back);
-      if (!_over) _hints = restoreHints(back, guesses: game.guesses.length);
+      if (!_over || _linkKey != null) {
+        _hints = restoreHints(back, guesses: game.guesses.length);
+      }
     }
     if (_over) return;
     // the row, its locks and its cursor as they were left
@@ -437,11 +487,15 @@ class _MultiGamePageState extends State<MultiGamePage>
   String? get _saveKey {
     if (widget.practice || widget.replay.isNotEmpty) return null;
     final lang = widget.bank.language.code;
+    final link = _linkKey;
+    if (link != null) {
+      // (a past day's puzzle is kept apart from the day's own save)
+      return widget.past ? 'f|$lang|${_daily!.date}|${mode.name}' : 'f|$link';
+    }
     final d = _daily;
     if (d != null) {
       if (d.date.isEmpty) return null;
-      // (a past day's puzzle is kept apart from the day's own save)
-      return '${widget.past ? 'f' : 'd'}|$lang|${d.date}|${mode.name}';
+      return 'd|$lang|${d.date}|${mode.name}';
     }
     return 'p|$lang|${mode.name}|$length|$tries';
   }
@@ -450,10 +504,21 @@ class _MultiGamePageState extends State<MultiGamePage>
   void _save() {
     final key = _saveKey;
     if (key == null) return;
-    if (_over) {
+    if (_counted) {
+      // it opens again from the history; one with no guess made has nothing
+      // there, and keeps what it ended with
+      if (game.guesses.isEmpty && _over) {
+        appState.saveProgress(key, {'g': const <String>[]}, ms: _ms);
+      } else {
+        appState.clearProgress(key);
+      }
+      return;
+    }
+    // (a shared game over but not yet counted is kept whole, to be counted)
+    if (_over && _linkKey == null) {
       // a daily keeps the hints bought, to show them on its boards again
       final d = _daily;
-      if (d != null && !widget.past && d.date.isNotEmpty && _picks.isNotEmpty) {
+      if (d != null && d.date.isNotEmpty && _picks.isNotEmpty) {
         appState.saveProgress(key, {'hints': hintsToJson(_picks)});
       } else {
         appState.clearProgress(key);
@@ -844,7 +909,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     }
     if (!restoring) _save();
     final d = _daily;
-    if (d != null && !restoring && !widget.practice && !widget.past) {
+    if (d != null && !restoring && !widget.practice && !_asFree) {
       appState.saveDaily(
         widget.bank.language.code,
         d.date,
@@ -972,6 +1037,8 @@ class _MultiGamePageState extends State<MultiGamePage>
     }
     final epoch = _epoch;
     void record() {
+      // (the same link can be open twice: it counts once)
+      if (_counted) return;
       final d = _daily;
       final code = widget.bank.language.code;
       final result = GameResult(
@@ -988,38 +1055,42 @@ class _MultiGamePageState extends State<MultiGamePage>
         ms: _ms,
         freeRides: game.freeRides,
         lateSingles: game.lateSingles,
-        daily: d != null && !widget.past,
+        daily: d != null && !_asFree,
         hints: _hints.kinds,
       );
       // a step's skill and luck are the means over the boards it was made for;
       // a quartet or relay race has no daring or pool sizes of its own
-      final savedId = appState.recordHistory(
-        lang: widget.bank.language.code,
-        mode: mode,
-        length: length,
-        tries: tries,
-        pool: pool,
-        draw: draw,
-        answers: [for (final b in game.boards) b.answer],
-        won: game.won,
-        guesses: [
-          for (var i = 0; i < game.steps.length; i++)
-            GuessRow(
-              game: 0,
-              n: i,
-              word: game.guesses[i],
-              skill: game.steps[i].skill,
-              luck: game.steps[i].luck,
-              risk: game.steps[i].risk,
-              ms: _stepMs(i),
-            ),
-        ],
-        daily: d?.date ?? '',
-        ms: _ms,
-        hinted: _hints.kinds.isNotEmpty,
-        past: widget.past,
-      );
-      final streak = d == null || widget.past
+      // (a shared game that ran out of time before any guess has nothing to
+      // review; any other keeps its row in the history)
+      final savedId = game.guesses.isEmpty && _linkKey != null
+          ? null
+          : appState.recordHistory(
+              lang: widget.bank.language.code,
+              mode: mode,
+              length: length,
+              tries: tries,
+              pool: pool,
+              draw: draw,
+              answers: [for (final b in game.boards) b.answer],
+              won: game.won,
+              guesses: [
+                for (var i = 0; i < game.steps.length; i++)
+                  GuessRow(
+                    game: 0,
+                    n: i,
+                    word: game.guesses[i],
+                    skill: game.steps[i].skill,
+                    luck: game.steps[i].luck,
+                    risk: game.steps[i].risk,
+                    ms: _stepMs(i),
+                  ),
+              ],
+              daily: d?.date ?? '',
+              ms: _ms,
+              hinted: _hints.kinds.isNotEmpty,
+              past: widget.past,
+            );
+      final streak = d == null || _asFree
           ? 0
           : appState.recordDaily(
               d.date,
@@ -1043,15 +1114,19 @@ class _MultiGamePageState extends State<MultiGamePage>
             ms: _ms,
             freeRides: game.freeRides,
             lateSingles: game.lateSingles,
-            daily: d != null && !widget.past,
-            date: widget.past ? '' : d?.date ?? '',
+            daily: d != null && !_asFree,
+            date: _asFree ? '' : d?.date ?? '',
             dailyStreak: streak,
             hints: _hints.kinds,
           ),
         ),
       );
       // what it earned stays with the game in the history
-      appState.markEarned(savedId, unlocked);
+      if (savedId != null) appState.markEarned(savedId, unlocked);
+      if (_linkKey case final link?) {
+        appState.countLinkGame(link, savedId);
+        _save();
+      }
       if (unlocked.isNotEmpty) {
         // after the knocks of the win, or the buzz of the loss, are over
         Haptics.fireLater(Haptic.reward, const Duration(milliseconds: 600));
@@ -1775,14 +1850,15 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// Who sent this game by link, kept when the link was opened (#284).
   late final List<LinkSender> _senders = sendersOf(
-    gameKeyOf(
-      lang: widget.bank.language.code,
-      mode: mode,
-      date: _daily?.date ?? '',
-      length: length,
-      tries: tries,
-      answers: [for (final b in game.boards) b.answer],
-    ),
+    widget.linkKey ??
+        gameKeyOf(
+          lang: widget.bank.language.code,
+          mode: mode,
+          date: _daily?.date ?? '',
+          length: length,
+          tries: tries,
+          answers: [for (final b in game.boards) b.answer],
+        ),
   );
 
   /// The link a share of this game sends (see GamePage's): a daily by its
@@ -1911,11 +1987,11 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// The daily an end sheet's "next daily" opens: the first of the player's
   /// dailies not done today, as today lists them. None (so no button) when
-  /// every other daily is done, or for a practice game or a past day's
+  /// every other daily is done, or for a practice game or a shared one
   /// (decision for #308:
   /// what to offer then is still open).
   GameMode? _nextDaily() {
-    if (_daily == null || widget.practice || widget.past) return null;
+    if (_daily == null || widget.practice || _asFree) return null;
     try {
       return nextDailyOf(appState.lang, dailyDate(), except: mode);
     } catch (e) {
@@ -1968,7 +2044,7 @@ class _MultiGamePageState extends State<MultiGamePage>
           const SizedBox(height: 6),
           if (_timeUp) const Caption('time is up'),
           Caption('time ${formatElapsed(_ms)}'),
-          if (_daily != null)
+          if (_daily != null && widget.linkKey == null)
             Caption(
               widget.past
                   ? 'daily ${dailyDateLabel(_daily.date)}'

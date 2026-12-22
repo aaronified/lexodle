@@ -6,12 +6,10 @@ import 'words.dart';
 /// A puzzle named by a link: the language, the mode, the length, the tries and
 /// the words themselves, hashed; or a daily, by its date alone (everyone has
 /// the same one in the app, so its words need not go in the link). Anyone who
-/// opens the link plays it as practice: it never touches the streak, the stats
-/// or the achievements, and it is listed in the history as not scored. Only a
-/// daily is scored: today's as the receiver's own daily, an earlier day's as an
-/// ordinary game (see link_gate.dart). An
-/// old link can also carry the guesses of whoever shared it, in plain, which
-/// the page opens already played; a link shared now carries them hidden, with
+/// opens the link plays it once, as an ordinary scored game, or today's daily as
+/// their own daily (see link_gate.dart). A
+/// link can also carry the guesses of whoever shared it, in plain, which
+/// the page opens already played, not scored; a link from an end sheet carries them hidden, with
 /// its sender (see share_link.dart).
 ///
 /// The link is the web app's address with the puzzle in it:

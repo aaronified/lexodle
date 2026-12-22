@@ -900,6 +900,7 @@ class _BackupSectionState extends State<_BackupSection> {
       words: b.words,
       collected: b.collected,
       lex: b.lex,
+      linkGames: b.linkGames,
     );
     setState(() {
       _pending = null;
