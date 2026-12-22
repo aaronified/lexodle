@@ -127,6 +127,19 @@ void main() {
       expect(back.guesses, ['crane', 'sloth', 'taken']);
     });
 
+    test('a blind game\'s colours read back, hidden from a chat', () {
+      final s = LinkSender(
+        id: 'k3x7',
+        guesses: const ['crane', 'slate'],
+        colours: const ['gyx--', '-----'],
+      );
+      expect(s.query, isNot(contains('gyx')));
+      final back = LinkSender.parse(Uri.splitQueryString(s.query))!;
+      expect(back.colours, s.colours);
+      expect(LinkSender.fromJson(s.toJson())!.colours, s.colours);
+      expect(LinkSender.parse({'id': 'k3x7', 'p': '%%'})!.colours, isEmpty);
+    });
+
     test('an equation\'s guesses read back', () {
       expect(revealGuesses(hideGuesses(['12+3=15', '3*5=15'])), [
         '12+3=15',

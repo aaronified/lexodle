@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/blind_pencil.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/guess_input.dart';
+import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
@@ -48,6 +49,34 @@ void main() {
     expect(q.green, p.green);
     expect(q.yellow, p.yellow);
     expect(q.grey, p.grey);
+  });
+
+  testWidgets('a blind game reopened keeps the colours pencilled', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await appState.load();
+    appState.setup(lang: 'fr', mode: GameMode.blind, length: 5);
+    final bank = await _bank(tester, 'fr');
+    final words = bank.answers(5);
+    appState.saveProgress('p|fr|blind|5|10', {
+      'a': words[0],
+      'g': [words[1]],
+      'p': {
+        't': {'0:0': Mark.present.index},
+      },
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: GamePage(bank: bank, mode: GameMode.blind),
+        onGenerateRoute: onGenerateRoute,
+      ),
+    );
+    await tester.pump();
+    final page = tester.state<State<GamePage>>(find.byType(GamePage)) as dynamic;
+    expect(page.guesses, [words[1]]);
+    expect((page.pencil as BlindPencil).own(words[1], 0, 0), Mark.present);
   });
 
   testWidgets('a game that is not a daily resumes with its answer', (

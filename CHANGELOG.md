@@ -11,6 +11,9 @@ it to the version.
   It follows the phone's language, or pick one under app language in the
   settings, apart from the language of the words (#282).
 
+- A shared blind game shows your colours
+  When your guesses are in the link, the colours you gave them go too.
+
 - Narrow screens with large text: the title and hint pill are no longer cut
   The header's share button drops its word where the title would not fit. Two
   one-time achievements are renamed: home stretch and rotten luck.
