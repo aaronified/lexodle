@@ -172,6 +172,9 @@ void main() {
     await typeWord(t, 'qqqqq');
     await enter(t);
     expect(coach(t), 'not in the word list. you lose a heart.');
+    // the same word again costs nothing, and the line says so
+    await enter(t);
+    expect(coach(t), 'not in the word list.');
   });
 
   testWidgets('equations: a false equation is refused with its reason', (
