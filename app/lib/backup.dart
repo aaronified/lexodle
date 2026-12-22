@@ -351,6 +351,14 @@ Map<String, Object> _settings(Object? raw) {
     if (colourBlind is! bool) _bad('colourBlind');
     out['colourBlind'] = colourBlind;
   }
+  final uiLang = raw['uiLang'];
+  if (uiLang != null) {
+    if (uiLang is! String ||
+        (uiLang != AppState.followPhone && !_langCode.hasMatch(uiLang))) {
+      _bad('uiLang');
+    }
+    out['uiLang'] = uiLang;
+  }
   final seen = raw['seenHowTo'];
   if (seen != null) {
     if (seen is! bool) _bad('seenHowTo');

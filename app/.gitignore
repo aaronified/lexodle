@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# generated from lib/l10n/*.arb by "flutter pub get"
+/lib/l10n/gen/

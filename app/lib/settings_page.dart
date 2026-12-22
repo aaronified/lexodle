@@ -9,6 +9,7 @@ import 'backup.dart';
 import 'changelog.dart';
 import 'donate.dart';
 import 'haptics.dart';
+import 'l10n/tr.dart';
 import 'sounds.dart';
 import 'log_section.dart';
 import 'logic.dart' show Mark;
@@ -50,6 +51,46 @@ class _SettingsPageState extends State<SettingsPage> {
     'about',
   ];
   final _keys = {for (final n in _names) n: GlobalKey()};
+
+  /// What the chip of the section [name] says.
+  static String _chipLabel(String name) => switch (name) {
+    'look' => tr.settingsLook,
+    'play' => tr.settingsPlay,
+    'backup' => tr.settingsBackup,
+    'updates' => tr.settingsUpdates,
+    'openings' => tr.settingsOpenings,
+    'log' => tr.settingsLog,
+    'support' => tr.settingsSupport,
+    _ => tr.settingsAbout,
+  };
+
+  /// "app language": the phone's, or one of those on offer, each named in
+  /// itself. Two to a row, so that the names fit a narrow phone.
+  Widget _uiLanguage(ColorScheme c) {
+    (String, bool, VoidCallback, Key) item(String? code) => (
+      code == null ? tr.settingsAppLanguagePhone : uiLangNames[code] ?? code,
+      appState.uiLang == code,
+      () => appState.setUiLang(code),
+      ValueKey('uilang-${code ?? 'phone'}'),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Text(tr.settingsAppLanguage),
+        ),
+        _seg(c, items: [item(null)]),
+        for (var i = 0; i < enabledUiLangs.length; i += 2)
+          _seg(
+            c,
+            items: [
+              for (final code in enabledUiLangs.skip(i).take(2)) item(code),
+            ],
+          ),
+      ],
+    );
+  }
 
   /// Scrolls to a section by its chip. A section that is not on the page (its
   /// step is closed, or its feature is off) is logged and left where it is.
@@ -288,7 +329,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            on ? 'on' : 'off',
+            on ? tr.settingsOn : tr.settingsOff,
             style: TextStyle(
               fontSize: 13,
               color: c.onSurface.withValues(alpha: dimAlpha),
@@ -359,7 +400,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
     return PageSheet(
-      title: 'settings',
+      title: tr.settingsTitle,
       child: FlatGroups(
         child: ListenableBuilder(
           listenable: appState,
@@ -401,7 +442,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
-                                  name,
+                                  _chipLabel(name),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: _inView == name
@@ -439,30 +480,33 @@ class _SettingsPageState extends State<SettingsPage> {
                           if (appState.stepOpen('theme')) ...[
                             KeyedSubtree(
                               key: _keys['look'],
-                              child: const SectionLabel('look', first: true),
+                              child: SectionLabel(tr.settingsLook, first: true),
                             ),
                             FlatCard(
                               children: [
                                 _seg(
                                   c,
                                   items: [
-                                    for (final (m, label) in const [
-                                      (ThemeMode.light, 'light'),
-                                      (ThemeMode.dark, 'dark'),
-                                      (ThemeMode.system, 'system'),
+                                    for (final (m, label) in [
+                                      (ThemeMode.light, tr.settingsThemeLight),
+                                      (ThemeMode.dark, tr.settingsThemeDark),
+                                      (
+                                        ThemeMode.system,
+                                        tr.settingsThemeSystem,
+                                      ),
                                     ])
                                       (
                                         label,
                                         appState.themeMode == m,
                                         () => appState.setup(themeMode: m),
-                                        ValueKey('theme-$label'),
+                                        ValueKey('theme-${m.name}'),
                                       ),
                                   ],
                                 ),
                                 _switchRow(
                                   c,
-                                  'true black',
-                                  'pure #000000 when dark, for oled screens',
+                                  tr.settingsTrueBlack,
+                                  tr.settingsTrueBlackHint,
                                   const ValueKey('black-switch'),
                                   appState.blackTheme,
                                   canBlack
@@ -471,8 +515,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                                 _switchRow(
                                   c,
-                                  'high contrast',
-                                  'full-strength text, hard borders, no grey',
+                                  tr.settingsContrast,
+                                  tr.settingsContrastHint,
                                   const ValueKey('contrast-switch'),
                                   appState.contrast,
                                   appState.setContrast,
@@ -481,9 +525,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                   children: [
                                     _switchRow(
                                       c,
-                                      'colour-blind tiles',
-                                      'blue for the right place, and a mark '
-                                          'on each coloured tile',
+                                      tr.settingsColourBlind,
+                                      tr.settingsColourBlindHint,
                                       const ValueKey('colourblind-switch'),
                                       appState.colourBlind,
                                       appState.setColourBlind,
@@ -496,11 +539,11 @@ class _SettingsPageState extends State<SettingsPage> {
                                   items: [
                                     for (var i = 0; i < 4; i++)
                                       (
-                                        const [
-                                          'small',
-                                          'normal',
-                                          'large',
-                                          'huge',
+                                        [
+                                          tr.settingsTextSmall,
+                                          tr.settingsTextNormal,
+                                          tr.settingsTextLarge,
+                                          tr.settingsTextHuge,
                                         ][i],
                                         appState.textSize == i,
                                         () => appState.setTextSize(i),
@@ -518,19 +561,20 @@ class _SettingsPageState extends State<SettingsPage> {
                                     12,
                                   ),
                                   child: Text(
-                                    'text size applies everywhere.',
+                                    tr.settingsTextSizeNote,
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: c.onSurfaceVariant,
                                     ),
                                   ),
                                 ),
+                                if (enabledUiLangs.length > 1) _uiLanguage(c),
                               ],
                             ),
                           ],
                           KeyedSubtree(
                             key: _keys['play'],
-                            child: const SectionLabel('play'),
+                            child: SectionLabel(tr.settingsPlay),
                           ),
                           FlatCard(
                             children: [
@@ -538,10 +582,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                 bare: true,
                                 rows: [
                                   GroupRow(
-                                    title: const Text('vibrate on press'),
-                                    subtitle: const Text(
-                                      'a tap of feedback on phones',
-                                    ),
+                                    title: Text(tr.settingsVibrate),
+                                    subtitle: Text(tr.settingsVibrateHint),
                                     trailing: Switch(
                                       key: const ValueKey('haptics-switch'),
                                       value: appState.haptics,
@@ -553,10 +595,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                     ),
                                   ),
                                   GroupRow(
-                                    title: const Text('sound'),
-                                    subtitle: const Text(
-                                      'the crack of a heart in lockdown',
-                                    ),
+                                    title: Text(tr.settingsSound),
+                                    subtitle: Text(tr.settingsSoundHint),
                                     trailing: Switch(
                                       key: const ValueKey('sound-switch'),
                                       value: appState.sound,
@@ -573,18 +613,14 @@ class _SettingsPageState extends State<SettingsPage> {
                                       key: const ValueKey(
                                         'settings-row-reminders',
                                       ),
-                                      title: const Text('reminders'),
-                                      subtitle: const Text(
-                                        'a ping when your dailies open',
-                                      ),
+                                      title: Text(tr.settingsReminders),
+                                      subtitle: Text(tr.settingsRemindersHint),
                                       onTap: () =>
                                           _push(context, Routes.reminders),
                                     ),
                                   GroupRow(
-                                    title: const Text('squish past rows'),
-                                    subtitle: const Text(
-                                      'quartet and relay: guessed rows shrink to thin strips',
-                                    ),
+                                    title: Text(tr.settingsSquish),
+                                    subtitle: Text(tr.settingsSquishHint),
                                     trailing: Switch(
                                       key: const ValueKey('squish-switch'),
                                       value: appState.squish,
@@ -599,54 +635,52 @@ class _SettingsPageState extends State<SettingsPage> {
                           if (appState.stepOpen('backup')) ...[
                             KeyedSubtree(
                               key: _keys['backup'],
-                              child: const SectionLabel('backup'),
+                              child: SectionLabel(tr.settingsBackup),
                             ),
                             const _SectionCard(child: _BackupSection()),
                           ],
                           if (updatesSupported) ...[
                             KeyedSubtree(
                               key: _keys['updates'],
-                              child: const SectionLabel('updates'),
+                              child: SectionLabel(tr.settingsUpdates),
                             ),
                             const _SectionCard(child: UpdateSection()),
                           ],
                           if (PrecomputedLocal.supported) ...[
                             KeyedSubtree(
                               key: _keys['openings'],
-                              child: const SectionLabel('faster openings'),
+                              child: SectionLabel(tr.settingsFasterOpenings),
                             ),
                             const _SectionCard(child: PrecomputedSection()),
                           ],
                           KeyedSubtree(
                             key: _keys['log'],
-                            child: const SectionLabel('log'),
+                            child: SectionLabel(tr.settingsLog),
                           ),
                           const _SectionCard(child: LogSection()),
                           if (appState.stepOpen('support')) ...[
                             KeyedSubtree(
                               key: _keys['support'],
-                              child: const SectionLabel('support lexodle'),
+                              child: SectionLabel(tr.settingsSupportLexodle),
                             ),
                             const _SectionCard(child: DonateSection()),
                           ],
                           KeyedSubtree(
                             key: _keys['about'],
-                            child: const SectionLabel('about'),
+                            child: SectionLabel(tr.settingsAbout),
                           ),
                           GroupedList(
                             rows: [
                               if (appState.stepOpen("what's new"))
                                 GroupRow(
                                   key: const ValueKey('settings-row-whatsnew'),
-                                  title: const Text("what's new"),
-                                  subtitle: const Text(
-                                    'what changed in this version',
-                                  ),
+                                  title: Text(tr.settingsWhatsNew),
+                                  subtitle: Text(tr.settingsWhatsNewHint),
                                   onTap: () => _showChanges(context),
                                 ),
                               GroupRow(
                                 key: const ValueKey('licences-button'),
-                                title: const Text('about and licences'),
+                                title: Text(tr.settingsAboutLicences),
                                 onTap: () =>
                                     Navigator.pushNamed(context, Routes.about),
                               ),
@@ -665,8 +699,6 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 }
-
-String _plural(int n, String one) => '$n ${n == 1 ? one : '${one}s'}';
 
 /// Download everything that is saved as a file, or restore it from one. On the
 /// web this is the persistent storage: the browser's own can be cleared at any
@@ -763,7 +795,9 @@ class _BackupSection extends StatefulWidget {
 }
 
 class _BackupSectionState extends State<_BackupSection> {
-  String? _note;
+  /// The note under the buttons, as a function so that it follows a change of
+  /// language.
+  String Function()? _note;
   bool _error = false;
   bool _busy = false;
 
@@ -801,14 +835,11 @@ class _BackupSectionState extends State<_BackupSection> {
       );
       if (!mounted) return;
       if (r.downloads) {
-        _say('saved to downloads: ${r.name}');
+        _say(() => tr.settingsBackupSavedToDownloads(r.name));
       } else if (r.internal) {
-        _say(
-          'could not save to downloads; kept in the app instead',
-          error: true,
-        );
+        _say(() => tr.settingsBackupKeptInApp, error: true);
       } else {
-        _say('could not save a backup', error: true);
+        _say(() => tr.settingsBackupNotMade, error: true);
       }
       await _loadAuto();
     } finally {
@@ -826,11 +857,11 @@ class _BackupSectionState extends State<_BackupSection> {
         _note = null;
       });
     } on FormatException {
-      _say('that backup could not be read', error: true);
+      _say(() => tr.settingsBackupUnreadable, error: true);
     }
   }
 
-  void _say(String text, {bool error = false}) => setState(() {
+  void _say(String Function() text, {bool error = false}) => setState(() {
     _note = text;
     _error = error;
   });
@@ -844,9 +875,14 @@ class _BackupSectionState extends State<_BackupSection> {
     });
     try {
       final saved = await saveBackupFile(appState);
-      if (mounted) _say(saved ? 'backup saved' : 'nothing was saved');
-    } catch (_) {
-      if (mounted) _say('could not save the backup', error: true);
+      if (mounted) {
+        _say(
+          () => saved ? tr.settingsBackupSaved : tr.settingsBackupNothingSaved,
+        );
+      }
+    } catch (e) {
+      appLog.w('backup', 'could not save the file: ${e.runtimeType}');
+      if (mounted) _say(() => tr.settingsBackupSaveFailed, error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -868,14 +904,15 @@ class _BackupSectionState extends State<_BackupSection> {
     } on FormatException catch (e) {
       if (mounted) {
         _say(
-          e.message.startsWith('that')
+          () => e.message.startsWith('that')
               ? e.message
-              : 'that file is not a lexodle backup',
+              : tr.settingsBackupNotLexodle,
           error: true,
         );
       }
-    } catch (_) {
-      if (mounted) _say('could not read that file', error: true);
+    } catch (e) {
+      appLog.w('backup', 'could not read the file: ${e.runtimeType}');
+      if (mounted) _say(() => tr.settingsBackupFileUnreadable, error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -897,9 +934,11 @@ class _BackupSectionState extends State<_BackupSection> {
     setState(() {
       _pending = null;
       _error = false;
-      _note =
-          'restored: ${_plural(b.stats.played, 'game')}, '
-          '${_plural(appState.unlockedCountAll, 'level')}';
+      final games = b.stats.played, levels = appState.unlockedCountAll;
+      _note = () => tr.settingsBackupRestored(
+        tr.settingsGames(games),
+        tr.settingsLevels(levels),
+      );
     });
   }
 
@@ -911,7 +950,7 @@ class _BackupSectionState extends State<_BackupSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('your progress lives on this device. keep a copy.', style: dim),
+        Text(tr.settingsBackupIntro, style: dim),
         const WikiLink(WikiPage.updatesAndSupport),
         const SizedBox(height: 8),
         Row(
@@ -920,7 +959,7 @@ class _BackupSectionState extends State<_BackupSection> {
               child: OutlinedButton(
                 key: const ValueKey('backup-download'),
                 onPressed: _busy ? null : _download,
-                child: const Text('download'),
+                child: Text(tr.settingsBackupDownload),
               ),
             ),
             const SizedBox(width: 8),
@@ -928,7 +967,7 @@ class _BackupSectionState extends State<_BackupSection> {
               child: OutlinedButton(
                 key: const ValueKey('backup-upload'),
                 onPressed: _busy ? null : _upload,
-                child: const Text('upload'),
+                child: Text(tr.settingsBackupUpload),
               ),
             ),
           ],
@@ -941,14 +980,14 @@ class _BackupSectionState extends State<_BackupSection> {
             child: OutlinedButton(
               key: const ValueKey('backup-downloads'),
               onPressed: _busy ? null : _toDownloads,
-              child: const Text('save a backup to downloads'),
+              child: Text(tr.settingsBackupToDownloads),
             ),
           ),
         ],
         if (_auto != null) ...[
           const SizedBox(height: 10),
           Text(
-            'latest automatic backup: ${_auto!.name}',
+            tr.settingsBackupLatestAuto(_auto!.name),
             key: const ValueKey('backup-auto-name'),
             style: dim,
           ),
@@ -958,20 +997,21 @@ class _BackupSectionState extends State<_BackupSection> {
             child: OutlinedButton(
               key: const ValueKey('backup-restore-auto'),
               onPressed: _busy ? null : _readAuto,
-              child: const Text('restore the latest automatic backup'),
+              child: Text(tr.settingsBackupRestoreLatest),
             ),
           ),
         ],
         if (pending != null) ...[
           const SizedBox(height: 12),
           Text(
-            'from ${pending.exported.toIso8601String().substring(0, 10)}: '
-            '${_plural(pending.stats.played, 'game')} '
-            '(${pending.stats.wins} won), '
-            '${_plural(pending.earned, 'level')}. '
-            'replaces what is saved here: '
-            '${_plural(appState.stats.played, 'game')}, '
-            '${_plural(appState.unlockedCountAll, 'level')}.',
+            tr.settingsBackupSummary(
+              pending.exported.toIso8601String().substring(0, 10),
+              tr.settingsGames(pending.stats.played),
+              pending.stats.wins,
+              tr.settingsLevels(pending.earned),
+              tr.settingsGames(appState.stats.played),
+              tr.settingsLevels(appState.unlockedCountAll),
+            ),
             key: const ValueKey('backup-summary'),
             style: const TextStyle(fontSize: captionSize, height: 1.4),
           ),
@@ -982,14 +1022,14 @@ class _BackupSectionState extends State<_BackupSection> {
                 child: FilledButton(
                   key: const ValueKey('backup-confirm'),
                   onPressed: () => _restore(pending),
-                  child: const Text('replace my progress'),
+                  child: Text(tr.settingsBackupReplace),
                 ),
               ),
               const SizedBox(width: 8),
               TextButton(
                 key: const ValueKey('backup-cancel'),
                 onPressed: () => setState(() => _pending = null),
-                child: const Text('cancel'),
+                child: Text(tr.settingsBackupCancel),
               ),
             ],
           ),
@@ -997,7 +1037,7 @@ class _BackupSectionState extends State<_BackupSection> {
         if (_note != null) ...[
           const SizedBox(height: 10),
           Text(
-            _note!,
+            _note!(),
             key: const ValueKey('backup-note'),
             style: TextStyle(
               fontSize: captionSize,

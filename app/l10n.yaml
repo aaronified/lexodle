@@ -1,0 +1,8 @@
+# Flutter's gen-l10n, run by "flutter pub get" (pubspec: generate: true).
+# The arb files here are merged from lib/l10n/src (see docs/i18n.md).
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/gen
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

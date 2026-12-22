@@ -1,0 +1,124 @@
+{
+  "@@locale": "en",
+  "settingsTitle": "settings",
+  "settingsLook": "look",
+  "settingsPlay": "play",
+  "settingsBackup": "backup",
+  "settingsUpdates": "updates",
+  "settingsOpenings": "openings",
+  "settingsFasterOpenings": "faster openings",
+  "settingsLog": "log",
+  "settingsSupport": "support",
+  "settingsSupportLexodle": "support lexodle",
+  "settingsAbout": "about",
+  "settingsThemeLight": "light",
+  "settingsThemeDark": "dark",
+  "settingsThemeSystem": "system",
+  "settingsTrueBlack": "true black",
+  "settingsTrueBlackHint": "pure #000000 when dark, for oled screens",
+  "settingsContrast": "high contrast",
+  "settingsContrastHint": "full-strength text, hard borders, no grey",
+  "settingsColourBlind": "colour-blind tiles",
+  "settingsColourBlindHint": "blue for the right place, and a mark on each coloured tile",
+  "settingsOn": "on",
+  "settingsOff": "off",
+  "settingsTextSmall": "small",
+  "settingsTextNormal": "normal",
+  "settingsTextLarge": "large",
+  "settingsTextHuge": "huge",
+  "settingsTextSizeNote": "text size applies everywhere.",
+  "settingsAppLanguage": "app language",
+  "settingsAppLanguagePhone": "same as phone",
+  "settingsVibrate": "vibrate on press",
+  "settingsVibrateHint": "a tap of feedback on phones",
+  "settingsSound": "sound",
+  "settingsSoundHint": "the crack of a heart in lockdown",
+  "settingsReminders": "reminders",
+  "settingsRemindersHint": "a ping when your dailies open",
+  "settingsSquish": "squish past rows",
+  "settingsSquishHint": "quartet and relay: guessed rows shrink to thin strips",
+  "settingsWhatsNew": "what's new",
+  "settingsWhatsNewHint": "what changed in this version",
+  "settingsAboutLicences": "about and licences",
+  "settingsGames": "{count, plural, one{{count} game} other{{count} games}}",
+  "@settingsGames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLevels": "{count, plural, one{{count} level} other{{count} levels}}",
+  "@settingsLevels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBackupIntro": "your progress lives on this device. keep a copy.",
+  "settingsBackupDownload": "download",
+  "settingsBackupUpload": "upload",
+  "settingsBackupToDownloads": "save a backup to downloads",
+  "settingsBackupSavedToDownloads": "saved to downloads: {name}",
+  "@settingsBackupSavedToDownloads": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupKeptInApp": "could not save to downloads; kept in the app instead",
+  "settingsBackupNotMade": "could not save a backup",
+  "settingsBackupSaved": "backup saved",
+  "settingsBackupNothingSaved": "nothing was saved",
+  "settingsBackupSaveFailed": "could not save the backup",
+  "settingsBackupUnreadable": "that backup could not be read",
+  "settingsBackupNotLexodle": "that file is not a lexodle backup",
+  "settingsBackupFileUnreadable": "could not read that file",
+  "settingsBackupRestored": "restored: {games}, {levels}",
+  "@settingsBackupRestored": {
+    "placeholders": {
+      "games": {
+        "type": "String"
+      },
+      "levels": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupLatestAuto": "latest automatic backup: {name}",
+  "@settingsBackupLatestAuto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupRestoreLatest": "restore the latest automatic backup",
+  "settingsBackupSummary": "from {date}: {games} ({wins, plural, one{{wins} won} other{{wins} won}}), {levels}. replaces what is saved here: {savedGames}, {savedLevels}.",
+  "@settingsBackupSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "games": {
+        "type": "String"
+      },
+      "wins": {
+        "type": "int"
+      },
+      "levels": {
+        "type": "String"
+      },
+      "savedGames": {
+        "type": "String"
+      },
+      "savedLevels": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupReplace": "replace my progress",
+  "settingsBackupCancel": "cancel"
+}
