@@ -179,7 +179,7 @@ class BlindObvious {
           set(
             i,
             Mark.correct,
-            'green: $ch is in place ${i + 1}, as ${_guess(at.$2)} shows.',
+            'right place: $ch is in place ${i + 1}, as ${_guess(at.$2)} shows.',
           );
         }
       }
@@ -244,7 +244,7 @@ class BlindObvious {
           set(
             i,
             Mark.correct,
-            'green: ${_outOf(r)}$g has ${row.green} in place'
+            'right place: ${_outOf(r)}$g has ${row.green} in place'
             '${gFix > 0 ? ', $gFix found' : ''}, and only $left can still '
             'be${cannot.isEmpty ? '' : ': ${cannot.join(', ')}'}.',
           );
@@ -267,11 +267,11 @@ class BlindObvious {
             i,
             Mark.present,
             gMiss == 0
-                ? 'yellow: $lead; '
-                      '${row.green == 0 ? '0 greens' : 'its ${row.green} in place '
+                ? 'wrong place: $lead; '
+                      '${row.green == 0 ? '0 in place' : 'its ${row.green} in place '
                                 '${row.green == 1 ? 'is' : 'are'} found'}, so '
-                      'not in place.'
-                : 'yellow: $lead; ${notHere(i)}.',
+                      'it is elsewhere.'
+                : 'wrong place: $lead; ${notHere(i)}.',
           );
         }
       }

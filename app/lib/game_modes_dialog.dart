@@ -78,7 +78,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
   static String _sub(GameMode m) => switch (m) {
     GameMode.quartet => 'four at once · +${m.extraTries} tries',
     GameMode.relay => 'four in turn · +${m.extraTries} tries',
-    GameMode.lockdown => 'greens lock · lose hearts',
+    GameMode.lockdown => 'right places lock · lose hearts',
     GameMode.mastermind => 'the word dodges · no limit',
     _ => m.sub,
   };

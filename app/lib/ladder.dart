@@ -148,7 +148,7 @@ const ladder = <LadderStep>[
     7,
     StepKind.mode,
     'lockdown',
-    'greens lock, bad words cost hearts',
+    'right places lock, bad words cost hearts',
     mode: GameMode.lockdown,
   ),
   LadderStep(7, StepKind.feature, 'support', 'support the app', card: false),

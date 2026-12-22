@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- Help, lessons and tips say "right place", not the colour of the tile
+  With colour-blind tiles the right place is blue, so text that called it green was wrong. The help and its legend, the lessons, the tips, the toasts of a lock ("locked the letters in place"), the lockdown line, the playstyle rules, the reasons of learn mode and the screen reader's action on a hint now say what the tile means, "right place" or "wrong place", whether the setting is on or off. Text about a colour that is a colour everywhere (the lines of a chart) is as before.
+
+- Light theme: a darker yellow for the wrong place, easier to see on cream
+  The yellow of tiles and keys, and of what takes its colour (the hint bulb, a daily in progress, the logo's middle tile), went from #C2A028 to #A38510 on the light grounds: 3.20:1 against the cream page (was 2.27:1) and 3.55:1 on the white of high contrast (was 2.51:1), with its dark letter at 5.53:1. The number of lex on its green pill keeps the lighter yellow. The dark and black themes are unchanged.
+
 - Screen readers: each guess, each key and the title are read in words
   A row of a board is one sentence ("guess 1, after: a right place, f not in, t wrong place, e not in, r not in"), the row being typed says its letters, blanks and cursor, a key says what is known of it ("e, not in the word"), delete and blank are named, the title is one heading ("english, classic, daily sat 24 oct") and the tries left are said again when they change. A quartet or a relay race names the board first, and a blind row ends with its counts. In a browser the labels turn on when a screen reader reaches the page's hidden "enable accessibility" button (#343).
 

@@ -5,7 +5,7 @@
 The **solver** (open it from the **solver** row of you, from game 6; it works in every mode) helps with a game you are playing
 elsewhere. It opens on your free play mode (never on a mode you were only browsing in learn). Its own settings sheet picks the mode, the language and the length, for the solver alone, and leaves the game's settings as they are; the difficulty and the tries are the game's
 (the answer is one of the words of the chosen pool, and it counts the tries). Type each guess, tap
-its tiles to match the colours the game showed (grey, yellow, green), and add it. It lists the
+its tiles to match the colours the game showed (grey, wrong place, right place), and add it. It lists the
 words still possible, most likely first, and recommends the next guess: the word that leaves the
 fewest words in expectation, drawn from the 600 likeliest of the words still possible plus the 600 most frequent words the
 game accepts.

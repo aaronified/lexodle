@@ -21,7 +21,12 @@ class LexStepPage extends StatefulWidget {
 
 /// The hint line: each hint's price, and the free ones.
 String hintPricesLine() {
-  final prices = [for (final k in HintKind.values) '${k.name} ${k.price}'];
+  String kind(HintKind k) => switch (k) {
+    HintKind.grey => 'grey',
+    HintKind.yellow => 'wrong place',
+    HintKind.green => 'right place',
+  };
+  final prices = [for (final k in HintKind.values) '${kind(k)} ${k.price}'];
   final free = startingFreeHints == 1
       ? 'your first is free.'
       : 'your first $startingFreeHints are free.';

@@ -118,7 +118,7 @@ void main() {
         GameMode.classic: 'one word',
         GameMode.quartet: 'four at once · +3 tries',
         GameMode.relay: 'four in turn · +4 tries',
-        GameMode.lockdown: 'greens lock · lose hearts',
+        GameMode.lockdown: 'right places lock · lose hearts',
         GameMode.blind: 'only counts, no tile colours',
         GameMode.equations: 'find the true equation',
         GameMode.mastermind: 'the word dodges · no limit',

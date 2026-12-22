@@ -92,7 +92,7 @@ void main() {
           final green = markColors(c, Mark.correct).$1;
           final yellow = markColors(c, Mark.present).$1;
           expect(contrast(green, c.surface), greaterThanOrEqualTo(3));
-          expect(contrast(yellow, c.surface), greaterThanOrEqualTo(2.2));
+          expect(contrast(yellow, c.surface), greaterThanOrEqualTo(3));
           // hue apart, so colour-blind-unfriendly pairs are at least far in hue
           final dh =
               (HSLColor.fromColor(green).hue - HSLColor.fromColor(yellow).hue)

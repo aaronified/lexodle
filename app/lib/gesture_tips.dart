@@ -171,8 +171,8 @@ String tipText(Gesture g, {bool blind = false}) => switch (g) {
   Gesture.lockTile => 'tip · double tap a tile to lock it',
   Gesture.lockGreens =>
     blind
-        ? 'tip · double tap the counts to lock the greens'
-        : 'tip · double tap a green to lock it',
+        ? 'tip · double tap the counts to lock the right places'
+        : 'tip · double tap a right place to lock it',
   Gesture.swipeClear => 'tip · swipe left over the row to clear it',
   Gesture.spaceDrag => 'tip · drag the space key to move the cursor',
   Gesture.holdHint => 'tip · in the hints, hold a row to buy it',

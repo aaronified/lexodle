@@ -496,7 +496,7 @@ void main() {
     for (final n in [
       '$earlyFrom or more',
       '$endUpTo or fewer',
-      '$endGreens greens',
+      '$endGreens right places',
       'risk $gamblerRisk+',
       'top $topRank%',
       '$freshLetters+ letters',

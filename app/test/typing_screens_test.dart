@@ -153,7 +153,7 @@ void main() {
       await tester.tap(area);
       await tester.pump(const Duration(milliseconds: 100));
       expect(input(tester).isLocked(at!), isTrue);
-      expect(find.text('all greens are locked'), findsOneWidget);
+      expect(find.text('locked the letters in place'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
     });
   });

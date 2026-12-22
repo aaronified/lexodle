@@ -168,7 +168,7 @@ void main() {
 
   testWidgets('lockdown: a bad word costs a heart and says so', (t) async {
     await open(t, GameMode.lockdown);
-    expect(coach(t), startsWith('greens lock by themselves'));
+    expect(coach(t), startsWith('right places lock by themselves'));
     await typeWord(t, 'qqqqq');
     await enter(t);
     expect(coach(t), 'not in the word list. you lose a heart.');
@@ -247,13 +247,14 @@ void main() {
     await tapTile(t, 1, 3);
     expect(
       coach(t),
-      'a green dot: s is marked green elsewhere on this board, in guess 2.',
+      'a right-place dot: s is marked in the right place elsewhere on this '
+      'board, in guess 2.',
     );
     await tapTile(t, 1, 3);
     expect(
       coach(t),
-      'a yellow dot: s is marked yellow elsewhere on this board, in guess 2. '
-      'grey, yellow or green: as marked there.',
+      'a wrong-place dot: s is marked in the wrong place elsewhere on this '
+      'board, in guess 2. grey, wrong place or right place: as marked there.',
     );
     expect(t.widget<MarkTile>(example()).seen, Mark.present);
   });

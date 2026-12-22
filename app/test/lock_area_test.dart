@@ -57,8 +57,8 @@ void main() {
     // the toast's own words: the gesture tip under the tries left says "lock"
     // too
     final locked =
-        find.text('all greens are locked').evaluate().isNotEmpty ||
-        find.text('no greens to lock').evaluate().isNotEmpty;
+        find.text('locked the letters in place').evaluate().isNotEmpty ||
+        find.text('no letters in place to lock').evaluate().isNotEmpty;
     return locked;
   }
 
