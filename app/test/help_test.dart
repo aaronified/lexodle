@@ -64,6 +64,12 @@ void main() {
       expect(rules, contains('$mastermindDailyTries tries'));
     });
 
+    test('quartet says what the hint label is, and relay has none', () {
+      String rules(GameMode m) => modeHelp(m).first.lines.join(' ');
+      expect(rules(GameMode.quartet), contains('tap a number to move it'));
+      expect(rules(GameMode.relay), isNot(contains('hint')));
+    });
+
     test('relay: a later word can be solved in an earlier try', () {
       final rules = modeHelp(GameMode.relay).first.lines;
       expect(

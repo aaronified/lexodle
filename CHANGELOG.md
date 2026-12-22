@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- Quartet: the rules explain the "hint" label on a board
+  A board number reads "1 · hint": the board a hint would be for. The quartet rules now say so, and that a tap on another number moves it. Relay has no such label, its hints are for the word in play (#314).
+
 - Relay: the rules say old guesses can solve a later word
   Each word opens with every earlier guess played on it, so it can show as solved in an earlier try than the word before. The relay rules and the lesson now say so (#280).
 
