@@ -8,7 +8,7 @@
   "gameNotInWordList": "pas dans la liste de mots",
   "gameNotAnEquation": "pas une équation de la liste",
   "gameNotAPlaceName": "pas un nom de lieu",
-  "gameNoLimitLargest": "sans limite · il garde le plus grand groupe",
+  "gameNoLimitLargest": "sans limite · il garde la plus grande réserve",
   "gameNoLimitDodge": "sans limite · il esquive tant qu’il peut",
   "gameGuessCount": "{n, plural, one{{n} essai} other{{n} essais}}",
   "gameTriesLeft": "{n, plural, one{{n} essai restant} other{{n} essais restants}}",

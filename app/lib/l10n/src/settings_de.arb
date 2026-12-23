@@ -33,7 +33,7 @@
   "settingsSound": "ton",
   "settingsSoundHint": "das knacken eines herzens im lockdown",
   "settingsReminders": "erinnerungen",
-  "settingsRemindersHint": "ein hinweis, wenn deine tagesrätsel öffnen",
+  "settingsRemindersHint": "ein hinweis, wenn neue tagesrätsel da sind",
   "settingsSquish": "alte zeilen stauchen",
   "settingsSquishHint": "quartett und staffel: geratene zeilen werden zu schmalen streifen",
   "settingsWhatsNew": "was ist neu",
@@ -60,7 +60,7 @@
   "settingsBackupSummary": "vom {date}: {games} ({wins, plural, one{{wins} gewonnen} other{{wins} gewonnen}}), {levels}. ersetzt das hier gespeicherte: {savedGames}, {savedLevels}.",
   "settingsBackupReplace": "fortschritt ersetzen",
   "settingsBackupCancel": "abbrechen",
-  "settingsBackupTooBig": "diese datei ist zu groß für ein backup",
-  "settingsBackupDamaged": "dieses backup ist beschädigt",
-  "settingsBackupNewer": "dieses backup stammt aus einer neueren version von lexodle"
+  "settingsBackupTooBig": "diese datei ist zu groß für eine sicherung",
+  "settingsBackupDamaged": "diese sicherung ist beschädigt",
+  "settingsBackupNewer": "diese sicherung stammt aus einer neueren version von lexodle"
 }

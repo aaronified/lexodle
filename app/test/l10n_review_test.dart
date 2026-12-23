@@ -51,7 +51,7 @@ void main() {
   });
 
   tearDown(() {
-    enabledUiLangs = const ['en', 'es', 'fr', 'de'];
+    enabledUiLangs = uiLangNames.keys.toList();
     appState.uiLang = null;
     appState.textSize = 1;
     applyUiLang(null);

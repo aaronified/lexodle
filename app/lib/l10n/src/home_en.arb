@@ -15,7 +15,7 @@
   "@homeShortQuartet": {
     "placeholders": {
       "n": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -23,7 +23,7 @@
   "@homeShortRelay": {
     "placeholders": {
       "n": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -36,7 +36,7 @@
         "type": "Object"
       },
       "n": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -133,10 +133,10 @@
   "@homeDailyTiles": {
     "placeholders": {
       "tiles": {
-        "type": "Object"
+        "type": "int"
       },
       "tries": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -144,13 +144,13 @@
   "@homeDailyHearts": {
     "placeholders": {
       "letters": {
-        "type": "Object"
+        "type": "int"
       },
       "tries": {
-        "type": "Object"
+        "type": "int"
       },
       "hearts": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -158,10 +158,10 @@
   "@homeDailyShared": {
     "placeholders": {
       "letters": {
-        "type": "Object"
+        "type": "int"
       },
       "tries": {
-        "type": "Object"
+        "type": "int"
       },
       "share": {
         "type": "Object"
@@ -172,10 +172,10 @@
   "@homeDailyPlain": {
     "placeholders": {
       "letters": {
-        "type": "Object"
+        "type": "int"
       },
       "tries": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -258,7 +258,7 @@
   "@homeExtraTries": {
     "placeholders": {
       "n": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -266,7 +266,7 @@
   "@homeExtraTriesPlus": {
     "placeholders": {
       "n": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -400,7 +400,7 @@
         "type": "Object"
       },
       "tries": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -911,7 +911,7 @@
   "@homeRuleEliminator": {
     "placeholders": {
       "n": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -931,7 +931,7 @@
   "@homeHowEarly": {
     "placeholders": {
       "n": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -1321,7 +1321,7 @@
   "@homeIntroTries": {
     "placeholders": {
       "tries": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
@@ -1329,10 +1329,10 @@
   "@homeIntroTriesHearts": {
     "placeholders": {
       "tries": {
-        "type": "Object"
+        "type": "int"
       },
       "hearts": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },

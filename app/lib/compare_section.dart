@@ -636,6 +636,9 @@ List<(LinkSender, double)> _spread(
 
 String _ordinal(int n) => tr.gameOrdinal(switch (n % 100) {
   _ when n == 1 => 'one',
+  // Catalan has forms of their own for the third and the fourth alone
+  _ when n == 3 => 'third',
+  _ when n == 4 => 'fourth',
   11 || 12 || 13 => 'th',
   _ => switch (n % 10) {
     1 => 'st',

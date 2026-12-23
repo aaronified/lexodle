@@ -16,7 +16,7 @@
   "settingsTrueBlack": "noir pur",
   "settingsTrueBlackHint": "#000000 pur en mode sombre, pour écrans oled",
   "settingsContrast": "contraste élevé",
-  "settingsContrastHint": "texte plein, bordures nettes, sans gris",
+  "settingsContrastHint": "texte à pleine intensité, bordures nettes, sans gris",
   "settingsColourBlind": "cases pour daltoniens",
   "settingsColourBlindHint": "bleu pour la bonne place, et un repère sur chaque case colorée",
   "settingsOn": "oui",

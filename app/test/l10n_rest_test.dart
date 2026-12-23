@@ -33,7 +33,7 @@ void main() {
   });
 
   tearDown(() {
-    enabledUiLangs = const ['en', 'es', 'fr', 'de'];
+    enabledUiLangs = uiLangNames.keys.toList();
     appState.uiLang = null;
     applyUiLang(null);
   });

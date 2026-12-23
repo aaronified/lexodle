@@ -74,6 +74,9 @@ void main() {
       write('a_es.arb', '{"one": "1", "two": "{m}", "extra": "x"}');
       write('a_fr.arb', '{"one": "1", "two": "{n}", "three": "3"}');
       write('a_de.arb', '{"one": "1", "two": "{n}", "three": "3"}');
+      for (final l in arbLangs.skip(4)) {
+        write('a_$l.arb', '{"one": "1", "two": "{n}", "three": "3"}');
+      }
       expect(
         mergeArb(dir).problems,
         unorderedEquals([
@@ -106,7 +109,7 @@ void main() {
       applyUiLang(null);
       expect(uiLocale.value, const Locale('fr'));
       expect(tr.settingsTitle, 'réglages');
-      phone(const [Locale('it')]);
+      phone(const [Locale('ja')]);
       applyUiLang(null);
       expect(tr.settingsTitle, 'settings');
       // a chosen language is not the phone's business

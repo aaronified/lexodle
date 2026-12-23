@@ -227,15 +227,17 @@ class _ShareSheetState extends State<_ShareSheet> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  // long labels take a second line
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 10,
+                    runSpacing: 8,
                     children: [
                       OutlinedButton(
                         key: const ValueKey('share-copy'),
                         onPressed: _copy,
                         child: Text(tr.gameCopy),
                       ),
-                      const SizedBox(width: 10),
                       FilledButton(
                         key: const ValueKey('share-send'),
                         onPressed: _send,

@@ -510,7 +510,8 @@ class _MasterPageState extends State<MasterPage> {
       children: [
         Row(
           children: [
-            Caption(tr.learnWordFits(n, _n(n))),
+            // a long count in some languages wraps beside the dot
+            Flexible(child: Caption(tr.learnWordFits(n, _n(n)))),
             const SizedBox(width: 8),
             CalcDot(_poolSpec()),
           ],
