@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/backup.dart';
 import 'package:lexodle/earned_rows.dart';
 import 'package:lexodle/history.dart';
+import 'package:lexodle/lex.dart' show lexValue;
+import 'package:lexodle/lex_widgets.dart' show LexChip;
 import 'package:lexodle/logic.dart';
+import 'package:lexodle/main.dart' show appState;
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -164,6 +167,26 @@ void main() {
       // nothing earned, nothing shown
       await tester.pumpWidget(host(const EarnedInGame([])));
       expect(find.byKey(const ValueKey('earned-in-game')), findsNothing);
+    });
+
+    testWidgets('with its lex as past chips, none for a hint or a full '
+        'balance', (tester) async {
+      appState.lex.veteran = true;
+      addTearDown(() => appState.lex.veteran = false);
+      final a = [
+        achievementById('wins')!.atLevel(0),
+        achievementById('quick')!.atLevel(1),
+      ];
+      List<LexChip> chips() =>
+          tester.widgetList<LexChip>(find.byType(LexChip)).toList();
+      // one paid its own sum, the other nothing: the level's lex stands in
+      await tester.pumpWidget(host(EarnedInGame(a, paid: const {'wins': 7})));
+      expect([for (final c in chips()) c.n], [7, lexValue(a[1])]);
+      expect(chips().every((c) => c.past && c.plus), isTrue);
+      await tester.pumpWidget(host(EarnedInGame(a, full: const {'wins'})));
+      expect([for (final c in chips()) c.n], [lexValue(a[1])]);
+      await tester.pumpWidget(host(EarnedInGame(a, hinted: true)));
+      expect(find.byType(LexChip), findsNothing);
     });
 
     testWidgets('a strip on the row, the first few and how many more', (

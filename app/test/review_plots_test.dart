@@ -146,10 +146,59 @@ void main() {
         'expected gain, H = Σ chance × bits',
         'chance of less than expected',
         'luck = less − more',
-        'this guess: skill + luck',
+        'guess 1 · ',
       ]) {
         expect(find.textContaining(t), findsOneWidget, reason: t);
       }
+      for (final t in [
+        'a bit halves the words still possible.',
+        'expected from the word',
+        'you got',
+        'total so far',
+        'bits you got',
+        'extra from good luck',
+        'missed through bad luck',
+        'what the best word could expect',
+        'reach this to find the answer',
+        'each bar starts where the last ended.',
+      ]) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      // in the order read: the words, the sums, the legend, then the chart
+      double y(Finder f) => tester.getTopLeft(f).dy;
+      final order = [
+        y(find.text('a bit halves the words still possible.')),
+        y(find.textContaining('guess 1 · ')),
+        y(find.text('expected from the word')),
+        y(find.text('you got')),
+        y(find.text('total so far')),
+        y(find.byKey(const ValueKey('bits-legend'))),
+        y(find.text('each bar starts where the last ended.')),
+        y(find.byKey(const ValueKey('bits-waterfall'))),
+      ];
+      expect(order, [...order]..sort());
+    });
+
+    testWidgets('the bits block wraps at 360 wide with large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: child!,
+          ),
+          home: ReviewPage(record: record, initialStep: 1),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 40));
+      expect(find.byKey(const ValueKey('bits-legend')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the four pills show skill, luck, risk and bits', (
@@ -385,6 +434,31 @@ void main() {
         ),
       );
       expect(find.byKey(const ValueKey('bits-waterfall')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the bits legend has a row per mark and wraps large', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: child!,
+          ),
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              child: Padding(padding: EdgeInsets.all(24), child: BitsLegend()),
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const ValueKey('bits-legend')), findsOneWidget);
+      expect(find.byType(BitsKeySwatch), findsNWidgets(BitsMark.values.length));
       expect(tester.takeException(), isNull);
     });
   });

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'analysis_worker.dart';
 import 'behaviour_popup.dart';
 import 'earned_rows.dart';
+import 'equations.dart' show faceOf;
 import 'game_timer.dart' show formatElapsed, formatStepTime;
 import 'history.dart';
 import 'l10n/tr.dart';
@@ -71,6 +72,9 @@ class GameRecord {
     this.lockdown = false,
     this.luckless = false,
     this.earned = const [],
+    this.earnedPaid = const {},
+    this.earnedFull = const {},
+    this.earnedHinted = false,
     this.ms,
     this.stepMs = const [],
     this.unscored = false,
@@ -89,6 +93,12 @@ class GameRecord {
   /// What the game earned, when it is a game from the history (the end panel
   /// of a game just played lists it itself).
   final List<Achievement> earned;
+
+  /// The lex each of [earned] paid, those that paid nothing for a full balance,
+  /// and whether a hint was used (see [EarnedInGame]).
+  final Map<String, int> earnedPaid;
+  final Set<String> earnedFull;
+  final bool earnedHinted;
 
   /// Whether the replies had no chance in them (the mastermind that kept the
   /// largest pool): there is no luck to show.
@@ -335,7 +345,12 @@ class _ReviewPageState extends State<ReviewPage> {
                             padding: const EdgeInsets.only(top: 6),
                             child: Caption(tr.reviewTime(formatElapsed(r.ms!))),
                           ),
-                        EarnedInGame(r.earned),
+                        EarnedInGame(
+                          r.earned,
+                          paid: r.earnedPaid,
+                          full: r.earnedFull,
+                          hinted: r.earnedHinted,
+                        ),
                         const SizedBox(height: 16),
                         _board(c),
                         const SizedBox(height: 18),
@@ -1045,6 +1060,7 @@ class _ReviewPageState extends State<ReviewPage> {
     final lucky = m.gain - m.expectedGain;
     String f2(double v) => v.toStringAsFixed(2);
     String sg(double v) => v < 0 ? '−${f2(-v)}' : '+${f2(v)}';
+    final dim = c.onSurface.withValues(alpha: dimAlpha);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1052,14 +1068,38 @@ class _ReviewPageState extends State<ReviewPage> {
           title: tr.reviewBitsGained,
           which: 'bits',
           tip: blockTips['bits']!,
-          rows: [
-            (
-              tr.reviewSkillPlusLuck,
-              tr.reviewGainSum(f2(m.expectedGain), sg(lucky), f2(m.gain)),
+          lead: [
+            Text(
+              tr.reviewBitsHalves,
+              style: TextStyle(fontSize: captionSize, height: 1.4, color: dim),
             ),
-            (
-              tr.reviewSoFar(f2(_needed)),
-              '${f2(far)} (${(far / _needed * 100).round()}%)',
+            const SizedBox(height: 4),
+            // (an equation's signs as its tiles show them)
+            Caption(
+              tr.reviewBitsGuess(
+                step + 1,
+                r.guesses[step].split('').map(faceOf).join(),
+              ),
+            ),
+            const SizedBox(height: 6),
+          ],
+          rows: [
+            (tr.reviewBitsExpected, f2(m.expectedGain)),
+            (tr.gameLuck, sg(lucky)),
+          ],
+          result: (tr.reviewBitsGot, tr.reviewBitsValue(f2(m.gain))),
+          after: [
+            measureLine(
+              c,
+              tr.reviewBitsTotal,
+              tr.reviewBitsOfNeeded(f2(far), f2(_needed)),
+            ),
+            const SizedBox(height: 8),
+            const BitsLegend(),
+            const SizedBox(height: 8),
+            Text(
+              tr.reviewBarsStart,
+              style: TextStyle(fontSize: captionSize, height: 1.4, color: dim),
             ),
           ],
         ),

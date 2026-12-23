@@ -161,6 +161,44 @@ class MeasureBasics extends StatelessWidget {
   }
 }
 
+/// One labelled line of a measure: its name on the left, its value on the
+/// right, both wrapping in the space they have.
+Widget measureLine(
+  ColorScheme c,
+  String a,
+  String b, {
+  Color? color,
+  bool bold = false,
+}) => Padding(
+  padding: const EdgeInsets.only(bottom: 3),
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        child: Text(
+          a,
+          style: TextStyle(
+            fontSize: captionSize,
+            height: 1.4,
+            fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+            color: color ?? c.onSurface.withValues(alpha: .8),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Text(
+        b,
+        style: TextStyle(
+          fontSize: captionSize,
+          height: 1.4,
+          fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+          color: color ?? c.onSurface,
+        ),
+      ),
+    ],
+  ),
+);
+
 /// One calculation on the step page: a heading with its info dot, the lines
 /// that go into the number, a rule, and the result in the measure's colour.
 class MeasureBlock extends StatelessWidget {
@@ -172,6 +210,8 @@ class MeasureBlock extends StatelessWidget {
     required this.rows,
     this.result,
     this.note,
+    this.lead,
+    this.after,
   });
   final String title;
   final String which;
@@ -182,41 +222,17 @@ class MeasureBlock extends StatelessWidget {
   final (String, String)? result;
   final String? note;
 
+  /// Widgets above the rows, under the heading.
+  final List<Widget>? lead;
+
+  /// Widgets below the result and the note.
+  final List<Widget>? after;
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final colour = metricColor(c, which);
     final dim = c.onSurface.withValues(alpha: dimAlpha);
-    Widget line(String a, String b, {Color? color, bool bold = false}) =>
-        Padding(
-          padding: const EdgeInsets.only(bottom: 3),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  a,
-                  style: TextStyle(
-                    fontSize: captionSize,
-                    height: 1.4,
-                    fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-                    color: color ?? c.onSurface.withValues(alpha: .8),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                b,
-                style: TextStyle(
-                  fontSize: captionSize,
-                  height: 1.4,
-                  fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-                  color: color ?? c.onSurface,
-                ),
-              ),
-            ],
-          ),
-        );
     return Container(
       padding: const EdgeInsets.only(top: 14, bottom: 4),
       decoration: BoxDecoration(
@@ -240,10 +256,11 @@ class MeasureBlock extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          for (final (a, b) in rows) line(a, b),
+          ...?lead,
+          for (final (a, b) in rows) measureLine(c, a, b),
           if (result != null) ...[
             Divider(height: 10, color: c.outlineVariant),
-            line(result!.$1, result!.$2, color: colour, bold: true),
+            measureLine(c, result!.$1, result!.$2, color: colour, bold: true),
           ],
           if (note != null)
             Padding(
@@ -257,6 +274,7 @@ class MeasureBlock extends StatelessWidget {
                 ),
               ),
             ),
+          ...?after,
         ],
       ),
     );

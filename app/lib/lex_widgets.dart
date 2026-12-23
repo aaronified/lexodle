@@ -49,6 +49,8 @@ Mark _markOf(HintKind k) => switch (k) {
 /// The lex balance as a pill: the scheme's green with the gem and the number in
 /// yellow. 28px high, no border. [big] is the page's large balance. [joined]
 /// squares its left corners, to sit against the hint part of a [HintBar].
+/// [past] is a lex a game opened again paid no more than that: no fill, an
+/// outline and the muted colour, so it reads as history, not as lex paid now.
 class LexChip extends StatelessWidget {
   const LexChip(
     this.n, {
@@ -56,6 +58,7 @@ class LexChip extends StatelessWidget {
     this.big = false,
     this.joined = false,
     this.plus = false,
+    this.past = false,
   });
   final int n;
 
@@ -63,6 +66,9 @@ class LexChip extends StatelessWidget {
   final bool plus;
   final bool big;
   final bool joined;
+
+  /// Not paid here: a lex from the history.
+  final bool past;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +83,9 @@ class LexChip extends StatelessWidget {
         : dark
         ? HSLColor.fromColor(c.secondary).withLightness(.24).toColor()
         : c.secondary;
-    final y = joined
+    final y = past
+        ? c.onSurfaceVariant
+        : joined
         ? c.onSecondaryContainer
         : dark
         ? HSLColor.fromColor(yellowOf(c)).withLightness(.72).toColor()
@@ -85,17 +93,22 @@ class LexChip extends StatelessWidget {
         : Tonal.yellow(70);
     final h = big ? 44.0 : (joined ? 40.0 : 28.0);
     final r = Radius.circular(h / 2);
-    return Container(
+    final chip = Container(
       height: h,
       padding: EdgeInsets.symmetric(horizontal: big ? 18 : 10),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.horizontal(
-          left: joined ? Radius.zero : r,
-          right: r,
-        ),
-      ),
+      decoration: past
+          ? BoxDecoration(
+              border: Border.all(color: c.onSurfaceVariant),
+              borderRadius: BorderRadius.all(r),
+            )
+          : BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.horizontal(
+                left: joined ? Radius.zero : r,
+                right: r,
+              ),
+            ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -113,6 +126,12 @@ class LexChip extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (!past) return chip;
+    return Semantics(
+      label: tr.lexNotPaidHere(n),
+      excludeSemantics: true,
+      child: chip,
     );
   }
 }
@@ -866,10 +885,23 @@ class HintEndLine extends StatelessWidget {
   }
 }
 
+/// The lex an [EarnedRow] shows as a past chip, or null when the row shows why
+/// it paid none instead (a hint was used, or the balance was full). For a game
+/// opened again [paid] is what it paid (0 for none) and the level's lex stands
+/// in for nothing paid; for the game just played [paid] is null and the day's
+/// sum, or the level's lex, stands in.
+int? _pastLex(Achievement a, {int? paid, bool? hinted, bool? full}) {
+  if (hinted ?? appState.lex.lastHinted) return null;
+  if (full ?? appState.lex.lastFull.contains(a.id)) return null;
+  if (paid != null) return paid > 0 ? paid : lexValue(a);
+  return appState.lex.lastToday[a.id] ?? lexValue(a);
+}
+
 /// An achievement a finished game earned, in the game's summary: its icon, its
-/// name and, once lex is unlocked, the lex it paid (nothing when it paid none:
-/// a game with hints, or one already paid that day up to that level). Before lex it says what the
-/// achievement asks, as it always did.
+/// name and, once lex is unlocked, its lex: a filled chip for what the game just
+/// played paid, else a past (outlined) chip, or the reason when a hint was used
+/// or the balance was full. Before lex it says what the achievement asks, as it
+/// always did.
 class EarnedRow extends StatelessWidget {
   const EarnedRow(this.a, {super.key, this.paid, this.hinted, this.full});
   final Achievement a;
@@ -887,6 +919,7 @@ class EarnedRow extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final lex = appState.lexUnlocked;
     final paid = this.paid ?? appState.lex.lastPaid[a.id] ?? 0;
+    final pastLex = _pastLex(a, paid: this.paid, hinted: hinted, full: full);
     // a tap opens the achievement: its levels, medals and the days earned
     void open() {
       try {
@@ -911,30 +944,32 @@ class EarnedRow extends StatelessWidget {
                 style: TextStyle(color: c.primary, fontSize: 13),
               ),
             ),
-            if (lex && paid > 0) ...[
+            if (lex && this.paid == null && paid > 0) ...[
+              // paid now, by the game just played: a filled chip
               const SizedBox(width: 8),
               LexChip(paid, plus: true),
             ] else if (lex) ...[
-              // nothing paid: the short reason, small and dim, where the chip is
+              // not paid here: the lex from the history as an outlined chip, or
+              // the short reason (a hint, a full balance), small and dim
               const SizedBox(width: 8),
-              Text(
-                (hinted ?? appState.lex.lastHinted)
-                    ? tr.gameHintWasUsed
-                    : (full ?? appState.lex.lastFull.contains(a.id))
-                    ? tr.gameLexFull(lexValue(a))
-                    : tr.gamePaidToday(
-                        // (a game opened again kept no sum: the level's own)
-                        (this.paid == null
-                                ? appState.lex.lastToday[a.id]
-                                : null) ??
-                            lexValue(a),
-                      ),
-                key: const ValueKey('earned-unpaid'),
-                style: TextStyle(
-                  fontSize: captionSize,
-                  color: c.onSurface.withValues(alpha: dimAlpha),
+              if (pastLex case final n?)
+                LexChip(
+                  n,
+                  plus: true,
+                  past: true,
+                  key: const ValueKey('earned-unpaid'),
+                )
+              else
+                Text(
+                  (hinted ?? appState.lex.lastHinted)
+                      ? tr.gameHintWasUsed
+                      : tr.gameLexFull(lexValue(a)),
+                  key: const ValueKey('earned-unpaid'),
+                  style: TextStyle(
+                    fontSize: captionSize,
+                    color: c.onSurface.withValues(alpha: dimAlpha),
+                  ),
                 ),
-              ),
             ],
           ],
         ),
@@ -972,14 +1007,21 @@ class _EarnedFoldState extends State<EarnedFold> {
     if (earned.isEmpty) return const SizedBox.shrink();
     final c = Theme.of(context).colorScheme;
     final lex = appState.lexUnlocked;
+    // the lex the game just played paid; for a game opened again, the lex its
+    // rows show as past chips (a row with a hint or a full balance adds none)
     var total = 0;
     for (final a in earned) {
       total += widget.paid == null
           ? appState.lex.lastPaid[a.id] ?? 0
-          : widget.paid![a.id] ?? 0;
+          : _pastLex(
+                  a,
+                  paid: widget.paid![a.id] ?? 0,
+                  hinted: widget.hinted,
+                  full: widget.full?.contains(a.id) ?? false,
+                ) ??
+                0;
     }
-    // the chip carries the lex; with none (before lex, or nothing paid) the
-    // row is just how many
+    // the chip carries the lex; with none the row is just how many
     final chip = lex && total > 0;
     final n = earned.length;
     final count = tr.gameMedalCount(n);
@@ -996,7 +1038,7 @@ class _EarnedFoldState extends State<EarnedFold> {
               child: Row(
                 children: [
                   if (chip) ...[
-                    LexChip(total, plus: true),
+                    LexChip(total, plus: true, past: widget.paid != null),
                     const SizedBox(width: 10),
                   ],
                   Text(

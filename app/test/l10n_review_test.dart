@@ -116,6 +116,8 @@ void main() {
           ReviewPage(record: single, initialStep: step),
           key('pill-skill'),
         );
+        // the bits block: its legend wraps at 360 wide with large text
+        expect(key('bits-legend'), findsOneWidget, reason: '$code $step');
         if (step == 0) {
           for (final which in ['skill', 'luck', 'risk', 'bits']) {
             await tap(tester, key('pill-$which'));

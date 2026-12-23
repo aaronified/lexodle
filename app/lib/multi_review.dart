@@ -30,6 +30,9 @@ class MultiRecord {
     this.kind,
     this.daily = false,
     this.earned = const [],
+    this.earnedPaid = const {},
+    this.earnedFull = const {},
+    this.earnedHinted = false,
     this.ms,
     this.stepMs = const [],
     this.unscored = false,
@@ -45,8 +48,12 @@ class MultiRecord {
   /// How long the game took in milliseconds of play; null when not known.
   final int? ms;
 
-  /// What the game earned (see [GameRecord.earned]).
+  /// What the game earned (see [GameRecord.earned]), and what each paid, which
+  /// balances were full and whether a hint was used (see [GameRecord.earnedPaid]).
   final List<Achievement> earned;
+  final Map<String, int> earnedPaid;
+  final Set<String> earnedFull;
+  final bool earnedHinted;
 
   /// How the answers were drawn, and whether it was a daily.
   final DrawKind? kind;
@@ -185,7 +192,12 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                         _progress(c, n),
                         if (r.ms != null)
                           Caption(tr.reviewTime(formatElapsed(r.ms!))),
-                        EarnedInGame(widget.record.earned),
+                        EarnedInGame(
+                          widget.record.earned,
+                          paid: widget.record.earnedPaid,
+                          full: widget.record.earnedFull,
+                          hinted: widget.record.earnedHinted,
+                        ),
                         if (r.unscored) ...[
                           const SizedBox(height: 14),
                           const NotScoredNote(),

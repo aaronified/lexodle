@@ -61,7 +61,6 @@
       }
     }
   },
-  "achPaidEarlier": "paid earlier",
   "achEarnedTotal": "earned in total",
   "achLexRule": "earn a medal on any achievement and it pays lex: bronze {bronze} · silver {silver} · gold {gold} · platinum {platinum}.",
   "@achLexRule": {

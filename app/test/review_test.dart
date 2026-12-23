@@ -79,7 +79,7 @@ void main() {
   testWidgets(
     'the picks share one right edge for the words and another for the skill',
     (tester) async {
-      await tester.binding.setSurfaceSize(const Size(420, 1700));
+      await tester.binding.setSurfaceSize(const Size(420, 2400));
       final bank = (await tester.runAsync(
         () async => WordBank.load(
           (await WordBank.languages()).firstWhere((l) => l.code == 'fr'),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/lex.dart';
 import 'package:lexodle/lex_widgets.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/store.dart';
@@ -63,9 +64,41 @@ void main() {
   });
 
   testWidgets('with no lex paid, just how many', (tester) async {
-    await show(tester, five.take(1).toList(), paid: const {});
+    appState.lex.lastPaid.clear();
+    await show(tester, five.take(1).toList());
     expect(find.text('1 medal'), findsOneWidget);
     expect(find.textContaining('+'), findsNothing);
+  });
+
+  testWidgets('a game opened again shows its total as a past chip', (
+    tester,
+  ) async {
+    // the three medals' lex: 3, 0 (the level's own) and 1
+    final paid = {five[0].id: 3, five[1].id: 0, five[2].id: 1};
+    await show(tester, five.take(3).toList(), paid: paid);
+    final total = 3 + lexValue(five[1]) + 1;
+    expect(find.text('+$total'), findsOneWidget);
+    expect(tester.widget<LexChip>(find.byType(LexChip).first).past, isTrue);
+  });
+
+  testWidgets('a medal with a hint adds nothing to the past total', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EarnedFold(
+            five.take(2).toList(),
+            paid: {for (final a in five.take(2)) a.id: 0},
+            hinted: true,
+          ),
+        ),
+      ),
+    );
+    // hinted: the rows add no lex, so the past total is 0
+    expect(find.text('+0'), findsNothing);
+    expect(tester.widget<LexChip>(find.byType(LexChip).first).past, isTrue);
+    expect(find.text('lex · 2 medals'), findsOneWidget);
   });
 
   testWidgets('nothing earned, nothing shown', (tester) async {

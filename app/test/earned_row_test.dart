@@ -31,17 +31,65 @@ void main() {
     expect(find.textContaining(a.description), findsNothing);
   });
 
-  testWidgets('an achievement paid earlier today says how much', (
+  testWidgets(
+    'an achievement paid earlier today shows its lex as a past chip',
+    (tester) async {
+      appState.lex.veteran = true;
+      final a = achievements.first;
+      appState.lex.lastPaid.clear();
+      appState.lex.lastToday[a.id] = 4;
+      addTearDown(appState.lex.lastToday.clear);
+      await show(tester, a);
+      expect(find.text(a.title), findsOneWidget);
+      // not paid now: the day's sum, outlined, not filled
+      expect(find.text('+4'), findsOneWidget);
+      expect(find.textContaining('paid today'), findsNothing);
+      final past = tester.widget<LexChip>(
+        find.byKey(const ValueKey('earned-unpaid')),
+      );
+      expect(past.past, isTrue);
+    },
+  );
+
+  testWidgets('a game just played shows the lex it paid as a filled chip', (
     tester,
   ) async {
     appState.lex.veteran = true;
     final a = achievements.first;
-    appState.lex.lastPaid.clear();
+    appState.lex.lastPaid
+      ..clear()
+      ..[a.id] = 5;
     await show(tester, a);
-    expect(find.text(a.title), findsOneWidget);
-    expect(find.textContaining('+'), findsNothing);
-    // and says why, with the amount
-    expect(find.text('${lexValue(a)} lex paid today'), findsOneWidget);
+    expect(find.text('+5'), findsOneWidget);
+    expect(find.byKey(const ValueKey('earned-unpaid')), findsNothing);
+    expect(tester.widget<LexChip>(find.byType(LexChip)).past, isFalse);
+  });
+
+  testWidgets('a game opened again shows its lex as past chips', (
+    tester,
+  ) async {
+    appState.lex.veteran = true;
+    final a = achievements.first;
+    appState.lex.lastPaid
+      ..clear()
+      ..[a.id] = 9;
+    // paid nothing that game: the lex the level would have paid, outlined
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: EarnedRow(a, paid: 0, hinted: false))),
+    );
+    expect(find.text('+${lexValue(a)}'), findsOneWidget);
+    expect(find.text('+9'), findsNothing);
+    expect(
+      tester.widget<LexChip>(find.byKey(const ValueKey('earned-unpaid'))).past,
+      isTrue,
+    );
+    // paid that game: its own lex, still outlined, not the game just played
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: EarnedRow(a, paid: 2, hinted: false))),
+    );
+    expect(find.text('+2'), findsOneWidget);
+    expect(find.text('+9'), findsNothing);
+    expect(tester.widget<LexChip>(find.byType(LexChip)).past, isTrue);
   });
 
   testWidgets('a full balance is named as the reason', (tester) async {

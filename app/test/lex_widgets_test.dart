@@ -34,6 +34,43 @@ void main() {
       expect(tester.getSize(find.byType(LexChip)).height, 28);
     });
 
+    testWidgets('a past LexChip is outlined, not filled, and says so', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await show(tester, const LexChip(7, plus: true, past: true));
+      expect(find.text('+7'), findsOneWidget);
+      expect(tester.getSize(find.byType(LexChip)).height, 28);
+      final box = tester
+          .widgetList<Container>(
+            find.descendant(
+              of: find.byType(LexChip),
+              matching: find.byType(Container),
+            ),
+          )
+          .first;
+      final deco = box.decoration! as BoxDecoration;
+      expect(deco.color, isNull);
+      expect(deco.border, isNotNull);
+      expect(find.bySemanticsLabel('7 lex, not paid here'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('a LexChip paid now is filled and has no past label', (
+      tester,
+    ) async {
+      await show(tester, const LexChip(7, plus: true));
+      final box = tester
+          .widgetList<Container>(
+            find.descendant(
+              of: find.byType(LexChip),
+              matching: find.byType(Container),
+            ),
+          )
+          .first;
+      expect((box.decoration! as BoxDecoration).color, isNotNull);
+    });
+
     testWidgets('HintBar looks 40px, taps 44px, and calls back', (
       tester,
     ) async {

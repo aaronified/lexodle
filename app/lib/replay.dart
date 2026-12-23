@@ -9,7 +9,7 @@ import 'multi_analysis.dart';
 import 'multi_review.dart';
 import 'review.dart';
 import 'review_text.dart';
-import 'store.dart' show earnedFrom;
+import 'store.dart' show earnedFrom, fullFrom, paidFrom;
 import 'words.dart';
 
 /// Rebuilding a finished game from the history, which keeps only its facts: the
@@ -128,6 +128,9 @@ GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
     lockdown: g.mode == GameMode.lockdown,
     luckless: g.largest,
     earned: earnedFrom(g.earned),
+    earnedPaid: paidFrom(g.earned),
+    earnedFull: fullFrom(g.earned),
+    earnedHinted: g.hinted,
     ms: g.ms,
     stepMs: [for (final r in rows) r.ms],
     unscored: g.unscored,
@@ -165,6 +168,9 @@ MultiRecord replayMulti(WordBank bank, GameRow g, List<GuessRow> rows) {
     kind: drawKindOf(g.draw, daily: g.daily),
     daily: g.daily.isNotEmpty,
     earned: earnedFrom(g.earned),
+    earnedPaid: paidFrom(g.earned),
+    earnedFull: fullFrom(g.earned),
+    earnedHinted: g.hinted,
     ms: g.ms,
     stepMs: [for (final r in rows) r.ms],
     unscored: g.unscored,

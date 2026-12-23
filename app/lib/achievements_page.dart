@@ -640,9 +640,14 @@ class _Recent extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (paid != null) ...[
-            paid > 0
-                ? LexChip(paid, key: ValueKey('recent-lex-${a.id}'))
-                : _PaidEarlier(key: ValueKey('recent-paid-${a.id}')),
+            // (nothing paid here: the level's lex, as history, for the day it was paid)
+            LexChip(
+              paid > 0 ? paid : lexValue(lvl),
+              past: true,
+              key: paid > 0
+                  ? ValueKey('recent-lex-${a.id}')
+                  : ValueKey('recent-paid-${a.id}'),
+            ),
             const SizedBox(height: 4),
           ],
           Caption(
@@ -705,29 +710,6 @@ String _dayOf(int at) {
   final d = DateTime.fromMillisecondsSinceEpoch(at);
   String t(int n) => n.toString().padLeft(2, '0');
   return '${d.year}-${t(d.month)}-${t(d.day)}';
-}
-
-/// A small chip: that level's lex for the day was already paid.
-class _PaidEarlier extends StatelessWidget {
-  const _PaidEarlier({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: tonesOf(context).s2,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        tr.achPaidEarlier,
-        style: TextStyle(fontSize: captionSize, color: c.onSurfaceVariant),
-      ),
-    );
-  }
 }
 
 /// The lifetime lex earned: the positive earnings and the starting grant in the
