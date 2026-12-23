@@ -81,14 +81,17 @@ plus a luck term, exactly, and add up to the bits needed (Section~\ref{sec:bits}
 
 \section{Setting}\label{sec:setting}
 
-A game has a finite list of words, and the hidden word is drawn by a \emph{law}:
-each word $w$ has a chance $p_w$ (equal for every word, or in proportion to how
-common the word is). Let $P$ be the set of words still possible, with total chance
-$p(P)=\sum_{w\in P}p_w$. A guess $g$ gives each word $w\in P$ a feedback pattern, and
-so splits $P$ into groups $G_1,\dots,G_m$ by pattern. The \emph{chance} of group $j$
-is $q_j=p(G_j)/p(P)$, the chance, given what is known, that the answer is in it. The
-guess is \emph{real} if the game accepts it as a word; it need not be a possible
-answer. When the law is equal, $q_j=|G_j|/|P|$.
+A game has a finite list of words, and the hidden word is drawn by a \emph{law}: each
+word $w$ has a chance $p_w$. The app has three laws: a \emph{curve} on how common the
+word is (the default, and that of the dailies), under which the word of rank $r$ has the
+weight $1000/(1+e^{(r-3000)/125})$, rounded and at least $1$, so that the 2,500
+commonest words are about equally likely and those past the 3,500th hardly ever come up;
+equal chances; and chances in proportion to how common the word is. Let $P$ be the set
+of words still possible, with total chance $p(P)=\sum_{w\in P}p_w$. A guess $g$ gives
+each word $w\in P$ a feedback pattern, and so splits $P$ into groups $G_1,\dots,G_m$ by
+pattern. The \emph{chance} of group $j$ is $q_j=p(G_j)/p(P)$, the chance, given what is
+known, that the answer is in it. The guess is \emph{real} if the game accepts it as a
+word; it need not be a possible answer. When the law is equal, $q_j=|G_j|/|P|$.
 
 \section{Gain and skill}\label{sec:skill}
 
@@ -144,42 +147,62 @@ A larger gain is a luckier outcome. In terms of chances, $\Prob(\Gain<\Gain_j)$ 
 the chance mass of the groups more likely than $j$.
 
 \begin{theorem}\label{thm:luck}
-Under the law, $\E[\Luck]=0$ and $\Var(\Luck)=(1-\sum_j q_j^3)/3$. The luck is
-strictly between $-1$ and $1$ and equals $0$ for every outcome of a guess with one
-group.
+Let $Q_x=\Prob(\Gain=x)$ be the chance of gaining exactly $x$ bits, the total of the
+groups that gain $x$. Under the law, $\E[\Luck]=0$ and
+$\Var(\Luck)=(1-\sum_x Q_x^3)/3$, the sum over the distinct gains. The luck is
+strictly between $-1$ and $1$ and equals $0$ for every outcome of a guess whose groups
+are all equal, one group included.
 \end{theorem}
 \begin{proof}
-$F_{\mathrm{mid}}(\Gain)$ has the distribution of a continuous uniform variable
-spread over each atom: its mean is $1/2$ and its variance $\tfrac1{12}(1-\sum q_j^3)$,
-so $2F_{\mathrm{mid}}-1$ has mean $0$ and variance $(1-\sum q_j^3)/3$. Ties give the
-same luck. One group gives $\Prob(\Gain<\Gain_1)=\Prob(\Gain>\Gain_1)=0$.
+Cut $(0,1)$ into one interval of length $Q_x$ for each distinct gain $x$, in
+increasing order, and let $U$ be uniform on $(0,1)$. $F_{\mathrm{mid}}(\Gain)$ is the
+middle of the interval, the mean of $U$ within it: its mean is $1/2$ and its variance
+$\Var(U)$ less the mean variance within an interval,
+$\tfrac1{12}(1-\sum_x Q_x^3)$. So $2F_{\mathrm{mid}}-1$ has mean $0$ and variance
+$(1-\sum_x Q_x^3)/3$. When every group is equal there is one gain $x$ and one interval,
+and $\Prob(\Gain<x)=\Prob(\Gain>x)=0$.
 \end{proof}
 
 \paragraph{Luck in bits.} The difference $\lambda_j=\Gain_j-H(g)$ is the gain above
 the expected gain. Its mean is $0$ exactly, and it is what the accounting of
 Section~\ref{sec:bits} sums. The percentile $\Luck$ is its bounded, scale-free
-version: $\Luck$ and $\lambda$ have the same sign in the sense that $\Luck_j$ is
-increasing in $\Gain_j$.
+version: $\Luck_j$ is increasing in $\lambda_j$. The two need not have the same sign,
+as $\Luck$ is $0$ at the middle outcome and $\lambda$ at the mean: with groups of
+chance $0.40$, $0.35$ and twenty-five of $0.01$, $H=2.72$ bits, and landing in the
+group of $0.35$ has $\lambda=-1.21$ bits but a luck of $+15$. Nor does $\Luck$ see how
+far apart two gains are, only which is larger: two words of weights $1000$ and $999$,
+told apart, give a luck of $-50$ and $+50$ for $\lambda=\mp0.0007$ bits, where two words
+of the same weight give $0$.
 
 \begin{theorem}\label{thm:uncorr}
 Over a game, the luck in bits of successive guesses are martingale differences with
 respect to the feedback so far; so they are uncorrelated with each other, and with the
-skill of any guess, which is known before the feedback.
+skill of the same and of earlier guesses, which is known before the feedback.
 \end{theorem}
 \begin{proof}
 Given the history, the pool and the law of the next feedback are fixed and
 $\E[\lambda_t\mid\text{history}]=0$ by Theorem~\ref{thm:luck}'s argument applied to
 $\Gain-H$. For $s<t$, $\E[\lambda_s\lambda_t]=\E[\lambda_s\E[\lambda_t\mid\mathcal F_{t-1}]]=0$,
-and skill is a function of the history, so $\E[\mathrm{skill}_t\lambda_t]=0$.
+and for $s\le t$ the skill of guess $s$ is a function of the history before the feedback
+of guess $t$, so $\E[\mathrm{skill}_s\lambda_t]=0$.
 \end{proof}
 
 The same holds for the percentile $\Luck$, since it too has mean zero given the
 history; the correlation of the percentiles of different guesses is zero by the same
-argument.
+argument. The skill of a later guess is another matter: that guess is made at the pool the
+luck left, and its skill may well depend on it.
 
 \paragraph{Under the wrong law.} If a game scored luck with equal chances while the
-answer was drawn by frequency, the mean would no longer be zero. The app scores every
-game under the law it was drawn by (equal for a daily).
+answer was drawn by the curve, the mean would no longer be zero. The app scores every
+game under the law it was drawn by: a daily under the curve (before 30 October 2026,
+under equal chances over the 3,000 commonest words), any other game under the draw the
+player chose. The exception is a game opened from a link that is no daily, which is
+scored under equal chances unless the link names a law: when the word was drawn by the
+curve in the game of the player who sent it, the luck averages a little above zero.
+Where the draw has more to it than the law, the mean is zero only approximately: the words of a quartet or a
+relay race are drawn so that they seldom share a letter or have one twice, the daily of
+one word repeats none of its last 90 days, and a made puzzle has a word someone chose.
+The scores leave these out.
 
 \section{Risk}\label{sec:risk}
 
@@ -194,11 +217,25 @@ guesses scored. The \emph{risk} of $g$ is $100\max(0,D(g))/D^*$, and $0$ if
 $D^*\le0$.
 \end{definition}
 
-$D>0$ means the gain is skewed to the right, the shape of a gamble: a likely small
-gain, an unlikely large one (mean above median). A guess with equal groups has
-$D=0$. Risk is a property of the guess, not of the outcome, so it is known before the
-feedback and does not move with luck. It is shown beside luck in the review: the
-chevrons by the risk say whether the outcome landed on the rare large gain or not.
+$D>0$ means the gain is skewed to the right, the shape of a gamble: a likely small gain,
+an unlikely large one (mean above median). A guess with equal groups has $D=0$, but so
+has one that splits $1/2,1/4,1/8,1/8$, and one with $D<0$ (usually a little more than
+expected, now and then much less) has risk $0$ as well. $D$ counts chances, not bits: a
+guess that only sets a few unlikely words apart from all the rest has $D$ close to $1$
+and $H$ close to $0$, and under the curve, once the opening is over, it is usually such a
+guess that sets $D^*$. A high risk says how often a guess gains less than it was expected
+to, not how much it gains when it does not.
+
+Nor is a high risk always a poor split. Take a guess that tells every word left apart. With
+equal chances it has $D=0$. When the words are not equally likely the commoner ones gain
+less than $H$ and the rarer ones more, by however little, and $D$ is usually above $0$. With
+two words left of different weights, both have $D=D^*$ and so the risk $100$. Under the
+curve, then, with eight words left or fewer the guess of the largest $H$ usually has a risk
+near $100$, where under equal chances it has $0$.
+
+Risk is a property of the guess, not of the outcome, so it is known before the feedback
+and does not move with luck. It is shown beside luck in the review: the chevrons by the risk are the luck of the outcome (one from $10$, two
+from $50$, up or down), which says whether the gamble came off.
 
 \section{Bits over a game}\label{sec:bits}
 
@@ -225,36 +262,46 @@ differences with mean zero (Theorem~\ref{thm:uncorr}). This is the exact account
 (R5). The review draws it as a waterfall, one bar for each guess, racing to the
 bits needed.
 
+The skill and the luck of a whole game, shown when it ends, are the plain means over its
+guesses, and its risk the mean over the guesses that have one (Section~\ref{sec:last}).
+
 \section{The last try}\label{sec:last}
 
 On the last try nothing is left to learn: only a guess that could be the answer can
 win. Skill is then the chance the guess wins, as a share of the best chance among
 the real guesses (the likeliest word); a guess that cannot be the answer scores $0$.
 Luck is the outcome less the chance: $1-c$ for a win, $-c$ for a miss, where $c$ is
-the chance of winning; its mean is zero. With one word left, a guess is the word
-(skill 100, gain $0$ bits, risk $0$, luck $0$, words $1\to0$) or a miss (skill $0$).
-Risk is not defined on the last try, nor with one word left.
+the chance of winning; its mean is zero, and it is $0$ for a guess that cannot win. The
+bits of a last try are counted as those of any other. With one word left, a guess is
+the word (skill 100) or a miss (skill $0$); either way it gains $0$ bits and has luck
+$0$. Risk is not defined on the last try, nor with one word left.
 
 \section{One plot}\label{sec:plot}
 
 Draw one column for each possible outcome of the guess, as wide as its chance $q_j$ and
 as tall as its gain $\Gain_j$, the outcome that gains least on the left. The area under
 the columns is $H$; a dashed line at the mean height marks $H$, a dotted one the best
-guess's $H^*$ (skill is the first over the second). The columns taller than the mean
-are the right tail a risky guess gambles on. A line splits the width in half: the
-column it crosses has luck $0$, and the column landed in is outlined: its distance from
-the middle is its luck. Skill, risk and luck are then read from one picture (R4).
+guess's $H^*$ (skill is the first over the second). The columns taller than the mean are
+the right tail a risky guess gambles on: the width of the shorter ones less theirs is
+$D$. A line splits the width in half, and an outcome centred on it has luck $0$. The
+column landed in is outlined: the distance of its centre from the line, as a share of
+half the width, is its luck (columns of the same height count as one). Skill, risk and
+luck are then read from one picture (R4).
 
 \section{Several boards}\label{sec:multi}
 
-In a quartet, one guess serves four boards; in a relay race it serves the board that
-is on. Each board is scored as a game of its own: its $H$, its $H^*$, its luck. A
-quartet guess has a skill and a luck that are the means over the unsolved boards
-weighted by the bits still to find on each, $\log_2$ of its words left (at least one
-bit), so a board with one word left counts for one bit and playing that word is
-rewarded. Bits add over boards: the gain of a step is the sum of its gains. In a relay
-race, a board opened later starts with every earlier guess applied; the review reports
-how many words were left then (its head start).
+In a quartet, one guess serves four boards; in a relay race it serves the board that is
+on. Each board is scored as a game of its own: its $H$, its $H^*$, its luck. A quartet
+guess has a skill and a luck that are the means over the unsolved boards weighted by the
+bits still to find on each, $\log_2$ of its words left (at least one bit), so a board
+with one word left counts for one bit and playing that word is rewarded. Each board has
+its own $H^*$, and no one guess need reach them all, so the best guess of a quartet can
+score under 100: with one word left on each of the four boards, playing any of the four
+scores 25. The weights are known before the feedback, so the mean luck is still zero.
+Bits add over boards: the gain of a step is the sum of its gains. The review of several
+boards shows neither these bits nor a risk. In a relay race, a board opened later starts
+with every earlier guess applied; the review reports how many words were left then (its
+head start).
 
 \section{Other modes}\label{sec:modes}
 
@@ -268,22 +315,39 @@ against the best guess the player was allowed.
 
 \paragraph{Blind.} The feedback is two counts, the letters right and in place and the
 letters right elsewhere, with no tile colours. A group is the set of words that give the
-same pair of counts, and every score above is taken over those groups. Greens whose
-places are unknown are not counted as known greens when the phase of a guess is read.
+same pair of counts, and every score above is taken over those groups. (The plot of
+Section~\ref{sec:plot} is still drawn over the colour patterns in a blind game, so the
+area it shows is not the $H$ that is scored.) Greens whose places are unknown are not
+counted as known greens when the phase of a guess is read.
 
-\paragraph{Geography and made lists.} The word list is smaller or drawn from a theme, with
-the chances $p_w$ set by the draw (for places, in proportion to how widely read each is);
-the scores are those of Section~\ref{sec:setting} under that law.
+\paragraph{Geography and made puzzles.} The words of the geography are places, with
+the chances $p_w$ set by the draw: a curve as in Section~\ref{sec:setting}, but on how
+widely read each place is, lower and steeper, $1000/(1+e^{(r-550)/40})$, or equal
+chances. From
+15 January 2027 its daily gives a well-known place four times its weight. A made puzzle
+is scored under equal chances unless its link names another law. The scores are those
+above under that law.
 
 \paragraph{Equations and mastermind.} The equations (the tiles are digits and signs) are
-scored and reviewed like words, with the same measures. In the mastermind each guess is scored
-against the words still possible, and the review is against the word the game settled on, which
-fits every reply it gave. The paper's experiments and simulations are on word games only; these
-two modes use the same code but are outside what the paper tests.
+scored and reviewed like words, with the same measures. An equation that is the answer
+with only its sums or products reordered wins too, which the scores leave out: with
+\texttt{3+4*5=23} and its three reorderings left on the last try, each is scored as
+having a chance $c=1/4$, though it is certain to win. In the mastermind each guess is
+scored against the words still possible, and the review is against the word the game
+settled on, which fits every reply it gave. A reply is that of one of the words still
+possible, each as likely, so its luck is that of Section~\ref{sec:luck}; in the variant
+that always keeps the largest group the replies have no chance in them, and there is no
+luck. The paper's experiments and simulations are on word games only; these two modes
+use the same code but are outside what the paper tests.
 
-A daily in any mode is scored under equal chances. A playstyle is read separately for each
-single-board mode (classic, lockdown, blind, equations, mastermind and geography); the quartet and
-the relay race play several boards and have none.
+\paragraph{Hints.} A hint tells the player something the scores do not know: the words still
+possible are narrowed by the guesses alone. A guess made after a hint is scored as if the hint
+had not been seen.
+
+A daily is scored under the law it is drawn by: the curve, or equal chances for the
+equations and the mastermind. A playstyle is read separately for each single-board mode
+(classic, lockdown, blind, equations, mastermind and geography); the quartet and the
+relay race play several boards and have none.
 
 \section{Playstyles}\label{sec:styles}
 
@@ -305,6 +369,9 @@ and each end guess as the first of:
 \item a \textbf{prober}: it does not fit, ranks in the top $10\%$, and three or more
 words are left.
 \end{itemize}
+
+In the mastermind no word is fixed until the end, so a guess that fits is a closer only
+with two words left; with more, any guess in the top $10\%$ is a prober.
 
 A \emph{habit} is the behaviour with the largest share of a phase's guesses, if that
 share is at least $40\%$. A player is rated once there are ten games and ten guesses in
@@ -334,18 +401,20 @@ with the rules above, the style is read back as follows (script:
 \toprule
 policy & read as itself & end habit unread & another style\\
 \midrule
-analyst & 20 & 5 & 5\\
-maverick & 25 & 5 & 0\\
-detective & 18 & 3 & 9\\
-sweeper & 24 & 3 & 3\\
-wildcard & 16 & 8 & 6\\
+analyst & 18 & 9 & 3\\
+maverick & 21 & 9 & 0\\
+detective & 21 & 6 & 3\\
+sweeper & 22 & 6 & 2\\
+wildcard & 10 & 5 & 15\\
 gambler & 26 & 4 & 0\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 A single game has few end guesses, so its end habit is often unread; pooled over the
-games a player has (the app needs ten) the habits settle. The thresholds come from
+games a player has (the app needs ten) the habits settle. Pooled over its 30 games each
+policy is read as itself but the wildcard, which is read as the gambler: its best
+splits at the end fit the clues about as often as not. The thresholds come from
 these simulations, not from measured people, and are the first thing to revisit with
 real play.
 
@@ -369,7 +438,7 @@ the bound $\log_2 m$?
 \section{Reproducibility}\label{sec:repro}
 
 The definitions are implemented in \texttt{app/lib/logic.dart} (gain, $H$, $D$, skill,
-luck, risk, the landscape of all guesses), \texttt{app/lib/playstyle.dart} (the
+luck, risk, the landscape of all guesses), \texttt{app/lib/words.dart} (the laws), \texttt{app/lib/playstyle.dart} (the
 behaviours and styles), \texttt{app/lib/review\_plots.dart} (the plot and the waterfall)
 and \texttt{app/lib/multi\_analysis.dart} (several boards; lockdown and blind reuse the same functions with a narrowed guess set or count-based groups), and tested in
 \texttt{app/test}. The playstyle simulation is

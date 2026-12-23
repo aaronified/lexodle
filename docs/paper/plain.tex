@@ -47,6 +47,12 @@ land in a group that held a share $q$ of the chances, you \textbf{gain} $-\log_2
 holding half the chances gains one bit; one holding a quarter gains two; one holding a thousandth
 gains about ten.
 
+The words do not all have the same chance. Unless you choose another draw, and in the dailies, the
+2,500 commonest words are about equally likely, rarer ones less and less, and those past the
+3,500th hardly ever come up. A group's share is of these chances, not of the number of words.
+Places have a curve of their own, and equations and mastermind count every one the same. So does a
+game opened from a link (a daily apart), unless the link says otherwise.
+
 \textbf{Example.} Three words, equally likely, and a guess that tells apart one of them from the
 other two. Groups: one word ($q=1/3$, gain $1.58$ bits) and two words ($q=2/3$, gain $0.58$ bits).
 
@@ -77,6 +83,10 @@ the colours fell.
 
 Luck is also shown in bits: your gain less the expected gain. Here $+0.67$ bits for the single
 word, $-0.33$ for the pair. Added up over a game, this is the part of your bits that was luck.
+(The two measure from different middles, so now and then one is above zero and the other below.
+And the percentage looks only at which gain is larger, not by how much: if two words are left, one
+a hair likelier than the other, finding out which it is has luck $-50$ or $+50$, though either way
+you gain almost exactly one bit.)
 
 \section{Risk}\label{sec:risk}
 
@@ -85,8 +95,13 @@ then a lot: a gamble. Risk is the chance of gaining less than expected, minus th
 more, as a percentage of the riskiest guess there was (never below 0).
 
 In the example the chance of gaining less than $0.92$ is $2/3$ and of gaining more $1/3$, so the
-raw risk is $+33$ points. A guess with equal groups has none. Risk belongs to the guess, not to
-how it turned out, so it is the same however lucky you were.
+raw risk is $+33$ points. A guess with equal groups has none. Risk counts how often a guess falls
+short, not how much it wins when it does not: a guess that only sets a few unlikely words apart
+from all the rest is about as risky as they come, and it is expected to tell you almost nothing.
+Nor is a high risk always a poor guess. When few words are left and they are not equally likely, the
+best guess often has a high risk too: with two left, one likelier than the other, playing either has
+risk 100.
+Risk belongs to the guess, not to how it turned out, so it is the same however lucky you were.
 
 \section{Your whole game}\label{sec:game}
 
@@ -94,24 +109,32 @@ The bits you gain guess by guess add up. When you find the word you have gained 
 were to find. For a game: bits gained = bits expected (your skill) + luck. A game's picture is a
 bar for each guess racing towards the bits needed.
 
+The skill and luck shown for a game are the averages over its guesses, and its risk the average
+over the guesses that have one.
+
 \section{The last try}
 
 On the last try nothing is left to learn: only a word that fits can win. Skill is the chance your
-guess wins, against the likeliest word's. Luck is the outcome less that chance: if three words fit
-and you guess one, a win is $+67$ and a miss is $-33$.
+guess wins, against the likeliest word's. Luck is the outcome less that chance: if three words fit,
+equally likely, and you guess one, a win is $+67$ and a miss is $-33$. There is no risk on the last
+try. Nor is there with one word left: then the word has skill 100, anything else 0, and luck is 0.
 
 \section{Several words at once}
 
 In a quartet one guess serves four boards. Each board is scored on its own, and the guess's skill
 and luck are the averages over the boards that are still open, each counted by the bits it still
-has to find.
+has to find (at least one). One guess is seldom the best on all four, so even the best guess can score
+under 100. A relay race scores each guess on the board that is on. Neither has a risk.
 
 \section{The other modes}
 
 The scores are the same in the other single-word modes, equations and mastermind included (whose play the paper does not test). In \textbf{lockdown} a guess must keep
 the greens where they are, so skill is measured against the best word you were \emph{allowed},
 not the best in the whole list. In \textbf{blind} you only get two counts (letters right and in
-place, letters right elsewhere), so a group is the words that give the same two counts.
+place, letters right elsewhere), so a group is the words that give the same two counts. When the
+mastermind always keeps the most words, its replies have no chance in them, so there is no luck.
+
+A hint is not counted: the guesses after it are scored as if you had not seen it.
 
 \section{Playstyles}\label{sec:styles}
 
