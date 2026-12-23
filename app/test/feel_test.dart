@@ -375,6 +375,9 @@ void main() {
       await tester.pumpAndSettle();
       final sw = find.byKey(const ValueKey('haptics-switch'));
       expect(sw, findsOneWidget);
+      // the app's languages above it push it down the page
+      await tester.ensureVisible(sw);
+      await tester.pumpAndSettle();
       await tester.tap(sw);
       await tester.pumpAndSettle();
       expect(appState.haptics, isFalse);
