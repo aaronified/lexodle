@@ -21,7 +21,6 @@
   "achToday": "heute",
   "achYesterday": "gestern",
   "achDaysAgo": "vor {n} tagen",
-  "achPaidEarlier": "schon bezahlt",
   "achEarnedTotal": "insgesamt verdient",
   "achLexRule": "jede medaille eines erfolgs bringt lex: bronze {bronze} · silber {silver} · gold {gold} · platin {platinum}.",
   "achLexOnce": "jeder erfolg zahlt einmal am tag in jeder sprache, und nur in einem spiel ohne hinweis. deine serie bleibt so oder so erhalten.",

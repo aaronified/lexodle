@@ -21,7 +21,6 @@
   "achToday": "aujourd’hui",
   "achYesterday": "hier",
   "achDaysAgo": "il y a {n} jours",
-  "achPaidEarlier": "déjà payé",
   "achEarnedTotal": "gagné au total",
   "achLexRule": "chaque médaille d’un succès rapporte des lex : bronze {bronze} · argent {silver} · or {gold} · platine {platinum}.",
   "achLexOnce": "chaque succès paie une fois par jour dans chaque langue, et seulement dans une partie sans indice. ta série reste intacte dans les deux cas.",

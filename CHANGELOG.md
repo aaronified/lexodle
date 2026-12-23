@@ -7,6 +7,14 @@ it to the version.
 
 ## Unreleased
 
+- History shows a medal's lex as an outline chip, not "paid today"
+  A game opened again, its review and the recent medals show the diamond and
+  number without fill: nothing is being paid there.
+
+- Review: the bits gained chart explains itself
+  The sum is on short lines that no longer wrap, and a key above the chart
+  says what each mark and line means.
+
 ## 0.18.0
 
 - Keyboard: once every letter of the word is found, all the others grey

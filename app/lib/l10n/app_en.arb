@@ -62,7 +62,6 @@
       }
     }
   },
-  "achPaidEarlier": "paid earlier",
   "achEarnedTotal": "earned in total",
   "achLexRule": "earn a medal on any achievement and it pays lex: bronze {bronze} · silver {silver} · gold {gold} · platinum {platinum}.",
   "@achLexRule": {
@@ -2043,18 +2042,18 @@
     }
   },
   "gameHintWasUsed": "hint used",
-  "gamePaidToday": "{lex} lex paid today",
   "gameLexFull": "{lex} lex · balance full",
-  "@gamePaidToday": {
+  "lexNotPaidHere": "{n} lex, not paid here",
+  "@gameLexFull": {
     "placeholders": {
       "lex": {
         "type": "int"
       }
     }
   },
-  "@gameLexFull": {
+  "@lexNotPaidHere": {
     "placeholders": {
-      "lex": {
+      "n": {
         "type": "int"
       }
     }
@@ -6898,29 +6897,38 @@
   },
   "reviewLuckFormula": "luck = less − more",
   "reviewBitsGained": "bits gained",
-  "reviewSkillPlusLuck": "this guess: skill + luck",
-  "reviewGainSum": "{expected} {luck} = {gain} bits",
-  "@reviewGainSum": {
+  "reviewBitsHalves": "a bit halves the words still possible.",
+  "reviewBitsGuess": "guess {n} · {word}",
+  "@reviewBitsGuess": {
     "placeholders": {
-      "expected": {
-        "type": "String"
+      "n": {
+        "type": "int"
       },
-      "luck": {
-        "type": "String"
-      },
-      "gain": {
+      "word": {
         "type": "String"
       }
     }
   },
-  "reviewSoFar": "so far, of {needed} needed",
-  "@reviewSoFar": {
+  "reviewBitsExpected": "expected from the word",
+  "reviewBitsGot": "you got",
+  "reviewBitsTotal": "total so far",
+  "reviewBitsOfNeeded": "{far} of {needed}",
+  "@reviewBitsOfNeeded": {
     "placeholders": {
+      "far": {
+        "type": "String"
+      },
       "needed": {
         "type": "String"
       }
     }
   },
+  "reviewKeyGot": "bits you got",
+  "reviewKeyLucky": "extra from good luck",
+  "reviewKeyUnlucky": "missed through bad luck",
+  "reviewKeyBest": "what the best word could expect",
+  "reviewKeyNeeded": "reach this to find the answer",
+  "reviewBarsStart": "each bar starts where the last ended.",
   "reviewByHowCommon": "the {n} possible words, by how common",
   "@reviewByHowCommon": {
     "placeholders": {

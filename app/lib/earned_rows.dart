@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 
+import 'lex.dart' show lexValue;
+import 'lex_widgets.dart' show LexChip;
+import 'main.dart' show appState;
 import 'store.dart';
 import 'ui.dart';
 import 'l10n/tr.dart';
 
 /// The achievements a game or a piece of learning has just earned, one row each:
-/// the icon, what it is called and what it asked.
+/// the icon, what it is called and what it asked. [chips] is the lex to show on
+/// the right of a row, by achievement id (a past chip, for a game opened again).
 class EarnedRows extends StatelessWidget {
-  const EarnedRows(this.earned, {super.key});
+  const EarnedRows(this.earned, {super.key, this.chips});
   final List<Achievement> earned;
+  final Map<String, int>? chips;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +35,10 @@ class EarnedRows extends StatelessWidget {
                     style: TextStyle(color: c.primary, fontSize: 13),
                   ),
                 ),
+                if (chips?[a.id] case final n?) ...[
+                  const SizedBox(width: 8),
+                  LexChip(n, plus: true, past: true),
+                ],
               ],
             ),
           ),
@@ -39,14 +48,33 @@ class EarnedRows extends StatelessWidget {
 }
 
 /// What a game from the history earned, under its own heading; nothing when it
-/// earned nothing (or is from before that was kept).
+/// earned nothing (or is from before that was kept). With lex unlocked and no
+/// hint used, each row shows the lex it paid ([paid]), or the lex it would have
+/// paid, as a past chip; not for those in [full] (their balance was full).
 class EarnedInGame extends StatelessWidget {
-  const EarnedInGame(this.earned, {super.key});
+  const EarnedInGame(
+    this.earned, {
+    super.key,
+    this.paid = const {},
+    this.full = const {},
+    this.hinted = false,
+  });
   final List<Achievement> earned;
+  final Map<String, int> paid;
+  final Set<String> full;
+  final bool hinted;
 
   @override
   Widget build(BuildContext context) {
     if (earned.isEmpty) return const SizedBox.shrink();
+    Map<String, int>? chips;
+    if (appState.lexUnlocked && !hinted) {
+      chips = {
+        for (final a in earned)
+          if (!full.contains(a.id))
+            a.id: (paid[a.id] ?? 0) > 0 ? paid[a.id]! : lexValue(a),
+      };
+    }
     return Padding(
       key: const ValueKey('earned-in-game'),
       padding: const EdgeInsets.only(top: 14),
@@ -55,7 +83,7 @@ class EarnedInGame extends StatelessWidget {
         children: [
           Caption(tr.homeEarnedCount(earned.length)),
           const SizedBox(height: 8),
-          EarnedRows(earned),
+          EarnedRows(earned, chips: chips),
         ],
       ),
     );

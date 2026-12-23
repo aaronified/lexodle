@@ -586,7 +586,28 @@ void main() {
     expect(q, findsOneWidget);
     expect(find.byKey(const ValueKey('recent-lex-quick')), findsOneWidget);
     expect(find.byKey(const ValueKey('recent-paid-wins')), findsOneWidget);
-    expect(find.text('paid earlier'), findsOneWidget);
+    // history: every recent chip is the past (outlined) kind, not paid now
+    expect(
+      tester
+          .widget<LexChip>(find.byKey(const ValueKey('recent-lex-quick')))
+          .past,
+      isTrue,
+    );
+    // wins paid nothing today, so it shows the lex its level would pay
+    final winsLex = lexValue(achievementById('wins')!.atLevel(1));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('recent-paid-wins')),
+        matching: find.text('$winsLex'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<LexChip>(find.byKey(const ValueKey('recent-paid-wins')))
+          .past,
+      isTrue,
+    );
 
     await tester.tap(find.byKey(const ValueKey('lex-chip')));
     await tester.pump();

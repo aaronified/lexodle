@@ -21,7 +21,6 @@
   "achToday": "hoy",
   "achYesterday": "ayer",
   "achDaysAgo": "hace {n} días",
-  "achPaidEarlier": "ya pagado",
   "achEarnedTotal": "ganado en total",
   "achLexRule": "cada medalla de un logro paga lex: bronce {bronze} · plata {silver} · oro {gold} · platino {platinum}.",
   "achLexOnce": "cada logro paga una vez al día en cada idioma, y solo en una partida sin pistas. tu racha no se pierde en ningún caso.",

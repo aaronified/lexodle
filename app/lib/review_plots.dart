@@ -282,6 +282,170 @@ class GainPainter extends CustomPainter {
       old.best != best;
 }
 
+/// The stroke of the waterfall's marks and of their legend swatches.
+const bitsMarkStroke = 1.5;
+
+/// The dashed outline of a bar that luck took away: dashes of 3 along the top
+/// and bottom every 5, solid at the two ends.
+void paintDashedOutline(Canvas canvas, Rect r, Paint p) {
+  for (var dx = r.left; dx < r.right; dx += 5) {
+    canvas.drawLine(Offset(dx, r.top), Offset(min(dx + 3, r.right), r.top), p);
+    canvas.drawLine(
+      Offset(dx, r.bottom),
+      Offset(min(dx + 3, r.right), r.bottom),
+      p,
+    );
+  }
+  canvas.drawLine(r.topLeft, r.bottomLeft, p);
+  canvas.drawLine(r.topRight, r.bottomRight, p);
+}
+
+/// The thin line of where the best guess was expected to land: from [x0] to
+/// [x1] at [y], with a tick at [x1].
+void paintBestLine(Canvas canvas, double x0, double x1, double y, Paint p) {
+  canvas.drawLine(Offset(x0, y), Offset(x1, y), p);
+  canvas.drawLine(Offset(x1, y - 3), Offset(x1, y + 3), p);
+}
+
+/// The marks of the bits waterfall, as the legend names them.
+enum BitsMark { got, lucky, unlucky, best, needed }
+
+/// One mark of the bits waterfall at a small size, for the legend: a solid bar
+/// in skill's colour (got), a solid bar in luck's (lucky), a dashed outline in
+/// luck's (unlucky), the thin skill line with its tick (best), and the ink line
+/// of the bits needed.
+class BitsKeyPainter extends CustomPainter {
+  BitsKeyPainter(
+    this.mark, {
+    required this.skill,
+    required this.luck,
+    required this.ink,
+  });
+  final BitsMark mark;
+  final Color skill, luck, ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    switch (mark) {
+      case BitsMark.got:
+        canvas.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = skill);
+      case BitsMark.lucky:
+        canvas.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = luck);
+      case BitsMark.unlucky:
+        paintDashedOutline(
+          canvas,
+          Rect.fromLTWH(
+            bitsMarkStroke / 2,
+            bitsMarkStroke / 2,
+            w - bitsMarkStroke,
+            h - bitsMarkStroke,
+          ),
+          Paint()
+            ..color = luck
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = bitsMarkStroke,
+        );
+      case BitsMark.best:
+        paintBestLine(
+          canvas,
+          0,
+          w - bitsMarkStroke,
+          h / 2,
+          Paint()
+            ..color = skill
+            ..strokeWidth = bitsMarkStroke,
+        );
+      case BitsMark.needed:
+        canvas.drawLine(
+          Offset(w / 2, 0),
+          Offset(w / 2, h),
+          Paint()
+            ..color = ink
+            ..strokeWidth = bitsMarkStroke,
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(BitsKeyPainter old) =>
+      old.mark != mark ||
+      old.skill != skill ||
+      old.luck != luck ||
+      old.ink != ink;
+}
+
+/// The swatch of one [BitsMark], 22 by 12, left out of the semantics: the
+/// legend's words say what it is.
+class BitsKeySwatch extends StatelessWidget {
+  const BitsKeySwatch(this.mark, {super.key});
+  final BitsMark mark;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: 22,
+        height: 12,
+        child: CustomPaint(
+          painter: BitsKeyPainter(
+            mark,
+            skill: skillColor(c),
+            luck: luckColor(c),
+            ink: c.onSurface,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What each mark of the bits waterfall means, one to a row, each with its
+/// swatch first and its words wrapping after it.
+class BitsLegend extends StatelessWidget {
+  const BitsLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final dim = TextStyle(
+      fontSize: captionSize,
+      height: 1.4,
+      color: c.onSurface.withValues(alpha: dimAlpha),
+    );
+    final items = [
+      (BitsMark.got, tr.reviewKeyGot),
+      (BitsMark.lucky, tr.reviewKeyLucky),
+      (BitsMark.unlucky, tr.reviewKeyUnlucky),
+      (BitsMark.best, tr.reviewKeyBest),
+      (BitsMark.needed, tr.reviewKeyNeeded),
+    ];
+    return Column(
+      key: const ValueKey('bits-legend'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (mark, label) in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // the swatch sits level with the first line of its words
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: BitsKeySwatch(mark),
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Text(label, style: dim)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// One guess of the waterfall: where it starts (the bits gained so far), what it
 /// was expected to add (H, in skill's colour), what luck added or took away, and
 /// where the best guess would have been expected to land (H*, a thin line).
@@ -420,34 +584,27 @@ class WaterfallPainter extends CustomPainter {
           Paint()..color = luck,
         );
       } else if (end < exp - .005) {
-        final p = Paint()
-          ..color = luck
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5;
-        final r = Rect.fromLTRB(x(end), y, x(exp), y + h);
-        for (var dx = r.left; dx < r.right; dx += 5) {
-          canvas.drawLine(
-            Offset(dx, r.top),
-            Offset(min(dx + 3, r.right), r.top),
-            p,
-          );
-          canvas.drawLine(
-            Offset(dx, r.bottom),
-            Offset(min(dx + 3, r.right), r.bottom),
-            p,
-          );
-        }
-        canvas.drawLine(r.topLeft, r.bottomLeft, p);
-        canvas.drawLine(r.topRight, r.bottomRight, p);
+        paintDashedOutline(
+          canvas,
+          Rect.fromLTRB(x(end), y, x(exp), y + h),
+          Paint()
+            ..color = luck
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = bitsMarkStroke,
+        );
       }
       if (s.best != null) {
         final b = start + s.best!;
         final ly = y + h + 5;
-        final p = Paint()
-          ..color = skill
-          ..strokeWidth = 1.5;
-        canvas.drawLine(Offset(x(start), ly), Offset(x(b), ly), p);
-        canvas.drawLine(Offset(x(b), ly - 3), Offset(x(b), ly + 3), p);
+        paintBestLine(
+          canvas,
+          x(start),
+          x(b),
+          ly,
+          Paint()
+            ..color = skill
+            ..strokeWidth = bitsMarkStroke,
+        );
       }
       _text(
         canvas,
@@ -462,7 +619,7 @@ class WaterfallPainter extends CustomPainter {
       Offset(x(needed), bottom),
       Paint()
         ..color = ink
-        ..strokeWidth = 1.5,
+        ..strokeWidth = bitsMarkStroke,
     );
     _text(
       canvas,
