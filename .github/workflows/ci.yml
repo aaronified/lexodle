@@ -10,21 +10,29 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # release.yml runs these checks before it builds
+  workflow_call:
 
 permissions:
   contents: read
 
 # A new push to a PR cancels its older run; main's runs are never cancelled.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FLUTTER_VERSION: "3.47.9"
 
 jobs:
-  app:
+  # The tests, in four runners at once: each takes a quarter of every test file,
+  # so one long file (the layout checks in every language) does not set the time.
+  test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     defaults:
       run:
         working-directory: app
@@ -36,8 +44,17 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: dart analyze lib --no-fatal-warnings
-      - run: flutter test
+      - if: matrix.shard == 0
+        run: dart analyze lib --no-fatal-warnings
+      - run: flutter test --total-shards=4 --shard-index=${{ matrix.shard }}
+
+  # the one result to read: green only when every shard is
+  app:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }}" = success
 
   paper:
     runs-on: ubuntu-latest
