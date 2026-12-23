@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.18.2
+
 - Risk ignores gains a hair from expected, so a best guess is less often risky
   A gain within 0.05 bits of the expected one counts as neither less nor more.
   Saved games are worked out again with the new rule.
