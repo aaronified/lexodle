@@ -96,9 +96,8 @@ void main() {
       ),
     );
     // hinted: the rows add no lex, so the past total is 0
-    expect(find.text('+0'), findsNothing);
-    expect(tester.widget<LexChip>(find.byType(LexChip).first).past, isTrue);
-    expect(find.text('lex · 2 medals'), findsOneWidget);
+    expect(find.byType(LexChip), findsNothing);
+    expect(find.text('2 medals'), findsOneWidget);
   });
 
   testWidgets('nothing earned, nothing shown', (tester) async {
