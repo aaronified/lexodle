@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.18.1
+
 - The app speaks 13 more languages
   Italian, Portuguese, Dutch, Polish, Swedish, Danish, Norwegian, Turkish,
   Romanian, Czech, Indonesian, Hungarian and Catalan, chosen in settings or
