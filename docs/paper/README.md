@@ -16,7 +16,7 @@ PDFs are built from the sources with `tectonic main.tex` and `tectonic plain.tex
 - **Luck**: the chance of gaining less than you did less the chance of gaining more
   (a mid-distribution percentile), strictly between -100 and +100, mean exactly 0;
   in bits, your gain less `H`. Over a game the luck terms are martingale differences,
-  so luck is uncorrelated with skill and with itself.
+  so luck is uncorrelated with the skill of the same and earlier guesses and with itself.
 - **Risk**: the chance of gaining less than `H` less the chance of gaining more, as a
   share of the largest over the guesses scored: how far a guess leaned on a rare large
   gain. A property of the guess, not of its outcome.
