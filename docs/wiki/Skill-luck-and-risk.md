@@ -17,13 +17,15 @@ with proofs and the simulations, is in the
   playing it is 100 and anything else 0. Skill shows as dots until the best real guess has been
   found in the background. On the last try nothing is left to learn, so skill is the chance your
   guess wins as a share of the best chance any guess has: 100 for the likeliest word that fits,
-  0 for a word that cannot be the answer.
+  0 for a word that cannot be the answer. In equations a reordering of the answer wins too, so on
+  the last try the chances of an equation and its reorderings count together.
 - **luck**, from −100 to +100: the chance of gaining less than you did, less the chance of gaining
   more. 0 is the middle outcome, and over every possible answer, under the law the answer was
   drawn by, it averages exactly 0. In bits it is your gain less *H*. On the last try only a word
   that fits the clues can win, so luck is then your outcome less your chance of winning.
 - **risk**, from 0 to 100: the chance of gaining less than *H*, less the chance of gaining more,
-  as a share of the largest over every guess scored (never below 0). A risky guess usually gains
+  as a share of the largest over every guess scored (never below 0). A gain within 0.05 bits of
+  *H* counts as neither. A risky guess usually gains
   less than expected and sometimes much more. It belongs to the guess, not to how it turned out.
   With one word or one try left there is nothing to gamble on.
 - **words** before → after each guess, as in WordleBot.

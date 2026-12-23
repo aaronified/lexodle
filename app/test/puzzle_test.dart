@@ -67,6 +67,34 @@ void main() {
       expect(RegExp(r'^[0-9a-f]{16}$').hasMatch(wordHash('crane')), isTrue);
     });
 
+    test('the link carries the draw of its words; without it, equal', () {
+      for (final (draw, q) in [
+        (Draw.sigmoid, '&dr=s'),
+        (Draw.frequency, '&dr=f'),
+        (Draw.equal, ''),
+      ]) {
+        final p = Puzzle.hashed(
+          'en',
+          GameMode.classic,
+          length: 5,
+          tries: 6,
+          answers: ['crane'],
+          guesses: ['slate'],
+          draw: draw,
+        );
+        expect(
+          p.link,
+          endsWith('w=${wordHash('crane')}$q&g=slate'),
+          reason: draw.name,
+        );
+        expect(Puzzle.parse(uriOf(p))!.draw, draw);
+      }
+      final old = Puzzle.parse(
+        Uri.parse('/puzzle?l=en&m=classic&n=5&t=6&w=${wordHash('crane')}'),
+      )!;
+      expect(old.draw, Draw.equal);
+    });
+
     test('a link that is not a puzzle is not one', () {
       final h = wordHash('crane');
       Puzzle? p(String q) => Puzzle.parse(Uri.parse('/puzzle?$q'));
@@ -148,6 +176,36 @@ void main() {
       expect(appState.stats.played, 1);
       expect(appState.dailyLogOf('en'), isEmpty);
       expect(appState.unlockedCount, greaterThan(0));
+    });
+
+    testWidgets('a puzzle is scored under the draw its link names', (
+      tester,
+    ) async {
+      final bank = await english(tester);
+      for (final mode in [GameMode.classic, GameMode.quartet]) {
+        final words = [
+          for (final i in [3, 30, 300, 1000].take(mode.boards))
+            bank.answers(5)[i],
+        ];
+        await tester.pumpWidget(const SizedBox());
+        await open(
+          tester,
+          routeOf(
+            Puzzle.hashed(
+              'en',
+              mode,
+              length: 5,
+              tries: 9,
+              answers: words,
+              draw: Draw.sigmoid,
+            ),
+          ),
+        );
+        final draw = mode.multi
+            ? tester.widget<MultiGamePage>(find.byType(MultiGamePage)).draw
+            : tester.widget<GamePage>(find.byType(GamePage)).draw;
+        expect(draw, Draw.sigmoid, reason: mode.name);
+      }
     });
 
     testWidgets('the length and the tries are the link\'s', (tester) async {
@@ -292,6 +350,7 @@ void main() {
               length: 5,
               tries: 6,
               answers: [answer],
+              draw: Draw.sigmoid,
             ),
           ),
         );
@@ -321,6 +380,8 @@ void main() {
           expect(copied, isNot(contains(square)), reason: 'no squares');
         }
         final link = Uri.parse(copied!.substring(copied!.indexOf('#') + 1));
+        // and says how the word was drawn, for whoever opens it next
+        expect(Puzzle.parse(link)!.draw, Draw.sigmoid);
         expect(Puzzle.parse(uriOf(Puzzle.parse(link)!))!.answersIn(bank), [
           answer,
         ]);
@@ -330,6 +391,58 @@ void main() {
         expect(sender.id, appState.senderId);
       },
     );
+
+    testWidgets('the link of a shared quartet says how its words were drawn', (
+      tester,
+    ) async {
+      final bank = await english(tester);
+      final answers = [
+        for (final i in [3, 30, 300, 1000]) bank.answers(5)[i],
+      ];
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await open(
+        tester,
+        routeOf(
+          Puzzle.hashed(
+            'en',
+            GameMode.quartet,
+            length: 5,
+            tries: 9,
+            answers: answers,
+            draw: Draw.sigmoid,
+          ),
+        ),
+      );
+      for (final w in answers) {
+        for (final ch in w.split('')) {
+          await tester.sendKeyEvent(_key(ch), character: ch);
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.byKey(const ValueKey('share-result')));
+      await tester.tap(find.byKey(const ValueKey('share-result')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('share-copy')));
+      await tester.pump();
+      final link = Uri.parse(copied!.substring(copied!.indexOf('#') + 1));
+      expect(Puzzle.parse(link)!.draw, Draw.sigmoid);
+    });
 
     testWidgets('a game can be shared once over, not while it is played', (
       tester,

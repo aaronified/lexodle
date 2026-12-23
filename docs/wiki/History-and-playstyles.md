@@ -17,7 +17,7 @@ adds up every mode). It has:
 
 - the time of each game, beside its result in the list of games (games played before the timer have none). The time of each guess is saved with the game and shown in its review;
 - an **overall** analysis of every game, however many (games, won, skill, risk, luck, guesses
-  to win);
+  to win; a guess made with one word left is left out of the averages, except in a quartet or a relay race);
 - **how play changed**: a line each for skill, luck and risk over the last 50 days, 50 weeks (rolling
   seven-day windows ending today) or 50 months, with a gap where nothing was played. Tap
   or drag along it to pick a period and see its games, its numbers, the change on the last period

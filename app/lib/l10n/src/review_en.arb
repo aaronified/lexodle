@@ -780,7 +780,7 @@
   },
   "reviewTipPlot": "each column is one possible outcome of your guess. its width is the chance of that outcome. its height is the bits it would gain. the area under all the columns is the expected gain, H. the yellow line splits the chance in half: the middle outcome, where luck is 0.",
   "reviewTipSkill": "skill is how many bits the guess is expected to gain, averaged over all possible answers, compared with the best guess. any answer gives the same skill. H* comes from scoring every accepted word as a guess, so it is not on the plot.",
-  "reviewTipRisk": "risk is how much the guess gambles on the tail. a risky guess usually gains less than expected and sometimes much more. a gain of exactly H counts for neither side. risk is scored against the riskiest guess, as skill is against the best. D* comes from scoring every accepted word.",
+  "reviewTipRisk": "risk is how much the guess gambles on the tail. a risky guess usually gains less than expected and sometimes much more. a gain within 0.05 bits of H counts for neither side. risk is scored against the riskiest guess, as skill is against the best. D* comes from scoring every accepted word.",
   "reviewTipLuck": "the answer decides luck. your gain is outlined on the plot. luck is the chance of gaining less than you did minus the chance of gaining more, from −100% to +100%.",
   "reviewTipBits": "a game ends when the word is found. finding one among N words takes log₂ N bits, whatever you play. each guess adds its expected gain (blue, your skill), then luck (yellow adds, dashed takes away). the thin line shows where the best guess was expected to land. the last guess takes everything that is left. risk is not added: it gauges the gamble, and whether the gamble paid off is luck.",
   "reviewLineSkillN": "skill {n}: the bits this guess was expected to gain, as a share of the best guess's (100).",
@@ -809,7 +809,7 @@
     }
   },
   "reviewLineRiskNone": "risk –: nothing to gamble on, one word or one try was left.",
-  "reviewLineRisk0": "risk 0: the guess gained about the same however the clues fell.",
+  "reviewLineRisk0": "risk 0: the guess was no likelier to gain less than expected than more.",
   "reviewLineRiskN": "risk {n}: usually gains less than expected, sometimes much more; 100 is the riskiest guess.",
   "@reviewLineRiskN": {
     "placeholders": {
@@ -845,7 +845,7 @@
   },
   "reviewDrawEqual": "every word of the length equally likely",
   "reviewDrawFrequency": "each word by how common it is",
-  "reviewDrawPlacesCurve": "the best known 600 places about equally likely, then fewer and fewer, and almost none past the 1,000th",
+  "reviewDrawPlacesCurve": "the best known 500 places about equally likely, then fewer and fewer, and almost none past the 750th",
   "reviewDrawPlacesKnown": "the places read about most, a well-known one {times} times as likely as another read as much",
   "@reviewDrawPlacesKnown": {
     "placeholders": {

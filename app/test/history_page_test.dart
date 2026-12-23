@@ -55,6 +55,7 @@ void main() {
     GameMode mode = GameMode.classic,
     List<String>? answers,
     String daily = '',
+    Draw draw = Draw.frequency,
     double skill = 70,
     int version = metricsVersion,
     int? ms,
@@ -82,6 +83,7 @@ void main() {
           ),
       ],
       daily: daily,
+      draw: draw,
       ms: ms,
     );
     if (version != metricsVersion) {
@@ -292,6 +294,27 @@ void main() {
       at: ms(24),
       lang: 'fr',
       mode: GameMode.classic,
+      length: 4,
+      tries: 6,
+      pool: 500,
+      answers: [pool[10]],
+      won: true,
+      guesses: [
+        const GuessRow(game: 0, n: 0, word: 'aaaa', skill: 60, before: 50),
+        const GuessRow(game: 0, n: 1, word: 'bbbb', skill: 100, before: 1),
+      ],
+    );
+    await show(tester, h);
+    expect(find.text('skill 60'), findsOneWidget);
+  });
+
+  testWidgets('nor of a lockdown game\'s', (tester) async {
+    await load(tester);
+    final h = History();
+    h.add(
+      at: ms(24),
+      lang: 'fr',
+      mode: GameMode.lockdown,
       length: 4,
       tries: 6,
       pool: 500,
@@ -535,6 +558,7 @@ void main() {
       at: ms(24),
       guesses: [pool[1], pool[2], answer],
       won: true,
+      draw: Draw.sigmoid,
     );
     final daily = addGame(
       h,
@@ -554,6 +578,8 @@ void main() {
     expect(copied.single, contains('#/puzzle?l=fr&m=classic&n=4&t=6&w='));
     expect(copied.single, isNot(contains(answer)), reason: 'only hashed');
     expect(copied.single, isNot(contains('&g=')));
+    // and how the word was drawn, which the scores of who opens it go by
+    expect(copied.single, endsWith('&dr=s'));
 
     await tester.tap(find.byKey(ValueKey('share-${g.id}')));
     await tester.pumpAndSettle();

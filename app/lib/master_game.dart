@@ -15,6 +15,53 @@ import 'words.dart';
 /// The kinds of game how-to-master is played in.
 enum MasterKind { classic, blind, mastermind }
 
+typedef _BetAsk = ({
+  List<String> pool,
+  List<String> words,
+  Map<String, int>? weights,
+  bool blind,
+});
+
+Future<List<String>> _luckyBetsOf(_BetAsk a) =>
+    luckyBets(a.pool, a.words, weights: a.weights, blind: a.blind);
+
+/// The [k] guesses of [words] most likely to get a reply that gains more than
+/// their average (H, by more than [riskTolerance]), against the words of [pool];
+/// the larger H first among equals. None when no guess can beat its average.
+Future<List<String>> luckyBets(
+  List<String> pool,
+  Iterable<String> words, {
+  Map<String, int>? weights,
+  bool blind = false,
+  int k = 2,
+  bool Function()? cancelled,
+}) async {
+  final context = SplitContext(pool, weights, blind: blind);
+  final found = <({String word, double more, double h})>[];
+  var work = 0;
+  for (final guess in words) {
+    final s = context.stats(guess);
+    var more = 0.0;
+    for (final m in s.masses) {
+      final q = m / s.total;
+      if (bitsOf(q) > s.h + riskTolerance) more += q;
+    }
+    if (more > 0) found.add((word: guess, more: more, h: s.h));
+    // let the screen draw between stretches of work
+    work += pool.length;
+    if (work >= 100000) {
+      work = 0;
+      await Future<void>.delayed(Duration.zero);
+      if (cancelled?.call() ?? false) return const [];
+    }
+  }
+  found.sort((a, b) {
+    final c = b.more.compareTo(a.more);
+    return c != 0 ? c : b.h.compareTo(a.h);
+  });
+  return [for (final f in found.take(k)) f.word];
+}
+
 /// One guess of the game: the word, the words that fitted before it and after
 /// it, and the marks it got (counts only, greens first, in a blind game).
 class MasterRow {
@@ -261,9 +308,51 @@ class MasterGame extends ChangeNotifier {
   List<Recommendation> get bestForSkill =>
       (landscape?.top ?? const []).take(2).toList();
 
-  /// The two bets for luck: the guesses that gamble the most.
-  List<RiskPick> get betsForLuck =>
-      (landscape?.riskiest ?? const []).take(2).toList();
+  /// The two bets for luck: the guesses most likely to get a reply better than
+  /// their average. Null until [findBets] has them for the words that fit now.
+  List<String>? get betsForLuck => _betsFor == _serial ? _bets : null;
+  List<String>? _bets;
+  int? _betsFor;
+
+  /// Works out [betsForLuck], once for each position. Only asked for when they
+  /// are looked at: in the opening it is every word against every word.
+  Future<void> findBets() async {
+    final serial = _serial;
+    if (!analyse || _betsFor == serial) return;
+    _betsFor = serial;
+    _bets = null;
+    try {
+      final ask = (
+        pool: pool,
+        // (a plain list: it is copied to the other thread)
+        words: guessable.toList(),
+        weights: weights,
+        blind: blind,
+      );
+      // (the web has no other thread: compute would hold the screen still)
+      final bets = analyseOffMainThread && !kIsWeb
+          ? await compute(_luckyBetsOf, ask)
+          : await luckyBets(
+              ask.pool,
+              ask.words,
+              weights: ask.weights,
+              blind: ask.blind,
+              cancelled: () => serial != _serial,
+            );
+      if (serial != _serial) return;
+      _bets = bets;
+      notifyListeners();
+    } catch (e) {
+      appLog.w('learn', 'could not find the bets: ${e.runtimeType}');
+      if (_betsFor == serial) _betsFor = null; // asked again next time
+    }
+  }
+
+  @override
+  void dispose() {
+    _serial++; // what is still being worked out is not wanted
+    super.dispose();
+  }
 
   // ---- plots ----
 

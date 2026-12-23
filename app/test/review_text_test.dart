@@ -243,7 +243,14 @@ void main() {
         return true;
       };
       await tester.pumpWidget(
-        host(const EqualChancePlot(fitting: 3, guessAt: 1, luck: -33.3)),
+        host(
+          const EqualChancePlot(
+            fitting: 3,
+            guessAt: 1,
+            luck: -33.3,
+            winChance: 1 / 3,
+          ),
+        ),
       );
       expect(
         textOf(
@@ -266,7 +273,9 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        host(const EqualChancePlot(fitting: 3, guessAt: -1, luck: 0)),
+        host(
+          const EqualChancePlot(fitting: 3, guessAt: -1, luck: 0, winChance: 0),
+        ),
       );
       final luck = textOf(
         tester.widget<Text>(find.byKey(const ValueKey('chance-luck'))),

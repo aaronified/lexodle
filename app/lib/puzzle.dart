@@ -12,7 +12,8 @@ import 'words.dart';
 /// the page opens already played, not scored; a link from an end sheet carries them hidden, with
 /// its sender (see share_link.dart).
 ///
-/// The link is the web app's address with the puzzle in it:
+/// The link is the web app's address with the puzzle in it (and the [draw] of
+/// its words, `dr=s`, when it was not equal chances):
 /// `https://…/lexodle/#/puzzle?l=en&m=classic&n=5&t=6&w=<hash>&g=crane.slate`,
 /// or for a daily `https://…/lexodle/#/puzzle?l=en&m=classic&d=2026-12-17`.
 class Puzzle {
@@ -23,6 +24,7 @@ class Puzzle {
     required this.tries,
     required this.hashes,
     this.guesses = const [],
+    this.draw = Draw.equal,
   }) : date = '';
 
   /// The daily of [mode] in [lang] on [date].
@@ -30,7 +32,8 @@ class Puzzle {
     : length = 0,
       tries = 0,
       hashes = const [],
-      guesses = const [];
+      guesses = const [],
+      draw = Draw.equal;
 
   /// A puzzle of these [answers] (one for classic, four for the others), with
   /// the guesses made so far when they are shared too. The words go in the link
@@ -42,6 +45,7 @@ class Puzzle {
     required this.tries,
     required List<String> answers,
     this.guesses = const [],
+    this.draw = Draw.equal,
   }) : hashes = [for (final a in answers) wordHash(a)],
        date = '';
 
@@ -52,6 +56,12 @@ class Puzzle {
   final int tries;
   final List<String> hashes;
   final List<String> guesses;
+
+  /// How the words were drawn, for the scores of whoever opens the link: equal
+  /// when a link says nothing, as every link did before it said. A daily has
+  /// its own rule by its date. The link carries it as `dr=` ([DiyPuzzle]'s
+  /// letters; `d` is taken by the date here).
+  final Draw draw;
 
   /// The date of a daily (`2026-12-17`), or '' for any other puzzle.
   final String date;
@@ -64,7 +74,12 @@ class Puzzle {
       return '$puzzleBase#$puzzlePath?l=$lang&m=${mode.name}&d=$date';
     }
     final q = 'l=$lang&m=${mode.name}&n=$length&t=$tries&w=${hashes.join('.')}';
-    return '$puzzleBase#$puzzlePath?$q'
+    final dr = switch (draw) {
+      Draw.frequency => '&dr=f',
+      Draw.equal => '',
+      Draw.sigmoid => '&dr=s',
+    };
+    return '$puzzleBase#$puzzlePath?$q$dr'
         '${guesses.isEmpty ? '' : '&g=${guesses.join('.')}'}';
   }
 
@@ -108,7 +123,20 @@ class Puzzle {
       return null;
     }
     if (!_guessesOk(guesses, n, t)) return null;
-    return Puzzle(lang, m, length: n, tries: t, hashes: w, guesses: guesses);
+    return Puzzle(
+      lang,
+      m,
+      length: n,
+      tries: t,
+      hashes: w,
+      guesses: guesses,
+      // (a draw this version does not know is left out, not refused)
+      draw: switch (q['dr']) {
+        'f' => Draw.frequency,
+        's' => Draw.sigmoid,
+        _ => Draw.equal,
+      },
+    );
   }
 
   static bool _guessesOk(List<String> guesses, int length, int tries) =>

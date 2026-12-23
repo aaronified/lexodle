@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/logic.dart';
@@ -78,6 +80,52 @@ void main() {
     await tester.tap(find.text('use').first);
     await tester.pumpAndSettle();
     expect(game.typed.length, 5);
+  });
+
+  testWidgets('the bets for luck are worked out when they are looked at', (
+    tester,
+  ) async {
+    final en = (await tester.runAsync(
+      () async => WordBank.load(
+        (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+      ),
+    ))!;
+    // (a short list: its analysis is done in a few frames)
+    final words = en.answers(5).take(200).toList();
+    final bank = WordBank.custom(
+      en.language,
+      {5: words},
+      {5: List.filled(words.length, 1)},
+      curveOrigin: WordBank.defaultCurveOrigin,
+      curveWidth: WordBank.defaultCurveWidth,
+    );
+    final game = MasterGame(
+      bank: bank,
+      kind: MasterKind.classic,
+      length: 5,
+      answer: words[50],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MasterPage(bank: bank, kind: MasterKind.classic, game: game),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(game.landscape, isNotNull);
+    expect(game.betsForLuck, isNull);
+    await tester.tap(find.byKey(const ValueKey('master-luck')));
+    await tester.pumpAndSettle();
+    expect(game.betsForLuck, hasLength(2));
+    for (final w in game.betsForLuck!) {
+      expect(find.text(w), findsOneWidget);
+    }
+    expect(find.text('working out the best guesses…'), findsNothing);
+    // the next position has bets of its own
+    game.use(words[0]);
+    unawaited(game.submit());
+    await tester.pump(const Duration(seconds: 1));
+    expect(game.pool.length, lessThan(words.length));
+    expect(game.betsForLuck, isNull);
   });
 
   testWidgets('at 360x640 the enter key stays on screen after eight guesses', (

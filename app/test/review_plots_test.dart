@@ -53,6 +53,23 @@ void main() {
     });
   });
 
+  test('a blind guess is grouped by its counts, as the scores group it', () {
+    const words = ['crane', 'nacre', 'caner', 'slate', 'stale', 'least'];
+    final o = outcomesOf(words, 'crane', 'nacre', null, blind: true);
+    final scores = scoreGuess(words, 'crane', 1, blind: true);
+    var h = 0.0;
+    for (final x in o.outcomes) {
+      h += x.chance * x.gain;
+    }
+    expect(h, closeTo(scores.expectedGain, 1e-9));
+    // the anagrams differ in colour, not in the count of letters right
+    expect(
+      o.outcomes.length,
+      lessThan(outcomesOf(words, 'crane', 'nacre', null).outcomes.length),
+    );
+    expect(o.outcomes[o.landed].chance, closeTo(2 / 6, 1e-9));
+  });
+
   group('on the review screen', () {
     late WordBank bank;
     late List<String> pool, guesses, fitting;

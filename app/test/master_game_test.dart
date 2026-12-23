@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/master_game.dart';
+import 'package:lexodle/modes.dart';
 import 'package:lexodle/words.dart';
 
 Future<WordBank> _bank(WidgetTester tester) async => (await tester.runAsync(
@@ -37,6 +38,35 @@ void main() {
     await g.submit();
     expect(g.done, isTrue);
     expect(g.pool, ['about']);
+  });
+
+  testWidgets('the bets for luck are the guesses likeliest to beat average', (
+    tester,
+  ) async {
+    final bank = await _bank(tester);
+    final left = filterEligible(
+      bank.answers(5),
+      'slate',
+      evaluate('prism', 'slate'),
+    );
+    final bets = await tester.runAsync(
+      () => luckyBets(
+        left,
+        bank.guessable(5),
+        weights: bank.law(5, Draw.sigmoid),
+      ),
+    );
+    expect(bets!.first, 'dikes');
+  });
+
+  test('a guess that cannot beat its average is no bet', () async {
+    expect(await luckyBets(['about'], ['about', 'other']), isEmpty);
+    // three words told apart for certain: every reply is the average
+    const three = ['abc', 'bcd', 'cde'];
+    expect(await luckyBets(three, ['abc']), isEmpty);
+    // or a hair from it
+    const near = {'abc': 1000, 'bcd': 999, 'cde': 998};
+    expect(await luckyBets(three, ['abc'], weights: near), isEmpty);
   });
 
   testWidgets('a word that is not in the list is not played', (tester) async {

@@ -23,21 +23,26 @@ class Outcome {
 
 /// Every outcome of [guess] against [eligible] under [weights], the one that
 /// gains least first (the biggest group), and the index of the outcome that
-/// [answer] gave.
+/// [answer] gave. In a [blind] game an outcome is the two counts, as the scores
+/// group them, not the colours.
 ({List<Outcome> outcomes, int landed}) outcomesOf(
   List<String> eligible,
   String guess,
   String answer,
-  Map<String, int>? weights,
-) {
+  Map<String, int>? weights, {
+  bool blind = false,
+}) {
+  int codeOf(String target) =>
+      blind ? blindCode(target, guess) : patternCode(target, guess);
   final mass = <int, double>{};
   var total = 0.0;
   for (final w in eligible) {
     final x = weights == null ? 1.0 : max(weights[w] ?? 1, 1).toDouble();
-    mass[patternCode(w, guess)] = (mass[patternCode(w, guess)] ?? 0) + x;
+    final code = codeOf(w);
+    mass[code] = (mass[code] ?? 0) + x;
     total += x;
   }
-  final key = patternCode(answer, guess);
+  final key = codeOf(answer);
   final keys = mass.keys.toList()
     ..sort((a, b) {
       final c = mass[b]!.compareTo(mass[a]!);
@@ -67,7 +72,11 @@ class GainPlot extends StatelessWidget {
     required this.expected,
     required this.best,
     required this.word,
+    this.showLuck = true,
   });
+
+  /// False where the replies had no chance in them: no luck-0 line.
+  final bool showLuck;
   final List<Outcome> outcomes;
   final int landed;
   final double expected;
@@ -97,6 +106,7 @@ class GainPlot extends StatelessWidget {
           axis: c.outline,
           label: c.onSurface.withValues(alpha: dimAlpha),
           font: DefaultTextStyle.of(context).style.fontFamily,
+          showLuck: showLuck,
         ),
       ),
     );
@@ -119,7 +129,9 @@ class GainPainter extends CustomPainter {
     required this.axis,
     required this.label,
     required this.font,
+    this.showLuck = true,
   });
+  final bool showLuck;
   final List<Outcome> outcomes;
   final int landed;
   final double expected;
@@ -170,9 +182,9 @@ class GainPainter extends CustomPainter {
       final o = outcomes[i];
       final cw = o.chance * w;
       final r = Rect.fromLTRB(x, y(o.gain), x + max(cw - .4, .3), top + h);
-      final color = o.gain > expected + 1e-9
+      final color = o.gain > expected + riskTolerance
           ? more
-          : o.gain < expected - 1e-9
+          : o.gain < expected - riskTolerance
           ? less
           : even;
       canvas.drawRect(r, Paint()..color = color);
@@ -210,21 +222,23 @@ class GainPainter extends CustomPainter {
     dashed(expected, 5, 3, skill);
     if (best != null) dashed(best!, 1.5, 2.5, skill);
     // luck 0: the middle of the chance
-    final mid = left + w / 2;
-    canvas.drawLine(
-      Offset(mid, top),
-      Offset(mid, top + h),
-      Paint()
-        ..color = luck
-        ..strokeWidth = 1.5,
-    );
-    _text(
-      canvas,
-      tr.reviewPlotLuckZero,
-      Offset(mid - 4, top),
-      color: luck,
-      align: TextAlign.right,
-    );
+    if (showLuck) {
+      final mid = left + w / 2;
+      canvas.drawLine(
+        Offset(mid, top),
+        Offset(mid, top + h),
+        Paint()
+          ..color = luck
+          ..strokeWidth = 1.5,
+      );
+      _text(
+        canvas,
+        tr.reviewPlotLuckZero,
+        Offset(mid - 4, top),
+        color: luck,
+        align: TextAlign.right,
+      );
+    }
     final hLabel =
         'H ${expected.toStringAsFixed(2)}'
         '${best == null ? '' : ' · H* ${best!.toStringAsFixed(2)}'}';
@@ -404,7 +418,10 @@ class BitsKeySwatch extends StatelessWidget {
 /// What each mark of the bits waterfall means, one to a row, each with its
 /// swatch first and its words wrapping after it.
 class BitsLegend extends StatelessWidget {
-  const BitsLegend({super.key, this.theirName});
+  const BitsLegend({super.key, this.theirName, this.showLuck = true});
+
+  /// False where the replies had no chance in them: no lucky or unlucky keys.
+  final bool showLuck;
 
   /// The friend whose game this is, when it is not the player's own.
   final String? theirName;
@@ -422,8 +439,8 @@ class BitsLegend extends StatelessWidget {
         BitsMark.got,
         theirName == null ? tr.reviewKeyGot : tr.reviewKeyGotTheirs(theirName!),
       ),
-      (BitsMark.lucky, tr.reviewKeyLucky),
-      (BitsMark.unlucky, tr.reviewKeyUnlucky),
+      if (showLuck) (BitsMark.lucky, tr.reviewKeyLucky),
+      if (showLuck) (BitsMark.unlucky, tr.reviewKeyUnlucky),
       (BitsMark.best, tr.reviewKeyBest),
       (BitsMark.needed, tr.reviewKeyNeeded),
     ];
@@ -650,9 +667,14 @@ class EqualChancePlot extends StatelessWidget {
     required this.fitting,
     required this.guessAt,
     required this.luck,
+    required this.winChance,
     this.chances,
     this.theirName,
+    this.showLuck = true,
   });
+
+  /// False where the replies had no chance in them: no luck line.
+  final bool showLuck;
 
   /// The friend whose guess this is, when it is not the player's own.
   final String? theirName;
@@ -669,6 +691,10 @@ class EqualChancePlot extends StatelessWidget {
   /// The luck of the last try: its chance, not a pool.
   final double luck;
 
+  /// The chance the guess had of winning, which the luck is worked out from (an
+  /// equation's reorderings count with it).
+  final double winChance;
+
   static const _listed = 40;
 
   String _wasOne(String luck, String n, String chance) => theirName == null
@@ -679,11 +705,7 @@ class EqualChancePlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final ch = chances;
-    final chance = fitting == 0
-        ? 0.0
-        : ch == null
-        ? 100 / fitting
-        : (guessAt >= 0 && guessAt < ch.length ? ch[guessAt] * 100 : 0.0);
+    final chance = winChance * 100;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -711,21 +733,24 @@ class EqualChancePlot extends StatelessWidget {
           style: const TextStyle(fontSize: 13, height: 1.4),
         ),
         const SizedBox(height: 6),
-        metricLine(
-          context,
-          guessAt >= 0
-              ? _wasOne(
-                  signedLuck(luck),
-                  _n(fitting),
-                  chance < 10 ? chance.toStringAsFixed(1) : '${chance.round()}',
-                )
-              : theirName == null
-              ? tr.reviewLuckNoFit
-              : tr.reviewLuckNoFitTheirs(theirName!),
-          'luck',
-          key: const ValueKey('chance-luck'),
-          style: const TextStyle(fontSize: 13, height: 1.4),
-        ),
+        if (showLuck)
+          metricLine(
+            context,
+            guessAt >= 0
+                ? _wasOne(
+                    signedLuck(luck),
+                    _n(fitting),
+                    chance < 10
+                        ? chance.toStringAsFixed(1)
+                        : '${chance.round()}',
+                  )
+                : theirName == null
+                ? tr.reviewLuckNoFit
+                : tr.reviewLuckNoFitTheirs(theirName!),
+            'luck',
+            key: const ValueKey('chance-luck'),
+            style: const TextStyle(fontSize: 13, height: 1.4),
+          ),
         reviewLink(WikiPage.skillLuckRisk, label: tr.reviewHowSkillLuckRisk),
       ],
     );

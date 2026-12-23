@@ -50,8 +50,9 @@ gains about ten.
 The words do not all have the same chance. Unless you choose another draw, and in the dailies, the
 2,500 commonest words are about equally likely, rarer ones less and less, and those past the
 3,500th hardly ever come up. A group's share is of these chances, not of the number of words.
-Places have a curve of their own, and equations and mastermind count every one the same. So does a
-game opened from a link (a daily apart), unless the link says otherwise.
+Places have a curve of their own, and equations and mastermind count every one the same. A game
+opened from a link (a daily apart) is scored by the draw the link names, and counts every word the
+same if it names none.
 
 \textbf{Example.} Three words, equally likely, and a guess that tells apart one of them from the
 other two. Groups: one word ($q=1/3$, gain $1.58$ bits) and two words ($q=2/3$, gain $0.58$ bits).
@@ -92,14 +93,15 @@ you gain almost exactly one bit.)
 
 Some guesses gain about the same whatever the colours. Others usually gain a little and now and
 then a lot: a gamble. Risk is the chance of gaining less than expected, minus the chance of gaining
-more, as a percentage of the riskiest guess there was (never below 0).
+more, as a percentage of the riskiest guess there was (never below 0). A gain within $0.05$ bits
+of the expected one counts as neither.
 
 In the example the chance of gaining less than $0.92$ is $2/3$ and of gaining more $1/3$, so the
 raw risk is $+33$ points. A guess with equal groups has none. Risk counts how often a guess falls
 short, not how much it wins when it does not: a guess that only sets a few unlikely words apart
 from all the rest is about as risky as they come, and it is expected to tell you almost nothing.
 Nor is a high risk always a poor guess. When few words are left and they are not equally likely, the
-best guess often has a high risk too: with two left, one likelier than the other, playing either has
+best guess can have a high risk too: with two left, one of them 55 chances in 100, playing either has
 risk 100.
 Risk belongs to the guess, not to how it turned out, so it is the same however lucky you were.
 
@@ -110,7 +112,8 @@ were to find. For a game: bits gained = bits expected (your skill) + luck. A gam
 bar for each guess racing towards the bits needed.
 
 The skill and luck shown for a game are the averages over its guesses, and its risk the average
-over the guesses that have one.
+over the guesses that have one. The averages in the history leave out a guess made with one word
+left (except in a quartet or relay race).
 
 \section{The last try}
 
@@ -118,6 +121,10 @@ On the last try nothing is left to learn: only a word that fits can win. Skill i
 guess wins, against the likeliest word's. Luck is the outcome less that chance: if three words fit,
 equally likely, and you guess one, a win is $+67$ and a miss is $-33$. There is no risk on the last
 try. Nor is there with one word left: then the word has skill 100, anything else 0, and luck is 0.
+
+In equations a reordering of the answer wins too, so on the last try the chances of an equation and
+its reorderings count together: if the four left are reorderings of one another, each is certain to
+win.
 
 \section{Several words at once}
 

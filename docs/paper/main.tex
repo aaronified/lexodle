@@ -196,9 +196,10 @@ luck left, and its skill may well depend on it.
 answer was drawn by the curve, the mean would no longer be zero. The app scores every
 game under the law it was drawn by: a daily under the curve (before 30 October 2026,
 under equal chances over the 3,000 commonest words), any other game under the draw the
-player chose. The exception is a game opened from a link that is no daily, which is
-scored under equal chances unless the link names a law: when the word was drawn by the
-curve in the game of the player who sent it, the luck averages a little above zero.
+player chose. A game opened from a link that is no daily is scored under the law the link
+names, and under equal chances if it names none: a link names the curve or the
+chances by frequency, and one made by an earlier version names neither, so that the luck
+of a word drawn by the curve then averages a little above zero.
 Where the draw has more to it than the law, the mean is zero only approximately: the words of a quartet or a
 relay race are drawn so that they seldom share a letter or have one twice, the daily of
 one word repeats none of its last 90 days, and a made puzzle has a word someone chose.
@@ -211,8 +212,9 @@ and now and then a lot. Risk is the second kind.
 
 \begin{definition}
 The \emph{raw risk} of $g$ is
-$D(g)=\Prob(\Gain<H)-\Prob(\Gain>H)\in(-1,1)$: the chance of gaining less than
-expected less the chance of gaining more. Let $D^*$ be the largest $D$ over the real
+$D(g)=\Prob(\Gain<H-\tau)-\Prob(\Gain>H+\tau)\in(-1,1)$: the chance of gaining less than
+expected less the chance of gaining more, where a gain within $\tau=0.05$ bits of $H$
+counts as neither. Let $D^*$ be the largest $D$ over the real
 guesses scored. The \emph{risk} of $g$ is $100\max(0,D(g))/D^*$, and $0$ if
 $D^*\le0$.
 \end{definition}
@@ -228,10 +230,11 @@ to, not how much it gains when it does not.
 
 Nor is a high risk always a poor split. Take a guess that tells every word left apart. With
 equal chances it has $D=0$. When the words are not equally likely the commoner ones gain
-less than $H$ and the rarer ones more, by however little, and $D$ is usually above $0$. With
-two words left of different weights, both have $D=D^*$ and so the risk $100$. Under the
-curve, then, with eight words left or fewer the guess of the largest $H$ usually has a risk
-near $100$, where under equal chances it has $0$.
+less than $H$ and the rarer ones more. The tolerance $\tau$ leaves out the smallest of
+these differences: without it, words of nearly equal chances would make the best guess the
+riskiest of all. Words further apart still count: with two words left, one holding $55\%$
+of the chances, both have $D=D^*$ and so the risk $100$, and with few words left under the
+curve the guess of the largest $H$ can still have a high risk.
 
 Risk is a property of the guess, not of the outcome, so it is known before the feedback
 and does not move with luck. It is shown beside luck in the review: the chevrons by the risk are the luck of the outcome (one from $10$, two
@@ -264,6 +267,7 @@ bits needed.
 
 The skill and the luck of a whole game, shown when it ends, are the plain means over its
 guesses, and its risk the mean over the guesses that have one (Section~\ref{sec:last}).
+The means in the history leave out a guess of a single board made with one word left.
 
 \section{The last try}\label{sec:last}
 
@@ -282,8 +286,8 @@ Draw one column for each possible outcome of the guess, as wide as its chance $q
 as tall as its gain $\Gain_j$, the outcome that gains least on the left. The area under
 the columns is $H$; a dashed line at the mean height marks $H$, a dotted one the best
 guess's $H^*$ (skill is the first over the second). The columns taller than the mean are
-the right tail a risky guess gambles on: the width of the shorter ones less theirs is
-$D$. A line splits the width in half, and an outcome centred on it has luck $0$. The
+the right tail a risky guess gambles on: the width of the shorter ones less theirs, leaving
+out any within $\tau$ of the mean, is $D$. A line splits the width in half, and an outcome centred on it has luck $0$. The
 column landed in is outlined: the distance of its centre from the line, as a share of
 half the width, is its luck (columns of the same height count as one). Skill, risk and
 luck are then read from one picture (R4).
@@ -315,9 +319,8 @@ against the best guess the player was allowed.
 
 \paragraph{Blind.} The feedback is two counts, the letters right and in place and the
 letters right elsewhere, with no tile colours. A group is the set of words that give the
-same pair of counts, and every score above is taken over those groups. (The plot of
-Section~\ref{sec:plot} is still drawn over the colour patterns in a blind game, so the
-area it shows is not the $H$ that is scored.) Greens whose places are unknown are not
+same pair of counts, and every score above, with the plot of Section~\ref{sec:plot}, is
+taken over those groups. Greens whose places are unknown are not
 counted as known greens when the phase of a guess is read.
 
 \paragraph{Geography and made puzzles.} The words of the geography are places, with
@@ -330,9 +333,11 @@ above under that law.
 
 \paragraph{Equations and mastermind.} The equations (the tiles are digits and signs) are
 scored and reviewed like words, with the same measures. An equation that is the answer
-with only its sums or products reordered wins too, which the scores leave out: with
-\texttt{3+4*5=23} and its three reorderings left on the last try, each is scored as
-having a chance $c=1/4$, though it is certain to win. In the mastermind each guess is
+with only its sums or products reordered wins too, and on the last try the scores count
+this: the chance $c$ of a guess that could be the answer is that of all its reorderings
+together, and skill is its share of the largest such chance. With \texttt{3+4*5=23} and its
+three reorderings left, each has $c=1$. Before the last try reorderings are still counted as
+separate words. In the mastermind each guess is
 scored against the words still possible, and the review is against the word the game
 settled on, which fits every reply it gave. A reply is that of one of the words still
 possible, each as likely, so its luck is that of Section~\ref{sec:luck}; in the variant
@@ -405,7 +410,7 @@ analyst & 18 & 9 & 3\\
 maverick & 21 & 9 & 0\\
 detective & 21 & 6 & 3\\
 sweeper & 22 & 6 & 2\\
-wildcard & 10 & 5 & 15\\
+wildcard & 10 & 6 & 14\\
 gambler & 26 & 4 & 0\\
 \bottomrule
 \end{tabular}

@@ -921,10 +921,10 @@ class _GameTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final rows = appState.history.guessesOf(game.id);
-    // a classic guess with one word left has no skill to speak of
+    // a single-board guess with one word left has no skill to speak of
     final scored = [
       for (final r in rows)
-        if (!game.isClassic || r.before > 1) r.skill,
+        if (game.mode.multi || r.before > 1) r.skill,
     ];
     final skill = scored.isEmpty
         ? '–'
@@ -1062,6 +1062,7 @@ class _GameTile extends StatelessWidget {
                         length: game.length,
                         tries: game.tries,
                         answers: game.answers,
+                        draw: game.draw,
                         guesses: withGuesses
                             ? [for (final r in rows) r.word]
                             : const [],

@@ -7,6 +7,30 @@ it to the version.
 
 ## Unreleased
 
+- Risk ignores gains a hair from expected, so a best guess is less often risky
+  A gain within 0.05 bits of the expected one counts as neither less nor more.
+  Saved games are worked out again with the new rule.
+
+- Equations: the last try counts reorderings that would win too
+  Skill, luck and the solver's last pick now use the chance of the guess and all
+  its reorderings.
+
+- History averages skip guesses made with one word left in all one-board modes
+
+- Review: the blind gain plot groups replies by the two counts, as the scores do
+
+- Review: a miss with one word left shows skill 0, not 100
+
+- Mastermind that keeps the most words: the review no longer shows luck
+  Its replies have no chance in them.
+
+- Learn: best bets for luck are the likeliest to beat their average reply
+
+- A shared puzzle is scored by the same draw as the sender's game
+  Links made before this count every word as equally likely.
+
+- Help text on risk 0 and the odds of places now matches what the app does
+
 ## 0.18.1
 
 - The app speaks 13 more languages
