@@ -82,6 +82,7 @@ class GamePage extends StatefulWidget {
     this.draw,
     this.diy,
     this.theirs,
+    this.theirName,
     this.played,
   });
 
@@ -89,6 +90,10 @@ class GamePage extends StatefulWidget {
   /// their link: the strip to show under the bar. Nothing of that game is
   /// yours, so it has no time, medals, share or comparison.
   final PreferredSizeWidget? theirs;
+
+  /// The friend whose game this is (with [theirs]): their name, which the
+  /// review of their guesses speaks by. Null for the player's own game.
+  final String? theirName;
 
   /// Set when a game finished on this phone is played back from its history
   /// row (see played_page.dart): its time and medals are the row's.
@@ -2323,10 +2328,14 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     analysis: List.of(_analysis),
     luckless: largest,
     ms: over && _timed ? _ms : null,
-    stepMs: [for (var i = 0; i < guesses.length; i++) _stepMs(i)],
+    // (a friend's guesses were replayed, not played: no step has a time)
+    stepMs: widget.theirs != null
+        ? const []
+        : [for (var i = 0; i < guesses.length; i++) _stepMs(i)],
     unscored:
         widget.played?.unscored ??
         (widget.theirs == null && widget.practice && !widget.past),
+    theirName: widget.theirs == null ? null : widget.theirName,
   );
 
   /// Whether the game over panel says how the game was played: from the step
@@ -2392,6 +2401,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         replay: sender.guesses,
         replayColours: sender.colours,
         theirs: strip,
+        theirName: sender.shown,
       ),
     );
   }
@@ -2552,8 +2562,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   Widget _summary(ColorScheme c) {
     if (!_showSummary) return const SizedBox();
     double avg(Iterable<double> v) => v.reduce((a, b) => a + b) / v.length;
-    // (no review of a friend's game: its text speaks to the player)
-    final full = appState.allModesOpen && widget.theirs == null;
+    // a friend's game has its review too, named for them (see _record)
+    final name = widget.theirs == null ? null : widget.theirName;
+    final full =
+        appState.allModesOpen && (widget.theirs == null || name != null);
     final risk = gameTraits(metrics).risk;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2566,6 +2578,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           luck: largest ? null : luckText(avg(metrics.map((m) => m.luck))),
           risk: risk == null ? '–' : risk.round().toString(),
           explain: full,
+          theirName: name,
         ),
         // share joins review under the scores (#284)
         if (full || _shareButton() != null)
@@ -2577,12 +2590,15 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                 ?_shareButton(),
                 if (full && _shareButton() != null) const SizedBox(width: 8),
                 if (full)
-                  _smallButton(
-                    tr.gameReview,
-                    () => Navigator.pushNamed(
-                      context,
-                      Routes.review,
-                      arguments: _record(),
+                  Flexible(
+                    child: _smallButton(
+                      name == null ? tr.gameReview : tr.reviewTheirButton(name),
+                      () => Navigator.pushNamed(
+                        context,
+                        Routes.review,
+                        arguments: _record(),
+                      ),
+                      oneLine: name != null,
                     ),
                   ),
               ],
@@ -2607,13 +2623,20 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
   }
 
-  Widget _smallButton(String label, VoidCallback onPressed) => OutlinedButton(
+  /// [oneLine]: a long label (a friend's name) is cut short, not wrapped.
+  Widget _smallButton(
+    String label,
+    VoidCallback onPressed, {
+    bool oneLine = false,
+  }) => OutlinedButton(
     style: OutlinedButton.styleFrom(
       minimumSize: const Size(0, 36),
       padding: const EdgeInsets.symmetric(horizontal: 14),
     ),
     onPressed: onPressed,
-    child: Text(label),
+    child: oneLine
+        ? Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)
+        : Text(label),
   );
 
   Widget _overPanel(ColorScheme c) {

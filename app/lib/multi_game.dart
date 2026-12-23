@@ -75,6 +75,7 @@ class MultiGamePage extends StatefulWidget {
     this.draw,
     this.diy,
     this.theirs,
+    this.theirName,
     this.played,
   });
 
@@ -82,6 +83,10 @@ class MultiGamePage extends StatefulWidget {
   /// their link: the strip to show under the bar. Nothing of that game is
   /// yours, so it has no time, medals, share or comparison.
   final PreferredSizeWidget? theirs;
+
+  /// The friend whose game this is (with [theirs]): their name, which the
+  /// review of their guesses speaks by. Null for the player's own game.
+  final String? theirName;
 
   /// Set when a game finished on this phone is played back from its history
   /// row (see played_page.dart): its time and medals are the row's.
@@ -1217,10 +1222,14 @@ class _MultiGamePageState extends State<MultiGamePage>
     kind: drawKindOf(draw, daily: _daily?.date ?? ''),
     daily: _daily != null && _daily.date.isNotEmpty,
     ms: _over && _timed ? _ms : null,
-    stepMs: [for (var i = 0; i < game.steps.length; i++) _stepMs(i)],
+    // (a friend's guesses were replayed, not played: no step has a time)
+    stepMs: widget.theirs != null
+        ? const []
+        : [for (var i = 0; i < game.steps.length; i++) _stepMs(i)],
     unscored:
         widget.played?.unscored ??
         (widget.theirs == null && widget.practice && !widget.past),
+    theirName: widget.theirs == null ? null : widget.theirName,
   );
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
@@ -2063,6 +2072,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         draw: draw,
         replay: sender.guesses,
         theirs: strip,
+        theirName: sender.shown,
       ),
     );
   }
@@ -2200,16 +2210,23 @@ class _MultiGamePageState extends State<MultiGamePage>
     }
   }
 
-  Widget _smallButton(String label, VoidCallback onPressed, {Key? key}) =>
-      OutlinedButton(
-        key: key,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 36),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-        ),
-        onPressed: onPressed,
-        child: Text(label),
-      );
+  /// [oneLine]: a long label (a friend's name) is cut short, not wrapped.
+  Widget _smallButton(
+    String label,
+    VoidCallback onPressed, {
+    Key? key,
+    bool oneLine = false,
+  }) => OutlinedButton(
+    key: key,
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+    ),
+    onPressed: onPressed,
+    child: oneLine
+        ? Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)
+        : Text(label),
+  );
 
   /// The share button of the end sheet, when the game can be shared.
   Widget? _shareButton() => _shareLink == null
@@ -2224,8 +2241,10 @@ class _MultiGamePageState extends State<MultiGamePage>
     if (!_showSummary) return const SizedBox();
     double avg(double Function(MultiStep s) f) =>
         game.steps.map(f).reduce((a, b) => a + b) / game.steps.length;
-    // (no review of a friend's game: its text speaks to the player)
-    final full = appState.allModesOpen && widget.theirs == null;
+    // a friend's game has its review too, named for them (see _record)
+    final name = widget.theirs == null ? null : widget.theirName;
+    final full =
+        appState.allModesOpen && (widget.theirs == null || name != null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2235,6 +2254,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               : '…',
           luck: luckText(avg((s) => s.luck)),
           explain: full,
+          theirName: name,
         ),
         // share joins review under the scores (#284)
         if (full || _shareButton() != null)
@@ -2246,12 +2266,15 @@ class _MultiGamePageState extends State<MultiGamePage>
                 ?_shareButton(),
                 if (full && _shareButton() != null) const SizedBox(width: 8),
                 if (full)
-                  _smallButton(
-                    tr.gameReview,
-                    () => Navigator.pushNamed(
-                      context,
-                      Routes.review,
-                      arguments: _record(),
+                  Flexible(
+                    child: _smallButton(
+                      name == null ? tr.gameReview : tr.reviewTheirButton(name),
+                      () => Navigator.pushNamed(
+                        context,
+                        Routes.review,
+                        arguments: _record(),
+                      ),
+                      oneLine: name != null,
                     ),
                   ),
               ],

@@ -16,16 +16,27 @@ class MeasureHelp {
   final String where;
 }
 
-Map<String, MeasureHelp> get measureHelp => {
+Map<String, MeasureHelp> get measureHelp => measureHelpFor(null);
+
+/// The same, for the review of a friend's game [theirName]: only the lines that
+/// speak of the game's guesses name them; the definitions stay the same.
+Map<String, MeasureHelp> measureHelpFor(String? theirName) => {
   'skill': MeasureHelp(tr.reviewSkillIntro, tr.reviewSkillExample, [
     tr.reviewSkillFormula,
     'H = Σ q(o) · log₂(N ÷ s(o)),   q(o) = s(o) ÷ N',
   ], tr.reviewSkillWhere),
-  'luck': MeasureHelp(tr.reviewLuckIntro, tr.reviewLuckExample, [
-    tr.reviewLuckF1,
-    '−100 ≤ luck ≤ 100'.replaceFirst('luck', tr.gameLuck),
-    tr.reviewLuckF3,
-  ], tr.reviewLuckWhere),
+  'luck': MeasureHelp(
+    tr.reviewLuckIntro,
+    tr.reviewLuckExample,
+    [
+      tr.reviewLuckF1,
+      '−100 ≤ luck ≤ 100'.replaceFirst('luck', tr.gameLuck),
+      tr.reviewLuckF3,
+    ],
+    theirName == null
+        ? tr.reviewLuckWhere
+        : tr.reviewLuckWhereTheirs(theirName),
+  ),
   'risk': MeasureHelp(tr.reviewRiskIntro, tr.reviewRiskExample, [
     'D = max{ 0, P(G < H) − P(G > H) }',
     tr.reviewRiskF2,
@@ -39,16 +50,25 @@ Map<String, MeasureHelp> get measureHelp => {
 
 /// What each score stands for, in one plain line: the game over panel and the
 /// first run's lex and hints step say it the same way.
-Map<String, String> get measureLines => {
-  'skill': tr.reviewLineSkill,
-  'luck': tr.reviewLineLuck,
-  'risk': tr.reviewLineRisk,
-};
+Map<String, String> get measureLines => measureLinesFor(null);
+
+/// The same lines for a friend's game [theirName] (see [measureHelpFor]).
+Map<String, String> measureLinesFor(String? theirName) => theirName == null
+    ? {
+        'skill': tr.reviewLineSkill,
+        'luck': tr.reviewLineLuck,
+        'risk': tr.reviewLineRisk,
+      }
+    : {
+        'skill': tr.reviewLineSkillTheirs(theirName),
+        'luck': tr.reviewLineLuckTheirs(theirName),
+        'risk': tr.reviewLineRiskTheirs(theirName),
+      };
 
 /// The dialog a pill opens: the idea, a worked example and the maths.
-void showMeasureHelp(BuildContext context, String which) {
+void showMeasureHelp(BuildContext context, String which, {String? theirName}) {
   final c = Theme.of(context).colorScheme;
-  final h = measureHelp[which]!;
+  final h = measureHelpFor(theirName)[which]!;
   const body = TextStyle(fontSize: 13, height: 1.5);
   final mono = TextStyle(
     fontSize: captionSize,
@@ -109,11 +129,15 @@ class MeasureBasics extends StatelessWidget {
     this.luck,
     this.risk,
     this.explain = false,
+    this.theirName,
   });
   final String skill;
   final String? luck;
   final String? risk;
   final bool explain;
+
+  /// The friend whose game this is, when it is not the player's own.
+  final String? theirName;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +145,9 @@ class MeasureBasics extends StatelessWidget {
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     Widget row(String which, String value, String line) => InkWell(
       key: ValueKey('measure-$which'),
-      onTap: explain ? () => showMeasureHelp(context, which) : null,
+      onTap: explain
+          ? () => showMeasureHelp(context, which, theirName: theirName)
+          : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
@@ -150,12 +176,13 @@ class MeasureBasics extends StatelessWidget {
         ),
       ),
     );
+    final lines = measureLinesFor(theirName);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        row('skill', skill, measureLines['skill']!),
-        if (luck != null) row('luck', luck!, measureLines['luck']!),
-        if (risk != null) row('risk', risk!, measureLines['risk']!),
+        row('skill', skill, lines['skill']!),
+        if (luck != null) row('luck', luck!, lines['luck']!),
+        if (risk != null) row('risk', risk!, lines['risk']!),
       ],
     );
   }
@@ -282,10 +309,21 @@ class MeasureBlock extends StatelessWidget {
 }
 
 /// The info-dot texts of the blocks, from the mockup.
-Map<String, String> get blockTips => {
-  'plot': tr.reviewTipPlot,
-  'skill': tr.reviewTipSkill,
-  'risk': tr.reviewTipRisk,
-  'luck': tr.reviewTipLuck,
-  'bits': tr.reviewTipBits,
-};
+Map<String, String> get blockTips => blockTipsFor(null);
+
+/// The same texts for a friend's game [theirName] (see [measureHelpFor]).
+Map<String, String> blockTipsFor(String? theirName) => theirName == null
+    ? {
+        'plot': tr.reviewTipPlot,
+        'skill': tr.reviewTipSkill,
+        'risk': tr.reviewTipRisk,
+        'luck': tr.reviewTipLuck,
+        'bits': tr.reviewTipBits,
+      }
+    : {
+        'plot': tr.reviewTipPlotTheirs(theirName),
+        'skill': tr.reviewTipSkill,
+        'risk': tr.reviewTipRisk,
+        'luck': tr.reviewTipLuckTheirs(theirName),
+        'bits': tr.reviewTipBitsTheirs(theirName),
+      };

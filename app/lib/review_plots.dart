@@ -404,7 +404,10 @@ class BitsKeySwatch extends StatelessWidget {
 /// What each mark of the bits waterfall means, one to a row, each with its
 /// swatch first and its words wrapping after it.
 class BitsLegend extends StatelessWidget {
-  const BitsLegend({super.key});
+  const BitsLegend({super.key, this.theirName});
+
+  /// The friend whose game this is, when it is not the player's own.
+  final String? theirName;
 
   @override
   Widget build(BuildContext context) {
@@ -415,7 +418,10 @@ class BitsLegend extends StatelessWidget {
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     final items = [
-      (BitsMark.got, tr.reviewKeyGot),
+      (
+        BitsMark.got,
+        theirName == null ? tr.reviewKeyGot : tr.reviewKeyGotTheirs(theirName!),
+      ),
       (BitsMark.lucky, tr.reviewKeyLucky),
       (BitsMark.unlucky, tr.reviewKeyUnlucky),
       (BitsMark.best, tr.reviewKeyBest),
@@ -645,7 +651,11 @@ class EqualChancePlot extends StatelessWidget {
     required this.guessAt,
     required this.luck,
     this.chances,
+    this.theirName,
   });
+
+  /// The friend whose guess this is, when it is not the player's own.
+  final String? theirName;
 
   /// How many words fit the clues, and where the guess is among them (-1 if
   /// it does not fit).
@@ -660,6 +670,10 @@ class EqualChancePlot extends StatelessWidget {
   final double luck;
 
   static const _listed = 40;
+
+  String _wasOne(String luck, String n, String chance) => theirName == null
+      ? tr.reviewLuckWasOne(luck, n, chance)
+      : tr.reviewLuckWasOneTheirs(luck, n, chance, theirName!);
 
   @override
   Widget build(BuildContext context) {
@@ -700,12 +714,14 @@ class EqualChancePlot extends StatelessWidget {
         metricLine(
           context,
           guessAt >= 0
-              ? tr.reviewLuckWasOne(
+              ? _wasOne(
                   signedLuck(luck),
                   _n(fitting),
                   chance < 10 ? chance.toStringAsFixed(1) : '${chance.round()}',
                 )
-              : tr.reviewLuckNoFit,
+              : theirName == null
+              ? tr.reviewLuckNoFit
+              : tr.reviewLuckNoFitTheirs(theirName!),
           'luck',
           key: const ValueKey('chance-luck'),
           style: const TextStyle(fontSize: 13, height: 1.4),

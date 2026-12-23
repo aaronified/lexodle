@@ -60,6 +60,17 @@ enum Behaviour {
   };
 
   /// What it is, in a line.
+  /// [what] for the guess of a friend, named [theirName] (see the review).
+  String whatOf(String? theirName) => theirName == null
+      ? what
+      : switch (this) {
+          gambler => tr.reviewWhatGamblerTheirs(theirName),
+          maximiser => tr.reviewWhatMaximiserTheirs(theirName),
+          eliminator => tr.reviewWhatEliminatorTheirs(theirName),
+          closer => tr.reviewWhatCloserTheirs(theirName),
+          prober => tr.reviewWhatProberTheirs(theirName),
+        };
+
   String get what => switch (this) {
     gambler => tr.homeWhatGambler,
     maximiser => tr.homeWhatMaximiser,

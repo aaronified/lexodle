@@ -7902,6 +7902,216 @@
       }
     }
   },
+  "reviewTheirButton": "{name}’s review",
+  "@reviewTheirButton": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTheirGuess": "{n, select, first{{name}’s first guess} second{{name}’s second guess} third{{name}’s third guess} fourth{{name}’s fourth guess} fifth{{name}’s fifth guess} sixth{{name}’s sixth guess} seventh{{name}’s seventh guess} eighth{{name}’s eighth guess} ninth{{name}’s ninth guess} tenth{{name}’s tenth guess} eleventh{{name}’s eleventh guess} other{{name}’s twelfth guess}}",
+  "@reviewTheirGuess": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTheirGuessHead": "{name}’s guess",
+  "@reviewTheirGuessHead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTheirGuessBoards": "{name}’s guess · boards",
+  "@reviewTheirGuessBoards": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewBitsGotTheirs": "{name} got",
+  "@reviewBitsGotTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewKeyGotTheirs": "bits {name} got",
+  "@reviewKeyGotTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLegendGuessTheirs": "{name}’s guess",
+  "@reviewLegendGuessTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTipGuessTheirs": "{word} · {name}’s guess",
+  "@reviewTipGuessTheirs": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMcLuckyTheirs": "{name} got lucky: the clues were kind.",
+  "@reviewMcLuckyTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLuckWasOneTheirs": "luck {luck}: {name}’s guess was one of the {n} words that fit, a {chance}% chance.",
+  "@reviewLuckWasOneTheirs": {
+    "placeholders": {
+      "luck": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      },
+      "chance": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLuckNoFitTheirs": "luck 0: {name}’s guess did not fit the clues, so it had no chance.",
+  "@reviewLuckNoFitTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLuckWhereTheirs": "G the gain of the outcome the unknown answer will give · g the gain {name} got · ε luck in bits, which averages 0 over all answers",
+  "@reviewLuckWhereTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLineSkillTheirs": "how close {name}’s guesses were to the best possible",
+  "@reviewLineSkillTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLineLuckTheirs": "how much the answer helped or hurt {name}",
+  "@reviewLineLuckTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewLineRiskTheirs": "how often {name} gambled instead of playing safe",
+  "@reviewLineRiskTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTipPlotTheirs": "each column is one possible outcome of {name}’s guess. its width is the chance of that outcome. its height is the bits it would gain. the area under all the columns is the expected gain, H. the yellow line splits the chance in half: the middle outcome, where luck is 0.",
+  "@reviewTipPlotTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTipLuckTheirs": "the answer decides luck. {name}’s gain is outlined on the plot. luck is the chance of gaining less than {name} did minus the chance of gaining more, from −100% to +100%.",
+  "@reviewTipLuckTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTipBitsTheirs": "a game ends when the word is found. finding one among N words takes log₂ N bits, whatever {name} plays. each guess adds its expected gain (blue, {name}’s skill), then luck (yellow adds, dashed takes away). the thin line shows where the best guess was expected to land. the last guess takes everything that is left. risk is not added: it gauges the gamble, and whether the gamble paid off is luck.",
+  "@reviewTipBitsTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewRoundTitleTheirs": "{name}’s review · {mode}",
+  "@reviewRoundTitleTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhatGamblerTheirs": "{name} gambled on the tail: usually less than expected, sometimes much more",
+  "@reviewWhatGamblerTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhatMaximiserTheirs": "{name} played one of the best splits",
+  "@reviewWhatMaximiserTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhatEliminatorTheirs": "{name} used fresh letters to clear the board",
+  "@reviewWhatEliminatorTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhatCloserTheirs": "{name} went for the word",
+  "@reviewWhatCloserTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewWhatProberTheirs": "{name} spent a guess to split the last words",
+  "@reviewWhatProberTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "settingsTitle": "settings",
   "settingsLook": "look",
   "settingsPlay": "play",
