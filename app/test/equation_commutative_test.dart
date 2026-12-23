@@ -34,6 +34,42 @@ void main() {
     });
   });
 
+  group('the chance of winning on the last try', () {
+    test('reorderings the app accepts count towards it', () {
+      const left = ['3+4*5=23', '4*5+3=23', '5*4+3=23', '3+5*4=23'];
+      final m = scoreGuess(
+        left,
+        left.first,
+        1,
+        finalTry: true,
+        solved: true,
+        triesLeft: 1,
+      );
+      expect(m.winChance, 1);
+      expect(m.skill, 100);
+      expect(m.luck, 0);
+    });
+
+    test('the best chance is that of the largest set of reorderings', () {
+      const left = ['3+4*5=23', '4*5+3=23', '6*92=552'];
+      final m = scoreGuess(left, '6*92=552', 1, finalTry: true, triesLeft: 1);
+      expect(m.winChance, closeTo(1 / 3, 1e-9));
+      expect(m.skill, closeTo(50, 1e-9));
+      expect(m.luck, closeTo(-100 / 3, 1e-9));
+      // a guess that is not among them cannot win
+      final out = scoreGuess(left, '92*6=552', 1, finalTry: true, triesLeft: 1);
+      expect(out.winChance, 0);
+      expect(out.skill, 0);
+    });
+  });
+
+  test('the solver\'s last try is of the largest set of reorderings', () async {
+    const left = ['6*92=552', '3+4*5=23', '4*5+3=23'];
+    final r = (await recommendWithin(left, left, 1))!;
+    expect(r.word, '3+4*5=23');
+    expect(r.winChance, closeTo(2 / 3, 1e-9));
+  });
+
   group('the answer once a guess is made', () {
     List<Mark> clue(String answer, String g) => evaluate(answer, g);
 

@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'equations.dart' show commutativeForm;
+
 /// Ported from lexodle.py: GameWindow.evaluate_guess, choose_word and
 /// filter_word_list. Behaviour is the same, with one deliberate change:
 /// the eligible-word filter keeps a word only if scoring the guess against it
@@ -117,6 +119,12 @@ bool _same(List<Mark> a, List<Mark> b) {
   return true;
 }
 
+/// Gains this close to the expected gain H, in bits, are neither less nor more
+/// than expected, for risk. With few words left and weights a little apart, the
+/// words told apart from one another gain H give or take thousandths of a bit,
+/// which would otherwise make the best guess the riskiest of all.
+const riskTolerance = 0.05;
+
 /// Bits in a chance: the information of an event that has chance [q].
 double bitsOf(double q) => q <= 0 ? 0 : -log(q) / ln2;
 
@@ -136,8 +144,9 @@ double bitsOf(double q) => q <= 0 ? 0 : -log(q) / ln2;
 ///   nothing. Until H* is known the skill is provisional (H* taken as the
 ///   finest split, every word alone), and [ready] is false;
 /// * risk is how much the guess gambles on the tail: the chance of gaining less
-///   than H less the chance of gaining more, at least 0, as a share of the same
-///   number for the riskiest guess (D*). A risky guess usually gains less than
+///   than H less the chance of gaining more (a gain within [riskTolerance] of H
+///   counts as neither), at least 0, as a share of the same number for the
+///   riskiest guess (D*). A risky guess usually gains less than
 ///   expected and now and then much more. It belongs to the guess, not to the
 ///   result;
 /// * luck, from -100 to +100, is the chance of gaining less than you did less
@@ -206,7 +215,8 @@ class GuessMetrics {
 
   /// The chance it was the answer, given the clues: its share of the weight of
   /// the words still possible (the same law the skill and luck use), or 1 in n
-  /// when they are equally likely. 0 for a guess that cannot be the answer.
+  /// when they are equally likely. 0 for a guess that cannot be the answer. On
+  /// the last try an equation's reorderings count with it.
   final double winChance;
 
   /// The tries left, this one included (0 when not known).
@@ -370,7 +380,8 @@ class SplitStats {
   /// H, the expected gain in bits: the Shannon entropy of the chances.
   final double h;
 
-  /// The chance of gaining less than H less that of gaining more, in percent.
+  /// The chance of gaining less than H less that of gaining more, in percent
+  /// (see [riskTolerance]).
   final double d;
 
   /// How many groups, and how many words in the biggest.
@@ -521,9 +532,9 @@ class SplitContext {
     var less = 0.0, more = 0.0;
     for (final m in masses) {
       final gain = log(total / m) / ln2;
-      if (gain < h - 1e-9) {
+      if (gain < h - riskTolerance) {
         less += m;
-      } else if (gain > h + 1e-9) {
+      } else if (gain > h + riskTolerance) {
         more += m;
       }
     }
@@ -557,6 +568,23 @@ SplitStats splitStats(
   answer: answer,
 );
 
+/// The weight each of the words still possible, [fit], wins with on the last
+/// try: its own ([weightOf]), or for an equation that of all its reorderings
+/// among them, any of which the game takes for the answer (see
+/// [settledEquation]).
+int Function(String) lastTryWeights(
+  List<String> fit,
+  int Function(String) weightOf,
+) {
+  if (fit.isEmpty || !fit.first.contains('=')) return weightOf;
+  final form = {for (final w in fit) w: commutativeForm(w) ?? w};
+  final mass = <String, int>{};
+  for (final w in fit) {
+    mass[form[w]!] = (mass[form[w]!] ?? 0) + weightOf(w);
+  }
+  return (w) => mass[form[w]] ?? weightOf(w);
+}
+
 /// Scores a guess made when [eligibleBefore] words were possible, leaving
 /// [after]. Skill is measured against [best] (H*, the largest expected gain any
 /// real guess has) when it is known; without it the skill is provisional (H*
@@ -566,7 +594,8 @@ SplitStats splitStats(
 /// clues can win, so luck is no longer about the pool you landed in but about
 /// the pick itself: the outcome (1 if [solved], else 0) less the chance of that
 /// outcome, which is 1 in n if the guess is one of the n possible words and 0
-/// if it cannot be the answer, in percent. Three possible words give +67 for
+/// if it cannot be the answer, in percent (an equation's reorderings count as
+/// one with it). Three possible words give +67 for
 /// the right one and -33 for a wrong one; two give +50 and -50. A guess that
 /// cannot win has no chance to be lucky about, so its luck is 0 (the loss is in
 /// its skill), which keeps the luck of every guess at mean zero. The skill of a
@@ -599,12 +628,21 @@ GuessMetrics scoreGuess(
   final possible = eligibleBefore.contains(guess);
   int weightOf(String w) => weights == null ? 1 : max(weights[w] ?? 1, 1);
   final st = splitStats(eligibleBefore, guess, weights, blind: blind);
-  final winChance = possible && st.total > 0 ? weightOf(guess) / st.total : 0.0;
+  // An equation that could be the answer also wins when the answer is one of its
+  // reorderings, so on the last try those count towards its chance.
+  final winWeight = finalTry
+      ? lastTryWeights(eligibleBefore, weightOf)
+      : weightOf;
+  final winChance = possible && st.total > 0
+      ? winWeight(guess) / st.total
+      : 0.0;
   // With one word left a guess cannot split anything; it is either that word
   // (100) or a wasted turn (0).
   var topWeight = 0;
-  for (final w in eligibleBefore) {
-    topWeight = max(topWeight, weightOf(w));
+  if (finalTry) {
+    for (final w in eligibleBefore) {
+      topWeight = max(topWeight, winWeight(w));
+    }
   }
   var landedMass = after.toDouble();
   if (weights != null && afterWords != null) {
@@ -618,7 +656,7 @@ GuessMetrics scoreGuess(
       : n == 1
       ? (eligibleBefore.first == guess ? 100.0 : 0.0)
       : finalTry
-      ? (possible ? weightOf(guess) / topWeight * 100 : 0.0)
+      ? (possible ? winWeight(guess) / topWeight * 100 : 0.0)
       : skillOf(st.h, hstar);
   final luck = finalTry && n > 0
       ? ((solved ? 1.0 : 0.0) - winChance) * 100
@@ -1008,7 +1046,9 @@ abstract class OpeningDisk {
   void write(String key, Uint8List bytes);
 }
 
-const _openingMagic = 0x314f584c; // 'LXO1'
+// 'LXO2'. Bump it when the gain or risk maths changes: kept files with the old
+// number are then worked out again.
+const _openingMagic = 0x324f584c;
 
 /// The gain (0 to 16 bits) and risk (-100 to 100) of each guess as two 16-bit
 /// numbers, rounded down, so a kept value is never above the real one.
@@ -1145,9 +1185,9 @@ Future<Recommendation?> recommend(
 /// (its own chance of being the answer, plus the chance that the likeliest word
 /// of the group the answer falls in is it; with every word as likely as the
 /// next, that is the guess with the most groups). With one, the likeliest word
-/// that fits: only a word that can be the answer can win, so nothing else is
-/// worth a try. [weights] is how common each word is, to weigh the chances;
-/// without it they are equal.
+/// that fits (an equation's reorderings count with it): only a word that can be
+/// the answer can win, so nothing else is worth a try. [weights] is how common
+/// each word is, to weigh the chances; without it they are equal.
 Future<Recommendation?> recommendWithin(
   List<String> eligible,
   Iterable<String> candidates,
@@ -1164,16 +1204,17 @@ Future<Recommendation?> recommendWithin(
     total += weightOf(w);
   }
   if (triesLeft <= 1) {
+    final winWeight = lastTryWeights(eligible, weightOf);
     var pick = eligible.first;
     for (final w in eligible) {
-      if (weightOf(w) > weightOf(pick)) pick = w;
+      if (winWeight(w) > winWeight(pick)) pick = w;
     }
     return Recommendation(
       pick,
       0,
       _expectedPool(eligible, pick, weights),
       true,
-      winChance: weightOf(pick) / total,
+      winChance: winWeight(pick) / total,
     );
   }
   final possible = eligible.toSet();

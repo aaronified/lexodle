@@ -1,5 +1,6 @@
 const {all,ans}=require('./words.js');
 const log2=Math.log2;
+const TAU=0.05; // riskTolerance in app/lib/logic.dart
 const W=all.map(x=>x[0]), FREQ=new Map(all.map(x=>[x[0],x[1]]));
 const code=w=>Uint8Array.from([...w].map(c=>c.charCodeAt(0)-97));
 const GC=W.map(code), AC=ans.map(code);
@@ -23,7 +24,7 @@ function evalAll(pool){
     let H=0, sizes=[];
     for(let c=0;c<243;c++){ const s=counts[c]; if(s){ sizes.push(s); H+=s/n*log2(n/s);} }
     let less=0,more=0;
-    for(const s of sizes){ const gn=log2(n/s); if(gn<H-1e-9) less+=s; else if(gn>H+1e-9) more+=s; }
+    for(const s of sizes){ const gn=log2(n/s); if(gn<H-TAU) less+=s; else if(gn>H+TAU) more+=s; }
     res[gi]={gi,H,D:(less-more)/n*100,sizes};
   }
   let Hs=0,Ds=0; for(const r of res){ if(r.H>Hs)Hs=r.H; if(r.D>Ds)Ds=r.D; }

@@ -168,8 +168,9 @@ String? equationProblem(String s) {
 /// The left of [eq] with its terms and factors put in no order: each term is
 /// its sign with the factors multiplied and the factors divided by, each kept
 /// as a sorted list. Two equations with the same form differ only by what is
-/// commutative (`6*92=552` and `92*6=552`, `3+4*5=23` and `4*5+3=23`).
-String? _commutativeForm(String eq) {
+/// commutative (`6*92=552` and `92*6=552`, `3+4*5=23` and `4*5+3=23`). Null
+/// for what is not an equation.
+String? commutativeForm(String eq) {
   final sides = eq.split('=');
   if (sides.length != 2) return null;
   final tokens = RegExp(r'\d+|[-+*/]').allMatches(sides[0]).map((m) => m[0]!);
@@ -206,8 +207,8 @@ String? _commutativeForm(String eq) {
 /// order).
 bool commutativeVariant(String a, String b) {
   if (a == b) return false;
-  final fa = _commutativeForm(a);
-  return fa != null && fa == _commutativeForm(b);
+  final fa = commutativeForm(a);
+  return fa != null && fa == commutativeForm(b);
 }
 
 /// The answer of an equations game once [guess] is made: [guess] itself when it

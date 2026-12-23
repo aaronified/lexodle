@@ -168,7 +168,9 @@ keep tens of megabytes of old copies:
 
 - `openings/<key>.bin`: the gain and risk of every first guess, in the app's own cache format and
   under the key the app looks it up by (a hash of the words, the guesses and the weights, so a
-  changed word list simply misses and is worked out on the device).
+  changed word list simply misses and is worked out on the device). A change of the gain or risk
+  maths changes the number the files start with (`_openingMagic`): the published ones are then
+  misses too, until the workflow is run again.
 - `trees/<key>.json`: the best first guess and the best second guesses after each of the 12
   likeliest replies to it, each as `[word, skill, words left on average, 1 if it could be the answer]`.
 - `manifest.json`: every file with its list, length, draw, size, and the total per list.

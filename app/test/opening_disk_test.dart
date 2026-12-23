@@ -58,6 +58,19 @@ void main() {
     expect(land.luckiest, isNotEmpty);
   });
 
+  test('a file of the older risk maths is a miss', () async {
+    final a = _words(2100, 7);
+    final disk = _Mem();
+    await analyseGuesses(a, a, disk: disk);
+    final key = disk.files.keys.single;
+    // (the number files of that time start with, as the app writes it)
+    ByteData.sublistView(disk.files[key]!).setUint32(0, 0x314f584c);
+    // another position, so this one is no longer held in memory
+    await analyseGuesses(_words(2100, 8), _words(2100, 8), disk: disk);
+    final land = await analyseGuesses(a, a, answer: a[0], disk: disk);
+    expect(land.partial, isFalse);
+  });
+
   test('the disk keeps to its cap, deleting the oldest first', () {
     final dir = Directory.systemTemp.createTempSync('lexodle-cap');
     addTearDown(() => dir.deleteSync(recursive: true));

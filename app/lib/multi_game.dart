@@ -178,8 +178,8 @@ class _MultiGamePageState extends State<MultiGamePage>
       _daily != null && _daily.date.isNotEmpty && dailyUsesCurve(_daily.date);
 
   /// How the answers are drawn, and so the chances their scores are worked out
-  /// under: the setting, the curve for a daily, and equal chances for the old
-  /// daily and for a puzzle from a link.
+  /// under: the setting, the curve for a daily, equal chances for the old
+  /// daily, and for a puzzle from a link the draw the link names.
   late final Draw draw = widget.draw != null
       ? widget.draw!
       : _daily == null
@@ -2152,6 +2152,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       length: length,
       tries: tries,
       answers: [for (final b in game.boards) b.answer],
+      draw: draw,
     ).link;
   }
 

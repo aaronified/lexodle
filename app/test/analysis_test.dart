@@ -121,6 +121,18 @@ void main() {
       },
     );
 
+    test('it is left out in every single-board mode', () {
+      for (final mode in [GameMode.blind, GameMode.lockdown]) {
+        final h = History();
+        play(h, today, mode: mode, skill: 40, luck: 60, before: 40);
+        play(h, today, mode: mode, skill: 100, luck: 0, before: 1);
+        final s = summarise(h, h.games);
+        expect(s.scored, 3, reason: mode.name);
+        expect(s.skill, 40, reason: mode.name);
+        expect(s.luck, 60, reason: mode.name);
+      }
+    });
+
     test('a quartet counts every step, and has no risk', () {
       final h = History();
       play(h, today, mode: GameMode.quartet, skill: 60, luck: 10, guesses: 4);

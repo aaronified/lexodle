@@ -251,13 +251,23 @@ class _ReviewPageState extends State<ReviewPage> {
       final finalTry = _isFinalTry(i);
       if (finalTry) {
         final fits = r.befores[i];
-        final shares = _chances(fits);
+        final win = lastTryWeights(fits, (w) => max(r.weights?[w] ?? 1, 1));
+        final total = fits.fold<int>(
+          0,
+          (a, w) => a + max(r.weights?[w] ?? 1, 1),
+        );
+        // the likeliest to win first, the more common first among equals
+        final order = List.generate(fits.length, (k) => k)
+          ..sort((a, b) {
+            final c = win(fits[b]).compareTo(win(fits[a]));
+            return c != 0 ? c : a.compareTo(b);
+          });
         setState(
           () => picks[i] = [
-            for (var k = 0; k < fits.length && k < _listed; k++)
+            for (final k in order.take(_listed))
               Recommendation(
                 fits[k],
-                shares[k] * 100,
+                win(fits[k]) / total * 100,
                 fits.length.toDouble(),
                 true,
               ),
@@ -865,8 +875,10 @@ class _ReviewPageState extends State<ReviewPage> {
           fitting: before.length,
           guessAt: before.indexOf(m.guess),
           luck: m.luck,
+          winChance: m.winChance,
           chances: r.weights == null ? null : _chances(before),
           theirName: r.theirName,
+          showLuck: !r.luckless,
         ),
         const SizedBox(height: 18),
       ];
@@ -874,7 +886,7 @@ class _ReviewPageState extends State<ReviewPage> {
     final land = landscapes[step];
     final o = _outcomes.putIfAbsent(
       step,
-      () => outcomesOf(before, m.guess, r.answer, r.weights),
+      () => outcomesOf(before, m.guess, r.answer, r.weights, blind: r.blind),
     );
     return [
       GainPlot(
@@ -884,6 +896,7 @@ class _ReviewPageState extends State<ReviewPage> {
         expected: m.expectedGain,
         best: land?.bestGain,
         word: m.guess,
+        showLuck: !r.luckless,
       ),
       const SizedBox(height: 18),
     ];
@@ -923,7 +936,7 @@ class _ReviewPageState extends State<ReviewPage> {
             which: 'skill',
             tip: _tips['skill']!,
             rows: const [],
-            result: (tr.reviewSkillOneWord, '100'),
+            result: (tr.reviewSkillOneWord, '${m.skill.round()}'),
             note: skillNote,
           ),
         ),
@@ -936,16 +949,17 @@ class _ReviewPageState extends State<ReviewPage> {
             result: (tr.reviewRiskOneOutcome, '–'),
           ),
         ),
-        gap(
-          MeasureBlock(
-            title: tr.gameLuck,
-            which: 'luck',
-            tip: _tips['luck']!,
-            rows: const [],
-            result: (tr.reviewLuckOneOutcome, '0%'),
-            note: luckNote,
+        if (!r.luckless)
+          gap(
+            MeasureBlock(
+              title: tr.gameLuck,
+              which: 'luck',
+              tip: _tips['luck']!,
+              rows: const [],
+              result: (tr.reviewLuckOneOutcome, '0%'),
+              note: luckNote,
+            ),
           ),
-        ),
       ];
     }
     if (_isFinalTry(step)) {
@@ -960,29 +974,32 @@ class _ReviewPageState extends State<ReviewPage> {
             note: skillNote,
           ),
         ),
-        gap(
-          MeasureBlock(
-            title: tr.gameLuck,
-            which: 'luck',
-            tip: _tips['luck']!,
-            rows: const [],
-            result: (tr.reviewLuckOutcomeFormula, luckText(m.luck)),
-            note: luckNote,
+        if (!r.luckless)
+          gap(
+            MeasureBlock(
+              title: tr.gameLuck,
+              which: 'luck',
+              tip: _tips['luck']!,
+              rows: const [],
+              result: (tr.reviewLuckOutcomeFormula, luckText(m.luck)),
+              note: luckNote,
+            ),
           ),
-        ),
       ];
     }
     final o = _outcomes
         .putIfAbsent(
           step,
-          () => outcomesOf(before, m.guess, r.answer, r.weights),
+          () =>
+              outcomesOf(before, m.guess, r.answer, r.weights, blind: r.blind),
         )
         .outcomes;
     double share(bool Function(double gain) test) =>
         o.fold<double>(0, (a, x) => a + (test(x.gain) ? x.chance : 0)) * 100;
     final h = m.expectedGain;
-    final lessH = share((g) => g < h - 1e-9),
-        moreH = share((g) => g > h + 1e-9);
+    // (a gain within the tolerance is neither, as in D)
+    final lessH = share((g) => g < h - riskTolerance),
+        moreH = share((g) => g > h + riskTolerance);
     final lessG = share((g) => g < m.gain - 1e-9);
     final moreG = share((g) => g > m.gain + 1e-9);
     final d = max(0.0, m.rawRisk);
@@ -1039,6 +1056,9 @@ class _ReviewPageState extends State<ReviewPage> {
           ],
           result: noRisk
               ? (tr.reviewRiskNothing, '–')
+              // no guess gambles here: 0 of 0 is not a sum to show
+              : land != null && land.bestRisk <= 0
+              ? (tr.reviewRiskNothing, f1(m.risk!))
               : (
                   tr.reviewRiskFormula(f1(d), f1(land?.bestRisk ?? 0)),
                   f1(m.risk!),
@@ -1046,19 +1066,20 @@ class _ReviewPageState extends State<ReviewPage> {
           note: noRisk ? null : side,
         ),
       ),
-      gap(
-        MeasureBlock(
-          title: tr.gameLuck,
-          which: 'luck',
-          tip: _tips['luck']!,
-          rows: [
-            (tr.reviewChanceLessBits(f2(m.gain)), pc(lessG)),
-            (tr.reviewChanceMoreBits(f2(m.gain)), pc(moreG)),
-          ],
-          result: (tr.reviewLuckFormula, luckText(m.luck)),
-          note: luckNote,
+      if (!r.luckless)
+        gap(
+          MeasureBlock(
+            title: tr.gameLuck,
+            which: 'luck',
+            tip: _tips['luck']!,
+            rows: [
+              (tr.reviewChanceLessBits(f2(m.gain)), pc(lessG)),
+              (tr.reviewChanceMoreBits(f2(m.gain)), pc(moreG)),
+            ],
+            result: (tr.reviewLuckFormula, luckText(m.luck)),
+            note: luckNote,
+          ),
         ),
-      ),
     ];
   }
 
@@ -1068,7 +1089,8 @@ class _ReviewPageState extends State<ReviewPage> {
       for (var i = 0; i < r.guesses.length; i++)
         WaterfallStep(
           r.guesses[i],
-          metric(i).expectedGain,
+          // (no luck: the whole bar is what the guess got)
+          r.luckless ? metric(i).gain : metric(i).expectedGain,
           metric(i).gain,
           landscapes[i]?.bestGain,
         ),
@@ -1103,7 +1125,7 @@ class _ReviewPageState extends State<ReviewPage> {
           ],
           rows: [
             (tr.reviewBitsExpected, f2(m.expectedGain)),
-            (tr.gameLuck, sg(lucky)),
+            if (!r.luckless) (tr.gameLuck, sg(lucky)),
           ],
           result: (
             r.theirName == null
@@ -1118,7 +1140,7 @@ class _ReviewPageState extends State<ReviewPage> {
               tr.reviewBitsOfNeeded(f2(far), f2(_needed)),
             ),
             const SizedBox(height: 8),
-            BitsLegend(theirName: r.theirName),
+            BitsLegend(theirName: r.theirName, showLuck: !r.luckless),
             const SizedBox(height: 8),
             Text(
               tr.reviewBarsStart,
@@ -1305,13 +1327,15 @@ class _ReviewPageState extends State<ReviewPage> {
                     ),
               ]),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: column(tr.reviewLuckiest, 'luck', [
-                if (land != null)
-                  for (final p in land.luckiest) (p.word, signedLuck(p.luck)),
-              ]),
-            ),
+            if (!r.luckless) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: column(tr.reviewLuckiest, 'luck', [
+                  if (land != null)
+                    for (final p in land.luckiest) (p.word, signedLuck(p.luck)),
+                ]),
+              ),
+            ],
           ],
         ),
         reviewLink(WikiPage.solverAndLearn, label: tr.reviewHowPicks),

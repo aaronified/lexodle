@@ -79,8 +79,9 @@ A quartet or a relay race gives skill and luck (no risk) and the try each board 
 a hint is said after the result and on the try it came before.
 
 The link is the sync: nothing goes through a server. A daily goes by its date (`d=`), as everyone
-has the same one; any other game by its words, hashed (`w=`), with the length and the tries; a
-made puzzle by its own link. On top, it carries the sender's name (`by=`, when given), a short id
+has the same one; any other game by its words, hashed (`w=`), with the length, the tries and how the
+words were drawn (`dr=s` by the curve, `dr=f` by frequency, left out when equally likely), which it is
+scored by; a made puzzle by its own link. On top, it carries the sender's name (`by=`, when given), a short id
 made once per install (`id=`), the avatar colour (`c=`) and the guesses (`r=`, disguised so a chat
 does not show the answer). The app finds a hashed word by hashing the words of that length in the
 language until one matches; a hash is a disguise, not a secret.

@@ -47,9 +47,9 @@ class PlayStats {
   bool get isEmpty => games == 0;
 }
 
-/// Adds up [games] of [h]. A guess with one word left is left out of a classic
-/// game's means (nothing to choose, nothing to score); in a quartet or relay race
-/// every step counts, since its skill and luck are means over its boards.
+/// Adds up [games] of [h]. A guess with one word left is left out of a
+/// single-board game's means (nothing to choose, nothing to score); in a quartet
+/// or relay race every step counts, since its skill and luck are means over its boards.
 PlayStats summarise(History h, Iterable<GameRow> games) {
   var n = 0, won = 0, classic = 0, stale = 0;
   var scored = 0, riskN = 0, wonN = 0;
@@ -68,7 +68,7 @@ PlayStats summarise(History h, Iterable<GameRow> games) {
       continue;
     }
     for (final r in rows) {
-      if (g.isClassic && r.before <= 1) continue;
+      if (!g.mode.multi && r.before <= 1) continue;
       skill += r.skill;
       luck += r.luck;
       scored++;

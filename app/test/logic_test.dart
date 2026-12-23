@@ -543,6 +543,32 @@ void main() {
       expect(scoreGuess(tail, 'zzzz', 1).rawRisk, greaterThan(0));
     });
 
+    test('gains a hair from the expected one are neither less nor more', () {
+      // two words about as common: telling them apart is no gamble
+      const two = ['crane', 'crate'];
+      const near = {'crane': 1000, 'crate': 999};
+      expect(scoreGuess(two, 'crane', 1, weights: near).rawRisk, 0);
+      // one far more common than the other still is
+      const far = {'crane': 1000, 'crate': 500};
+      expect(scoreGuess(two, 'crane', 1, weights: far).rawRisk, greaterThan(0));
+    });
+
+    test('with near equal weights the best guess is not risky', () async {
+      const two = ['crane', 'crate'];
+      const near = {'crane': 1000, 'crate': 999};
+      final land = await analyseGuesses(two, words, weights: near);
+      expect(land.bestRisk, 0);
+      expect(land.riskiest, isEmpty);
+      final m = scoreGuess(
+        two,
+        land.top.first.word,
+        1,
+        triesLeft: 5,
+        weights: near,
+      ).withLandscape(land);
+      expect(m.risk, 0);
+    });
+
     test('risk is a share of the riskiest guess, 0 to 100', () async {
       final land = await analyseGuesses(words, words);
       expect(land.bestRisk, greaterThan(0));

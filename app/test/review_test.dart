@@ -3,10 +3,15 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/equations.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/review.dart';
+import 'package:lexodle/review_maths.dart';
+import 'package:lexodle/review_plots.dart';
 import 'package:lexodle/words.dart';
+
+import 'support/text_of.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -413,5 +418,190 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('row-2')));
     await tester.pump();
     expect(offset(), at, reason: 'a tap on a row does not scroll to the top');
+  });
+
+  Future<void> review(
+    WidgetTester tester, {
+    required List<String> Function(List<String> pool) before,
+    bool luckless = false,
+  }) async {
+    await tester.binding.setSurfaceSize(const Size(420, 5000));
+    final bank = (await tester.runAsync(
+      () async => WordBank.load(
+        (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+      ),
+    ))!;
+    final pool = before(bank.answers(5));
+    final marks = evaluate('prism', 'crane');
+    final after = filterEligible(pool, 'crane', marks);
+    var m = scoreGuess(pool, 'crane', after.length);
+    if (luckless) m = m.withoutLuck();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: ReviewPage(
+          record: GameRecord(
+            bank: bank,
+            length: 5,
+            poolSize: 500,
+            answer: 'prism',
+            guesses: const ['crane'],
+            marks: [marks],
+            metrics: [m],
+            befores: [pool],
+            finalEligible: after,
+            won: false,
+            luckless: luckless,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 10));
+  }
+
+  MeasureBlock block(WidgetTester tester, String which) =>
+      tester.widget<MeasureBlock>(
+        find.byWidgetPredicate((w) => w is MeasureBlock && w.which == which),
+      );
+
+  testWidgets('a miss with one word left shows the score it got', (
+    tester,
+  ) async {
+    await review(tester, before: (_) => ['prism']);
+    expect(block(tester, 'skill').result!.$2, '0');
+  });
+
+  testWidgets('a review with no luck in the replies prints none', (
+    tester,
+  ) async {
+    await review(
+      tester,
+      before: (p) => [...p.take(200), 'prism'],
+      luckless: true,
+    );
+    expect(
+      find.byWidgetPredicate((w) => w is MeasureBlock && w.which == 'luck'),
+      findsNothing,
+    );
+    expect(
+      block(tester, 'bits').rows.map((r) => r.$1),
+      isNot(contains('luck')),
+    );
+    expect(find.text('extra from good luck'), findsNothing);
+    expect(find.text('missed through bad luck'), findsNothing);
+    expect(find.text('luckiest'), findsNothing);
+    expect(tester.widget<GainPlot>(find.byType(GainPlot)).showLuck, isFalse);
+  });
+
+  Future<void> show(WidgetTester tester, GameRecord record) async {
+    await tester.binding.setSurfaceSize(const Size(420, 5000));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        home: ReviewPage(record: record),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 10));
+  }
+
+  testWidgets('gains a hair from the expected one are on neither side', (
+    tester,
+  ) async {
+    final bank = (await tester.runAsync(
+      () async => WordBank.load(
+        (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+      ),
+    ))!;
+    const two = ['crane', 'crate'];
+    const near = {'crane': 1000, 'crate': 999};
+    final marks = evaluate('crate', 'crane');
+    await show(
+      tester,
+      GameRecord(
+        bank: bank,
+        length: 5,
+        poolSize: 500,
+        answer: 'crate',
+        guesses: const ['crane'],
+        marks: [marks],
+        metrics: [
+          scoreGuess(
+            two,
+            'crane',
+            1,
+            weights: near,
+            afterWords: const ['crate'],
+          ),
+        ],
+        befores: const [two],
+        finalEligible: const ['crate'],
+        won: false,
+        weights: near,
+      ),
+    );
+    final risk = block(tester, 'risk');
+    expect(risk.rows[0].$2, '0.0%');
+    expect(risk.rows[1].$2, '0.0%');
+    // no guess gambles: a 0, not a sum of 0 over 0
+    expect(risk.result!.$1, isNot(contains('÷')));
+    expect(risk.result!.$2, '0.0');
+    final plot = find.descendant(
+      of: find.byType(GainPlot),
+      matching: find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is GainPainter,
+      ),
+    );
+    final painter = tester.widget<CustomPaint>(plot).painter! as GainPainter;
+    expect(
+      (Canvas c) => painter.paint(c, const Size(300, 200)),
+      paints
+        ..rect(color: painter.even)
+        ..rect(color: painter.even),
+    );
+  });
+
+  testWidgets('a last equation shows the chance its luck comes from', (
+    tester,
+  ) async {
+    final bank = (await tester.runAsync(
+      () async => Equations.load(
+        (await WordBank.languages()).firstWhere((l) => l.code == 'en'),
+      ),
+    ))!;
+    const left = ['6*92=552', '3+4*5=23', '4*5+3=23'];
+    await show(
+      tester,
+      GameRecord(
+        bank: bank,
+        length: 8,
+        poolSize: 500,
+        answer: '4*5+3=23',
+        guesses: const ['4*5+3=23'],
+        marks: [evaluate('4*5+3=23', '4*5+3=23')],
+        metrics: [
+          scoreGuess(left, '4*5+3=23', 1, finalTry: true, solved: true),
+        ],
+        befores: const [left],
+        finalEligible: const ['4*5+3=23'],
+        won: true,
+        tries: 1,
+      ),
+    );
+    final luck = textOf(
+      tester.widget<Text>(find.byKey(const ValueKey('chance-luck'))),
+    );
+    expect(luck, contains('luck +33'));
+    expect(luck, contains('67% chance'));
+    // the likeliest to win are named first, with the same chance
+    final first = tester.widget<Text>(
+      find.byKey(const ValueKey('skill-value-3+4*5=23')),
+    );
+    expect(first.data, '67%');
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('skill-word-3+4*5=23'))).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const ValueKey('skill-word-6*92=552'))).dy,
+      ),
+    );
   });
 }

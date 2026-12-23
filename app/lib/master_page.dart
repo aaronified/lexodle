@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/gestures.dart' show kTouchSlop;
@@ -608,6 +609,7 @@ class _MasterPageState extends State<MasterPage> {
 
   void _best({required bool skill}) => _dialog(() {
     final c = Theme.of(context).colorScheme;
+    if (!skill) unawaited(game.findBets());
     return showHairlineDialog<void>(
       context,
       title: skill ? tr.learnSkillTitle : tr.learnLuckTitle,
@@ -665,7 +667,7 @@ class _MasterPageState extends State<MasterPage> {
         ),
       );
     }
-    if (land == null) {
+    if (land == null || (!skill && game.betsForLuck == null)) {
       lines.add(
         Text(
           game.analysing || game.analyse
@@ -721,15 +723,16 @@ class _MasterPageState extends State<MasterPage> {
         );
       }
     } else {
-      for (final r in game.betsForLuck) {
-        final plot = game.plotOf(r.word, best: land.bestGain);
-        var up = 0.0;
+      for (final word in game.betsForLuck ?? const <String>[]) {
+        final plot = game.plotOf(word, best: land.bestGain);
+        var up = 0.0, down = 0.0;
         for (final o in plot.outcomes) {
-          if (o.gain > plot.expected + 1e-9) up += o.chance;
+          if (o.gain > plot.expected + riskTolerance) up += o.chance;
+          if (o.gain < plot.expected - riskTolerance) down += o.chance;
         }
         lines.add(
           _optionRow(
-            word: r.word,
+            word: word,
             line: Text.rich(
               TextSpan(
                 children: [
@@ -751,15 +754,15 @@ class _MasterPageState extends State<MasterPage> {
             ),
             dot: CalcSpec(
               metric: 'luck',
-              title: r.word,
-              intro: tr.learnLuckIntro(r.word, _pc(up)),
+              title: word,
+              intro: tr.learnLuckIntro(word, _pc(up)),
               rows: [
                 (
                   tr.learnAverageGain,
                   tr.learnBitsValue(plot.expected.toStringAsFixed(2)),
                 ),
                 (tr.learnChanceMore, _pc(up)),
-                (tr.learnChanceLess, _pc(1 - up)),
+                (tr.learnChanceLess, _pc(down)),
                 (tr.learnGroupsMade, '${plot.outcomes.length}'),
               ],
               result: (tr.learnLuckIsReply, tr.learnNotTheGuess),

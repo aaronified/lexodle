@@ -648,6 +648,7 @@ class _PuzzleGateState extends State<PuzzleGate> {
               practice: linkKey == null,
               linkKey: linkKey,
               replay: p.guesses,
+              draw: p.draw,
               daily: DailyMulti(
                 '',
                 p.mode,
@@ -662,6 +663,7 @@ class _PuzzleGateState extends State<PuzzleGate> {
               practice: linkKey == null,
               linkKey: linkKey,
               replay: p.guesses,
+              draw: p.draw,
               daily: Daily('', answers.first, length: p.length, tries: tries),
             ),
     );
