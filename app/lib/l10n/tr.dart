@@ -14,11 +14,24 @@ const uiLangNames = {
   'es': 'español',
   'fr': 'français',
   'de': 'deutsch',
+  'it': 'italiano',
+  'pt': 'português',
+  'nl': 'nederlands',
+  'pl': 'polski',
+  'sv': 'svenska',
+  'da': 'dansk',
+  'nb': 'norsk',
+  'tr': 'türkçe',
+  'ro': 'română',
+  'cs': 'čeština',
+  'id': 'indonesia',
+  'hu': 'magyar',
+  'ca': 'català',
 };
 
 /// The interface languages on offer; the "app language" setting appears when
 /// there is more than one. Tests may narrow it.
-List<String> enabledUiLangs = const ['en', 'es', 'fr', 'de'];
+List<String> enabledUiLangs = uiLangNames.keys.toList();
 
 /// The locale the interface is in; the app rebuilds when it changes.
 final uiLocale = ValueNotifier<Locale>(const Locale('en'));

@@ -27,7 +27,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fonts.dart';
 
-void main() {
+void main() => checkReviews(0);
+
+/// The layout checks take long, so the languages are shared between four files
+/// (this one and l10n_review_2 to 4), which run apart.
+void checkReviews(int part) {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late WordBank en, fr;
@@ -51,7 +55,7 @@ void main() {
   });
 
   tearDown(() {
-    enabledUiLangs = const ['en', 'es', 'fr', 'de'];
+    enabledUiLangs = uiLangNames.keys.toList();
     appState.uiLang = null;
     appState.textSize = 1;
     applyUiLang(null);
@@ -107,7 +111,9 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
-  for (final code in uiLangNames.keys) {
+  final codes = uiLangNames.keys.toList();
+  for (var c = part; c < codes.length; c += 4) {
+    final code = codes[c];
     testWidgets('the review and its dialogs fit in $code', (tester) async {
       await start(tester, code);
       for (var step = 0; step < 3; step++) {
@@ -250,6 +256,8 @@ void main() {
       await tap(tester, key('opening-set-0'));
     });
   }
+
+  if (part != 0) return;
 
   test('a blind reason is worded in the language of the moment', () {
     final rows = [const BlindRow('crane', 0, 0)];

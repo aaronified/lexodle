@@ -1,6 +1,6 @@
 {
   "restHintAllKnown": "ya se conocen todas las letras de la palabra",
-  "restHintNothing": "ya no queda nada que insinuar",
+  "restHintNothing": "no quedan pistas que dar",
   "restDownloadingOpenings": "descargando aperturas",
   "restDownloaded": "descargado",
   "restDownloadFailed": "no se pudieron bajar algunos archivos: inténtalo de nuevo",

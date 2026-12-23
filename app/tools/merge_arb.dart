@@ -7,7 +7,10 @@ import 'dart:convert';
 import 'dart:io';
 
 /// The interface languages; English is the template.
-const arbLangs = ['en', 'es', 'fr', 'de'];
+const arbLangs = [
+  'en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'sv', 'da', 'nb', 'tr',
+  'ro', 'cs', 'id', 'hu', 'ca', //
+];
 
 const sourceDir = 'lib/l10n/src';
 const mergedDir = 'lib/l10n';

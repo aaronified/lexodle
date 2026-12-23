@@ -7,6 +7,11 @@ it to the version.
 
 ## Unreleased
 
+- The app speaks 13 more languages
+  Italian, Portuguese, Dutch, Polish, Swedish, Danish, Norwegian, Turkish,
+  Romanian, Czech, Indonesian, Hungarian and Catalan, chosen in settings or
+  from the phone. Spanish, French and German wording is corrected too.
+
 - History shows a medal's lex as an outline chip, not "paid today"
   A game opened again, its review and the recent medals show the diamond and
   number without fill: nothing is being paid there.

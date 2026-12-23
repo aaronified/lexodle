@@ -636,7 +636,7 @@
       }
     }
   },
-  "gameOrdinal": "{kind, select, one{{n}st} st{{n}st} nd{{n}nd} rd{{n}rd} other{{n}th}}",
+  "gameOrdinal": "{kind, select, third{{n}rd} one{{n}st} st{{n}st} nd{{n}nd} rd{{n}rd} other{{n}th}}",
   "@gameOrdinal": {
     "placeholders": {
       "kind": {

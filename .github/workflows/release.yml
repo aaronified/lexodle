@@ -46,7 +46,12 @@ permissions:
   contents: write
 
 jobs:
+  # the same checks as on a pull request, in parallel shards
+  test:
+    uses: ./.github/workflows/ci.yml
+
   release:
+    needs: test
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -97,8 +102,8 @@ jobs:
 
       # The tag is the version. It is written into pubspec.yaml and into the
       # constant the app reports and compares with the newest release, so the APK
-      # calls itself what it is called here. (The test that the two agree runs
-      # after this.)
+      # calls itself what it is called here. (The two greps below check that
+      # they agree; the tests have run on the committed values.)
       - name: Set the version from the tag
         run: |
           v="${TAG#v}"
@@ -123,13 +128,11 @@ jobs:
           java-version: "21"
       - uses: subosito/flutter-action@v2
         with:
-          # the version CI tests with: on the newest stable three widget tests fail on
-          # a pending timer, which stopped the 0.10.0 release
+          # the version CI tests with
           flutter-version: "3.47.9"
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter test
 
       # Secrets come in through env rather than being expanded into the script,
       # where a quote or $ in a password would become shell syntax.

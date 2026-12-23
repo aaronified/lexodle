@@ -82,7 +82,12 @@ String thingKey(GameMode mode) => switch (mode) {
 String countOf(GameMode mode, int n) => tr.learnCount(thingKey(mode), n, '$n');
 
 String _words(num n) =>
-    tr.learnCount(thingKey(appState.learnMode), n == 1 ? 1 : 2, _trim(n));
+    // a whole number takes its own plural form; a fraction, the few's
+    tr.learnCount(
+      thingKey(appState.learnMode),
+      n == n.roundToDouble() ? n.round() : 2,
+      _trim(n),
+    );
 
 String _trim(num n) {
   if (n == n.roundToDouble()) return n.round().toString();
