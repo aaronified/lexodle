@@ -10,10 +10,15 @@ import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
+import 'package:lexodle/multi_review.dart';
+import 'package:lexodle/playstyle.dart';
+import 'package:lexodle/profile.dart';
 import 'package:lexodle/puzzle.dart';
+import 'package:lexodle/review.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/sender_boards.dart';
 import 'package:lexodle/share_link.dart';
+import 'package:lexodle/ui.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,8 +51,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> open(WidgetTester tester, String link) async {
-    await tester.binding.setSurfaceSize(const Size(420, 1700));
+  Future<void> open(
+    WidgetTester tester,
+    String link, {
+    double width = 420,
+    double textScale = 1,
+  }) async {
+    await tester.binding.setSurfaceSize(Size(width, 1700));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
@@ -55,6 +65,11 @@ void main() {
         initialRoute: link.substring(link.indexOf('#') + 1),
         onGenerateRoute: onGenerateRoute,
         onGenerateInitialRoutes: onGenerateInitialRoutes,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
       ),
     );
     await settle(tester);
@@ -84,6 +99,64 @@ void main() {
 
   Finder chip(String id) => find.byKey(ValueKey('sender-chip-$id'));
   final you = find.byKey(const ValueKey('you-chip'));
+
+  /// Every text a review page shows (the steps it has built) must not speak of
+  /// "you" or "your": a friend's game is theirs.
+  void expectNoYou(WidgetTester tester, Finder page, {String not = r'\byou'}) {
+    final texts = find.descendant(of: page, matching: find.byType(Text));
+    expect(texts, findsWidgets);
+    final second = RegExp(not, caseSensitive: false);
+    for (final e in texts.evaluate()) {
+      final w = e.widget as Text;
+      final s = w.data ?? w.textSpan?.toPlainText() ?? '';
+      expect(second.hasMatch(s), isFalse, reason: s);
+    }
+  }
+
+  /// Opens what [tap] explains, checks the dialog against [not] and shuts it.
+  Future<void> readDialog(
+    WidgetTester tester,
+    Finder tap, {
+    String not = r'\byou',
+  }) async {
+    await tester.ensureVisible(tap);
+    await tester.tap(tap);
+    await tester.pumpAndSettle();
+    final dialog = find.byType(Dialog);
+    expect(dialog, findsOneWidget);
+    expectNoYou(tester, dialog, not: not);
+    Navigator.of(tester.element(dialog)).pop();
+    await tester.pumpAndSettle();
+  }
+
+  /// Reads the review of a friend's game step by step, with every popup of each
+  /// step: the types of the guesses, the info dots and the pills.
+  Future<void> readReview(WidgetTester tester, Finder review, int steps) async {
+    for (var i = 0; i < steps; i++) {
+      expectNoYou(tester, review);
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('earned-fold')), findsNothing);
+      // (only the single game's table names the types of its guesses)
+      if (tester.widget(review) is ReviewPage) {
+        await readDialog(tester, find.byKey(ValueKey('type-$i')));
+      }
+      final dots = find.descendant(of: review, matching: find.byType(InfoDot));
+      for (var k = 0; k < dots.evaluate().length; k++) {
+        await readDialog(tester, dots.at(k));
+      }
+      // (the definitions of the pills speak to any reader; the lines on this
+      // game's guesses do not)
+      for (final which in ['skill', 'luck', 'risk', 'bits']) {
+        final pill = find.byKey(ValueKey('pill-$which'));
+        if (pill.evaluate().isEmpty) continue;
+        await readDialog(tester, pill, not: r'you got|your guess');
+      }
+      if (i < steps - 1) {
+        await tester.tap(find.text('next'));
+        await settle(tester);
+      }
+    }
+  }
 
   /// A link to a fresh game of [mode] sent by maya (who guessed [theirs] of
   /// the words), and its words.
@@ -226,6 +299,131 @@ void main() {
       expect(kept(), before);
     });
   }
+
+  for (final mode in [GameMode.classic, GameMode.quartet]) {
+    testWidgets(
+      '${mode.name}: a friend\'s game has its review, named for them',
+      (tester) async {
+        final bank = await english(tester);
+        appState.setShowEverything(true);
+        addTearDown(() => appState.setShowEverything(false));
+        // maya used every try, so her last step is a last try
+        final fill = bank.answers(5).sublist(11, 16);
+        final (link, answers) = shared(bank, mode, (a) => [...fill, ...a]);
+        await open(tester, link);
+        for (final a in answers) {
+          await play(tester, a);
+        }
+        expect(you, findsOneWidget);
+        final before = kept();
+
+        await tester.tap(chip('k3x7'));
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+        // the button is named for the friend, not called review
+        final button = find.text('maya’s review');
+        expect(button, findsOneWidget);
+        expect(find.text('review'), findsNothing);
+        // no medals, share or comparison on their page
+        expect(find.byKey(const ValueKey('share-result')), findsNothing);
+        expect(find.byKey(const ValueKey('earned-fold')), findsNothing);
+
+        await tester.tap(button);
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+        final review = find.byType(mode.multi ? MultiReviewPage : ReviewPage);
+        expect(review, findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.textContaining('maya’s review'),
+          ),
+          findsOneWidget,
+        );
+        // every step, read through: none of them speaks of "you"
+        expect(find.text('maya’s first guess'), findsWidgets);
+        await tester.binding.setSurfaceSize(const Size(420, 5000));
+        await tester.pumpAndSettle();
+        await readReview(tester, review, fill.length + answers.length);
+        if (mode.multi) {
+          expect(find.text('maya’s guess · boards'), findsOneWidget);
+        } else {
+          expect(find.textContaining('maya’s guess was one'), findsOneWidget);
+        }
+        await tester.tap(find.text('done'));
+        await settle(tester);
+        expect(kept(), before);
+
+        // the player's own review is as it was: "review", and "your" guesses
+        await tester.tap(you);
+        await settle(tester);
+        expect(find.text('review'), findsOneWidget);
+        await tester.ensureVisible(find.text('review'));
+        await tester.tap(find.text('review'));
+        await settle(tester);
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.textContaining('review'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('your first guess'), findsOneWidget);
+        expect(find.textContaining('maya’s'), findsNothing);
+        expect(kept(), before);
+      },
+    );
+  }
+
+  for (final mode in [GameMode.classic, GameMode.quartet]) {
+    testWidgets('${mode.name}: a long friend name fits in large text', (
+      tester,
+    ) async {
+      final bank = await english(tester);
+      appState.setShowEverything(true);
+      addTearDown(() => appState.setShowEverything(false));
+      final all = bank.answers(5);
+      final answers = [for (var i = 0; i < mode.boards; i++) all[200 + i * 7]];
+      // (a short game: each step is analysed, which is slow)
+      final theirs = [all[11], ...answers];
+      // (as long as a name can be, in wide letters)
+      final name = 'W' * profileNameMax;
+      final link = linkWithSender(
+        Puzzle.hashed(
+          'en',
+          mode,
+          length: 5,
+          tries: mode.multi ? 9 : 6,
+          answers: answers,
+        ).link,
+        LinkSender(name: name, id: 'k3x7', guesses: theirs),
+      );
+      await open(tester, link, width: 360, textScale: 1.3);
+      for (final a in answers) {
+        await play(tester, a);
+      }
+      await tester.tap(chip('k3x7'));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      final button = find.text('$name’s review');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      final review = find.byType(mode.multi ? MultiReviewPage : ReviewPage);
+      expect(review, findsOneWidget);
+      await tester.binding.setSurfaceSize(const Size(360, 6000));
+      await tester.pumpAndSettle();
+      await readReview(tester, review, theirs.length);
+    });
+  }
+
+  test('what a friend\'s guess is counted as is said by their name', () {
+    for (final b in Behaviour.values) {
+      expect(b.whatOf('maya'), startsWith('maya '));
+      expect(b.whatOf(null), b.what);
+    }
+  });
 
   testWidgets('a board that cannot be played back says so', (tester) async {
     final bank = await english(tester);

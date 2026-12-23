@@ -36,7 +36,13 @@ class MultiRecord {
     this.ms,
     this.stepMs = const [],
     this.unscored = false,
+    this.theirName,
   });
+
+  /// The friend whose game this is, when it is a shared game's review: its
+  /// text then speaks of their guesses by name, never of "you". Null for the
+  /// player's own game.
+  final String? theirName;
 
   /// How long each step took in milliseconds (null for one not known); empty
   /// when none is.
@@ -175,7 +181,9 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            tr.reviewRoundTitle(r.mode.label),
+            r.theirName == null
+                ? tr.reviewRoundTitle(r.mode.label)
+                : tr.reviewRoundTitleTheirs(r.theirName!, r.mode.label),
             style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
           ),
         ),
@@ -204,7 +212,12 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                         ],
                         const SizedBox(height: 22),
                         Text(
-                          tr.reviewYourGuess(ordinal(step + 1)),
+                          r.theirName == null
+                              ? tr.reviewYourGuess(ordinal(step + 1))
+                              : tr.reviewTheirGuess(
+                                  ordinal(step + 1),
+                                  r.theirName!,
+                                ),
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -329,6 +342,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
       yourSolved: s.finalTry
           ? expectedSolved(s.liveBefore, s.guess, weights: r.weights)
           : null,
+      theirName: r.theirName,
     );
   }
 
@@ -555,6 +569,15 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
       ),
   ];
 
+  /// The head of the guess column: "your guess", or the friend's by name.
+  String _headOf(bool fin) {
+    final who = r.theirName;
+    if (who == null) {
+      return fin ? tr.reviewYourGuessBoards : tr.reviewYourGuessHead;
+    }
+    return fin ? tr.reviewTheirGuessBoards(who) : tr.reviewTheirGuessHead(who);
+  }
+
   Widget _picks(ColorScheme c, MultiStep s) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -608,7 +631,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Caption(fin ? tr.reviewYourGuessBoards : tr.reviewYourGuessHead),
+              Caption(_headOf(fin)),
               Divider(color: c.outlineVariant),
               line(
                 s.guess,

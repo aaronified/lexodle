@@ -15,6 +15,10 @@ it to the version.
   The sum is on short lines that no longer wrap, and a key above the chart
   says what each mark and line means.
 
+- A friend's shared game has its own review
+  Its button and page are named for the friend, and speak of their guesses
+  by name. Nothing of it is saved: no medals, lex, stats or history.
+
 ## 0.18.0
 
 - Keyboard: once every letter of the word is found, all the others grey

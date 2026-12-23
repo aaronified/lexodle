@@ -78,11 +78,17 @@ class GameRecord {
     this.ms,
     this.stepMs = const [],
     this.unscored = false,
+    this.theirName,
   });
 
   /// How long each step took in milliseconds (null for one not known); empty
   /// when none is.
   final List<int?> stepMs;
+
+  /// The friend whose game this is, when it is a shared game's review: its
+  /// text then speaks of their guesses by name, never of "you". Null for the
+  /// player's own game.
+  final String? theirName;
 
   /// Whether the game was practice: it has no skill, luck or risk to show.
   final bool unscored;
@@ -166,6 +172,14 @@ class ReviewPage extends StatefulWidget {
 
 class _ReviewPageState extends State<ReviewPage> {
   GameRecord get r => widget.record;
+
+  /// The info-dot texts, named for a friend's game.
+  Map<String, String> get _tips => blockTipsFor(r.theirName);
+
+  /// The title of guess [i]: "your third guess", or "name's third guess".
+  String _guessTitle(int i) => r.theirName == null
+      ? tr.reviewYourGuess(ordinal(i + 1))
+      : tr.reviewTheirGuess(ordinal(i + 1), r.theirName!);
   late int step = widget.initialStep.clamp(0, r.guesses.length - 1);
   final _scroll = ScrollController();
 
@@ -302,7 +316,9 @@ class _ReviewPageState extends State<ReviewPage> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            tr.gameReview,
+            r.theirName == null
+                ? tr.gameReview
+                : tr.reviewTheirButton(r.theirName!),
             style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
           ),
         ),
@@ -320,7 +336,7 @@ class _ReviewPageState extends State<ReviewPage> {
                         _progress(c, n),
                         const SizedBox(height: 22),
                         Text(
-                          tr.reviewYourGuess(ordinal(step + 1)),
+                          _guessTitle(step),
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -442,7 +458,7 @@ class _ReviewPageState extends State<ReviewPage> {
       child: InkWell(
         key: ValueKey('pill-$which'),
         borderRadius: BorderRadius.circular(8),
-        onTap: () => showMeasureHelp(context, which),
+        onTap: () => showMeasureHelp(context, which, theirName: r.theirName),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
@@ -819,6 +835,7 @@ class _ReviewPageState extends State<ReviewPage> {
                     context,
                     guessRowOf(i + 1, m),
                     mastermind: widget.record.kind == DrawKind.dodging,
+                    theirName: r.theirName,
                   ),
                   child: b == null
                       ? cell('·', strong: false, dimmed: true)
@@ -849,6 +866,7 @@ class _ReviewPageState extends State<ReviewPage> {
           guessAt: before.indexOf(m.guess),
           luck: m.luck,
           chances: r.weights == null ? null : _chances(before),
+          theirName: r.theirName,
         ),
         const SizedBox(height: 18),
       ];
@@ -903,7 +921,7 @@ class _ReviewPageState extends State<ReviewPage> {
           MeasureBlock(
             title: tr.gameSkill,
             which: 'skill',
-            tip: blockTips['skill']!,
+            tip: _tips['skill']!,
             rows: const [],
             result: (tr.reviewSkillOneWord, '100'),
             note: skillNote,
@@ -913,7 +931,7 @@ class _ReviewPageState extends State<ReviewPage> {
           MeasureBlock(
             title: tr.gameRisk,
             which: 'risk',
-            tip: blockTips['risk']!,
+            tip: _tips['risk']!,
             rows: const [],
             result: (tr.reviewRiskOneOutcome, '–'),
           ),
@@ -922,7 +940,7 @@ class _ReviewPageState extends State<ReviewPage> {
           MeasureBlock(
             title: tr.gameLuck,
             which: 'luck',
-            tip: blockTips['luck']!,
+            tip: _tips['luck']!,
             rows: const [],
             result: (tr.reviewLuckOneOutcome, '0%'),
             note: luckNote,
@@ -936,7 +954,7 @@ class _ReviewPageState extends State<ReviewPage> {
           MeasureBlock(
             title: tr.gameSkill,
             which: 'skill',
-            tip: blockTips['skill']!,
+            tip: _tips['skill']!,
             rows: [(tr.reviewChanceIsAnswer, pc(m.winChance * 100))],
             result: (tr.reviewSkillChanceFormula, '${m.skill.round()}'),
             note: skillNote,
@@ -946,7 +964,7 @@ class _ReviewPageState extends State<ReviewPage> {
           MeasureBlock(
             title: tr.gameLuck,
             which: 'luck',
-            tip: blockTips['luck']!,
+            tip: _tips['luck']!,
             rows: const [],
             result: (tr.reviewLuckOutcomeFormula, luckText(m.luck)),
             note: luckNote,
@@ -984,7 +1002,7 @@ class _ReviewPageState extends State<ReviewPage> {
         MeasureBlock(
           title: tr.gameSkill,
           which: 'skill',
-          tip: blockTips['skill']!,
+          tip: _tips['skill']!,
           rows: [
             (tr.reviewExpectedGain, tr.reviewBitsValue(f2(h))),
             (
@@ -1007,7 +1025,7 @@ class _ReviewPageState extends State<ReviewPage> {
         MeasureBlock(
           title: tr.gameRisk,
           which: 'risk',
-          tip: blockTips['risk']!,
+          tip: _tips['risk']!,
           rows: [
             (tr.reviewChanceLessExpected, pc(lessH)),
             (tr.reviewChanceMoreExpected, pc(moreH)),
@@ -1032,7 +1050,7 @@ class _ReviewPageState extends State<ReviewPage> {
         MeasureBlock(
           title: tr.gameLuck,
           which: 'luck',
-          tip: blockTips['luck']!,
+          tip: _tips['luck']!,
           rows: [
             (tr.reviewChanceLessBits(f2(m.gain)), pc(lessG)),
             (tr.reviewChanceMoreBits(f2(m.gain)), pc(moreG)),
@@ -1067,7 +1085,7 @@ class _ReviewPageState extends State<ReviewPage> {
         MeasureBlock(
           title: tr.reviewBitsGained,
           which: 'bits',
-          tip: blockTips['bits']!,
+          tip: _tips['bits']!,
           lead: [
             Text(
               tr.reviewBitsHalves,
@@ -1087,7 +1105,12 @@ class _ReviewPageState extends State<ReviewPage> {
             (tr.reviewBitsExpected, f2(m.expectedGain)),
             (tr.gameLuck, sg(lucky)),
           ],
-          result: (tr.reviewBitsGot, tr.reviewBitsValue(f2(m.gain))),
+          result: (
+            r.theirName == null
+                ? tr.reviewBitsGot
+                : tr.reviewBitsGotTheirs(r.theirName!),
+            tr.reviewBitsValue(f2(m.gain)),
+          ),
           after: [
             measureLine(
               c,
@@ -1095,7 +1118,7 @@ class _ReviewPageState extends State<ReviewPage> {
               tr.reviewBitsOfNeeded(f2(far), f2(_needed)),
             ),
             const SizedBox(height: 8),
-            const BitsLegend(),
+            BitsLegend(theirName: r.theirName),
             const SizedBox(height: 8),
             Text(
               tr.reviewBarsStart,
@@ -1126,7 +1149,7 @@ class _ReviewPageState extends State<ReviewPage> {
       children: [
         Container(width: 8, height: 8, color: color),
         const SizedBox(width: 6),
-        Text(label, style: dim),
+        Flexible(child: Text(label, style: dim)),
       ],
     );
     return Column(
@@ -1139,6 +1162,7 @@ class _ReviewPageState extends State<ReviewPage> {
           series: series,
           guessAt: guessAt,
           answerAt: answerAt,
+          theirName: r.theirName,
         ),
         const SizedBox(height: 4),
         Row(
@@ -1153,7 +1177,13 @@ class _ReviewPageState extends State<ReviewPage> {
           spacing: 16,
           runSpacing: 2,
           children: [
-            if (guessAt >= 0) key(c.primary, tr.reviewLegendGuess),
+            if (guessAt >= 0)
+              key(
+                c.primary,
+                r.theirName == null
+                    ? tr.reviewLegendGuess
+                    : tr.reviewLegendGuessTheirs(r.theirName!),
+              ),
             if (answerAt >= 0) key(c.secondary, tr.reviewLegendAnswer),
           ],
         ),
@@ -1410,12 +1440,16 @@ class _FrequencyPlot extends StatefulWidget {
     required this.series,
     required this.guessAt,
     required this.answerAt,
+    this.theirName,
   });
 
   /// The words, most common first, and the height of each in the plot.
   final List<String> words;
   final List<double> series;
   final int guessAt, answerAt;
+
+  /// The friend whose guess this is, when it is not the player's own.
+  final String? theirName;
 
   @override
   State<_FrequencyPlot> createState() => _FrequencyPlotState();
@@ -1538,10 +1572,16 @@ class _FrequencyPlotState extends State<_FrequencyPlot> {
                               i == widget.answerAt
                                   ? tr.reviewTipAnswer(widget.words[i])
                                   : i == widget.guessAt
-                                  ? tr.reviewTipGuess(widget.words[i])
+                                  ? widget.theirName == null
+                                        ? tr.reviewTipGuess(widget.words[i])
+                                        : tr.reviewTipGuessTheirs(
+                                            widget.words[i],
+                                            widget.theirName!,
+                                          )
                                   : widget.words[i],
                               maxLines: 1,
                               softWrap: false,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: captionSize,
                                 fontWeight: FontWeight.bold,

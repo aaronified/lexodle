@@ -8,11 +8,13 @@ import 'ui.dart';
 /// The popup of a guess's type in the review table: what the guess was counted
 /// as (a gambler, a maximiser, an eliminator in the early game, a closer or a
 /// prober at the end), in a line, and the calculation on this guess's own
-/// numbers. A guess counted as nothing says why not.
+/// numbers. A guess counted as nothing says why not. [theirName] is the friend
+/// whose guess it is, when it is not the player's own.
 void showBehaviourPopup(
   BuildContext context,
   GuessRow row, {
   bool mastermind = false,
+  String? theirName,
 }) {
   final c = Theme.of(context).colorScheme;
   final b = behaviourOf(row, mastermind: mastermind);
@@ -40,7 +42,7 @@ void showBehaviourPopup(
           ),
     children: [
       Text(
-        b == null ? _whyNot(row, phase) : b.what,
+        b == null ? _whyNot(row, phase) : b.whatOf(theirName),
         key: const ValueKey('behaviour-what'),
         style: body,
       ),

@@ -310,7 +310,8 @@ double expectedSolved(
 /// [bestWord] and [bestSkill] are the best pick's, [bestFinalWord] and
 /// [bestSolved] the best last-try pick's with its expected boards solved, and
 /// [yourSolved] the same for the guess played; [ready] is false while the
-/// picks are still being worked out.
+/// picks are still being worked out. [theirName] is the friend whose game
+/// this is, when it is not the player's own: the text then names them.
 String multiComment(
   MultiStep s, {
   String? bestWord,
@@ -319,6 +320,7 @@ String multiComment(
   String? bestFinalWord,
   double? bestSolved,
   double? yourSolved,
+  String? theirName,
 }) {
   final out = <String>[];
   // the fact, chosen below: the first that applies
@@ -371,7 +373,11 @@ String multiComment(
   }
   if (!s.finalTry) {
     if (s.luck >= 25) {
-      facts.add(tr.reviewMcLucky);
+      facts.add(
+        theirName == null
+            ? tr.reviewMcLucky
+            : tr.reviewMcLuckyTheirs(theirName),
+      );
     } else if (s.luck <= -25) {
       facts.add(tr.reviewMcUnlucky);
     }
