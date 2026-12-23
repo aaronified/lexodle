@@ -25,8 +25,8 @@ env:
   FLUTTER_VERSION: "3.47.9"
 
 jobs:
-  # The tests, in four runners at once: each takes a quarter of every test file,
-  # so one long file (the layout checks in every language) does not set the time.
+  # The tests, in four runners at once, each with every fourth test file. Whole
+  # files, as some tests in a file follow on from the ones before them.
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -46,7 +46,7 @@ jobs:
       - run: flutter pub get
       - if: matrix.shard == 0
         run: dart analyze lib --no-fatal-warnings
-      - run: flutter test --total-shards=4 --shard-index=${{ matrix.shard }}
+      - run: flutter test $(find test -name '*_test.dart' | sort | awk 'NR % 4 == ${{ matrix.shard }}')
 
   # the one result to read: green only when every shard is
   app:
