@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- A shadow shows where a page scrolls further, above or below
+
 ## 0.18.2
 
 - Risk ignores gains a hair from expected, so a best guess is less often risky

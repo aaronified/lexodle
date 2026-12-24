@@ -14,6 +14,7 @@ import 'licences.dart';
 import 'modes.dart' show GameMode;
 import 'words.dart' show WordBank;
 import 'routes.dart';
+import 'scroll_shadows.dart';
 import 'reader_detect.dart';
 import 'reminders.dart';
 import 'shortcuts_overlay.dart';
@@ -416,6 +417,20 @@ class AppScrollBehavior extends MaterialScrollBehavior {
     clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
     child: child,
   );
+
+  /// Flutter's own scroll bar (on a computer only), and a shadow on each edge
+  /// with more beyond it.
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    final bar = super.buildScrollbar(context, child, details);
+    return axisDirectionToAxis(details.direction) == Axis.vertical
+        ? ScrollShadows(direction: details.direction, child: bar)
+        : bar;
+  }
 
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) =>
