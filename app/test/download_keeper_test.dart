@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/download_keeper.dart';
@@ -24,6 +26,26 @@ void main() {
     DownloadKeeper.enabled = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
+  });
+
+  test('it asks to show notifications once the service starts', () async {
+    var asked = 0;
+    final answer = Completer<bool>();
+    final was = DownloadKeeper.askToNotify;
+    DownloadKeeper.askToNotify = () {
+      asked++;
+      return answer.future;
+    };
+    addTearDown(() => DownloadKeeper.askToNotify = was);
+    var started = false;
+    final run = DownloadKeeper.run('a', () async => started = true);
+    await Future<void>.delayed(Duration.zero);
+    // nothing is downloaded while the question is on the screen
+    expect(started, isFalse);
+    answer.completeError(StateError('no'));
+    await run;
+    expect(started, isTrue);
+    expect(asked, 1);
   });
 
   test('the service is up for the job and down when it ends', () async {

@@ -7,6 +7,14 @@ it to the version.
 
 ## Unreleased
 
+- A download of openings goes on when its sheet is closed
+  Opening the sheet again shows how far it is. An update also goes on when the
+  sheet is closed while its backup is being saved.
+
+- A download now asks to show its progress notification
+  Android hides it until notifications are allowed, which was only asked for
+  when reminders were turned on.
+
 ## 0.18.3
 
 - A shadow shows where a page scrolls further, above or below

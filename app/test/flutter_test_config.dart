@@ -32,6 +32,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   precomputedClient = () => MockClient((_) async => http.Response('', 404));
   // no foreground service in a test
   DownloadKeeper.enabled = false;
+  // and no permission prompt to answer it
+  DownloadKeeper.askToNotify = () async => false;
   ScreenAwake.enabled = false;
   Sounds.enabled = false;
   // the boards' flips are over at once, unless a test turns them on
