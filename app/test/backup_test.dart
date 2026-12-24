@@ -8,7 +8,7 @@ import 'package:lexodle/backup.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/settings_page.dart';
 import 'package:lexodle/reminders.dart';
-import 'package:lexodle/ui_kit.dart' show SectionLabel;
+import 'package:lexodle/ui_kit.dart' show SheetFrame;
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/saved_words.dart';
 import 'package:lexodle/store.dart';
@@ -479,6 +479,10 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(420, 3000));
       await tester.pumpWidget(const MaterialApp(home: SettingsPage()));
       await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('settings-row-backup'));
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
     }
 
     Finder byKey(String k) => find.byKey(ValueKey(k));
@@ -489,11 +493,11 @@ void main() {
       await open(tester);
       expect(
         find.descendant(
-          of: find.byType(SectionLabel),
+          of: find.byType(SheetFrame),
           matching: find.text('backup'),
         ),
         findsOneWidget,
-      ); // the caption
+      ); // the popup's title
       await tester.tap(byKey('backup-download'));
       await tester.pumpAndSettle();
       expect(io.saved.length, 1);

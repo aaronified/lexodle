@@ -3,7 +3,7 @@
 ## Updating the Android app
 
 Each release is an APK attached to a [GitHub release](https://github.com/aaronified/lexodle/releases).
-In the settings (Android only; the web page is always the latest) the **updates** section shows the
+In the settings (Android only; the web page is always the latest) the **updates** sheet shows the
 version and has:
 
 - **check for updates**: asks GitHub's releases API for the newest release (one request, no account).
@@ -45,7 +45,7 @@ needs Android 10 or later (no permission is asked). The web app has no such butt
 
 ## Support
 
-Lexodle is free and has no ads. The settings have a **support lexodle** section with a UPI ID
+Lexodle is free and has no ads. The settings have a **support lexodle** sheet with a UPI ID
 (copy it), its QR code (scan it from any UPI app) and a button that opens a UPI app with the payee
 filled in; the amount is up to you. The app sends nothing: the code is drawn once by
 `app/tools/make_donate_qr.py` and bundled.

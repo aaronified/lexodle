@@ -13,6 +13,7 @@ import 'daily.dart';
 import 'difficulty.dart';
 import 'history.dart';
 import 'clue.dart' show clueRoundLength;
+import 'colour_vision.dart';
 import 'collection.dart';
 import 'ladder.dart' as ladder show stepOpen, openModes, gamesToOpen;
 import 'lex.dart';
@@ -25,7 +26,7 @@ import 'learn_log.dart';
 import 'medal.dart';
 import 'equations.dart' show equationLengths, equationTriesLevels;
 import 'gesture_tips.dart';
-import 'l10n/tr.dart' show applyUiLang;
+import 'l10n/tr.dart' show applyUiLang, enabledUiLangs, uiLocale;
 import 'modes.dart';
 import 'achievement_text.dart';
 import 'playstyle.dart';
@@ -2850,12 +2851,31 @@ class AppState extends ChangeNotifier {
   static const maxThemeIndex = 3;
 
   /// Reads a stored theme [i] with the stored `black` [flag] (null when none
-  /// was kept). A plain dark (2) never has true black.
+  /// was kept). Black is a theme of its own: true black kept under "system",
+  /// from when it was a switch, becomes the black theme, and under light it is
+  /// dropped. A plain dark (2) never has true black.
   void _setThemeIndex(int i, bool? flag) {
     final three = i == maxThemeIndex;
-    themeMode = three ? ThemeMode.dark : ThemeMode.values[i];
-    blackTheme = three || (themeMode != ThemeMode.dark && (flag ?? false));
+    final followed = i == ThemeMode.system.index && (flag ?? false);
+    themeMode = three || followed ? ThemeMode.dark : ThemeMode.values[i];
+    blackTheme = three || followed;
   }
+
+  /// The theme as chosen in settings.
+  ThemeChoice get themeChoice => switch (themeMode) {
+    ThemeMode.light => ThemeChoice.light,
+    ThemeMode.dark => blackTheme ? ThemeChoice.black : ThemeChoice.dark,
+    ThemeMode.system => ThemeChoice.system,
+  };
+
+  void setThemeChoice(ThemeChoice t) => setup(
+    themeMode: switch (t) {
+      ThemeChoice.light => ThemeMode.light,
+      ThemeChoice.dark || ThemeChoice.black => ThemeMode.dark,
+      ThemeChoice.system => ThemeMode.system,
+    },
+    black: t == ThemeChoice.black,
+  );
 
   /// Quartet and relay race: the chance, in percent, that answers share a letter.
   int share = 10;
@@ -3051,9 +3071,13 @@ class AppState extends ChangeNotifier {
   /// High contrast: pure ground and text, full-strength edges.
   bool contrast = false;
 
-  /// Colour-blind tiles: blue for the right place, and a mark (a bar or a ring)
-  /// on each coloured tile and key.
-  bool colourBlind = false;
+  /// The colour vision the tiles are coloured for. Anything but
+  /// [ColourVision.off] also puts a mark (a bar or a ring) on each coloured
+  /// tile and key.
+  ColourVision colourVision = ColourVision.off;
+
+  /// Whether the colour-blind tiles are on, of whichever kind.
+  bool get colourBlind => colourVision != ColourVision.off;
 
   /// The text size steps: small, normal, large, huge.
   static const textScales = [.85, 1.0, 1.15, 1.35];
@@ -3064,9 +3088,26 @@ class AppState extends ChangeNotifier {
   /// The factor the text is drawn at.
   double get textScale => textScales[textSize.clamp(0, textScales.length - 1)];
 
-  /// Quartet and relay race: rows already guessed shrink to thin strips so
-  /// that every board fits. Off, they keep their full size.
-  bool squish = true;
+  /// The modes whose guessed rows shrink to thin strips. Each mode keeps its
+  /// own; a pinch on a board changes the one being played.
+  final Set<GameMode> squishModes = {GameMode.quartet, GameMode.relay};
+
+  bool squishIn(GameMode m) => squishModes.contains(m);
+
+  /// Whether the app's language and the puzzles' are one choice: the language
+  /// switched to for puzzles is then the app's too.
+  bool langsLinked = true;
+
+  /// Links or parts the two languages. Linking puts the app in the puzzles'.
+  void setLangsLinked(bool on) {
+    langsLinked = on;
+    _saveSetting('langsLinked', () => _prefs?.setBool('langsLinked', on));
+    if (on && enabledUiLangs.contains(lang)) {
+      setUiLang(lang);
+    } else {
+      notifyListeners();
+    }
+  }
 
   void setContrast(bool on) {
     contrast = on;
@@ -3074,9 +3115,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setColourBlind(bool on) {
-    colourBlind = on;
-    _saveSetting('colourBlind', () => _prefs?.setBool('colourBlind', on));
+  void setColourVision(ColourVision v) {
+    colourVision = v;
+    _saveSetting(
+      'colourVision',
+      () => _prefs?.setString('colourVision', v.name),
+    );
+    // (kept for an older version of the app reading a backup)
+    _saveSetting(
+      'colourBlind',
+      () => _prefs?.setBool('colourBlind', colourBlind),
+    );
     notifyListeners();
   }
 
@@ -3086,11 +3135,22 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setSquish(bool on) {
-    squish = on;
-    _saveSetting('squish', () => _prefs?.setBool('squish', on));
+  void setSquishIn(GameMode m, bool on) {
+    if (!(on ? squishModes.add(m) : squishModes.remove(m))) return;
+    _saveSquish();
     notifyListeners();
   }
+
+  void _saveSquish() => _saveSetting(
+    'squishModes',
+    () => _prefs?.setStringList('squishModes', [
+      for (final m in squishModes) m.name,
+    ]),
+  );
+
+  void _setSquishNames(Iterable<Object?> names) => squishModes
+    ..clear()
+    ..addAll(GameMode.values.where((m) => names.contains(m.name)));
 
   void _saveSetting(String key, Future<bool>? Function() write) {
     try {
@@ -3903,6 +3963,8 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       appLog.w('store', 'could not save the first run: ${e.runtimeType}');
     }
+    // the first run over, its pick of words may differ from the app's language
+    if (firstRunDone) _chooseLangsLink();
     notifyListeners();
   }
 
@@ -4838,11 +4900,20 @@ class AppState extends ChangeNotifier {
         seenHowTo = p.getBool('seenHowTo') ?? false;
         haptics = p.getBool('haptics') ?? true;
         contrast = p.getBool('contrast') ?? false;
-        colourBlind = p.getBool('colourBlind') ?? false;
+        colourVision =
+            ColourVision.named(p.getString('colourVision')) ??
+            ((p.getBool('colourBlind') ?? false)
+                ? ColourVision.deuteranopia
+                : ColourVision.off);
         uiLang = p.getString('uiLang');
         final tsz = p.getInt('textSize');
         if (tsz != null && tsz >= 0 && tsz < textScales.length) textSize = tsz;
-        squish = p.getBool('squish') ?? true;
+        final sq = p.getStringList('squishModes');
+        if (sq != null) {
+          _setSquishNames(sq);
+        } else if (p.getBool('squish') == false) {
+          squishModes.clear(); // the switch this replaced
+        }
         sound = p.getBool('sound') ?? true;
         final hs = p.getInt('hearts');
         if (hs != null && lockdownHearts.any((h) => h.$2 == hs)) hearts = hs;
@@ -4998,8 +5069,29 @@ class AppState extends ChangeNotifier {
       appLog.e('store', 'storage could not be read at all: ${e.runtimeType}');
     }
     applyUiLang(uiLang);
+    _chooseLangsLink();
     loaded = true;
     notifyListeners();
+  }
+
+  /// The link between the two languages as kept, or, where none was chosen:
+  /// linked for a new player, and for one whose two languages already match. A
+  /// player who is past the first run (or saw how to play) is not new, and the
+  /// link is then kept.
+  void _chooseLangsLink() {
+    try {
+      final kept = _prefs?.getBool('langsLinked');
+      final known = seenHowTo || firstRunDone;
+      langsLinked = kept ?? (!known || uiLocale.value.languageCode == lang);
+      if (kept == null && known) {
+        _saveSetting(
+          'langsLinked',
+          () => _prefs?.setBool('langsLinked', langsLinked),
+        );
+      }
+    } catch (e) {
+      appLog.w('store', 'could not read the language link: ${e.runtimeType}');
+    }
   }
 
   // What is kept for each language is read as it was saved; the forms from
@@ -5263,6 +5355,9 @@ class AppState extends ChangeNotifier {
     'theme': themeIndex,
     'black': blackTheme,
     'colourBlind': colourBlind,
+    'colourVision': colourVision.name,
+    'squishModes': [for (final m in squishModes) m.name],
+    'langsLinked': langsLinked,
     'uiLang': uiLang ?? followPhone,
     'seenHowTo': seenHowTo,
     'remindersByLang': _remindersJson(),
@@ -5392,7 +5487,20 @@ class AppState extends ChangeNotifier {
     if (t != null && t >= 0 && t <= maxThemeIndex) {
       _setThemeIndex(t, settings['black'] as bool?);
     }
-    colourBlind = settings['colourBlind'] as bool? ?? colourBlind;
+    final vision = ColourVision.named(settings['colourVision'] as String?);
+    if (vision != null) {
+      colourVision = vision;
+    } else if (settings['colourBlind'] case final bool b) {
+      colourVision = b ? ColourVision.deuteranopia : ColourVision.off;
+    }
+    if (settings['squishModes'] case final List l) {
+      _setSquishNames(l);
+      _saveSquish();
+    }
+    if (settings['langsLinked'] case final bool b) {
+      langsLinked = b;
+      _saveSetting('langsLinked', () => _prefs?.setBool('langsLinked', b));
+    }
     if (settings['uiLang'] case final String code) {
       uiLang = code == followPhone ? null : code;
       _saveUiLang();
@@ -5445,6 +5553,7 @@ class AppState extends ChangeNotifier {
         _w('theme', p.setInt('theme', themeIndex));
         _w('black', p.setBool('black', blackTheme));
         _w('colourBlind', p.setBool('colourBlind', colourBlind));
+        _w('colourVision', p.setString('colourVision', colourVision.name));
         _w('seenHowTo', p.setBool('seenHowTo', seenHowTo));
         _w('stats', p.setString('stats', jsonEncode(stats.toJson())));
         _w(
@@ -5699,3 +5808,6 @@ class LanguageKept {
   final Map<String, (Map<String, int>, int)> dailyModes;
   final Map<String, AchState> achievements;
 }
+
+/// The themes offered in settings.
+enum ThemeChoice { light, dark, black, system }

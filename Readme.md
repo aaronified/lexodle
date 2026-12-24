@@ -167,12 +167,13 @@
   <tr>
     <td width="60%">
       <h3>⚙ Settings</h3>
-      One button, top right of every tab and secondary page. Eight sections, each a card with a chip
-      in a row at the top: look (theme first, true black, high contrast, colour-blind tiles, text size), play (vibrate and
-      sound, reminders), backup, updates, faster openings, the log, support and about.
+      One button, top right of every tab and secondary page. The language card, appearance (light,
+      dark, black or system theme, high contrast, text size, colour-blind tiles for four kinds of colour
+      vision), play (vibrate, sound, reminders, squish past rows), app and data (backup, updates, faster
+      openings, the log) and about.
       Each opens at its step of the slow introduction.
     </td>
-    <td width="40%"><img src="docs/screenshots/settings.png" width="100%" alt="The settings page: a row of eight chips (look, play, backup, updates, openings, log, support, about) above hairline cards with the theme, true black, high contrast, text size, vibrate and sound, reminders and the rest"></td>
+    <td width="40%"><img src="docs/screenshots/settings.png" width="100%" alt="The settings page: a language card above hairline cards for appearance, play, app and data, and about"></td>
   </tr>
 </table>
 
@@ -345,7 +346,7 @@
   </tr>
 </table>
 
-**And also:** a timer in every game, shown in the history, one settings button on every tab, an in-app update check for the Android app, a UPI donation button, blanks you can pencil in, a backup file for everything, system, light, dark and true-black themes, and nothing
+**And also:** a timer in every game, shown in the history, one settings button on every tab, an in-app update check for the Android app, a UPI donation button, blanks you can pencil in, a backup file for everything, system, light, dark and black themes, and nothing
 fetched to draw, except a geography answer's photo: fonts, flags and icons are in the app
 ([offline and privacy](https://github.com/aaronified/lexodle/wiki/Offline-and-privacy)).
 

@@ -135,6 +135,10 @@ void main() {
       await appState.load();
       await tester.pumpWidget(const MaterialApp(home: SettingsPage()));
       await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('settings-row-backup'));
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
       return appState;
     }
 

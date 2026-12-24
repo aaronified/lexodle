@@ -51,8 +51,6 @@
   "firstrunThemeLight": "világos",
   "firstrunThemeDark": "sötét",
   "firstrunThemeSystem": "rendszer",
-  "firstrunTrueBlack": "valódi fekete",
-  "firstrunTrueBlackHint": "OLED kijelzőre: tiszta #000000 sötét módban",
   "firstrunFewerLanguages": "kevesebb nyelv",
   "firstrunMoreLanguages": "még {count} nyelv",
   "firstrunStartPlaying": "játék indítása",

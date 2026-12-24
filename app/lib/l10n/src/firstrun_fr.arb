@@ -51,8 +51,6 @@
   "firstrunThemeLight": "clair",
   "firstrunThemeDark": "sombre",
   "firstrunThemeSystem": "système",
-  "firstrunTrueBlack": "noir pur",
-  "firstrunTrueBlackHint": "pour écrans OLED : #000000 pur en mode sombre",
   "firstrunFewerLanguages": "moins de langues",
   "firstrunMoreLanguages": "{count, plural, one{{count} autre langue} other{{count} autres langues}}",
   "firstrunStartPlaying": "commencer à jouer",

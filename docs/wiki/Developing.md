@@ -141,7 +141,7 @@ it on again, first show with a release build that progress is saved and read aft
 
 ## The log
 
-Settings has a **log** section. The app writes its own steps to a log kept in its private storage
+Settings has a **log** row, which opens a sheet. The app writes its own steps to a log kept in its private storage
 (`files/logs`, apart from the backups, which are pruned by age): each start, what the load found
 (keys, games, played, rows skipped), every save that failed or could not be tried because storage
 was not available, backups, restores, update checks and installs, recorded games (mode, length,
@@ -151,7 +151,7 @@ won or lost; never words or guesses), and errors. A line is `time level tag: mes
 One run holds the newest 4,000 lines. At the next start it moves to a history of the newest 300,000
 characters. **view this run** shows the last lines; **export run** and **export all**
 save a text file to Downloads (`lexodle-log-run-…txt`, `lexodle-log-all-…txt`; on the web, a
-browser download) to send with a problem report. A failed save is counted and shown in the section's summary line.
+browser download) to send with a problem report. A failed save is counted and shown in the sheet's summary line.
 
 ## Precomputed openings
 
@@ -181,7 +181,7 @@ How the app uses them: **on the web** the analysis fetches `openings/<key>.bin` 
 `raw.githubusercontent.com/<owner>/<repo>/precomputed/` before scoring when the words times the guesses
 reach 4,000,000 (`openingCells` in `app/lib/logic.dart`; 2,000 words against themselves), which
 is a minute of work there otherwise, and the opening page fetches the tree. A miss (offline, a changed
-list, nothing published) just works it out. **On a phone** settings has a **faster openings** section:
+list, nothing published) just works it out. **On a phone** settings has a **faster openings** sheet:
 it reads `manifest.json`, shows what the language in use, the equations, the places and every list take
 (for example "english · download 3.4 MB"), and downloads the ones chosen to the app's own files
 (`files/lexodle-precomputed` on Android). The analysis finds them where it would have kept its own

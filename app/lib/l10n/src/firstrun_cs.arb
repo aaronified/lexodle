@@ -51,8 +51,6 @@
   "firstrunThemeLight": "světlý",
   "firstrunThemeDark": "tmavý",
   "firstrunThemeSystem": "systém",
-  "firstrunTrueBlack": "čistá černá",
-  "firstrunTrueBlackHint": "pro OLED displeje: čisté #000000 v tmavém režimu",
   "firstrunFewerLanguages": "méně jazyků",
   "firstrunMoreLanguages": "další jazyky: {count}",
   "firstrunStartPlaying": "začít hrát",

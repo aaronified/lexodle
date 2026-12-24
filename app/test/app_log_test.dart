@@ -214,6 +214,10 @@ void main() {
       await appState.load();
       await tester.pumpWidget(const LexodleApp(initialRoute: '/settings'));
       await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('settings-row-log'));
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
     }
 
     testWidgets('the log section shows its size and exports to downloads', (

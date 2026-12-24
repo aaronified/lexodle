@@ -342,8 +342,12 @@ const dimAlpha = .66;
 /// lightness that reads in both themes: a bright yellow on the dark page, and
 /// a deeper amber on the light one, where a pale yellow would vanish (3.20:1 on
 /// the cream page, 3.55:1 on the white one of high contrast).
-Color yellowOf(ColorScheme c) =>
-    c.brightness == Brightness.dark ? Tonal.yellow(85) : Tonal.yellow(60);
+Color yellowOf(ColorScheme c) {
+  if (isColourBlind(c)) return c.secondaryFixedDim;
+  final dark = c.brightness == Brightness.dark;
+  if (isHighContrast(c)) return dark ? strongYellow.$1 : strongYellow.$2;
+  return dark ? Tonal.yellow(85) : Tonal.yellow(60);
+}
 
 /// Feedback colours. Green (secondary) is the right letter in the right place,
 /// yellow the right letter in the wrong place; both are solid tiles with no
@@ -357,11 +361,18 @@ Color yellowOf(ColorScheme c) =>
     isColourBlind(c)
         ? (c.secondaryFixed, c.onSecondaryFixed)
         : (c.secondary, c.onSecondary),
-  Mark.present => (yellowOf(c), onColor(c, yellowOf(c))),
+  Mark.present => (
+    yellowOf(c),
+    isColourBlind(c) ? c.onSecondaryFixedVariant : onColor(c, yellowOf(c)),
+  ),
   Mark.absent =>
-    c.brightness == Brightness.dark
-        ? (Tonal.neutral(25), Tonal.neutral(isHighContrast(c) ? 75 : 70))
-        : (Tonal.neutral(85), Tonal.neutral(isHighContrast(c) ? 35 : 40)),
+    isHighContrast(c)
+        ? (c.brightness == Brightness.dark
+              ? (Tonal.neutral(40), Tonal.neutral(100))
+              : (Tonal.neutral(80), Tonal.neutral(0)))
+        : (c.brightness == Brightness.dark
+              ? (Tonal.neutral(25), Tonal.neutral(70))
+              : (Tonal.neutral(85), Tonal.neutral(40))),
 };
 
 /// The mark of a coloured tile, key or square with the colour-blind tiles on, so

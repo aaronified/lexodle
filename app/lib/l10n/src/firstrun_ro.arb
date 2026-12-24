@@ -51,8 +51,6 @@
   "firstrunThemeLight": "deschisă",
   "firstrunThemeDark": "închisă",
   "firstrunThemeSystem": "sistem",
-  "firstrunTrueBlack": "negru pur",
-  "firstrunTrueBlackHint": "pentru ecrane OLED: #000000 pur în tema închisă",
   "firstrunFewerLanguages": "mai puține limbi",
   "firstrunMoreLanguages": "{count, plural, one{încă {count} limbă} few{încă {count} limbi} other{încă {count} de limbi}}",
   "firstrunStartPlaying": "începe să joci",

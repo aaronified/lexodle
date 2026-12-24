@@ -51,8 +51,6 @@
   "firstrunThemeLight": "ljust",
   "firstrunThemeDark": "mörkt",
   "firstrunThemeSystem": "system",
-  "firstrunTrueBlack": "helsvart",
-  "firstrunTrueBlackHint": "för OLED-skärmar: rent #000000 i mörkt läge",
   "firstrunFewerLanguages": "färre språk",
   "firstrunMoreLanguages": "{count} språk till",
   "firstrunStartPlaying": "börja spela",

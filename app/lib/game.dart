@@ -37,6 +37,7 @@ import 'guess_input.dart';
 import 'help.dart';
 import 'hint_pick.dart';
 import 'place_info.dart';
+import 'pinch_squish.dart';
 import 'haptics.dart';
 import 'history.dart';
 import 'key_why.dart';
@@ -1707,7 +1708,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            _shake(_grid()),
+                            PinchSquish(
+                              mode: mode,
+                              builder: (_) => _shake(_grid()),
+                            ),
                             if (!over && !(_hintable && _tray))
                               Positioned(
                                 left: 0,
@@ -1800,11 +1804,15 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         // can be touched over the whole pitch of the row
         Widget marked(int r, Widget row) => beside
             ? MarkedRow(
-                marks: SenderMarkGroup(
-                  _marksAt(r),
-                  tries: tries,
-                  chipFrom: blind ? 2 : 3,
-                  height: tile,
+                marks: _sideMarks(
+                  r,
+                  tile,
+                  SenderMarkGroup(
+                    _marksAt(r),
+                    tries: tries,
+                    chipFrom: blind ? 2 : 3,
+                    height: _rowHeight(r, tile),
+                  ),
                 ),
                 child: row,
               )
@@ -1863,6 +1871,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                           hint: r == guesses.length - 1 ? bulbs[i] : null,
                           locked: r == guesses.length && input.isLocked(i),
                           fixed: r == guesses.length && input.isFixed(i),
+                          squished: _squished(r),
                           onTap: r == guesses.length && !over
                               ? () => _select(i)
                               : blind && r < guesses.length && !over
@@ -1880,7 +1889,14 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
         // the row being typed stays above the tries left and the pills
         _follower.follow(
-          (guesses.length, input.slots.join(','), _floatH, box.maxHeight, over),
+          (
+            guesses.length,
+            input.slots.join(','),
+            _floatH,
+            box.maxHeight,
+            over,
+            appState.squishIn(mode),
+          ),
           rows: () => [if (!over) _rowKeys[guesses.length]],
           cover: _hintable && _tray ? 0 : _floatH,
           animate: !Motion.off(context),
@@ -1903,35 +1919,61 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                     ? ResizablePanel.restHeight(context)
                     : (_hintable && _tray ? 0 : _floatH)),
           ),
-          child: Center(
-            child: Column(
-              children: [
-                // the submitted guesses, gaps between the rows included, are
-                // one place to double tap for the greens
-                if (!blind && !over && guesses.isNotEmpty)
-                  GestureDetector(
-                    key: const ValueKey('greens-area'),
-                    behavior: HitTestBehavior.opaque,
-                    onDoubleTap: _lockGreens,
-                    child: Column(
-                      children: [
-                        for (var r = 0; r < guesses.length; r++) rowAt(r),
-                      ],
+          child: PinchWheel(
+            mode: mode,
+            child: Center(
+              child: Column(
+                children: [
+                  // the submitted guesses, gaps between the rows included, are
+                  // one place to double tap for the greens
+                  if (!blind && !over && guesses.isNotEmpty)
+                    GestureDetector(
+                      key: const ValueKey('greens-area'),
+                      behavior: HitTestBehavior.opaque,
+                      onDoubleTap: _lockGreens,
+                      child: Column(
+                        children: [
+                          for (var r = 0; r < guesses.length; r++) rowAt(r),
+                        ],
+                      ),
                     ),
-                  ),
-                for (
-                  var r = !blind && !over ? guesses.length : 0;
-                  r < _boardRows;
-                  r++
-                )
-                  rowAt(r),
-              ],
+                  for (
+                    var r = !blind && !over ? guesses.length : 0;
+                    r < _boardRows;
+                    r++
+                  )
+                    rowAt(r),
+                ],
+              ),
             ),
           ),
         );
       },
     );
   }
+
+  /// Whether row [r] is a thin strip: with the mode's squish on, every row but
+  /// the one being typed. A blind game still on keeps its guessed rows full:
+  /// their tiles are tapped to pencil them.
+  bool _squished(int r) =>
+      appState.squishIn(mode) &&
+      (over || (blind ? r > guesses.length : r != guesses.length));
+
+  double _rowHeight(int r, double tile) =>
+      _squished(r) ? MarkTile.squishedHeight : tile;
+
+  /// The senders' [marks] beside row [r]: never making a strip higher.
+  Widget _sideMarks(int r, double tile, Widget marks) => !_squished(r)
+      ? marks
+      : SizedBox(
+          height: MarkTile.squishedHeight,
+          child: OverflowBox(
+            minHeight: 0,
+            maxHeight: markSize,
+            alignment: Alignment.centerLeft,
+            child: marks,
+          ),
+        );
 
   /// What a screen reader says of row [r] (#343): the guess with the colours
   /// it shows ([markAt]), or the row being typed; null for one still to come.
@@ -2089,15 +2131,29 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // every row has its two boxes, greyed and with no number until its
       // guess is made; then both flip to their counts at once, with the first
       // letter tile, as a tile does
+      final strip = _squished(r);
       Widget count(int n, Mark mark, String kind) => FlipReveal(
         value: done,
         epoch: _flip.epoch,
         builder: (context, shown) => shown == true
-            ? CountSquare(n, mark, key: ValueKey('count-$r-$kind'), size: tile)
+            ? (strip
+                  ? MarkTile(
+                      '$n',
+                      key: ValueKey('count-$r-$kind'),
+                      mark: mark,
+                      size: tile,
+                      squished: true,
+                    )
+                  : CountSquare(
+                      n,
+                      mark,
+                      key: ValueKey('count-$r-$kind'),
+                      size: tile,
+                    ))
             : Container(
                 key: ValueKey('count-$r-$kind'),
                 width: tile,
-                height: tile,
+                height: _rowHeight(r, tile),
                 decoration: BoxDecoration(
                   color: tonesOf(context).s2,
                   borderRadius: BorderRadius.circular(3),
@@ -2139,18 +2195,22 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         children: [
           SizedBox(
             width: placeArea,
-            height: tile,
+            height: _rowHeight(r, tile),
             child: _marks.isEmpty
                 ? null
                 : Padding(
                     padding: const EdgeInsets.only(right: 3),
                     child: Align(
                       alignment: Alignment.centerRight,
-                      child: SenderMarkGroup(
-                        _marksAt(r),
-                        tries: tries,
-                        leftward: true,
-                        height: tile,
+                      child: _sideMarks(
+                        r,
+                        tile,
+                        SenderMarkGroup(
+                          _marksAt(r),
+                          tries: tries,
+                          leftward: true,
+                          height: _rowHeight(r, tile),
+                        ),
                       ),
                     ),
                   ),
@@ -2161,7 +2221,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           ),
           SizedBox(
             width: placeArea,
-            height: tile + gap,
+            height: _rowHeight(r, tile) + gap,
             child: place == null
                 ? null
                 : PlaceDot(
@@ -2169,6 +2229,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                     key: ValueKey('place-dot-$r'),
                     slot: placeSlot,
                     below: gap,
+                    small: _squished(r),
                   ),
           ),
         ],
@@ -2197,6 +2258,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     Key? key,
     VoidCallback? onTap,
     (Mark?, bool)? flip,
+    bool squished = false,
     Duration flipDelay = Duration.zero,
     Duration flipDuration = Flips.tile,
   }) {
@@ -2215,6 +2277,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       missed: missed,
       hint: hint,
       bad: bad,
+      squished: squished,
     );
     if (flip == null) return face(m);
     // a letter typed pops its tile; a guess made turns it over

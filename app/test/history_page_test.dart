@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/analysis.dart';
+import 'package:lexodle/colour_vision.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/equations.dart';
 import 'package:lexodle/history.dart';
@@ -1322,7 +1323,7 @@ void main() {
       expect(chart, isNot(paints..rect()));
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildTheme(Brightness.dark, colourBlind: true),
+          theme: buildTheme(Brightness.dark, vision: ColourVision.deuteranopia),
           home: const HistoryPage(),
         ),
       );

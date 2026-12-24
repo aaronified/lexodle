@@ -51,8 +51,6 @@
   "firstrunThemeLight": "terang",
   "firstrunThemeDark": "gelap",
   "firstrunThemeSystem": "sistem",
-  "firstrunTrueBlack": "hitam pekat",
-  "firstrunTrueBlackHint": "untuk layar OLED: #000000 murni saat gelap",
   "firstrunFewerLanguages": "bahasa lebih sedikit",
   "firstrunMoreLanguages": "{count} bahasa lagi",
   "firstrunStartPlaying": "mulai main",

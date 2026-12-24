@@ -13,6 +13,7 @@ import 'l10n/tr.dart';
 import 'licences.dart';
 import 'modes.dart' show GameMode;
 import 'words.dart' show WordBank;
+import 'colour_vision.dart';
 import 'routes.dart';
 import 'scroll_shadows.dart';
 import 'reader_detect.dart';
@@ -44,12 +45,12 @@ ThemeData buildTheme(
   Brightness b, {
   bool black = false,
   bool contrast = false,
-  bool colourBlind = false,
+  ColourVision vision = ColourVision.off,
 }) {
   final ground = b == Brightness.light
       ? Ground.cream
       : (black ? Ground.black : Ground.night);
-  final scheme = schemeOf(ground, contrast: contrast, colourBlind: colourBlind);
+  final scheme = schemeOf(ground, contrast: contrast, vision: vision);
   final tones = AppTones.of(ground, contrast: contrast);
   const shape = RoundedRectangleBorder(borderRadius: _radius);
   const container = RoundedRectangleBorder(
@@ -370,13 +371,13 @@ class _LexodleAppState extends State<LexodleApp> with WidgetsBindingObserver {
         theme: buildTheme(
           Brightness.light,
           contrast: appState.contrast,
-          colourBlind: appState.colourBlind,
+          vision: appState.colourVision,
         ),
         darkTheme: buildTheme(
           Brightness.dark,
           black: appState.blackTheme,
           contrast: appState.contrast,
-          colourBlind: appState.colourBlind,
+          vision: appState.colourVision,
         ),
         themeMode: appState.themeMode,
         initialRoute: widget.initialRoute,

@@ -295,7 +295,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(SectionLabel),
-          matching: find.text('log'),
+          matching: find.text('app and data'),
         ),
         findsOneWidget,
       );
@@ -310,17 +310,11 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(SectionLabel),
-          matching: find.text('look'),
+          matching: find.text('appearance'),
         ),
         findsOneWidget,
       );
-      expect(
-        find.descendant(
-          of: find.byType(SectionLabel),
-          matching: find.text('backup'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('settings-row-backup')), findsOneWidget);
       expect(find.text('support lexodle'), findsNothing);
       // what moved to game modes is not here
       for (final gone in [
@@ -345,10 +339,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('about-text')), findsNothing);
       expect(
-        find.descendant(
-          of: find.byType(SectionLabel),
-          matching: find.text('updates'),
-        ),
+        find.byKey(const ValueKey('settings-row-updates')),
         findsOneWidget,
         reason: 'built, not lazy',
       );
@@ -368,30 +359,52 @@ void main() {
       };
       final long = <String>[];
       var seen = 0;
-      for (final e
-          in find
-              .descendant(
-                of: find.byType(SettingsPage),
-                matching: find.byType(Text),
-              )
-              .evaluate()) {
-        final w = e.widget as Text;
-        final text = w.data ?? w.textSpan?.toPlainText() ?? '';
-        final key = w.key;
-        if (key is ValueKey && notProse.contains(key.value)) continue;
-        var skip = false;
-        e.visitAncestorElements((a) {
-          if (a.widget is ButtonStyleButton ||
-              a.widget is Caption ||
-              a.widget is AppBar) {
-            skip = true;
-            return false;
-          }
-          return true;
-        });
-        if (skip) continue;
-        seen++;
-        if (text.length > 70) long.add('${text.length}: $text');
+      void check(Type within) {
+        for (final e
+            in find
+                .descendant(
+                  of: find.byType(within),
+                  matching: find.byType(Text),
+                )
+                .evaluate()) {
+          final w = e.widget as Text;
+          final text = w.data ?? w.textSpan?.toPlainText() ?? '';
+          final key = w.key;
+          if (key is ValueKey && notProse.contains(key.value)) continue;
+          var skip = false;
+          e.visitAncestorElements((a) {
+            if (a.widget is ButtonStyleButton ||
+                a.widget is Caption ||
+                a.widget is AppBar) {
+              skip = true;
+              return false;
+            }
+            return true;
+          });
+          if (skip) continue;
+          seen++;
+          if (text.length > 70) long.add('${text.length}: $text');
+        }
+      }
+
+      check(SettingsPage);
+      // the popups hold the sections
+      for (final k in [
+        'settings-language',
+        'settings-row-squish',
+        'settings-row-backup',
+        'settings-row-updates',
+        'settings-row-log',
+        'settings-row-support',
+      ]) {
+        final row = find.byKey(ValueKey(k));
+        if (row.evaluate().isEmpty) continue;
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        check(SheetFrame);
+        await tester.tap(find.byKey(const ValueKey('popup-close')));
+        await tester.pumpAndSettle();
       }
       expect(seen, greaterThan(3), reason: 'the prose lines were found');
       // (reset inside the test: the framework checks it before teardowns)

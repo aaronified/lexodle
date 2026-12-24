@@ -96,8 +96,6 @@
   "firstrunThemeLight": "light",
   "firstrunThemeDark": "dark",
   "firstrunThemeSystem": "system",
-  "firstrunTrueBlack": "true black",
-  "firstrunTrueBlackHint": "for OLED screens: pure #000000 when dark",
   "firstrunFewerLanguages": "fewer languages",
   "firstrunMoreLanguages": "{count} more languages",
   "@firstrunMoreLanguages": {

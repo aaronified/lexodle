@@ -1,4 +1,5 @@
 import 'app_log.dart';
+import 'l10n/tr.dart';
 import 'main.dart';
 import 'words.dart';
 
@@ -17,8 +18,16 @@ Future<void> switchLanguage(String code) async {
       lang: code,
       length: to.lengths.contains(length) ? length : to.lengths.first,
     );
+    followPuzzleLang(code);
   } catch (e) {
     appLog.w('language', 'switch failed ${e.runtimeType}');
+  }
+}
+
+/// With one language for both, the app follows the puzzles' language [code].
+void followPuzzleLang(String code) {
+  if (appState.langsLinked && enabledUiLangs.contains(code)) {
+    appState.setUiLang(code);
   }
 }
 

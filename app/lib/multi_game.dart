@@ -35,6 +35,7 @@ import 'modes.dart';
 import 'motion.dart';
 import 'multi_analysis.dart';
 import 'multi_review.dart';
+import 'pinch_squish.dart';
 import 'diy.dart' show DiyPuzzle;
 import 'compare_section.dart';
 import 'link_gate.dart' show gameKeyOf, sendersOf;
@@ -1315,7 +1316,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            _boards(c),
+                            PinchSquish(mode: mode, builder: (_) => _boards(c)),
                             if (!_over && !_trayOpen)
                               Positioned(
                                 left: 0,
@@ -1417,21 +1418,24 @@ class _MultiGamePageState extends State<MultiGamePage>
                     ? ResizablePanel.restHeight(context)
                     : (_trayOpen ? 0 : _floatH)),
           ),
-          child: Column(
-            children: [
-              for (var row = 0; row < mode.boards; row += 2)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      board(row),
-                      if (row + 1 < mode.boards) board(row + 1),
-                    ],
+          child: PinchWheel(
+            mode: mode,
+            child: Column(
+              children: [
+                for (var row = 0; row < mode.boards; row += 2)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        board(row),
+                        if (row + 1 < mode.boards) board(row + 1),
+                      ],
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -1467,7 +1471,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               dim(row),
               GapMarks(
                 width: markGap,
-                height: appState.squish && r != game.guesses.length
+                height: appState.squishIn(mode) && r != game.guesses.length
                     ? MarkTile.squishedHeight
                     : tile,
                 marks: _marks.at(r),
@@ -1480,7 +1484,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       // only the row being typed is full size: the others are thin strips, so
       // the boards show at a glance. The row at the same place on a solved or
       // waiting board is open too (blank), so the boards line up
-      final squished = appState.squish && r != game.guesses.length;
+      final squished = appState.squishIn(mode) && r != game.guesses.length;
       final mine = r == _flip.row;
       Widget row = Row(
         mainAxisSize: MainAxisSize.min,

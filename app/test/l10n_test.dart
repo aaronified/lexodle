@@ -186,7 +186,7 @@ void main() {
       screen(tester, const Size(360, 5000));
       await tester.pumpWidget(const LexodleApp(initialRoute: '/settings'));
       await tester.pumpAndSettle();
-      expect(find.text('app language'), findsNothing);
+      expect(find.byKey(const ValueKey('settings-language')), findsNothing);
       expect(find.byKey(const ValueKey('uilang-phone')), findsNothing);
     });
 
@@ -199,8 +199,11 @@ void main() {
       appNavigatorKey.currentState!.pushNamed('/settings');
       await tester.pumpAndSettle();
       final state = tester.state(find.byType(SettingsPage));
-      expect(find.text('app language'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('settings-language')));
+      await tester.pumpAndSettle();
+      expect(find.text('language'), findsOneWidget);
       expect(find.text('español'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('uilang-fr')));
       await tester.tap(find.byKey(const ValueKey('uilang-fr')));
       await tester.pumpAndSettle();
       expect(find.text('réglages'), findsOneWidget);
@@ -235,34 +238,63 @@ void main() {
         await tester.pumpWidget(const LexodleApp(initialRoute: '/settings'));
         await tester.pumpAndSettle();
         expect(find.text(tr.settingsTitle), findsOneWidget);
-        // the summary of a backup about to be restored is the longest text
-        await tester.tap(find.byKey(const ValueKey('backup-upload')));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey('backup-summary')), findsOneWidget);
-        expect(tester.takeException(), isNull);
         // no choice of a segmented track wraps out of its 42 high box
-        for (final label in [
+        void oneLine(List<String> labels) {
+          for (final label in labels) {
+            for (final e in find.text(label).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              final lines = p
+                  .getBoxesForSelection(
+                    TextSelection(baseOffset: 0, extentOffset: label.length),
+                  )
+                  .map((b) => b.top)
+                  .toSet();
+              expect(lines, hasLength(1), reason: '$code: "$label" wraps');
+            }
+          }
+        }
+
+        oneLine([
           tr.settingsThemeLight,
           tr.settingsThemeDark,
+          tr.settingsThemeBlack,
           tr.settingsThemeSystem,
           tr.settingsTextSmall,
           tr.settingsTextNormal,
           tr.settingsTextLarge,
           tr.settingsTextHuge,
-          tr.settingsAppLanguagePhone,
-          ...uiLangNames.values,
-        ]) {
-          for (final e in find.text(label).evaluate()) {
-            final p = e.renderObject! as RenderParagraph;
-            final lines = p
-                .getBoxesForSelection(
-                  TextSelection(baseOffset: 0, extentOffset: label.length),
-                )
-                .map((b) => b.top)
-                .toSet();
-            expect(lines, hasLength(1), reason: '$code: "$label" wraps');
-          }
+          tr.settingsContrastSub,
+          tr.settingsVibrateSub,
+          tr.settingsSoundSub,
+          tr.settingsBackupSub,
+          tr.settingsLogSub,
+          tr.settingsSupportSub,
+        ]);
+        for (final popup in ['settings-language', 'settings-row-squish']) {
+          final row = find.byKey(ValueKey(popup));
+          await tester.ensureVisible(row);
+          await tester.tap(row);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: popup);
+          oneLine([
+            tr.settingsAppLanguagePhone,
+            tr.settingsLangOneSub,
+            tr.settingsSwitcherSub,
+            tr.settingsSquishLede,
+            ...uiLangNames.values,
+          ]);
+          await tester.tap(find.byKey(const ValueKey('popup-close')));
+          await tester.pumpAndSettle();
         }
+        final backup = find.byKey(const ValueKey('settings-row-backup'));
+        await tester.ensureVisible(backup);
+        await tester.tap(backup);
+        await tester.pumpAndSettle();
+        // the summary of a backup about to be restored is the longest text
+        await tester.tap(find.byKey(const ValueKey('backup-upload')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('backup-summary')), findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
     }
   });

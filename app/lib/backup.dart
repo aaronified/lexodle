@@ -1,4 +1,7 @@
 import 'dart:convert';
+
+import 'colour_vision.dart';
+
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -375,6 +378,27 @@ Map<String, Object> _settings(Object? raw) {
   if (colourBlind != null) {
     if (colourBlind is! bool) _bad('colourBlind');
     out['colourBlind'] = colourBlind;
+  }
+  final vision = raw['colourVision'];
+  if (vision != null) {
+    if (vision is! String || ColourVision.named(vision) == null) {
+      _bad('colourVision');
+    }
+    out['colourVision'] = vision;
+  }
+  final squishModes = raw['squishModes'];
+  if (squishModes != null) {
+    final known = {for (final m in GameMode.values) m.name};
+    if (squishModes is! List ||
+        squishModes.any((n) => n is! String || !known.contains(n))) {
+      _bad('squishModes');
+    }
+    out['squishModes'] = [for (final n in squishModes) n as String];
+  }
+  final langsLinked = raw['langsLinked'];
+  if (langsLinked != null) {
+    if (langsLinked is! bool) _bad('langsLinked');
+    out['langsLinked'] = langsLinked;
   }
   final uiLang = raw['uiLang'];
   if (uiLang != null) {

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -7,30 +6,37 @@ import 'app_log.dart';
 import 'auto_backup.dart';
 import 'backup.dart';
 import 'changelog.dart';
+import 'colour_vision.dart';
 import 'donate.dart';
 import 'haptics.dart';
 import 'l10n/tr.dart';
-import 'sounds.dart';
 import 'log_section.dart';
 import 'logic.dart' show Mark;
+import 'main.dart';
+import 'page_sheet.dart';
 import 'precomputed_local.dart';
 import 'precomputed_section.dart';
 import 'reminders.dart' show Reminders;
-import 'main.dart';
-import 'page_sheet.dart';
 import 'routes.dart';
-import 'update_section.dart';
+import 'settings_language.dart';
+import 'settings_popup.dart';
+import 'settings_squish.dart';
+import 'sounds.dart';
+import 'store.dart' show ThemeChoice;
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
+import 'update_check.dart' show appVersion;
+import 'update_section.dart';
 import 'wiki_links.dart';
+import 'words.dart';
 
-/// The settings page: look, play, reminders, backup, updates, log, support,
-/// what's new, and the way to about and licences. Each section has its caption,
-/// its controls and at most one short line, and opens with its step of the
-/// ladder. Changes apply and are saved as they are made. It is a route of its
-/// own ([Routes.settings]), so it has an address like every other screen. The
-/// game options are in [Routes.gameModes].
+/// The settings page: the language, appearance, play, app and data, and about.
+/// Each group has its caption and its rows, and opens with its step of the
+/// ladder. Language, squish, backup, updates, faster openings, log and support
+/// open as popups over the page. Changes apply and are saved as they are made.
+/// It is a route of its own ([Routes.settings]), so it has an address like
+/// every other screen. The game options are in [Routes.gameModes].
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
@@ -39,78 +45,21 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  /// One key per section, for the chips at the top to scroll to.
-  static const _names = [
-    'look',
-    'play',
-    'backup',
-    'updates',
-    'openings',
-    'log',
-    'support',
-    'about',
-  ];
-  final _keys = {for (final n in _names) n: GlobalKey()};
+  Map<String, Language> _langs = const {};
 
-  /// What the chip of the section [name] says.
-  static String _chipLabel(String name) => switch (name) {
-    'look' => tr.settingsLook,
-    'play' => tr.settingsPlay,
-    'backup' => tr.settingsBackup,
-    'updates' => tr.settingsUpdates,
-    'openings' => tr.settingsOpenings,
-    'log' => tr.settingsLog,
-    'support' => tr.settingsSupport,
-    _ => tr.settingsAbout,
-  };
-
-  /// "app language": the phone's, or one of those on offer, each named in
-  /// itself. Two to a row, so that the names fit a narrow phone.
-  Widget _uiLanguage(ColorScheme c) {
-    (String, bool, VoidCallback, Key) item(String? code) => (
-      code == null ? tr.settingsAppLanguagePhone : uiLangNames[code] ?? code,
-      appState.uiLang == code,
-      () => appState.setUiLang(code),
-      ValueKey('uilang-${code ?? 'phone'}'),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Text(tr.settingsAppLanguage),
-        ),
-        _seg(c, items: [item(null)]),
-        for (var i = 0; i < enabledUiLangs.length; i += 2)
-          _seg(
-            c,
-            items: [
-              for (final code in enabledUiLangs.skip(i).take(2)) item(code),
-            ],
-          ),
-      ],
-    );
+  @override
+  void initState() {
+    super.initState();
+    _loadLanguages();
   }
 
-  /// Scrolls to a section by its chip. A section that is not on the page (its
-  /// step is closed, or its feature is off) is logged and left where it is.
-  Future<void> _jump(String name) async {
-    // the chip tapped is the one marked, even when the page cannot scroll far
-    // enough to bring a short last section to the top (it stays marked until
-    // the player scrolls by hand)
-    setState(() {
-      _pinned = name;
-      _inView = name;
-    });
-    _reveal(name);
+  /// For the flag and the names on the language card.
+  Future<void> _loadLanguages() async {
     try {
-      final ctx = _keys[name]!.currentContext!;
-      await Scrollable.ensureVisible(
-        ctx,
-        duration: const Duration(milliseconds: 250),
-      );
+      final ls = await WordBank.languages();
+      if (mounted) setState(() => _langs = {for (final l in ls) l.code: l});
     } catch (e) {
-      appLog.w('settings', 'scroll failed ${e.runtimeType}');
+      appLog.w('settings', 'languages not loaded ${e.runtimeType}');
     }
   }
 
@@ -138,564 +87,534 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  /// The section the chips mark as in view (the last one whose top has passed
-  /// the head of the page).
-  String _inView = 'look';
+  /// A popup that holds one of the sections.
+  void _section(String Function() title, Widget section) => showSettingsPopup(
+    context,
+    (_) => SettingsPopup(
+      title: title(),
+      child: FlatCard(
+        children: [Padding(padding: const EdgeInsets.all(12), child: section)],
+      ),
+    ),
+  );
 
-  /// Whether a section is on the page now (a closed step or an unsupported
-  /// feature leaves its section, and so its chip, out).
-  bool _present(String n) => switch (n) {
-    'look' => appState.stepOpen('theme'),
-    'backup' => appState.stepOpen('backup'),
-    'updates' => updatesSupported,
-    'openings' => PrecomputedLocal.supported,
-    'support' => appState.stepOpen('support'),
-    _ => true,
-  };
-
-  /// One key per chip, to bring the marked one into view in the row.
-  final _chipKeys = {for (final n in _names) n: GlobalKey()};
-
-  /// Scrolls the chip row so the marked chip is in view.
-  void _reveal(String name) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      try {
-        final ctx = _chipKeys[name]?.currentContext;
-        if (ctx == null || !ctx.mounted) return;
-        Scrollable.ensureVisible(
-          ctx,
-          alignment: 0.5,
-          duration: const Duration(milliseconds: 200),
-        );
-      } catch (e) {
-        appLog.w('settings', 'chip reveal failed ${e.runtimeType}');
-      }
-    });
-  }
-
-  /// The chip tapped, kept marked until the player scrolls by hand.
-  String? _pinned;
-  final _scroll = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_spy);
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  /// How far the page is into its last stretch, 0 to 1 at the foot. The short
-  /// sections at the end (support, about) can never scroll up to the head of
-  /// the page, so the line a section's top must pass moves down from the head
-  /// to the foot of the page over the last half screen of scrolling: at the
-  /// foot, the last section whose caption shows is the one marked.
-  double _toFoot() {
-    if (!_scroll.hasClients) return 0;
-    final p = _scroll.position;
-    if (!p.hasContentDimensions || p.maxScrollExtent <= 0) return 0;
-    // never more than the whole scroll, so the top of the page is always 0
-    final span = min(p.viewportDimension / 2, p.maxScrollExtent);
-    if (span <= 0) return 0;
-    return (1 - (p.maxScrollExtent - p.pixels) / span).clamp(0.0, 1.0);
-  }
-
-  void _spy() {
-    if (_pinned != null) return;
-    try {
-      final box = context.findRenderObject() as RenderBox?;
-      if (box == null || !box.hasSize) return;
-      final top = box.localToGlobal(Offset.zero).dy;
-      final line = top + 160 + _toFoot() * max(0, box.size.height - 48 - 160);
-      var now = 'look';
-      for (final n in _names.where(_present)) {
-        final r = _keys[n]!.currentContext?.findRenderObject() as RenderBox?;
-        if (r != null &&
-            r.attached &&
-            r.localToGlobal(Offset.zero).dy <= line) {
-          now = n;
-        }
-      }
-      if (now != _inView) {
-        setState(() => _inView = now);
-        _reveal(now);
-      }
-    } catch (e) {
-      appLog.w('settings', 'scroll spy failed ${e.runtimeType}');
-    }
-  }
-
-  /// The segmented track of the look card: the chosen one is the green.
-  Widget _seg(
-    ColorScheme c, {
-    required List<(String, bool, VoidCallback, Key)> items,
-    double? Function(int)? fontSize,
-  }) {
+  /// The card on top: the language of the app and of the puzzles.
+  Widget _languageCard(ColorScheme c) {
+    final linked = appState.langsLinked;
+    final code = appState.uiLang;
+    final app = code == null
+        ? tr.settingsAppLanguagePhone
+        : uiLangNames[code] ?? code;
+    final puzzles = _langs[appState.lang]?.name.toLowerCase() ?? appState.lang;
+    final flag = linked
+        ? (code == null ? null : _langs[code]?.flag)
+        : _langs[appState.lang]?.flag;
     return Padding(
-      padding: const EdgeInsets.all(4),
-      child: Row(
-        children: [
-          for (var i = 0; i < items.length; i++)
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(left: i == 0 ? 0 : 4),
-                child: InkWell(
-                  key: items[i].$4,
-                  borderRadius: BorderRadius.circular(radiusInner),
-                  onTap: items[i].$3,
-                  child: Container(
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: items[i].$2
-                          ? c.secondaryContainer
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(radiusInner),
-                    ),
-                    // (a long word in another language shrinks, not wraps)
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        items[i].$1,
+      padding: const EdgeInsets.only(top: 4),
+      child: Material(
+        color: tonesOf(context).s1,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusElement),
+          side: BorderSide(color: c.outlineVariant),
+        ),
+        child: InkWell(
+          key: const ValueKey('settings-language'),
+          borderRadius: BorderRadius.circular(radiusElement),
+          onTap: () => showSettingsPopup(context, (_) => const LanguagePopup()),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            child: Row(
+              children: [
+                flag == null
+                    ? const TonalTile('world')
+                    : LeadTile(FlagBadge(flag, size: 22)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      OneLine(
+                        linked ? tr.settingsLangBoth : tr.settingsLangSplit,
                         style: TextStyle(
-                          fontSize: fontSize?.call(i),
-                          fontWeight: items[i].$2 ? FontWeight.bold : null,
-                          color: items[i].$2
-                              ? c.onSecondaryContainer
-                              : c.onSurface,
+                          fontSize: captionSize,
+                          color: c.onSurfaceVariant,
                         ),
                       ),
+                      OneLine(
+                        linked ? app : '$app · $puzzles',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: c.onSurfaceVariant),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// A labelled control of the appearance card.
+  Widget _field(ColorScheme c, String icon, String label, Widget child) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                TablerIcon(icon, size: 20, color: c.onSurfaceVariant),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OneLine(
+                    label,
+                    style: TextStyle(
+                      fontSize: captionSize,
+                      color: c.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            child,
+          ],
+        ),
+      );
+
+  /// A segmented track: the chosen one is the green.
+  Widget _track(
+    ColorScheme c,
+    List<(String, bool, VoidCallback, Key)> items, {
+    List<double>? sizes,
+  }) => Container(
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(8),
+      // the hard border of high contrast
+      border: isHighContrast(c) ? Border.all(color: c.outlineVariant) : null,
+    ),
+    child: Row(
+      spacing: 3,
+      children: [
+        for (final (i, item) in items.indexed)
+          Expanded(
+            child: Semantics(
+              selected: item.$2,
+              button: true,
+              child: InkWell(
+                key: item.$4,
+                borderRadius: BorderRadius.circular(radiusInner),
+                onTap: item.$3,
+                child: Container(
+                  height: 42,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  decoration: BoxDecoration(
+                    color: item.$2 ? c.secondaryContainer : Colors.transparent,
+                    borderRadius: BorderRadius.circular(radiusInner),
+                  ),
+                  // (a long word in another language shrinks, not wraps)
+                  child: OneLine(
+                    item.$1,
+                    alignment: Alignment.center,
+                    style: TextStyle(
+                      fontSize: sizes?[i],
+                      fontWeight: item.$2 ? FontWeight.bold : null,
+                      color: item.$2 ? c.onSecondaryContainer : c.onSurface,
                     ),
                   ),
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  /// A row of a flat card with a switch.
-  Widget _switchRow(
-    ColorScheme c,
-    String title,
-    String hint,
-    Key key,
-    bool value,
-    ValueChanged<bool>? onChanged,
-  ) {
-    return GroupedList(
-      bare: true,
-      rows: [
-        GroupRow(
-          title: Text(title),
-          subtitle: Text(hint),
-          trailing: KeyedSubtree(
-            key: key,
-            child: Switch(value: value, onChanged: onChanged),
           ),
-        ),
       ],
+    ),
+  );
+
+  /// The vision [by] steps on from the one in force, round the five.
+  void _stepVision(int by) {
+    const all = ColourVision.values;
+    appState.setColourVision(
+      all[(appState.colourVision.index + by) % all.length],
     );
   }
 
-  /// A guess as its tiles look without the colour-blind tiles, and with them.
-  Widget _colourBlindPreview(ColorScheme c) {
-    Widget mini(bool on) => Expanded(
+  /// The swiper over the colour visions, with a guess drawn as it sees it.
+  Widget _vision(ColorScheme c) {
+    final v = appState.colourVision;
+    final (name, sub) = switch (v) {
+      ColourVision.off => (tr.settingsOff, tr.settingsVisionOffSub),
+      ColourVision.deuteranopia => (
+        tr.settingsVisionDeutan,
+        tr.settingsVisionBlueAmber,
+      ),
+      ColourVision.protanopia => (
+        tr.settingsVisionProtan,
+        tr.settingsVisionBlueAmber,
+      ),
+      ColourVision.tritanopia => (
+        tr.settingsVisionTritan,
+        tr.settingsVisionTealRed,
+      ),
+      ColourVision.monochromacy => (
+        tr.settingsVisionMono,
+        tr.settingsVisionGreys,
+      ),
+    };
+    Widget arrow(String key, IconData icon, String tip, int by) => IconButton(
+      key: ValueKey(key),
+      tooltip: tip,
+      icon: Icon(icon, color: c.onSurfaceVariant),
+      onPressed: () => _stepVision(by),
+    );
+    return GestureDetector(
+      key: const ValueKey('vision-swiper'),
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v != 0) _stepVision(v < 0 ? 1 : -1);
+      },
       child: Column(
         children: [
-          Theme(
-            data: Theme.of(context)
-                .copyWith(colorScheme: colourBlindTiles(c, on)),
-            // narrower than its half on a very small phone
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
+          Row(
+            children: [
+              arrow(
+                'vision-previous',
+                Icons.chevron_left,
+                tr.settingsVisionPrevious,
+                -1,
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    OneLine(
+                      name,
+                      key: const ValueKey('vision-name'),
+                      alignment: Alignment.center,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    OneLine(
+                      sub,
+                      alignment: Alignment.center,
+                      style: TextStyle(
+                        fontSize: captionSize,
+                        color: c.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              arrow(
+                'vision-next',
+                Icons.chevron_right,
+                tr.settingsVisionNext,
+                1,
+              ),
+            ],
+          ),
+          ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
-                key: ValueKey('colourblind-preview-${on ? 'on' : 'off'}'),
-                mainAxisSize: MainAxisSize.min,
-                spacing: 3,
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 6,
                 children: [
-                  for (final (ch, m) in const [
-                    ('a', Mark.correct),
-                    ('f', Mark.absent),
-                    ('t', Mark.present),
-                    ('e', Mark.absent),
-                    ('r', Mark.absent),
-                  ])
-                    MarkTile(ch, mark: m, size: 26),
+                  for (final o in ColourVision.values)
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: o == v ? c.primary : tonesOf(context).s3,
+                      ),
+                    ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            on ? tr.settingsOn : tr.settingsOff,
-            style: TextStyle(
-              fontSize: 13,
-              color: c.onSurface.withValues(alpha: dimAlpha),
+          ExcludeSemantics(
+            child: Theme(
+              data: Theme.of(context)
+                  .copyWith(colorScheme: colourBlindTiles(c, v)),
+              // narrower than the card on a very small phone
+              child: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  key: ValueKey('vision-preview'),
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 3,
+                  children: [
+                    MarkTile('a', mark: Mark.correct, size: 26),
+                    MarkTile('f', mark: Mark.absent, size: 26),
+                    MarkTile('t', mark: Mark.present, size: 26),
+                    MarkTile('e', mark: Mark.absent, size: 26),
+                    MarkTile('r', mark: Mark.absent, size: 26),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
       ),
     );
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-        child: Row(children: [mini(false), mini(true)]),
-      ),
-    );
   }
 
-  /// Two boards as the squish switch leaves them: past rows thin or full.
-  Widget _squishPreview(ColorScheme c, AppTones tones) {
-    Widget board(List<Mark> marks) {
-      Widget row(double h, List<Mark> m) => Padding(
-        padding: const EdgeInsets.only(bottom: 3),
-        child: Row(
-          children: [
-            for (var i = 0; i < 5; i++)
-              Expanded(
-                child: Container(
-                  height: h,
-                  margin: EdgeInsets.only(right: i < 4 ? 3 : 0),
-                  decoration: BoxDecoration(
-                    color: i < m.length && m[i] != Mark.absent
-                        ? markColors(c, m[i]).$1
-                        : c.outlineVariant,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  child: i < m.length ? TileMark.onChip(c, m[i], 15) : null,
-                ),
-              ),
-          ],
-        ),
-      );
-      final h = appState.squish ? 15.0 : 26.0;
-      return Expanded(
-        child: Column(
-          children: [
-            row(h, marks),
-            row(h, marks.reversed.toList()),
-            row(26, const []),
-          ],
-        ),
-      );
-    }
-
-    const g = Mark.correct, y = Mark.present, n = Mark.absent;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Row(
-        children: [
-          board([g, n, y, n, n]),
-          const SizedBox(width: 10),
-          board([y, n, n, g, n]),
+  Widget _appearance(ColorScheme c) => FlatCard(
+    children: [
+      _field(
+        c,
+        'sun-high',
+        tr.settingsTheme,
+        _track(c, [
+          for (final (t, label) in [
+            (ThemeChoice.light, tr.settingsThemeLight),
+            (ThemeChoice.dark, tr.settingsThemeDark),
+            (ThemeChoice.black, tr.settingsThemeBlack),
+            (ThemeChoice.system, tr.settingsThemeSystem),
+          ])
+            (
+              label,
+              appState.themeChoice == t,
+              () => appState.setThemeChoice(t),
+              ValueKey('theme-${t.name}'),
+            ),
+        ]),
+      ),
+      GroupedList(
+        bare: true,
+        rows: [
+          _switchRow(
+            'contrast',
+            tr.settingsContrast,
+            tr.settingsContrastSub,
+            const ValueKey('contrast-switch'),
+            appState.contrast,
+            appState.setContrast,
+          ),
         ],
       ),
-    );
-  }
+      _field(
+        c,
+        'text-size',
+        tr.settingsTextSize,
+        _track(
+          c,
+          [
+            for (final (i, label) in [
+              tr.settingsTextSmall,
+              tr.settingsTextNormal,
+              tr.settingsTextLarge,
+              tr.settingsTextHuge,
+            ].indexed)
+              (
+                label,
+                appState.textSize == i,
+                () => appState.setTextSize(i),
+                ValueKey('textsize-$i'),
+              ),
+          ],
+          sizes: const [captionSize, 14, 16, 19],
+        ),
+      ),
+      _field(c, 'eye', tr.settingsColourBlind, _vision(c)),
+    ],
+  );
+
+  /// A row with an icon and a switch; the whole row turns it.
+  GroupRow _switchRow(
+    String icon,
+    String title,
+    String sub,
+    Key key,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) => GroupRow(
+    leading: TonalTile(icon),
+    title: Text(title),
+    subtitle: OneLine(sub),
+    trailing: Switch(key: key, value: value, onChanged: onChanged),
+    onTap: () => onChanged(!value),
+    chevron: false,
+  );
+
+  /// A row that leads somewhere.
+  GroupRow _goRow(
+    String key,
+    String icon,
+    String title,
+    String? sub,
+    VoidCallback onTap,
+  ) => GroupRow(
+    key: ValueKey(key),
+    leading: TonalTile(icon),
+    title: Text(title),
+    subtitle: sub == null ? null : OneLine(sub),
+    onTap: onTap,
+  );
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final tones = tonesOf(context);
     return PageSheet(
       title: tr.settingsTitle,
       child: FlatGroups(
         child: ListenableBuilder(
           listenable: appState,
           builder: (context, _) {
-            final canBlack = appState.themeMode != ThemeMode.light;
-            return Column(
-              children: [
-                // the chips stay in view above the page
-                Container(
-                  decoration: BoxDecoration(
-                    border: Border(bottom: BorderSide(color: c.outlineVariant)),
-                  ),
-                  child: _FadingRow(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                    child: Row(
-                      children: [
-                        for (final name in _names.where(_present))
-                          Padding(
-                            key: _chipKeys[name],
-                            padding: const EdgeInsets.only(right: 8),
-                            child: InkWell(
-                              key: ValueKey('settings-chip-$name'),
-                              borderRadius: BorderRadius.circular(999),
-                              onTap: () => _jump(name),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _inView == name
-                                      ? c.secondaryContainer
-                                      : null,
-                                  border: Border.all(
-                                    color: _inView == name
-                                        ? c.secondaryContainer
-                                        : c.outline,
-                                  ),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  _chipLabel(name),
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: _inView == name
-                                        ? FontWeight.bold
-                                        : null,
-                                    color: _inView == name
-                                        ? c.onSecondaryContainer
-                                        : c.onSurface,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  // a plain column, so every section is built and a chip can
-                  // always scroll to it
-                  child: NotificationListener<ScrollStartNotification>(
-                    onNotification: (n) {
-                      // a drag by hand hands the marking back to the scroll
-                      if (n.dragDetails != null && _pinned != null) {
-                        _pinned = null;
-                      }
-                      return false;
-                    },
-                    child: SingleChildScrollView(
-                      controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (appState.stepOpen('theme')) ...[
-                            KeyedSubtree(
-                              key: _keys['look'],
-                              child: SectionLabel(tr.settingsLook, first: true),
-                            ),
-                            FlatCard(
-                              children: [
-                                _seg(
-                                  c,
-                                  items: [
-                                    for (final (m, label) in [
-                                      (ThemeMode.light, tr.settingsThemeLight),
-                                      (ThemeMode.dark, tr.settingsThemeDark),
-                                      (
-                                        ThemeMode.system,
-                                        tr.settingsThemeSystem,
-                                      ),
-                                    ])
-                                      (
-                                        label,
-                                        appState.themeMode == m,
-                                        () => appState.setup(themeMode: m),
-                                        ValueKey('theme-${m.name}'),
-                                      ),
-                                  ],
-                                ),
-                                _switchRow(
-                                  c,
-                                  tr.settingsTrueBlack,
-                                  tr.settingsTrueBlackHint,
-                                  const ValueKey('black-switch'),
-                                  appState.blackTheme,
-                                  canBlack
-                                      ? (on) => appState.setup(black: on)
-                                      : null,
-                                ),
-                                _switchRow(
-                                  c,
-                                  tr.settingsContrast,
-                                  tr.settingsContrastHint,
-                                  const ValueKey('contrast-switch'),
-                                  appState.contrast,
-                                  appState.setContrast,
-                                ),
-                                Column(
-                                  children: [
-                                    _switchRow(
-                                      c,
-                                      tr.settingsColourBlind,
-                                      tr.settingsColourBlindHint,
-                                      const ValueKey('colourblind-switch'),
-                                      appState.colourBlind,
-                                      appState.setColourBlind,
-                                    ),
-                                    _colourBlindPreview(c),
-                                  ],
-                                ),
-                                _seg(
-                                  c,
-                                  items: [
-                                    for (var i = 0; i < 4; i++)
-                                      (
-                                        [
-                                          tr.settingsTextSmall,
-                                          tr.settingsTextNormal,
-                                          tr.settingsTextLarge,
-                                          tr.settingsTextHuge,
-                                        ][i],
-                                        appState.textSize == i,
-                                        () => appState.setTextSize(i),
-                                        ValueKey('textsize-$i'),
-                                      ),
-                                  ],
-                                  fontSize: (i) =>
-                                      const [captionSize, 14.0, 16.0, 19.0][i],
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    12,
-                                    16,
-                                    12,
-                                  ),
-                                  child: Text(
-                                    tr.settingsTextSizeNote,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: c.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                                if (enabledUiLangs.length > 1) _uiLanguage(c),
-                              ],
-                            ),
-                          ],
-                          KeyedSubtree(
-                            key: _keys['play'],
-                            child: SectionLabel(tr.settingsPlay),
-                          ),
-                          FlatCard(
-                            children: [
-                              GroupedList(
-                                bare: true,
-                                rows: [
-                                  GroupRow(
-                                    title: Text(tr.settingsVibrate),
-                                    subtitle: Text(tr.settingsVibrateHint),
-                                    trailing: Switch(
-                                      key: const ValueKey('haptics-switch'),
-                                      value: appState.haptics,
-                                      onChanged: (on) {
-                                        appState.setHaptics(on);
-                                        // so the player feels what was just turned on
-                                        if (on) Haptics.fire(Haptic.submit);
-                                      },
-                                    ),
-                                  ),
-                                  GroupRow(
-                                    title: Text(tr.settingsSound),
-                                    subtitle: Text(tr.settingsSoundHint),
-                                    trailing: Switch(
-                                      key: const ValueKey('sound-switch'),
-                                      value: appState.sound,
-                                      onChanged: (on) {
-                                        appState.setSound(on);
-                                        if (on) Sounds.crack();
-                                      },
-                                    ),
-                                  ),
-                                  // the web cannot schedule them: no row
-                                  if (appState.stepOpen('reminders') &&
-                                      Reminders.supported)
-                                    GroupRow(
-                                      key: const ValueKey(
-                                        'settings-row-reminders',
-                                      ),
-                                      title: Text(tr.settingsReminders),
-                                      subtitle: Text(tr.settingsRemindersHint),
-                                      onTap: () =>
-                                          _push(context, Routes.reminders),
-                                    ),
-                                  GroupRow(
-                                    title: Text(tr.settingsSquish),
-                                    subtitle: Text(tr.settingsSquishHint),
-                                    trailing: Switch(
-                                      key: const ValueKey('squish-switch'),
-                                      value: appState.squish,
-                                      onChanged: appState.setSquish,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              _squishPreview(c, tones),
-                            ],
-                          ),
-                          if (appState.stepOpen('backup')) ...[
-                            KeyedSubtree(
-                              key: _keys['backup'],
-                              child: SectionLabel(tr.settingsBackup),
-                            ),
-                            const _SectionCard(child: _BackupSection()),
-                          ],
-                          if (updatesSupported) ...[
-                            KeyedSubtree(
-                              key: _keys['updates'],
-                              child: SectionLabel(tr.settingsUpdates),
-                            ),
-                            const _SectionCard(child: UpdateSection()),
-                          ],
-                          if (PrecomputedLocal.supported) ...[
-                            KeyedSubtree(
-                              key: _keys['openings'],
-                              child: SectionLabel(tr.settingsFasterOpenings),
-                            ),
-                            const _SectionCard(child: PrecomputedSection()),
-                          ],
-                          KeyedSubtree(
-                            key: _keys['log'],
-                            child: SectionLabel(tr.settingsLog),
-                          ),
-                          const _SectionCard(child: LogSection()),
-                          if (appState.stepOpen('support')) ...[
-                            KeyedSubtree(
-                              key: _keys['support'],
-                              child: SectionLabel(tr.settingsSupportLexodle),
-                            ),
-                            const _SectionCard(child: DonateSection()),
-                          ],
-                          KeyedSubtree(
-                            key: _keys['about'],
-                            child: SectionLabel(tr.settingsAbout),
-                          ),
-                          GroupedList(
-                            rows: [
-                              if (appState.stepOpen("what's new"))
-                                GroupRow(
-                                  key: const ValueKey('settings-row-whatsnew'),
-                                  title: Text(tr.settingsWhatsNew),
-                                  subtitle: Text(tr.settingsWhatsNewHint),
-                                  onTap: () => _showChanges(context),
-                                ),
-                              GroupRow(
-                                key: const ValueKey('licences-button'),
-                                title: Text(tr.settingsAboutLicences),
-                                onTap: () =>
-                                    Navigator.pushNamed(context, Routes.about),
-                              ),
-                            ],
-                          ),
-                        ],
+            final look = appState.stepOpen('theme');
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (look && enabledUiLangs.length > 1) _languageCard(c),
+                  if (look) ...[
+                    SectionLabel(tr.settingsAppearance),
+                    _appearance(c),
+                  ],
+                  SectionLabel(tr.settingsPlay),
+                  GroupedList(
+                    rows: [
+                      _switchRow(
+                        'device-mobile-vibration',
+                        tr.settingsVibrate,
+                        tr.settingsVibrateSub,
+                        const ValueKey('haptics-switch'),
+                        appState.haptics,
+                        (on) {
+                          appState.setHaptics(on);
+                          // so the player feels what was just turned on
+                          if (on) Haptics.fire(Haptic.submit);
+                        },
                       ),
+                      _switchRow(
+                        'volume',
+                        tr.settingsSound,
+                        tr.settingsSoundSub,
+                        const ValueKey('sound-switch'),
+                        appState.sound,
+                        (on) {
+                          appState.setSound(on);
+                          if (on) Sounds.crack();
+                        },
+                      ),
+                      // the web cannot schedule them: no row
+                      if (appState.stepOpen('reminders') && Reminders.supported)
+                        _goRow(
+                          'settings-row-reminders',
+                          'bell',
+                          tr.settingsReminders,
+                          tr.settingsRemindersSub,
+                          () => _push(context, Routes.reminders),
+                        ),
+                      _goRow(
+                        'settings-row-squish',
+                        'arrows-minimize',
+                        tr.settingsSquish,
+                        squishSummary(),
+                        () => showSettingsPopup(
+                          context,
+                          (_) => const SquishPopup(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SectionLabel(tr.settingsData),
+                  GroupedList(
+                    rows: [
+                      if (appState.stepOpen('backup'))
+                        _goRow(
+                          'settings-row-backup',
+                          'archive',
+                          tr.settingsBackup,
+                          tr.settingsBackupSub,
+                          () => _section(
+                            () => tr.settingsBackup,
+                            const _BackupSection(),
+                          ),
+                        ),
+                      if (updatesSupported)
+                        _goRow(
+                          'settings-row-updates',
+                          'refresh',
+                          tr.settingsUpdates,
+                          tr.helpUpdateVersion(appVersion),
+                          () => _section(
+                            () => tr.settingsUpdates,
+                            const UpdateSection(),
+                          ),
+                        ),
+                      if (PrecomputedLocal.supported)
+                        _goRow(
+                          'settings-row-openings',
+                          'bolt',
+                          tr.settingsFasterOpenings,
+                          tr.settingsOpeningsSub,
+                          () => _section(
+                            () => tr.settingsFasterOpenings,
+                            const PrecomputedSection(),
+                          ),
+                        ),
+                      _goRow(
+                        'settings-row-log',
+                        'file-text',
+                        tr.settingsLog,
+                        tr.settingsLogSub,
+                        () =>
+                            _section(() => tr.settingsLog, const LogSection()),
+                      ),
+                    ],
+                  ),
+                  SectionLabel(tr.settingsAbout),
+                  GroupedList(
+                    rows: [
+                      if (appState.stepOpen("what's new"))
+                        _goRow(
+                          'settings-row-whatsnew',
+                          'sparkles',
+                          tr.settingsWhatsNew,
+                          null,
+                          () => _showChanges(context),
+                        ),
+                      _goRow(
+                        'licences-button',
+                        'info-circle',
+                        tr.settingsAboutLicences,
+                        null,
+                        () => _push(context, Routes.about),
+                      ),
+                      if (appState.stepOpen('support'))
+                        _goRow(
+                          'settings-row-support',
+                          'heart',
+                          tr.settingsSupportLexodle,
+                          tr.settingsSupportSub,
+                          () => _section(
+                            () => tr.settingsSupportLexodle,
+                            const DonateSection(),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'lexodle $appVersion',
+                    key: const ValueKey('settings-version'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: captionSize,
+                      color: c.onSurfaceVariant,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),
@@ -707,90 +626,6 @@ class _SettingsPageState extends State<SettingsPage> {
 /// Download everything that is saved as a file, or restore it from one. On the
 /// web this is the persistent storage: the browser's own can be cleared at any
 /// time, and a file can be moved to another device.
-/// A sideways scroller whose edges fade where more lies beyond.
-class _FadingRow extends StatefulWidget {
-  const _FadingRow({required this.child, required this.padding});
-  final Widget child;
-  final EdgeInsets padding;
-
-  @override
-  State<_FadingRow> createState() => _FadingRowState();
-}
-
-class _FadingRowState extends State<_FadingRow> {
-  final _c = ScrollController();
-  bool _left = false;
-  bool _right = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _c.addListener(_measure);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  void _measure() {
-    try {
-      if (!_c.hasClients) return;
-      final p = _c.position;
-      final l = p.pixels > 1;
-      final r = p.pixels < p.maxScrollExtent - 1;
-      if (l != _left || r != _right) {
-        setState(() {
-          _left = l;
-          _right = r;
-        });
-      }
-    } catch (e) {
-      appLog.w('settings', 'chip fade failed ${e.runtimeType}');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // re-measure when the row's size changes (text size, rotation)
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _measure();
-    });
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (r) {
-        final f = r.width <= 0 ? 0.0 : 28 / r.width;
-        // only the alpha matters to the mask
-        final solid = Theme.of(context).colorScheme.onSurface;
-        final clear = solid.withAlpha(0);
-        return LinearGradient(
-          colors: [clear, solid, solid, clear],
-          stops: [0, _left ? f : 0, _right ? 1 - f : 1, 1],
-        ).createShader(r);
-      },
-      child: SingleChildScrollView(
-        controller: _c,
-        scrollDirection: Axis.horizontal,
-        padding: widget.padding,
-        child: widget.child,
-      ),
-    );
-  }
-}
-
-/// One section of the page: a hairline card around its contents.
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => FlatCard(
-    children: [Padding(padding: const EdgeInsets.all(12), child: child)],
-  );
-}
-
 class _BackupSection extends StatefulWidget {
   const _BackupSection();
 

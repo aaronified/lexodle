@@ -535,7 +535,7 @@ class _UpdateSectionState extends State<UpdateSection>
               rows: [
                 GroupRow(
                   title: Text(tr.helpUpdateDownloads),
-                  subtitle: Text(tr.helpUpdateDownloadsHint),
+                  subtitle: OneLine(tr.helpUpdateDownloadsHint),
                   trailing: Switch(
                     key: const ValueKey('update-downloads-backup'),
                     value: appState.downloadsBackup,
@@ -544,7 +544,7 @@ class _UpdateSectionState extends State<UpdateSection>
                 ),
                 GroupRow(
                   title: Text(tr.helpUpdateAuto),
-                  subtitle: Text(tr.helpUpdateAutoHint),
+                  subtitle: OneLine(tr.helpUpdateAutoHint),
                   trailing: Switch(
                     key: const ValueKey('update-auto'),
                     value: appState.autoUpdateCheck,
