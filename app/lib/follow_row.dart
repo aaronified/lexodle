@@ -19,8 +19,10 @@ class RowFollower {
   /// rows or the room for them (the guesses, the letters typed, the heights):
   /// when [at] differs from the last call, the view scrolls after this frame
   /// just enough for the [rows] to show above the [cover] px at its foot.
-  /// Where they do not all fit, the lowest does. A player who scrolls by hand
-  /// is left alone until something changes.
+  /// Where they do not all fit (a quartet with full rows), the view stays put
+  /// while any of them shows whole, and else moves to the nearest one: from the
+  /// top, it never leaves the upper boards for the lower ones by itself. A player who scrolls
+  /// by hand is left alone until something changes.
   void follow(
     Object at, {
     required Iterable<GlobalKey?> Function() rows,
@@ -38,22 +40,29 @@ class RowFollower {
     try {
       if (!scroll.hasClients) return;
       final position = scroll.position;
+      final now = position.pixels;
       var lowest = double.negativeInfinity;
       var highest = double.infinity;
+      // the smallest scroll that shows one of the rows
+      double? nearest;
       for (final key in rows()) {
         final box = key?.currentContext?.findRenderObject();
         if (box == null || !box.attached) continue;
         final view = RenderAbstractViewport.maybeOf(box);
         if (view == null) continue;
         // (a few px clear of what floats, as the page has under its last row)
-        lowest = max(lowest, view.getOffsetToReveal(box, 1).offset + cover + 8);
-        highest = min(highest, view.getOffsetToReveal(box, 0).offset);
+        final least = view.getOffsetToReveal(box, 1).offset + cover + 8;
+        final most = view.getOffsetToReveal(box, 0).offset;
+        lowest = max(lowest, least);
+        highest = min(highest, most);
+        final step = max(min(now, most), least) - now;
+        if (nearest == null || step.abs() < nearest.abs()) nearest = step;
       }
-      if (lowest == double.negativeInfinity) return;
-      final to = max(
-        min(position.pixels, highest),
-        lowest,
-      ).clamp(position.minScrollExtent, position.maxScrollExtent);
+      if (nearest == null) return;
+      final to = (lowest <= highest
+              ? max(min(now, highest), lowest)
+              : now + nearest)
+          .clamp(position.minScrollExtent, position.maxScrollExtent);
       if ((to - position.pixels).abs() < .5) return;
       if (animate) {
         position.animateTo(to, duration: Motion.scroll, curve: Motion.enter);

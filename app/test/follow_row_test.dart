@@ -124,7 +124,7 @@ void main() {
     );
   });
 
-  testWidgets('a quartet keeps the lower rows being typed in view', (
+  testWidgets('a quartet keeps the upper rows being typed in view', (
     tester,
   ) async {
     final bank = await open(tester, multi: GameMode.quartet);
@@ -135,14 +135,27 @@ void main() {
     await type(tester, 'z');
     final typed = find.descendant(of: _scroll, matching: find.text('z'));
     expect(typed, findsWidgets);
-    final lowest = [
+    final highest = [
       for (final e in typed.evaluate()) tester.getRect(find.byWidget(e.widget)),
-    ].reduce((a, b) => a.bottom > b.bottom ? a : b);
+    ].reduce((a, b) => a.top < b.top ? a : b);
     expect(
-      lowest.bottom,
+      highest.bottom,
       lessThanOrEqualTo(tester.getTopLeft(find.byType(BoardFloat)).dy),
     );
-    expect(lowest.top, greaterThanOrEqualTo(tester.getTopLeft(_scroll).dy));
+    expect(highest.top, greaterThanOrEqualTo(tester.getTopLeft(_scroll).dy));
+  });
+
+  testWidgets('a quartet of full rows does not jump to the lower boards', (
+    tester,
+  ) async {
+    final bank = await open(tester, multi: GameMode.quartet);
+    appState.setSquishIn(GameMode.quartet, false);
+    addTearDown(() => appState.setSquishIn(GameMode.quartet, true));
+    await tester.pumpAndSettle();
+    await type(tester, words(bank).first);
+    await enter(tester);
+    final view = tester.widget<SingleChildScrollView>(_scroll);
+    expect(view.controller!.offset, 0);
   });
 
   testWidgets('the hint tray keeps its way back on screen', (tester) async {
