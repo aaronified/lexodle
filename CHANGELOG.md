@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.18.3
+
 - A shadow shows where a page scrolls further, above or below
 
 - Settings is redesigned: one page of cards, a language card on top
