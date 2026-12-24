@@ -113,7 +113,7 @@ void main() {
         // a page of its own; the about text is not on it, it is on the
         // licences page the button opens
         expect(find.byType(Dialog), findsNothing);
-        expect(find.byKey(const ValueKey('about-text')), findsNothing);
+        expect(find.byKey(const ValueKey('about-why')), findsNothing);
         await tester.scrollUntilVisible(
           find.byKey(const ValueKey('licences-button')),
           300,
@@ -132,7 +132,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(LicencesPage), findsOneWidget);
         expect(find.byType(AboutDialog), findsNothing);
-        expect(find.byKey(const ValueKey('about-text')), findsOneWidget);
+        expect(find.byKey(const ValueKey('about-why')), findsOneWidget);
       },
     );
 
@@ -337,7 +337,7 @@ void main() {
       await home(tester, const Size(420, 3600));
       await tester.tap(find.byTooltip('settings'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('about-text')), findsNothing);
+      expect(find.byKey(const ValueKey('about-why')), findsNothing);
       expect(
         find.byKey(const ValueKey('settings-row-updates')),
         findsOneWidget,

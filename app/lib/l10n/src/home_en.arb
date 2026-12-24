@@ -1316,7 +1316,6 @@
   "homeStepMastermind": "the word dodges you",
   "homeStepGeography": "place names, in english",
   "homeStepLearn": "drills for every mode, in learn",
-  "homeAboutText": "Words: wordfreq (CC BY-SA 4.0), filtered with spelling dictionaries. Definitions: Wiktionary (CC BY-SA 4.0). Font: JetBrains Mono (OFL). Icons: Tabler Icons (MIT). Every licence is listed below.",
   "homeIntroTries": "{tries} tries.",
   "@homeIntroTries": {
     "placeholders": {
@@ -1336,5 +1335,109 @@
       }
     }
   },
-  "homeTabWords": "words"
+  "homeTabWords": "words",
+  "homeAboutTagline": "a word game like wordle that also teaches you to play it.",
+  "homeAboutWhyLabel": "why it exists",
+  "homeAboutWhy": "there was no proper wordle-inspired game with many languages that also taught you, with the maths.",
+  "homeAboutMeansLabel": "what that means",
+  "homeAboutLanguages": "{count} languages",
+  "@homeAboutLanguages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAboutWords": "{words} words of {min} to {max} letters. the menus are in all {count} too.",
+  "@homeAboutWords": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAboutLessons": "lessons and drills",
+  "homeAboutOpenLearn": "open the learn tab",
+  "homeAboutTabAt": "the learn tab opens at game {n}.",
+  "@homeAboutTabAt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAboutDrillsAt": "the lessons and drills open at game {n}.",
+  "@homeAboutDrillsAt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAboutModeAt": "{mode} opens at game {n}.",
+  "@homeAboutModeAt": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAboutMathsLabel": "the maths",
+  "homeAboutGuessWorth": "what a guess was worth",
+  "homeAboutExampleAnswer": "first guess, answer: {word}",
+  "@homeAboutExampleAnswer": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAboutExampleSetting": "classic, english, free play",
+  "homeAboutExampleFit": "{before} words fit → {after}",
+  "@homeAboutExampleFit": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAboutExpects": "{guess} expects {bits} bits. the best guess, {best}, expects {bestBits}. skill is {bits} as a share of {bestBits}.",
+  "@homeAboutExpects": {
+    "placeholders": {
+      "guess": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "String"
+      },
+      "best": {
+        "type": "String"
+      },
+      "bestBits": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAboutHowScores": "how skill, luck and risk work",
+  "homeAboutPaper": "the paper",
+  "homeAboutPaperDraft": "a working draft, not peer reviewed.",
+  "homeAboutAppLabel": "the app",
+  "homeAboutVersion": "version",
+  "homeAboutWiki": "wiki",
+  "homeAboutLicencesLabel": "licences"
 }

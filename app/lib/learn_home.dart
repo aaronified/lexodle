@@ -19,6 +19,82 @@ import 'words.dart';
 import 'l10n/tr.dart';
 import 'learn_text.dart' show thingKey;
 
+/// What the learn tab has for a mode, in the order it lists them. The tab and
+/// the about page both build from [learnItemsOf], so neither lists what the
+/// other does not have.
+enum LearnItem {
+  howToPlay,
+  master,
+  guide,
+  opening,
+  guessBest,
+  styles,
+  clue,
+  practise,
+  choose,
+  closing,
+  sequence,
+  solver;
+
+  /// Its name in the learn tab, for [mode].
+  String title(GameMode mode) => switch (this) {
+    howToPlay => tr.learnHowToPlay(mode.label),
+    master || guide => tr.learnHowToMaster(mode.label),
+    opening => tr.learnOpeningTitle,
+    guessBest => tr.learnGuessBest,
+    styles => tr.learnStylesTitle,
+    clue => tr.learnClueTitle,
+    practise => tr.learnPractise(thingKey(mode)),
+    choose => tr.learnChooseTitle,
+    closing => tr.learnClosingTitle,
+    sequence => tr.learnThree(thingKey(mode)),
+    solver => tr.learnSolver,
+  };
+
+  /// Its icon in the learn tab, a Tabler name.
+  String icon(GameMode mode) => switch (this) {
+    howToPlay => modeIconName(mode),
+    master || guide => 'school',
+    opening => 'bolt',
+    guessBest => 'bulb',
+    styles => 'sparkles',
+    clue => 'zoom-question',
+    practise => 'dice-5',
+    choose => 'scale',
+    closing => 'shield-check',
+    sequence => 'square-number-3',
+    solver => 'calculator',
+  };
+}
+
+/// The modes with a board of one word to find that learn teaches as four
+/// things: the opening, how to play, how to master and a quiz.
+bool _four(GameMode mode) => const {
+  GameMode.classic,
+  GameMode.blind,
+  GameMode.mastermind,
+}.contains(mode);
+
+/// The lessons, drills and tools the learn tab has for [mode], in its order.
+List<LearnItem> learnItemsOf(GameMode mode) => [
+  LearnItem.howToPlay,
+  if (_four(mode)) ...[
+    LearnItem.master,
+    LearnItem.opening,
+    LearnItem.guessBest,
+  ] else ...[
+    LearnItem.guide,
+    LearnItem.opening,
+    LearnItem.styles,
+    LearnItem.clue,
+    LearnItem.practise,
+    LearnItem.choose,
+    LearnItem.closing,
+    LearnItem.sequence,
+  ],
+  if (solverIn(mode)) LearnItem.solver,
+];
+
 /// The start of learn mode: the things to do, in two labelled groups (start
 /// here, and train), each with how it has been going in the language chosen
 /// (at the one length learn works at, see [AppState.learnLength]), and the
@@ -41,13 +117,7 @@ class LearnHomePage extends StatelessWidget {
         final streak = log.streak(today);
         // before step 'learn' the page holds only how to play each open mode
         final full = appState.stepOpen('learn');
-        // learn is four things for the modes with a board of one word to find:
-        // the opening, how to play, how to master and a quiz
-        final four = const {
-          GameMode.classic,
-          GameMode.blind,
-          GameMode.mastermind,
-        }.contains(mode);
+        final four = _four(mode);
         final modes = [
           for (final m in openModes(appState.level))
             if (GameMode.loopFor(appState.lang).contains(m)) m,
@@ -133,104 +203,12 @@ class LearnHomePage extends StatelessWidget {
                         SectionLabel(tr.learnTrain),
                         GroupedList(
                           rows: [
-                            // the master page for the modes with a board
-                            // of one word, else the strategy guide
-                            if (four)
-                              _lesson(
-                                context,
-                                title: tr.learnHowToMaster(mode.label),
-                                about: tr.learnMasterAbout,
-                                route: Routes.learnMaster,
-                                key: 'learn-card-master',
-                                icon: 'school',
-                              )
-                            else
-                              _lesson(
-                                context,
-                                title: tr.learnHowToMaster(mode.label),
-                                about: tr.learnGuideAbout,
-                                route: Routes.learnGuide,
-                                key: 'learn-card-guide',
-                                icon: 'school',
-                              ),
-                            _lesson(
-                              context,
-                              title: tr.learnOpeningTitle,
-                              about: four
-                                  ? tr.learnOpeningAboutFour
-                                  : tr.learnOpeningAbout,
-                              route: Routes.learnOpening,
-                              key: 'learn-card-opening',
-                              icon: 'bolt',
-                            ),
-                            if (four)
-                              _lesson(
-                                context,
-                                title: tr.learnGuessBest,
-                                about: tr.learnGuessBestAbout,
-                                route: Routes.learnGuess,
-                                key: 'learn-card-guess',
-                                icon: 'bulb',
-                              ),
-                            if (!four) ...[
-                              _lesson(
-                                context,
-                                title: tr.learnStylesTitle,
-                                about: tr.learnStylesAbout,
-                                route: Routes.learnStyles,
-                                key: 'learn-card-styles',
-                                icon: 'sparkles',
-                              ),
-                              _card(
-                                context,
-                                LearnKind.clue,
-                                tr.learnClueTitle,
-                                tr.learnClueAbout(thingKey(mode)),
-                                Routes.learnClue,
-                                log,
-                                'zoom-question',
-                              ),
-                              _card(
-                                context,
-                                LearnKind.free,
-                                tr.learnPractise(thingKey(mode)),
-                                mode == GameMode.mastermind
-                                    ? tr.learnPractiseMastermind
-                                    : tr.learnPractiseAbout,
-                                Routes.learnFree,
-                                log,
-                                'dice-5',
-                              ),
-                              _card(
-                                context,
-                                LearnKind.choose,
-                                tr.learnChooseTitle,
-                                tr.learnChooseAbout(thingKey(mode)),
-                                Routes.learnChoose,
-                                log,
-                                'scale',
-                              ),
-                              _card(
-                                context,
-                                LearnKind.closing,
-                                tr.learnClosingTitle,
-                                mode == GameMode.mastermind
-                                    ? tr.learnClosingMastermind
-                                    : tr.learnClosingAbout(thingKey(mode)),
-                                Routes.learnClosing,
-                                log,
-                                'shield-check',
-                              ),
-                              _card(
-                                context,
-                                LearnKind.sequence,
-                                tr.learnThree(thingKey(mode)),
-                                tr.learnThreeAbout(thingKey(mode)),
-                                Routes.learnSequence,
-                                log,
-                                'square-number-3',
-                              ),
-                            ],
+                            for (final item in learnItemsOf(mode))
+                              // how to play is above; the solver is below, as
+                              // it is shown dimmed where it cannot help
+                              if (item != LearnItem.howToPlay &&
+                                  item != LearnItem.solver)
+                                _row(context, item, mode, four, log),
                             if (appState.stepOpen('solver'))
                               _solver(context, mode),
                           ],
@@ -258,6 +236,93 @@ class LearnHomePage extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// The row of a lesson or a drill of [mode] ([four]: see [_four]).
+  GroupRow _row(
+    BuildContext context,
+    LearnItem item,
+    GameMode mode,
+    bool four,
+    LearnLog log,
+  ) {
+    GroupRow lesson(String about, String route, String key) => _lesson(
+      context,
+      title: item.title(mode),
+      about: about,
+      route: route,
+      key: key,
+      icon: item.icon(mode),
+    );
+    GroupRow drill(LearnKind kind, String about, String route) => _card(
+      context,
+      kind,
+      item.title(mode),
+      about,
+      route,
+      log,
+      item.icon(mode),
+    );
+    return switch (item) {
+      // the master page for the modes with a board of one word, else the
+      // strategy guide
+      LearnItem.master => lesson(
+        tr.learnMasterAbout,
+        Routes.learnMaster,
+        'learn-card-master',
+      ),
+      LearnItem.guide => lesson(
+        tr.learnGuideAbout,
+        Routes.learnGuide,
+        'learn-card-guide',
+      ),
+      LearnItem.opening => lesson(
+        four ? tr.learnOpeningAboutFour : tr.learnOpeningAbout,
+        Routes.learnOpening,
+        'learn-card-opening',
+      ),
+      LearnItem.guessBest => lesson(
+        tr.learnGuessBestAbout,
+        Routes.learnGuess,
+        'learn-card-guess',
+      ),
+      LearnItem.styles => lesson(
+        tr.learnStylesAbout,
+        Routes.learnStyles,
+        'learn-card-styles',
+      ),
+      LearnItem.clue => drill(
+        LearnKind.clue,
+        tr.learnClueAbout(thingKey(mode)),
+        Routes.learnClue,
+      ),
+      LearnItem.practise => drill(
+        LearnKind.free,
+        mode == GameMode.mastermind
+            ? tr.learnPractiseMastermind
+            : tr.learnPractiseAbout,
+        Routes.learnFree,
+      ),
+      LearnItem.choose => drill(
+        LearnKind.choose,
+        tr.learnChooseAbout(thingKey(mode)),
+        Routes.learnChoose,
+      ),
+      LearnItem.closing => drill(
+        LearnKind.closing,
+        mode == GameMode.mastermind
+            ? tr.learnClosingMastermind
+            : tr.learnClosingAbout(thingKey(mode)),
+        Routes.learnClosing,
+      ),
+      LearnItem.sequence => drill(
+        LearnKind.sequence,
+        tr.learnThreeAbout(thingKey(mode)),
+        Routes.learnSequence,
+      ),
+      // (built by the page itself)
+      LearnItem.howToPlay || LearnItem.solver => throw StateError(item.name),
+    };
   }
 
   /// The drills before step 'learn': a dim row, no tap, with the games still

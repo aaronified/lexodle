@@ -196,7 +196,7 @@ void main() {
         await sheet(tester, showProfileSheet);
         appState.dailyIntroSeen = false;
         await sheet(tester, (c) => maybeShowDailyIntro(c, GameMode.lockdown));
-        await open(tester, LicencesPage(about: aboutText));
+        await open(tester, const LicencesPage());
         await scroll(tester);
       });
 

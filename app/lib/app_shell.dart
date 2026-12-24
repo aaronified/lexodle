@@ -67,6 +67,23 @@ class _HomeSwitchState extends State<HomeSwitch> {
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
+  static final _shells = <_AppShellState>[];
+
+  /// Closes the pages over the shell and shows its tab [id], for a link that
+  /// sends the player there. False, doing nothing, when no shell is on screen or
+  /// it has no such tab.
+  static bool showTab(BuildContext context, String id) {
+    // the shell at the bottom of the pages: a link the app could not open
+    // lays a second one on top of it, which the pop below takes away
+    final shell = _shells
+        .where((s) => s.mounted && (ModalRoute.of(s.context)?.isFirst ?? false))
+        .firstOrNull;
+    if (shell == null || !shell._visible().contains(id)) return false;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    shell._select(id);
+    return true;
+  }
+
   @override
   State<AppShell> createState() => _AppShellState();
 }
@@ -101,8 +118,11 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  void _select(String id) => setState(() => _tab = id);
+
   @override
   void dispose() {
+    AppShell._shells.remove(this);
     appState.removeListener(_maybeShowChanges);
     super.dispose();
   }
@@ -110,6 +130,7 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
+    AppShell._shells.add(this);
     appState.addListener(_maybeShowChanges);
     _maybeShowChanges();
     // the first run ended with "i know how lexodle works": pick the dailies once
@@ -178,7 +199,7 @@ class _AppShellState extends State<AppShell> {
             labels: [for (final t in tabs) _tabLabel(t)],
             icons: _icons,
             selected: at,
-            onSelect: (i) => setState(() => _tab = tabs[i]),
+            onSelect: (i) => _select(tabs[i]),
           ),
         );
       },

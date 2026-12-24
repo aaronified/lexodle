@@ -18,6 +18,11 @@ it to the version.
   Android hides it until notifications are allowed, which was only asked for
   when reminders were turned on.
 
+- The about page says what the app is and why it was made
+  Its languages, the lessons and drills of each mode with a link to the learn
+  tab, one guess with its maths, and links to the wiki and the paper. The whole
+  page scrolls as one and the licence search stays at the top.
+
 ## 0.18.3
 
 - A shadow shows where a page scrolls further, above or below
