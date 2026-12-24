@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- A quartet no longer scrolls down to the lower boards after a guess
+  With full rows the view stays on the boards shown; squished rows all fit.
+
 - A download of openings goes on when its sheet is closed
   Opening the sheet again shows how far it is. An update also goes on when the
   sheet is closed while its backup is being saved.
