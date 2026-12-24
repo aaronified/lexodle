@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -202,6 +203,47 @@ void main() {
     expect(find.byKey(const ValueKey('precomputed-note')), findsOneWidget);
     expect(find.textContaining('downloaded'), findsWidgets);
     expect(find.byKey(const ValueKey('precomputed-remove')), findsOneWidget);
+    PrecomputedLocal.remove();
+    tmp.deleteSync(recursive: true);
+  });
+
+  testWidgets('a download goes on when the page is closed', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    await appState.load();
+    appState.setup(lang: 'en', length: 5, mode: GameMode.classic);
+    final tmp = Directory.systemTemp.createTempSync('lex-pre');
+    final saved = PrecomputedLocal.dir;
+    PrecomputedLocal.dir = Directory('${tmp.path}/local');
+    OpeningDownloads.shared = OpeningDownloads();
+    addTearDown(() => PrecomputedLocal.dir = saved);
+    final gate = Completer<void>();
+    precomputedClient = () => MockClient((r) async {
+      if (r.url.path.endsWith('manifest.json')) {
+        return http.Response(manifestText, 200);
+      }
+      await gate.future;
+      return http.Response.bytes([1, 2, 3], 200);
+    });
+    const page = MaterialApp(home: Scaffold(body: PrecomputedSection()));
+    Future<void> settle() async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 1)),
+      );
+      await tester.pump();
+    }
+
+    await tester.pumpWidget(page);
+    await settle();
+    await tester.tap(find.byKey(const ValueKey('precomputed-equations')));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(page);
+    await settle();
+    expect(find.textContaining('· 0%'), findsOneWidget);
+    gate.complete();
+    await settle();
+    expect(find.textContaining('· 0%'), findsNothing);
+    expect(PrecomputedLocal.downloaded().containsKey('equations'), isTrue);
     PrecomputedLocal.remove();
     tmp.deleteSync(recursive: true);
   });

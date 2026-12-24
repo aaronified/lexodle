@@ -26,6 +26,18 @@ void main() {
         .setMockMethodCallHandler(channel, null);
   });
 
+  test('it asks to show notifications once the service starts', () async {
+    var asked = 0;
+    final was = DownloadKeeper.askToNotify;
+    DownloadKeeper.askToNotify = () async {
+      asked++;
+      throw StateError('no');
+    };
+    addTearDown(() => DownloadKeeper.askToNotify = was);
+    await DownloadKeeper.run('a', () => DownloadKeeper.run('b', () async {}));
+    expect(asked, 1);
+  });
+
   test('the service is up for the job and down when it ends', () async {
     final r = await DownloadKeeper.run('downloading', () async {
       await DownloadKeeper.progress(0.5);

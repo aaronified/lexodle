@@ -402,7 +402,11 @@ class _UpdateSectionState extends State<UpdateSection>
       downloads: appState.downloadsBackup,
       label: 'update',
     );
-    if (!mounted) return;
+    if (!mounted) {
+      // closing the page is not a cancel: the update goes on once saved
+      if (r.any || _goAhead) await _c.update();
+      return;
+    }
     if (!r.any && !_goAhead) {
       setState(() {
         _backupFailed = true;
