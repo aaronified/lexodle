@@ -20,10 +20,19 @@ const placeArea = placeSlot + 16;
 /// dot sits [below] above the foot of that space, on its row's tiles. Without
 /// it, the 20 dp dim dot that is its own touch area.
 class PlaceDot extends StatefulWidget {
-  const PlaceDot(this.place, {super.key, this.slot, this.below = 0});
+  const PlaceDot(
+    this.place, {
+    super.key,
+    this.slot,
+    this.below = 0,
+    this.small = false,
+  });
   final Place place;
   final double? slot;
   final double below;
+
+  /// Beside a squished row: as low as the strip.
+  final bool small;
 
   @override
   State<PlaceDot> createState() => _PlaceDotState();
@@ -38,7 +47,9 @@ class _PlaceDotState extends State<PlaceDot> {
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     final slot = widget.slot;
     final big = slot != null;
-    final dotSize = big ? 24.0 : 20.0;
+    final dotSize = widget.small
+        ? MarkTile.squishedHeight
+        : (big ? 24.0 : 20.0);
     final dot = Container(
       width: dotSize,
       height: dotSize,
@@ -50,7 +61,7 @@ class _PlaceDotState extends State<PlaceDot> {
       child: Text(
         'i',
         style: TextStyle(
-          fontSize: big ? 14 : captionSize,
+          fontSize: big && !widget.small ? 14 : captionSize,
           height: 1,
           fontStyle: FontStyle.italic,
           fontWeight: FontWeight.bold,

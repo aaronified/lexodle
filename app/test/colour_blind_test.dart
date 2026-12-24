@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/backup.dart';
+import 'package:lexodle/colour_vision.dart';
 import 'package:lexodle/gesture_tips.dart';
 import 'package:lexodle/help.dart';
 import 'package:lexodle/hint_pick.dart';
@@ -84,9 +85,9 @@ void main() {
       'seenHowTo': true,
       'dailyIntroSeen': true,
     });
-    appState.colourBlind = false;
+    appState.colourVision = ColourVision.off;
   });
-  tearDown(() => appState.colourBlind = false);
+  tearDown(() => appState.colourVision = ColourVision.off);
 
   final bar = find.byKey(const ValueKey('mark-bar'));
   final ring = find.byKey(const ValueKey('mark-ring'));
@@ -95,24 +96,45 @@ void main() {
     for (final g in Ground.values) {
       for (final contrast in [false, true]) {
         final off = schemeOf(g, contrast: contrast);
-        final on = schemeOf(g, contrast: contrast, colourBlind: true);
+        final on = schemeOf(
+          g,
+          contrast: contrast,
+          vision: ColourVision.deuteranopia,
+        );
         final name = '${g.name}${contrast ? ', high contrast' : ''}';
 
-        test('$name: only the right place changes, and to blue', () {
+        test('$name: only the two coloured places change', () {
           expect(isColourBlind(off), isFalse);
           expect(isColourBlind(on), isTrue);
-          final (fill, _) = markColors(on, Mark.correct);
-          expect(fill, Tonal.blue(g == Ground.cream ? 45 : 70));
+          final cream = g == Ground.cream;
+          expect(
+            markColors(on, Mark.correct).$1,
+            Color(cream ? 0xFF4C7FD3 : 0xFF3AC7FF),
+          );
+          expect(
+            markColors(on, Mark.present).$1,
+            Color(cream ? 0xFF894C06 : 0xFFFCCA20),
+          );
           expect(markColors(off, Mark.correct), (
             off.secondary,
             off.onSecondary,
           ));
-          for (final m in [Mark.present, Mark.absent]) {
-            expect(markColors(on, m), markColors(off, m));
-          }
+          expect(markColors(on, Mark.absent), markColors(off, Mark.absent));
           // the greens that are not tiles stay
           expect(on.secondary, off.secondary);
           expect(on.secondaryContainer, off.secondaryContainer);
+        });
+
+        test('$name: every vision\'s tiles read', () {
+          for (final v in ColourVision.values) {
+            if (v == ColourVision.off) continue;
+            final c = schemeOf(g, contrast: contrast, vision: v);
+            for (final m in [Mark.correct, Mark.present]) {
+              final (fill, ink) = markColors(c, m);
+              expect(_contrast(fill, c.surface), greaterThanOrEqualTo(3));
+              expect(_contrast(ink, fill), greaterThanOrEqualTo(4.5));
+            }
+          }
         });
 
         test('$name: the tiles read against the page and under a letter', () {
@@ -144,9 +166,12 @@ void main() {
         for (final contrast in [false, true]) {
           final c = schemeOf(Ground.cream, contrast: contrast);
           final (wrong, letter) = markColors(c, Mark.present);
-          expect(wrong, Tonal.yellow(60));
-          expect(c.tertiary, wrong);
-          expect(letter, c.onSurface);
+          expect(wrong, contrast ? strongYellow.$2 : Tonal.yellow(60));
+          if (!contrast) {
+            expect(c.tertiary, wrong);
+            expect(letter, c.onSurface);
+          }
+          expect(_contrast(letter, wrong), greaterThanOrEqualTo(4.5));
           // the green it stands beside when the setting is off
           final right = markColors(c, Mark.correct).$1;
           expect(_distance(right, wrong, _vision['normal']!), greaterThan(20));
@@ -159,15 +184,18 @@ void main() {
           }
           for (final g in [Ground.black, Ground.night]) {
             final d = schemeOf(g, contrast: contrast);
-            expect(markColors(d, Mark.present), (Tonal.yellow(85), d.surface));
+            final (fill, ink) = markColors(d, Mark.present);
+            expect(fill, contrast ? strongYellow.$1 : Tonal.yellow(85));
+            if (!contrast) expect(ink, d.surface);
+            expect(_contrast(ink, fill), greaterThanOrEqualTo(4.5));
           }
         }
       },
     );
 
     test('the change of theme keeps the setting on every frame', () {
-      final dark = schemeOf(Ground.night, colourBlind: true);
-      final light = schemeOf(Ground.cream, colourBlind: true);
+      final dark = schemeOf(Ground.night, vision: ColourVision.deuteranopia);
+      final light = schemeOf(Ground.cream, vision: ColourVision.deuteranopia);
       expect(isColourBlind(ColorScheme.lerp(dark, light, .4)), isTrue);
       final d = schemeOf(Ground.night), l = schemeOf(Ground.cream);
       expect(isColourBlind(ColorScheme.lerp(d, l, .4)), isFalse);
@@ -203,20 +231,20 @@ void main() {
     test('is off at first, kept, and comes back', () async {
       await appState.load();
       expect(appState.colourBlind, isFalse);
-      appState.setColourBlind(true);
+      appState.setColourVision(ColourVision.deuteranopia);
       final p = await SharedPreferences.getInstance();
       expect(p.getBool('colourBlind'), isTrue);
-      appState.colourBlind = false;
+      appState.colourVision = ColourVision.off;
       await appState.load();
       expect(appState.colourBlind, isTrue);
     });
 
     test('is in a backup, checked, and restored', () async {
       await appState.load();
-      appState.setColourBlind(true);
+      appState.setColourVision(ColourVision.deuteranopia);
       final b = parseBackup(backupToText(appState));
       expect(b.settings['colourBlind'], isTrue);
-      appState.setColourBlind(false);
+      appState.setColourVision(ColourVision.off);
       appState.restore(
         settings: b.settings,
         stats: b.stats,
@@ -230,9 +258,7 @@ void main() {
       expect(appState.colourBlind, isTrue);
     });
 
-    testWidgets('its switch, under look, turns the theme and has a preview', (
-      tester,
-    ) async {
+    testWidgets('its swiper turns the theme and has a preview', (tester) async {
       await tester.binding.setSurfaceSize(const Size(360, 2600));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await appState.load();
@@ -244,26 +270,20 @@ void main() {
         tester.getTopLeft(title).dy,
         greaterThan(tester.getTopLeft(find.text('high contrast')).dy),
       );
-      final off = find.byKey(const ValueKey('colourblind-preview-off'));
-      final on = find.byKey(const ValueKey('colourblind-preview-on'));
-      Finder within(Finder row, Finder f) =>
-          find.descendant(of: row, matching: f);
-      void previews() {
-        expect(within(off, bar), findsNothing);
-        expect(within(off, ring), findsNothing);
-        expect(within(on, bar), findsOneWidget);
-        expect(within(on, ring), findsOneWidget);
-      }
-
-      previews();
-      await tester.tap(find.byKey(const ValueKey('colourblind-switch')));
+      final row = find.byKey(const ValueKey('vision-preview'));
+      Finder within(Finder f) => find.descendant(of: row, matching: f);
+      expect(within(bar), findsNothing);
+      expect(within(ring), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('vision-next')));
       await tester.pumpAndSettle();
-      expect(appState.colourBlind, isTrue);
+      expect(appState.colourVision, ColourVision.deuteranopia);
       final c = Theme.of(tester.element(title)).colorScheme;
       expect(isColourBlind(c), isTrue);
-      // the preview still shows both, whatever the setting
-      previews();
+      expect(within(bar), findsOneWidget);
+      expect(within(ring), findsOneWidget);
       // and the preview of the squished boards, two of two rows, has them now
+      await tester.tap(find.byKey(const ValueKey('settings-row-squish')));
+      await tester.pumpAndSettle();
       expect(bar, findsNWidgets(1 + 4));
       expect(ring, findsNWidgets(1 + 4));
       expect(tester.takeException(), isNull);
@@ -274,7 +294,10 @@ void main() {
     Future<void> show(WidgetTester tester, Widget w, {bool on = true}) =>
         tester.pumpWidget(
           MaterialApp(
-            theme: buildTheme(Brightness.dark, colourBlind: on),
+            theme: buildTheme(
+              Brightness.dark,
+              vision: on ? ColourVision.deuteranopia : ColourVision.off,
+            ),
             home: Scaffold(body: Center(child: w)),
           ),
         );

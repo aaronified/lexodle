@@ -170,7 +170,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(SectionLabel),
-          matching: find.text('look'),
+          matching: find.text('appearance'),
         ),
         findsOneWidget,
       );

@@ -9,6 +9,30 @@ it to the version.
 
 - A shadow shows where a page scrolls further, above or below
 
+- Settings is redesigned: one page of cards, a language card on top
+  The chips at the top are gone. Language, squish, backup, updates, openings,
+  log and support open as sheets over the settings, and closing one returns
+  there. Every row subtitle is one line.
+
+- Theme is light, dark, black or system
+  Black replaces the true black switch, in settings and on the first launch.
+
+- Colour-blind tiles have palettes for four kinds of colour vision
+  Deutan and protan (blue and amber), tritan (teal and pink-red) and no colour
+  (greys). Swipe between them in settings.
+
+- One language for app and puzzles, or one for each
+  A switch in the language sheet links or separates them.
+
+- Squish past rows works in every mode, with a switch for each
+  Before, it was one switch for quartet and relay race. In blind, guessed rows
+  stay full while the game is on.
+
+- Pinch a board to squish its past rows, spread to open them
+  On a computer, Ctrl and the scroll wheel.
+
+- High contrast now strengthens the colours in dark and black too
+
 ## 0.18.2
 
 - Risk ignores gains a hair from expected, so a best guess is less often risky

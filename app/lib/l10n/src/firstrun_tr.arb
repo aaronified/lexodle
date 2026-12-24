@@ -51,8 +51,6 @@
   "firstrunThemeLight": "açık",
   "firstrunThemeDark": "koyu",
   "firstrunThemeSystem": "sistem",
-  "firstrunTrueBlack": "tam siyah",
-  "firstrunTrueBlackHint": "OLED ekranlar için: koyu temada saf #000000",
   "firstrunFewerLanguages": "daha az dil",
   "firstrunMoreLanguages": "{count} dil daha",
   "firstrunStartPlaying": "oynamaya başla",

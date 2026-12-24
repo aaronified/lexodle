@@ -13,6 +13,10 @@ The extra letters sit beside the space key, the same number on each side (up to 
 
 In you, the languages row ticks the languages you play: the ticked ones are the stops of every language slider, and at least one stays ticked.
 
+The language card at the top of the settings sets the app's language and the puzzles' language. With
+**one language for both** on, one pick sets both; off, the sheet has an app tab and a puzzles tab. It also
+opens the home screen switcher's languages.
+
 Each language has its own everything. For the language being played (and the one a page is
 showing, picked with the language pill in the top bar):
 

@@ -51,8 +51,6 @@
   "firstrunThemeLight": "clar",
   "firstrunThemeDark": "fosc",
   "firstrunThemeSystem": "sistema",
-  "firstrunTrueBlack": "negre pur",
-  "firstrunTrueBlackHint": "per a pantalles OLED: #000000 pur en fosc",
   "firstrunFewerLanguages": "menys idiomes",
   "firstrunMoreLanguages": "{count} idiomes més",
   "firstrunStartPlaying": "comença a jugar",

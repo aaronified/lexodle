@@ -51,8 +51,6 @@
   "firstrunThemeLight": "licht",
   "firstrunThemeDark": "donker",
   "firstrunThemeSystem": "systeem",
-  "firstrunTrueBlack": "echt zwart",
-  "firstrunTrueBlackHint": "voor OLED-schermen: puur #000000 in donkere modus",
   "firstrunFewerLanguages": "minder talen",
   "firstrunMoreLanguages": "nog {count} talen",
   "firstrunStartPlaying": "begin met spelen",

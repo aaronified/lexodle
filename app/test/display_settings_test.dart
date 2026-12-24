@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/backup.dart';
+import 'package:lexodle/colour_vision.dart';
+import 'package:lexodle/l10n/tr.dart';
 import 'package:lexodle/main.dart';
+import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/store.dart';
+import 'package:lexodle/tonal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -19,22 +24,117 @@ void main() {
     await appState.load();
     expect(appState.contrast, isFalse);
     expect(appState.textSize, 1);
-    expect(appState.squish, isTrue);
+    expect(appState.squishIn(GameMode.quartet), isTrue);
     appState.setContrast(true);
     appState.setTextSize(3);
-    appState.setSquish(false);
+    appState.setSquishIn(GameMode.quartet, false);
     expect(appState.textScale, AppState.textScales[3]);
     final p = await SharedPreferences.getInstance();
     expect(p.getBool('contrast'), isTrue);
     expect(p.getInt('textSize'), 3);
-    expect(p.getBool('squish'), isFalse);
+    expect(p.getStringList('squishModes'), ['relay']);
     appState.setContrast(false);
     appState.setTextSize(1);
-    appState.setSquish(true);
+    appState.setSquishIn(GameMode.quartet, true);
     await appState.load();
     expect(appState.contrast, isFalse);
-    expect(appState.squish, isTrue);
+    expect(appState.squishIn(GameMode.quartet), isTrue);
   });
+
+  test('settings kept by the version before are carried over', () async {
+    SharedPreferences.setMockInitialValues({
+      'seenHowTo': true,
+      // system, with the true black switch on
+      'theme': ThemeMode.system.index,
+      'black': true,
+      'colourBlind': true,
+      'squish': false,
+    });
+    var s = AppState();
+    await s.load();
+    expect(s.themeChoice, ThemeChoice.black);
+    expect(s.colourVision, ColourVision.deuteranopia);
+    expect(s.squishModes, isEmpty);
+    // with squish on (or never touched), the two boards modes keep it
+    SharedPreferences.setMockInitialValues({'seenHowTo': true, 'squish': true});
+    s = AppState();
+    await s.load();
+    expect(s.squishModes, {GameMode.quartet, GameMode.relay});
+    expect(s.colourVision, ColourVision.off);
+  });
+
+  test('the two languages are linked for a player whose two match', () async {
+    // past the first run, its words not the app's language: apart
+    SharedPreferences.setMockInitialValues({
+      'firstRunStage': AppState.firstRunDoneStage,
+      'uiLang': 'en',
+      'lang': 'fr',
+    });
+    var s = AppState();
+    await s.load();
+    expect(s.langsLinked, isFalse);
+    // a new player is linked until the first run is over
+    SharedPreferences.setMockInitialValues({'uiLang': 'en', 'lang': 'fr'});
+    s = AppState();
+    await s.load();
+    expect(s.langsLinked, isTrue);
+    s.setFirstRunStage(AppState.firstRunDoneStage);
+    expect(s.langsLinked, isFalse);
+    applyUiLang(null);
+  });
+
+  test(
+    'the new settings go through a backup, and an old one is read',
+    () async {
+      await appState.load();
+      appState.squishModes
+        ..clear()
+        ..addAll([GameMode.quartet, GameMode.relay]);
+      appState.setThemeChoice(ThemeChoice.black);
+      appState.setColourVision(ColourVision.tritanopia);
+      appState.setSquishIn(GameMode.classic, true);
+      appState.setSquishIn(GameMode.relay, false);
+      appState.setLangsLinked(false);
+      final b = parseBackup(backupToText(appState));
+      void restore(Map<String, Object> settings) => appState.restore(
+        settings: settings,
+        stats: b.stats,
+        ach: b.achievements,
+      );
+      appState.setThemeChoice(ThemeChoice.light);
+      appState.setColourVision(ColourVision.off);
+      appState.setSquishIn(GameMode.classic, false);
+      appState.setLangsLinked(true);
+      restore(b.settings);
+      void same() {
+        expect(appState.themeChoice, ThemeChoice.black);
+        expect(appState.colourVision, ColourVision.tritanopia);
+        expect(appState.squishModes, {GameMode.classic, GameMode.quartet});
+        expect(appState.langsLinked, isFalse);
+      }
+
+      same();
+      // and it is saved
+      await appState.load();
+      same();
+      // a backup from before them: its black and its colour-blind tiles are
+      // carried over, and the rest stays
+      restore({
+        'theme': ThemeMode.system.index,
+        'black': true,
+        'colourBlind': true,
+      });
+      expect(appState.themeChoice, ThemeChoice.black);
+      expect(appState.colourVision, ColourVision.deuteranopia);
+      expect(appState.squishModes, {GameMode.classic, GameMode.quartet});
+      expect(appState.langsLinked, isFalse);
+      appState.setThemeChoice(ThemeChoice.system);
+      appState.setColourVision(ColourVision.off);
+      appState.setLangsLinked(true);
+      appState.setSquishIn(GameMode.classic, false);
+      appState.setSquishIn(GameMode.relay, true);
+    },
+  );
 
   test('a text size out of range is kept in range', () async {
     await appState.load();
@@ -50,7 +150,17 @@ void main() {
       final t = buildTheme(b, contrast: true);
       final s = t.colorScheme;
       expect(s.onSurface, b == Brightness.dark ? Colors.white : Colors.black);
-      expect(s.surface, b == Brightness.dark ? Colors.black : Colors.white);
+      // dark high contrast keeps the dark ground: pure black is the black theme
+      expect(
+        s.surface,
+        b == Brightness.dark ? Tonal.neutral(15) : Colors.white,
+      );
+      if (b == Brightness.dark) {
+        expect(
+          buildTheme(b, contrast: true, black: true).colorScheme.surface,
+          Colors.black,
+        );
+      }
       expect(s.onSurfaceVariant, s.onSurface);
     }
   });
@@ -75,143 +185,21 @@ void main() {
     addTearDown(() {
       appState.setContrast(false);
       appState.setTextSize(1);
-      appState.setSquish(true);
+      appState.setSquishIn(GameMode.quartet, true);
     });
     await tester.pumpWidget(const LexodleApp(initialRoute: Routes.settings));
     await tester.pumpAndSettle();
-    for (final n in ['look', 'play', 'log', 'about']) {
-      expect(find.byKey(ValueKey('settings-chip-$n')), findsOneWidget);
-    }
     await tester.tap(find.byKey(const ValueKey('contrast-switch')));
     await tester.pump();
     expect(appState.contrast, isTrue);
     await tester.tap(find.byKey(const ValueKey('textsize-2')));
     await tester.pump();
     expect(appState.textSize, 2);
-    await tester.tap(find.byKey(const ValueKey('squish-switch')));
-    await tester.pump();
-    expect(appState.squish, isFalse);
+    await tester.tap(find.byKey(const ValueKey('settings-row-squish')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('squish-switch-quartet')));
+    await tester.pumpAndSettle();
+    expect(appState.squishIn(GameMode.quartet), isFalse);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('every chip scrolls the page to its section', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 800));
-    await appState.load();
-    await tester.pumpWidget(const LexodleApp(initialRoute: Routes.settings));
-    await tester.pumpAndSettle();
-    double offset() => tester
-        .state<ScrollableState>(
-          find
-              .descendant(
-                of: find.byType(SingleChildScrollView),
-                matching: find.byType(Scrollable),
-              )
-              .last,
-        )
-        .position
-        .pixels;
-    expect(offset(), 0);
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('settings-chip-about')),
-    );
-    await tester.tap(find.byKey(const ValueKey('settings-chip-about')));
-    await tester.pumpAndSettle();
-    expect(offset(), greaterThan(300), reason: 'about is at the foot');
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('settings-chip-play')),
-    );
-    await tester.tap(find.byKey(const ValueKey('settings-chip-play')));
-    await tester.pumpAndSettle();
-    expect(offset(), greaterThan(0));
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('settings-chip-look')),
-    );
-    await tester.tap(find.byKey(const ValueKey('settings-chip-look')));
-    await tester.pumpAndSettle();
-    expect(offset(), 0);
-  });
-
-  testWidgets(
-    'the chip tapped is the marked one, even for a short last section',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(420, 800));
-      await appState.load();
-      await tester.pumpWidget(const LexodleApp(initialRoute: Routes.settings));
-      await tester.pumpAndSettle();
-      bool marked(String n) =>
-          tester
-              .widget<Text>(
-                find.descendant(
-                  of: find.byKey(ValueKey('settings-chip-$n')),
-                  matching: find.text(n),
-                ),
-              )
-              .style
-              ?.fontWeight ==
-          FontWeight.bold;
-      expect(marked('look'), isTrue);
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('settings-chip-about')),
-      );
-      await tester.tap(find.byKey(const ValueKey('settings-chip-about')));
-      await tester.pumpAndSettle();
-      expect(
-        marked('about'),
-        isTrue,
-        reason: 'not stuck on an earlier section',
-      );
-      expect(marked('log'), isFalse);
-      // a drag by hand gives the marking back to where the page is
-      await tester.drag(
-        find.byType(SingleChildScrollView).last,
-        const Offset(0, 600),
-      );
-      await tester.pumpAndSettle();
-      expect(marked('about'), isFalse);
-    },
-  );
-
-  testWidgets('scrolled by hand to the foot, the last sections are marked '
-      '(#336)', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 800));
-    await appState.load();
-    appState.lex.veteran = true; // support is on the page
-    await tester.pumpWidget(const LexodleApp(initialRoute: Routes.settings));
-    await tester.pumpAndSettle();
-    String marked() => [
-      for (final e
-          in find
-              .byWidgetPredicate(
-                (w) =>
-                    w.key is ValueKey<String> &&
-                    (w.key! as ValueKey<String>).value.startsWith(
-                      'settings-chip-',
-                    ),
-              )
-              .evaluate())
-        if (tester
-                .widget<Text>(
-                  find.descendant(
-                    of: find.byWidget(e.widget),
-                    matching: find.byType(Text),
-                  ),
-                )
-                .style
-                ?.fontWeight ==
-            FontWeight.bold)
-          (e.widget.key! as ValueKey<String>).value.substring(14),
-    ].join(',');
-    expect(marked(), 'look');
-    final page = find.byType(SingleChildScrollView).last;
-    // drag down the page in steps, as a reader does, all the way to the foot
-    for (var i = 0; i < 40; i++) {
-      await tester.drag(page, const Offset(0, -150));
-      await tester.pumpAndSettle();
-    }
-    expect(marked(), 'about', reason: 'not stuck on log at the foot');
-    // and back up a little: an earlier section takes the mark again
-    await tester.drag(page, const Offset(0, 500));
-    await tester.pumpAndSettle();
-    expect(marked(), isNot('about'));
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
 import 'haptics.dart';
+import 'pinch_squish.dart';
 
 /// A swipe from right to left over [child], the row being typed, calls
 /// [onClear]: far enough, or fast enough, to be meant. Taps pass through to the
@@ -45,7 +46,11 @@ class _SwipeClearState extends State<SwipeClear> {
       onHorizontalDragStart: (_) => _dx = 0,
       onHorizontalDragUpdate: (d) => _dx += d.delta.dx,
       onHorizontalDragEnd: (d) {
-        if (SwipeClear.counts(_dx, d.primaryVelocity ?? 0)) onClear();
+        // (the fingers of a pinch are no swipe)
+        if (!PinchSquish.pinched &&
+            SwipeClear.counts(_dx, d.primaryVelocity ?? 0)) {
+          onClear();
+        }
         _dx = 0;
       },
       child: widget.child,

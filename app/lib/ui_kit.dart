@@ -499,6 +499,7 @@ class SheetFrame extends StatelessWidget {
     required this.title,
     required this.child,
     this.note,
+    this.header,
     this.closeKey = const ValueKey('sheet-close'),
   });
   final String title;
@@ -509,6 +510,9 @@ class SheetFrame extends StatelessWidget {
 
   /// A dim line under the title.
   final String? note;
+
+  /// Stays in place above the [child] as it scrolls.
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -551,6 +555,11 @@ class SheetFrame extends StatelessWidget {
                   color: c.onSurfaceVariant,
                 ),
               ),
+            ),
+          if (header != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: header,
             ),
           Flexible(
             child: SingleChildScrollView(
@@ -1428,6 +1437,27 @@ class FlatGroups extends InheritedWidget {
 
   @override
   bool updateShouldNotify(FlatGroups old) => false;
+}
+
+/// A line of text that never takes a second one: too long for its room (a long
+/// translation, large text), it is drawn smaller.
+class OneLine extends StatelessWidget {
+  const OneLine(
+    this.text, {
+    super.key,
+    this.style,
+    this.alignment = Alignment.centerLeft,
+  });
+  final String text;
+  final TextStyle? style;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: alignment,
+    child: Text(text, style: style, maxLines: 1, softWrap: false),
+  );
 }
 
 /// A hairline card (radius 6) of [children], with a hairline between them.

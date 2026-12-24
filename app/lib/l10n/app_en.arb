@@ -1356,8 +1356,6 @@
   "firstrunThemeLight": "light",
   "firstrunThemeDark": "dark",
   "firstrunThemeSystem": "system",
-  "firstrunTrueBlack": "true black",
-  "firstrunTrueBlackHint": "for OLED screens: pure #000000 when dark",
   "firstrunFewerLanguages": "fewer languages",
   "firstrunMoreLanguages": "{count} more languages",
   "@firstrunMoreLanguages": {
@@ -3047,9 +3045,9 @@
   "helpUpdateTryAgain": "try again",
   "helpUpdateUpdate": "update",
   "helpUpdateDownloads": "also back up to downloads",
-  "helpUpdateDownloadsHint": "a copy outside the app, kept after any update.",
+  "helpUpdateDownloadsHint": "kept after any update",
   "helpUpdateAuto": "check automatically",
-  "helpUpdateAutoHint": "at every launch, with a toast if one is out.",
+  "helpUpdateAutoHint": "at every launch",
   "helpNudge1Title": "your {n} day {mode} streak is looking at the door with a suitcase",
   "@helpNudge1Title": {
     "placeholders": {
@@ -8113,44 +8111,30 @@
     }
   },
   "settingsTitle": "settings",
-  "settingsLook": "look",
   "settingsPlay": "play",
   "settingsBackup": "backup",
   "settingsUpdates": "updates",
-  "settingsOpenings": "openings",
   "settingsFasterOpenings": "faster openings",
   "settingsLog": "log",
-  "settingsSupport": "support",
   "settingsSupportLexodle": "support lexodle",
   "settingsAbout": "about",
   "settingsThemeLight": "light",
   "settingsThemeDark": "dark",
   "settingsThemeSystem": "system",
-  "settingsTrueBlack": "true black",
-  "settingsTrueBlackHint": "pure #000000 when dark, for oled screens",
   "settingsContrast": "high contrast",
-  "settingsContrastHint": "full-strength text, hard borders, no grey",
   "settingsColourBlind": "colour-blind tiles",
-  "settingsColourBlindHint": "blue for the right place, and a mark on each coloured tile",
   "settingsOn": "on",
   "settingsOff": "off",
   "settingsTextSmall": "small",
   "settingsTextNormal": "normal",
   "settingsTextLarge": "large",
   "settingsTextHuge": "huge",
-  "settingsTextSizeNote": "text size applies everywhere.",
-  "settingsAppLanguage": "app language",
   "settingsAppLanguagePhone": "same as phone",
   "settingsVibrate": "vibrate on press",
-  "settingsVibrateHint": "a tap of feedback on phones",
   "settingsSound": "sound",
-  "settingsSoundHint": "the crack of a heart in lockdown",
   "settingsReminders": "reminders",
-  "settingsRemindersHint": "a ping when your dailies open",
   "settingsSquish": "squish past rows",
-  "settingsSquishHint": "quartet and relay: guessed rows shrink to thin strips",
   "settingsWhatsNew": "what's new",
-  "settingsWhatsNewHint": "what changed in this version",
   "settingsAboutLicences": "about and licences",
   "settingsGames": "{count, plural, one{{count} game} other{{count} games}}",
   "@settingsGames": {
@@ -8236,6 +8220,67 @@
   "settingsBackupTooBig": "that file is too big to be a backup",
   "settingsBackupDamaged": "that backup is damaged",
   "settingsBackupNewer": "that backup was made by a newer version of lexodle",
+  "settingsAppearance": "appearance",
+  "settingsData": "app and data",
+  "settingsTheme": "theme",
+  "settingsThemeBlack": "black",
+  "settingsTextSize": "text size",
+  "settingsContrastSub": "hard borders",
+  "settingsVisionOffSub": "green and yellow",
+  "settingsVisionDeutan": "red-green: deutan",
+  "settingsVisionProtan": "red-green: protan",
+  "settingsVisionTritan": "blue-yellow: tritan",
+  "settingsVisionMono": "no colour",
+  "settingsVisionBlueAmber": "blue and amber",
+  "settingsVisionTealRed": "teal and pink-red",
+  "settingsVisionGreys": "light and dark greys",
+  "settingsVisionPrevious": "previous",
+  "settingsVisionNext": "next",
+  "settingsVibrateSub": "a tap of feedback",
+  "settingsSoundSub": "in lockdown",
+  "settingsRemindersSub": "daily ping",
+  "settingsSquishAll": "all modes",
+  "settingsSquishCount": "{count} modes",
+  "@settingsSquishCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSquishThin": "{mode}: past rows thin",
+  "@settingsSquishThin": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSquishFull": "{mode}: full rows",
+  "@settingsSquishFull": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSquishLede": "thin past rows. or pinch a board.",
+  "settingsBackupSub": "save or restore",
+  "settingsOpeningsSub": "download in advance",
+  "settingsLogSub": "for problem reports",
+  "settingsSupportSub": "free, no ads",
+  "settingsLangBoth": "app and puzzles",
+  "settingsLangSplit": "app · puzzles",
+  "settingsLangOne": "one language for both",
+  "settingsLangOneSub": "the app and its puzzles",
+  "settingsLangTabApp": "app",
+  "settingsLangTabPuzzles": "puzzles",
+  "settingsLangPhoneShort": "phone",
+  "settingsLangLedeBoth": "menus and puzzle words.",
+  "settingsLangLedeApp": "menus and help.",
+  "settingsLangLedePuzzles": "the words you guess.",
+  "settingsSwitcher": "home screen switcher",
+  "settingsSwitcherSub": "its languages",
   "sharedClose": "close",
   "sharedExplain": "explain",
   "sharedPrevious": "previous",

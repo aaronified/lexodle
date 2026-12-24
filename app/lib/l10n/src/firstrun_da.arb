@@ -51,8 +51,6 @@
   "firstrunThemeLight": "lys",
   "firstrunThemeDark": "mørk",
   "firstrunThemeSystem": "system",
-  "firstrunTrueBlack": "ægte sort",
-  "firstrunTrueBlackHint": "til OLED-skærme: ren #000000 i mørkt tema",
   "firstrunFewerLanguages": "færre sprog",
   "firstrunMoreLanguages": "{count} sprog mere",
   "firstrunStartPlaying": "begynd at spille",

@@ -3963,6 +3963,8 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       appLog.w('store', 'could not save the first run: ${e.runtimeType}');
     }
+    // the first run over, its pick of words may differ from the app's language
+    if (firstRunDone) _chooseLangsLink();
     notifyListeners();
   }
 
@@ -5067,12 +5069,21 @@ class AppState extends ChangeNotifier {
       appLog.e('store', 'storage could not be read at all: ${e.runtimeType}');
     }
     applyUiLang(uiLang);
+    _chooseLangsLink();
+    loaded = true;
+    notifyListeners();
+  }
+
+  /// The link between the two languages as kept, or, where none was chosen:
+  /// linked for a new player, and for one whose two languages already match. A
+  /// player who is past the first run (or saw how to play) is not new, and the
+  /// link is then kept.
+  void _chooseLangsLink() {
     try {
-      // not chosen yet: linked for a new player, and for one whose two
-      // languages already match
       final kept = _prefs?.getBool('langsLinked');
-      langsLinked = kept ?? (!seenHowTo || uiLocale.value.languageCode == lang);
-      if (kept == null && seenHowTo) {
+      final known = seenHowTo || firstRunDone;
+      langsLinked = kept ?? (!known || uiLocale.value.languageCode == lang);
+      if (kept == null && known) {
         _saveSetting(
           'langsLinked',
           () => _prefs?.setBool('langsLinked', langsLinked),
@@ -5081,8 +5092,6 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       appLog.w('store', 'could not read the language link: ${e.runtimeType}');
     }
-    loaded = true;
-    notifyListeners();
   }
 
   // What is kept for each language is read as it was saved; the forms from

@@ -6,6 +6,7 @@ import 'changelog.dart';
 import 'daily.dart';
 import 'daily_streak.dart';
 import 'language_sheet.dart';
+import 'language_switch.dart';
 import 'logo.dart';
 import 'style_chip.dart';
 import 'today_page.dart' show openDaily;
@@ -159,6 +160,7 @@ class _HomePageState extends State<HomePage> {
           lang: code,
           length: next.lengths.contains(length) ? length : next.lengths.first,
         );
+        followPuzzleLang(code);
       },
       child: Container(
         height: 56,

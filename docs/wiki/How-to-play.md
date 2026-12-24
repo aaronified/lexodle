@@ -2,7 +2,7 @@
 
 Guess the hidden word. After each guess every letter is marked:
 
-- **right place**: right letter, right place (a green tile, or a blue one with colour-blind tiles)
+- **right place**: right letter, right place (a green tile; colour-blind tiles give it another colour and a mark)
 - **wrong place**: in the word, wrong place (a yellow tile)
 - **grey**: not in the word
 
@@ -24,21 +24,23 @@ the pages they open (not of a game or a lesson).
 - **You** has your profile card (avatar, name and games played), the streak week (swipe between
   modes), **achievements** (with the lex balance), **friends** (not built yet), **mode settings**,
   **history** (with your playstyle), **languages**, the **solver** and **diy**.
-- **Settings** has eight sections, each a hairline card with a chip of its own in a row at the top: look,
-  play, backup, updates, openings, log, support and about. A tap on a chip scrolls to its section and the
-  chip stays marked until you scroll by hand; scrolling by hand marks the section you are reading, and at
-  the foot of the page the short last ones (support, about) are marked too. The row scrolls too and fades
-  at the edge that has more.
-  **Look** has the theme (light, dark or system), true black, high contrast (full-strength text, hard
-  borders, no grey), colour-blind tiles (blue for the right place in place of green, a bar on each
-  right-place tile and key and a ring on each wrong-place one) and the text size (small, normal, large or huge, which applies everywhere). **Play**
-  has touch (vibrate on press, sound), reminders, and *squish past rows* (quartet and relay: guessed rows
-  shrink to thin strips; off keeps them full size). **Backup** saves and restores everything; **updates**
-  (Android) checks for a new version; **openings** downloads the faster openings (phone); **log** is the
-  app's log; **support** and **about** have the donation button, what's new (the changes of the
-  installed release; a build with no list, such as the web app, says so) and licences. A chip is
-  missing when its section does not apply on your device. Each opens at its step (see below). The
-  settings button opens one page: a second tap while it is open adds no second page.
+- **Settings** is one page of cards. On top, the **language** card (app and puzzles). **Appearance** has
+  the theme (light, dark, black or system; black is pure #000000 for OLED screens), high contrast (hard
+  borders and stronger colours, in light and dark), the text size (small, normal, large or huge, which
+  applies everywhere) and the colour-blind tiles, swiped between off, deutan and protan (blue and amber),
+  tritan (teal and pink-red) and no colour (light and dark greys); when on, a bar marks each right-place
+  tile and key and a ring each wrong-place one. **Play** has vibrate on press, sound, reminders and
+  *squish past rows*. **App and data** has backup (saves and restores everything), updates (Android, checks
+  for a new version), faster openings (phone) and the log. **About** has what's new (the changes of the
+  installed release; a build with no list, such as the web app, says so), about and licences, and support
+  lexodle. Language, squish, backup, updates, openings, log and support open as sheets over the settings,
+  and closing one returns there. A row is missing when it does not apply on your device, and each opens at
+  its step (see below). The settings button opens one page: a second tap while it is open adds no second
+  page.
+- **Squish past rows** shrinks guessed rows to thin strips, with a switch for each mode. On a play board,
+  pinching two fingers together does the same for that mode and spreading them opens the rows again (Ctrl
+  and the scroll wheel on a computer). In blind, guessed rows stay full while the game is on, as their
+  tiles are tapped to pencil them.
 
 Free play uses the settings of **mode settings** (difficulty, shared letters, word draw, helper and
 each mode's own), which you change per mode without switching to it. The word length is one setting

@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/analysis.dart';
 import 'package:lexodle/backup.dart';
 import 'package:lexodle/history.dart';
-import 'package:lexodle/history_page.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/settings_page.dart';
@@ -14,7 +13,6 @@ import 'package:lexodle/period_chart.dart';
 import 'package:lexodle/playstyle.dart';
 import 'package:lexodle/playstyle_card.dart';
 import 'package:lexodle/review.dart';
-import 'package:lexodle/routes.dart';
 import 'package:lexodle/store.dart';
 import 'package:lexodle/tonal.dart';
 import 'package:lexodle/ui.dart';
@@ -451,45 +449,28 @@ void main() {
         appState.setup(themeMode: ThemeMode.system, black: false);
       });
 
-      testWidgets(
-        'the settings page offers light, dark, system and true black',
-        (tester) async {
-          await tester.binding.setSurfaceSize(const Size(420, 2200));
-          addTearDown(() => tester.binding.setSurfaceSize(null));
-          await tester.pumpWidget(const MaterialApp(home: SettingsPage()));
+      testWidgets('the settings page offers light, dark, black and system', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(const Size(420, 2200));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(const MaterialApp(home: SettingsPage()));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('black-switch')), findsNothing);
+        for (final t in ThemeChoice.values) {
+          await tester.tap(find.byKey(ValueKey('theme-${t.name}')));
           await tester.pumpAndSettle();
-          for (final label in ['light', 'dark', 'system']) {
-            expect(find.byKey(ValueKey('theme-$label')), findsOneWidget);
-          }
-          Switch sw() => tester.widget<Switch>(
-            find.descendant(
-              of: find.byKey(const ValueKey('black-switch')),
-              matching: find.byType(Switch),
-            ),
-          );
-          // black is out of reach only under light
-          expect(sw().onChanged, isNotNull);
-          await tester.tap(find.byKey(const ValueKey('theme-light')));
-          await tester.pumpAndSettle();
-          expect(sw().onChanged, isNull);
-          await tester.tap(find.byKey(const ValueKey('theme-dark')));
-          await tester.pumpAndSettle();
-          expect(sw().onChanged, isNotNull);
-          await tester.tap(find.byKey(const ValueKey('black-switch')));
-          await tester.pumpAndSettle();
-          expect(appState.blackTheme, isTrue);
-          expect(appState.themeIndex, 3);
-          // the switch keeps its value under system and light
-          await tester.tap(find.byKey(const ValueKey('theme-system')));
-          await tester.pumpAndSettle();
-          expect(sw().value, isTrue);
-          expect(appState.themeMode, ThemeMode.system);
-          await tester.tap(find.byKey(const ValueKey('theme-light')));
-          await tester.pumpAndSettle();
-          expect(sw().value, isTrue);
-          expect(sw().onChanged, isNull);
-        },
-      );
+          expect(appState.themeChoice, t);
+        }
+        await tester.tap(find.byKey(const ValueKey('theme-black')));
+        await tester.pumpAndSettle();
+        expect(appState.blackTheme, isTrue);
+        expect(appState.themeMode, ThemeMode.dark);
+        expect(appState.themeIndex, 3);
+        await tester.tap(find.byKey(const ValueKey('theme-dark')));
+        await tester.pumpAndSettle();
+        expect(appState.blackTheme, isFalse);
+      });
 
       testWidgets('true black holds when the system is dark', (tester) async {
         tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
@@ -536,14 +517,13 @@ void main() {
         final p = await SharedPreferences.getInstance();
         expect(p.getInt('theme'), 3);
         expect(appState.themeIndex, 3);
-        // another theme keeps true black, stored apart
-        for (final mode in [ThemeMode.system, ThemeMode.light]) {
-          appState.setup(themeMode: mode);
-          expect(p.getInt('theme'), mode.index);
-          expect(p.getBool('black'), isTrue);
+        // the other themes are not black
+        for (final t in ThemeChoice.values) {
+          if (t == ThemeChoice.black) continue;
+          appState.setThemeChoice(t);
           await appState.load();
-          expect(appState.themeMode, mode);
-          expect(appState.blackTheme, isTrue);
+          expect(appState.themeChoice, t);
+          expect(appState.blackTheme, isFalse);
         }
         SharedPreferences.setMockInitialValues({'theme': 3});
         await appState.load();
@@ -569,7 +549,7 @@ void main() {
         expect(appState.themeIndex, isNot(4));
       });
 
-      test('a backup keeps true black under system', () async {
+      test('a backup of true black under system restores as black', () async {
         final s = AppState()..blackTheme = true;
         final b = parseBackup(backupToText(s));
         appState.restore(
@@ -577,8 +557,7 @@ void main() {
           stats: b.stats,
           ach: b.achievements,
         );
-        expect(appState.themeMode, ThemeMode.system);
-        expect(appState.blackTheme, isTrue);
+        expect(appState.themeChoice, ThemeChoice.black);
         final p = await SharedPreferences.getInstance();
         expect(p.getBool('black'), isTrue);
       });

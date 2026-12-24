@@ -42,7 +42,7 @@ GroupRow languagesFooter(BuildContext context) => GroupRow(
   key: const ValueKey('choose-languages'),
   leading: const LanguagesCollage(),
   title: Text(tr.homeChooseLanguages),
-  subtitle: Text(tr.homeTickSwitchers),
+  subtitle: OneLine(tr.homeTickSwitchers),
   onTap: () => showLanguagesChooser(context),
 );
 
@@ -178,7 +178,7 @@ class _LanguagesChooser extends StatelessWidget {
                 key: ValueKey('tick-${l.code}'),
                 leading: LeadTile(FlagBadge(l.flag, size: 22)),
                 title: Text(l.name.toLowerCase()),
-                subtitle: _sub(l) == null ? null : Text(_sub(l)!),
+                subtitle: _sub(l) == null ? null : OneLine(_sub(l)!),
                 trailing: TickBox(ticked.contains(l.code)),
                 chevron: false,
                 onTap: () => _toggle(l, ticked.contains(l.code)),

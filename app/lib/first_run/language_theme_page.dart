@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../app_log.dart';
 import '../l10n/tr.dart';
 import '../main.dart' show appState;
+import '../store.dart' show ThemeChoice;
 import '../ui.dart';
+import '../ui_kit.dart' show OneLine;
 import '../words.dart';
 
 /// The first screen of the first run: the language, the theme (light, dark,
-/// system and true black, as the you page has them), then start playing. A
+/// black and system, as the settings have them), then start playing. A
 /// veteran skips the first game with the text button.
 class LanguageThemePage extends StatefulWidget {
   const LanguageThemePage({
@@ -56,9 +58,9 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
     }
   }
 
-  void _setTheme(ThemeMode m) {
+  void _setTheme(ThemeChoice t) {
     try {
-      appState.setup(themeMode: m);
+      appState.setThemeChoice(t);
     } catch (e) {
       appLog.w('first-run', 'theme not set ${e.runtimeType}');
     }
@@ -152,7 +154,6 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
             child: ListenableBuilder(
               listenable: appState,
               builder: (context, _) {
-                final canBlack = appState.themeMode != ThemeMode.light;
                 // the chosen language on top, the rest folded under one row
                 final cur = _all.where((l) => l.code == appState.lang);
                 final top = cur.isNotEmpty
@@ -209,44 +210,51 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                                   const SizedBox(height: 10),
                                   Row(
                                     children: [
-                                      for (final (m, id, label) in [
+                                      for (final (t, label) in [
                                         (
-                                          ThemeMode.light,
-                                          'light',
+                                          ThemeChoice.light,
                                           tr.firstrunThemeLight,
                                         ),
                                         (
-                                          ThemeMode.dark,
-                                          'dark',
+                                          ThemeChoice.dark,
                                           tr.firstrunThemeDark,
                                         ),
                                         (
-                                          ThemeMode.system,
-                                          'system',
+                                          ThemeChoice.black,
+                                          tr.settingsThemeBlack,
+                                        ),
+                                        (
+                                          ThemeChoice.system,
                                           tr.firstrunThemeSystem,
                                         ),
                                       ])
                                         Expanded(
                                           child: InkWell(
-                                            key: ValueKey('theme-$id'),
-                                            onTap: () => _setTheme(m),
+                                            key: ValueKey('theme-${t.name}'),
+                                            onTap: () => _setTheme(t),
                                             child: Container(
                                               constraints: const BoxConstraints(
                                                 minHeight: 44,
                                               ),
                                               alignment: Alignment.center,
-                                              color: appState.themeMode == m
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 2,
+                                                  ),
+                                              color: appState.themeChoice == t
                                                   ? c.secondaryContainer
                                                   : c.surfaceContainerHigh,
-                                              child: Text(
+                                              // shrinks, never wraps
+                                              child: OneLine(
                                                 label,
-                                                textAlign: TextAlign.center,
+                                                alignment: Alignment.center,
                                                 style: TextStyle(
                                                   fontWeight:
-                                                      appState.themeMode == m
+                                                      appState.themeChoice == t
                                                       ? FontWeight.bold
                                                       : null,
-                                                  color: appState.themeMode == m
+                                                  color:
+                                                      appState.themeChoice == t
                                                       ? c.onSecondaryContainer
                                                       : c.onSurface,
                                                 ),
@@ -255,24 +263,6 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                                           ),
                                         ),
                                     ],
-                                  ),
-                                  SwitchListTile(
-                                    key: const ValueKey('black-switch'),
-                                    contentPadding: EdgeInsets.zero,
-                                    title: Text(tr.firstrunTrueBlack),
-                                    subtitle: Text(
-                                      tr.firstrunTrueBlackHint,
-                                      style: TextStyle(
-                                        fontSize: captionSize,
-                                        color: c.onSurface.withValues(
-                                          alpha: dimAlpha,
-                                        ),
-                                      ),
-                                    ),
-                                    value: appState.blackTheme,
-                                    onChanged: canBlack
-                                        ? (on) => appState.setup(black: on)
-                                        : null,
                                   ),
                                 ],
                               ),

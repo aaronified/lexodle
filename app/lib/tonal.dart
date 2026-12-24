@@ -352,10 +352,10 @@ ColorScheme schemeOf(
 }
 
 /// The right place under high contrast, on the dark grounds and the cream one.
-const _strongGreen = (Color(0xFF86F576), Color(0xFF14591A));
+const _strongGreen = (Color(0xFF86F576), Color(0xFF1F4217));
 
 /// The wrong place under high contrast (see yellowOf).
-const strongYellow = (Color(0xFFFFD60A), Color(0xFF8F4E00));
+const strongYellow = (Color(0xFFFFD60A), Color(0xFFE16C10));
 
 /// [c] with the colours that select and mark at full strength.
 ColorScheme _strong(ColorScheme c) {

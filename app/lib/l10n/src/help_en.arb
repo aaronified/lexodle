@@ -443,9 +443,9 @@
   "helpUpdateTryAgain": "try again",
   "helpUpdateUpdate": "update",
   "helpUpdateDownloads": "also back up to downloads",
-  "helpUpdateDownloadsHint": "a copy outside the app, kept after any update.",
+  "helpUpdateDownloadsHint": "kept after any update",
   "helpUpdateAuto": "check automatically",
-  "helpUpdateAutoHint": "at every launch, with a toast if one is out.",
+  "helpUpdateAutoHint": "at every launch",
   "helpNudge1Title": "your {n} day {mode} streak is looking at the door with a suitcase",
   "@helpNudge1Title": {
     "placeholders": {
