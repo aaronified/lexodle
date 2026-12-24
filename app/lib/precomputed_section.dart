@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
@@ -19,8 +20,8 @@ String sizeText(int bytes) => bytes >= 1024 * 1024
 class OpeningDownloads extends ChangeNotifier {
   static OpeningDownloads shared = OpeningDownloads();
 
-  /// The row being downloaded, or null.
-  String? busy;
+  /// The lists being downloaded, or null.
+  List<String>? busy;
 
   /// The share of it done, 0 to 1.
   double done = 0;
@@ -28,14 +29,12 @@ class OpeningDownloads extends ChangeNotifier {
   /// What to say under the rows, in the interface's language when shown.
   String Function()? note;
 
-  Future<void> start(
-    String key,
-    PrecomputedManifest manifest,
-    List<String> lists,
-  ) async {
+  Future<void> start(PrecomputedManifest manifest, List<String> lists) async {
     if (busy != null) return;
-    busy = key;
+    busy = lists;
     done = 0;
+    // a file that did not come last time is asked for again
+    forgetPrecomputed();
     note = null;
     notifyListeners();
     var ok = false;
@@ -115,7 +114,7 @@ class _PrecomputedSectionState extends State<PrecomputedSection> {
     if (bytes == 0) return const SizedBox.shrink();
     final done = lists.every((l) => have[l] == m.generated || m.of(l).isEmpty);
     final busy = _downloads.busy;
-    final working = busy == key;
+    final working = listEquals(busy, lists);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: SizedBox(
@@ -124,7 +123,7 @@ class _PrecomputedSectionState extends State<PrecomputedSection> {
           key: ValueKey('precomputed-$key'),
           onPressed: busy != null || done
               ? null
-              : () => _downloads.start(key, m, lists),
+              : () => _downloads.start(m, lists),
           child: Text(
             working
                 ? '$label · ${(100 * _downloads.done).round()}%'

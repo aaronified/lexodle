@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -43,8 +41,9 @@ class DownloadKeeper {
         'title': title,
         'channel': tr.restDownloadsChannel,
       });
-      // not waited for: the download goes on whatever the answer is
-      unawaited(_ask());
+      // waited for, so the answer is in before the job starts: ota_update takes
+      // any permission answer that reaches it for a refusal of its own
+      await _ask();
     }
     try {
       return await job();

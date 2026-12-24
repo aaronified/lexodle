@@ -68,6 +68,11 @@ class DownloadService : Service() {
         } else {
             @Suppress("DEPRECATION") Notification.Builder(this)
         }
+        // Android 12 and later holds a service's notification back some ten
+        // seconds unless told not to: a short download would show nothing
+        if (Build.VERSION.SDK_INT >= 31) {
+            b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        }
         return b.setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText("$percent%")
