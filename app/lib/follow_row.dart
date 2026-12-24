@@ -20,8 +20,8 @@ class RowFollower {
   /// when [at] differs from the last call, the view scrolls after this frame
   /// just enough for the [rows] to show above the [cover] px at its foot.
   /// Where they do not all fit (a quartet with full rows), the view stays put
-  /// while any of them shows, and else moves to the nearest one: it never
-  /// leaves the upper boards for the lower ones by itself. A player who scrolls
+  /// while any of them shows whole, and else moves to the nearest one: from the
+  /// top, it never leaves the upper boards for the lower ones by itself. A player who scrolls
   /// by hand is left alone until something changes.
   void follow(
     Object at, {
