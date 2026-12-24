@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'colour_vision.dart';
+
 /// The tonal ramps of the app and the colour roles drawn from them.
 ///
 /// Each family (the olive grey, pink, green, yellow, red, blue) is a ramp of
@@ -219,9 +221,9 @@ class AppTones extends ThemeExtension<AppTones> {
                 faint: Tonal.neutral(20),
               )
             : AppTones(
-                s1: Tonal.neutral(10),
-                s2: Tonal.neutral(15),
-                s3: Tonal.neutral(20),
+                s1: Tonal.neutral(g == Ground.black ? 10 : 20),
+                s2: Tonal.neutral(g == Ground.black ? 15 : 25),
+                s3: Tonal.neutral(g == Ground.black ? 20 : 30),
                 line: Tonal.neutral(100),
                 faint: Tonal.neutral(85),
               ))
@@ -291,13 +293,13 @@ AppTones tonesOf(BuildContext context) =>
 ColorScheme schemeOf(
   Ground g, {
   bool contrast = false,
-  bool colourBlind = false,
+  ColourVision vision = ColourVision.off,
 }) {
   final dark = g != Ground.cream;
   final t = AppTones.of(g, contrast: contrast);
   // high contrast: pure ground, pure text, and no dim grey
   final bg = contrast
-      ? Tonal.neutral(dark ? 0 : 100)
+      ? Tonal.neutral(g == Ground.black ? 0 : (dark ? 15 : 100))
       : switch (g) {
           Ground.black => Tonal.neutral(0),
           Ground.night => Tonal.neutral(15),
@@ -346,19 +348,70 @@ ColorScheme schemeOf(
     inversePrimary: dark ? Tonal.pink(40) : Tonal.pink(80),
     surfaceTint: Colors.transparent,
   );
-  return colourBlind ? colourBlindTiles(scheme, true) : scheme;
+  return colourBlindTiles(contrast ? _strong(scheme) : scheme, vision);
 }
 
-/// [c] with the colour-blind tiles turned [on] or off: blue (tone 70 on the
-/// dark grounds, 45 on the cream one) for the right place, beside the yellow of
-/// the wrong place, which stays. The app has no use for the scheme's fixed
-/// secondary role, so it carries the fill and the letter of the right place;
-/// off, it is the green itself.
-ColorScheme colourBlindTiles(ColorScheme c, bool on) {
+/// The right place under high contrast, on the dark grounds and the cream one.
+const _strongGreen = (Color(0xFF86F576), Color(0xFF14591A));
+
+/// The wrong place under high contrast (see yellowOf).
+const strongYellow = (Color(0xFFFFD60A), Color(0xFF8F4E00));
+
+/// [c] with the colours that select and mark at full strength.
+ColorScheme _strong(ColorScheme c) {
   final dark = c.brightness == Brightness.dark;
+  final green = dark ? _strongGreen.$1 : _strongGreen.$2;
+  final ink = Tonal.neutral(dark ? 0 : 100);
   return c.copyWith(
-    secondaryFixed: !on ? c.secondary : Tonal.blue(dark ? 70 : 45),
-    onSecondaryFixed: !on ? c.onSecondary : Tonal.neutral(dark ? 10 : 98),
+    secondary: green,
+    onSecondary: ink,
+    secondaryContainer: green,
+    onSecondaryContainer: ink,
+  );
+}
+
+/// The tiles of each colour vision: right place and its letter, wrong place and
+/// its letter, on the dark grounds and on the cream one. Picked with the vision
+/// simulated (Machado et al. 2009) to keep right, wrong and absent farthest
+/// apart (CIEDE2000), each tile 3:1 on the page and its letter 4.5:1.
+const _ink = Color(0xFF0D0C04), _white = Color(0xFFFFFFFF);
+const _visionTiles = <ColourVision, List<(Color, Color, Color, Color)>>{
+  ColourVision.deuteranopia: [
+    (Color(0xFF3AC7FF), _ink, Color(0xFFFCCA20), _ink),
+    (Color(0xFF4C7FD3), _ink, Color(0xFF894C06), _white),
+  ],
+  ColourVision.protanopia: [
+    (Color(0xFF59AAF8), _ink, Color(0xFFFCCA20), _ink),
+    (Color(0xFF5471F5), _ink, Color(0xFFAC5107), _white),
+  ],
+  ColourVision.tritanopia: [
+    (Color(0xFF1BE5EE), _ink, Color(0xFFFEBCCF), _ink),
+    (Color(0xFF1F7265), _white, Color(0xFFC44131), _white),
+  ],
+  ColourVision.monochromacy: [
+    (Color(0xFFEBEBEB), _ink, Color(0xFF808080), _ink),
+    (Color(0xFF383838), _white, Color(0xFF808080), _ink),
+  ],
+};
+
+/// [c] with the tiles coloured for [v]. The app has no use for the scheme's
+/// fixed secondary roles, so they carry the fills and letters: the right place
+/// in [ColorScheme.secondaryFixed], the wrong one in
+/// [ColorScheme.secondaryFixedDim]. Off, the right place is the green itself.
+ColorScheme colourBlindTiles(ColorScheme c, ColourVision v) {
+  final pairs = _visionTiles[v];
+  if (pairs == null) {
+    return c.copyWith(
+      secondaryFixed: c.secondary,
+      onSecondaryFixed: c.onSecondary,
+    );
+  }
+  final t = pairs[c.brightness == Brightness.dark ? 0 : 1];
+  return c.copyWith(
+    secondaryFixed: t.$1,
+    onSecondaryFixed: t.$2,
+    secondaryFixedDim: t.$3,
+    onSecondaryFixedVariant: t.$4,
   );
 }
 

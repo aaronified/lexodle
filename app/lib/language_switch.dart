@@ -1,4 +1,5 @@
 import 'app_log.dart';
+import 'l10n/tr.dart';
 import 'main.dart';
 import 'words.dart';
 
@@ -17,6 +18,9 @@ Future<void> switchLanguage(String code) async {
       lang: code,
       length: to.lengths.contains(length) ? length : to.lengths.first,
     );
+    if (appState.langsLinked && enabledUiLangs.contains(code)) {
+      appState.setUiLang(code);
+    }
   } catch (e) {
     appLog.w('language', 'switch failed ${e.runtimeType}');
   }
