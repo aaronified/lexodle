@@ -103,9 +103,6 @@ class Routes {
 /// The argument that tells the how-to page it is the first-visit onboarding.
 const onboardingArgument = 'onboarding';
 
-/// What the licences line and the about popup say.
-String get aboutText => tr.homeAboutText;
-
 /// The route inside an address. A link opened by the Android app arrives as
 /// the whole address, `https://…/lexodle/#/puzzle?l=en…`, and the route is
 /// its fragment; a plain route (`/puzzle?l=en…`) is its own.
@@ -370,7 +367,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
     case Routes.reminders:
       return sheet(const RemindersPage());
     case Routes.about:
-      return sheet(LicencesPage(about: aboutText));
+      return sheet(const LicencesPage());
     case Routes.firstGame:
       return practiceRoute();
     default:

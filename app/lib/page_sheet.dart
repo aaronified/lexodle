@@ -141,11 +141,22 @@ class PageSheet extends StatelessWidget {
     required this.title,
     required this.child,
     this.trailing = const [],
+    this.fitTitle = false,
   });
 
   final String title;
+
+  /// Whether a title too long for its line is drawn smaller, not cut off.
+  final bool fitTitle;
   final Widget child;
   final List<Widget> trailing;
+
+  Widget _title() => Text(
+    title,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -185,15 +196,13 @@ class PageSheet extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                          child: fitTitle
+                              ? FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: _title(),
+                                )
+                              : _title(),
                         ),
                         ...trailing,
                         IconButton(
