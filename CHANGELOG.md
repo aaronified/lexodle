@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.18.4
+
 - A quartet no longer scrolls down to the lower boards after a guess
   Where the typed rows do not all fit, the view stays on the upper boards.
 
