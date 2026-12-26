@@ -131,7 +131,7 @@ class _AboutStoryState extends State<AboutStory> {
   }
 
   Widget _hero() => Padding(
-    padding: const EdgeInsets.fromLTRB(19, 0, 19, 4),
+    padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 4),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -167,7 +167,7 @@ class _AboutStoryState extends State<AboutStory> {
   );
 
   Widget _label(ColorScheme c, String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(19, 20, 19, 8),
+    padding: const EdgeInsets.fromLTRB(pageMargin, 20, pageMargin, 8),
     child: Semantics(
       header: true,
       child: Text(

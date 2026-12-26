@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
-import 'motion.dart';
-
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -12,6 +10,7 @@ import 'app_log.dart';
 import 'main.dart';
 import 'profile.dart';
 import 'ui.dart';
+import 'ui_kit.dart';
 import 'l10n/tr.dart';
 
 /// The avatar's background colours, from the colour scheme: the green, a softer
@@ -96,11 +95,8 @@ Future<void> showProfileSheet(
   Future<Directory> Function() docsDir = getApplicationDocumentsDirectory,
 }) async {
   try {
-    await showModalBottomSheet<void>(
-      context: context,
-      sheetAnimationStyle: sheetMotion(context),
-      isScrollControlled: true,
-      showDragHandle: false,
+    await showAppSheet<void>(
+      context,
       builder: (_) => _ProfileSheet(
         pick: pick,
         photoSupported: photoSupported,
@@ -209,6 +205,8 @@ class _ProfileSheetState extends State<_ProfileSheet> {
       builder: (context, _) {
         final p = appState.profile;
         return SafeArea(
+          // the head scrolls with the rest: over a keyboard on a short screen
+          // a head that stays would leave the name no room
           child: SingleChildScrollView(
             padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -217,29 +215,14 @@ class _ProfileSheetState extends State<_ProfileSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                SheetHeader(title: Text(tr.homeYourName)),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(19, 8, 8, 0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          tr.homeYourName,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: tr.gameClose,
-                        icon: const Icon(Icons.close),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
+                  padding: const EdgeInsets.fromLTRB(
+                    pageMargin,
+                    0,
+                    pageMargin,
+                    20,
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(19, 8, 19, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -264,11 +247,8 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                         Row(
                           children: [
                             Expanded(
-                              child: FilledButton.tonal(
+                              child: OutlinedButton(
                                 key: const ValueKey('profile-photo-choose'),
-                                style: FilledButton.styleFrom(
-                                  minimumSize: const Size(44, 44),
-                                ),
                                 onPressed: _choose,
                                 child: Text(tr.homeChoosePhoto),
                               ),
@@ -276,11 +256,8 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                             if (p.photo != null) ...[
                               const SizedBox(width: 8),
                               Expanded(
-                                child: FilledButton.tonal(
+                                child: OutlinedButton(
                                   key: const ValueKey('profile-photo-remove'),
-                                  style: FilledButton.styleFrom(
-                                    minimumSize: const Size(44, 44),
-                                  ),
                                   onPressed: _remove,
                                   child: Text(tr.homeRemovePhoto),
                                 ),

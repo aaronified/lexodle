@@ -416,74 +416,33 @@ Future<void> showModeHelp(
 }) {
   return showDialog<void>(
     context: context,
-    builder: (context) => Dialog(
+    builder: (context) => HairlineDialog(
       key: const ValueKey('help-dialog'),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 24),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(3),
-        side: hairline(Theme.of(context).colorScheme),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(19, 8, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      tr.helpDialogTitle(mode.label),
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('help-close'),
-                    tooltip: tr.helpClose,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
+      title: tr.helpDialogTitle(mode.label),
+      closeKey: const ValueKey('help-close'),
+      closeTooltip: tr.helpClose,
+      children: [
+        for (final s in modeHelp(mode, daily: daily))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Caption(s.heading),
+                const SizedBox(height: 8),
+                if (s.crop != null) ...[
+                  HelpCrop(s.crop!),
+                  const SizedBox(height: 8),
                 ],
-              ),
+                for (final line in s.lines)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(line),
+                  ),
+              ],
             ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(19, 4, 19, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final s in modeHelp(mode, daily: daily))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Caption(s.heading),
-                            const SizedBox(height: 8),
-                            if (s.crop != null) ...[
-                              HelpCrop(s.crop!),
-                              const SizedBox(height: 8),
-                            ],
-                            for (final line in s.lines)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(line),
-                              ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+      ],
     ),
   );
 }

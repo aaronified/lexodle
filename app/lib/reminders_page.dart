@@ -174,7 +174,12 @@ class _RemindersPageState extends State<RemindersPage> {
           builder: (context, _) {
             if (!Reminders.supported) {
               return ListView(
-                padding: const EdgeInsets.fromLTRB(19, 16, 19, 32),
+                padding: const EdgeInsets.fromLTRB(
+                  pageMargin,
+                  0,
+                  pageMargin,
+                  32,
+                ),
                 children: [
                   Text(
                     tr.helpRemindUnsupported,
@@ -185,7 +190,7 @@ class _RemindersPageState extends State<RemindersPage> {
             }
             final r = appState.remindersOf(_lang);
             return ListView(
-              padding: const EdgeInsets.fromLTRB(19, 8, 19, 32),
+              padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 32),
               children: [
                 SwitchListTile(
                   key: const ValueKey('reminders-switch'),

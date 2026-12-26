@@ -93,6 +93,12 @@ class _GuessPageState extends State<GuessPage> {
         next: _next,
       ),
       child: Scaffold(
+        appBar: AppBar(
+          title: LearnTitle(
+            tr.gameGuessTitle(lang, length),
+            flag: widget.bank.language.flag,
+          ),
+        ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -100,13 +106,13 @@ class _GuessPageState extends State<GuessPage> {
               child: ListView(
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
-                  PageHeader(
-                    text: tr.gameGuessTitle(lang, length),
-                    back: true,
-                    settings: false,
-                  ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(
+                      pageMargin,
+                      pageTopGap,
+                      pageMargin,
+                      0,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: _body(context, c),

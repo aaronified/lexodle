@@ -13,6 +13,7 @@ import 'store.dart' show Achievement;
 import 'swipe_clear.dart';
 import 'typing_keys.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show LearnTitle;
 import 'modes.dart';
 import 'words.dart';
 import 'l10n/tr.dart';
@@ -235,30 +236,9 @@ class _SequencePageState extends State<SequencePage> {
       onKeyEvent: _onKey,
       child: Scaffold(
         appBar: AppBar(
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FlagBadge(widget.bank.language.flag, size: 16),
-              const SizedBox(width: 8),
-              // the graduation hat: this is learn
-              TablerIcon(
-                'school',
-                size: headerIconSize,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  tr.learnSequenceHead(
-                    thingKey(appState.learnMode),
-                    lang,
-                    length,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
-                ),
-              ),
-            ],
+          title: LearnTitle(
+            tr.learnSequenceHead(thingKey(appState.learnMode), lang, length),
+            flag: widget.bank.language.flag,
           ),
         ),
         body: SafeArea(
@@ -269,7 +249,12 @@ class _SequencePageState extends State<SequencePage> {
                 children: [
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
+                      padding: const EdgeInsets.fromLTRB(
+                        pageMargin,
+                        pageTopGap,
+                        pageMargin,
+                        12,
+                      ),
                       children: [
                         Caption(
                           tr.learnSequenceIntro(thingKey(appState.learnMode)),

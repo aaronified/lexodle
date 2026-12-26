@@ -181,7 +181,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
               ? _picked!
               : (known.isEmpty ? null : known.first);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+            padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 0),
             children: [
               if (mode == null)
                 Padding(
@@ -452,7 +452,7 @@ class DailyInfoSheet extends StatelessWidget {
     return PageSheet(
       title: tr.helpHeadDaily,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 32),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(2, 0, 2, 12),

@@ -3,11 +3,11 @@ import 'package:flutter/services.dart';
 
 import 'app_log.dart';
 import 'main.dart';
-import 'motion.dart';
 import 'profile.dart';
 import 'share_link.dart';
 import 'share_text.dart';
 import 'ui.dart';
+import 'ui_kit.dart';
 import 'l10n/tr.dart';
 
 /// Opens the sheet that shares a finished game (#284): the name from the
@@ -22,11 +22,8 @@ Future<void> showShareSheet(
   List<String> colours = const [],
 }) async {
   try {
-    await showModalBottomSheet<void>(
-      context: context,
-      sheetAnimationStyle: sheetMotion(context),
-      isScrollControlled: true,
-      showDragHandle: false,
+    await showAppSheet<void>(
+      context,
       builder: (_) => _ShareSheet(
         result: result,
         link: link,
@@ -148,6 +145,8 @@ class _ShareSheetState extends State<_ShareSheet> {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return SafeArea(
+      // the head scrolls with the rest: over a keyboard on a short screen
+      // a head that stays would leave the name no room
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -156,29 +155,9 @@ class _ShareSheetState extends State<_ShareSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            SheetHeader(title: Text(tr.gameShareYourGame)),
             Padding(
-              padding: const EdgeInsets.fromLTRB(19, 8, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      tr.gameShareYourGame,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: tr.gameClose,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(19, 8, 19, 20),
+              padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

@@ -20,10 +20,13 @@ import 'l10n/tr.dart';
 /// info, the settings cog. It is the same on every page, so the cog never moves.
 const headerRowHeight = 48.0;
 
-/// The top of a page: the title on the left, a small dim [info] before the
-/// settings cog (the cog is left out with [settings] false), and a back arrow
-/// when [back] is set. 16 pixels from the edges, [headerRowHeight] high. [title]
-/// replaces the text title with any widget (the tabs of the words page).
+/// The first row of a tab, under the [TopBar]: the title on the left, a small dim
+/// [info] before the settings cog (the cog is left out with [settings] false),
+/// and a back arrow when [back] is set. [pageMargin] from the sides,
+/// [headerRowHeight] high, with no space of its own above: the page places it,
+/// so that its text starts where the other tabs' first text does. [title]
+/// replaces the text title with any widget (the tabs of the words page). A pushed page has an
+/// [AppBar] instead.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
@@ -47,7 +50,7 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: pageMargin),
       child: SizedBox(
         height: headerRowHeight,
         child: Row(
@@ -81,6 +84,42 @@ class PageHeader extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The title of a lesson or a drill in its [AppBar], as a game's header has it:
+/// the language's [flag] (where the page is for one language), the graduation
+/// hat that says this is learn, and the name.
+class LearnTitle extends StatelessWidget {
+  const LearnTitle(this.text, {super.key, this.flag});
+  final String text;
+  final String? flag;
+
+  @override
+  Widget build(BuildContext context) {
+    final flag = this.flag;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (flag != null) ...[
+          FlagBadge(flag, size: 16),
+          const SizedBox(width: 8),
+        ],
+        TablerIcon(
+          'school',
+          size: headerIconSize,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            text,
+            overflow: TextOverflow.ellipsis,
+            style: barTitleStyle,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -490,9 +529,161 @@ class TickBox extends StatelessWidget {
   }
 }
 
-/// The frame of every sheet that picks something: a title at 22 and a close
-/// icon, then [child] scrolling under it. The sheet itself (radius 28, the
-/// handle) comes from the theme.
+/// A segmented track: the choices side by side, the chosen one in the green.
+/// Each item: its label, whether it is chosen, its tap and its key.
+class SegmentTrack extends StatelessWidget {
+  const SegmentTrack({super.key, required this.items, this.sizes});
+
+  final List<(String, bool, VoidCallback, Key)> items;
+
+  /// The size of each label, where they differ (the text sizes).
+  final List<double>? sizes;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(8),
+        // the hard border of high contrast
+        border: isHighContrast(c) ? Border.all(color: c.outlineVariant) : null,
+      ),
+      child: Row(
+        spacing: 3,
+        children: [
+          for (final (i, item) in items.indexed)
+            Expanded(
+              child: Semantics(
+                selected: item.$2,
+                button: true,
+                child: InkWell(
+                  key: item.$4,
+                  borderRadius: BorderRadius.circular(radiusInner),
+                  onTap: item.$3,
+                  child: Container(
+                    height: 42,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    decoration: BoxDecoration(
+                      color: item.$2
+                          ? c.secondaryContainer
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(radiusInner),
+                    ),
+                    // (a long word in another language shrinks, not wraps)
+                    child: OneLine(
+                      item.$1,
+                      alignment: Alignment.center,
+                      style: TextStyle(
+                        fontSize: sizes?[i],
+                        fontWeight: item.$2 ? FontWeight.bold : null,
+                        color: item.$2 ? c.onSecondaryContainer : c.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The handle of a sheet: 36 by 4, 12 from the top, in a box 44 high.
+class SheetHandle extends StatelessWidget {
+  const SheetHandle({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 44,
+    width: double.infinity,
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: Container(
+        margin: const EdgeInsets.only(top: 12),
+        width: 36,
+        height: 4,
+        decoration: BoxDecoration(
+          color: tonesOf(context).s3,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The head of every sheet, so their titles and close crosses stand at one
+/// height: the handle, then the title row with any [trailing] buttons and the
+/// cross.
+class SheetHeader extends StatelessWidget {
+  const SheetHeader({
+    super.key,
+    required this.title,
+    this.handle = const SheetHandle(),
+    this.trailing = const [],
+    this.closeKey = const ValueKey('sheet-close'),
+    this.onClose,
+  });
+
+  /// The title, in [sheetTitleStyle].
+  final Widget title;
+
+  /// The handle over the row (a page sheet's also drags it).
+  final Widget handle;
+  final List<Widget> trailing;
+  final Key closeKey;
+
+  /// What the cross does; pops the sheet when null.
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      handle,
+      Padding(
+        padding: const EdgeInsets.fromLTRB(pageMargin, 0, 8, sheetTopGap),
+        child: Row(
+          children: [
+            Expanded(
+              child: DefaultTextStyle.merge(
+                style: sheetTitleStyle,
+                child: title,
+              ),
+            ),
+            ...trailing,
+            IconButton(
+              key: closeKey,
+              tooltip: tr.gameClose,
+              icon: const Icon(Icons.close),
+              onPressed: onClose ?? () => Navigator.maybePop(context),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+/// Opens a sheet that comes up from the foot of the screen: as high as its
+/// content needs, and never under the status bar.
+Future<T?> showAppSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) => showModalBottomSheet<T>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  sheetAnimationStyle: sheetMotion(context),
+  builder: builder,
+);
+
+/// The frame of every sheet that picks something: a [SheetHeader], then [child]
+/// scrolling under it. The sheet itself (radius 28) comes from the theme.
 class SheetFrame extends StatelessWidget {
   const SheetFrame({
     super.key,
@@ -522,31 +713,10 @@ class SheetFrame extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(19, 8, 8, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  key: closeKey,
-                  tooltip: tr.gameClose,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-          ),
+          SheetHeader(title: Text(title), closeKey: closeKey),
           if (note != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(19, 0, 19, 12),
+              padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 8),
               child: Text(
                 note!,
                 style: TextStyle(
@@ -558,12 +728,17 @@ class SheetFrame extends StatelessWidget {
             ),
           if (header != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              padding: const EdgeInsets.symmetric(horizontal: pageMargin),
               child: header,
             ),
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: EdgeInsets.fromLTRB(
+                pageMargin,
+                header == null ? 0 : sheetTopGap,
+                pageMargin,
+                16,
+              ),
               child: child,
             ),
           ),
@@ -584,11 +759,8 @@ Future<T?> showPickerSheet<T>(
   required T selected,
   GroupRow? footer,
   String keyPrefix = 'pick',
-}) => showModalBottomSheet<T>(
-  context: context,
-  isScrollControlled: true,
-  sheetAnimationStyle: sheetMotion(context),
-  useSafeArea: true,
+}) => showAppSheet<T>(
+  context,
   builder: (sheet) {
     final c = Theme.of(sheet).colorScheme;
     return SheetFrame(
@@ -1473,7 +1645,7 @@ class FlatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: tonesOf(context).s1,
         border: Border.fromBorderSide(line),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(radiusFlat),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

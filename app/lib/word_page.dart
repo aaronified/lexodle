@@ -146,21 +146,22 @@ class _WordPageState extends State<WordPage> {
     );
 
     return Scaffold(
+      appBar: AppBar(),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageHeader(
-              title: const SizedBox.shrink(),
-              back: true,
-              settings: false,
-            ),
             Expanded(
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                    padding: const EdgeInsets.fromLTRB(
+                      pageMargin,
+                      pageTopGap,
+                      pageMargin,
+                      32,
+                    ),
                     children: [
                       Text(
                         entry.word,

@@ -11,6 +11,7 @@ import 'main.dart';
 import 'modes.dart';
 import 'typing_keys.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show LearnTitle;
 import 'words.dart';
 import 'l10n/tr.dart';
 import 'learn_text.dart' show thingKey;
@@ -148,7 +149,6 @@ class _CluePageState extends State<CluePage> {
             key: ValueKey('clue-option-$i'),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-              shape: const RoundedRectangleBorder(),
               alignment: Alignment.centerLeft,
               backgroundColor: p != null && i == q.fit
                   ? c.secondaryContainer
@@ -253,19 +253,9 @@ class _CluePageState extends State<CluePage> {
             ),
       child: Scaffold(
         appBar: AppBar(
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TablerIcon('school', size: headerIconSize, color: c.primary),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  done ? head : tr.learnHeadOf(head, asked, clueRoundLength),
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
-                ),
-              ),
-            ],
+          title: LearnTitle(
+            done ? head : tr.learnHeadOf(head, asked, clueRoundLength),
+            flag: widget.bank.language.flag,
           ),
         ),
         body: SafeArea(
@@ -273,7 +263,12 @@ class _CluePageState extends State<CluePage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(19, 4, 19, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  pageMargin,
+                  pageTopGap,
+                  pageMargin,
+                  24,
+                ),
                 children: done ? _summary() : _body(c),
               ),
             ),

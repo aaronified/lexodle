@@ -124,7 +124,12 @@ class HowToPage extends StatelessWidget {
               children: [
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(19, 0, 19, 32),
+                    padding: const EdgeInsets.fromLTRB(
+                      pageMargin,
+                      pageTopGap,
+                      pageMargin,
+                      32,
+                    ),
                     children: [
                       Text(
                         tr.helpHowToPlay,
@@ -184,7 +189,12 @@ class HowToPage extends StatelessWidget {
                 ),
                 if (onboarding)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(19, 8, 19, 16),
+                    padding: const EdgeInsets.fromLTRB(
+                      pageMargin,
+                      8,
+                      pageMargin,
+                      16,
+                    ),
                     child: FilledButton(
                       onPressed: () => startDefaultGame(context),
                       child: Text(tr.helpStartPlaying),

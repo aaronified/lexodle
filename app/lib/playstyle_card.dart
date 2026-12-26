@@ -12,7 +12,7 @@ import 'sheet_language.dart';
 import 'ui.dart';
 import 'l10n/tr.dart';
 
-/// A shaded card, as those of the history page: radius 6. On the page's ground
+/// A shaded flat card: radius [radiusFlat]. On the page's ground
 /// (no [color]) it has the soft [hairline]; a card inside a card, one shade up
 /// (a [color] given), has none.
 Widget hairlineCard(
@@ -29,7 +29,7 @@ Widget hairlineCard(
     decoration: BoxDecoration(
       color: color ?? c.surfaceContainerHighest,
       border: color == null ? Border.fromBorderSide(hairline(c)) : null,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(radiusFlat),
     ),
     child: child,
   );
@@ -448,7 +448,7 @@ class PlaystylePage extends StatelessWidget {
       child: PageSheet(
         title: tr.homePlaystyle,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(19, 8, 19, 32),
+          padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 32),
           children: [
             // it listens, so a game finished behind it is read at once
             ListenableBuilder(

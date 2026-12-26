@@ -227,7 +227,7 @@ class TodayPage extends StatelessWidget {
               padding: EdgeInsets.only(top: topBarInset, bottom: 104 + inset),
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: pageMargin),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

@@ -204,7 +204,6 @@ class _StreakWeekState extends State<StreakWeek>
 
     return TonalCard(
       key: const ValueKey('streak-week'),
-      padding: const EdgeInsets.all(12),
       child: LayoutBuilder(
         builder: (context, box) {
           final width = box.maxWidth;
@@ -368,8 +367,10 @@ class _StreakWeekState extends State<StreakWeek>
             color: color,
           ),
         ),
-        Text(
+        // a long word in another language shrinks, not breaks in two
+        OneLine(
           label,
+          alignment: Alignment.center,
           style: TextStyle(
             fontSize: captionSize,
             color: c.onSurface.withValues(alpha: dimAlpha),

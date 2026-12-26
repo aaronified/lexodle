@@ -499,14 +499,11 @@ void main() {
   });
 
   group('PageHeader', () {
-    testWidgets('is 16 from the edges and as high as the row', (tester) async {
+    testWidgets('is 16 from the sides and as high as the row', (tester) async {
       await tester.pumpWidget(
         _app(const PageHeader(text: 'today', info: HeaderInfo('wed 25 nov'))),
       );
-      expect(
-        tester.getSize(find.byType(PageHeader)).height,
-        16 + headerRowHeight,
-      );
+      expect(tester.getSize(find.byType(PageHeader)).height, headerRowHeight);
       expect(tester.getTopLeft(find.text('today')).dx, 16);
       expect(find.byKey(const ValueKey('settings-button')), findsOneWidget);
     });

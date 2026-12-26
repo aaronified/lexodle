@@ -211,7 +211,7 @@ class _LicencesPageState extends State<LicencesPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(19, 4, 19, 6),
+          padding: const EdgeInsets.fromLTRB(pageMargin, 4, pageMargin, 6),
           child: TextField(
             key: const ValueKey('licences-search'),
             controller: _search,
@@ -234,7 +234,7 @@ class _LicencesPageState extends State<LicencesPage> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(19, 0, 19, 4),
+          padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 4),
           child: Text(
             _all == null
                 ? tr.homeReadingLicences
@@ -254,7 +254,7 @@ class _LicencesPageState extends State<LicencesPage> {
         key: ValueKey('licence-header-$r'),
         height: _headH,
         child: Padding(
-          padding: const EdgeInsets.only(left: 19, top: 12),
+          padding: const EdgeInsets.only(left: pageMargin, top: 12),
           child: Text(
             r,
             style: TextStyle(
@@ -286,7 +286,7 @@ class _LicencesPageState extends State<LicencesPage> {
           }
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 19),
+          padding: const EdgeInsets.symmetric(horizontal: pageMargin),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
@@ -386,7 +386,7 @@ class _LicencesPageState extends State<LicencesPage> {
       if (shown.isEmpty) {
         return SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(19, 32, 19, 32),
+            padding: const EdgeInsets.fromLTRB(pageMargin, 32, pageMargin, 32),
             child: Text(
               tr.homeNoLicence(_query),
               key: const ValueKey('licences-empty'),
@@ -433,7 +433,12 @@ class _LicencesPageState extends State<LicencesPage> {
                       SliverToBoxAdapter(child: AboutStory(open: widget.open)),
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(19, 20, 19, 4),
+                          padding: const EdgeInsets.fromLTRB(
+                            pageMargin,
+                            20,
+                            pageMargin,
+                            4,
+                          ),
                           child: Semantics(
                             header: true,
                             child: Text(
@@ -541,7 +546,12 @@ class _LicenceText extends StatelessWidget {
       body: SafeArea(
         child: ListView(
           key: const ValueKey('licence-text'),
-          padding: const EdgeInsets.fromLTRB(19, 8, 19, 32),
+          padding: const EdgeInsets.fromLTRB(
+            pageMargin,
+            pageTopGap,
+            pageMargin,
+            32,
+          ),
           children: [
             for (final t in p.texts) ...[
               SelectableText(

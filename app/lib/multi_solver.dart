@@ -388,7 +388,12 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
                 children: [
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
+                      padding: const EdgeInsets.fromLTRB(
+                        pageMargin,
+                        pageTopGap,
+                        pageMargin,
+                        12,
+                      ),
                       children: [
                         if (state.guesses.isEmpty) Caption(tr.reviewTypeTiles),
                         const SizedBox(height: 14),

@@ -77,13 +77,14 @@ ThemeData buildTheme(
       elevation: 12,
       shape: container,
     ),
-    // a sheet is the page colour, raised by a shadow, rounded at the top
+    // a sheet is the page colour, raised by a shadow, rounded at the top; its
+    // handle is its own (SheetHeader), so every sheet's title stands alike
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: null,
       surfaceTintColor: Colors.transparent,
       shadowColor: scheme.shadow,
       elevation: 16,
-      showDragHandle: true,
+      showDragHandle: false,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(radiusSheet)),
       ),

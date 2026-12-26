@@ -296,7 +296,12 @@ class _AchievementsPageState extends State<AchievementsPage> {
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, box) => ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                      padding: const EdgeInsets.fromLTRB(
+                        pageMargin,
+                        0,
+                        pageMargin,
+                        32,
+                      ),
                       children: [
                         if (appState.lexUnlocked && _lexOpen) ...[
                           const _LexDrop(),
@@ -1148,7 +1153,12 @@ class MasteryPage extends StatelessWidget {
                       )
                       .length;
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(19, 8, 19, 32),
+                    padding: const EdgeInsets.fromLTRB(
+                      pageMargin,
+                      pageTopGap,
+                      pageMargin,
+                      32,
+                    ),
                     children: [
                       Caption(tr.achMasteryCount(done, langs.length)),
                       const SizedBox(height: 8),
@@ -1400,7 +1410,12 @@ class _HistoryPage extends StatelessWidget {
           child: ListenableBuilder(
             listenable: appState,
             builder: (context, _) => ListView(
-              padding: const EdgeInsets.fromLTRB(19, 8, 19, 32),
+              padding: const EdgeInsets.fromLTRB(
+                pageMargin,
+                pageTopGap,
+                pageMargin,
+                32,
+              ),
               children: [_History(c, states())],
             ),
           ),

@@ -8,7 +8,7 @@ import 'apk_install.dart';
 import 'auto_backup.dart';
 import 'download_keeper.dart';
 import 'main.dart';
-import 'ui.dart' show toastDuration, captionSize;
+import 'ui.dart' show captionSize, showToastOn, toastBar;
 import 'ui_kit.dart';
 import 'update_check.dart';
 import 'app_log.dart';
@@ -54,12 +54,11 @@ void showUpdateToast(String version, {ScaffoldMessengerState? messenger}) {
   m
     ..clearSnackBars()
     ..showSnackBar(
-      SnackBar(
+      toastBar(
+        m,
+        _UpdateToast(version, onLink: startUpdateFromToast),
+        const Duration(seconds: 10),
         key: const ValueKey('update-toast'),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 10),
-        showCloseIcon: true,
-        content: _UpdateToast(version, onLink: startUpdateFromToast),
       ),
     );
 }
@@ -115,15 +114,10 @@ class _UpdateToastState extends State<_UpdateToast> {
 /// how that went when it did not.
 Future<void> startUpdateFromToast({ScaffoldMessengerState? messenger}) async {
   final m = messenger ?? appMessengerKey.currentState;
-  void say(String text) => m
-    ?..clearSnackBars()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: toastDuration(text),
-        content: Text(text),
-      ),
-    );
+  void say(String text) {
+    if (m != null) showToastOn(m, text);
+  }
+
   final c = UpdateController.shared;
   if (c.step == UpdateStep.downloading) return;
   say(tr.helpUpdateSavingThenDownloading);

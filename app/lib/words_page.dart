@@ -147,7 +147,9 @@ class _WordsPageState extends State<WordsPage> {
       bar: TopBar(slider: slider),
       child: Column(
         children: [
-          const SizedBox(height: topBarInset),
+          // 8 higher than the other tabs' first thing: the text is centred in
+          // the row, and so starts where the other tabs' first text does
+          const SizedBox(height: topBarInset - 8),
           // the two lists are the header: their tabs sit in the shared title
           // row under the top bar. A back arrow shows only when the page was
           // opened as a screen of its own.
@@ -161,7 +163,7 @@ class _WordsPageState extends State<WordsPage> {
           ),
           Container(
             height: 1,
-            margin: const EdgeInsets.symmetric(horizontal: 16),
+            margin: const EdgeInsets.symmetric(horizontal: pageMargin),
             color: tonesOf(context).line,
           ),
           Expanded(
@@ -183,20 +185,20 @@ class _WordsPageState extends State<WordsPage> {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          padding: const EdgeInsets.fromLTRB(pageMargin, 16, pageMargin, 0),
           sliver: SliverList(delegate: SliverChildListDelegate(p.top)),
         ),
         if (p.sliver != null)
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: pageMargin),
             sliver: p.sliver!,
           ),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
-            16,
+            pageMargin,
             0,
-            16,
-            24 + MediaQuery.paddingOf(context).bottom,
+            pageMargin,
+            tabEndGap + MediaQuery.paddingOf(context).bottom,
           ),
           sliver: SliverToBoxAdapter(child: _banner()),
         ),
@@ -284,8 +286,8 @@ class _WordsPageState extends State<WordsPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // the line below is 2 high: the same above keeps the text on
-              // the centre line the cog and the other headers share
+              // the line below is 2 high: the same above keeps the text in
+              // the middle of the row
               const SizedBox(height: 2),
               Text(
                 label,

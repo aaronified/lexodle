@@ -109,50 +109,47 @@ class _SettingsPageState extends State<SettingsPage> {
     final flag = linked
         ? (code == null ? null : _langs[code]?.flag)
         : _langs[appState.lang]?.flag;
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Material(
-        color: tonesOf(context).s1,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radiusElement),
-          side: BorderSide(color: c.outlineVariant),
-        ),
-        child: InkWell(
-          key: const ValueKey('settings-language'),
-          borderRadius: BorderRadius.circular(radiusElement),
-          onTap: () => showSettingsPopup(context, (_) => const LanguagePopup()),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-            child: Row(
-              children: [
-                flag == null
-                    ? const TonalTile('world')
-                    : LeadTile(FlagBadge(flag, size: 22)),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      OneLine(
-                        linked ? tr.settingsLangBoth : tr.settingsLangSplit,
-                        style: TextStyle(
-                          fontSize: captionSize,
-                          color: c.onSurfaceVariant,
-                        ),
+    return Material(
+      color: tonesOf(context).s1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radiusFlat),
+        side: BorderSide(color: c.outlineVariant),
+      ),
+      child: InkWell(
+        key: const ValueKey('settings-language'),
+        borderRadius: BorderRadius.circular(radiusFlat),
+        onTap: () => showSettingsPopup(context, (_) => const LanguagePopup()),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          child: Row(
+            children: [
+              flag == null
+                  ? const TonalTile('world')
+                  : LeadTile(FlagBadge(flag, size: 22)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    OneLine(
+                      linked ? tr.settingsLangBoth : tr.settingsLangSplit,
+                      style: TextStyle(
+                        fontSize: captionSize,
+                        color: c.onSurfaceVariant,
                       ),
-                      OneLine(
-                        linked ? app : '$app · $puzzles',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    ),
+                    OneLine(
+                      linked ? app : '$app · $puzzles',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Icon(Icons.chevron_right, color: c.onSurfaceVariant),
-              ],
-            ),
+              ),
+              Icon(Icons.chevron_right, color: c.onSurfaceVariant),
+            ],
           ),
         ),
       ),
@@ -186,57 +183,6 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
       );
-
-  /// A segmented track: the chosen one is the green.
-  Widget _track(
-    ColorScheme c,
-    List<(String, bool, VoidCallback, Key)> items, {
-    List<double>? sizes,
-  }) => Container(
-    padding: const EdgeInsets.all(3),
-    decoration: BoxDecoration(
-      color: c.surface,
-      borderRadius: BorderRadius.circular(8),
-      // the hard border of high contrast
-      border: isHighContrast(c) ? Border.all(color: c.outlineVariant) : null,
-    ),
-    child: Row(
-      spacing: 3,
-      children: [
-        for (final (i, item) in items.indexed)
-          Expanded(
-            child: Semantics(
-              selected: item.$2,
-              button: true,
-              child: InkWell(
-                key: item.$4,
-                borderRadius: BorderRadius.circular(radiusInner),
-                onTap: item.$3,
-                child: Container(
-                  height: 42,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  decoration: BoxDecoration(
-                    color: item.$2 ? c.secondaryContainer : Colors.transparent,
-                    borderRadius: BorderRadius.circular(radiusInner),
-                  ),
-                  // (a long word in another language shrinks, not wraps)
-                  child: OneLine(
-                    item.$1,
-                    alignment: Alignment.center,
-                    style: TextStyle(
-                      fontSize: sizes?[i],
-                      fontWeight: item.$2 ? FontWeight.bold : null,
-                      color: item.$2 ? c.onSecondaryContainer : c.onSurface,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 
   /// The vision [by] steps on from the one in force, round the five.
   void _stepVision(int by) {
@@ -372,20 +318,22 @@ class _SettingsPageState extends State<SettingsPage> {
         c,
         'sun-high',
         tr.settingsTheme,
-        _track(c, [
-          for (final (t, label) in [
-            (ThemeChoice.light, tr.settingsThemeLight),
-            (ThemeChoice.dark, tr.settingsThemeDark),
-            (ThemeChoice.black, tr.settingsThemeBlack),
-            (ThemeChoice.system, tr.settingsThemeSystem),
-          ])
-            (
-              label,
-              appState.themeChoice == t,
-              () => appState.setThemeChoice(t),
-              ValueKey('theme-${t.name}'),
-            ),
-        ]),
+        SegmentTrack(
+          items: [
+            for (final (t, label) in [
+              (ThemeChoice.light, tr.settingsThemeLight),
+              (ThemeChoice.dark, tr.settingsThemeDark),
+              (ThemeChoice.black, tr.settingsThemeBlack),
+              (ThemeChoice.system, tr.settingsThemeSystem),
+            ])
+              (
+                label,
+                appState.themeChoice == t,
+                () => appState.setThemeChoice(t),
+                ValueKey('theme-${t.name}'),
+              ),
+          ],
+        ),
       ),
       GroupedList(
         bare: true,
@@ -404,9 +352,8 @@ class _SettingsPageState extends State<SettingsPage> {
         c,
         'text-size',
         tr.settingsTextSize,
-        _track(
-          c,
-          [
+        SegmentTrack(
+          items: [
             for (final (i, label) in [
               tr.settingsTextSmall,
               tr.settingsTextNormal,
@@ -470,7 +417,7 @@ class _SettingsPageState extends State<SettingsPage> {
           builder: (context, _) {
             final look = appState.stepOpen('theme');
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

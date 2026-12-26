@@ -240,7 +240,12 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
                 children: [
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
+                      padding: const EdgeInsets.fromLTRB(
+                        pageMargin,
+                        pageTopGap,
+                        pageMargin,
+                        12,
+                      ),
                       children: [
                         if (history.isEmpty)
                           Text(

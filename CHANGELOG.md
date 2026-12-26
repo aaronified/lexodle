@@ -7,6 +7,13 @@ it to the version.
 
 ## Unreleased
 
+- Screens line up: every tab starts at one height, with the same side margins
+  The words tab and the learn tab's first days no longer start lower than the
+  others. Sheets and popups share one head, handle and dialog, and none runs
+  under the status bar. Dialog buttons show their fill again. Lessons and word
+  pages have the same top bar, and the update notice is the app's own toast.
+  In long languages the history heading and the streak's labels stay readable.
+
 ## 0.18.4
 
 - A quartet no longer scrolls down to the lower boards after a guess
