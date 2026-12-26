@@ -72,26 +72,34 @@ void showToast(BuildContext context, String text) =>
 void showToastOn(ScaffoldMessengerState messenger, String text) {
   messenger
     ..clearSnackBars()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: toastDuration(text),
-        // the toast draws its own box, which can be dragged away
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        padding: EdgeInsets.zero,
-        clipBehavior: Clip.none,
-        dismissDirection: DismissDirection.none,
-        margin: EdgeInsets.fromLTRB(
-          15,
-          5,
-          15,
-          ToastAnchor.liftFor(messenger) ?? toastFootGap,
-        ),
-        content: _Toast(text),
-      ),
-    );
+    ..showSnackBar(toastBar(messenger, Text(text), toastDuration(text)));
 }
+
+/// The snack bar every toast is: the app's own box around [content], which
+/// can be closed or dragged away.
+SnackBar toastBar(
+  ScaffoldMessengerState messenger,
+  Widget content,
+  Duration duration, {
+  Key? key,
+}) => SnackBar(
+  key: key,
+  behavior: SnackBarBehavior.floating,
+  duration: duration,
+  // the toast draws its own box, which can be dragged away
+  backgroundColor: Colors.transparent,
+  elevation: 0,
+  padding: EdgeInsets.zero,
+  clipBehavior: Clip.none,
+  dismissDirection: DismissDirection.none,
+  margin: EdgeInsets.fromLTRB(
+    15,
+    5,
+    15,
+    ToastAnchor.liftFor(messenger) ?? toastFootGap,
+  ),
+  content: _Toast(content),
+);
 
 /// Marks the top of what a toast must not cover: the keyboard of a screen, or
 /// the pills that float over it. While one is on the screen in front, a toast
@@ -166,8 +174,8 @@ class _ToastAnchorState extends State<ToastAnchor> {
 /// A drag of more than [toastDragDismiss] in any direction dismisses it; a
 /// shorter one lets it spring back.
 class _Toast extends StatefulWidget {
-  const _Toast(this.text);
-  final String text;
+  const _Toast(this.content);
+  final Widget content;
 
   @override
   State<_Toast> createState() => _ToastState();
@@ -244,7 +252,7 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(16, 14, 0, 14),
-                          child: Text(widget.text),
+                          child: widget.content,
                         ),
                       ),
                       ExcludeSemantics(
@@ -332,6 +340,29 @@ const radiusInner = 6.0;
 const radiusElement = 10.0;
 const radiusContainer = 12.0;
 const radiusSheet = 28.0;
+
+/// The radius of a flat card, the kind with a hairline edge.
+const radiusFlat = 6.0;
+
+/// How far a page's and a sheet's cards, text and titles stand in from the
+/// sides.
+const pageMargin = 16.0;
+
+/// The space between an app bar and the first thing of its page.
+const pageTopGap = 4.0;
+
+/// The space between a sheet's title row and its first thing. It is the foot of
+/// the head (SheetHeader): a sheet's body adds no padding of its own on top.
+const sheetTopGap = 8.0;
+
+/// The space left clear at the end of a tab's scroll, over the tab bar.
+const tabEndGap = 24.0;
+
+/// The title in the bar of a game, a lesson or a first-run screen.
+const barTitleStyle = TextStyle(fontSize: 14, letterSpacing: 1.5);
+
+/// The title of a sheet.
+const sheetTitleStyle = TextStyle(fontSize: 22, fontWeight: FontWeight.w700);
 
 /// How strongly secondary text (captions, notes) shows against the page: dim,
 /// but still readable (4.5:1) in both themes.
@@ -1265,22 +1296,33 @@ TextSpan metricParts(ColorScheme c, List<(String, String?)> parts) => TextSpan(
   ],
 );
 
-/// A hairline dialog in the app's look: the page's own background, a close
-/// cross at the top right and a title. [children] scroll; [actions] (buttons)
-/// stay in a row at the bottom right.
-Future<T?> showHairlineDialog<T>(
-  BuildContext context, {
-  required String title,
-  Color? titleColor,
-  Widget? leading,
-  required List<Widget> children,
-  List<Widget>? actions,
-}) => showDialog<T>(
-  context: context,
-  builder: (context) {
+/// The one dialog of the app, with a hairline edge: a title, a close cross at
+/// the top right, [children] that scroll and [actions] (buttons) in a row at
+/// the bottom right. Its fill is one tone under the buttons', so they show.
+class HairlineDialog extends StatelessWidget {
+  const HairlineDialog({
+    super.key,
+    required this.title,
+    required this.children,
+    this.titleColor,
+    this.leading,
+    this.actions,
+    this.closeKey = const ValueKey('dialog-close'),
+    this.closeTooltip,
+  });
+  final String title;
+  final Color? titleColor;
+  final Widget? leading;
+  final List<Widget> children;
+  final List<Widget>? actions;
+  final Key closeKey;
+  final String? closeTooltip;
+
+  @override
+  Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Dialog(
-      backgroundColor: c.surfaceContainerHigh,
+      backgroundColor: tonesOf(context).s1,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 24),
@@ -1298,7 +1340,7 @@ Future<T?> showHairlineDialog<T>(
               padding: const EdgeInsets.fromLTRB(19, 8, 8, 0),
               child: Row(
                 children: [
-                  if (leading != null) ...[leading, const SizedBox(width: 10)],
+                  if (leading != null) ...[leading!, const SizedBox(width: 10)],
                   Expanded(
                     child: Text(
                       title,
@@ -1310,8 +1352,8 @@ Future<T?> showHairlineDialog<T>(
                     ),
                   ),
                   IconButton(
-                    key: const ValueKey('dialog-close'),
-                    tooltip: tr.sharedClose,
+                    key: closeKey,
+                    tooltip: closeTooltip ?? tr.sharedClose,
                     icon: const Icon(Icons.close),
                     padding: EdgeInsets.zero,
                     alignment: Alignment.center,
@@ -1344,7 +1386,7 @@ Future<T?> showHairlineDialog<T>(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    for (final (i, a) in actions.indexed) ...[
+                    for (final (i, a) in actions!.indexed) ...[
                       if (i > 0) const SizedBox(width: 4),
                       a,
                     ],
@@ -1355,7 +1397,26 @@ Future<T?> showHairlineDialog<T>(
         ),
       ),
     );
-  },
+  }
+}
+
+/// Shows a [HairlineDialog].
+Future<T?> showHairlineDialog<T>(
+  BuildContext context, {
+  required String title,
+  Color? titleColor,
+  Widget? leading,
+  required List<Widget> children,
+  List<Widget>? actions,
+}) => showDialog<T>(
+  context: context,
+  builder: (context) => HairlineDialog(
+    title: title,
+    titleColor: titleColor,
+    leading: leading,
+    actions: actions,
+    children: children,
+  ),
 );
 
 /// A small round "i" that opens [text] in a dialog: the long explanations live

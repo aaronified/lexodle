@@ -16,6 +16,7 @@ import 'modes.dart';
 import 'store.dart' show Achievement;
 import 'typing_keys.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show LearnTitle;
 import 'words.dart';
 
 /// Choose the best, or (with [LearnKind.closing]) the endgame: which of four
@@ -181,26 +182,9 @@ class _DrillPageState extends State<DrillPage> {
       ),
       child: Scaffold(
         appBar: AppBar(
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FlagBadge(widget.bank.language.flag, size: 16),
-              const SizedBox(width: 8),
-              // the graduation hat: this is learn
-              TablerIcon(
-                'school',
-                size: headerIconSize,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  done ? head : tr.learnHeadOf(head, n, _total),
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
-                ),
-              ),
-            ],
+          title: LearnTitle(
+            done ? head : tr.learnHeadOf(head, n, _total),
+            flag: widget.bank.language.flag,
           ),
         ),
         body: SafeArea(
@@ -208,7 +192,12 @@ class _DrillPageState extends State<DrillPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(19, 4, 19, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  pageMargin,
+                  pageTopGap,
+                  pageMargin,
+                  24,
+                ),
                 children: done ? _summary(c) : _body(c),
               ),
             ),
@@ -457,7 +446,6 @@ class _DrillPageState extends State<DrillPage> {
           minimumSize: const Size.fromHeight(52),
           backgroundColor: fill,
           disabledBackgroundColor: fill,
-          shape: const RoundedRectangleBorder(),
           alignment: Alignment.centerLeft,
         ),
         onPressed: p == null ? () => _pick(o) : null,

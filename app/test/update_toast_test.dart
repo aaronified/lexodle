@@ -46,7 +46,9 @@ void main() {
       find.byKey(const ValueKey('update-toast')),
     );
     expect(bar.duration, greaterThanOrEqualTo(const Duration(seconds: 10)));
-    expect(bar.showCloseIcon, isTrue);
+    // the app's own toast, with its cross
+    expect(find.byKey(const ValueKey('toast')), findsOneWidget);
+    expect(find.byKey(const ValueKey('toast-close')), findsOneWidget);
   });
 
   testWidgets('a toast with no screen to show on does nothing', (tester) async {

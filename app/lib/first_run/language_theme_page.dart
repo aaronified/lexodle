@@ -167,7 +167,12 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                   children: [
                     Expanded(
                       child: ListView(
-                        padding: const EdgeInsets.fromLTRB(19, 24, 19, 12),
+                        padding: const EdgeInsets.fromLTRB(
+                          pageMargin,
+                          24,
+                          pageMargin,
+                          12,
+                        ),
                         children: [
                           const SizedBox(height: 8),
                           Center(
@@ -274,7 +279,12 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                     ),
                     // the two ways on stay in sight whatever is open
                     Container(
-                      padding: const EdgeInsets.fromLTRB(19, 12, 19, 4),
+                      padding: const EdgeInsets.fromLTRB(
+                        pageMargin,
+                        12,
+                        pageMargin,
+                        4,
+                      ),
                       decoration: BoxDecoration(
                         border: Border(top: hairline(c)),
                       ),

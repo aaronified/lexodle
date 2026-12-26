@@ -116,7 +116,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
           const gap = SizedBox(height: 6);
           return ListView(
             key: const ValueKey('game-modes-list'),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 0),
             children: [
               // one full-width box: the name, a line of what it is, the dots
               StepperChoice<GameMode>(

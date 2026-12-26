@@ -5,7 +5,6 @@ import 'collection.dart';
 import 'main.dart';
 import 'save_word_button.dart';
 import 'ui.dart';
-import 'ui_kit.dart';
 import 'word_info.dart';
 import 'words.dart';
 import 'l10n/tr.dart';
@@ -49,38 +48,28 @@ class _CollectedWordPageState extends State<CollectedWordPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: FutureBuilder<Language?>(
-          future: _language,
-          builder: (context, snap) {
-            final done = snap.connectionState == ConnectionState.done;
-            final language = done ? snap.data : null;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                PageHeader(
-                  title: const SizedBox.shrink(),
-                  back: true,
-                  settings: false,
-                  actions: [
-                    if (language != null)
-                      SaveWordButton(word: widget.ref.word, language: language),
-                  ],
-                ),
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 480),
-                      child: _body(context, done, language),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
+    return FutureBuilder<Language?>(
+      future: _language,
+      builder: (context, snap) {
+        final done = snap.connectionState == ConnectionState.done;
+        final language = done ? snap.data : null;
+        return Scaffold(
+          appBar: AppBar(
+            actions: [
+              if (language != null)
+                SaveWordButton(word: widget.ref.word, language: language),
+            ],
+          ),
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: _body(context, done, language),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -114,7 +103,12 @@ class _CollectedWordPageState extends State<CollectedWordPage> {
     }
     final c = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      padding: const EdgeInsets.fromLTRB(
+        pageMargin,
+        pageTopGap,
+        pageMargin,
+        32,
+      ),
       children: [
         Text(
           widget.ref.word,

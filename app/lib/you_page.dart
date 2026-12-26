@@ -228,10 +228,10 @@ class _YouPageState extends State<YouPage> {
                 bar: const TopBar(slider: LanguageBar(pill: true)),
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(
-                    16,
+                    pageMargin,
                     topBarInset,
-                    16,
-                    32 + MediaQuery.paddingOf(context).bottom,
+                    pageMargin,
+                    tabEndGap + MediaQuery.paddingOf(context).bottom,
                   ),
                   children: [
                     _hero(context),

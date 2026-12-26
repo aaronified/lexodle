@@ -329,7 +329,7 @@ class _ReviewPageState extends State<ReviewPage> {
             r.theirName == null
                 ? tr.gameReview
                 : tr.reviewTheirButton(r.theirName!),
-            style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
+            style: barTitleStyle,
           ),
         ),
         body: SafeArea(
@@ -341,7 +341,12 @@ class _ReviewPageState extends State<ReviewPage> {
                   Expanded(
                     child: ListView(
                       controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(19, 4, 19, 16),
+                      padding: const EdgeInsets.fromLTRB(
+                        pageMargin,
+                        pageTopGap,
+                        pageMargin,
+                        16,
+                      ),
                       children: [
                         _progress(c, n),
                         const SizedBox(height: 22),
@@ -391,7 +396,12 @@ class _ReviewPageState extends State<ReviewPage> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(19, 8, 19, 12),
+                    padding: const EdgeInsets.fromLTRB(
+                      pageMargin,
+                      8,
+                      pageMargin,
+                      12,
+                    ),
                     child: Row(
                       children: [
                         Expanded(

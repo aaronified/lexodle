@@ -104,37 +104,24 @@ class _ModesTourPageState extends State<ModesTourPage> {
     final last = _page == _modes.length - 1;
     final top = MediaQuery.sizeOf(context).height < 700 ? 40.0 : 64.0;
     return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+        title: Text(tr.firstrunTourTitle, style: barTitleStyle),
+        actions: [
+          IconButton(
+            key: const ValueKey('tour-close'),
+            tooltip: tr.firstrunTourClose,
+            onPressed: _done,
+            icon: const Icon(Icons.close),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: pageMargin),
           child: Column(
             children: [
-              SizedBox(
-                height: 48,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        tr.firstrunTourTitle,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      key: const ValueKey('tour-close'),
-                      tooltip: tr.firstrunTourClose,
-                      constraints: const BoxConstraints(
-                        minWidth: 44,
-                        minHeight: 44,
-                      ),
-                      onPressed: _done,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-              ),
               Expanded(
                 child: PageView.builder(
                   key: const ValueKey('tour-pages'),

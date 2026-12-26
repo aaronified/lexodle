@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'motion.dart';
 
-import 'tonal.dart';
 import 'ui.dart' show radiusSheet;
 import 'ui_kit.dart';
 import 'l10n/tr.dart';
@@ -151,12 +150,7 @@ class PageSheet extends StatelessWidget {
   final Widget child;
   final List<Widget> trailing;
 
-  Widget _title() => Text(
-    title,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-  );
+  Widget _title() => Text(title, maxLines: 1, overflow: TextOverflow.ellipsis);
 
   @override
   Widget build(BuildContext context) {
@@ -188,31 +182,17 @@ class PageSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // the handle, drawn small, with a generous target round it that
-                  // is not drawn: a drag down on it pulls the sheet away
-                  _Handle(color: tonesOf(context).s3, sheetHeight: height),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(19, 0, 8, 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: fitTitle
-                              ? FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: _title(),
-                                )
-                              : _title(),
-                        ),
-                        ...trailing,
-                        IconButton(
-                          key: const ValueKey('sheet-close'),
-                          tooltip: tr.gameClose,
-                          icon: const Icon(Icons.close),
-                          onPressed: () => Navigator.maybePop(context),
-                        ),
-                      ],
-                    ),
+                  // the head every sheet has; this handle also drags it
+                  SheetHeader(
+                    handle: _Handle(sheetHeight: height),
+                    title: fitTitle
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: _title(),
+                          )
+                        : _title(),
+                    trailing: trailing,
                   ),
                   Expanded(child: child),
                 ],
@@ -225,12 +205,11 @@ class PageSheet extends StatelessWidget {
   }
 }
 
-/// The handle of a sheet: 36 by 4, in a target the width of the sheet and 44
+/// The [SheetHandle] of a page sheet, in a target the width of the sheet and 44
 /// high. Dragging it moves the sheet ([PageSheetRoute.dragUpdate]); where there
 /// is no such route (the frame shown alone) it does nothing.
 class _Handle extends StatelessWidget {
-  const _Handle({required this.color, required this.sheetHeight});
-  final Color color;
+  const _Handle({required this.sheetHeight});
 
   /// The height of the sheet, what a drag is measured against.
   final double sheetHeight;
@@ -248,21 +227,7 @@ class _Handle extends StatelessWidget {
       onVerticalDragUpdate: (d) => route()?.dragUpdate(d.delta.dy, sheetHeight),
       onVerticalDragEnd: (d) => route()?.dragEnd(d.velocity.pixelsPerSecond.dy),
       onVerticalDragCancel: () => route()?.dragEnd(0),
-      child: SizedBox(
-        height: 44,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Container(
-            margin: const EdgeInsets.only(top: 12),
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-        ),
-      ),
+      child: const SheetHandle(),
     );
   }
 }

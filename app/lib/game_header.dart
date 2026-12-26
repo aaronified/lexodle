@@ -42,7 +42,7 @@ Widget gameTitle(
           // as wide as its longest line, so that the row stays in the middle
           textWidthBasis: TextWidthBasis.longestLine,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
+          style: barTitleStyle,
         ),
       ),
     ],

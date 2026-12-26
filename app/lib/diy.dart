@@ -725,7 +725,12 @@ class _DiyPageState extends State<DiyPage> {
             children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(19, 8, 19, 16),
+                  padding: const EdgeInsets.fromLTRB(
+                    pageMargin,
+                    pageTopGap,
+                    pageMargin,
+                    16,
+                  ),
                   children: [
                     _languageBox(lang),
                     const SizedBox(height: 12),
@@ -901,77 +906,64 @@ class _LinkDialogState extends State<_LinkDialog> {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final dim = c.onSurface.withValues(alpha: dimAlpha);
-    return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: hairline(c),
-      ),
-      title: Text(tr.gameYourLink, style: const TextStyle(fontSize: 17)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _said(),
-            key: const ValueKey('diy-said'),
-            style: TextStyle(fontSize: captionSize, color: dim),
+    return HairlineDialog(
+      title: tr.gameYourLink,
+      closeKey: const ValueKey('diy-close'),
+      closeTooltip: tr.gameClose,
+      children: [
+        Text(
+          _said(),
+          key: const ValueKey('diy-said'),
+          style: TextStyle(fontSize: captionSize, color: dim),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          key: const ValueKey('diy-link'),
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: c.surface,
+            border: Border.fromBorderSide(hairline(c)),
+            borderRadius: BorderRadius.circular(3),
           ),
-          const SizedBox(height: 10),
-          Container(
-            key: const ValueKey('diy-link'),
-            width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: c.surfaceContainerHighest,
-              border: Border.fromBorderSide(hairline(c)),
-              borderRadius: BorderRadius.circular(3),
-            ),
-            child: SelectableText(
-              link,
-              style: const TextStyle(fontSize: captionSize),
-            ),
+          child: SelectableText(
+            link,
+            style: const TextStyle(fontSize: captionSize),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  key: const ValueKey('diy-copy'),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  onPressed: _copy,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(tr.gameCopy, maxLines: 1),
-                  ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                key: const ValueKey('diy-copy'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: _copy,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(tr.gameCopy, maxLines: 1),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  key: const ValueKey('diy-share'),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  onPressed: _share,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(tr.gameShare, maxLines: 1),
-                  ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton(
+                key: const ValueKey('diy-share'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: _share,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(tr.gameShare, maxLines: 1),
                 ),
               ),
-              const SizedBox(width: 8),
-              IconButton(
-                key: const ValueKey('diy-close'),
-                tooltip: tr.gameClose,
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

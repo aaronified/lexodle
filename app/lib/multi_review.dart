@@ -184,7 +184,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
             r.theirName == null
                 ? tr.reviewRoundTitle(r.mode.label)
                 : tr.reviewRoundTitleTheirs(r.theirName!, r.mode.label),
-            style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
+            style: barTitleStyle,
           ),
         ),
         body: SafeArea(
@@ -195,7 +195,12 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                 children: [
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(19, 4, 19, 16),
+                      padding: const EdgeInsets.fromLTRB(
+                        pageMargin,
+                        pageTopGap,
+                        pageMargin,
+                        16,
+                      ),
                       children: [
                         _progress(c, n),
                         if (r.ms != null)
@@ -281,7 +286,12 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(19, 8, 19, 12),
+                    padding: const EdgeInsets.fromLTRB(
+                      pageMargin,
+                      8,
+                      pageMargin,
+                      12,
+                    ),
                     child: Row(
                       children: [
                         Expanded(

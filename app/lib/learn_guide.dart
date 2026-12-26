@@ -4,6 +4,7 @@ import 'help.dart';
 import 'modes.dart';
 import 'settings_button.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show LearnTitle;
 import 'l10n/tr.dart';
 
 /// The strategy guide of [mode]: headed paragraphs on how to play it well.
@@ -153,24 +154,7 @@ class ModeGuidePage extends StatelessWidget {
     color: Theme.of(context).colorScheme.surface,
     child: Scaffold(
       appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TablerIcon(
-              'school',
-              size: headerIconSize,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                tr.learnGuideTitle(mode.label),
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
-              ),
-            ),
-          ],
-        ),
+        title: LearnTitle(tr.learnGuideTitle(mode.label)),
         actions: [const SettingsButton()],
       ),
       body: SafeArea(
@@ -179,7 +163,12 @@ class ModeGuidePage extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
               key: const ValueKey('mode-guide'),
-              padding: const EdgeInsets.fromLTRB(19, 4, 19, 24),
+              padding: const EdgeInsets.fromLTRB(
+                pageMargin,
+                pageTopGap,
+                pageMargin,
+                24,
+              ),
               children: [
                 for (final sec in modeGuide(mode))
                   Padding(

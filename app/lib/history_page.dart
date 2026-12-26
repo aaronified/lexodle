@@ -148,7 +148,12 @@ class _HistoryPageState extends State<HistoryPage> {
             return Stack(
               children: [
                 ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(
+                    pageMargin,
+                    0,
+                    pageMargin,
+                    32,
+                  ),
                   itemCount: fixed + shown + (more > 0 ? 1 : 0),
                   itemBuilder: (context, row) {
                     final i = row;
@@ -611,28 +616,42 @@ class _TrendState extends State<_Trend> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Caption(switch (_range) {
-                  _Range.days => tr.homeLastDays(periods.length),
-                  _Range.weeks => tr.homeLastWeeks(periods.length),
-                  _Range.months => tr.homeLastMonths(periods.length),
-                }),
-              ),
-              for (final (i, r) in _Range.values.indexed) ...[
-                if (i > 0) const SizedBox(width: 4),
-                _RangePill(
-                  switch (r) {
-                    _Range.days => tr.homeDays,
-                    _Range.weeks => tr.homeWeeks,
-                    _Range.months => tr.homeMonths,
-                  },
-                  selected: _range == r,
-                  onTap: () => _setRange(r),
+          // the heading keeps two fifths of the card: the ranges shrink
+          // before a long language squeezes it to a letter or two a line
+          LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Expanded(
+                  child: Caption(switch (_range) {
+                    _Range.days => tr.homeLastDays(periods.length),
+                    _Range.weeks => tr.homeLastWeeks(periods.length),
+                    _Range.months => tr.homeLastMonths(periods.length),
+                  }),
+                ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * .6),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      children: [
+                        for (final (i, r) in _Range.values.indexed) ...[
+                          if (i > 0) const SizedBox(width: 4),
+                          _RangePill(
+                            switch (r) {
+                              _Range.days => tr.homeDays,
+                              _Range.weeks => tr.homeWeeks,
+                              _Range.months => tr.homeMonths,
+                            },
+                            selected: _range == r,
+                            onTap: () => _setRange(r),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ],
-            ],
+            ),
           ),
           const SizedBox(height: 12),
           PeriodChart(

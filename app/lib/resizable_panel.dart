@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'motion.dart';
+import 'ui.dart' show pageMargin;
 
 import 'package:flutter/physics.dart';
 
@@ -197,7 +198,12 @@ class _ResizablePanelState extends State<ResizablePanel>
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(19, 0, 19, 8),
+                          padding: const EdgeInsets.fromLTRB(
+                            pageMargin,
+                            0,
+                            pageMargin,
+                            8,
+                          ),
                           child: widget.header,
                         ),
                       ],
@@ -228,7 +234,7 @@ class _ResizablePanelState extends State<ResizablePanel>
                   child: SingleChildScrollView(
                     controller: _scroll,
                     physics: const NeverScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 19),
+                    padding: const EdgeInsets.symmetric(horizontal: pageMargin),
                     child: SizedBox(
                       width: double.infinity,
                       child: widget.child,

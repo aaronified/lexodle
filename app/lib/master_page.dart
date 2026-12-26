@@ -16,6 +16,7 @@ import 'master_game.dart';
 import 'modes.dart';
 import 'swipe_clear.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show LearnTitle;
 import 'words.dart';
 
 /// How to master, a screen of learn: a real game (classic, blind or mastermind)
@@ -249,23 +250,7 @@ class _MasterPageState extends State<MasterPage> {
       onKeyEvent: _onKey,
       child: Scaffold(
         appBar: AppBar(
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FlagBadge(widget.bank.language.flag, size: 16),
-              const SizedBox(width: 8),
-              // the graduation hat: this is learn
-              TablerIcon('school', size: headerIconSize, color: c.primary),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  _head,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
-                ),
-              ),
-            ],
-          ),
+          title: LearnTitle(_head, flag: widget.bank.language.flag),
         ),
         body: SafeArea(
           child: Center(
@@ -277,7 +262,12 @@ class _MasterPageState extends State<MasterPage> {
                   children: [
                     Expanded(
                       child: ListView(
-                        padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
+                        padding: const EdgeInsets.fromLTRB(
+                          pageMargin,
+                          pageTopGap,
+                          pageMargin,
+                          12,
+                        ),
                         children: [
                           _hint(c),
                           const SizedBox(height: 10),
@@ -294,7 +284,12 @@ class _MasterPageState extends State<MasterPage> {
                     // the keyboard stays put under the scroll, not with the guesses
                     if (!game.done)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(19, 0, 19, 12),
+                        padding: const EdgeInsets.fromLTRB(
+                          pageMargin,
+                          0,
+                          pageMargin,
+                          12,
+                        ),
                         child: _keyboard(),
                       ),
                   ],

@@ -9,6 +9,7 @@ import 'playstyle.dart';
 import 'styles_lesson.dart';
 import 'settings_button.dart';
 import 'ui.dart';
+import 'ui_kit.dart' show LearnTitle;
 import 'words.dart';
 import 'l10n/tr.dart';
 import 'learn_text.dart' show countOf, thingKey;
@@ -90,26 +91,9 @@ class _StylesPageState extends State<StylesPage> {
     );
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FlagBadge(widget.bank.language.flag, size: 16),
-            const SizedBox(width: 8),
-            // the graduation hat: this is learn
-            TablerIcon(
-              'school',
-              size: headerIconSize,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                tr.learnStylesHead(lang, length),
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, letterSpacing: 1.5),
-              ),
-            ),
-          ],
+        title: LearnTitle(
+          tr.learnStylesHead(lang, length),
+          flag: widget.bank.language.flag,
         ),
         actions: [const SettingsButton()],
       ),
@@ -118,7 +102,12 @@ class _StylesPageState extends State<StylesPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(19, 4, 19, 28),
+              padding: const EdgeInsets.fromLTRB(
+                pageMargin,
+                pageTopGap,
+                pageMargin,
+                28,
+              ),
               children: [
                 Caption(tr.learnStylesIntro),
                 const SizedBox(height: 16),
@@ -183,7 +172,7 @@ class _StylesPageState extends State<StylesPage> {
         decoration: BoxDecoration(
           color: c.surfaceContainerHighest,
           border: Border.fromBorderSide(hairline(c)),
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(radiusFlat),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

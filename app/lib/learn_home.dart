@@ -134,16 +134,17 @@ class LearnHomePage extends StatelessWidget {
                   bar: const TopBar(slider: LanguageBar(pill: true)),
                   child: ListView(
                     padding: EdgeInsets.fromLTRB(
-                      16,
+                      pageMargin,
                       topBarInset,
-                      16,
-                      24 + MediaQuery.paddingOf(context).bottom,
+                      pageMargin,
+                      tabEndGap + MediaQuery.paddingOf(context).bottom,
                     ),
                     children: [
                       // before step 'learn': how to play each open mode,
                       // then the drills still to come; no slider, no caption
                       if (!full) ...[
-                        SectionLabel(tr.learnStartHere, first: true),
+                        // the first thing under the top bar, as on every tab
+                        SectionLabel(tr.learnStartHere, top: 0),
                         GroupedList(
                           rows: [
                             for (final m in modes)

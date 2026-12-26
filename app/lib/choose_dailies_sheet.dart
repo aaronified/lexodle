@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'motion.dart';
-
 import 'app_log.dart';
 import 'daily.dart' show dailyTriesOf;
 import 'ladder.dart';
@@ -23,10 +21,8 @@ import 'l10n/tr.dart';
 Future<void> showChooseDailies(
   BuildContext context, {
   Future<void> Function(GameMode)? play,
-}) => showModalBottomSheet<void>(
-  context: context,
-  sheetAnimationStyle: sheetMotion(context),
-  isScrollControlled: true,
+}) => showAppSheet<void>(
+  context,
   builder: (_) => _ChooseDailiesSheet(play: play),
 );
 
@@ -53,45 +49,27 @@ class _ChooseDailiesSheet extends StatelessWidget {
         if (m.hasDaily && (everyMode || isOpen(m, level))) m,
     ], appState.dailyOrder);
     Widget caption(String t) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 4),
-      child: Text(
-        t,
-        style: TextStyle(fontSize: captionSize, letterSpacing: 1.2, color: dim),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: pageMargin, vertical: 4),
+      child: Caption(t),
     );
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(19, 8, 8, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    tr.homeChooseDailies,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: tr.gameClose,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-          ),
+          SheetHeader(title: Text(tr.homeChooseDailies)),
           Flexible(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(19, 0, 19, 12),
+                    padding: const EdgeInsets.fromLTRB(
+                      pageMargin,
+                      0,
+                      pageMargin,
+                      12,
+                    ),
                     child: Text(
                       tr.homeHiddenKeeps,
                       style: text.bodySmall?.copyWith(
@@ -131,45 +109,28 @@ class _ChooseDailiesSheet extends StatelessWidget {
   /// The sort control: the four sorts side by side, the pick in the green.
   Widget _sortControl() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(19, 4, 19, 12),
-      child: SegmentedButton<TodaySort>(
+      padding: const EdgeInsets.fromLTRB(pageMargin, 4, pageMargin, 12),
+      child: SegmentTrack(
         key: const ValueKey('sort'),
-        showSelectedIcon: false,
-        // a narrow padding, so the four labels fit one row on a small phone
-        style: SegmentedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-        ),
-        segments: [
+        items: [
           for (final s in TodaySort.values)
-            ButtonSegment(
-              value: s,
-              // a label too wide for its segment shrinks, not cut off
-              label: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  s.label,
-                  key: ValueKey('sort-${s.name}'),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.fade,
-                ),
-              ),
+            (
+              s.label,
+              appState.todaySort == s,
+              () => _sort(s),
+              ValueKey('sort-${s.name}'),
             ),
         ],
-        selected: {appState.todaySort},
-        onSelectionChanged: (picked) {
-          try {
-            if (picked.isEmpty) return;
-            appState.setTodaySort(picked.first);
-          } catch (e) {
-            appLog.w(
-              'choose-dailies',
-              'could not set the sort: ${e.runtimeType}',
-            );
-          }
-        },
       ),
     );
+  }
+
+  void _sort(TodaySort s) {
+    try {
+      appState.setTodaySort(s);
+    } catch (e) {
+      appLog.w('choose-dailies', 'could not set the sort: ${e.runtimeType}');
+    }
   }
 
   void _reorder(List<GameMode> shown, int from, int to) {
@@ -196,7 +157,6 @@ class _ChooseDailiesSheet extends StatelessWidget {
   }) {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
-    final text = Theme.of(context).textTheme;
     final lang = appState.lang;
     final streak = appState.dailyStreakFor(lang, m);
     final open = isOpen(m, level);
@@ -223,8 +183,13 @@ class _ChooseDailiesSheet extends StatelessWidget {
 
     return Container(
       key: ValueKey('daily-row-${m.name}'),
-      margin: EdgeInsets.only(bottom: last ? 0 : 2),
-      padding: EdgeInsets.fromLTRB(handle ? 4 : 16, 12, 12, 12),
+      margin: EdgeInsets.fromLTRB(
+        pageMargin,
+        0,
+        pageMargin,
+        last ? pageMargin : 2,
+      ),
+      padding: EdgeInsets.fromLTRB(handle ? 4 : 16, 12, 16, 12),
       decoration: BoxDecoration(
         color: tones.s1,
         borderRadius: BorderRadius.only(
@@ -259,11 +224,16 @@ class _ChooseDailiesSheet extends StatelessWidget {
                 Text(
                   m.label,
                   style: TextStyle(
-                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
                     color: open ? c.onSurface : dim,
                   ),
                 ),
-                Text(sub, style: text.bodySmall?.copyWith(color: dim)),
+                Text(
+                  sub,
+                  style: TextStyle(fontSize: 13, height: 1.4, color: dim),
+                ),
               ],
             ),
           ),

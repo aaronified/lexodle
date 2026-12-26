@@ -11,9 +11,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(
-          bottomSheetTheme: const BottomSheetThemeData(showDragHandle: true),
-        ),
+        theme: buildTheme(Brightness.dark),
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => showPickerSheet<int>(
@@ -33,7 +31,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('pick'), findsOneWidget);
-    // the drag handle sits at the top edge of the sheet
+    // the handle of the head sits at the top edge of the sheet
     await tester.dragFrom(
       tester.getRect(find.byType(BottomSheet)).topCenter + const Offset(0, 20),
       const Offset(0, 500),

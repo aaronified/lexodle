@@ -253,6 +253,12 @@ class _OpeningPageState extends State<OpeningPage> {
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
     return Scaffold(
+      appBar: AppBar(
+        title: LearnTitle(
+          tr.learnOpeningHead(lang, length),
+          flag: widget.bank.language.flag,
+        ),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -260,13 +266,13 @@ class _OpeningPageState extends State<OpeningPage> {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
-                PageHeader(
-                  text: tr.learnOpeningHead(lang, length),
-                  back: true,
-                  settings: false,
-                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    pageMargin,
+                    pageTopGap,
+                    pageMargin,
+                    0,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
