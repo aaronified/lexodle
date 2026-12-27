@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.18.6
+
 - equations can use 0 as a number, from 29 december (india time)
   `15+0=15` and `5*0*9=0` are equations now; only a leading zero (`05`, `00`) is not
   allowed. The lists grow from 206, 6371 and 17356 to 476, 11857 and 67346
