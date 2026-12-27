@@ -19,6 +19,10 @@ it to the version.
   fetches all four. Answers go ahead of the words only looked up in case, and a
   Wiktionary rate limit is retried instead of being shown as no entry.
 
+- A quartet or relay scrolls on only after the guess has flipped
+  The view waits for the tiles to turn and a moment more before it moves to
+  the next row. Typing right away moves it at once.
+
 ## 0.18.5
 
 - Large text no longer breaks words or overlaps in German and Hungarian
