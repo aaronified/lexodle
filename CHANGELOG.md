@@ -11,8 +11,8 @@ it to the version.
   `15+0=15` and `5*0*9=0` are equations now; only a leading zero (`05`, `00`) is not
   allowed. The lists grow from 206, 6371 and 17356 to 476, 11857 and 67346
   equations at 6, 7 and 8 tiles. Days before 29 December 2026 (IST) keep the old
-  lists, so past dailies, reviews and replays do not change. The first score of
-  an 8-tile game takes much longer to work out without the downloaded openings.
+  lists, so past dailies, reviews and replays do not change. The opening of the
+  new 8-tile list ships with the app, so the first guess is scored without the wait.
 
 - Quartet and relay race answers have their meanings ready sooner
   A solved board's entry is fetched at once, and a finished game opened again

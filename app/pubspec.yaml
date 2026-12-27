@@ -38,6 +38,7 @@ flutter:
   assets:
     - assets/words/
     - assets/equations/
+    - assets/openings/
     - assets/geography/
     - assets/wiktionary/
     - assets/icons/

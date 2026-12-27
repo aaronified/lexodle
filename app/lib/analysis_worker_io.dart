@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'bundled_opening.dart';
 import 'logic.dart';
 import 'opening_disk.dart';
 import 'opening_parallel.dart';
@@ -66,11 +67,22 @@ class _Worker {
     String? answer,
     bool blind,
     bool useDisk,
+    HeldOpening? bundled,
   ) {
     final id = _next++;
     final c = Completer<Landscape>();
     _waiting[id] = c;
-    _to.send([id, eligible, candidates, k, weights, answer, blind, useDisk]);
+    _to.send([
+      id,
+      eligible,
+      candidates,
+      k,
+      weights,
+      answer,
+      blind,
+      useDisk,
+      bundled,
+    ]);
     return c.future;
   }
 }
@@ -90,7 +102,7 @@ void _main(SendPort host) {
         weights: (a[4] as Map?)?.cast<String, int>(),
         answer: a[5] as String?,
         blind: a[6] as bool,
-        disk: a[7] as bool ? disk : null,
+        disk: a[8] as HeldOpening? ?? (a[7] as bool ? disk : null),
         scorer: scoreOnThreads,
       );
       host.send([id, land]);
@@ -108,8 +120,9 @@ Future<Landscape> analyse(
   Map<String, int>? weights,
   String? answer,
   bool blind,
-  bool useDisk,
-) async {
+  bool useDisk, [
+  HeldOpening? bundled,
+]) async {
   final _Worker worker;
   try {
     worker = await _Worker.get();
@@ -121,11 +134,20 @@ Future<Landscape> analyse(
       weights: weights,
       answer: answer,
       blind: blind,
-      disk: useDisk ? DiskOpenings() : null,
+      disk: bundled ?? (useDisk ? DiskOpenings() : null),
       scorer: scoreOnThreads,
     );
   }
-  return worker.run(eligible, candidates, k, weights, answer, blind, useDisk);
+  return worker.run(
+    eligible,
+    candidates,
+    k,
+    weights,
+    answer,
+    blind,
+    useDisk,
+    bundled,
+  );
 }
 
 /// The numbers of [scoreChunk] for [words] against [board], on threads of their

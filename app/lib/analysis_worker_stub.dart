@@ -1,21 +1,8 @@
 import 'dart:typed_data';
 
+import 'bundled_opening.dart';
 import 'logic.dart';
 import 'precomputed.dart';
-
-/// An analysis that was fetched, offered to [analyseGuesses] as if it had
-/// been kept on a disk.
-class _Fetched implements OpeningDisk {
-  _Fetched(this.key, this.bytes);
-  final String key;
-  final Uint8List bytes;
-
-  @override
-  Uint8List? read(String k) => k == key ? bytes : null;
-
-  @override
-  void write(String k, Uint8List b) {}
-}
 
 /// No threads here: the analysis runs where it is called. The opening of a
 /// list is a minute of work here, so the published one is fetched first (the
@@ -27,15 +14,17 @@ Future<Landscape> analyse(
   Map<String, int>? weights,
   String? answer,
   bool blind,
-  bool useDisk,
-) async {
-  OpeningDisk? disk;
-  if (useDisk &&
+  bool useDisk, [
+  HeldOpening? bundled,
+]) async {
+  OpeningDisk? disk = bundled;
+  if (disk == null &&
+      useDisk &&
       eligible.length > 2 &&
       candidates.length * eligible.length >= openingCells) {
     final key = openingKeyOf(eligible, candidates, weights, blind);
     final bytes = await fetchPrecomputedOpening(key);
-    if (bytes != null) disk = _Fetched(key, bytes);
+    if (bytes != null) disk = HeldOpening(key, bytes);
   }
   return analyseGuesses(
     eligible,
