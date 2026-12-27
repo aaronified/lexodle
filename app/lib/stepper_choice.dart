@@ -545,6 +545,44 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       return Column(children: [box, const SizedBox(height: 8), dots]);
     }
     final c = Theme.of(context).colorScheme;
+    final caption = widget.caption;
+    // at large text a caption too long for its column goes over the box, the
+    // dots beside it, rather than break inside a word
+    if (caption != null &&
+        largerText(context) &&
+        longestWordWidth(
+              context,
+              caption,
+              const TextStyle(fontSize: captionSize, letterSpacing: 0),
+            ) >
+            stepperCaptionWidth - 10) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 2),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    caption,
+                    style: TextStyle(
+                      fontSize: captionSize,
+                      letterSpacing: 0,
+                      color: widget.off
+                          ? disabledArrowColor(c)
+                          : c.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                dots,
+              ],
+            ),
+          ),
+          box,
+        ],
+      );
+    }
     return Row(
       children: [
         SizedBox(

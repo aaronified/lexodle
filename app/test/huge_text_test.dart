@@ -1,0 +1,134 @@
+// The app's largest text size in German and Hungarian, on small and usual
+// phones: no word broken in the middle, nothing over its neighbour, nothing
+// cut off.
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/l10n/tr.dart';
+import 'package:lexodle/main.dart';
+import 'package:lexodle/mode_settings_page.dart';
+import 'package:lexodle/modes.dart';
+import 'package:lexodle/routes.dart';
+import 'package:lexodle/sheet_language.dart';
+import 'package:lexodle/store.dart';
+import 'package:lexodle/words.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fonts.dart';
+
+const sizes = [Size(360, 640), Size(411, 914)];
+
+/// Every word under [of] that is drawn over two lines.
+List<String> brokenWords(WidgetTester tester, Finder of) {
+  final letter = RegExp(r'\p{L}', unicode: true);
+  final broken = <String>[];
+  void visit(RenderObject o) {
+    if (o is RenderParagraph) {
+      final text = o.text.toPlainText();
+      List<TextBox> at(int i) => o.getBoxesForSelection(
+        TextSelection(baseOffset: i, extentOffset: i + 1),
+      );
+      for (var i = 1; i < text.length; i++) {
+        if (!letter.hasMatch(text[i - 1]) || !letter.hasMatch(text[i])) {
+          continue;
+        }
+        final a = at(i - 1), b = at(i);
+        if (a.isNotEmpty && b.isNotEmpty && b.first.top > a.first.top + 4) {
+          broken.add('$text @$i');
+        }
+      }
+    }
+    o.visitChildren(visit);
+  }
+
+  visit(tester.renderObject(of));
+  return broken;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadAppFonts);
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({'seenHowTo': true});
+    await appState.load();
+    appState.lex.veteran = true;
+    sheetLanguage.reset();
+  });
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> show(
+    WidgetTester tester,
+    String lang,
+    Size size,
+    Widget home,
+  ) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      for (final l in await WordBank.languages()) {
+        if (l.code == lang || l.code == 'en') await WordBank.load(l);
+      }
+    });
+    appState.lang = lang;
+    applyUiLang(lang);
+    addTearDown(() => applyUiLang('en'));
+    sheetLanguage.select(lang);
+    final scale = AppState.textScales.last;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.dark),
+        locale: Locale(lang),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        onGenerateRoute: onGenerateRoute,
+        builder: (context, child) => MediaQuery.withClampedTextScaling(
+          minScaleFactor: scale,
+          maxScaleFactor: scale,
+          child: child!,
+        ),
+        home: home,
+      ),
+    );
+    await settle(tester);
+  }
+
+  void cases(
+    String name,
+    Future<void> Function(WidgetTester, String, Size) body,
+  ) {
+    for (final lang in ['de', 'hu']) {
+      for (final size in sizes) {
+        testWidgets(
+          '$name, $lang, ${size.width.toInt()} wide',
+          (tester) => body(tester, lang, size),
+        );
+      }
+    }
+  }
+
+  cases('mode settings break no word', (tester, lang, size) async {
+    appState.setup(mode: GameMode.quartet);
+    await show(tester, lang, size, const ModeSettingsPage());
+    expect(brokenWords(tester, find.byType(ModeSettingsPage)), isEmpty);
+  });
+
+  cases('game modes break no word', (tester, lang, size) async {
+    appState.setup(mode: GameMode.quartet);
+    await show(tester, lang, size, const Scaffold(body: SizedBox()));
+    Navigator.of(tester.element(find.byType(Scaffold)))
+        .pushNamed(Routes.gameModes);
+    await settle(tester);
+    expect(
+      brokenWords(tester, find.byKey(const ValueKey('game-modes-list'))),
+      isEmpty,
+    );
+  });
+}

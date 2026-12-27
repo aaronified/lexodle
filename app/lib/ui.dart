@@ -644,6 +644,30 @@ class MarkSquare extends StatelessWidget {
 
 /// Whether [c] is a high contrast scheme ([schemeOf] with `contrast`): the
 /// only schemes whose dim text is the text itself.
+/// Whether text is drawn larger than normal.
+bool largerText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 10;
+
+/// The width [text] takes on one line in [style], at the current text size.
+double lineWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+/// The width of the longest word of [text]: in less room a word breaks.
+double longestWordWidth(BuildContext context, String text, TextStyle style) =>
+    [for (final word in text.split(' ')) lineWidth(context, word, style)]
+        .fold(0, max);
+
 bool isHighContrast(ColorScheme c) => c.onSurfaceVariant == c.onSurface;
 
 /// The colour of a stepper's chevron that cannot be pressed (at an end):
