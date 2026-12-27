@@ -14,6 +14,11 @@ it to the version.
   lists, so past dailies, reviews and replays do not change. The first score of
   an 8-tile game takes much longer to work out without the downloaded openings.
 
+- Quartet and relay race answers have their meanings ready sooner
+  A solved board's entry is fetched at once, and a finished game opened again
+  fetches all four. Answers go ahead of the words only looked up in case, and a
+  Wiktionary rate limit is retried instead of being shown as no entry.
+
 ## 0.18.5
 
 - Large text no longer breaks words or overlaps in German and Hungarian

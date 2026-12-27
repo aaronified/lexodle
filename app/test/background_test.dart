@@ -110,7 +110,9 @@ void main() {
     expect(requested.first.toLowerCase(), answer.toLowerCase());
   });
 
-  testWidgets('a quartet looks nothing up while it is played', (tester) async {
+  testWidgets('a quartet looks no hidden answer up while it is played', (
+    tester,
+  ) async {
     await load(tester);
     appState.setup(mode: GameMode.quartet, share: 10);
     prefetchDefinitions = true;
@@ -130,12 +132,16 @@ void main() {
       10,
       Random(3),
     ).toList();
-    // one board solved, the game still on: still nothing
+    // one board solved, the game still on: only that answer, now on screen
     await type(tester, answers.first);
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(requested, isEmpty, reason: 'a solved board does not end the game');
+    final asked = [for (final r in requested) r.toLowerCase()];
+    expect(asked, contains(answers.first));
+    for (final a in answers.skip(1)) {
+      expect(asked, isNot(contains(a)));
+    }
   });
 
   testWidgets('the review opens with its picks already worked out', (

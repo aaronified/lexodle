@@ -66,13 +66,13 @@ class AnswerLookup {
         final word = next[_rng.nextInt(next.length)];
         _done.add(word);
         try {
-          final info = await _wikt.lookup(word, lang, section);
+          final info = await _wikt.lookup(word, lang, section, ahead: true);
           if (info == null || _stopped) continue;
           // a form of another word ("plural of gove"): its root too, now
           for (final r in rootsOf(info, word).take(3)) {
             if (_stopped) break;
             try {
-              await _wikt.lookup(r, lang, section);
+              await _wikt.lookup(r, lang, section, ahead: true);
             } catch (e) {
               appLog.w('wikt', 'root look-ahead failed: ${e.runtimeType}');
             }
@@ -89,10 +89,12 @@ class AnswerLookup {
   /// The game is over: stops the look-ahead and makes sure [answer] (and its
   /// root words) are being looked up. Asking again for a word already looked
   /// up costs nothing.
-  void finish(String answer) {
+  /// A root in [without] (an answer of another board, still hidden) is left
+  /// out.
+  void finish(String answer, {Set<String> without = const {}}) {
     _stopped = true;
     if (!prefetchDefinitions) return;
-    _wikt.prefetch(answer, lang, section);
+    _wikt.prefetch(answer, lang, section, without: without);
   }
 
   /// Stops without looking anything more up (a game left, or restarted).
