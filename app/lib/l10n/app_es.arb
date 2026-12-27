@@ -689,6 +689,7 @@
   "helpEquationSum": "una cuenta cierta: un =, un número a la derecha.",
   "helpEquationOrder": "× y ÷ van antes que + y −.",
   "helpEquationZero": "sin 0 inicial. sin 0 suelto.",
+  "helpEquationLeading": "sin 0 inicial.",
   "helpMasterNoWord": "no hay palabra elegida.",
   "helpMasterReply": "cada respuesta encaja con una palabra aún posible.",
   "helpMasterLeft": "adivina la que queda.",

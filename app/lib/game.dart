@@ -301,7 +301,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// day does not change. A game that is not a daily has the bank it was given.
   WordBank get _wordsBank =>
       _daily == null || _daily.date.isEmpty ? widget.bank : widget.bank.daily;
-  late final List<String> _pool;
+  late List<String> _pool;
   late final Set<String> _letters;
 
   late String answer;
@@ -388,7 +388,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             : equations
             ? appState.eqTries
             : appState.tries);
-    _pool = widget.bank.answers(length);
     _letters = widget.bank.letters(length);
     _reset();
     _resume();
@@ -401,6 +400,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
     // a game played back has ended, however it did (hearts or time ran out)
     if (widget.theirs != null || widget.played != null) _closePlayedBack();
+    // a game opened already over shows its answer: have its entry ready
+    _lookupAnswer();
     // a day played back from the history shows what it earned then
     if (widget.played case final row?) {
       _loadRow(row);
@@ -937,6 +938,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   }
 
   void _reset() {
+    // read with each new game: the equations' pool changes with the day
+    _pool = widget.bank.answers(length);
     // the mastermind has no answer: it is whichever word is left at the end
     answer = mastermind
         ? ''
@@ -1164,7 +1167,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       Haptics.fire(Haptic.reject);
       setState(
         () => message = equations
-            ? () => equationProblem(word) ?? tr.gameNotAnEquation
+            ? () =>
+                  equationProblem(word, date: _daily?.date) ??
+                  tr.gameNotAnEquation
             : themed
             ? () => tr.gameNotAPlaceName
             : () => tr.gameNotInWordList,
@@ -1468,7 +1473,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// names its word in its address and one made for the answer alone would show
   /// it to anyone who watches the requests.
   void _lookupAnswer() {
-    if (!over || !prefetchDefinitions || _noDictionary) return;
+    if (!over || !prefetchDefinitions || _noDictionary || answer.isEmpty) {
+      return;
+    }
     final look = _look;
     if (look != null) {
       look.finish(answer);

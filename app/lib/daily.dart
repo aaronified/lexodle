@@ -51,6 +51,11 @@ const dailyShare = 10;
 const dailyKnownFrom = '2027-01-15';
 const dailyKnownTimes = 4;
 
+/// From this date (the IST day after it shipped) the equations may use 0 as a
+/// number on either side. Earlier dates keep the pool without a lone 0, so
+/// their dailies, reviews and replays do not change.
+const dailyEquationZeroFrom = '2026-12-29';
+
 /// [bank] as the daily of [mode] on [date] weighs its words.
 WordBank dailyBankOf(WordBank bank, GameMode? mode, String date) =>
     mode == GameMode.themed &&
@@ -386,7 +391,7 @@ class Daily {
     final d = date ?? dailyDate();
     if (mode == GameMode.equations) {
       // the same equation in every language, drawn from all of them
-      final eqs = bank.daily.answers(equationDailyLength);
+      final eqs = Equations.bankFor(bank, d).answers(equationDailyLength);
       if (eqs.isEmpty) return null;
       return Daily(
         d,

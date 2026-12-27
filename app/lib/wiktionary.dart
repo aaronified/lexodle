@@ -680,6 +680,61 @@ WordInfo mergeInfos(
   );
 }
 
+/// The error codes that say there is no such page.
+const _noPage = {'missingtitle', 'invalidtitle', 'pagecannotexist'};
+
+/// Wikimedia asked for a pause of [wait] before the next request.
+class _Busy implements Exception {
+  const _Busy(this.wait);
+  final Duration wait;
+}
+
+/// The pause a `retry-after` header asks for, in seconds: five when it says
+/// nothing that can be read, at most a minute.
+Duration _waitOf(String? header) =>
+    Duration(seconds: (int.tryParse(header ?? '') ?? 5).clamp(0, 60));
+
+typedef _Job = ({
+  String key,
+  Future<WordInfo?> Function() run,
+  Completer<WordInfo?> done,
+});
+
+/// The lookups waiting for their turn: one runs at a time, the first whose key
+/// is in [urgent], or else the first of all (speculative ones).
+class _Queue {
+  final urgent = <String>{};
+  final _jobs = <_Job>[];
+  bool _busy = false;
+
+  Future<WordInfo?> add(String key, Future<WordInfo?> Function() run) {
+    final done = Completer<WordInfo?>();
+    _jobs.add((key: key, run: run, done: done));
+    if (!_busy) {
+      _busy = true;
+      scheduleMicrotask(_pump);
+    }
+    return done.future;
+  }
+
+  Future<void> _pump() async {
+    while (_jobs.isNotEmpty) {
+      final i = _jobs.indexWhere((j) => urgent.contains(j.key));
+      final job = _jobs.removeAt(i < 0 ? 0 : i);
+      var pause = Duration.zero;
+      try {
+        job.done.complete(await job.run());
+      } catch (e, s) {
+        if (e is _Busy) pause = e.wait;
+        job.done.completeError(e, s);
+      }
+      urgent.remove(job.key);
+      if (pause > Duration.zero) await Future<void>.delayed(pause);
+    }
+    _busy = false;
+  }
+}
+
 /// Whether the game screens look up their answers while the game is played.
 /// The tests turn it off (see test/flutter_test_config.dart) so no request is
 /// left pending when one ends; the one test of the behaviour turns it on.
@@ -699,8 +754,8 @@ class Wiktionary {
   static final _cache = <String, Future<WordInfo?>>{};
 
   /// Wikimedia asks for one request at a time, so every lookup, whoever asked,
-  /// waits for the one before it.
-  static Future<void> _tail = Future.value();
+  /// waits its turn; one the player can see goes before a speculative one.
+  static _Queue _queue = _Queue();
 
   /// The entries found lately, kept on the device for seven days (see
   /// [WordCache]), so the end screen and the history open them again without
@@ -723,7 +778,7 @@ class Wiktionary {
   @visibleForTesting
   static void reset() {
     _cache.clear();
-    _tail = Future.value();
+    _queue = _Queue();
   }
 
   Future<Map<String, dynamic>> _get(Edition ed, Map<String, String> q) async {
@@ -741,7 +796,23 @@ class Wiktionary {
           .timeout(const Duration(seconds: 12)),
       tag: 'wiktionary',
     );
-    return jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    if (r.statusCode == 429 || r.statusCode == 503) {
+      throw _Busy(_waitOf(r.headers['retry-after']));
+    }
+    final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    // only a missing page means no entry: any other error (a rate limit, a
+    // lagging server) is a failure, to be asked again
+    final error = j['error'];
+    if (error != null) {
+      final code = error is Map ? error['code'] : null;
+      if (code == 'ratelimited' || code == 'maxlag') {
+        throw _Busy(_waitOf(r.headers['retry-after']));
+      }
+      if (!_noPage.contains(code)) {
+        throw const FormatException('wiktionary error');
+      }
+    }
+    return j;
   }
 
   /// Looks [word] up in the [section] language heading (English name, e.g.
@@ -749,16 +820,26 @@ class Wiktionary {
   /// throws on network failure (which is not remembered, so asking again
   /// tries again). Asking twice for the same word shares one lookup. An entry
   /// found in the last seven days comes from the device ([store]) instead.
-  Future<WordInfo?> lookup(String word, String lang, String section) {
+  ///
+  /// [ahead] marks a speculative lookup (a word that only may be the answer):
+  /// it waits behind every other one. Asking for the same word without it
+  /// moves the waiting lookup forward.
+  Future<WordInfo?> lookup(
+    String word,
+    String lang,
+    String section, {
+    bool ahead = false,
+  }) {
     final key = '${editionOf(lang).host}:$lang:$word';
+    if (!ahead) _queue.urgent.add(key);
     final hit = _cache[key];
     if (hit != null) return hit;
     final store = Wiktionary.store;
     final run = store == null
-        ? _queued(word, lang, section)
+        ? _queued(key, word, lang, section)
         : store.get(key).then((kept) async {
             if (kept != null) return kept;
-            final info = await _queued(word, lang, section);
+            final info = await _queued(key, word, lang, section);
             // only an entry found is kept: no entry is asked again next time
             if (info != null) unawaited(store.put(key, info));
             return info;
@@ -774,12 +855,13 @@ class Wiktionary {
     return _cache[key] = run;
   }
 
-  /// Fetches [word] once the lookup before it is over (one at a time).
-  Future<WordInfo?> _queued(String word, String lang, String section) {
-    final run = _tail.then((_) => _fetch(word, lang, section));
-    _tail = run.then<void>((_) {}, onError: (_) {});
-    return run;
-  }
+  /// Fetches [word] when its turn comes (one at a time).
+  Future<WordInfo?> _queued(
+    String key,
+    String word,
+    String lang,
+    String section,
+  ) => _queue.add(key, () => _fetch(word, lang, section));
 
   /// How long a failed prefetch waits before it tries again, one wait for each
   /// try (the network may be down for a while, or Wikimedia may have asked us
@@ -793,8 +875,10 @@ class Wiktionary {
 
   /// Starts a lookup now for a word that may be wanted later, such as the
   /// answer of the game being played, and keeps it in the cache for the end
-  /// screen, and the entries of the root words it names (at most three). A failed one is tried again in the background after a wait (see
-  /// [prefetchRetries]), so the entry is there when the game ends. Never
+  /// screen, and the entries of the root words it names (at most three). A
+  /// failed one is tried again in the background after a wait (see
+  /// [prefetchRetries]), so the entry is there when the game ends. A root in
+  /// [without] (lower case: answers still hidden) is not asked for. Never
   /// throws.
   void prefetch(
     String word,
@@ -802,6 +886,7 @@ class Wiktionary {
     String section, {
     int attempt = 0,
     bool roots = true,
+    Set<String> without = const {},
   }) {
     lookup(word, lang, section).then<void>(
       (info) {
@@ -810,6 +895,7 @@ class Wiktionary {
         if (!roots || info == null) return;
         try {
           for (final r in rootsOf(info, word).take(3)) {
+            if (without.contains(r.toLowerCase())) continue;
             prefetch(r, lang, section, roots: false);
           }
         } catch (e) {
@@ -821,8 +907,14 @@ class Wiktionary {
         if (attempt >= prefetchRetries.length) return;
         Future<void>.delayed(
           prefetchRetries[attempt],
-          () =>
-              prefetch(word, lang, section, attempt: attempt + 1, roots: roots),
+          () => prefetch(
+            word,
+            lang,
+            section,
+            attempt: attempt + 1,
+            roots: roots,
+            without: without,
+          ),
         );
       },
     );

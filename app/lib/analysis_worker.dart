@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'bundled_opening.dart';
 import 'logic.dart';
 import 'analysis_worker_stub.dart'
     if (dart.library.io) 'analysis_worker_io.dart'
@@ -15,7 +16,8 @@ bool analyseOffMainThread = true;
 /// and the keys never wait for it. The worker lives for as long as the app
 /// does, and keeps the opening of a game (see [analyseGuesses]) for the next
 /// one. Where there are no threads (the web) it runs on the main one, as
-/// [analyseGuesses] does, yielding now and then.
+/// [analyseGuesses] does, yielding now and then. An opening that ships with
+/// the app (see [bundledOpening]) is read instead of scored.
 Future<Landscape> analyseOffThread(
   List<String> eligible,
   Iterable<String> candidates, {
@@ -24,24 +26,33 @@ Future<Landscape> analyseOffThread(
   String? answer,
   bool blind = false,
   bool useDisk = true,
-}) => analyseOffMainThread
-    ? platform.analyse(
-        eligible,
-        candidates.toList(),
-        k,
-        weights,
-        answer,
-        blind,
-        useDisk,
-      )
-    : analyseGuesses(
-        eligible,
-        candidates,
-        k: k,
-        weights: weights,
-        answer: answer,
-        blind: blind,
-      );
+}) async {
+  final words = candidates.toList();
+  // read here: a worker isolate has no assets
+  final bundled = useDisk
+      ? await bundledOpening(eligible, words, weights, blind)
+      : null;
+  return analyseOffMainThread
+      ? platform.analyse(
+          eligible,
+          words,
+          k,
+          weights,
+          answer,
+          blind,
+          useDisk,
+          bundled,
+        )
+      : analyseGuesses(
+          eligible,
+          words,
+          k: k,
+          weights: weights,
+          answer: answer,
+          blind: blind,
+          disk: bundled,
+        );
+}
 
 /// Starts scoring the opening of a game, the first guess against every word,
 /// while the player is still choosing it, so its analysis is there when the

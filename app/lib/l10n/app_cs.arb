@@ -689,6 +689,7 @@
   "helpEquationSum": "pravdivý příklad: jedno =, vpravo číslo.",
   "helpEquationOrder": "× a ÷ mají přednost před + a −.",
   "helpEquationZero": "žádná úvodní 0. žádná samotná 0.",
+  "helpEquationLeading": "žádná úvodní 0.",
   "helpMasterNoWord": "žádné slovo není vybrané.",
   "helpMasterReply": "každá odpověď sedí na některé stále možné slovo.",
   "helpMasterLeft": "uhodni to poslední.",

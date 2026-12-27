@@ -25,6 +25,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/analysis_worker.dart';
+import 'package:lexodle/daily.dart';
 import 'package:lexodle/equations.dart';
 import 'package:lexodle/geography.dart';
 import 'package:lexodle/logic.dart';
@@ -137,10 +138,19 @@ void main() {
       }
     }
     if (only.isEmpty || only.contains('equations')) {
-      final bank = await Equations.load(en);
-      for (final n in equationLengths) {
-        if (lengths.isNotEmpty && !lengths.contains(n)) continue;
-        await one('equations', bank, n, Draw.equal, false);
+      // the pool from dailyEquationZeroFrom, and until that day the old one
+      // too: a run replaces the list whole, and the old keys are still asked
+      // for (they come from the content)
+      final dates = [
+        if (!equationsAllowZero()) dailyShift(dailyEquationZeroFrom, -1),
+        dailyEquationZeroFrom,
+      ];
+      for (final date in dates) {
+        final bank = await Equations.load(en, date: date);
+        for (final n in equationLengths) {
+          if (lengths.isNotEmpty && !lengths.contains(n)) continue;
+          await one('equations', bank, n, Draw.equal, false);
+        }
       }
     }
     if (only.isEmpty || only.contains('places')) {

@@ -29,6 +29,7 @@
   "helpEquationSum": "un calcul juste : un =, un nombre à droite.",
   "helpEquationOrder": "× et ÷ passent avant + et −.",
   "helpEquationZero": "pas de 0 en tête. pas de 0 seul.",
+  "helpEquationLeading": "pas de 0 en tête.",
   "helpMasterNoWord": "aucun mot n’est choisi.",
   "helpMasterReply": "chaque réponse convient à un mot encore possible.",
   "helpMasterLeft": "devine celui qui reste.",

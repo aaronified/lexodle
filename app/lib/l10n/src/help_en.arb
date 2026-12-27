@@ -36,6 +36,7 @@
   "helpEquationSum": "a true sum: one =, a number on the right.",
   "helpEquationOrder": "× and ÷ go before + and −.",
   "helpEquationZero": "no leading 0. no lone 0.",
+  "helpEquationLeading": "no leading 0.",
   "helpMasterNoWord": "no word is chosen.",
   "helpMasterReply": "each reply fits a word still possible.",
   "helpMasterLeft": "guess the one left.",

@@ -29,6 +29,7 @@
   "helpEquationSum": "een kloppende som: één =, rechts een getal.",
   "helpEquationOrder": "× en ÷ gaan voor + en −.",
   "helpEquationZero": "geen 0 vooraan. geen losse 0.",
+  "helpEquationLeading": "geen 0 vooraan.",
   "helpMasterNoWord": "er is geen woord gekozen.",
   "helpMasterReply": "elk antwoord past bij een woord dat nog kan.",
   "helpMasterLeft": "raad het ene dat overblijft.",

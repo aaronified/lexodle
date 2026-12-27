@@ -29,6 +29,7 @@
   "helpEquationSum": "doğru bir eşitlik: tek =, sağda bir sayı.",
   "helpEquationOrder": "× ve ÷, + ve −'den önce yapılır.",
   "helpEquationZero": "başta 0 olmaz. tek başına 0 olmaz.",
+  "helpEquationLeading": "başta 0 olmaz.",
   "helpMasterNoWord": "hiçbir kelime seçilmez.",
   "helpMasterReply": "her cevap hâlâ mümkün bir kelimeye uyar.",
   "helpMasterLeft": "geriye kalanı tahmin et.",

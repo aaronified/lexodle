@@ -188,3 +188,21 @@ it reads `manifest.json`, shows what the language in use, the equations, the pla
 openings, and they are never trimmed with the ten kept last; **remove** deletes them. To run it by
 hand: `flutter test tool/precompute_test.dart --timeout none` in `app` (the environment variables
 `PRECOMPUTE_OUT`, `PRECOMPUTE_LANGS` and `PRECOMPUTE_LENGTHS` are in the file's header).
+
+### The opening that ships with the app
+
+One opening is too slow to score on a device (about two minutes on four cores): the 8-tile
+equations from 29 December 2026, 67,346 guesses against each other. It is bundled as
+`app/assets/openings/<key>.bin` and read on the phone and the web without a download
+(`app/lib/bundled_opening.dart`). The name is the content key, so after a change to the list, the
+file is not found and the opening is scored; `test/bundled_opening_test.dart` then fails. It also
+fails after a change of `_openingMagic`. To make the file again (about three minutes), in `app`:
+
+```sh
+PRECOMPUTE_LANGS=equations PRECOMPUTE_LENGTHS=8 flutter test tool/precompute_test.dart --timeout none
+rm assets/openings/*.bin
+cp build/precomputed/openings/67346_*.bin assets/openings/
+```
+
+Change the `67346` to the list's new size. Before 29 December (IST) the run also writes the old
+list's file, which is not bundled.

@@ -29,6 +29,7 @@
   "helpEquationSum": "eine wahre rechnung: ein =, rechts eine zahl.",
   "helpEquationOrder": "× und ÷ vor + und −.",
   "helpEquationZero": "keine führende 0. keine einzelne 0.",
+  "helpEquationLeading": "keine führende 0.",
   "helpMasterNoWord": "kein wort ist festgelegt.",
   "helpMasterReply": "jede antwort passt zu einem noch möglichen wort.",
   "helpMasterLeft": "errate das übrige.",

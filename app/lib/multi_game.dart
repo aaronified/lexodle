@@ -302,6 +302,8 @@ class _MultiGamePageState extends State<MultiGamePage>
       _ended = true;
       input.clear();
     }
+    // a game opened already over shows its answers: have their entries ready
+    _lookupAnswers();
     // a day played back from the history shows what it earned then
     if (widget.played case final row?) {
       _loadRow(row);
@@ -758,6 +760,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       l.stop();
     }
     _looks = [];
+    _solvedLooked.clear();
     _jobs.close(); // work on the last game's guesses is no longer wanted
     _jobs = JobQueue();
     _analysis.clear();
@@ -1044,9 +1047,10 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// The finished game counts towards the achievements of its mode. Skill is
   /// final only once every guess has been analysed, so that is waited for.
-  /// Looks the answers up, once the game is over and not before: a lookup
-  /// names the word in its address, so one made during play would show the
-  /// answers to anyone who watches the requests.
+  /// Looks the answers up, once the game is over. A lookup names the word in
+  /// its address, so before that only a solved board's answer is looked up
+  /// (see [_lookupSolved]): one still hidden would show to anyone who watches
+  /// the requests.
   void _lookupAnswers() {
     if (!_over || !prefetchDefinitions) return;
     final lang = widget.bank.language;
@@ -1065,6 +1069,21 @@ class _MultiGamePageState extends State<MultiGamePage>
   var _looks = <AnswerLookup>[];
   Set<String>? _answerSet;
 
+  /// The boards whose answers were looked up as they were solved.
+  final _solvedLooked = <int>{};
+
+  /// Board [i] is solved, so its answer is on the screen: its entry is fetched
+  /// now, ahead of the speculative words. A root word of it that is another
+  /// board's hidden answer waits for the end.
+  void _lookupSolved(int i) {
+    if (!_solvedLooked.add(i)) return;
+    final hidden = {
+      for (final b in game.boards)
+        if (!b.solved) b.answer.toLowerCase(),
+    };
+    _looks[i].finish(game.boards[i].answer, without: hidden);
+  }
+
   void _lookAhead() {
     if (!prefetchDefinitions || _over || widget.theirs != null) return;
     try {
@@ -1079,7 +1098,11 @@ class _MultiGamePageState extends State<MultiGamePage>
       }
       final answers = _answerSet ??= widget.bank.answers(length).toSet();
       for (var i = 0; i < game.boards.length; i++) {
-        if (game.boards[i].solved || i >= game.eligible.length) continue;
+        if (game.boards[i].solved) {
+          _lookupSolved(i);
+          continue;
+        }
+        if (i >= game.eligible.length) continue;
         _looks[i].offer(game.eligible[i].where(answers.contains));
       }
     } catch (e) {

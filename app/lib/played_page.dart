@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'diy.dart' show DiyPuzzle;
 import 'daily.dart';
+import 'equations.dart';
 import 'game.dart';
 import 'history.dart';
 import 'modes.dart';
@@ -30,6 +31,9 @@ Widget? playedGamePage(
         answers.length != (g.mode.multi ? g.mode.boards : 1) ||
         answers.any((a) => a.length != g.length)) {
       return null;
+    }
+    if (g.mode == GameMode.equations) {
+      bank = Equations.bankOfGame(bank, g.daily, g.at);
     }
     // (an answer since taken out of the list is still a guess of this game)
     for (final a in answers) {

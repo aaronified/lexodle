@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'daily.dart' show mastermindDailyTries;
+import 'equations.dart' show equationsAllowZero;
 import 'hearts.dart';
 import 'game_header.dart';
 import 'logic.dart';
@@ -53,7 +54,7 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       tr.helpEquationFind,
       tr.helpEquationSum,
       tr.helpEquationOrder,
-      tr.helpEquationZero,
+      equationsAllowZero() ? tr.helpEquationLeading : tr.helpEquationZero,
     ], 'equation'),
     GameMode.mastermind => rule([
       tr.helpMasterNoWord,

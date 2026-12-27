@@ -29,6 +29,7 @@
   "helpEquationSum": "et sandt regnestykke: ét =, et tal til højre.",
   "helpEquationOrder": "× og ÷ regnes før + og −.",
   "helpEquationZero": "intet foranstillet 0. intet enligt 0.",
+  "helpEquationLeading": "intet foranstillet 0.",
   "helpMasterNoWord": "der vælges intet ord.",
   "helpMasterReply": "hvert svar passer til et muligt ord.",
   "helpMasterLeft": "gæt det, der er tilbage.",

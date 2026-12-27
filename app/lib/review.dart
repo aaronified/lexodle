@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'app_log.dart';
 import 'analysis_worker.dart';
 import 'behaviour_popup.dart';
 import 'earned_rows.dart';
@@ -247,6 +248,8 @@ class _ReviewPageState extends State<ReviewPage> {
 
   Future<void> _analyse() async {
     final guessable = r.bank.guessable(r.length);
+    // steps read from a kept opening, whose luckiest guesses are still to do
+    final unlucky = <Future<void> Function()>[];
     for (var i = 0; i < r.guesses.length; i++) {
       final finalTry = _isFinalTry(i);
       if (finalTry) {
@@ -292,13 +295,27 @@ class _ReviewPageState extends State<ReviewPage> {
         useDisk: useDisk,
       );
       var land = await (ready ?? work());
-      // an opening kept on the disk has no luckiest guesses: work them out
-      if (land.partial) land = await work(useDisk: false);
       if (!mounted) return;
+      // an opening kept on the disk has no luckiest guesses: they are worked
+      // out after every step is shown (the big equations take minutes)
+      if (land.partial) {
+        unlucky.add(() async {
+          final full = await work(useDisk: false);
+          if (mounted) setState(() => landscapes[i] = full);
+        });
+      }
       setState(() {
         if (!finalTry) picks[i] = land.top;
         landscapes[i] = land;
       });
+    }
+    for (final later in unlucky) {
+      if (!mounted) return;
+      try {
+        await later();
+      } catch (e) {
+        appLog.w('review', 'no luckiest guesses: ${e.runtimeType}');
+      }
     }
   }
 

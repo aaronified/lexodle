@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -867,6 +868,11 @@ Future<Landscape> analyseGuesses(
   final key = words.length * eligible.length >= openingCells
       ? _openingKey(eligible, words, weights, blind)
       : null;
+  // the same opening asked for while it is being scored (the warm-up, then the
+  // first guess) waits for it and reads it from the disk: a second run of tens
+  // of thousands of words against each other would only slow both
+  final busy = key == null || disk == null ? null : _scoringNow[key];
+  if (busy != null) await busy;
   final scored = <(String, SplitStats)>[];
   var fromDisk = false;
   final luckBy = <String, double>{};
@@ -910,7 +916,16 @@ Future<Landscape> analyseGuesses(
   } else if (key != null && scorer != null) {
     // the words are scored on a few threads at once; only the numbers come
     // back, so there are no group sizes to keep for the next game
-    final rows = await scorer(eligible, weights, blind, words, answer);
+    final running = Completer<void>();
+    if (disk != null) _scoringNow[key] = running.future;
+    final Float64List rows;
+    try {
+      rows = await scorer(eligible, weights, blind, words, answer);
+    } catch (_) {
+      _scoringNow.remove(key);
+      running.complete();
+      rethrow;
+    }
     for (var i = 0; i < words.length; i++) {
       final o = i * chunkRow;
       scored.add((
@@ -928,6 +943,8 @@ Future<Landscape> analyseGuesses(
       if (!rows[o + 6].isNaN) luckBy[words[i]] = rows[o + 6];
     }
     disk?.write(key, _encodeOpening(scored));
+    _scoringNow.remove(key);
+    running.complete();
   } else {
     final context = SplitContext(eligible, weights, blind: blind);
     for (final w in words) {
@@ -1082,6 +1099,7 @@ Uint8List _encodeOpening(List<(String, SplitStats)> scored) {
 /// Scoring this many (word, guess) pairs or more is kept for the next game.
 const openingCells = 4000000;
 String? _openingKeyHeld;
+final _scoringNow = <String, Future<void>>{};
 List<(String, SplitStats)>? _openingHeld;
 
 /// A key for an analysis: the words, the guesses and the weights, hashed.
