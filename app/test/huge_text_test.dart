@@ -4,6 +4,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/diy.dart';
+import 'package:lexodle/diy_controls.dart';
 import 'package:lexodle/l10n/tr.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/mode_settings_page.dart';
@@ -130,5 +132,29 @@ void main() {
       brokenWords(tester, find.byKey(const ValueKey('game-modes-list'))),
       isEmpty,
     );
+  });
+
+  cases('diy choosers overlap no neighbour', (tester, lang, size) async {
+    await show(tester, lang, size, const DiyPage());
+    // the value on show in each chooser is narrower than the room between its
+    // chevrons, so it cannot reach into the value beside it
+    for (final chooser in find.byType(SwipeChoice<dynamic>).evaluate()) {
+      final of = find.byWidget(chooser.widget);
+      final widget = chooser.widget as SwipeChoice<dynamic>;
+      final label = widget.items.firstWhere((i) => i.$1 == widget.selected).$2;
+      final text = find.descendant(of: of, matching: find.text(label));
+      expect(
+        tester.renderObject<RenderBox>(text).size.width *
+            tester.renderObject<RenderBox>(text).getTransformTo(null).row0.x,
+        lessThanOrEqualTo(tester.getSize(of).width - 76),
+        reason: label,
+      );
+      // and nothing is shrunk to get there
+      expect(
+        tester.renderObject<RenderBox>(text).getTransformTo(null).row0.x,
+        closeTo(1, .01),
+        reason: label,
+      );
+    }
   });
 }

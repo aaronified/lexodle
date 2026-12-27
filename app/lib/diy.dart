@@ -684,6 +684,31 @@ class _DiyPageState extends State<DiyPage> {
     );
   }
 
+  /// Two choosers side by side, or, where a value of large text does not fit
+  /// half the width, one under the other, so none lies over its neighbour.
+  Widget _pair(SwipeChoice<dynamic> a, SwipeChoice<dynamic> b) => LayoutBuilder(
+    builder: (context, box) {
+      const value = TextStyle(fontSize: 14, fontWeight: FontWeight.bold);
+      // half the row, less a chevron at each side of the box
+      final slot = (box.maxWidth - 10) / 2 - 76;
+      final stacked =
+          largerText(context) &&
+          [a, b].any(
+            (c) => c.items.any((i) => lineWidth(context, i.$2, value) > slot),
+          );
+      if (stacked) {
+        return Column(children: [a, const SizedBox(height: 12), b]);
+      }
+      return Row(
+        children: [
+          Expanded(child: a),
+          const SizedBox(width: 10),
+          Expanded(child: b),
+        ],
+      );
+    },
+  );
+
   Widget _languageBox(Language? lang) => KeyedSubtree(
     key: const ValueKey('diy-language'),
     child: DropdownBox(
@@ -734,64 +759,48 @@ class _DiyPageState extends State<DiyPage> {
                   children: [
                     _languageBox(lang),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SwipeChoice<DiyBoard>(
-                            title: tr.gameBoard,
-                            items: [
-                              for (final b in DiyBoard.values) (b, b.label),
-                            ],
-                            selected: _board,
-                            onChanged: _pickBoard,
-                            filled: true,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: SwipeChoice<bool>(
-                            title: tr.gameRules,
-                            items: [
-                              (true, tr.gameLockdown),
-                              (false, tr.gameClassic),
-                            ],
-                            selected: _lockdown,
-                            onChanged: _pickRules,
-                            filled: true,
-                          ),
-                        ),
-                      ],
+                    _pair(
+                      SwipeChoice<DiyBoard>(
+                        title: tr.gameBoard,
+                        items: [for (final b in DiyBoard.values) (b, b.label)],
+                        selected: _board,
+                        onChanged: _pickBoard,
+                        filled: true,
+                      ),
+                      SwipeChoice<bool>(
+                        title: tr.gameRules,
+                        items: [
+                          (true, tr.gameLockdown),
+                          (false, tr.gameClassic),
+                        ],
+                        selected: _lockdown,
+                        onChanged: _pickRules,
+                        filled: true,
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SwipeChoice<int?>(
-                            title: tr.gameTimer,
-                            items: [
-                              (60, tr.gameOneMinute),
-                              (300, tr.gameFiveMinutes),
-                              (null, tr.gameUnlimited),
-                            ],
-                            selected: _seconds,
-                            onChanged: (s) => setState(() => _seconds = s),
-                            filled: true,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: SwipeChoice<bool>(
-                            title: tr.gameSource,
-                            items: [
-                              (false, tr.gameClassic),
-                              (true, tr.gameGeography),
-                            ],
-                            selected: _geography,
-                            onChanged: _pickSource,
-                            filled: true,
-                          ),
-                        ),
-                      ],
+                    _pair(
+                      SwipeChoice<int?>(
+                        title: tr.gameTimer,
+                        items: [
+                          (60, tr.gameOneMinute),
+                          (300, tr.gameFiveMinutes),
+                          (null, tr.gameUnlimited),
+                        ],
+                        selected: _seconds,
+                        onChanged: (s) => setState(() => _seconds = s),
+                        filled: true,
+                      ),
+                      SwipeChoice<bool>(
+                        title: tr.gameSource,
+                        items: [
+                          (false, tr.gameClassic),
+                          (true, tr.gameGeography),
+                        ],
+                        selected: _geography,
+                        onChanged: _pickSource,
+                        filled: true,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     DotSlider<int>(
