@@ -301,7 +301,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// day does not change. A game that is not a daily has the bank it was given.
   WordBank get _wordsBank =>
       _daily == null || _daily.date.isEmpty ? widget.bank : widget.bank.daily;
-  late final List<String> _pool;
+  late List<String> _pool;
   late final Set<String> _letters;
 
   late String answer;
@@ -388,7 +388,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             : equations
             ? appState.eqTries
             : appState.tries);
-    _pool = widget.bank.answers(length);
     _letters = widget.bank.letters(length);
     _reset();
     _resume();
@@ -937,6 +936,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   }
 
   void _reset() {
+    // read with each new game: the equations' pool changes with the day
+    _pool = widget.bank.answers(length);
     // the mastermind has no answer: it is whichever word is left at the end
     answer = mastermind
         ? ''

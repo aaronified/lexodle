@@ -551,7 +551,11 @@ class _BankGateState extends State<BankGate> {
             final bank = snap.data;
             return bank == null
                 ? _waiting(tr.gameLoading)
-                : widget.builder(bank);
+                // (a page held across [dailyEquationZeroFrom] gets the pool of
+                // the new day)
+                : widget.builder(
+                    widget.equations ? Equations.bankFor(bank) : bank,
+                  );
           },
         );
       },

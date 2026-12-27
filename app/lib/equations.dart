@@ -86,7 +86,9 @@ class Equations {
               if (l.length == n) l,
           ],
       };
-      pair = _banks[lang.code] = (
+      // two loads at once (the warm-up and the screen) must end with the same
+      // banks: [bankFor] knows a pool by being one of them
+      pair = _banks[lang.code] ??= (
         before: _bankOf(lang, {
           for (final e in words.entries)
             e.key: [

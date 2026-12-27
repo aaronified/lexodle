@@ -80,4 +80,15 @@ void main() {
     final eve = DateTime.utc(2026, 12, 28, 17, 30).millisecondsSinceEpoch;
     expect(lawOfGame(now, row('', eve)).eligible.length, 206);
   });
+
+  test('two loads at once share their pools', () async {
+    final de = (await WordBank.languages()).firstWhere((l) => l.code == 'de');
+    final both = await Future.wait([
+      Equations.load(de, date: from),
+      Equations.load(de, date: from),
+    ]);
+    for (final bank in both) {
+      expect(Equations.bankFor(bank, before).answers(6).length, 206);
+    }
+  });
 }

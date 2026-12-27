@@ -120,7 +120,14 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
       // the best splits are worked out on the worker thread: tens of
       // thousands of equations are too many for the screen's own
       final top = left.length > 1
-          ? (await analyseOffThread(left, candidates, k: 5)).top
+          ? (await analyseOffThread(
+              left,
+              candidates,
+              k: 5,
+              // only the opening is worth keeping: a file for each later
+              // position would push the games' own openings off the disk
+              useDisk: history.isEmpty,
+            )).top
           : const <Recommendation>[];
       final r = triesLeft >= 3 && top.isNotEmpty
           ? top.first
