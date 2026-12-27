@@ -7,6 +7,11 @@ it to the version.
 
 ## Unreleased
 
+- Quartet and relay race answers have their meanings ready sooner
+  A solved board's entry is fetched at once, and a finished game opened again
+  fetches all four. Answers go ahead of the words only looked up in case, and a
+  Wiktionary rate limit is retried instead of being shown as no entry.
+
 ## 0.18.5
 
 - Large text no longer breaks words or overlaps in German and Hungarian

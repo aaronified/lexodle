@@ -401,6 +401,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
     // a game played back has ended, however it did (hearts or time ran out)
     if (widget.theirs != null || widget.played != null) _closePlayedBack();
+    // a game opened already over shows its answer: have its entry ready
+    _lookupAnswer();
     // a day played back from the history shows what it earned then
     if (widget.played case final row?) {
       _loadRow(row);
@@ -1468,7 +1470,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// names its word in its address and one made for the answer alone would show
   /// it to anyone who watches the requests.
   void _lookupAnswer() {
-    if (!over || !prefetchDefinitions || _noDictionary) return;
+    if (!over || !prefetchDefinitions || _noDictionary || answer.isEmpty) {
+      return;
+    }
     final look = _look;
     if (look != null) {
       look.finish(answer);
