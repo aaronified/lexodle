@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/analysis_worker.dart';
 import 'package:lexodle/background.dart';
+import 'package:lexodle/follow_row.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/lex_widgets.dart' show HintBar;
 import 'package:lexodle/main.dart';
@@ -156,6 +157,55 @@ void main() {
     await enter(tester);
     final view = tester.widget<SingleChildScrollView>(_scroll);
     expect(view.controller!.offset, 0);
+  });
+
+  testWidgets('a guess flips before the view moves', (tester) async {
+    final scroll = ScrollController();
+    final follower = RowFollower(scroll);
+    addTearDown(follower.dispose);
+    final row = GlobalKey();
+    const hold = Duration(milliseconds: 500);
+    Future<void> pump(int turn, String typed) => tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Builder(
+          builder: (context) {
+            follower.follow(
+              (turn, typed),
+              rows: () => [if (turn > 0) row],
+              cover: 0,
+              animate: false,
+              turn: turn,
+              typed: typed,
+              hold: turn > 0 ? hold : Duration.zero,
+            );
+            return SingleChildScrollView(
+              controller: scroll,
+              child: Column(
+                children: [
+                  const SizedBox(height: 1000),
+                  SizedBox(key: row, height: 40),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await pump(0, '');
+    await pump(1, '');
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(scroll.offset, 0);
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump();
+    expect(scroll.offset, greaterThan(0));
+    // a letter typed during the wait moves the view at once
+    scroll.jumpTo(0);
+    await pump(2, '');
+    expect(scroll.offset, 0);
+    await pump(2, 'a');
+    await tester.pump();
+    expect(scroll.offset, greaterThan(0));
   });
 
   testWidgets('the hint tray keeps its way back on screen', (tester) async {
