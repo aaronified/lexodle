@@ -730,6 +730,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       l.stop();
     }
     _jobs.close();
+    _follower.dispose();
     _scroll.dispose();
     _timer.removeListener(_tick);
     _timer.dispose();
@@ -1403,6 +1404,12 @@ class _MultiGamePageState extends State<MultiGamePage>
           ],
           cover: _trayOpen ? 0 : _floatH,
           animate: !Motion.off(context),
+          // the guess flips first: the view moves on a little after
+          turn: game.guesses.length,
+          typed: input.slots.join(','),
+          hold: _flip.running
+              ? Flips.rowTime(length) + RowFollower.pause
+              : Duration.zero,
         );
         return SingleChildScrollView(
           key: const ValueKey('boards-scroll'),
