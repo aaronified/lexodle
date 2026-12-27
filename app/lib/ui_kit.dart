@@ -411,36 +411,60 @@ class StatsStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        for (final (i, (number, label, color)) in stats.indexed)
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  number,
-                  key: keyPrefix == null
-                      ? null
-                      : ValueKey('$keyPrefix-${ids?[i] ?? label}'),
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
-                    color: color,
-                  ),
-                ),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: captionSize,
-                    color: c.onSurfaceVariant,
-                  ),
-                ),
-              ],
+    final labelStyle = TextStyle(
+      fontSize: captionSize,
+      color: c.onSurfaceVariant,
+    );
+    Widget stat(int i) {
+      final (number, label, color) = stats[i];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            number,
+            key: keyPrefix == null
+                ? null
+                : ValueKey('$keyPrefix-${ids?[i] ?? label}'),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+              color: color,
             ),
           ),
+          Text(label, style: labelStyle),
+        ],
+      );
+    }
+
+    Widget row(int from, int count) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = from; i < from + count; i++)
+          Expanded(child: i < stats.length ? stat(i) : const SizedBox.shrink()),
       ],
+    );
+    if (!largerText(context)) return row(0, stats.length);
+    // at large text fewer go in a row, so no label breaks inside its word
+    return LayoutBuilder(
+      builder: (context, box) {
+        var per = stats.length;
+        final widest = [
+          for (final (_, label, _) in stats)
+            longestWordWidth(context, label, labelStyle),
+        ].fold(0.0, (a, b) => a > b ? a : b);
+        while (per > 1 && widest + 4 > box.maxWidth / per) {
+          per = (per / 2).ceil();
+        }
+        return Column(
+          children: [
+            for (var i = 0; i < stats.length; i += per) ...[
+              if (i > 0) const SizedBox(height: 10),
+              row(i, per),
+            ],
+          ],
+        );
+      },
     );
   }
 }

@@ -4,8 +4,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/achievements_page.dart';
 import 'package:lexodle/diy.dart';
 import 'package:lexodle/diy_controls.dart';
+import 'package:lexodle/history_page.dart';
 import 'package:lexodle/l10n/tr.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/mode_settings_page.dart';
@@ -13,6 +15,7 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/sheet_language.dart';
 import 'package:lexodle/store.dart';
+import 'package:lexodle/ui_kit.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -156,5 +159,15 @@ void main() {
         reason: label,
       );
     }
+  });
+
+  cases('history stats break no word', (tester, lang, size) async {
+    await show(tester, lang, size, HistoryPage());
+    expect(brokenWords(tester, find.byKey(const ValueKey('overall'))), isEmpty);
+  });
+
+  cases('achievement stats break no word', (tester, lang, size) async {
+    await show(tester, lang, size, const AchievementsPage());
+    expect(brokenWords(tester, find.byType(StatsStrip)), isEmpty);
   });
 }
