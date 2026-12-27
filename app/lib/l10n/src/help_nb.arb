@@ -29,6 +29,7 @@
   "helpEquationSum": "et sant regnestykke: én =, et tall til høyre.",
   "helpEquationOrder": "× og ÷ regnes før + og −.",
   "helpEquationZero": "ingen 0 først. ingen 0 alene.",
+  "helpEquationLeading": "ingen 0 først.",
   "helpMasterNoWord": "ikke noe ord er valgt.",
   "helpMasterReply": "hvert svar passer til et ord som fortsatt er mulig.",
   "helpMasterLeft": "gjett det ene som er igjen.",

@@ -2,8 +2,10 @@
 
 One equation per line, sorted. An equation has exactly one `=`, with a sum on
 the left (two or more whole numbers joined by + - * /, no sign in front of a
-number and no leading zero) and one whole number on the right. A lone 0 is not
-allowed, on either side (10 and 105 are): it makes dull equations (0*0*10=0). The sum is read
+number and no leading zero) and one whole number on the right. 0 is a number like
+any other, on either side; only a leading zero (05, 00) is not allowed. The app
+drops the lines with a lone 0 for the dates before dailyEquationZeroFrom
+(lib/daily.dart), so the files hold the old list too, in the same order. The sum is read
 with the usual order of operations, in exact fractions (so 6/4*2=3 holds) and
 it never divides by zero. In the files `*` and `/` stand for the times and
 divide signs, which the game draws.
@@ -45,9 +47,9 @@ def sums(length):
     out = []
 
     def numbers(room):
-        # numbers of 1 to room digits without a leading zero, and not 0
+        # numbers of 1 to room digits without a leading zero (0 itself is one)
         for d in range(1, room + 1):
-            lo = 1 if d == 1 else 10 ** (d - 1)
+            lo = 0 if d == 1 else 10 ** (d - 1)
             for n in range(lo, 10**d):
                 yield str(n)
 
@@ -74,7 +76,7 @@ def equations(n):
         right = n - 1 - left
         for toks in sums(left):
             v = value(toks)
-            if v is None or v.denominator != 1 or v <= 0:
+            if v is None or v.denominator != 1 or v < 0:
                 continue
             r = str(int(v))
             if len(r) == right:

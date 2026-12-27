@@ -1164,7 +1164,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       Haptics.fire(Haptic.reject);
       setState(
         () => message = equations
-            ? () => equationProblem(word) ?? tr.gameNotAnEquation
+            ? () =>
+                  equationProblem(word, date: _daily?.date) ??
+                  tr.gameNotAnEquation
             : themed
             ? () => tr.gameNotAPlaceName
             : () => tr.gameNotInWordList,

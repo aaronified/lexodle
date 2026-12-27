@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import 'analysis_worker.dart' show warmOpening;
+import 'daily.dart' show dailyDate, dailyEquationZeroFrom;
 import 'l10n/tr.dart';
 import 'logic.dart' show Mark, evaluate;
 import 'modes.dart' show GameMode;
@@ -40,38 +41,94 @@ String typedEquationChar(String ch) => switch (ch) {
   _ => ch,
 };
 
+/// Whether a lone 0 is a number of an equation on [date] (today when null or
+/// empty): from [dailyEquationZeroFrom].
+bool equationsAllowZero([String? date]) =>
+    (date == null || date.isEmpty ? dailyDate() : date).compareTo(
+      dailyEquationZeroFrom,
+    ) >=
+    0;
+
+/// A lone 0 in an equation: a 0 with no digit beside it.
+final _loneZero = RegExp(r'(?<!\d)0(?!\d)');
+
 /// The equations of assets/equations (see tools/build_equations.py), as a bank
 /// in the language [lang]: every equation is a valid guess and an answer, all
-/// as likely as each other.
+/// as likely as each other. There are two pools: the lists as they are, and,
+/// for the dates before [dailyEquationZeroFrom], without the lines with a lone
+/// 0. [date] picks the pool (today when null).
 class Equations {
   const Equations._();
 
-  static final _banks = <String, WordBank>{};
+  static final _banks = <String, ({WordBank before, WordBank from})>{};
 
-  /// How many equations there are at each length, once the bank is loaded.
-  static Map<int, int> counts = const {};
-
-  static Future<WordBank> load(Language lang) async {
-    final hit = _banks[lang.code];
-    if (hit != null) return hit;
-    final words = <int, List<String>>{};
-    for (final n in equationLengths) {
-      final raw = await rootBundle.loadString('assets/equations/$n.txt');
-      words[n] = [
-        for (final l in raw.split('\n'))
-          if (l.length == n) l,
-      ];
-    }
-    counts = {for (final e in words.entries) e.key: e.value.length};
-    return _banks[lang.code] = WordBank.custom(
-      lang,
-      words,
-      {for (final e in words.entries) e.key: List.filled(e.value.length, 1)},
-      curveOrigin: WordBank.defaultCurveOrigin,
-      curveWidth: WordBank.defaultCurveWidth,
-      anyChar: true,
-    );
+  /// How many equations there are today at each length, once a bank is loaded.
+  static Map<int, int> get counts {
+    if (_banks.isEmpty) return const {};
+    final pair = _banks.values.first;
+    final bank = equationsAllowZero() ? pair.from : pair.before;
+    return {for (final n in equationLengths) n: bank.answers(n).length};
   }
+
+  static Future<WordBank> load(Language lang, {String? date}) async {
+    var pair = _banks[lang.code];
+    if (pair == null) {
+      // read together: one wait, however many of the files are big enough to
+      // be decoded on another thread
+      final raws = await Future.wait([
+        for (final n in equationLengths)
+          rootBundle.loadString('assets/equations/$n.txt'),
+      ]);
+      final words = <int, List<String>>{
+        for (final (i, n) in equationLengths.indexed)
+          n: [
+            for (final l in raws[i].split('\n'))
+              if (l.length == n) l,
+          ],
+      };
+      pair = _banks[lang.code] = (
+        before: _bankOf(lang, {
+          for (final e in words.entries)
+            e.key: [
+              for (final l in e.value)
+                if (!_loneZero.hasMatch(l)) l,
+            ],
+        }),
+        from: _bankOf(lang, words),
+      );
+    }
+    return equationsAllowZero(date) ? pair.from : pair.before;
+  }
+
+  /// The pool of [date] in the language of [bank], when [bank] is one of the
+  /// equation pools; any other bank is returned as it is.
+  static WordBank bankFor(WordBank bank, [String? date]) {
+    final pair = _banks[bank.language.code];
+    if (pair == null ||
+        !(identical(bank, pair.before) || identical(bank, pair.from))) {
+      return bank;
+    }
+    return equationsAllowZero(date) ? pair.from : pair.before;
+  }
+
+  /// [bankFor] for a game of the history: the day of the daily it was, or else
+  /// the day (in IST) it was played [at] (ms since the epoch).
+  static WordBank bankOfGame(WordBank bank, String daily, int at) => bankFor(
+    bank,
+    daily.isNotEmpty
+        ? daily
+        : dailyDate(DateTime.fromMillisecondsSinceEpoch(at)),
+  );
+
+  static WordBank _bankOf(Language lang, Map<int, List<String>> words) =>
+      WordBank.custom(
+        lang,
+        words,
+        {for (final e in words.entries) e.key: List.filled(e.value.length, 1)},
+        curveOrigin: WordBank.defaultCurveOrigin,
+        curveWidth: WordBank.defaultCurveWidth,
+        anyChar: true,
+      );
 }
 
 /// Starts scoring the opening of an equations game of [length] on the worker
@@ -100,8 +157,9 @@ bool equationsNewlyInUse(
 /// Why [s] is not an equation of the list, in a few words: the rules a player
 /// can read the fault off, or null when it breaks none of them (it is an
 /// equation but not one the list has, which is only so for rules the list
-/// keeps: a lone 0 is not allowed).
-String? equationProblem(String s) {
+/// keeps: before [dailyEquationZeroFrom] a lone 0 is not allowed). [date] is
+/// the day of the game (today when null).
+String? equationProblem(String s, {String? date}) {
   final sides = s.split('=');
   if (sides.length != 2) return tr.reviewEqOneEquals;
   final (left, right) = (sides[0], sides[1]);
@@ -127,7 +185,9 @@ String? equationProblem(String s) {
   final v = _value(list);
   if (v == null) return tr.reviewEqDivZero;
   if (v.$1 != int.parse(right) * v.$2) return tr.reviewEqEqual;
-  if (list.contains('0') || right == '0') return tr.reviewEqLoneZero;
+  if (!equationsAllowZero(date) && (list.contains('0') || right == '0')) {
+    return tr.reviewEqLoneZero;
+  }
   return null;
 }
 

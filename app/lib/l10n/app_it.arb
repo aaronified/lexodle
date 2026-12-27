@@ -689,6 +689,7 @@
   "helpEquationSum": "un calcolo vero: un solo =, un numero a destra.",
   "helpEquationOrder": "× e ÷ vengono prima di + e −.",
   "helpEquationZero": "niente 0 iniziali. niente 0 da solo.",
+  "helpEquationLeading": "niente 0 iniziali.",
   "helpMasterNoWord": "nessuna parola è scelta.",
   "helpMasterReply": "ogni risposta si adatta a una parola ancora possibile.",
   "helpMasterLeft": "indovina quella che resta.",

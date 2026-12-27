@@ -26,3 +26,7 @@
 
 - Do not run the full test suite locally: CI runs it on every pull request, so work goes through a PR on the working branch and the lead reads the CI result. Locally, run only what is needed to get a change compiling (`dart analyze` and the one test file being written), never the whole suite.
 - Always use PRs: every change, however small (code, docs, `CLAUDE.md` itself), goes through a pull request. Nothing is pushed or merged to `main` directly, and nothing is left on a branch without a PR open for it. The lead opens the PR, reads the CI result, fixes it if it is red, and merges once it is green.
+
+## Changing a word or equation pool
+
+The owner's rule: any change to a word pool or an equation pool applies from the next IST day after it ships (a pool change changes the dailies and the precomputed openings). Gate it with a date constant (see `dailyEquationZeroFrom` in `app/lib/daily.dart`) and keep the old pool for earlier dates, so past dailies, history reviews and replays do not change. The precompute run publishes the openings of both pools until that date.

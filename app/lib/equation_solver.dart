@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'analysis_worker.dart';
 import 'app_log.dart';
 import 'equations.dart';
 import 'guess_input.dart';
@@ -115,14 +116,16 @@ class _EquationSolverPageState extends State<EquationSolverPage> {
       );
       // the tries left shape the advice: with two, the guess most likely to
       // solve it in time; with one, only an equation that fits
-      final r = await recommendWithin(
-        left,
-        candidates,
-        max(tries - history.length, 1),
-      );
-      final more = left.length > 1
-          ? await recommendTop(left, candidates, k: 5)
+      final triesLeft = max(tries - history.length, 1);
+      // the best splits are worked out on the worker thread: tens of
+      // thousands of equations are too many for the screen's own
+      final top = left.length > 1
+          ? (await analyseOffThread(left, candidates, k: 5)).top
           : const <Recommendation>[];
+      final r = triesLeft >= 3 && top.isNotEmpty
+          ? top.first
+          : await recommendWithin(left, candidates, triesLeft);
+      final more = top;
       if (!mounted || run != _run) return; // a newer guess superseded this one
       setState(() {
         rec = r;

@@ -76,7 +76,10 @@ void main() {
       // the order of operations: 2+3*4 is 14, not 20
       expect(equationProblem('2+3*4=14'), isNull);
       expect(equationProblem('2+3*4=20'), 'both sides must be equal');
-      expect(equationProblem('5+0=5'), 'a lone 0 is not allowed');
+      expect(
+        equationProblem('5+0=5', date: '2026-12-28'),
+        'a lone 0 is not allowed',
+      );
       // × and ÷ before + and −, each kind left to right
       expect(equationProblem('10-3+2=9'), isNull);
       expect(equationProblem('10-3+2=5'), 'both sides must be equal');
@@ -89,7 +92,7 @@ void main() {
     });
 
     test('every equation of the lists is one, of the length of its list', () {
-      final counts = {6: 206, 7: 6371, 8: 17356};
+      final counts = {6: 476, 7: 11857, 8: 67346};
       for (final n in equationLengths) {
         final lines = File('assets/equations/$n.txt')
             .readAsLinesSync()
@@ -99,7 +102,11 @@ void main() {
         expect(lines.toSet().length, lines.length);
         for (final l in lines) {
           expect(l.length, n, reason: l);
-          expect(equationProblem(l), isNull, reason: l);
+          expect(
+            equationProblem(l, date: dailyEquationZeroFrom),
+            isNull,
+            reason: l,
+          );
         }
       }
     });

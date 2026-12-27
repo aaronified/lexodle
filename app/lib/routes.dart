@@ -151,6 +151,10 @@ Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
             replay: back ? day.replay : const [],
           );
   }
+  // (the equations of the day's own pool, not of today's)
+  if (dailyMode == GameMode.equations) {
+    bank = Equations.bankFor(bank, day?.date);
+  }
   final d = back
       ? Daily(day.date, day.answers.first, length: day.length, tries: day.tries)
       : Daily.of(bank, day?.date, dailyMode);

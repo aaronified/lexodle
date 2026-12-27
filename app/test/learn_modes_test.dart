@@ -15,6 +15,7 @@ import 'package:lexodle/styles_page.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lexodle/daily.dart';
 import 'package:lexodle/drill.dart';
 import 'package:lexodle/equations.dart';
 import 'package:lexodle/geography.dart';
@@ -23,6 +24,12 @@ import 'package:lexodle/words.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // the learn page scores its position on the test's own thread: the small
+  // equation pool keeps that quick, whatever day the tests run
+  final clock = dailyClock;
+  setUp(() => dailyClock = () => DateTime.utc(2026, 12, 1));
+  tearDown(() => dailyClock = clock);
 
   test(
     'the drills build positions from the equations and from the places',

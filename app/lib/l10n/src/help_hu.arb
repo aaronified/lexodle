@@ -29,6 +29,7 @@
   "helpEquationSum": "igaz egyenlet: egy =, jobbra egy szám.",
   "helpEquationOrder": "a × és ÷ megelőzi a + és − műveletet.",
   "helpEquationZero": "nincs kezdő 0. nincs magában álló 0.",
+  "helpEquationLeading": "nincs kezdő 0.",
   "helpMasterNoWord": "nincs kiválasztott szó.",
   "helpMasterReply": "minden válasz egy még lehetséges szóra illik.",
   "helpMasterLeft": "találd ki az utolsó megmaradtat.",

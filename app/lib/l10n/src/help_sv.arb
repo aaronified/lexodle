@@ -29,6 +29,7 @@
   "helpEquationSum": "en riktig uträkning: ett =, ett tal till höger.",
   "helpEquationOrder": "× och ÷ går före + och −.",
   "helpEquationZero": "ingen inledande 0. ingen ensam 0.",
+  "helpEquationLeading": "ingen inledande 0.",
   "helpMasterNoWord": "inget ord är valt.",
   "helpMasterReply": "varje respons passar ett ord som fortfarande är möjligt.",
   "helpMasterLeft": "gissa det som är kvar.",

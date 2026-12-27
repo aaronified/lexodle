@@ -7,6 +7,13 @@ it to the version.
 
 ## Unreleased
 
+- equations can use 0 as a number, from 29 december (india time)
+  `15+0=15` and `5*0*9=0` are equations now; only a leading zero (`05`, `00`) is not
+  allowed. The lists grow from 206, 6371 and 17356 to 476, 11857 and 67346
+  equations at 6, 7 and 8 tiles. Days before 29 December 2026 (IST) keep the old
+  lists, so past dailies, reviews and replays do not change. The first score of
+  an 8-tile game takes much longer to work out without the downloaded openings.
+
 ## 0.18.5
 
 - Large text no longer breaks words or overlaps in German and Hungarian

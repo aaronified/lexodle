@@ -32,6 +32,7 @@ import 'words.dart';
   WordBank bank,
   GameRow g,
 ) {
+  bank = _poolOf(bank, g);
   if (g.daily.isNotEmpty) {
     return dailyUsesCurve(g.daily)
         ? (
@@ -59,10 +60,16 @@ import 'words.dart';
   );
 }
 
+/// [bank], or for an equations game the pool of its day.
+WordBank _poolOf(WordBank bank, GameRow g) => g.mode == GameMode.equations
+    ? Equations.bankOfGame(bank, g.daily, g.at)
+    : bank;
+
 /// The record a [ReviewPage] shows for the classic game [g] and its guess rows.
 /// The scores in it are provisional until the review has analysed each step,
 /// which it does itself when no analysis is given.
 GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
+  bank = _poolOf(bank, g);
   var answer = g.answers.first;
   final blind = g.mode == GameMode.blind;
   final drawn = lawOfGame(bank, g);
@@ -191,6 +198,7 @@ Future<List<GuessRow>> rescoreClassic(
   List<GuessRow> rows, {
   Map<String, Landscape>? opening,
 }) async {
+  bank = _poolOf(bank, g);
   final rec = replayClassic(bank, g, rows);
   final guessable = bank.guessable(g.length);
   final out = <GuessRow>[];
@@ -199,7 +207,7 @@ Future<List<GuessRow>> rescoreClassic(
     final key = i == 0
         ? '${bank.language.code}:${g.length}:${lawOfGame(bank, g).key}'
               '${g.mode == GameMode.blind ? 'b' : ''}${g.mode == GameMode.themed ? 't' : ''}'
-              '${g.mode == GameMode.equations ? 'e' : ''}'
+              '${g.mode == GameMode.equations ? 'e${_poolOf(bank, g).answers(g.length).length}' : ''}'
         : null;
     var land = key == null ? null : opening?[key];
     land ??= await analyseOffThread(

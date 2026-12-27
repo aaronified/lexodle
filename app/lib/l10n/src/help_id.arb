@@ -29,6 +29,7 @@
   "helpEquationSum": "hitungan benar: satu =, sebuah angka di kanan.",
   "helpEquationOrder": "× dan ÷ didahulukan dari + dan −.",
   "helpEquationZero": "tanpa 0 di depan. tanpa 0 tunggal.",
+  "helpEquationLeading": "tanpa 0 di depan.",
   "helpMasterNoWord": "tak ada kata yang dipilih.",
   "helpMasterReply": "tiap balasan cocok dengan kata yang masih mungkin.",
   "helpMasterLeft": "tebak yang tersisa.",
