@@ -411,36 +411,63 @@ class StatsStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        for (final (i, (number, label, color)) in stats.indexed)
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  number,
-                  key: keyPrefix == null
-                      ? null
-                      : ValueKey('$keyPrefix-${ids?[i] ?? label}'),
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
-                    color: color,
-                  ),
-                ),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: captionSize,
-                    color: c.onSurfaceVariant,
-                  ),
-                ),
-              ],
+    final labelStyle = TextStyle(
+      fontSize: captionSize,
+      color: c.onSurfaceVariant,
+    );
+    Widget stat(int i) {
+      final (number, label, color) = stats[i];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            number,
+            key: keyPrefix == null
+                ? null
+                : ValueKey('$keyPrefix-${ids?[i] ?? label}'),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+              color: color,
             ),
           ),
+          Text(label, style: labelStyle),
+        ],
+      );
+    }
+
+    Widget row(int from, int count) => Row(
+      // at normal size centred, as a strip with a two-line label always was
+      crossAxisAlignment: largerText(context)
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        for (var i = from; i < from + count; i++)
+          Expanded(child: i < stats.length ? stat(i) : const SizedBox.shrink()),
       ],
+    );
+    if (!largerText(context)) return row(0, stats.length);
+    // at large text fewer go in a row, so no label breaks inside its word
+    return LayoutBuilder(
+      builder: (context, box) {
+        var per = stats.length;
+        final widest = [
+          for (final (_, label, _) in stats)
+            longestWordWidth(context, label, labelStyle),
+        ].fold(0.0, (a, b) => a > b ? a : b);
+        while (per > 1 && widest + 4 > box.maxWidth / per) {
+          per = (per / 2).ceil();
+        }
+        return Column(
+          children: [
+            for (var i = 0; i < stats.length; i += per) ...[
+              if (i > 0) const SizedBox(height: 10),
+              row(i, per),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -532,12 +559,86 @@ class TickBox extends StatelessWidget {
 /// A segmented track: the choices side by side, the chosen one in the green.
 /// Each item: its label, whether it is chosen, its tap and its key.
 class SegmentTrack extends StatelessWidget {
-  const SegmentTrack({super.key, required this.items, this.sizes});
+  const SegmentTrack({
+    super.key,
+    required this.items,
+    this.sizes,
+    this.wrap = false,
+  });
+
+  /// At large text, goes to two rows (or one choice a row) rather than shrink
+  /// a label that does not fit its segment.
+  final bool wrap;
 
   final List<(String, bool, VoidCallback, Key)> items;
 
   /// The size of each label, where they differ (the text sizes).
   final List<double>? sizes;
+
+  Widget _segment(ColorScheme c, int i) {
+    final item = items[i];
+    return Semantics(
+      selected: item.$2,
+      button: true,
+      child: InkWell(
+        key: item.$4,
+        borderRadius: BorderRadius.circular(radiusInner),
+        onTap: item.$3,
+        child: Container(
+          height: 42,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          decoration: BoxDecoration(
+            color: item.$2 ? c.secondaryContainer : Colors.transparent,
+            borderRadius: BorderRadius.circular(radiusInner),
+          ),
+          // (a long word in another language shrinks, not wraps)
+          child: OneLine(
+            item.$1,
+            alignment: Alignment.center,
+            style: TextStyle(
+              fontSize: sizes?[i],
+              fontWeight: item.$2 ? FontWeight.bold : null,
+              color: item.$2 ? c.onSecondaryContainer : c.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(ColorScheme c, int from, int count) => Row(
+    spacing: 3,
+    children: [
+      for (var i = from; i < from + count; i++)
+        Expanded(
+          child: i < items.length ? _segment(c, i) : const SizedBox.shrink(),
+        ),
+    ],
+  );
+
+  Widget _rows(BuildContext context, ColorScheme c) {
+    if (!wrap || !largerText(context)) return _row(c, 0, items.length);
+    return LayoutBuilder(
+      builder: (context, box) {
+        const bold = TextStyle(fontWeight: FontWeight.bold);
+        final widest = [
+          for (final (i, item) in items.indexed)
+            lineWidth(context, item.$1, bold.copyWith(fontSize: sizes?[i])),
+        ].fold(0.0, (a, b) => a > b ? a : b);
+        var per = items.length;
+        while (per > 1 && widest + 6 > (box.maxWidth - 3 * (per - 1)) / per) {
+          per = (per / 2).ceil();
+        }
+        return Column(
+          spacing: 3,
+          children: [
+            for (var i = 0; i < items.length; i += per) _row(c, i, per),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -550,44 +651,7 @@ class SegmentTrack extends StatelessWidget {
         // the hard border of high contrast
         border: isHighContrast(c) ? Border.all(color: c.outlineVariant) : null,
       ),
-      child: Row(
-        spacing: 3,
-        children: [
-          for (final (i, item) in items.indexed)
-            Expanded(
-              child: Semantics(
-                selected: item.$2,
-                button: true,
-                child: InkWell(
-                  key: item.$4,
-                  borderRadius: BorderRadius.circular(radiusInner),
-                  onTap: item.$3,
-                  child: Container(
-                    height: 42,
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    decoration: BoxDecoration(
-                      color: item.$2
-                          ? c.secondaryContainer
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(radiusInner),
-                    ),
-                    // (a long word in another language shrinks, not wraps)
-                    child: OneLine(
-                      item.$1,
-                      alignment: Alignment.center,
-                      style: TextStyle(
-                        fontSize: sizes?[i],
-                        fontWeight: item.$2 ? FontWeight.bold : null,
-                        color: item.$2 ? c.onSecondaryContainer : c.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+      child: _rows(context, c),
     );
   }
 }

@@ -149,13 +149,17 @@ class DifficultyMatrix extends StatelessWidget {
       color: c.onSurface.withValues(alpha: dimAlpha),
     );
 
-    return Column(
+    // at large text a level's name can be wider than its column: then the
+    // columns have their numbers, and the names go in a line under the head
+    const bold = TextStyle(fontSize: captionSize, fontWeight: FontWeight.bold);
+    final big = largerText(context);
+    Widget grid(double labelWidth, bool named) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             SizedBox(
-              width: _labelWidth,
+              width: labelWidth,
               child: compact
                   ? Text(
                       hearts ? tr.gameHearts : tr.gameTries,
@@ -180,22 +184,39 @@ class DifficultyMatrix extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Text(
-                      _levelName(name),
-                      style: head,
-                      textAlign: TextAlign.center,
-                    ),
+                    if (named)
+                      Text(
+                        _levelName(name),
+                        style: head,
+                        textAlign: TextAlign.center,
+                      ),
                   ],
                 ),
               ),
           ],
         ),
+        if (!named) ...[
+          const SizedBox(height: 2),
+          Wrap(
+            key: const ValueKey('difficulty-names'),
+            spacing: 12,
+            children: [
+              for (final (name, n) in levels)
+                Text(
+                  n == 0
+                      ? _levelName(name)
+                      : '${compact ? n : counted(n)} ${_levelName(name)}',
+                  style: head.copyWith(letterSpacing: 0),
+                ),
+            ],
+          ),
+        ],
         SizedBox(height: compact ? 2 : 6),
         for (var r = 0; r < rows.length; r++)
           Row(
             children: [
               SizedBox(
-                width: _labelWidth,
+                width: labelWidth,
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: Text(
@@ -244,6 +265,23 @@ class DifficultyMatrix extends StatelessWidget {
           ],
         ),
       ],
+    );
+    if (!big) return grid(_labelWidth, true);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // the row labels keep a line each where two fifths allow it
+        final wanted = [
+          lineWidth(context, hearts ? tr.gameHearts : tr.gameTries, bold),
+          for (final n in rows) lineWidth(context, sized(n), bold),
+        ].fold(0.0, (a, b) => a > b ? a : b);
+        final labelWidth = (wanted + 9).clamp(_labelWidth, box.maxWidth * .4);
+        final column = (box.maxWidth - labelWidth) / cols;
+        final named = levels.every(
+          (l) =>
+              longestWordWidth(context, _levelName(l.$1), head) + 4 <= column,
+        );
+        return grid(labelWidth, named);
+      },
     );
   }
 }

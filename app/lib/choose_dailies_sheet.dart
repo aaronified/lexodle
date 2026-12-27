@@ -112,6 +112,7 @@ class _ChooseDailiesSheet extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(pageMargin, 4, pageMargin, 12),
       child: SegmentTrack(
         key: const ValueKey('sort'),
+        wrap: true,
         items: [
           for (final s in TodaySort.values)
             (
