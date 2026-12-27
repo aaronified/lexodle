@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/achievements_page.dart';
+import 'package:lexodle/choose_dailies_sheet.dart';
 import 'package:lexodle/diy.dart';
 import 'package:lexodle/diy_controls.dart';
 import 'package:lexodle/history_page.dart';
@@ -15,6 +16,7 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/sheet_language.dart';
 import 'package:lexodle/store.dart';
+import 'package:lexodle/today_prefs.dart';
 import 'package:lexodle/ui_kit.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -169,5 +171,36 @@ void main() {
   cases('achievement stats break no word', (tester, lang, size) async {
     await show(tester, lang, size, const AchievementsPage());
     expect(brokenWords(tester, find.byType(StatsStrip)), isEmpty);
+  });
+
+  cases('the dailies sort shrinks no choice', (tester, lang, size) async {
+    await show(
+      tester,
+      lang,
+      size,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showChooseDailies(context),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await settle(tester);
+    final labels = find.descendant(
+      of: find.byKey(const ValueKey('sort')),
+      matching: find.byType(Text),
+    );
+    expect(labels, findsNWidgets(TodaySort.values.length));
+    for (final e in labels.evaluate()) {
+      final box = e.renderObject! as RenderBox;
+      expect(
+        box.getTransformTo(null).row0.x,
+        closeTo(1, .01),
+        reason: (e.widget as Text).data,
+      );
+    }
   });
 }
