@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.18.5
+
 - Large text no longer breaks words or overlaps in German and Hungarian
   Difficulty grids, stepper captions and stat strips reflow instead of breaking
   a word. The puzzle maker's choosers stack and its title takes two lines. The
