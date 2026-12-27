@@ -438,7 +438,10 @@ class StatsStrip extends StatelessWidget {
     }
 
     Widget row(int from, int count) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      // at normal size centred, as a strip with a two-line label always was
+      crossAxisAlignment: largerText(context)
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         for (var i = from; i < from + count; i++)
           Expanded(child: i < stats.length ? stat(i) : const SizedBox.shrink()),

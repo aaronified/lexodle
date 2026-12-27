@@ -642,8 +642,6 @@ class MarkSquare extends StatelessWidget {
   }
 }
 
-/// Whether [c] is a high contrast scheme ([schemeOf] with `contrast`): the
-/// only schemes whose dim text is the text itself.
 /// Whether text is drawn larger than normal.
 bool largerText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(10) > 10;
@@ -668,6 +666,8 @@ double longestWordWidth(BuildContext context, String text, TextStyle style) =>
     [for (final word in text.split(' ')) lineWidth(context, word, style)]
         .fold(0, max);
 
+/// Whether [c] is a high contrast scheme ([schemeOf] with `contrast`): the
+/// only schemes whose dim text is the text itself.
 bool isHighContrast(ColorScheme c) => c.onSurfaceVariant == c.onSurface;
 
 /// The colour of a stepper's chevron that cannot be pressed (at an end):

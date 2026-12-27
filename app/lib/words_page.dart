@@ -267,7 +267,8 @@ class _WordsPageState extends State<WordsPage> {
           if (widget.back) header,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: pageMargin),
+            // clear of the bar above, as the one-row header is
+            padding: const EdgeInsets.fromLTRB(pageMargin, 8, pageMargin, 0),
             child: Wrap(spacing: 22, runSpacing: 4, children: _tabs(c)),
           ),
         ],
