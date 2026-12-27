@@ -153,14 +153,7 @@ class _WordsPageState extends State<WordsPage> {
           // the two lists are the header: their tabs sit in the shared title
           // row under the top bar. A back arrow shows only when the page was
           // opened as a screen of its own.
-          PageHeader(
-            back: widget.back,
-            settings: false,
-            title: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: _tabs(c),
-            ),
-          ),
+          _header(c),
           Container(
             height: 1,
             margin: const EdgeInsets.symmetric(horizontal: pageMargin),
@@ -245,28 +238,63 @@ class _WordsPageState extends State<WordsPage> {
     }
   }
 
+  /// The title row with the two tabs. Where large text does not leave room
+  /// for both side by side, the second goes under the first, so neither is
+  /// cut off.
+  Widget _header(ColorScheme c) => LayoutBuilder(
+    builder: (context, box) {
+      const bold = TextStyle(fontSize: 22, fontWeight: FontWeight.w700);
+      final room = box.maxWidth - 2 * pageMargin - (widget.back ? 36 : 0);
+      final both =
+          lineWidth(context, tr.homeSavedTab(_savedCount()), bold) +
+          lineWidth(context, tr.homeCollectedTab(_collectedCount()), bold) +
+          22;
+      final wrapped = largerText(context) && both > room;
+      final header = PageHeader(
+        back: widget.back,
+        settings: false,
+        title: wrapped
+            ? const SizedBox.shrink()
+            : SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: _tabs(c)),
+              ),
+      );
+      if (!wrapped) return header;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.back) header,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: pageMargin),
+            child: Wrap(spacing: 22, runSpacing: 4, children: _tabs(c)),
+          ),
+        ],
+      );
+    },
+  );
+
   /// The two tabs, left aligned on one line each; the selected one has a
-  /// primary underline at the bottom edge of the header.
-  Widget _tabs(ColorScheme c) {
-    return Row(
-      children: [
-        _tab(
-          c,
-          key: const ValueKey('words-tab-saved'),
-          label: tr.homeSavedTab(_savedCount()),
-          selected: !_collected,
-          onTap: () => _goTo(0),
-        ),
-        const SizedBox(width: 22),
-        _tab(
-          c,
-          key: const ValueKey('words-tab-collected'),
-          label: tr.homeCollectedTab(_collectedCount()),
-          selected: _collected,
-          onTap: () => _goTo(1),
-        ),
-      ],
-    );
+  /// primary underline under it.
+  List<Widget> _tabs(ColorScheme c) {
+    return [
+      _tab(
+        c,
+        key: const ValueKey('words-tab-saved'),
+        label: tr.homeSavedTab(_savedCount()),
+        selected: !_collected,
+        onTap: () => _goTo(0),
+      ),
+      const SizedBox(width: 22),
+      _tab(
+        c,
+        key: const ValueKey('words-tab-collected'),
+        label: tr.homeCollectedTab(_collectedCount()),
+        selected: _collected,
+        onTap: () => _goTo(1),
+      ),
+    ];
   }
 
   Widget _tab(
@@ -281,6 +309,7 @@ class _WordsPageState extends State<WordsPage> {
       onTap: onTap,
       child: Align(
         alignment: Alignment.centerLeft,
+        widthFactor: 1,
         child: IntrinsicWidth(
           child: Column(
             mainAxisSize: MainAxisSize.min,

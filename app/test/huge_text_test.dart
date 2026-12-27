@@ -16,9 +16,11 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/sheet_language.dart';
 import 'package:lexodle/store.dart';
+import 'package:lexodle/ui.dart';
 import 'package:lexodle/today_prefs.dart';
 import 'package:lexodle/ui_kit.dart';
 import 'package:lexodle/words.dart';
+import 'package:lexodle/words_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fonts.dart';
@@ -202,5 +204,22 @@ void main() {
         reason: (e.widget as Text).data,
       );
     }
+  });
+
+  cases('both word tabs are whole', (tester, lang, size) async {
+    await show(tester, lang, size, const Scaffold(body: WordsPage()));
+    final collected = find.byKey(const ValueKey('words-tab-collected'));
+    await tester.tap(collected);
+    await settle(tester);
+    for (final tab in ['saved', 'collected']) {
+      final rect = tester.getRect(find.byKey(ValueKey('words-tab-$tab')));
+      expect(rect.left, greaterThanOrEqualTo(0), reason: tab);
+      expect(rect.right, lessThanOrEqualTo(size.width), reason: tab);
+    }
+    // and they start at the page's margin, one over the other or side by side
+    expect(
+      tester.getRect(find.byKey(const ValueKey('words-tab-saved'))).left,
+      pageMargin,
+    );
   });
 }
