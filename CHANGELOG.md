@@ -7,6 +7,11 @@ it to the version.
 
 ## Unreleased
 
+- Large text no longer breaks words or overlaps in German and Hungarian
+  Difficulty grids, stepper captions and stat strips reflow instead of breaking
+  a word. The puzzle maker's choosers stack and its title takes two lines. The
+  dailies sort and the words tabs wrap instead of shrinking or being cut off.
+
 - Screens line up: every tab starts at one height, with the same side margins
   The words tab and the learn tab's first days no longer start lower than the
   others. Sheets and popups share one head, handle and dialog, and none runs

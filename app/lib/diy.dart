@@ -737,12 +737,29 @@ class _DiyPageState extends State<DiyPage> {
     final lang = _language;
     if (_bank == null && lang != null && !_places) _loadBank();
     final problem = _problem(_active);
+    // at large text a long title takes two lines in a taller bar, rather than
+    // being cut off: the bar's width less the back arrow, the cog and margins
+    final titleRoom =
+        MediaQuery.sizeOf(context).width -
+        (Navigator.canPop(context) ? kToolbarHeight : 0) -
+        48 -
+        32;
+    final twoLines =
+        largerText(context) &&
+        lineWidth(
+              context,
+              tr.gameDiyTitle,
+              Theme.of(context).appBarTheme.titleTextStyle ??
+                  const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ) >
+            titleRoom;
     return Focus(
       autofocus: true,
       onKeyEvent: (_, e) => _keys.handle(e),
       child: Scaffold(
         appBar: AppBar(
-          title: Text(tr.gameDiyTitle),
+          toolbarHeight: twoLines ? 80 : null,
+          title: Text(tr.gameDiyTitle, softWrap: twoLines, maxLines: 2),
           actions: [const SettingsButton()],
         ),
         body: SafeArea(

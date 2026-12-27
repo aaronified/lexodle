@@ -222,4 +222,27 @@ void main() {
       pageMargin,
     );
   });
+
+  cases('the diy title is whole', (tester, lang, size) async {
+    // pushed over a page, as the app opens it, so it has its back arrow
+    await show(tester, lang, size, const Scaffold(body: SizedBox()));
+    Navigator.of(tester.element(find.byType(Scaffold)))
+        .push(MaterialPageRoute<void>(builder: (_) => const DiyPage()));
+    await settle(tester);
+    final title = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.text(tr.gameDiyTitle),
+    );
+    final drawn = tester.renderObject<RenderParagraph>(title);
+    expect(drawn.didExceedMaxLines, isFalse);
+    final needed = TextPainter(
+      text: drawn.text,
+      textDirection: TextDirection.ltr,
+      textScaler: drawn.textScaler,
+      maxLines: drawn.softWrap ? drawn.maxLines : 1,
+    )..layout(maxWidth: drawn.size.width);
+    expect(needed.didExceedMaxLines, isFalse, reason: tr.gameDiyTitle);
+    expect(needed.width, lessThanOrEqualTo(drawn.size.width + .5));
+    expect(brokenWords(tester, find.byType(AppBar)), isEmpty);
+  });
 }
