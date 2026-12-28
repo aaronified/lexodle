@@ -71,6 +71,7 @@
   "gameLettersNotIn": "finns inte: {letters}",
   "gameHintWasUsed": "tips använt",
   "gameLexFull": "{lex} lex · fullt saldo",
+  "gameLexCarried": "överfört",
   "lexNotPaidHere": "{n} lex, betalas inte ut här",
   "gameMedalCount": "{n, plural, one{{n} medalj} other{{n} medaljer}}",
   "gameBoardsSolved": "{solved} av {boards} lösta",

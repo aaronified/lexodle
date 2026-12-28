@@ -71,6 +71,7 @@
   "gameLettersNotIn": "brak: {letters}",
   "gameHintWasUsed": "użyto podpowiedzi",
   "gameLexFull": "{lex} lex · pełne saldo",
+  "gameLexCarried": "przeniesione",
   "lexNotPaidHere": "{n} lex, tu niewypłacane",
   "gameMedalCount": "{n, plural, one{{n} medal} few{{n} medale} many{{n} medali} other{{n} medalu}}",
   "gameBoardsSolved": "rozwiązane: {solved} z {boards}",

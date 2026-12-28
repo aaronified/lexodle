@@ -521,6 +521,7 @@
   "gameLettersNotIn": "nincs benne: {letters}",
   "gameHintWasUsed": "súgás felhasználva",
   "gameLexFull": "{lex} lex · tele az egyenleg",
+  "gameLexCarried": "átvitt",
   "lexNotPaidHere": "{n} lex, itt nem jár",
   "gameMedalCount": "{n, plural, one{{n} érem} other{{n} érem}}",
   "gameBoardsSolved": "{solved} / {boards} megfejtve",

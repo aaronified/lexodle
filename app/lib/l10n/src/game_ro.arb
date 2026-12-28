@@ -71,6 +71,7 @@
   "gameLettersNotIn": "lipsesc: {letters}",
   "gameHintWasUsed": "indiciu folosit",
   "gameLexFull": "{lex} lex · sold plin",
+  "gameLexCarried": "reportat",
   "lexNotPaidHere": "{n} lex, neplătiți aici",
   "gameMedalCount": "{n, plural, one{{n} medalie} few{{n} medalii} other{{n} de medalii}}",
   "gameBoardsSolved": "{solved} din {boards} rezolvate",

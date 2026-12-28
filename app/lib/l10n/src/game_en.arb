@@ -326,6 +326,7 @@
   },
   "gameHintWasUsed": "hint used",
   "gameLexFull": "{lex} lex · balance full",
+  "gameLexCarried": "carried over",
   "lexNotPaidHere": "{n} lex, not paid here",
   "@gameLexFull": {"placeholders": {"lex": {"type": "int"}}},
   "@lexNotPaidHere": {"placeholders": {"n": {"type": "int"}}},

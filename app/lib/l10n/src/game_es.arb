@@ -71,6 +71,7 @@
   "gameLettersNotIn": "no están: {letters}",
   "gameHintWasUsed": "pista usada",
   "gameLexFull": "{lex} lex · saldo lleno",
+  "gameLexCarried": "pendiente de antes",
   "lexNotPaidHere": "{n} lex, no se paga aquí",
   "gameMedalCount": "{n, plural, one{{n} medalla} other{{n} medallas}}",
   "gameBoardsSolved": "{solved} de {boards} resueltos",

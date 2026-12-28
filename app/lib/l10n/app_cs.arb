@@ -521,6 +521,7 @@
   "gameLettersNotIn": "není tam: {letters}",
   "gameHintWasUsed": "použita nápověda",
   "gameLexFull": "{lex} lex · plný zůstatek",
+  "gameLexCarried": "převedeno",
   "lexNotPaidHere": "{n} lex, tady se nevyplácí",
   "gameMedalCount": "{n, plural, one{{n} medaile} few{{n} medaile} other{{n} medailí}}",
   "gameBoardsSolved": "vyřešeno {solved} z {boards}",

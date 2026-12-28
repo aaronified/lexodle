@@ -521,6 +521,7 @@
   "gameLettersNotIn": "absentes : {letters}",
   "gameHintWasUsed": "indice utilisé",
   "gameLexFull": "{lex} lex · solde plein",
+  "gameLexCarried": "reporté",
   "lexNotPaidHere": "{n} lex, non versés ici",
   "gameMedalCount": "{n, plural, one{{n} médaille} other{{n} médailles}}",
   "gameBoardsSolved": "{solved} sur {boards} résolus",

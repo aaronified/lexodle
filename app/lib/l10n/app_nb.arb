@@ -521,6 +521,7 @@
   "gameLettersNotIn": "ikke med: {letters}",
   "gameHintWasUsed": "hint brukt",
   "gameLexFull": "{lex} lex · full saldo",
+  "gameLexCarried": "overført",
   "lexNotPaidHere": "{n} lex, betales ikke her",
   "gameMedalCount": "{n, plural, one{{n} medalje} other{{n} medaljer}}",
   "gameBoardsSolved": "{solved} av {boards} løst",

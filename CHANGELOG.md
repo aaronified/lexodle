@@ -7,6 +7,13 @@ it to the version.
 
 ## Unreleased
 
+- streak lex that does not fit is paid as the streak goes on
+  When the balance is full (250 lex), what a daily or win streak level could not
+  pay is kept, and paid by the next games that raise that streak, in full or in
+  part. It is lost when the streak breaks, and replaced when the same achievement
+  pays again. A hinted game pays none of it. It shows as "carried over" with the
+  game's medals, and is kept in backups.
+
 ## 0.18.6
 
 - equations can use 0 as a number, from 29 december (india time)

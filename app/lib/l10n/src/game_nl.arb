@@ -71,6 +71,7 @@
   "gameLettersNotIn": "niet erin: {letters}",
   "gameHintWasUsed": "hint gebruikt",
   "gameLexFull": "{lex} lex · saldo vol",
+  "gameLexCarried": "overgedragen",
   "lexNotPaidHere": "{n} lex, hier niet uitbetaald",
   "gameMedalCount": "{n, plural, one{{n} medaille} other{{n} medailles}}",
   "gameBoardsSolved": "{solved} van {boards} opgelost",
