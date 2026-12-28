@@ -79,6 +79,13 @@ void main() {
     }
   });
 
+  test('a run longer than the daily log keeps is still paid', () {
+    final l = Lex()..balance = lexMaxBalance;
+    play(l, daily(401), 'd1', [streak(3)]);
+    l.balance = 0;
+    expect(play(l, daily(401), 'd2'), lexValue(streak(3)));
+  });
+
   test('other games and languages leave it alone', () {
     final l = owing(0)..balance = 0;
     expect(play(l, free(won: false), 'd4'), 0);

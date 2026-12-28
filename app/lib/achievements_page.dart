@@ -608,6 +608,7 @@ class _Recent extends StatelessWidget {
   int? _paid(Achievement a, int level, String day) {
     if (!appState.lexUnlocked) return null;
     int? other, mine;
+    String? from; // one language's parts are summed, never two languages'
     for (final e in appState.lex.ledger) {
       final carried = e.why == 'carry:${a.id}:$level';
       if (!carried && !e.why.startsWith('earn:${a.id}:')) continue;
@@ -615,6 +616,7 @@ class _Recent extends StatelessWidget {
       if (_dayOf(e.at) != day) continue;
       // (a full balance can have it paid in parts over a day)
       if (carried || e.why == 'earn:${a.id}:$level') {
+        if (e.lang != (from ??= e.lang)) continue;
         mine = (mine ?? 0) + e.delta;
       } else {
         other = 0;

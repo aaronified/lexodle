@@ -2246,7 +2246,11 @@ StreakMove? streakMove(Achievement a, GameResult r, int mark) {
   // lost, or a new run after a day missed
   if (r.dailyStreak <= 1) return (broke: true, mark: 0);
   // (a daily of an earlier day finished late says nothing about the run now)
-  return r.dailyStreak > mark ? (broke: false, mark: r.dailyStreak) : null;
+  // (the daily log keeps 400 days, so a run longer than that stops counting up:
+  // it is still going on)
+  return r.dailyStreak > mark || r.dailyStreak > 400
+      ? (broke: false, mark: r.dailyStreak)
+      : null;
 }
 
 /// Wins in a row in [modes]; a loss starts again.
