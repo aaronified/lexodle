@@ -607,15 +607,22 @@ class _Recent extends StatelessWidget {
   /// (the daily payout was already given), null when nothing is known.
   int? _paid(Achievement a, int level, String day) {
     if (!appState.lexUnlocked) return null;
-    int? other;
+    int? other, mine;
+    String? from; // one language's parts are summed, never two languages'
     for (final e in appState.lex.ledger) {
-      if (!e.why.startsWith('earn:${a.id}:')) continue;
+      final carried = e.why == 'carry:${a.id}:$level';
+      if (!carried && !e.why.startsWith('earn:${a.id}:')) continue;
       if (lang != null && e.lang != lang) continue;
       if (_dayOf(e.at) != day) continue;
-      if (e.why == 'earn:${a.id}:$level') return e.delta;
-      other = 0;
+      // (a full balance can have it paid in parts over a day)
+      if (carried || e.why == 'earn:${a.id}:$level') {
+        if (e.lang != (from ??= e.lang)) continue;
+        mine = (mine ?? 0) + e.delta;
+      } else {
+        other = 0;
+      }
     }
-    return other;
+    return mine ?? other;
   }
 
   @override
@@ -723,7 +730,10 @@ String _dayOf(int at) {
 int lexEarnedTotal(Lex lex) {
   var n = 0;
   for (final e in lex.ledger) {
-    if (e.delta > 0 && (e.why.startsWith('earn:') || e.why == 'grant')) {
+    if (e.delta > 0 &&
+        (e.why.startsWith('earn:') ||
+            e.why.startsWith('carry:') ||
+            e.why == 'grant')) {
       n += e.delta;
     }
   }

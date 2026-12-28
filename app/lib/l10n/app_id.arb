@@ -521,6 +521,7 @@
   "gameLettersNotIn": "tidak ada: {letters}",
   "gameHintWasUsed": "petunjuk terpakai",
   "gameLexFull": "{lex} lex · saldo penuh",
+  "gameLexCarried": "sisa sebelumnya",
   "lexNotPaidHere": "{n} lex, tidak dibayar di sini",
   "gameMedalCount": "{n, plural, other{{n} medali}}",
   "gameBoardsSolved": "{solved} dari {boards} terpecahkan",

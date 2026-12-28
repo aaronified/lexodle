@@ -521,6 +521,7 @@
   "gameLettersNotIn": "yok: {letters}",
   "gameHintWasUsed": "ipucu kullanıldı",
   "gameLexFull": "{lex} lex · bakiye dolu",
+  "gameLexCarried": "devreden",
   "lexNotPaidHere": "{n} lex, burada ödenmez",
   "gameMedalCount": "{n, plural, one{{n} madalya} other{{n} madalya}}",
   "gameBoardsSolved": "{solved}/{boards} çözüldü",

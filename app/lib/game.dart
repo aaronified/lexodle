@@ -358,6 +358,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   bool won = false;
   List<Achievement> unlocked = [];
 
+  /// The streak lex this game paid for levels reached before it.
+  List<LexCarry> _carried = const [];
+
   /// What a daily opened again, and already over, earned: the lex each paid
   /// (null when this game was just played) and whether it had a hint.
   Map<String, int>? _earnedPaid;
@@ -749,6 +752,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   void _loadRow(GameRow row) {
     try {
       unlocked = earnedFrom(row.earned);
+      _carried = const [];
       _earnedPaid = paidFrom(row.earned);
       _earnedHinted = row.hinted;
       _earnedFull = fullFrom(row.earned);
@@ -983,6 +987,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     hearts = heartsTotal;
     _refused.clear();
     unlocked = [];
+    _carried = const [];
     // score the opening while the first guess is being chosen
     if (analyseWhilePlaying) {
       warmOpening(
@@ -1602,6 +1607,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           ),
         ),
       );
+      _carried = List.of(appState.lex.lastCarried);
       // what it earned stays with the game in the history
       if (savedId != null) appState.markEarned(savedId, unlocked);
       if (_linkKey case final link?) {
@@ -2774,6 +2780,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           if (widget.theirs == null && appState.stepOpen('achievements'))
             EarnedFold(
               unlocked,
+              carried: _earnedPaid == null ? _carried : const [],
               paid: _earnedPaid,
               hinted: _earnedPaid == null ? null : _earnedHinted,
               full: _earnedPaid == null ? null : _earnedFull,

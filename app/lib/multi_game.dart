@@ -211,6 +211,9 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// What the finished game earned.
   List<Achievement> unlocked = [];
 
+  /// The streak lex this game paid for levels reached before it.
+  List<LexCarry> _carried = const [];
+
   /// What a daily opened again, and already over, earned (see game.dart).
   Map<String, int>? _earnedPaid;
   bool _earnedHinted = false;
@@ -399,6 +402,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   void _loadRow(GameRow row) {
     try {
       unlocked = earnedFrom(row.earned);
+      _carried = const [];
       _earnedPaid = paidFrom(row.earned);
       _earnedHinted = row.hinted;
       _earnedFull = fullFrom(row.earned);
@@ -774,6 +778,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _closeOnUp = false;
     _trayToast = null;
     unlocked = [];
+    _carried = const [];
     _timeUp = false;
     _practiceListed = false;
     game = MultiGame(
@@ -1206,6 +1211,7 @@ class _MultiGamePageState extends State<MultiGamePage>
           ),
         ),
       );
+      _carried = List.of(appState.lex.lastCarried);
       // what it earned stays with the game in the history
       if (savedId != null) appState.markEarned(savedId, unlocked);
       if (_linkKey case final link?) {
@@ -2400,6 +2406,7 @@ class _MultiGamePageState extends State<MultiGamePage>
           if (widget.theirs == null && appState.stepOpen('achievements'))
             EarnedFold(
               unlocked,
+              carried: _earnedPaid == null ? _carried : const [],
               paid: _earnedPaid,
               hinted: _earnedPaid == null ? null : _earnedHinted,
               full: _earnedPaid == null ? null : _earnedFull,

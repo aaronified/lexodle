@@ -11,7 +11,7 @@ import 'equations.dart' show faceOf;
 import 'hint_pick.dart' show HintGroup, HintPick;
 import 'l10n/tr.dart';
 import 'lex.dart';
-import 'store.dart' show AchState, Achievement;
+import 'store.dart' show AchState, Achievement, achievementById;
 import 'main.dart';
 import 'logic.dart';
 import 'tonal.dart';
@@ -978,13 +978,55 @@ class EarnedRow extends StatelessWidget {
   }
 }
 
+/// Streak lex paid now for a level reached before (the balance was full then):
+/// the achievement, that it was carried over, and what was paid.
+class _CarriedRow extends StatelessWidget {
+  const _CarriedRow(this.a, this.lex);
+  final Achievement a;
+  final int lex;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Padding(
+      key: ValueKey('carried-${a.id}'),
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          TablerIcon(a.icon, size: 30, color: c.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '${a.title}  —  ${tr.gameLexCarried}',
+              style: TextStyle(color: c.primary, fontSize: 13),
+            ),
+          ),
+          const SizedBox(width: 8),
+          LexChip(lex, plus: true),
+        ],
+      ),
+    );
+  }
+}
+
 /// The medals a finished game earned, folded into one row (issue #272): the
 /// lex they paid, how many, their icons and a chevron. A tap opens the list of
 /// [EarnedRow]s under it, and a tap again folds it. It starts folded, so the
 /// word stays in sight when a game earns many. Nothing when none were earned.
 class EarnedFold extends StatefulWidget {
-  const EarnedFold(this.earned, {super.key, this.paid, this.hinted, this.full});
+  const EarnedFold(
+    this.earned, {
+    super.key,
+    this.paid,
+    this.hinted,
+    this.full,
+    this.carried = const [],
+  });
   final List<Achievement> earned;
+
+  /// The streak lex the game paid for levels reached before it (see
+  /// [Lex.lastCarried]); none for a game opened again.
+  final List<LexCarry> carried;
 
   /// The lex each paid and whether the game had a hint, for a game opened
   /// again (the lex of the game just played when null), as in [EarnedRow].
@@ -1004,9 +1046,15 @@ class _EarnedFoldState extends State<EarnedFold> {
   @override
   Widget build(BuildContext context) {
     final earned = widget.earned;
-    if (earned.isEmpty) return const SizedBox.shrink();
-    final c = Theme.of(context).colorScheme;
     final lex = appState.lexUnlocked;
+    final carried = <(Achievement, int)>[
+      if (lex)
+        for (final k in widget.carried)
+          if (achievementById(k.id) case final a?)
+            if (k.level < a.count) (a.atLevel(k.level), k.lex),
+    ];
+    if (earned.isEmpty && carried.isEmpty) return const SizedBox.shrink();
+    final c = Theme.of(context).colorScheme;
     // the lex the game just played paid; for a game opened again, the lex its
     // rows show as past chips (a row with a hint or a full balance adds none)
     var total = 0;
@@ -1021,10 +1069,14 @@ class _EarnedFoldState extends State<EarnedFold> {
                 ) ??
                 0;
     }
+    for (final (_, got) in carried) {
+      total += got;
+    }
     // the chip carries the lex; with none the row is just how many
     final chip = lex && total > 0;
     final n = earned.length;
-    final count = tr.gameMedalCount(n);
+    // only carried lex: no medal to count
+    final count = n == 0 ? tr.gameLexCarried : tr.gameMedalCount(n);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1054,7 +1106,10 @@ class _EarnedFoldState extends State<EarnedFold> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            for (final a in earned)
+                            for (final a
+                                in n == 0
+                                    ? [for (final (a, _) in carried) a]
+                                    : earned)
                               Padding(
                                 padding: const EdgeInsets.only(left: 3),
                                 child: TablerIcon(
@@ -1089,6 +1144,8 @@ class _EarnedFoldState extends State<EarnedFold> {
                   ? null
                   : widget.full?.contains(a.id) ?? false,
             ),
+        if (_open)
+          for (final (a, got) in carried) _CarriedRow(a, got),
       ],
     );
   }

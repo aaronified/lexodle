@@ -2230,6 +2230,29 @@ Metric _dailyStreak(GameMode mode) => Metric({
   mode,
 }, (st, r) => r.daily ? _best(st.value, r.dailyStreak.toDouble()) : st.value);
 
+/// What the game [r] did to the streak of [a] (a [Achievement.separate] one),
+/// last seen at [mark] days when it is a daily streak; null when it neither
+/// raised nor broke it.
+StreakMove? streakMove(Achievement a, GameResult r, int mark) {
+  final m = metrics[a.metric];
+  if (!a.separate || m == null || !m.modes.contains(r.mode)) return null;
+  if (a.metric == 'hintFree') {
+    return r.daily ? (broke: !r.won || r.hinted, mark: 0) : null;
+  }
+  if (a.metric == 'streak' || a.metric.startsWith('winStreak')) {
+    return (broke: !r.won, mark: 0);
+  }
+  if (!r.daily) return null;
+  // lost, or a new run after a day missed
+  if (r.dailyStreak <= 1) return (broke: true, mark: 0);
+  // (a daily of an earlier day finished late says nothing about the run now)
+  // (the daily log keeps 400 days, so a run longer than that stops counting up:
+  // it is still going on)
+  return r.dailyStreak > mark || r.dailyStreak > 400
+      ? (broke: false, mark: r.dailyStreak)
+      : null;
+}
+
 /// Wins in a row in [modes]; a loss starts again.
 Metric _winStreak(Set<GameMode> modes) => Metric(modes, (st, r) {
   st.progress = r.won ? st.progress + 1 : 0;
@@ -5712,8 +5735,16 @@ class AppState extends ChangeNotifier {
     }
     earned.addAll(_grantCompletion(today));
     try {
-      lastLex = lex.earn(earned, lang: r.lang, today: today, hinted: r.hinted);
-      if (lastLex > 0) _saveLex();
+      lastLex = lex.earn(
+        earned,
+        lang: r.lang,
+        today: today,
+        hinted: r.hinted,
+        moved: (a, mark) => streakMove(a, r, mark),
+        mark: r.dailyStreak,
+      );
+      // (what is owed changes even when nothing is paid)
+      _saveLex();
     } catch (e) {
       lastLex = 0;
       appLog.w('lex', 'could not pay the lex: ${e.runtimeType}');

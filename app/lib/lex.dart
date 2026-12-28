@@ -139,7 +139,7 @@ class GameHints {
 
 /// One line of the ledger: lex gained or lost (0 for a free hint) and why
 /// (`earn:<achievement>:<level>`, `hint:<kind>`, `free:<kind>`,
-/// `refund:<kind>`, `refund-free:<kind>`, `grant`). Never a word or a guess.
+/// `refund:<kind>`, `refund-free:<kind>`, `carry:<achievement>:<level>`, `grant`). Never a word or a guess.
 class LexEntry {
   const LexEntry(this.at, this.delta, this.why, [this.lang = '']);
   final int at;
@@ -161,6 +161,18 @@ class LexEntry {
     );
   }
 }
+
+/// What a finished game did to a streak that is owed lex: it [broke] it, or
+/// raised it, to [mark] days for a daily streak (0 for the others).
+typedef StreakMove = ({bool broke, int mark});
+
+/// Lex paid by a later game for a streak level that the full balance left
+/// unpaid: the achievement, the level it was for and what was paid now.
+typedef LexCarry = ({String id, int level, int lex});
+
+/// The unpaid lex of a streak level: how much, of which level, and the daily
+/// streak it was last seen at.
+typedef _Owed = ({int lex, int level, int mark});
 
 /// The balance, the free hints and the ledger.
 class Lex {
@@ -192,6 +204,17 @@ class Lex {
   /// For those of the last finished game that paid nothing for being paid
   /// already, the lex really paid for them today.
   final lastToday = <String, int>{};
+
+  /// The streak lex the last finished game paid for levels reached before it.
+  final lastCarried = <LexCarry>[];
+
+  /// Streak lex not paid for a full balance, by `lang|id`: paid by the next
+  /// games that raise that streak, until it breaks or the achievement is due
+  /// another payout.
+  final _owed = <String, _Owed>{};
+
+  /// What is still owed for the streak [id] in [lang].
+  int owed(String lang, String id) => _owed['$lang|$id']?.lex ?? 0;
 
   /// The day each achievement last paid, per language (`lang|id` -> `date|lex`,
   /// or just `date` from before the amount was kept): an achievement pays once
@@ -262,21 +285,36 @@ class Lex {
   /// once a day per language (a higher level the same day pays the balance:
   /// its value less what the achievement paid that day), and a [hinted] game
   /// pays nothing (and uses up no day).
+  ///
+  /// A streak level ([Achievement.separate]) the full balance could not pay
+  /// is owed: the next games that raise that streak pay it (as [moved] tells,
+  /// given the daily streak it was last seen at), until the streak breaks or
+  /// the same achievement is due another payout, which replaces it. A hinted
+  /// game pays none of it. [mark] is the daily streak this game left.
   int earn(
     Iterable<Achievement> earned, {
     required String lang,
     required String today,
     required bool hinted,
+    StreakMove? Function(Achievement a, int mark)? moved,
+    int mark = 0,
     int? now,
   }) {
+    lastCarried.clear();
     lastPaid.clear();
     lastFull.clear();
     lastToday.clear();
     lastHinted = hinted;
-    if (hinted) return 0;
     var paid = 0;
     final at = now ?? DateTime.now().millisecondsSinceEpoch;
-    for (final a in topLevels(earned.toList())) {
+    // the achievements due a payout by this game
+    final due = <String>{};
+    // (a streak goes last: what the balance cannot take of it is not lost)
+    final top = hinted ? const <Achievement>[] : topLevels(earned.toList());
+    for (final a in [
+      ...top.where((a) => !a.separate),
+      ...top.where((a) => a.separate),
+    ]) {
       final key = '$lang|${a.id}';
       final before = _paidToday(key, today);
       if (before == null) continue; // paid today, by an old save: as it was
@@ -290,8 +328,16 @@ class Lex {
         }
         continue;
       }
-      final got = _credit(value - before);
+      // this payout replaces what was owed; one owed from earlier today is
+      // still part of the day's value
+      due.add(key);
+      final old = _owed.remove(key);
+      final want = value - before + (before > 0 ? old?.lex ?? 0 : 0);
+      final got = _credit(want);
       _paid[key] = '$today|$value|${sum + got}';
+      if (a.separate && want > got) {
+        _owed[key] = (lex: want - got, level: a.level, mark: mark);
+      }
       if (got == 0) {
         lastFull.add(a.id); // the balance is full: the day is used
         continue;
@@ -299,6 +345,54 @@ class Lex {
       paid += got;
       lastPaid[a.id] = (lastPaid[a.id] ?? 0) + got;
       _log(at, got, 'earn:${a.id}:${a.level}', lang);
+    }
+    if (moved != null) {
+      paid += _payOwed(due, lang, today, hinted, moved, at);
+    }
+    return paid;
+  }
+
+  /// Pays, or drops, what is owed to the streaks of [lang] this game moved,
+  /// all but those in [due] (just replaced); returns the lex paid.
+  int _payOwed(
+    Set<String> due,
+    String lang,
+    String today,
+    bool hinted,
+    StreakMove? Function(Achievement a, int mark) moved,
+    int at,
+  ) {
+    var paid = 0;
+    for (final key in _owed.keys.toList()) {
+      if (due.contains(key) || !key.startsWith('$lang|')) continue;
+      final id = key.substring(lang.length + 1);
+      final a = achievementById(id);
+      final o = _owed[key]!;
+      if (a == null || o.level >= a.count) {
+        _owed.remove(key);
+        continue;
+      }
+      final move = moved(a, o.mark);
+      if (move == null) continue;
+      if (move.broke) {
+        _owed.remove(key);
+        continue;
+      }
+      final got = hinted ? 0 : _credit(o.lex);
+      if (got < o.lex) {
+        _owed[key] = (lex: o.lex - got, level: o.level, mark: move.mark);
+      } else {
+        _owed.remove(key);
+      }
+      if (got == 0) continue;
+      paid += got;
+      lastCarried.add((id: id, level: o.level, lex: got));
+      final kept = _paid[key]?.split('|');
+      if (kept != null && kept.length > 2 && kept[0] == today) {
+        final sum = (int.tryParse(kept[2]) ?? 0) + got;
+        _paid[key] = '$today|${kept[1]}|$sum';
+      }
+      _log(at, got, 'carry:$id:${o.level}', lang);
     }
     return paid;
   }
@@ -337,6 +431,10 @@ class Lex {
     'veteran': veteran,
     'ledger': [for (final e in ledger) e.toJson()],
     'paid': _paid,
+    'owed': {
+      for (final e in _owed.entries)
+        e.key: [e.value.lex, e.value.level, e.value.mark],
+    },
   };
 
   /// The lex in [j]; what is not valid is left out rather than refusing the
@@ -367,6 +465,16 @@ class Lex {
         if (e.key is String && e.value is String) {
           l._paid[e.key as String] = e.value as String;
         }
+      }
+    }
+    final o = j['owed'];
+    if (o is Map) {
+      for (final e in o.entries) {
+        final k = e.key, v = e.value;
+        if (k is! String || v is! List || v.length < 3) continue;
+        final n = v[0], level = v[1], mark = v[2];
+        if (n is! int || n <= 0 || level is! int || level < 0) continue;
+        l._owed[k] = (lex: n, level: level, mark: mark is int ? mark : 0);
       }
     }
     return l;

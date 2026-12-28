@@ -521,6 +521,7 @@
   "gameLettersNotIn": "no hi són: {letters}",
   "gameHintWasUsed": "amb pista",
   "gameLexFull": "{lex} lex · saldo ple",
+  "gameLexCarried": "pendent d’abans",
   "lexNotPaidHere": "{n} lex, aquí no es paguen",
   "gameMedalCount": "{n, plural, one{{n} medalla} other{{n} medalles}}",
   "gameBoardsSolved": "{solved} de {boards} resolts",

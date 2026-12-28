@@ -521,6 +521,7 @@
   "gameLettersNotIn": "fora: {letters}",
   "gameHintWasUsed": "dica usada",
   "gameLexFull": "{lex} lex · saldo cheio",
+  "gameLexCarried": "transportado",
   "lexNotPaidHere": "{n} lex, não pagos aqui",
   "gameMedalCount": "{n, plural, one{{n} medalha} other{{n} medalhas}}",
   "gameBoardsSolved": "{solved} de {boards} resolvidos",
