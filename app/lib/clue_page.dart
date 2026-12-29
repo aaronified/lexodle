@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'celebration.dart';
 import 'clue.dart';
 import 'earned_rows.dart';
 import 'learn_log.dart';
@@ -72,6 +73,7 @@ class _CluePageState extends State<CluePage> {
         done = true;
         _earned = earned;
       });
+      showMedalToast(context, earned, lexPaid(earned, appState.lex.lastPaid));
       return;
     }
     setState(() {

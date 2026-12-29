@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'main.dart';
+import 'sounds.dart';
 import 'store.dart' show topLevels;
 import 'ui.dart';
 import 'root_meaning.dart';
@@ -105,6 +106,7 @@ class _SaveWordButtonState extends State<SaveWordButton> {
       final earned = topLevels(appState.saveWord(code, word, info));
       if (!mounted) return;
       // what saving earned (the keeper's levels, say) is told with it
+      if (earned.isNotEmpty) Sounds.earned();
       _snack(
         earned.isEmpty
             ? tr.homeSavedWord

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'analysis_worker.dart';
 import 'answer_lookup.dart';
 import 'app_log.dart';
+import 'celebration.dart';
 import 'background.dart';
 import 'blind_pencil.dart';
 import 'flip_reveal.dart';
@@ -372,6 +373,15 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   final _analysis = <Future<Landscape>?>[];
   bool _analysisFailed = false;
 
+  /// The sounds and the celebration of the game's end (see [GameEnd]).
+  late final _end = GameEnd(
+    vsync: this,
+    context: () => context,
+    onChange: () {
+      if (mounted) setState(() {});
+    },
+  );
+
   /// Counts the games begun, so work for an earlier one is ignored.
   var _epoch = 0;
 
@@ -484,8 +494,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _timeUp = true;
     message = null;
     input.clear();
-    if (live) Haptics.fire(Haptic.lose);
+    if (live) {
+      Haptics.fire(Haptic.lose);
+      _end.begin(won: false);
+    }
     _finish();
+    _end.play();
     _saveDaily();
   }
 
@@ -923,6 +937,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     ScreenAwake.release();
     _rumble.dispose();
     _nudge.dispose();
+    _end.dispose();
     _flip.stop();
     _scroll.dispose();
     _focus.dispose();
@@ -942,6 +957,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   }
 
   void _reset() {
+    _end.reset();
     // read with each new game: the equations' pool changes with the day
     _pool = widget.bank.answers(length);
     // the mastermind has no answer: it is whichever word is left at the end
@@ -1159,7 +1175,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (!widget.bank.valid.contains(word)) {
       // in lockdown a word that is not in the list costs a heart, the first
       // time it is entered
-      _shakeRow();
+      // (a heart breaking has its own crack)
+      final breaks = lockdown && !_refused.contains(word);
+      _shakeRow(sound: !breaks);
       if (lockdown) {
         if (_refused.add(word)) {
           setState(_loseHeart);
@@ -1198,7 +1216,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       won = false;
       message = null;
       input.clear();
+      _end.begin(won: false);
       _finish();
+      _end.play();
     }
     _saveDaily();
   }
@@ -1225,16 +1245,23 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   void _startFlip(Map<String, Mark> keys) {
     _flip.stop();
     _keysBefore = null;
-    if (Motion.off(context)) return;
+    // with nothing to turn the row is shown at once, with one sound for it
+    if (Motion.off(context)) {
+      Sounds.tile();
+      return;
+    }
     _keysBefore = keys;
     _flip.start(
       guesses.length,
       length,
       onChange: () {
         if (!mounted) return;
+        // (a tile has just shown its colour)
+        if (_flip.running) Sounds.tile();
         setState(() {
           if (!_flip.running) _keysBefore = null;
         });
+        if (!_flip.running) _end.play();
       },
     );
   }
@@ -1264,7 +1291,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   }
 
   /// Shakes the row being typed a little, to the side, for a refused enter.
-  void _shakeRow() {
+  void _shakeRow({bool sound = true}) {
+    if (sound) Sounds.reject();
     if (!Motion.off(context)) _nudge.forward(from: 0);
   }
 
@@ -1424,7 +1452,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       input.clear();
       if (!restoring) {
         Haptics.fire(solved ? Haptic.win : Haptic.lose);
+        _end.begin(won: solved);
         _finish();
+        // (with a flip running it follows the last tile)
+        if (!_flip.running) _end.play();
       }
     }
     if (!restoring) _saveDaily();
@@ -1608,6 +1639,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         ),
       );
       _carried = List.of(appState.lex.lastCarried);
+      _end.medals(unlocked, appState.lex.lastPaid);
       // what it earned stays with the game in the history
       if (savedId != null) appState.markEarned(savedId, unlocked);
       if (_linkKey case final link?) {
@@ -1682,7 +1714,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             // the rules while playing; once the end sheet is up, its share in
             // their place (both do not fit a small phone, #300). A game with
             // nothing to share keeps the rules
-            if (over && !_flip.running && _shareLink != null)
+            if (over && !_flip.running && !_end.holding && _shareLink != null)
               HeaderShareButton(onTap: _share)
             else
               ModeHelpButton(
@@ -1707,45 +1739,50 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
             ),
           ),
         ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Stack(
-                children: [
-                  Column(
-                    children: [
-                      // the tries left and the pills float over the foot of the
-                      // boards, which run on beneath them (see [_grid]'s padding)
-                      Expanded(
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            PinchSquish(
-                              mode: mode,
-                              builder: (_) => _shake(_grid()),
-                            ),
-                            if (!over && !(_hintable && _tray))
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                child: _floating(c),
+        // a tap during the hop of a win brings the end panel at once
+        body: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _end.release(),
+          child: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Stack(
+                  children: [
+                    Column(
+                      children: [
+                        // the tries left and the pills float over the foot of the
+                        // boards, which run on beneath them (see [_grid]'s padding)
+                        Expanded(
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              PinchSquish(
+                                mode: mode,
+                                builder: (_) => _shake(_grid()),
                               ),
-                          ],
+                              if (!over && !(_hintable && _tray))
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  child: _floating(c),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      if (!over && _hintable && _tray) ...[
-                        Center(child: _shake(_statusBlock(c))),
-                        _trayView(c),
+                        if (!over && _hintable && _tray) ...[
+                          Center(child: _shake(_statusBlock(c))),
+                          _trayView(c),
+                        ],
+                        if (!over && !(_hintable && _tray)) _keyboard(c),
+                        const SizedBox(height: 12),
                       ],
-                      if (!over && !(_hintable && _tray)) _keyboard(c),
-                      const SizedBox(height: 12),
-                    ],
-                  ),
-                  if (over && !_flip.running)
-                    Positioned.fill(child: _overPanel(c)),
-                ],
+                    ),
+                    if (over && !_flip.running && !_end.holding)
+                      Positioned.fill(child: _overPanel(c)),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1847,49 +1884,58 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                     children: [
                       for (var i = 0; i < length; i++) ...[
                         if (i > 0) const SizedBox(width: gap),
-                        _tile(
-                          c,
-                          tile,
-                          r < guesses.length
-                              ? guesses[r][i]
-                              : (r == guesses.length ? input.slot(i) : ''),
-                          markAt(r, i),
-                          active: r == guesses.length && !over,
-                          cursor:
-                              r == guesses.length && !over && i == input.cursor,
-                          key: ValueKey('tile-$r-$i'),
-                          flip: (markAt(r, i), r < guesses.length),
-                          flipDelay: r == _flip.row
-                              ? Flips.delayOf(i, length)
-                              : Duration.zero,
-                          flipDuration: r == _flip.row
-                              ? Flips.tile
-                              : Flips.quick,
-                          bad: r == guesses.length && !over && _typedUnknown,
-                          helper:
-                              r < marks.length &&
-                              blind &&
-                              facts.tile(r, i) != null &&
-                              !(won && over && r == guesses.length - 1),
-                          wrong:
-                              blind &&
-                              _assist &&
-                              !over &&
-                              r < marks.length &&
-                              pencil.wrong(facts, r, i),
-                          seen: blind && _assist && !over && r < marks.length
-                              ? pencil.seen(facts, guesses[r], r, i)
+                        HopTile(
+                          hop: over && won && r == guesses.length - 1
+                              ? _end.hop
                               : null,
-                          missed: blind && over && _missed(r, i),
-                          hint: r == guesses.length - 1 ? bulbs[i] : null,
-                          locked: r == guesses.length && input.isLocked(i),
-                          fixed: r == guesses.length && input.isFixed(i),
-                          squished: _squished(r),
-                          onTap: r == guesses.length && !over
-                              ? () => _select(i)
-                              : blind && r < guesses.length && !over
-                              ? () => _pencil(r, i)
-                              : null,
+                          index: i,
+                          count: length,
+                          child: _tile(
+                            c,
+                            tile,
+                            r < guesses.length
+                                ? guesses[r][i]
+                                : (r == guesses.length ? input.slot(i) : ''),
+                            markAt(r, i),
+                            active: r == guesses.length && !over,
+                            cursor:
+                                r == guesses.length &&
+                                !over &&
+                                i == input.cursor,
+                            key: ValueKey('tile-$r-$i'),
+                            flip: (markAt(r, i), r < guesses.length),
+                            flipDelay: r == _flip.row
+                                ? Flips.delayOf(i, length)
+                                : Duration.zero,
+                            flipDuration: r == _flip.row
+                                ? Flips.tile
+                                : Flips.quick,
+                            bad: r == guesses.length && !over && _typedUnknown,
+                            helper:
+                                r < marks.length &&
+                                blind &&
+                                facts.tile(r, i) != null &&
+                                !(won && over && r == guesses.length - 1),
+                            wrong:
+                                blind &&
+                                _assist &&
+                                !over &&
+                                r < marks.length &&
+                                pencil.wrong(facts, r, i),
+                            seen: blind && _assist && !over && r < marks.length
+                                ? pencil.seen(facts, guesses[r], r, i)
+                                : null,
+                            missed: blind && over && _missed(r, i),
+                            hint: r == guesses.length - 1 ? bulbs[i] : null,
+                            locked: r == guesses.length && input.isLocked(i),
+                            fixed: r == guesses.length && input.isFixed(i),
+                            squished: _squished(r),
+                            onTap: r == guesses.length && !over
+                                ? () => _select(i)
+                                : blind && r < guesses.length && !over
+                                ? () => _pencil(r, i)
+                                : null,
+                          ),
                         ),
                       ],
                     ],
@@ -2975,6 +3021,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         return;
       }
       appState.gestureUsed(Gesture.holdHint);
+      Sounds.hint();
       setState(() {
         _picks.add(pick);
         _save();
@@ -3087,6 +3134,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     setState(() {
       _flip.stop();
       _keysBefore = null;
+      _end.play();
     });
     explainKey(context, ch, () {
       if (blind) {
