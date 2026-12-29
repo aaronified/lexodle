@@ -480,5 +480,15 @@
   "homeStampNote": "o anel mostra como correu o dia",
   "homeStampHint": "dica usada",
   "homeAllDoneToday": "tudo feito por hoje",
-  "homeTodaysWords": "as palavras de hoje · toque numa para ver o significado"
+  "homeTodaysWords": "as palavras de hoje · toque numa para ver o significado",
+  "homeReigniteTitle": "reacender a sequência?",
+  "homeReigniteMissedOne": "a tua sequência de {mode} de {streak} parou. falhaste {date}.",
+  "homeReigniteMissedMany": "a tua sequência de {mode} de {streak} parou. falhaste {n} dias, de {from} a {to}.",
+  "homeReigniteOfferOne": "reacende-a por {price} lex e continua em {streak}. o dia falhado fica marcado como saltado.",
+  "homeReigniteOfferMany": "reacende-a por {price} lex e continua em {streak}. os dias falhados ficam marcados como saltados.",
+  "homeReigniteAfter": "{lex} depois de reacender",
+  "homeReigniteDo": "reacender · {price} lex",
+  "homeReigniteCancel": "cancelar",
+  "homeSkipped": "saltado",
+  "homeReigniteAsk": "{streak} · reacender?"
 }

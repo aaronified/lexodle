@@ -3630,6 +3630,65 @@ class AppState extends ChangeNotifier {
     return streak;
   }
 
+  /// The broken streaks the player said no to reigniting: [dailyKey] to the
+  /// last day of that streak, so a later one is offered again.
+  final Map<String, String> _reigniteDeclined = {};
+
+  /// The offer to reignite the streak of [l]'s daily of [mode] today (see
+  /// [reigniteOfferOf]); null when there is none, the lex is short, the offer
+  /// was turned down or today's daily is already under way.
+  ReigniteOffer? reigniteOffer(String l, GameMode mode) {
+    try {
+      if (lex.balance < reignitePrice) return null;
+      final today = dailyDate();
+      final offer = reigniteOfferOf(dailyLogOf(l, mode), today);
+      if (offer == null) return null;
+      if (_reigniteDeclined[dailyKey(l, mode)] == offer.last) return null;
+      if (dailyFor(l, today, mode)?.guesses.isNotEmpty ?? false) return null;
+      return offer;
+    } catch (e) {
+      appLog.w('reignite', 'could not read the offer: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  /// Takes the lex and marks the missed days skipped, so the streak goes on;
+  /// false when there was nothing to reignite.
+  bool reignite(String l, GameMode mode) {
+    try {
+      final offer = reigniteOffer(l, mode);
+      if (offer == null) return false;
+      if (!lex.spendReignite(reignitePrice, lang: l)) return false;
+      final log = dailyLogOf(l, mode);
+      for (final d in offer.days) {
+        log[d] = dailySkipped;
+      }
+      _saveLex();
+      _saveDailyLog();
+      notifyListeners();
+      return true;
+    } catch (e) {
+      appLog.w('reignite', 'could not reignite: ${e.runtimeType}');
+      return false;
+    }
+  }
+
+  /// Turns the offer down until a streak fails again.
+  void declineReignite(String l, GameMode mode) {
+    try {
+      final offer = reigniteOffer(l, mode);
+      if (offer == null) return;
+      _reigniteDeclined[dailyKey(l, mode)] = offer.last;
+      _w(
+        'reigniteDeclined',
+        _prefs?.setString('reigniteDeclined', jsonEncode(_reigniteDeclined)),
+      );
+      notifyListeners();
+    } catch (e) {
+      appLog.w('reignite', 'could not turn the offer down: ${e.runtimeType}');
+    }
+  }
+
   /// Every game played, as tables (see history.dart): kept so skill, luck and
   /// daring can be worked out again, games reviewed, and a playstyle read from
   /// the last 100.
@@ -5169,8 +5228,19 @@ class AppState extends ChangeNotifier {
   void _readDaily(SharedPreferences p) {
     Map<String, int> day(Object? raw) => {
       for (final e in (raw as Map).entries)
-        e.key as String: (e.value as int).clamp(dailyMissed, dailyDouble),
+        e.key as String: (e.value as int).clamp(dailySkipped, dailyDouble),
     };
+    _reigniteDeclined.clear();
+    try {
+      final no = p.getString('reigniteDeclined');
+      if (no != null) {
+        for (final e in (jsonDecode(no) as Map).entries) {
+          _reigniteDeclined[e.key as String] = e.value as String;
+        }
+      }
+    } catch (e) {
+      appLog.w('reignite', 'could not read the refusals: ${e.runtimeType}');
+    }
     final logs = p.getString('dailyLogs');
     if (logs != null) {
       for (final e in (jsonDecode(logs) as Map).entries) {
@@ -5302,7 +5372,14 @@ class AppState extends ChangeNotifier {
       );
       var played = result();
       if (g.countsAsDaily) {
-        final log = logs.putIfAbsent(dailyKey(g.lang, g.mode), () => {});
+        // (the skipped days are in no game: they come from the log kept)
+        final log = logs.putIfAbsent(
+          dailyKey(g.lang, g.mode),
+          () => {
+            for (final e in dailyLogOf(g.lang, g.mode).entries)
+              if (e.value == dailySkipped) e.key: e.value,
+          },
+        );
         final old = log[g.daily];
         if (old == null || played.dailyTier > old) {
           log[g.daily] = played.dailyTier;

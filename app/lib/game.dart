@@ -14,6 +14,7 @@ import 'flip_reveal.dart';
 import 'follow_row.dart';
 import 'daily.dart';
 import 'daily_intro.dart';
+import 'reignite.dart';
 import 'equations.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
@@ -510,20 +511,20 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (d == null || d.date.isEmpty || widget.practice || widget.past || over) {
       return;
     }
-    if (appState.dailyIntroSeen) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      maybeShowDailyIntro(
-        context,
-        mode,
-        onClosed: () {
-          try {
-            if (mounted) _focus.requestFocus();
-          } catch (e) {
-            appLog.w('game', 'could not refocus: ${e.runtimeType}');
-          }
-        },
-      );
+      void refocus() {
+        try {
+          if (mounted) _focus.requestFocus();
+        } catch (e) {
+          appLog.w('game', 'could not refocus: ${e.runtimeType}');
+        }
+      }
+
+      // the streak is asked about before the daily starts
+      await maybeShowReignite(context, mode, d.date, onClosed: refocus);
+      if (!mounted) return;
+      await maybeShowDailyIntro(context, mode, onClosed: refocus);
     });
   }
 

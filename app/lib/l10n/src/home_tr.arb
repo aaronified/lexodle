@@ -480,5 +480,15 @@
   "homeStampNote": "halka günün nasıl geçtiğini gösterir",
   "homeStampHint": "ipucu kullanıldı",
   "homeAllDoneToday": "bugünlük her şey tamam",
-  "homeTodaysWords": "bugünün kelimeleri · anlamı için birine dokun"
+  "homeTodaysWords": "bugünün kelimeleri · anlamı için birine dokun",
+  "homeReigniteTitle": "serin yeniden alevlensin mi?",
+  "homeReigniteMissedOne": "{streak} günlük {mode} serin durdu. {date} gününü kaçırdın.",
+  "homeReigniteMissedMany": "{streak} günlük {mode} serin durdu. {n} gün kaçırdın: {from} – {to}.",
+  "homeReigniteOfferOne": "{price} lex ile yeniden alevlendir, seri {streak} üzerinden sürsün. kaçırılan gün atlandı olarak işaretlenir.",
+  "homeReigniteOfferMany": "{price} lex ile yeniden alevlendir, seri {streak} üzerinden sürsün. kaçırılan günler atlandı olarak işaretlenir.",
+  "homeReigniteAfter": "alevlendirince {lex} kalır",
+  "homeReigniteDo": "alevlendir · {price} lex",
+  "homeReigniteCancel": "vazgeç",
+  "homeSkipped": "atlandı",
+  "homeReigniteAsk": "{streak} · alevlensin mi?"
 }

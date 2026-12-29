@@ -615,7 +615,7 @@ Lex? _lex(Object? raw) {
     for (final e in rawLog.entries) {
       final k = e.key, v = e.value;
       if (k is! String || !date.hasMatch(k)) _bad('daily date');
-      if (v is! int || v < dailyMissed || v > dailyDouble) _bad('daily day');
+      if (v is! int || v < dailySkipped || v > dailyDouble) _bad('daily day');
       log[k] = v;
     }
   }

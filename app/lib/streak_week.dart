@@ -17,7 +17,7 @@ import 'words.dart';
 import 'l10n/tr.dart';
 
 /// How a day of a daily log looks in the streak week and its month.
-enum _Mark { solved, double, ongoing, lost, none }
+enum _Mark { solved, double, ongoing, lost, skipped, none }
 
 List<String> get _months => [
   tr.homeMonth1,
@@ -410,6 +410,7 @@ class _StreakWeekState extends State<StreakWeek>
       if (t == dailyMissed) return _Mark.lost;
       if (t == dailyDouble) return _Mark.double;
       if (t == dailySolved) return _Mark.solved;
+      if (t == dailySkipped) return _Mark.skipped;
       if (date == today && (underWay || streak > 0)) return _Mark.ongoing;
       return _Mark.none;
     }
@@ -418,6 +419,7 @@ class _StreakWeekState extends State<StreakWeek>
       _Mark.solved || _Mark.double => c.secondary,
       _Mark.ongoing => yellowOf(c),
       _Mark.lost => heartColor(c),
+      _Mark.skipped => c.primary,
       _Mark.none => c.outlineVariant,
     };
 
@@ -426,6 +428,7 @@ class _StreakWeekState extends State<StreakWeek>
       _Mark.double => tr.homeSuperSolved,
       _Mark.ongoing => tr.homeOngoing,
       _Mark.lost => tr.homeNotSolved,
+      _Mark.skipped => tr.homeSkipped,
       _Mark.none => tr.homeNotPlayed,
     };
 
@@ -473,6 +476,14 @@ class _StreakWeekState extends State<StreakWeek>
         return TablerIcon(
           'skull',
           key: ValueKey('sw-skull-$id'),
+          size: size,
+          color: color,
+        );
+      }
+      if (m == _Mark.skipped) {
+        return TablerIcon(
+          'player-track-next',
+          key: ValueKey('sw-skip-$id'),
           size: size,
           color: color,
         );
@@ -707,6 +718,7 @@ class _StreakWeekState extends State<StreakWeek>
               legendItem(tr.homeOngoing, stamp(_Mark.ongoing)),
               legendItem(tr.homeNotSolved, stamp(_Mark.lost)),
               legendItem(tr.homeNotPlayed, stamp(_Mark.none)),
+              legendItem(tr.homeSkipped, stamp(_Mark.skipped)),
               legendItem(
                 tr.homeToday,
                 Container(
@@ -867,7 +879,8 @@ class _StreakWeekState extends State<StreakWeek>
 
 /// The stamp of one day of the month, a circle of one [size] for every mark:
 /// a green ring solved, a double ring super solved, a dashed yellow ring still
-/// going, a red ring not solved, a grey ring not played. A day to come ([mark]
+/// going, a red ring not solved, a dotted pink ring skipped (reignited), a grey
+/// ring not played. A day to come ([mark]
 /// null) is its number alone.
 class _DayStamp extends StatelessWidget {
   const _DayStamp({
@@ -889,6 +902,7 @@ class _DayStamp extends StatelessWidget {
       _Mark.solved || _Mark.double => c.secondary,
       _Mark.ongoing => yellowOf(c),
       _Mark.lost => heartColor(c),
+      _Mark.skipped => c.primary,
       _Mark.none => c.outlineVariant,
       null => Colors.transparent,
     };
@@ -899,7 +913,16 @@ class _DayStamp extends StatelessWidget {
       child: CustomPaint(
         painter: _StampRing(m, color),
         child: day == null
-            ? null
+            // the legend's skipped stamp carries the week row's skip mark
+            ? (m == _Mark.skipped
+                  ? Center(
+                      child: TablerIcon(
+                        'player-track-next',
+                        size: size * .5,
+                        color: color,
+                      ),
+                    )
+                  : null)
             : Padding(
                 padding: const EdgeInsets.all(7),
                 child: Center(
@@ -942,6 +965,19 @@ class _StampRing extends CustomPainter {
           Rect.fromCircle(center: centre, radius: r),
           i * 2 * math.pi / dashes,
           math.pi / dashes * 1.2,
+          false,
+          p,
+        );
+      }
+      return;
+    }
+    if (mark == _Mark.skipped) {
+      const dots = 18;
+      for (var i = 0; i < dots; i++) {
+        canvas.drawArc(
+          Rect.fromCircle(center: centre, radius: r),
+          i * 2 * math.pi / dots,
+          math.pi / dots * .35,
           false,
           p,
         );

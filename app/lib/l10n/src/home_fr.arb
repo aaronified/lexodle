@@ -480,5 +480,15 @@
   "homeStampNote": "l’anneau montre comment s’est passé le jour",
   "homeStampHint": "indice utilisé",
   "homeAllDoneToday": "tout est fait pour aujourd’hui",
-  "homeTodaysWords": "les mots du jour · touchez-en un pour son sens"
+  "homeTodaysWords": "les mots du jour · touchez-en un pour son sens",
+  "homeReigniteTitle": "ranimer ta série ?",
+  "homeReigniteMissedOne": "ta série {mode} de {streak} s’est arrêtée. tu as manqué le {date}.",
+  "homeReigniteMissedMany": "ta série {mode} de {streak} s’est arrêtée. tu as manqué {n} jours, du {from} au {to}.",
+  "homeReigniteOfferOne": "ranime-la pour {price} lex et elle reprend à {streak}. le jour manqué est marqué comme passé.",
+  "homeReigniteOfferMany": "ranime-la pour {price} lex et elle reprend à {streak}. les jours manqués sont marqués comme passés.",
+  "homeReigniteAfter": "{lex} après l’avoir ranimée",
+  "homeReigniteDo": "ranimer · {price} lex",
+  "homeReigniteCancel": "annuler",
+  "homeSkipped": "passé",
+  "homeReigniteAsk": "{streak} · ranimer ?"
 }

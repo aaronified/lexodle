@@ -480,5 +480,15 @@
   "homeStampNote": "ringen viser hvordan dagen gikk",
   "homeStampHint": "hint brukt",
   "homeAllDoneToday": "alt ferdig for i dag",
-  "homeTodaysWords": "dagens ord · trykk på ett for betydningen"
+  "homeTodaysWords": "dagens ord · trykk på ett for betydningen",
+  "homeReigniteTitle": "tenne rekken igjen?",
+  "homeReigniteMissedOne": "{mode}-rekken din på {streak} stoppet. du gikk glipp av {date}.",
+  "homeReigniteMissedMany": "{mode}-rekken din på {streak} stoppet. du gikk glipp av {n} dager, {from} til {to}.",
+  "homeReigniteOfferOne": "tenn den igjen for {price} lex, så fortsetter den fra {streak}. den tapte dagen merkes som hoppet over.",
+  "homeReigniteOfferMany": "tenn den igjen for {price} lex, så fortsetter den fra {streak}. de tapte dagene merkes som hoppet over.",
+  "homeReigniteAfter": "{lex} etter opptenning",
+  "homeReigniteDo": "tenn igjen · {price} lex",
+  "homeReigniteCancel": "avbryt",
+  "homeSkipped": "hoppet over",
+  "homeReigniteAsk": "{streak} · tenne igjen?"
 }

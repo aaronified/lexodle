@@ -480,5 +480,15 @@
   "homeStampNote": "ringen visar hur dagen gick",
   "homeStampHint": "ledtråd använd",
   "homeAllDoneToday": "allt klart för idag",
-  "homeTodaysWords": "dagens ord · tryck på ett för betydelsen"
+  "homeTodaysWords": "dagens ord · tryck på ett för betydelsen",
+  "homeReigniteTitle": "tända din svit igen?",
+  "homeReigniteMissedOne": "din {mode}-svit på {streak} bröts. du missade {date}.",
+  "homeReigniteMissedMany": "din {mode}-svit på {streak} bröts. du missade {n} dagar, {from} till {to}.",
+  "homeReigniteOfferOne": "tänd den igen för {price} lex så fortsätter den från {streak}. den missade dagen markeras som överhoppad.",
+  "homeReigniteOfferMany": "tänd den igen för {price} lex så fortsätter den från {streak}. de missade dagarna markeras som överhoppade.",
+  "homeReigniteAfter": "{lex} efter tändningen",
+  "homeReigniteDo": "tänd igen · {price} lex",
+  "homeReigniteCancel": "avbryt",
+  "homeSkipped": "överhoppad",
+  "homeReigniteAsk": "{streak} · tända igen?"
 }

@@ -480,5 +480,15 @@
   "homeStampNote": "der Ring zeigt, wie der Tag lief",
   "homeStampHint": "Tipp genutzt",
   "homeAllDoneToday": "für heute alles erledigt",
-  "homeTodaysWords": "die Wörter von heute · für die Bedeutung antippen"
+  "homeTodaysWords": "die Wörter von heute · für die Bedeutung antippen",
+  "homeReigniteTitle": "serie neu entfachen?",
+  "homeReigniteMissedOne": "deine {mode}-serie von {streak} ist abgerissen. du hast {date} verpasst.",
+  "homeReigniteMissedMany": "deine {mode}-serie von {streak} ist abgerissen. du hast {n} tage verpasst, {from} bis {to}.",
+  "homeReigniteOfferOne": "entfache sie für {price} lex neu, und sie geht bei {streak} weiter. der verpasste tag gilt als übersprungen.",
+  "homeReigniteOfferMany": "entfache sie für {price} lex neu, und sie geht bei {streak} weiter. die verpassten tage gelten als übersprungen.",
+  "homeReigniteAfter": "{lex} nach dem entfachen",
+  "homeReigniteDo": "entfachen · {price} lex",
+  "homeReigniteCancel": "abbrechen",
+  "homeSkipped": "übersprungen",
+  "homeReigniteAsk": "{streak} · neu entfachen?"
 }

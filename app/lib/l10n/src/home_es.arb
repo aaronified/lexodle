@@ -480,5 +480,15 @@
   "homeStampNote": "el anillo muestra cómo fue el día",
   "homeStampHint": "pista usada",
   "homeAllDoneToday": "todo hecho por hoy",
-  "homeTodaysWords": "las palabras de hoy · toca una para ver su significado"
+  "homeTodaysWords": "las palabras de hoy · toca una para ver su significado",
+  "homeReigniteTitle": "¿reavivar tu racha?",
+  "homeReigniteMissedOne": "tu racha de {mode} de {streak} se detuvo. te perdiste el {date}.",
+  "homeReigniteMissedMany": "tu racha de {mode} de {streak} se detuvo. te perdiste {n} días, del {from} al {to}.",
+  "homeReigniteOfferOne": "reavívala por {price} lex y sigue desde {streak}. el día perdido queda marcado como saltado.",
+  "homeReigniteOfferMany": "reavívala por {price} lex y sigue desde {streak}. los días perdidos quedan marcados como saltados.",
+  "homeReigniteAfter": "{lex} después de reavivar",
+  "homeReigniteDo": "reavivar · {price} lex",
+  "homeReigniteCancel": "cancelar",
+  "homeSkipped": "saltado",
+  "homeReigniteAsk": "{streak} · ¿reavivar?"
 }

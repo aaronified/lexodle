@@ -11,6 +11,7 @@ import 'end_word_row.dart';
 import 'flip_reveal.dart';
 import 'follow_row.dart';
 import 'daily_intro.dart';
+import 'reignite.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
 import 'l10n/tr.dart';
@@ -358,20 +359,20 @@ class _MultiGamePageState extends State<MultiGamePage>
         _over) {
       return;
     }
-    if (appState.dailyIntroSeen) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      maybeShowDailyIntro(
-        context,
-        d.mode,
-        onClosed: () {
-          try {
-            if (mounted) _focus.requestFocus();
-          } catch (e) {
-            appLog.w('game', 'could not refocus: ${e.runtimeType}');
-          }
-        },
-      );
+      void refocus() {
+        try {
+          if (mounted) _focus.requestFocus();
+        } catch (e) {
+          appLog.w('game', 'could not refocus: ${e.runtimeType}');
+        }
+      }
+
+      // the streak is asked about before the daily starts
+      await maybeShowReignite(context, d.mode, d.date, onClosed: refocus);
+      if (!mounted) return;
+      await maybeShowDailyIntro(context, d.mode, onClosed: refocus);
     });
   }
 

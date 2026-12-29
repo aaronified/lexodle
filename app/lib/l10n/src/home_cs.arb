@@ -480,5 +480,15 @@
   "homeStampNote": "kroužek ukazuje, jak den dopadl",
   "homeStampHint": "použitá nápověda",
   "homeAllDoneToday": "pro dnešek hotovo",
-  "homeTodaysWords": "dnešní slova · klepnutím zobrazíte význam"
+  "homeTodaysWords": "dnešní slova · klepnutím zobrazíte význam",
+  "homeReigniteTitle": "znovu zažehnout sérii?",
+  "homeReigniteMissedOne": "tvoje série {mode} ({streak}) skončila. chybí den {date}.",
+  "homeReigniteMissedMany": "tvoje série {mode} ({streak}) skončila. chybějící dny: {n}, od {from} do {to}.",
+  "homeReigniteOfferOne": "zažehni ji za {price} lex a bude pokračovat od {streak}. chybějící den se označí jako přeskočený.",
+  "homeReigniteOfferMany": "zažehni ji za {price} lex a bude pokračovat od {streak}. chybějící dny se označí jako přeskočené.",
+  "homeReigniteAfter": "{lex} po zažehnutí",
+  "homeReigniteDo": "zažehnout · {price} lex",
+  "homeReigniteCancel": "zrušit",
+  "homeSkipped": "přeskočeno",
+  "homeReigniteAsk": "{streak} · zažehnout?"
 }
