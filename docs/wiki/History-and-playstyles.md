@@ -11,7 +11,7 @@ finishing a game rewrites one month, not the whole record. The history is in the
 
 ## The history page
 
-Open **history** from the you tab (it opens at game 5; its line shows your playstyle; a settings button is top right). The language pill at the top picks the language (see [Languages](Languages)), or all for every language together; the page is about that
+Open **history** from the you tab (it opens at game 5; its line shows your last game, and your playstyle has a row of its own once you have one; a settings button is top right). The language pill at the top picks the language (see [Languages](Languages)), or all for every language together; the page is about that
 language. Under it, a row of modes limits everything below to one mode (**all**, the default,
 adds up every mode). It has:
 
