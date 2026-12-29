@@ -471,5 +471,15 @@
   "homeAboutAppLabel": "uygulama",
   "homeAboutVersion": "sürüm",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "lisanslar"
+  "homeAboutLicencesLabel": "lisanslar",
+  "homeReigniteTitle": "serin yeniden alevlensin mi?",
+  "homeReigniteMissedOne": "{streak} günlük {mode} serin durdu. {date} gününü kaçırdın.",
+  "homeReigniteMissedMany": "{streak} günlük {mode} serin durdu. {n} gün kaçırdın: {from} – {to}.",
+  "homeReigniteOfferOne": "{price} lex ile yeniden alevlendir, seri {streak} üzerinden sürsün. kaçırılan gün atlandı olarak işaretlenir.",
+  "homeReigniteOfferMany": "{price} lex ile yeniden alevlendir, seri {streak} üzerinden sürsün. kaçırılan günler atlandı olarak işaretlenir.",
+  "homeReigniteAfter": "alevlendirince {lex} kalır",
+  "homeReigniteDo": "alevlendir · {price} lex",
+  "homeReigniteCancel": "vazgeç",
+  "homeSkipped": "atlandı",
+  "homeReigniteAsk": "{streak} · alevlensin mi?"
 }

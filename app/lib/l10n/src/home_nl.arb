@@ -471,5 +471,15 @@
   "homeAboutAppLabel": "de app",
   "homeAboutVersion": "versie",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "licenties"
+  "homeAboutLicencesLabel": "licenties",
+  "homeReigniteTitle": "reeks weer aanwakkeren?",
+  "homeReigniteMissedOne": "je {mode}-reeks van {streak} is gestopt. je hebt {date} gemist.",
+  "homeReigniteMissedMany": "je {mode}-reeks van {streak} is gestopt. je hebt {n} dagen gemist, {from} tot {to}.",
+  "homeReigniteOfferOne": "wakker hem aan voor {price} lex en hij gaat verder bij {streak}. de gemiste dag wordt als overgeslagen gemarkeerd.",
+  "homeReigniteOfferMany": "wakker hem aan voor {price} lex en hij gaat verder bij {streak}. de gemiste dagen worden als overgeslagen gemarkeerd.",
+  "homeReigniteAfter": "{lex} na het aanwakkeren",
+  "homeReigniteDo": "aanwakkeren · {price} lex",
+  "homeReigniteCancel": "annuleren",
+  "homeSkipped": "overgeslagen",
+  "homeReigniteAsk": "{streak} · aanwakkeren?"
 }

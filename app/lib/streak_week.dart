@@ -15,7 +15,7 @@ import 'words.dart';
 import 'l10n/tr.dart';
 
 /// How a day of a daily log looks in the streak week and its month.
-enum _Mark { solved, double, ongoing, lost, none }
+enum _Mark { solved, double, ongoing, lost, skipped, none }
 
 List<String> get _months => [
   tr.homeMonth1,
@@ -408,6 +408,7 @@ class _StreakWeekState extends State<StreakWeek>
       if (t == dailyMissed) return _Mark.lost;
       if (t == dailyDouble) return _Mark.double;
       if (t == dailySolved) return _Mark.solved;
+      if (t == dailySkipped) return _Mark.skipped;
       if (date == today && (underWay || streak > 0)) return _Mark.ongoing;
       return _Mark.none;
     }
@@ -416,6 +417,7 @@ class _StreakWeekState extends State<StreakWeek>
       _Mark.solved || _Mark.double => c.secondary,
       _Mark.ongoing => yellowOf(c),
       _Mark.lost => heartColor(c),
+      _Mark.skipped => c.primary,
       _Mark.none => c.outlineVariant,
     };
 
@@ -424,6 +426,7 @@ class _StreakWeekState extends State<StreakWeek>
       _Mark.double => tr.homeSuperSolved,
       _Mark.ongoing => tr.homeOngoing,
       _Mark.lost => tr.homeNotSolved,
+      _Mark.skipped => tr.homeSkipped,
       _Mark.none => tr.homeNotPlayed,
     };
 
@@ -471,6 +474,14 @@ class _StreakWeekState extends State<StreakWeek>
         return TablerIcon(
           'skull',
           key: ValueKey('sw-skull-$id'),
+          size: size,
+          color: color,
+        );
+      }
+      if (m == _Mark.skipped) {
+        return TablerIcon(
+          'player-track-next',
+          key: ValueKey('sw-skip-$id'),
           size: size,
           color: color,
         );
@@ -685,6 +696,7 @@ class _StreakWeekState extends State<StreakWeek>
         legendItem(tr.homeOngoing, flames('l-o', _Mark.ongoing, 16)),
         legendItem(tr.homeNotSolved, flames('l-w', _Mark.lost, 16)),
         legendItem(tr.homeNotPlayed, flames('l-n', _Mark.none, 16)),
+        legendItem(tr.homeSkipped, flames('l-k', _Mark.skipped, 16)),
       ],
     );
 

@@ -471,5 +471,15 @@
   "homeAboutAppLabel": "aplikacja",
   "homeAboutVersion": "wersja",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "licencje"
+  "homeAboutLicencesLabel": "licencje",
+  "homeReigniteTitle": "rozpalić serię na nowo?",
+  "homeReigniteMissedOne": "twoja seria {mode} ({streak}) się urwała. opuszczony dzień: {date}.",
+  "homeReigniteMissedMany": "twoja seria {mode} ({streak}) się urwała. opuszczone dni: {n}, od {from} do {to}.",
+  "homeReigniteOfferOne": "rozpal ją za {price} lex, a będzie liczona dalej od {streak}. opuszczony dzień zostanie oznaczony jako pominięty.",
+  "homeReigniteOfferMany": "rozpal ją za {price} lex, a będzie liczona dalej od {streak}. opuszczone dni zostaną oznaczone jako pominięte.",
+  "homeReigniteAfter": "{lex} po rozpaleniu",
+  "homeReigniteDo": "rozpal · {price} lex",
+  "homeReigniteCancel": "anuluj",
+  "homeSkipped": "pominięty",
+  "homeReigniteAsk": "{streak} · rozpalić?"
 }

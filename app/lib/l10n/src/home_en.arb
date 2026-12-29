@@ -1439,5 +1439,22 @@
   "homeAboutAppLabel": "the app",
   "homeAboutVersion": "version",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "licences"
+  "homeAboutLicencesLabel": "licences",
+  "homeReigniteTitle": "reignite your streak?",
+  "homeReigniteMissedOne": "your {mode} streak of {streak} stopped. you missed {date}.",
+  "@homeReigniteMissedOne": {"placeholders": {"mode": {"type": "String"}, "streak": {"type": "int"}, "date": {"type": "String"}}},
+  "homeReigniteMissedMany": "your {mode} streak of {streak} stopped. you missed {n} days, {from} to {to}.",
+  "@homeReigniteMissedMany": {"placeholders": {"mode": {"type": "String"}, "streak": {"type": "int"}, "n": {"type": "int"}, "from": {"type": "String"}, "to": {"type": "String"}}},
+  "homeReigniteOfferOne": "reignite it for {price} lex and it goes on from {streak}. the missed day is marked skipped.",
+  "@homeReigniteOfferOne": {"placeholders": {"price": {"type": "int"}, "streak": {"type": "int"}}},
+  "homeReigniteOfferMany": "reignite it for {price} lex and it goes on from {streak}. the missed days are marked skipped.",
+  "@homeReigniteOfferMany": {"placeholders": {"price": {"type": "int"}, "streak": {"type": "int"}}},
+  "homeReigniteAfter": "{lex} after reigniting",
+  "@homeReigniteAfter": {"placeholders": {"lex": {"type": "int"}}},
+  "homeReigniteDo": "reignite · {price} lex",
+  "@homeReigniteDo": {"placeholders": {"price": {"type": "int"}}},
+  "homeReigniteCancel": "cancel",
+  "homeSkipped": "skipped",
+  "homeReigniteAsk": "{streak} · reignite?",
+  "@homeReigniteAsk": {"placeholders": {"streak": {"type": "int"}}}
 }

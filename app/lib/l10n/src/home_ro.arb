@@ -471,5 +471,15 @@
   "homeAboutAppLabel": "aplicația",
   "homeAboutVersion": "versiune",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "licențe"
+  "homeAboutLicencesLabel": "licențe",
+  "homeReigniteTitle": "reaprinzi seria?",
+  "homeReigniteMissedOne": "seria ta {mode} de {streak} s-a oprit. ai ratat {date}.",
+  "homeReigniteMissedMany": "seria ta {mode} de {streak} s-a oprit. ai ratat {n} zile, {from} – {to}.",
+  "homeReigniteOfferOne": "reaprinde-o cu {price} lex și continuă de la {streak}. ziua ratată este marcată ca sărită.",
+  "homeReigniteOfferMany": "reaprinde-o cu {price} lex și continuă de la {streak}. zilele ratate sunt marcate ca sărite.",
+  "homeReigniteAfter": "{lex} după reaprindere",
+  "homeReigniteDo": "reaprinde · {price} lex",
+  "homeReigniteCancel": "anulează",
+  "homeSkipped": "sărită",
+  "homeReigniteAsk": "{streak} · reaprinzi?"
 }

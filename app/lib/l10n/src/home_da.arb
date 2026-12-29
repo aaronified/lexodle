@@ -471,5 +471,15 @@
   "homeAboutAppLabel": "appen",
   "homeAboutVersion": "version",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "licenser"
+  "homeAboutLicencesLabel": "licenser",
+  "homeReigniteTitle": "tænd din stime igen?",
+  "homeReigniteMissedOne": "din {mode}-stime på {streak} stoppede. du missede {date}.",
+  "homeReigniteMissedMany": "din {mode}-stime på {streak} stoppede. du missede {n} dage, {from} til {to}.",
+  "homeReigniteOfferOne": "tænd den igen for {price} lex, så fortsætter den fra {streak}. den missede dag markeres som sprunget over.",
+  "homeReigniteOfferMany": "tænd den igen for {price} lex, så fortsætter den fra {streak}. de missede dage markeres som sprunget over.",
+  "homeReigniteAfter": "{lex} efter optænding",
+  "homeReigniteDo": "tænd igen · {price} lex",
+  "homeReigniteCancel": "annuller",
+  "homeSkipped": "sprunget over",
+  "homeReigniteAsk": "{streak} · tænd igen?"
 }

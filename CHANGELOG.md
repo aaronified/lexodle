@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- a streak broken by missed days can be reignited for 100 lex
+  Opening a daily after 1 to 3 missed days asks first; cancel, close, back or a tap outside turns it
+  down until a streak fails again. Reigniting keeps the count and marks the missed days skipped in
+  the streak week and month. Each daily streak (mode and language) is its own. Not offered below
+  100 lex, or for a daily played and lost.
+
 ## 0.18.7
 
 - wins hop and throw confetti, and the game has sounds

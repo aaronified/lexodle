@@ -471,5 +471,15 @@
   "homeAboutAppLabel": "die app",
   "homeAboutVersion": "version",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "lizenzen"
+  "homeAboutLicencesLabel": "lizenzen",
+  "homeReigniteTitle": "serie neu entfachen?",
+  "homeReigniteMissedOne": "deine {mode}-serie von {streak} ist abgerissen. du hast {date} verpasst.",
+  "homeReigniteMissedMany": "deine {mode}-serie von {streak} ist abgerissen. du hast {n} tage verpasst, {from} bis {to}.",
+  "homeReigniteOfferOne": "entfache sie für {price} lex neu, und sie geht bei {streak} weiter. der verpasste tag gilt als übersprungen.",
+  "homeReigniteOfferMany": "entfache sie für {price} lex neu, und sie geht bei {streak} weiter. die verpassten tage gelten als übersprungen.",
+  "homeReigniteAfter": "{lex} nach dem entfachen",
+  "homeReigniteDo": "entfachen · {price} lex",
+  "homeReigniteCancel": "abbrechen",
+  "homeSkipped": "übersprungen",
+  "homeReigniteAsk": "{streak} · neu entfachen?"
 }

@@ -31,6 +31,7 @@ class _Row {
     this.streak, [
     this.hinted = false,
     this.streakEnded = false,
+    this.reignite,
   ]);
   final GameMode mode;
   final _State state;
@@ -38,6 +39,9 @@ class _Row {
   /// The guesses used so far (in progress) or taken (solved), when known.
   final int? tries;
   final int streak;
+
+  /// The broken streak waiting to be reignited, while it is offered.
+  final int? reignite;
 
   /// Whether the daily was done with a hint: a bulb before the flame.
   final bool hinted;
@@ -586,9 +590,15 @@ class TodayPage extends StatelessWidget {
           : null,
       appState.dailyStreakFor(lang, m),
       _hintedToday(lang, today, m),
-      (appState.dailyLogOf(lang, m)[dailyShift(today, -1)] ?? dailyMissed) >=
-          dailySolved,
+      _aliveYesterday(appState.dailyLogOf(lang, m), today),
+      state == _State.fresh ? appState.reigniteOffer(lang, m)?.streak : null,
     );
+  }
+
+  /// Whether a streak ran up to yesterday, skipped days and all.
+  static bool _aliveYesterday(Map<String, int> log, String today) {
+    final yesterday = dailyShift(today, -1);
+    return log[yesterday] != null && dailyStreakOf(log, yesterday) > 0;
   }
 
   /// Whether the daily of [m] on [today] was played with a hint.
@@ -632,15 +642,34 @@ class TodayPage extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
         children: [
-          Text(
-            look.stateText,
-            style: TextStyle(
-              fontSize: 13,
-              color: look.lost ? heartColor(c) : look.dim,
-              fontWeight: look.lost ? FontWeight.w700 : null,
+          if (r.reignite == null)
+            Text(
+              look.stateText,
+              style: TextStyle(
+                fontSize: 13,
+                color: look.lost ? heartColor(c) : look.dim,
+                fontWeight: look.lost ? FontWeight.w700 : null,
+              ),
             ),
-          ),
-          if (look.lost && r.streakEnded)
+          if (r.reignite != null)
+            Text.rich(
+              TextSpan(
+                children: [
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: TablerIcon('flame', size: 14, color: c.primary),
+                  ),
+                  TextSpan(text: ' ${tr.homeReigniteAsk(r.reignite!)}'),
+                ],
+              ),
+              key: ValueKey('today-reignite-${m.name}'),
+              style: TextStyle(
+                fontSize: 13,
+                color: c.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            )
+          else if (look.lost && r.streakEnded)
             Text(
               ' · ${tr.homeStreakEnded}',
               style: TextStyle(fontSize: 13, color: look.dim),

@@ -424,6 +424,20 @@ class Lex {
     return p;
   }
 
+  /// Takes the [price] of reigniting a daily streak of [lang]; false (nothing
+  /// changes) when the balance is short.
+  bool spendReignite(int price, {String lang = '', int? now}) {
+    if (balance < price) return false;
+    balance -= price;
+    _log(
+      now ?? DateTime.now().millisecondsSinceEpoch,
+      -price,
+      'reignite',
+      lang,
+    );
+    return true;
+  }
+
   Map<String, dynamic> toJson() => {
     'balance': balance,
     'free': freeHints,
