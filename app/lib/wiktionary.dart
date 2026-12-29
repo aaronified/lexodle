@@ -781,6 +781,11 @@ class Wiktionary {
     _queue = _Queue();
   }
 
+  /// Wikimedia asks every client to say how to reach whoever runs it; one that
+  /// does not is limited harder (its User-Agent policy).
+  static String get userAgent =>
+      'lexodle/$appVersion (https://github.com/aaronified/lexodle)';
+
   Future<Map<String, dynamic>> _get(Edition ed, Map<String, String> q) async {
     final uri = Uri.parse(ed.api).replace(
       queryParameters: {
@@ -792,7 +797,7 @@ class Wiktionary {
     );
     final r = await retryDropped(
       () => _client
-          .get(uri, headers: {'User-Agent': 'lexodle/$appVersion'})
+          .get(uri, headers: {'User-Agent': userAgent})
           .timeout(const Duration(seconds: 12)),
       tag: 'wiktionary',
     );
