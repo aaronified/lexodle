@@ -105,7 +105,8 @@
       a letter out, name a letter that is in the word, or place one. A free hint goes first, and
       a hint, once bought, cannot be undone. A game with a hint in it pays no lex, and your streak stays safe. A game played with a hint wears a bulb in the history. Medals
       on achievements pay lex (at least bronze 1, silver 2, gold 3, platinum 5, and more for a level that is rarely reached, up to 20; streaks pay 5, 15, 20 and 25; blind and quartet pay double, relay one and a half), and the chip on the
-      achievements page opens what you have earned in total. Classic, lockdown, geography, quartet,
+      achievements page opens what you have earned in total. The balance holds 250 lex; streak lex that
+      does not fit is paid as the streak goes on. Classic, lockdown, geography, quartet,
       relay, blind and equations have hints; mastermind does not.
     </td>
     <td width="20%"><img src="docs/screenshots/hints.png" width="100%" alt="The hint tray: a lamp on each of three rows, rule one out, a letter that is in, a letter in its place"></td>
@@ -130,8 +131,8 @@
     <td width="60%">
       <h3>🌱 A first game that teaches</h3>
       A new player starts in a guided game, not a lesson: no step counter, one quiet line under the
-      board only when it applies, and a hint to try. The tabs open as you play: learn after the first
-      game (only a how to play for each open mode until game 24), words after nine games. The rest
+      board only when it applies, and a hint to try. The tabs open as you play: learn at game 4
+      (only a how to play for each open mode until game 24), words after nine games. The rest
       opens one thing at a time too: quartet at game 4, lockdown at 7, relay race at 12, blind at 14,
       equations at 16, mastermind at 19, geography at 22. It can be replayed from the you tab.
     </td>
@@ -251,7 +252,8 @@
       <h3>🌐 Seventeen languages</h3>
       English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish, Danish,
       Norwegian, Turkish, Romanian, Czech, Indonesian, Hungarian and Catalan, each with its own
-      word list, keyboard letters, daily, streak and achievements.
+      word list, keyboard letters, daily, streak and achievements. The app itself speaks all seventeen
+      too.
       <a href="https://github.com/aaronified/lexodle/wiki/Languages">The languages</a>.
     </td>
   </tr>
@@ -275,7 +277,7 @@
     <td width="40%"><img src="docs/screenshots/history.png" width="100%" alt="The overall numbers, a line chart of skill, luck and risk over 50 weeks, and the playstyle card under it"></td>
     <td width="60%">
       <h3>📈 A history that explains your play</h3>
-      Every game is kept, however many, with its time and a chart over the last 50 days, weeks or months of skill,
+      Your games are kept (up to 10,000), each with its time and a chart over the last 50 days, weeks or months of skill,
       luck and risk, and your playstyle card under it. Practice games (made puzzles and links) are listed as not scored and left out of the averages.
       <a href="https://github.com/aaronified/lexodle/wiki/History-and-playstyles">History</a>.
     </td>
@@ -346,7 +348,7 @@
   </tr>
 </table>
 
-**And also:** a timer in every game, shown in the history, one settings button on every tab, an in-app update check for the Android app, a UPI donation button, blanks you can pencil in, a backup file for everything, system, light, dark and black themes, and nothing
+**And also:** sounds, and a win that hops the winning row and throws confetti, a timer in every game, shown in the history, one settings button on every tab, an in-app update check for the Android app, a UPI donation button, blanks you can pencil in, a backup file for everything, system, light, dark and black themes, and nothing
 fetched to draw, except a geography answer's photo: fonts, flags and icons are in the app
 ([offline and privacy](https://github.com/aaronified/lexodle/wiki/Offline-and-privacy)).
 
@@ -368,5 +370,5 @@ deploy ([developing](https://github.com/aaronified/lexodle/wiki/Developing)); th
 
 Words from [wordfreq](https://github.com/rspeer/wordfreq) filtered with Hunspell dictionaries;
 meanings, pronunciation, origins and synonyms from the [Wiktionary](https://www.wiktionary.org) of each language (CC BY-SA 4.0; saved copies too) and pronunciation recordings from Wikimedia Commons under their own licences; place names from [GeoNames](https://www.geonames.org/) (CC BY 4.0); JetBrains Mono; [Tabler](https://tabler.io/icons)
-icons; [Twemoji](https://github.com/jdecked/twemoji) flags; the phone frames of the screenshots are made with [appscreen](https://github.com/yuzu-hub/appscreen) (MIT) and its 3D model of the Samsung Galaxy S25 Ultra by [mistJS](https://sketchfab.com/mistjs) on Sketchfab (CC BY 4.0). Licences are in
+icons; some sounds from [button-sounds](https://github.com/joshwcomeau/button-sounds) (MIT, Josh Comeau); [Twemoji](https://github.com/jdecked/twemoji) flags; the phone frames of the screenshots are made with [appscreen](https://github.com/yuzu-hub/appscreen) (MIT) and its 3D model of the Samsung Galaxy S25 Ultra by [mistJS](https://sketchfab.com/mistjs) on Sketchfab (CC BY 4.0). Licences are in
 [the wiki](https://github.com/aaronified/lexodle/wiki/Word-lists#credits-and-licences) and the code is under [LICENSE](LICENSE).

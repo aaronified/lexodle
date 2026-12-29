@@ -10,6 +10,7 @@ emoji, an icon or a flag:
 - **Flags** are SVG files in `app/assets/flags` (the Twemoji graphics, and the Catalan flag drawn
   for the project), not emoji: an emoji needs a font the device may not have, Windows draws no
   flags, and a web page fetches an emoji font.
+- **Sounds** are WAV files in `app/assets/sounds`.
 - **Icons** are the Tabler SVGs in `app/assets/icons`; the Material icons font ships with Flutter.
 - **The web build** is made with `--no-web-resources-cdn` (see the deploy workflow), so CanvasKit
   is served with the app instead of from a CDN.
@@ -22,7 +23,8 @@ What the app does ask for:
   as a game starts, so the end screen has it (in the mastermind, when one word is left), and when
   you save a word or retry a saved one. A lookup that fails is tried again after 4, 12, 30 and 60
   seconds, while the game goes on. The word looked up is sent (for a form, its root word too); your
-  name, games and guesses are not. A saved word keeps a copy of its entry and opens without a lookup.
+  name, games and guesses are not. The request says it comes from lexodle, with its version and this
+  repository's address, as Wikimedia asks. A saved word keeps a copy of its entry and opens without a lookup.
   An entry found is also kept on the phone for 7 days after it was fetched, so the end screen and the
   history show it again without a lookup, offline too; after that it is deleted and looked up again
   when next wanted. A word with no entry is not kept (it is asked again, in case one was added).

@@ -50,20 +50,20 @@ which modes it is for. The daily never changes.
 
 ## Getting started
 
-The first launch asks for a word language (the language of the words you guess: the app itself
-stays in English) and a theme, then plays a first game with lessons. It has no guess limit (a real game has
+The first launch asks for a word language (the language of the words you guess; the app follows the
+phone's language, or English, until you set its own in the settings) and a theme, then plays a first game with lessons. It has no guess limit (a real game has
 one, and the game says so), and **skip tutorial** ends it once the lessons are done; a screen
-after it says where to play it again: the learn tab, **how to play classic**. After that
+after it says where to play it again: in you, **how to play classic** (in the learn tab from game 4). After that
 the app opens up one thing at a time, by the number of games you have played (a veteran has all of
 it from the start):
 
 | Games | What opens |
 | ----- | ---------- |
-| 0 | theme, language, settings, backup, what's new |
-| 1 | lex and hints; how to play for each open mode, and the **learn** tab (with only the how to plays until game 24) |
+| 0 | theme, language, settings, backup, what's new; how to play classic (in you) |
+| 1 | lex and hints |
 | 2 | skill, luck and risk after a game; reminders |
 | 3 | achievements (in you) |
-| 4 | quartet |
+| 4 | quartet, and with it the **learn** tab (only a how to play for each open mode until game 24) |
 | 5 | your numbers: history and your playstyle (in you); friends |
 | 6 | every mode is named in **choose dailies**; solver, diy, mode settings (in you) |
 | 7 | lockdown; support |
@@ -254,7 +254,15 @@ its own feel: a light tap for a letter, a click for backspace, a medium tap for 
 buttons, a heavy knock for a word that is not allowed, a double knock for a win and a long buzz for a
 loss. A press that is only a scroll gives nothing. A pressed key sinks under the finger, and a letter
 key shows its letter in a small popup above it, so the finger does not hide it. The settings have a switch ("vibrate on press") to turn
-it off, and one for sound. Phones only; it does nothing on a desktop or the web.
+it off. Vibration is for phones only; it does nothing on a desktop or the web.
+
+## Sounds and celebration
+
+Tiles click as they turn over. A refused word, a hint, a win, a loss, an achievement and a lost heart
+each have a sound; the one **sound** switch in the settings turns them all off. A win hops the winning
+row and throws confetti from both sides, and the end panel follows (a tap brings it at once). A board
+solved in a quartet or a relay race bursts, and an achievement pops a toast with the lex it paid. The
+phone's reduced motion setting turns the hop and the confetti off.
 
 From the start of a game, the answer's pronunciation (IPA and audio), meaning, synonyms and antonyms
 are fetched from the [Wiktionary](https://www.wiktionary.org) of the word's language, with a link to

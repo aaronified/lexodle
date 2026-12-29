@@ -12,7 +12,7 @@ flutter run -d chrome
 `flutter build apk` also works; the `android/` platform is scaffolded (`compileSdk` 37, Java 17;
 `app/android/app/build.gradle.kts`). The app is always the four-tab look (today, words, learn and you); there is no switch for an older look.
 
-Packages (`app/pubspec.yaml`): audioplayers (pronunciation), file_picker (backups),
+Packages (`app/pubspec.yaml`): audioplayers (pronunciation and sounds), confetti, file_picker (backups),
 flutter_local_notifications, flutter_timezone and timezone (reminders), flutter_svg, html
 (Wiktionary pages), http, image_picker (the optional profile photo), ota_update (self-update),
 path_provider, share_plus (the system share menu), shared_preferences (storage) and url_launcher.
@@ -50,8 +50,10 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/place_info_view.dart`, `place_map.dart` | The end-of-game place info from English Wikipedia, and the offline locator map |
 | `app/lib/tonal.dart`, `ui_kit.dart`, `motion.dart`, `flip_reveal.dart` | The tonal colour ramps, the shared widgets of the look, the animation times, and the tile flips |
 | `app/lib/page_sheet.dart`, `sheet_language.dart`, `language_switch.dart`, `language_sheet.dart` | The sheets that rise from the bottom, the language the sheet shows, and making a language the one in use |
+| `app/lib/celebration.dart`, `confetti.dart`, `sounds.dart` | What the end of a game does (the hop, the confetti, the medal toast), and the sounds |
+| `app/assets/sounds/` | The sounds, with their sources and licence (`SOURCES.md`) |
 | `app/lib/share_text.dart` | Opens the system share menu (share_plus), e.g. for a made puzzle's link |
-| `app/tools/` | Generators for the word lists, themes, geography, equations and icons, the abbreviation lists (`wikt_abbreviations.py` and `build_retired_abbreviations.py`, which write `app/lib/retired_abbreviations.dart`), the glyph check, the donate-QR maker, and `live_check.dart` (a live Wiktionary check) |
+| `app/tools/` | Generators for the word lists, themes, geography, equations and icons, the abbreviation lists (`wikt_abbreviations.py` and `build_retired_abbreviations.py`, which write `app/lib/retired_abbreviations.dart`), the glyph check, the donate-QR maker, the sound maker (`synth_sounds.py`), and `live_check.dart` (a live Wiktionary check) |
 | `docs/paper/` | The maths of skill, luck and risk in bits, with the simulations |
 | `docs/wiki/` | These pages |
 | `docs/screenshots/` | The pictures in the README |

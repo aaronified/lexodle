@@ -92,6 +92,9 @@ download), then `python3 tools/build_themes.py`.
 - Pronunciation audio: Wikimedia Commons recordings linked from those entries, under the licence
   stated on each file
 - Font: JetBrains Mono (SIL OFL 1.1)
+- Sounds: the tile, refused-word and hint sounds are cut from
+  [button-sounds](https://github.com/joshwcomeau/button-sounds) (MIT, Josh Comeau); the rest are the
+  app's own (`assets/sounds/SOURCES.md`)
 - Achievement and playstyle icons: [Tabler Icons](https://tabler.io/icons) filled set (MIT)
 - Flags: [Twemoji](https://github.com/jdecked/twemoji) graphics, CC BY 4.0, cropped to the flag; the
   Catalan flag is drawn for this project
