@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.18.8
+
 - tile styles, textures and letter fonts, unlocked by achievements
   Settings, tiles (under appearance): 28 designs, 11 textures for the plain tile and 7 fonts,
   each design with its own motion and sound. Each design and texture opens with one
