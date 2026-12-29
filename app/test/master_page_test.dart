@@ -202,7 +202,10 @@ void main() {
     expect(game.shownAt(0, 0), Mark.absent);
     // a pencilled tile gets its dot: what the player marked, and how many of
     // the words that fit agree
-    await tester.tap(find.byKey(const ValueKey('blind-1-1')));
+    // a tap would pass the grey and the yellow by (the first tap is grey, and
+    // the counts have no yellow): the pencil is put to green instead
+    game.pencil.put(game.rows[1].word, 1, 1, Mark.correct);
+    game.notifyListeners(); // ignore: invalid_use_of_protected_member
     await tester.pump();
     expect(game.shownAt(1, 1), Mark.correct);
     expect(info(1, 1), findsOneWidget);

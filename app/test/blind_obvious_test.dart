@@ -175,9 +175,17 @@ void main() {
       const BlindRow('chart', 1, 0),
     ]);
     final p = BlindPencil(5);
-    p.tap(f, 'child', 0, 2);
+    // the taps go grey, yellow, green: three to green on child (it has two
+    // yellows to place), two on chart (it has none, so yellow is passed)
+    for (var k = 0; k < 3; k++) {
+      p.tap(f, 'child', 0, 2);
+    }
+    expect(p.own('child', 0, 2), Mark.correct);
     expect(p.conflict(f, 0, 2), isNull);
-    p.tap(f, 'chart', 1, 2);
+    for (var k = 0; k < 2; k++) {
+      p.tap(f, 'chart', 1, 2);
+    }
+    expect(p.own('chart', 1, 2), Mark.correct);
     expect(p.conflict(f, 0, 2), [(1, 2)]);
     expect(p.conflict(f, 1, 2), [(0, 2)]);
   });
