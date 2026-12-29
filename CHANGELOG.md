@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.18.7
+
 - wins hop and throw confetti, and the game has sounds
   Tiles click as they turn. A win hops the winning row and throws confetti from both sides, with
   the end panel 0.65 s later (a tap brings it at once). A quartet or relay board
