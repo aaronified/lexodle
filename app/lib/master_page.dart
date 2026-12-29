@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'app_log.dart';
 import 'confetti.dart';
+import 'flip_reveal.dart';
 import 'sounds.dart';
 import 'calc_dialog.dart';
 import 'key_why.dart';
@@ -1141,14 +1142,21 @@ class _BlindTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tile = MarkTile(
-      ch,
-      mark: mark,
-      size: size,
-      onTap: onTap,
-      helper: helper,
-      wrong: wrong,
-      seen: seen,
+    // a colour given or taken off by hand flips as on the game's boards
+    final tile = FlipReveal(
+      value: mark,
+      duration: Flips.quick,
+      markOf: (v) => v as Mark?,
+      sounding: true,
+      builder: (context, v) => MarkTile(
+        ch,
+        mark: v as Mark?,
+        size: size,
+        onTap: onTap,
+        helper: helper,
+        wrong: wrong,
+        seen: seen,
+      ),
     );
     final m = mark;
     if (onInfo == null || m == null) return tile;

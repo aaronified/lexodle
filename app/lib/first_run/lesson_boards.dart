@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../blind_pencil.dart';
+import '../flip_reveal.dart';
 import '../geography.dart';
 import '../guess_input.dart';
 import '../l10n/tr.dart';
@@ -46,17 +47,24 @@ class LessonTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => MarkTile(
-    ch,
-    mark: mark,
-    size: size,
-    onTap: onTap,
-    cursor: cursor,
-    locked: locked,
-    fixed: fixed,
-    helper: helper,
-    wrong: wrong,
-    seen: seen,
+  // a colour given or taken off by hand flips as on the game's boards
+  Widget build(BuildContext context) => FlipReveal(
+    value: mark,
+    duration: Flips.quick,
+    markOf: (v) => v as Mark?,
+    sounding: true,
+    builder: (context, v) => MarkTile(
+      ch,
+      mark: v as Mark?,
+      size: size,
+      onTap: onTap,
+      cursor: cursor,
+      locked: locked,
+      fixed: fixed,
+      helper: helper,
+      wrong: wrong,
+      seen: seen,
+    ),
   );
 }
 

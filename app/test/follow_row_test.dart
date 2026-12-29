@@ -1,7 +1,6 @@
 // The row being typed stays in view above what floats over the foot of the
 // boards (#399), the hint tray keeps its way back on screen (#401) and a share
 // waits for the scores (#402), on a 360 by 640 phone between Android's bars.
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -22,8 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/system_bars.dart';
 
-Future<ByteData> _bytes(String path) async =>
-    ByteData.view((await File(path).readAsBytes()).buffer);
+import 'support/fonts.dart';
 
 final _scroll = find.byKey(const ValueKey('boards-scroll'));
 
@@ -31,10 +29,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await (FontLoader('JetBrainsMono')
-          ..addFont(_bytes('assets/fonts/JetBrainsMono-Regular.ttf'))
-          ..addFont(_bytes('assets/fonts/JetBrainsMono-Bold.ttf')))
-        .load();
+    await loadAppFonts();
   });
 
   Future<WordBank> open(WidgetTester tester, {GameMode? multi}) async {

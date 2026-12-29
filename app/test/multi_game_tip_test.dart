@@ -1,7 +1,6 @@
 // The tip line of a quartet and a relay race (#281), and the share of a
 // finished game in the top bar (#300), on a 360 by 640 phone between Android's
 // bars, in the app's own font.
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -22,8 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/system_bars.dart';
 
-Future<ByteData> _bytes(String path) async =>
-    ByteData.view((await File(path).readAsBytes()).buffer);
+import 'support/fonts.dart';
 
 final _tip = find.byKey(const ValueKey('gesture-tip'));
 final _share = find.byKey(const ValueKey('header-share'));
@@ -33,10 +31,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await (FontLoader('JetBrainsMono')
-          ..addFont(_bytes('assets/fonts/JetBrainsMono-Regular.ttf'))
-          ..addFont(_bytes('assets/fonts/JetBrainsMono-Bold.ttf')))
-        .load();
+    await loadAppFonts();
   });
 
   Future<void> open(WidgetTester tester, GameMode mode) async {

@@ -157,7 +157,7 @@ class _SplitPlotState extends State<SplitPlot> {
                     minimumSize: const Size(0, 32),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    textStyle: const TextStyle(
+                    textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                       fontSize: captionSize,
                       fontWeight: FontWeight.bold,
                     ),

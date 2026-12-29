@@ -31,6 +31,18 @@ class Sounds {
   /// A tile turning over; the three recordings are taken in turn.
   static void tile() => _play('tile${_tile++ % 3 + 1}', .8);
 
+  static String? _last;
+  static final _since = Stopwatch()..start();
+
+  /// A tile of a chosen look taking or losing a colour (see `TileLook.sound`).
+  /// The same one asked again at once (four boards turning together) is one.
+  static void tileChange(String name) {
+    if (name == _last && _since.elapsedMilliseconds < 12) return;
+    _last = name;
+    _since.reset();
+    _play(name);
+  }
+
   /// A word that is not accepted.
   static void reject() => _play('reject');
 

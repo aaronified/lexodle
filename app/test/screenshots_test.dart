@@ -114,6 +114,10 @@ void main() {
           ..addFont(_bytes('assets/fonts/JetBrainsMono-Regular.ttf'))
           ..addFont(_bytes('assets/fonts/JetBrainsMono-Bold.ttf')))
         .load();
+    await (FontLoader('TileLibron')
+          ..addFont(_bytes('assets/tiles/fonts/Libron-Regular.ttf'))
+          ..addFont(_bytes('assets/tiles/fonts/Libron-Bold.ttf')))
+        .load();
     final root =
         Platform.environment['FLUTTER_ROOT'] ??
         File(Platform.resolvedExecutable).parent.parent.parent.path;

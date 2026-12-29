@@ -59,6 +59,8 @@ import 'save_word_button.dart';
 import 'sounds.dart';
 import 'spoken.dart';
 import 'swipe_clear.dart';
+import 'tiles/look.dart';
+import 'tiles/reveal.dart';
 import 'tonal.dart';
 import 'store.dart';
 import 'ui.dart';
@@ -1259,7 +1261,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       onChange: () {
         if (!mounted) return;
         // (a tile has just shown its colour)
-        if (_flip.running) Sounds.tile();
+        // (a styled tile sounds for itself, see FlipReveal)
+        if (_flip.running && (tileLook.bare || (blind && !won))) Sounds.tile();
         setState(() {
           if (!_flip.running) _keysBefore = null;
         });
@@ -1906,6 +1909,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                                 i == input.cursor,
                             key: ValueKey('tile-$r-$i'),
                             flip: (markAt(r, i), r < guesses.length),
+                            // a blind row being revealed has no colours to
+                            // sound: it keeps the plain flips (see _startFlip)
+                            sounding: r == _flip.row
+                                ? !blind || won
+                                : blind && r < guesses.length && !over,
                             flipDelay: r == _flip.row
                                 ? Flips.delayOf(i, length)
                                 : Duration.zero,
@@ -2320,6 +2328,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     VoidCallback? onTap,
     (Mark?, bool)? flip,
     bool squished = false,
+    bool sounding = false,
     Duration flipDelay = Duration.zero,
     Duration flipDuration = Flips.tile,
   }) {
@@ -2349,6 +2358,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         delay: flipDelay,
         duration: flipDuration,
         epoch: _flip.epoch,
+        markOf: (v) => (v as (Mark?, bool)).$1,
+        sounding: sounding,
         builder: (context, v) => face((v as (Mark?, bool)).$1),
       ),
     );
@@ -2876,6 +2887,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                       )
                     : null,
               ),
+            if (widget.theirs == null && appState.stepOpen('achievements'))
+              ?tileUnlockSection(unlocked),
             if (_showSummary)
               _summary(c)
             else if (_shareButton() case final share?)

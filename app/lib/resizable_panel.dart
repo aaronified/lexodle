@@ -24,6 +24,13 @@ import 'l10n/tr.dart';
 /// takes the text back to the top, and then lowers the panel. It rises from the
 /// bottom when it first appears, with a hairline on top (square) and a shadow
 /// on the boards.
+/// Sent by something in a [ResizablePanel] that needs it at its tallest (the
+/// card of a new tile), until the player drags it.
+class PanelTall extends Notification {
+  const PanelTall(this.tall);
+  final bool tall;
+}
+
 class ResizablePanel extends StatefulWidget {
   const ResizablePanel({super.key, required this.header, required this.child});
 
@@ -78,7 +85,10 @@ class _ResizablePanelState extends State<ResizablePanel>
     super.dispose();
   }
 
-  double get _rest => min(ResizablePanel.restHeight(context), _max);
+  var _tall = false;
+
+  double get _rest =>
+      _tall ? _max : min(ResizablePanel.restHeight(context), _max);
 
   double get _current =>
       (_height ?? _rest).clamp(ResizablePanel.minHeight, _max).toDouble();
@@ -237,7 +247,13 @@ class _ResizablePanelState extends State<ResizablePanel>
                     padding: const EdgeInsets.symmetric(horizontal: pageMargin),
                     child: SizedBox(
                       width: double.infinity,
-                      child: widget.child,
+                      child: NotificationListener<PanelTall>(
+                        onNotification: (n) {
+                          setState(() => _tall = n.tall);
+                          return true;
+                        },
+                        child: widget.child,
+                      ),
                     ),
                   ),
                 ),

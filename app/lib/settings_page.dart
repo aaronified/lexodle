@@ -18,6 +18,11 @@ import 'precomputed_local.dart';
 import 'precomputed_section.dart';
 import 'reminders.dart' show Reminders;
 import 'routes.dart';
+import 'tiles/ids.dart';
+import 'tiles/look.dart';
+import 'tiles/reveal.dart';
+import 'tiles/supporter.dart';
+import 'tiles/unlock.dart';
 import 'settings_language.dart';
 import 'settings_popup.dart';
 import 'settings_squish.dart';
@@ -214,35 +219,77 @@ class _SettingsPageState extends State<SettingsPage> {
         tr.settingsVisionGreys,
       ),
     };
+    return _swiper(
+      c,
+      id: 'vision',
+      name: name,
+      sub: sub,
+      previous: tr.settingsVisionPrevious,
+      next: tr.settingsVisionNext,
+      step: _stepVision,
+      at: v.index,
+      count: ColourVision.values.length,
+      below: ExcludeSemantics(
+        child: Theme(
+          data: Theme.of(context).copyWith(colorScheme: colourBlindTiles(c, v)),
+          // narrower than the card on a very small phone
+          child: const FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              key: ValueKey('vision-preview'),
+              mainAxisSize: MainAxisSize.min,
+              spacing: 3,
+              children: [
+                MarkTile('a', mark: Mark.correct, size: 26),
+                MarkTile('f', mark: Mark.absent, size: 26),
+                MarkTile('t', mark: Mark.present, size: 26),
+                MarkTile('e', mark: Mark.absent, size: 26),
+                MarkTile('r', mark: Mark.absent, size: 26),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// A choice stepped through by arrows or a swipe, a dot for each.
+  Widget _swiper(
+    ColorScheme c, {
+    required String id,
+    required String name,
+    required String sub,
+    required String previous,
+    required String next,
+    required void Function(int by) step,
+    required int at,
+    required int count,
+    Widget? below,
+  }) {
     Widget arrow(String key, IconData icon, String tip, int by) => IconButton(
       key: ValueKey(key),
       tooltip: tip,
       icon: Icon(icon, color: c.onSurfaceVariant),
-      onPressed: () => _stepVision(by),
+      onPressed: () => step(by),
     );
     return GestureDetector(
-      key: const ValueKey('vision-swiper'),
+      key: ValueKey('$id-swiper'),
       behavior: HitTestBehavior.opaque,
       onHorizontalDragEnd: (d) {
         final v = d.primaryVelocity ?? 0;
-        if (v != 0) _stepVision(v < 0 ? 1 : -1);
+        if (v != 0) step(v < 0 ? 1 : -1);
       },
       child: Column(
         children: [
           Row(
             children: [
-              arrow(
-                'vision-previous',
-                Icons.chevron_left,
-                tr.settingsVisionPrevious,
-                -1,
-              ),
+              arrow('$id-previous', Icons.chevron_left, previous, -1),
               Expanded(
                 child: Column(
                   children: [
                     OneLine(
                       name,
-                      key: const ValueKey('vision-name'),
+                      key: ValueKey('$id-name'),
                       alignment: Alignment.center,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
@@ -257,12 +304,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
               ),
-              arrow(
-                'vision-next',
-                Icons.chevron_right,
-                tr.settingsVisionNext,
-                1,
-              ),
+              arrow('$id-next', Icons.chevron_right, next, 1),
             ],
           ),
           ExcludeSemantics(
@@ -272,43 +314,84 @@ class _SettingsPageState extends State<SettingsPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 6,
                 children: [
-                  for (final o in ColourVision.values)
+                  for (var i = 0; i < count; i++)
                     Container(
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: o == v ? c.primary : tonesOf(context).s3,
+                        color: i == at ? c.primary : tonesOf(context).s3,
                       ),
                     ),
                 ],
               ),
             ),
           ),
-          ExcludeSemantics(
-            child: Theme(
-              data: Theme.of(context)
-                  .copyWith(colorScheme: colourBlindTiles(c, v)),
-              // narrower than the card on a very small phone
-              child: const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  key: ValueKey('vision-preview'),
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 3,
-                  children: [
-                    MarkTile('a', mark: Mark.correct, size: 26),
-                    MarkTile('f', mark: Mark.absent, size: 26),
-                    MarkTile('t', mark: Mark.present, size: 26),
-                    MarkTile('e', mark: Mark.absent, size: 26),
-                    MarkTile('r', mark: Mark.absent, size: 26),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          ?below,
         ],
       ),
+    );
+  }
+
+  /// The app's font: free, and the whole app's.
+  Widget _font(ColorScheme c) {
+    final ids = tileFonts.keys.toList();
+    final at = ids.indexOf(
+      tileFonts.containsKey(appState.tileFont)
+          ? appState.tileFont
+          : defaultTileFont,
+    );
+    return _swiper(
+      c,
+      id: 'font',
+      name: tileFonts[ids[at]]!.name,
+      sub: tr.settingsTilesFontFree,
+      previous: tr.settingsTilesFontPrevious,
+      next: tr.settingsTilesFontNext,
+      step: (by) => appState.setTileFont(ids[(at + by) % ids.length]),
+      at: at,
+      count: ids.length,
+    );
+  }
+
+  /// The tiles row: the tile in use; in the Play version before the purchase,
+  /// the purchase.
+  GroupRow _tilesRow(ColorScheme c) {
+    if (playStore && !Supporter.owned) {
+      return _goRow(
+        'settings-row-tiles',
+        'lock',
+        tr.settingsTilesUnlock,
+        tr.settingsTilesUnlockSub,
+        () async {
+          if (!Supporter.canBuy) return _push(context, Routes.tiles);
+          if (await Supporter.buy() && mounted) await showTileReveal(context);
+        },
+      );
+    }
+    final look = tileLook;
+    return GroupRow(
+      key: const ValueKey('settings-row-tiles'),
+      leading: IgnorePointer(
+        child: ExcludeSemantics(
+          child: MarkTile('a', mark: Mark.correct, size: 40, look: look),
+        ),
+      ),
+      title: Text(tr.settingsTiles),
+      subtitle: OneLine(
+        [
+          look.style?.name ?? tileStyleNames[0],
+          if (look.texture != noTexture) look.texture,
+        ].join(' · '),
+      ),
+      trailing: newTiles().isEmpty
+          ? null
+          : Semantics(
+              key: const ValueKey('tiles-newdot'),
+              label: tr.settingsTilesSomethingNew,
+              child: CircleAvatar(radius: 4, backgroundColor: c.primary),
+            ),
+      onTap: () => _push(context, Routes.tiles),
     );
   }
 
@@ -338,6 +421,7 @@ class _SettingsPageState extends State<SettingsPage> {
       GroupedList(
         bare: true,
         rows: [
+          _tilesRow(c),
           _switchRow(
             'contrast',
             tr.settingsContrast,
@@ -348,6 +432,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ],
       ),
+      _field(c, 'text-size', tr.settingsTilesFont, _font(c)),
       _field(
         c,
         'text-size',

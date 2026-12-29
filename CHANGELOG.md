@@ -7,6 +7,19 @@ it to the version.
 
 ## Unreleased
 
+- tile styles, textures and letter fonts, unlocked by achievements
+  Settings, tiles (under appearance): 28 designs, 11 textures for the plain tile and 7 fonts,
+  each design with its own motion and sound. Each design and texture opens with one
+  achievement; plain and the fonts are free. In blind, taking a colour off now turns
+  the tile and sounds too.
+
+- Libron is the app's font now, with six others to choose in settings
+  A chosen font is the whole app's: tiles, keyboard and text. JetBrains Mono is
+  one of the choices and draws whatever a font lacks. A choice already made is kept.
+
+- a tile you just unlocked is offered at the end of the game
+  "use it" puts it on; otherwise the panel says how far the next one is.
+
 - blind: a tap now colours grey first, then yellow, then green
   Grey is the commonest colour, so it is one tap away. A further tap clears the
   tile.

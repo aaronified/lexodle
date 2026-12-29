@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'colour_vision.dart';
 
+/// The fixed colours of the tile art (lib/tiles/): the light and the shadow a
+/// style mixes into the theme's colours, the foil of a scratch card (in the
+/// dark and light themes) and the high contrast grey it looks for.
+const tileLight = Color(0xFFFFFFFF), tileShadow = Color(0xFF000000);
+const tileFoilDark = Color(0xFF77766A), tileFoilLight = Color(0xFFA9A89C);
+const tileContrastGrey = Color(0xFFEBEBEB);
+
 /// The tonal ramps of the app and the colour roles drawn from them.
 ///
 /// Each family (the olive grey, pink, green, yellow, red, blue) is a ramp of

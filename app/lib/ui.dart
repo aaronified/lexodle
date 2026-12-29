@@ -12,6 +12,10 @@ import 'logic.dart';
 import 'medal.dart';
 import 'motion.dart';
 import 'words.dart';
+import 'main.dart';
+import 'tiles/ids.dart' show monoFont;
+import 'tiles/look.dart';
+import 'tiles/view.dart';
 import 'tonal.dart';
 import 'l10n/tr.dart';
 
@@ -1013,7 +1017,12 @@ class MarkTile extends StatelessWidget {
     this.hint,
     this.bad = false,
     this.squished,
+    this.look,
   });
+
+  /// Drawn in this look and not the one in use (the previews of the tiles
+  /// page).
+  final TileLook? look;
   final String ch;
   final Mark? mark;
   final double size;
@@ -1060,9 +1069,17 @@ class MarkTile extends StatelessWidget {
   static const squishedHeight = 15.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: appState.tileLookChanges,
+    builder: (context, _, _) => _tile(context),
+  );
+
+  Widget _tile(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
+    // a squished strip is always the flat one
+    final look = this.look ?? tileLook;
+    final styled = !look.bare && squished != true;
     Color? fill;
     Color fg = c.onSurface;
     Color? border = ch.isEmpty ? tones.line : tones.faint;
@@ -1108,6 +1125,7 @@ class MarkTile extends StatelessWidget {
     final letter = Text(
       isBlank ? '_' : faceOf(ch),
       style: TextStyle(
+        fontFamily: look.font.family,
         fontSize: squished == true ? strip?.font ?? captionSize : size * .5,
         height: squished == true ? 1 : null,
         fontWeight: FontWeight.bold,
@@ -1125,8 +1143,11 @@ class MarkTile extends StatelessWidget {
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: fill,
-            border: border == null
+            color: styled ? null : fill,
+            // a design has its own edge: only what says something stays
+            border:
+                border == null ||
+                    (styled && !cursor && !bad && !locked && !missed)
                 ? null
                 : Border.all(color: border, width: borderWidth),
             borderRadius: BorderRadius.circular(
@@ -1156,13 +1177,23 @@ class MarkTile extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                lift == 0
-                    ? letter
-                    : Transform.translate(
-                        offset: Offset(0, -lift),
-                        child: letter,
-                      ),
-                ?sign,
+                if (styled)
+                  StyledTile(
+                    look: look,
+                    mark: mark,
+                    letter: isBlank ? '_' : faceOf(ch),
+                    size: size,
+                    ink: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
+                  )
+                else ...[
+                  lift == 0
+                      ? letter
+                      : Transform.translate(
+                          offset: Offset(0, -lift),
+                          child: letter,
+                        ),
+                  ?sign,
+                ],
                 if (wrong)
                   Positioned(
                     top: 4,
@@ -1273,6 +1304,16 @@ class _Squish extends StatelessWidget {
 /// The smallest text of the app: 13 (#342). Every caption, note and label under
 /// the normal text takes it; only a letter that scales with a tiny tile is less.
 const captionSize = 13.0;
+
+/// Figures of one width (a font without them, Merienda, ignores this).
+const tabularFigures = [FontFeature.tabularFigures()];
+
+/// The family for figures that change in place: [monoFont] when the theme's
+/// has no figures of one width, else null (the theme's own).
+String? steadyFamily(BuildContext context) =>
+    Theme.of(context).textTheme.bodyMedium?.fontFamily == 'TileMerienda'
+    ? monoFont
+    : null;
 
 /// Small tracked lowercase caption, the section label of the whole app.
 class Caption extends StatelessWidget {

@@ -11,6 +11,21 @@ void registerLicences() {
     yield LicenseEntryWithLineBreaks([
       'JetBrains Mono (font)',
     ], await text('assets/fonts/OFL.txt'));
+    for (final (name, file) in const [
+      ('Atkinson Hyperlegible Next', 'AtkinsonHyperlegibleNext'),
+      ('Libron', 'Libron'),
+      ('Merienda', 'Merienda'),
+      ('Nunito', 'Nunito'),
+      ('Bitter', 'Bitter'),
+      ('Fira Sans', 'FiraSans'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        '$name (font)',
+      ], await text('assets/tiles/fonts/$file-LICENSE.txt'));
+    }
+    yield LicenseEntryWithLineBreaks([
+      'Tile textures (CC0 and generated)',
+    ], await text('assets/tiles/textures/NOTICE.md'));
     yield LicenseEntryWithLineBreaks([
       'button-sounds (sounds)',
     ], await text('assets/sounds/LICENSE-button-sounds.txt'));
