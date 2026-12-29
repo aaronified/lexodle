@@ -13,6 +13,7 @@ import 'main.dart';
 import 'mode_wheel.dart';
 import 'modes.dart';
 import 'routes.dart';
+import 'today_done.dart';
 import 'today_prefs.dart';
 import 'tonal.dart';
 import 'language_picker.dart';
@@ -287,6 +288,16 @@ class TodayPage extends StatelessWidget {
                           ]),
                         ],
                       ),
+                      // all done: today's words, above the list
+                      if (next == null) ...[
+                        const SizedBox(height: 16),
+                        AllDoneCard(
+                          key: const ValueKey('today-done-card'),
+                          lang: lang,
+                          words: _todaysWords(lang, today, rows),
+                          nextIn: _untilNext(),
+                        ),
+                      ],
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -313,17 +324,6 @@ class TodayPage extends StatelessWidget {
                         ),
                       if (newPlayer) ..._skipCard(context, lang),
                       if (newPlayer) ..._cards(context, lang),
-                      // all done: the last row of the scrolled area
-                      if (next == null) ...[
-                        const SizedBox(height: 16),
-                        Center(
-                          child: Text(
-                            tr.homeAllDone(_untilNext()),
-                            key: const ValueKey('today-all-done'),
-                            style: TextStyle(fontSize: captionSize, color: dim),
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -350,6 +350,30 @@ class TodayPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The words of today's finished dailies, each with whether it was missed.
+  /// Only words: a place or an equation has no meaning to show.
+  static List<(String, bool)> _todaysWords(
+    String lang,
+    String today,
+    List<_Row> rows,
+  ) {
+    final out = <(String, bool)>[];
+    try {
+      for (final r in rows) {
+        if (r.mode == GameMode.themed || r.mode.isEquations) continue;
+        final g = dailyGamesOf(appState.history, lang, r.mode)[today];
+        if (g == null || !g.countsAsDaily) continue;
+        for (final w in g.answers) {
+          if (out.any((e) => e.$1 == w)) continue;
+          out.add((w, r.state == _State.lost));
+        }
+      }
+    } catch (e) {
+      appLog.w('today', 'could not list the words: ${e.runtimeType}');
+    }
+    return out;
   }
 
   /// A group of flat icon buttons on one tonal fill, with no edge.

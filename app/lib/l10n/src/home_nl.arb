@@ -471,5 +471,14 @@
   "homeAboutAppLabel": "de app",
   "homeAboutVersion": "versie",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "licenties"
+  "homeAboutLicencesLabel": "licenties",
+  "homeShelfToggle": "plank of raster",
+  "homeShelfWon": "{n, plural, one{{n} woord gewonnen} other{{n} woorden gewonnen}}",
+  "homeShelfWonIn": "{n, plural, one{{n} woord gewonnen in het {name}} other{{n} woorden gewonnen in het {name}}}",
+  "homeShelfUndated": "geen datum bewaard",
+  "homeOpenEntry": "lemma openen ›",
+  "homeStampNote": "de ring toont hoe de dag ging",
+  "homeStampHint": "hint gebruikt",
+  "homeAllDoneToday": "alles klaar voor vandaag",
+  "homeTodaysWords": "de woorden van vandaag · tik er een aan voor de betekenis"
 }

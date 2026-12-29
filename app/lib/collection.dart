@@ -70,7 +70,10 @@ class Collection {
 
 /// A collected word (or place) as a route argument: [lang] is empty for a place.
 class CollectedRef {
-  const CollectedRef(this.lang, this.word);
+  const CollectedRef(this.lang, this.word, {this.collected = true});
   final String lang;
   final String word;
+
+  /// False for a word looked at without having been won (a missed daily).
+  final bool collected;
 }

@@ -471,5 +471,14 @@
   "homeAboutAppLabel": "appen",
   "homeAboutVersion": "version",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "licenser"
+  "homeAboutLicencesLabel": "licenser",
+  "homeShelfToggle": "hylla eller rutnät",
+  "homeShelfWon": "{n, plural, one{{n} vunnet ord} other{{n} vunna ord}}",
+  "homeShelfWonIn": "{n, plural, one{{n} vunnet ord på {name}} other{{n} vunna ord på {name}}}",
+  "homeShelfUndated": "inget datum sparat",
+  "homeOpenEntry": "öppna uppslaget ›",
+  "homeStampNote": "ringen visar hur dagen gick",
+  "homeStampHint": "ledtråd använd",
+  "homeAllDoneToday": "allt klart för idag",
+  "homeTodaysWords": "dagens ord · tryck på ett för betydelsen"
 }

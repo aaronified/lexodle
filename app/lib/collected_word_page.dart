@@ -123,8 +123,10 @@ class _CollectedWordPageState extends State<CollectedWordPage> {
         // the hint follows the bookmark: once it is filled, a copy is kept
         ListenableBuilder(
           listenable: appState,
-          builder: (context, _) =>
-              Caption(collectedCaption(_saved(), _keptInfo())),
+          // nothing to say of a word that was missed and is not saved
+          builder: (context, _) => widget.ref.collected || _saved()
+              ? Caption(collectedCaption(_saved(), _keptInfo()))
+              : const SizedBox.shrink(),
         ),
         const SizedBox(height: 12),
         WordInfoView(word: widget.ref.word, language: language),

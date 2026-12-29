@@ -471,5 +471,14 @@
   "homeAboutAppLabel": "l’app",
   "homeAboutVersion": "versione",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "licenze"
+  "homeAboutLicencesLabel": "licenze",
+  "homeShelfToggle": "scaffale o griglia",
+  "homeShelfWon": "{n, plural, one{{n} parola vinta} other{{n} parole vinte}}",
+  "homeShelfWonIn": "{n, plural, one{{n} parola vinta in {name}} other{{n} parole vinte in {name}}}",
+  "homeShelfUndated": "data non salvata",
+  "homeOpenEntry": "apri la voce ›",
+  "homeStampNote": "l’anello mostra com’è andato il giorno",
+  "homeStampHint": "indizio usato",
+  "homeAllDoneToday": "per oggi è tutto fatto",
+  "homeTodaysWords": "le parole di oggi · toccane una per il significato"
 }

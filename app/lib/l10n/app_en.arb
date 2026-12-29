@@ -4679,6 +4679,32 @@
   "homeAboutVersion": "version",
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licences",
+  "homeShelfToggle": "shelf or grid",
+  "homeShelfWon": "{n, plural, one{{n} word won} other{{n} words won}}",
+  "@homeShelfWon": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeShelfWonIn": "{n, plural, one{{n} word won in {name}} other{{n} words won in {name}}}",
+  "@homeShelfWonIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeShelfUndated": "date not kept",
+  "homeOpenEntry": "open the entry ›",
+  "homeStampNote": "the ring shows how the day went",
+  "homeStampHint": "hint used",
+  "homeAllDoneToday": "all done for today",
+  "homeTodaysWords": "today’s words · tap one for its meaning",
   "learnCount": "{thing, select, equation{{count, plural, one{{n} equation} other{{n} equations}}} place{{count, plural, one{{n} place} other{{n} places}}} other{{count, plural, one{{n} word} other{{n} words}}}}",
   "@learnCount": {
     "placeholders": {
