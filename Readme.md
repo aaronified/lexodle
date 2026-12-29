@@ -374,6 +374,7 @@ deploy ([developing](https://github.com/aaronified/lexodle/wiki/Developing)); th
 ## Credits
 
 Words from [wordfreq](https://github.com/rspeer/wordfreq) filtered with Hunspell dictionaries;
-meanings, pronunciation, origins and synonyms from the [Wiktionary](https://www.wiktionary.org) of each language (CC BY-SA 4.0; saved copies too) and pronunciation recordings from Wikimedia Commons under their own licences; place names from [GeoNames](https://www.geonames.org/) (CC BY 4.0); JetBrains Mono; [Tabler](https://tabler.io/icons)
+meanings, pronunciation, origins and synonyms from the [Wiktionary](https://www.wiktionary.org) of each language (CC BY-SA 4.0; saved copies too) and pronunciation recordings from Wikimedia Commons under their own licences; place names from [GeoNames](https://www.geonames.org/) (CC BY 4.0); Libron, JetBrains Mono
+and the other fonts to choose from (SIL OFL 1.1); [Tabler](https://tabler.io/icons)
 icons; some sounds from [button-sounds](https://github.com/joshwcomeau/button-sounds) (MIT, Josh Comeau); [Twemoji](https://github.com/jdecked/twemoji) flags; the phone frames of the screenshots are made with [appscreen](https://github.com/yuzu-hub/appscreen) (MIT) and its 3D model of the Samsung Galaxy S25 Ultra by [mistJS](https://sketchfab.com/mistjs) on Sketchfab (CC BY 4.0). Licences are in
 [the wiki](https://github.com/aaronified/lexodle/wiki/Word-lists#credits-and-licences) and the code is under [LICENSE](LICENSE).

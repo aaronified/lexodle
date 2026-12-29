@@ -127,7 +127,11 @@ class FlipReveal extends StatefulWidget {
     this.epoch,
     this.markOf,
     this.sounding = false,
+    this.look,
   });
+
+  /// The look the tile under it is drawn in, when not the one in use.
+  final TileLook? look;
 
   /// For a letter tile: the colour in a [value]. The tile under it is then told
   /// of the change (see [TileScope]), so the chosen style can move with it.
@@ -183,7 +187,7 @@ class _FlipRevealState extends State<FlipReveal>
       final still = Flips.instant || MediaQuery.disableAnimationsOf(context);
       // with nothing turning a revealed row has one sound, the page's
       if (!quick && still) return;
-      final look = tileLook;
+      final look = widget.look ?? tileLook;
       if (!quick && look.bare) return;
       final name = look.sound(to, quick: quick);
       if (still || widget.delay <= Duration.zero) {
@@ -279,7 +283,8 @@ class _FlipRevealState extends State<FlipReveal>
             : 1 - Curves.easeOut.transform((t - .5) * 2);
         // a split flap does its own turning
         final turns =
-            widget.markOf == null || (tileLook.style?.turnsOver ?? true);
+            widget.markOf == null ||
+            ((widget.look ?? tileLook).style?.turnsOver ?? true);
         return _scope(
           t,
           Transform(

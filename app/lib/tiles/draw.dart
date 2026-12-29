@@ -7,9 +7,11 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../tonal.dart' show tileLight, tileShadow;
+
 Color mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
-Color lit(Color c, double t) => mix(c, const Color(0xFFFFFFFF), t);
-Color shade(Color c, double t) => mix(c, const Color(0xFF000000), t);
+Color lit(Color c, double t) => mix(c, tileLight, t);
+Color shade(Color c, double t) => mix(c, tileShadow, t);
 
 /// Moves a fill [f] away from the letter colour [i], so shading never costs
 /// contrast.

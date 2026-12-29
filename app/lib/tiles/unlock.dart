@@ -80,3 +80,91 @@ bool styleOpen(int number, {bool play = playStore}) =>
 bool textureOpen(String name, {bool play = playStore}) =>
     name == noTexture ||
     _open(textureUnlocks[name], grantedTextures.contains(name), play);
+
+/// A tile style or texture by its stored key: `s7`, `tdenim`.
+typedef TileItem = ({int? style, String? texture});
+
+TileItem tileItem(String key) => key.startsWith('s')
+    ? (style: int.parse(key.substring(1)), texture: null)
+    : (style: null, texture: key.substring(1));
+
+TileUnlock? unlockOf(String key) {
+  final i = tileItem(key);
+  return i.style != null ? styleUnlocks[i.style] : textureUnlocks[i.texture];
+}
+
+bool tileOpen(String key, {bool play = playStore}) {
+  final i = tileItem(key);
+  return i.style != null
+      ? styleOpen(i.style!, play: play)
+      : textureOpen(i.texture!, play: play);
+}
+
+String tileName(String key) {
+  final i = tileItem(key);
+  return i.style != null ? tileStyleNames[i.style!] : i.texture!;
+}
+
+/// Every style and texture that has to be opened.
+final lockableTiles = [
+  for (final n in styleUnlocks.keys) 's$n',
+  for (final t in textureUnlocks.keys) 't$t',
+];
+
+/// What is open and was not yet looked at.
+List<String> newTiles({bool play = playStore}) => [
+  for (final k in lockableTiles)
+    if (tileOpen(k, play: play) && !appState.tilesSeen.contains(k)) k,
+];
+
+/// Puts the tile [key] into use.
+void useTile(String key) {
+  final i = tileItem(key);
+  appState.setTileStyle(i.style ?? 0);
+  if (i.texture != null) appState.setTileTexture(i.texture!);
+  appState.markTilesSeen([key]);
+}
+
+/// What the count of an achievement's progress is a count of.
+const _units = {
+  'learn_streak': 'days',
+  'blind_streak': 'days',
+  'quartet_streak': 'days',
+  'daily_streak': 'days',
+  'lockdown_flawless': 'games',
+  'geography_win_streak': 'games',
+  'hint_free': 'dailies',
+  'dailies': 'dailies',
+  'daily_day': 'dailies',
+  'double_fire': 'fires',
+  'languages': 'languages',
+  'lengths': 'lengths',
+  'saved_words': 'words',
+  'collected': 'words',
+  'streak': 'wins',
+};
+
+/// How far [u] is, for one that counts up; null for the others.
+({int have, int need, String unit})? unlockProgress(TileUnlock u) {
+  final a = achievementById(u.$1);
+  if (a == null || !a.numbered) return null;
+  final need = a.targetAt(u.$2);
+  if (need <= 1) return null;
+  final have = (appState.ach[a.id]?.value ?? 0).toInt();
+  return (have: have.clamp(0, need), need: need, unit: _units[a.id] ?? 'other');
+}
+
+/// The locked tile nearest to opening, of those that have begun.
+String? nextTile({bool play = playStore}) {
+  String? best;
+  var ratio = 0.0;
+  for (final k in lockableTiles) {
+    if (tileOpen(k, play: play)) continue;
+    final p = unlockProgress(unlockOf(k)!);
+    if (p != null && p.have / p.need > ratio) {
+      best = k;
+      ratio = p.have / p.need;
+    }
+  }
+  return best;
+}

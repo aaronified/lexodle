@@ -11,9 +11,10 @@ Future<ByteData> _bytes(String path) async =>
 /// draws every glyph as a box (and measures text in boxes) unless it is given
 /// the fonts the app draws with.
 ///
-/// * JetBrains Mono, regular and bold: the app's one font (`assets/fonts`), which
-///   the check in `tools/check_glyphs.py` shows covers every character the app
-///   can draw, so no fallback font is ever needed;
+/// * Libron, the default font, and the other fonts a player can choose
+///   (`assets/tiles/fonts`);
+/// * JetBrains Mono, which every one of them falls back to and which the check
+///   in `tools/check_glyphs.py` shows covers every character the app can draw;
 /// * Material Icons, cut down to the few icons the app uses
 ///   (`test/fonts/MaterialIcons-Regular.otf`, Apache 2.0).
 ///
@@ -27,6 +28,19 @@ Future<void> loadAppFonts() async {
         ..addFont(_bytes('assets/fonts/JetBrainsMono-Regular.ttf'))
         ..addFont(_bytes('assets/fonts/JetBrainsMono-Bold.ttf')))
       .load();
+  for (final (family, file) in const [
+    ('TileLibron', 'Libron'),
+    ('TileAtkinson', 'AtkinsonHyperlegibleNext'),
+    ('TileMerienda', 'Merienda'),
+    ('TileNunito', 'Nunito'),
+    ('TileBitter', 'Bitter'),
+    ('TileFira', 'FiraSans'),
+  ]) {
+    await (FontLoader(family)
+          ..addFont(_bytes('assets/tiles/fonts/$file-Regular.ttf'))
+          ..addFont(_bytes('assets/tiles/fonts/$file-Bold.ttf')))
+        .load();
+  }
   await (FontLoader(
     'MaterialIcons',
   )..addFont(_bytes('test/fonts/MaterialIcons-Regular.otf'))).load();

@@ -293,6 +293,7 @@ class TimerPill extends StatelessWidget {
                     Text(
                       text,
                       style: TextStyle(
+                        fontFamily: steadyFamily(context),
                         fontSize: 13,
                         height: 1,
                         color: left != null && left <= 10000

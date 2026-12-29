@@ -48,11 +48,7 @@ class TilePalette {
   final ColorScheme scheme;
 
   /// The unassigned material: the page colour, a breath off it.
-  Color get blank => mix(
-    bg,
-    dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
-    dark ? .035 : .022,
-  );
+  Color get blank => mix(bg, dark ? tileLight : tileShadow, dark ? .035 : .022);
 }
 
 /// One face of one tile: coloured by [mark], or unassigned (null).
@@ -164,11 +160,10 @@ const _rough = {
   // with no colour to tell green from yellow, the grain must not bring their
   // greys together
   final mono =
-      f.palette.cb &&
-      f.palette.scheme.secondaryFixed == const Color(0xFFEBEBEB);
+      f.palette.cb && f.palette.scheme.secondaryFixed == tileContrastGrey;
   final top = mono ? .18 : .34;
-  final w = room(const Color(0xFFFFFFFF), top);
-  final b = room(const Color(0xFF000000), top);
+  final w = room(tileLight, top);
+  final b = room(tileShadow, top);
   return w >= b ? (0, max(.06, w), min(.14, b)) : (1, max(.06, b), min(.14, w));
 }
 
@@ -201,8 +196,8 @@ class TileCanvas {
       p.tx,
       p.pk,
       p.faint,
-      const Color(0xFF000000),
-      const Color(0xFFFFFFFF),
+      tileShadow,
+      tileLight,
     ].contains(c);
   }
 

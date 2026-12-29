@@ -22,6 +22,7 @@ import 'profile.dart';
 import 'puzzle.dart' show savedAnswerHash;
 import 'reminders.dart' show ReminderSettings;
 import 'tiles/ids.dart';
+import 'tiles/unlock.dart' show styleUnlocks, textureUnlocks;
 import 'today_prefs.dart';
 import 'learn_log.dart';
 import 'medal.dart';
@@ -3039,6 +3040,36 @@ class AppState extends ChangeNotifier {
     _tilesChanged();
   }
 
+  /// The styles and textures that were open when last looked at (`s7`,
+  /// `tdenim`): what is open and not here is new.
+  Set<String> tilesSeen = {};
+
+  void markTilesSeen(Iterable<String> keys) {
+    if (_addTiles(tilesSeen, 'tilesSeen', keys)) notifyListeners();
+  }
+
+  /// The styles and textures that need no end panel card any more: shown on
+  /// one, or earned before there were cards (those wait in settings).
+  Set<String> tilesAnnounced = {};
+
+  void markTilesAnnounced(Iterable<String> keys) =>
+      _addTiles(tilesAnnounced, 'tilesAnnounced', keys);
+
+  bool _addTiles(Set<String> set, String key, Iterable<String> keys) {
+    final before = set.length;
+    set.addAll(keys);
+    if (set.length == before) return false;
+    _saveSetting(key, () => _prefs?.setStringList(key, set.toList()));
+    return true;
+  }
+
+  Set<String> _earnedTiles() => {
+    for (final e in styleUnlocks.entries)
+      if (earnedAnywhere(e.value.$1, e.value.$2)) 's${e.key}',
+    for (final e in textureUnlocks.entries)
+      if (earnedAnywhere(e.value.$1, e.value.$2)) 't${e.key}',
+  };
+
   void setSupporter(bool owned) {
     supporter = owned;
     _saveSetting('supporter', () => _prefs?.setBool('supporter', owned));
@@ -5077,6 +5108,8 @@ class AppState extends ChangeNotifier {
           p.get('tileTexture'),
           p.get('tileFont'),
         );
+        final seen = p.get('tilesSeen');
+        tilesSeen = seen is List ? seen.whereType<String>().toSet() : {};
         supporter = p.getBool('supporter') ?? false;
         final hs = p.getInt('hearts');
         if (hs != null && lockdownHearts.any((h) => h.$2 == hs)) hearts = hs;
@@ -5220,6 +5253,15 @@ class AppState extends ChangeNotifier {
         }
       }
       _activateLex();
+      final told = p.get('tilesAnnounced');
+      tilesAnnounced = told is List ? told.whereType<String>().toSet() : {};
+      if (told is! List) {
+        tilesAnnounced = _earnedTiles();
+        _saveSetting(
+          'tilesAnnounced',
+          () => _prefs?.setStringList('tilesAnnounced', [...tilesAnnounced]),
+        );
+      }
       _readFirstRun(p);
       _startMyDailies();
       appLog.i(
@@ -5540,6 +5582,8 @@ class AppState extends ChangeNotifier {
     'tileStyle': tileStyle,
     'tileTexture': tileTexture,
     'tileFont': tileFont,
+    'tilesSeen': tilesSeen.toList()..sort(),
+    'tilesAnnounced': tilesAnnounced.toList()..sort(),
     'squishModes': [for (final m in squishModes) m.name],
     'langsLinked': langsLinked,
     'uiLang': uiLang ?? followPhone,
@@ -5764,6 +5808,14 @@ class AppState extends ChangeNotifier {
     }
     _activateLex(); // (a no-op when the backup brought its own lex)
     _saveAchievements();
+    if (settings['tilesSeen'] case final List l) {
+      markTilesSeen(l.whereType<String>());
+    }
+    // a backup from before the cards: what it has earned is not announced
+    markTilesAnnounced(switch (settings['tilesAnnounced']) {
+      final List l => l.whereType<String>(),
+      _ => _earnedTiles(),
+    });
     try {
       // the restored history may hold dailies: start the choice as load does
       if (!dailyIntroSeen &&

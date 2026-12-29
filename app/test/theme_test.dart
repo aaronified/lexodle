@@ -32,11 +32,15 @@ void main() {
           ]) {
             expect(
               style!.textStyle!.resolve({})!.fontFamily,
-              'JetBrainsMono',
+              'TileLibron',
               reason: '$name button, ${b.name}',
             );
           }
-          expect(t.textTheme.bodyMedium!.fontFamily, 'JetBrainsMono');
+          expect(t.textTheme.bodyMedium!.fontFamily, 'TileLibron');
+          expect(t.textTheme.bodyMedium!.fontFamilyFallback, ['JetBrainsMono']);
+          expect(t.textTheme.bodyMedium!.fontFeatures, const [
+            FontFeature.tabularFigures(),
+          ]);
         }
       },
     );
@@ -64,9 +68,9 @@ void main() {
         ),
       );
       expect(families, {
-        'filled': 'JetBrainsMono',
-        'outlined': 'JetBrainsMono',
-        'text': 'JetBrainsMono',
+        'filled': 'TileLibron',
+        'outlined': 'TileLibron',
+        'text': 'TileLibron',
       });
     });
   });

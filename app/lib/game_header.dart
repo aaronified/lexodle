@@ -51,7 +51,14 @@ Widget gameTitle(
   return Semantics(
     label: spokenTitle(language, mode, text, daily: daily),
     excludeSemantics: true,
-    child: row,
+    // no wider than the room that keeps it in the middle of the bar (a back
+    // button and the title's spacing on each side)
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width - 2 * (kToolbarHeight + 16),
+      ),
+      child: row,
+    ),
   );
 }
 

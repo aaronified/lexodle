@@ -15,6 +15,13 @@ import 'package:lexodle/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('a player who never chose a font gets Libron', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = AppState();
+    await s.load();
+    expect(s.tileFont, 'libron');
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
@@ -104,8 +111,14 @@ void main() {
     expect(b.settings.containsKey('supporter'), isFalse);
   });
 
-  test('a chosen font is the whole theme\'s, the app\'s own behind it', () {
-    final own = buildTheme(Brightness.dark).textTheme.bodyMedium!;
+  test('a chosen font is the whole theme\'s, JetBrains Mono behind it', () {
+    final libron = buildTheme(Brightness.dark).textTheme.bodyMedium!;
+    expect(libron.fontFamily, 'TileLibron');
+    expect(libron.fontFamilyFallback, ['JetBrainsMono']);
+    final own = buildTheme(
+      Brightness.dark,
+      font: 'JetBrainsMono',
+    ).textTheme.bodyMedium!;
     expect(own.fontFamily, 'JetBrainsMono');
     expect(own.fontFamilyFallback, isNull);
     final t = buildTheme(Brightness.dark, font: 'TileNunito');

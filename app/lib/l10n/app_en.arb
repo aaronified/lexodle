@@ -8519,13 +8519,11 @@
   "settingsSwitcher": "home screen switcher",
   "settingsSwitcherSub": "its languages",
   "settingsTiles": "tiles",
-  "settingsTilesSub": "style, texture and letter font",
-  "settingsTilesTry": "tap a tile to change its colour",
   "settingsTilesStyle": "style",
   "settingsTilesTexture": "texture",
   "settingsTilesNoTexture": "no texture",
   "settingsTilesOnlyPlain": "only with the plain style",
-  "settingsTilesFont": "letter font",
+  "settingsTilesFont": "font",
   "settingsTilesLocked": "locked",
   "settingsTilesBuyAtOnce": "one-time purchase: yours at once",
   "settingsTilesBuyThen": "one-time purchase, then: {how}",
@@ -8537,6 +8535,87 @@
       }
     }
   },
+  "settingsTilesFontFree": "free",
+  "settingsTilesFontPrevious": "previous font",
+  "settingsTilesFontNext": "next font",
+  "settingsTilesUnlock": "unlock tile styles",
+  "settingsTilesUnlockSub": "one-time purchase on google play",
+  "settingsTilesSomethingNew": "something new",
+  "settingsTilesTapPlay": "{name} · tap to play",
+  "@settingsTilesTapPlay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTilesStyles": "styles",
+  "settingsTilesTextures": "textures",
+  "settingsTilesWhy": "textures go on the plain style. pick plain to use one.",
+  "settingsTilesNew": "new",
+  "settingsTilesReplay": "tap the tiles to play them again",
+  "settingsTilesHowTo": "how to unlock · {name}",
+  "@settingsTilesHowTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTilesNotYet": "not yet",
+  "settingsTilesProgress": "{unit, select, days{{have} of {need} days} games{{have} of {need} games} dailies{{have} of {need} dailies} words{{have} of {need} words} wins{{have} of {need} wins} fires{{have} of {need} double fires} languages{{have} of {need} languages} lengths{{have} of {need} lengths} other{{have} of {need}}}",
+  "@settingsTilesProgress": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "have": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTilesClose": "close",
+  "settingsTilesNewStyle": "new style unlocked",
+  "settingsTilesNewTexture": "new texture unlocked",
+  "settingsTilesSwitches": "using it switches the style to plain",
+  "settingsTilesUse": "use it",
+  "settingsTilesLater": "later",
+  "settingsTilesInUse": "in use",
+  "settingsTilesWaiting": "waiting in settings · tiles",
+  "settingsTilesNextUnlock": "next tile unlock: {name} · {progress}",
+  "@settingsTilesNextUnlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTilesNewForYou": "{count} new for you",
+  "@settingsTilesNewForYou": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTilesPaidEarned": "{paid} with your purchase, {earned} from achievements you already earned. the rest unlock as you earn them.",
+  "@settingsTilesPaidEarned": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "earned": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTilesTapUse": "tap one to use it",
   "sharedClose": "close",
   "sharedExplain": "explain",
   "sharedPrevious": "previous",

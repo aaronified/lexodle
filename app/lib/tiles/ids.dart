@@ -21,11 +21,13 @@ const tileTextureNames = <String>[
   'walnut', 'leather', 'granite', 'marble', 'brushed metal',
 ];
 
-/// The letter fonts of the tiles by stored id: the font family (null is the
-/// app's own, JetBrains Mono), the name shown and the size it is drawn at (the
-/// whole app's text, see LexodleApp).
-const tileFonts = <String, ({String? family, String name, double scale})>{
-  'jetbrains': (family: null, name: 'JetBrains Mono', scale: 1),
+/// The family every other font falls back to for a glyph it lacks.
+const monoFont = 'JetBrainsMono';
+
+/// The fonts by stored id: the font family, the name shown and the size it is
+/// drawn at. A font is the whole app's: tiles, keys and text (see LexodleApp).
+const tileFonts = <String, ({String family, String name, double scale})>{
+  'jetbrains': (family: monoFont, name: 'JetBrains Mono', scale: 1),
   'atkinson': (
     family: 'TileAtkinson',
     name: 'Atkinson Hyperlegible Next',
@@ -38,4 +40,4 @@ const tileFonts = <String, ({String? family, String name, double scale})>{
   'fira': (family: 'TileFira', name: 'Fira Sans', scale: 1),
 };
 
-const defaultTileFont = 'jetbrains';
+const defaultTileFont = 'libron';

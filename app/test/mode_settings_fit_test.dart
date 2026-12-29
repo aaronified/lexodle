@@ -2,10 +2,8 @@
 // page is pumped as the app shows it (a sheet under the top bar, between
 // Android's status bar and gesture handle, in the app's own font) at 360x640
 // and 360x720, and its list has nothing to scroll.
-import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/mode_settings_page.dart';
@@ -16,17 +14,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/system_bars.dart';
 
-Future<ByteData> _bytes(String path) async =>
-    ByteData.view((await File(path).readAsBytes()).buffer);
+import 'support/fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await (FontLoader('JetBrainsMono')
-          ..addFont(_bytes('assets/fonts/JetBrainsMono-Regular.ttf'))
-          ..addFont(_bytes('assets/fonts/JetBrainsMono-Bold.ttf')))
-        .load();
+    await loadAppFonts();
     await WordBank.languages();
   });
 

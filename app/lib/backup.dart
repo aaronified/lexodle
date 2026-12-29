@@ -399,6 +399,13 @@ Map<String, Object> _settings(Object? raw) {
       out[key] = v;
     }
   }
+  for (final key in ['tilesSeen', 'tilesAnnounced']) {
+    final v = raw[key];
+    if (v != null) {
+      if (v is! List || v.any((e) => e is! String)) _bad(key);
+      out[key] = [for (final e in v) e as String];
+    }
+  }
   final squishModes = raw['squishModes'];
   if (squishModes != null) {
     final known = {for (final m in GameMode.values) m.name};

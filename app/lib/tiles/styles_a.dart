@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../tonal.dart' show tileLight;
 import 'style.dart';
 
 const stylesA = <TileStyle>[
@@ -634,11 +635,11 @@ class _Band extends CustomPainter {
       ..translate(x, 0)
       ..drawPath(
         svg('M-6 -10H20L-40 110H-66Z'),
-        Paint()..color = const Color(0xBFFFFFFF),
+        Paint()..color = tileLight.withAlpha(0xBF),
       )
       ..drawPath(
         svg('M27 -10H33L-27 110H-33Z'),
-        Paint()..color = const Color(0x66FFFFFF),
+        Paint()..color = tileLight.withAlpha(0x66),
       )
       ..restore();
   }
@@ -1136,7 +1137,7 @@ class _Glint extends CustomPainter {
       ..translate(x, 0)
       ..drawPath(
         svg('M-30 110L10 -10H28L-12 110Z'),
-        Paint()..color = const Color(0x8CFFFFFF),
+        Paint()..color = tileLight.withAlpha(0x8C),
       )
       ..restore();
   }

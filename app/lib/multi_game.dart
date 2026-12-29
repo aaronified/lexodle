@@ -55,6 +55,7 @@ import 'routes.dart';
 import 'today_page.dart' show nextDailyOf, openNextDaily;
 import 'store.dart';
 import 'tiles/look.dart';
+import 'tiles/reveal.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
@@ -2536,6 +2537,8 @@ class _MultiGamePageState extends State<MultiGamePage>
               saveable: appState.stepOpen('my words'),
             ),
           for (final section in [
+            if (widget.theirs == null && appState.stepOpen('achievements'))
+              ?tileUnlockSection(unlocked),
             if (_showSummary)
               _summary()
             else if (_shareButton() case final share?)

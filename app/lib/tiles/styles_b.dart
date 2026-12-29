@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../app_log.dart';
+import '../tonal.dart' show tileFoilDark, tileFoilLight, tileLight;
 import 'style.dart';
 import 'textures.dart';
 
@@ -452,8 +453,7 @@ class _ScratchCard extends TileStyle {
   TileLetter letter(TileFace f) =>
       TileLetter(markY: f.blank ? 82 : 80, patch: true);
 
-  Color _foil(TileFace f) =>
-      f.palette.dark ? const Color(0xFF77766A) : const Color(0xFFA9A89C);
+  Color _foil(TileFace f) => f.palette.dark ? tileFoilDark : tileFoilLight;
 
   @override
   void paint(TileCanvas t) {
@@ -474,7 +474,7 @@ class _ScratchCard extends TileStyle {
       if (shader == null) return;
       final canvas = t.canvas;
       canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, a));
-      final mask = Paint()..color = const Color(0xFFFFFFFF);
+      final mask = Paint()..color = tileLight;
       canvas.drawPath(middle, mask);
       for (final (path, w) in s.strokes) {
         canvas.drawPath(

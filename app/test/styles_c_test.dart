@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/colour_vision.dart';
 import 'package:lexodle/logic.dart';
@@ -14,11 +13,10 @@ import 'package:lexodle/tiles/styles_c.dart';
 import 'package:lexodle/tiles/textures.dart';
 import 'package:lexodle/tiles/view.dart';
 
+import 'support/fonts.dart';
+
 /// Set to a folder to write the sheets of the styles 20-28 there.
 const _out = String.fromEnvironment('SHEETS');
-
-Future<ByteData> _bytes(String path) async =>
-    ByteData.view((await File(path).readAsBytes()).buffer);
 
 const _faces = [
   (Mark.correct, 't'),
@@ -31,10 +29,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await (FontLoader('JetBrainsMono')
-          ..addFont(_bytes('assets/fonts/JetBrainsMono-Regular.ttf'))
-          ..addFont(_bytes('assets/fonts/JetBrainsMono-Bold.ttf')))
-        .load();
+    await loadAppFonts();
   });
 
   test('the styles are 20 to 28', () {

@@ -228,8 +228,11 @@ void main() {
     ]) {
       testWidgets('"$text", the back button and "rules" fit', (tester) async {
         final handle = tester.ensureSemantics();
-        await tester.binding.setSurfaceSize(const Size(360, 640));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
+        // the view, so that the screen's width is known to the title
+        tester.view
+          ..physicalSize = const Size(360, 640)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await tester.pumpWidget(
           MaterialApp(
             theme: buildTheme(Brightness.dark),

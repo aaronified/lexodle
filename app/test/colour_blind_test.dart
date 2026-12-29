@@ -284,7 +284,8 @@ void main() {
       // and the preview of the squished boards, two of two rows, has them now
       await tester.tap(find.byKey(const ValueKey('settings-row-squish')));
       await tester.pumpAndSettle();
-      expect(bar, findsNWidgets(1 + 4));
+      // (the tiles row's tile has one too)
+      expect(bar, findsNWidgets(1 + 4 + 1));
       expect(ring, findsNWidgets(1 + 4));
       expect(tester.takeException(), isNull);
     });

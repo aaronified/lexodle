@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'app_log.dart';
-import 'flip_reveal.dart';
 import 'l10n/tr.dart';
 import 'logic.dart' show Mark;
 import 'main.dart';
@@ -9,6 +7,7 @@ import 'page_sheet.dart';
 import 'tiles/ids.dart';
 import 'tiles/look.dart';
 import 'tiles/registry.dart';
+import 'tiles/reveal.dart';
 import 'tiles/supporter.dart';
 import 'tiles/unlock.dart';
 import 'tonal.dart';
@@ -16,9 +15,9 @@ import 'ui.dart';
 import 'ui_kit.dart';
 
 /// The tiles page, reached from settings: a row of tiles in the look in use,
-/// every style, the plain tile's textures and the letter fonts. What is locked
-/// says how it opens, on its card and in a toast. A choice applies and is saved
-/// as it is made.
+/// which plays when tapped, over a grid of the styles or the plain tile's
+/// textures, the open ones first. A locked one opens a sheet that says how to
+/// open it. A choice applies and is saved as it is made.
 class TilesPage extends StatefulWidget {
   const TilesPage({super.key, this.play = playStore});
 
@@ -30,98 +29,71 @@ class TilesPage extends StatefulWidget {
 }
 
 class _TilesPageState extends State<TilesPage> {
-  /// The colours of the preview's four tiles.
-  final _marks = <Mark?>[Mark.correct, Mark.present, Mark.absent, null];
-
-  /// The round a tap takes a tile, as in blind.
-  static Mark? _next(Mark? m) => switch (m) {
-    null => Mark.absent,
-    Mark.absent => Mark.present,
-    Mark.present => Mark.correct,
-    Mark.correct => null,
-  };
+  var _textures = false;
 
   /// The style that is drawn: a chosen one that is not open draws plain.
   int get _style =>
       styleOpen(appState.tileStyle, play: widget.play) ? appState.tileStyle : 0;
 
-  /// What a locked style or texture says about opening it. [named] adds the
-  /// achievement's name.
-  String _how(TileUnlock? u, bool granted, {bool named = false}) {
-    final buy = widget.play && !Supporter.owned;
-    if (buy && granted) return tr.settingsTilesBuyAtOnce;
-    var how = '';
-    try {
-      final a = u == null ? null : unlockAchievement(u);
-      if (a != null) {
-        how = named ? '${a.title}: ${a.description}' : a.description;
-      }
-    } catch (e) {
-      appLog.w('tiles', 'an unlock could not be named: ${e.runtimeType}');
-    }
-    return buy ? tr.settingsTilesBuyThen(how) : how;
+  String get _texture =>
+      _style == 0 && textureOpen(appState.tileTexture, play: widget.play)
+      ? appState.tileTexture
+      : noTexture;
+
+  /// What was new on the page has been seen once it is left.
+  @override
+  void dispose() {
+    final seen = newTiles(play: widget.play);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => appState.markTilesSeen(seen),
+    );
+    super.dispose();
   }
 
-  Widget _preview(ColorScheme c) => FlatCard(
-    children: [
-      Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          children: [
-            // narrower than the card on a very small phone
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  for (final (i, ch) in const ['t', 'i', 'l', 'e'].indexed)
-                    FlipReveal(
-                      value: _marks[i],
-                      markOf: (v) => v as Mark?,
-                      sounding: true,
-                      duration: Flips.quick,
-                      builder: (context, mark) => MarkTile(
-                        ch,
-                        key: ValueKey('tiles-preview-$i'),
-                        mark: mark as Mark?,
-                        size: 56,
-                        onTap: () =>
-                            setState(() => _marks[i] = _next(_marks[i])),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              tr.settingsTilesTry,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: captionSize,
-                color: c.onSurfaceVariant,
-              ),
-            ),
-          ],
+  Widget _preview(ColorScheme c) => TileBox(
+    child: Column(
+      spacing: 8,
+      children: [
+        PlayRow(
+          key: const ValueKey('tiles-preview'),
+          look: TileLook(tileLook.style, tileLook.texture, tileLook.font),
+          marks: const [Mark.absent, Mark.present, Mark.correct, null],
         ),
-      ),
-    ],
+        Text(
+          tr.settingsTilesTapPlay(
+            [
+              tileStyleNames[_style],
+              if (_texture != noTexture) _texture,
+            ].join(' · '),
+          ),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: captionSize, color: c.onSurfaceVariant),
+        ),
+      ],
+    ),
   );
 
-  /// A thing to choose: [chosen] has the accent's edge; a locked one has a
-  /// lock and [how] it opens, and a tap on it says so in a toast.
-  Widget _choice(
-    ColorScheme c, {
-    required Key key,
-    required String name,
-    required bool chosen,
-    required bool locked,
-    required VoidCallback onTap,
-    Widget? sample,
-    TextStyle? nameStyle,
-    String? how,
-    bool greyed = false,
-  }) {
+  /// One tile to choose: [key] is its stored key, null for no texture.
+  Widget _cell(ColorScheme c, String? key) {
+    final item = key == null ? null : tileItem(key);
+    final texture = key == null ? noTexture : item!.texture;
+    final style = item?.style;
+    final open = key == null || style == 0 || tileOpen(key, play: widget.play);
+    final name = texture == noTexture
+        ? tr.settingsTilesNoTexture
+        : style != null
+        ? tileStyleNames[style]
+        : texture!;
+    final chosen = style != null
+        ? _style == style
+        : _style == 0 && _texture == texture;
+    final isNew =
+        key != null && style != 0 && open && !appState.tilesSeen.contains(key);
+    final look = TileLook(
+      style == null ? null : tileStyles[style],
+      texture ?? noTexture,
+      tileLook.font,
+    );
     final shape = BorderRadius.circular(radiusFlat);
     return Semantics(
       button: true,
@@ -136,211 +108,231 @@ class _TilesPageState extends State<TilesPage> {
           ),
         ),
         child: InkWell(
-          key: key,
+          key: ValueKey(
+            style != null ? 'tiles-style-$style' : 'tiles-texture-$texture',
+          ),
           borderRadius: shape,
-          onTap: onTap,
-          child: Opacity(
-            opacity: greyed ? dimAlpha : 1,
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (sample != null) ...[sample, const SizedBox(height: 8)],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          name,
-                          style: const TextStyle(fontWeight: FontWeight.bold)
-                              .merge(nameStyle),
-                        ),
-                      ),
-                      if (locked)
-                        Semantics(
-                          label: tr.settingsTilesLocked,
-                          child: TablerIcon(
-                            'lock',
-                            size: 16,
-                            color: c.onSurfaceVariant,
+          onTap: () {
+            if (!open) {
+              showTileLock(context, key, play: widget.play);
+            } else if (style != null) {
+              appState.setTileStyle(style);
+              if (key != null && style != 0) appState.markTilesSeen([key]);
+            } else {
+              // a kept choice of a style that is not open gives way
+              appState.setTileStyle(0);
+              appState.setTileTexture(texture!);
+              if (key != null) appState.markTilesSeen([key]);
+            }
+          },
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 5,
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Opacity(
+                          opacity: open ? 1 : .35,
+                          child: IgnorePointer(
+                            child: ExcludeSemantics(
+                              child: MarkTile(
+                                'a',
+                                mark: Mark.correct,
+                                size: 56,
+                                look: look,
+                              ),
+                            ),
                           ),
                         ),
-                    ],
-                  ),
-                  if (how != null)
-                    Text(
-                      how,
-                      style: TextStyle(
-                        fontSize: captionSize,
-                        color: c.onSurfaceVariant,
+                        if (!open)
+                          Positioned(
+                            right: -5,
+                            bottom: -5,
+                            child: Semantics(
+                              label: tr.settingsTilesLocked,
+                              child: CircleAvatar(
+                                radius: 12,
+                                backgroundColor: tonesOf(context).s3,
+                                child: TablerIcon(
+                                  'lock',
+                                  size: 14,
+                                  color: c.onSurface,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: captionSize),
                       ),
                     ),
-                ],
+                    if (!open)
+                      Text(
+                        progressText(unlockOf(key)!),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: captionSize,
+                          color: c.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
+              if (isNew)
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: c.primary,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      tr.settingsTilesNew,
+                      style: TextStyle(
+                        fontSize: captionSize,
+                        color: c.onPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  /// Three tiles of [look], grey to green; taps go to the card.
-  Widget _sample(TileLook look) => IgnorePointer(
-    child: ExcludeSemantics(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 4,
-          children: [
-            MarkTile('a', mark: Mark.absent, size: 36, look: look),
-            MarkTile('b', mark: Mark.present, size: 36, look: look),
-            MarkTile('c', mark: Mark.correct, size: 36, look: look),
-          ],
+  /// The rows of the grid, the open ones first, built as they scroll into view.
+  List<Widget Function()> _grid(ColorScheme c, int per) {
+    final all = <String?>[
+      if (_textures) ...[
+        null,
+        for (final t in textureUnlocks.keys) 't$t',
+      ] else
+        for (var n = 0; n < tileStyleNames.length; n++) 's$n',
+    ];
+    bool open(String? k) =>
+        k == null || k == 's0' || tileOpen(k, play: widget.play);
+    final items = [...all.where(open), ...all.where((k) => !open(k))];
+    return [
+      for (var i = 0; i < items.length; i += per)
+        () => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                for (var j = i; j < i + per; j++)
+                  Expanded(
+                    child: j < items.length
+                        ? _cell(c, items[j])
+                        : const SizedBox(),
+                  ),
+              ],
+            ),
+          ),
         ),
-      ),
-    ),
-  );
-
-  Widget _styleCard(ColorScheme c, int n) {
-    final open = styleOpen(n, play: widget.play);
-    final u = styleUnlocks[n];
-    final granted = grantedStyles.contains(n);
-    return _choice(
-      c,
-      key: ValueKey('tiles-style-$n'),
-      name: tileStyleNames[n],
-      chosen: _style == n,
-      locked: !open,
-      sample: _sample(TileLook(tileStyles[n], noTexture, tileLook.font)),
-      how: open ? null : _how(u, granted),
-      onTap: () => open
-          ? appState.setTileStyle(n)
-          : showToast(context, _how(u, granted, named: true)),
-    );
+    ];
   }
-
-  Widget _textureCard(ColorScheme c, String name) {
-    final plain = _style == 0;
-    final open = textureOpen(name, play: widget.play);
-    final u = textureUnlocks[name];
-    final granted = grantedTextures.contains(name);
-    return _choice(
-      c,
-      key: ValueKey('tiles-texture-$name'),
-      name: name == noTexture ? tr.settingsTilesNoTexture : name,
-      chosen: plain && (open ? appState.tileTexture : noTexture) == name,
-      locked: !open,
-      greyed: !plain,
-      sample: _sample(TileLook(null, name, tileLook.font)),
-      how: open ? null : _how(u, granted),
-      onTap: () {
-        if (!open) {
-          showToast(context, _how(u, granted, named: true));
-        } else if (!plain) {
-          showToast(context, tr.settingsTilesOnlyPlain);
-        } else {
-          // a kept choice of a style that is not open gives way
-          appState.setTileStyle(0);
-          appState.setTileTexture(name);
-        }
-      },
-    );
-  }
-
-  Widget _fontCard(ColorScheme c, String id) {
-    final font = tileFonts[id]!;
-    return _choice(
-      c,
-      key: ValueKey('tiles-font-$id'),
-      // a font's own name, drawn in it
-      name: font.name,
-      nameStyle: TextStyle(fontFamily: font.family),
-      chosen:
-          (tileFonts.containsKey(appState.tileFont)
-              ? appState.tileFont
-              : defaultTileFont) ==
-          id,
-      locked: false,
-      onTap: () => appState.setTileFont(id),
-    );
-  }
-
-  /// Two cards on a line, both as high as the taller.
-  Widget _pair(Widget a, Widget? b) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Expanded(child: a),
-          Expanded(child: b ?? const SizedBox()),
-        ],
-      ),
-    ),
-  );
-
-  /// The rows of a grid of [items], built as they scroll into view.
-  List<Widget Function()> _grid<T>(List<T> items, Widget Function(T) card) => [
-    for (var i = 0; i < items.length; i += 2)
-      () => _pair(
-        card(items[i]),
-        i + 1 < items.length ? card(items[i + 1]) : null,
-      ),
-  ];
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    // at large text the preview scrolls with the grid, which has two columns
+    final big = largerText(context);
     return PageSheet(
       title: tr.settingsTiles,
       child: ListenableBuilder(
         listenable: appState,
         builder: (context, _) {
-          final rows = <Widget Function()>[
-            () => _preview(c),
+          // textures go on the plain style only
+          if (_style != 0) _textures = false;
+          final top = <Widget>[
+            _preview(c),
             if (widget.play && Supporter.canBuy)
-              () => Padding(
+              Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: FilledButton(
                   key: const ValueKey('tiles-buy'),
                   onPressed: () async {
-                    await Supporter.buy();
+                    if (await Supporter.buy() && context.mounted) {
+                      await showTileReveal(context);
+                    }
                     if (mounted) setState(() {});
                   },
                   child: Text(tr.settingsTilesBuy),
                 ),
               ),
-            () => SectionLabel(tr.settingsTilesStyle),
-            ..._grid([
-              for (var n = 0; n < tileStyleNames.length; n++) n,
-            ], (n) => _styleCard(c, n)),
-            () => SectionLabel(tr.settingsTilesTexture),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: SegmentTrack(
+                dimmed: _style == 0 ? null : 1,
+                items: [
+                  (
+                    tr.settingsTilesStyles,
+                    !_textures,
+                    () => setState(() => _textures = false),
+                    const ValueKey('tiles-tab-styles'),
+                  ),
+                  (
+                    tr.settingsTilesTextures,
+                    _textures,
+                    () => _style == 0
+                        ? setState(() => _textures = true)
+                        : showToast(context, tr.settingsTilesOnlyPlain),
+                    const ValueKey('tiles-tab-textures'),
+                  ),
+                ],
+              ),
+            ),
             if (_style != 0)
-              () => Padding(
+              Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  tr.settingsTilesOnlyPlain,
+                  tr.settingsTilesWhy,
                   style: TextStyle(
                     fontSize: captionSize,
                     color: c.onSurfaceVariant,
                   ),
                 ),
               ),
-            ..._grid(tileTextureNames, (t) => _textureCard(c, t)),
-            () => SectionLabel(tr.settingsTilesFont),
-            for (final id in tileFonts.keys)
-              () => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: _fontCard(c, id),
-              ),
           ];
-          return ListView.builder(
+          final rows = [
+            if (big)
+              for (final w in top) () => w,
+            ..._grid(c, big ? 2 : 3),
+          ];
+          final list = ListView.builder(
             key: const ValueKey('tiles-list'),
             padding: const EdgeInsets.fromLTRB(pageMargin, 0, pageMargin, 32),
             itemCount: rows.length,
             itemBuilder: (context, i) => rows[i](),
+          );
+          if (big) return list;
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: pageMargin),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: top,
+                ),
+              ),
+              Expanded(child: list),
+            ],
           );
         },
       ),

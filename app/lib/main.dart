@@ -25,7 +25,13 @@ import 'update_check.dart';
 import 'update_section.dart';
 import 'app_log.dart';
 import 'tonal.dart';
-import 'ui.dart' show captionSize, radiusContainer, radiusElement, radiusSheet;
+import 'ui.dart'
+    show
+        captionSize,
+        tabularFigures,
+        radiusContainer,
+        radiusElement,
+        radiusSheet;
 import 'wiktionary.dart' show Wiktionary;
 
 /// The look of the app: flat tonal surfaces on a generated tonal ramp (see
@@ -38,8 +44,27 @@ import 'wiktionary.dart' show Wiktionary;
 /// [AppTones]; nothing here is written as a colour.
 const _radius = BorderRadius.all(Radius.circular(radiusElement));
 
-/// The app's own font (assets/fonts), and what a chosen one falls back to.
-const _appFont = 'JetBrainsMono';
+/// [t] with figures of one width, so timers and scores do not jitter.
+TextTheme _tabular(TextTheme t) {
+  TextStyle? f(TextStyle? s) => s?.copyWith(fontFeatures: tabularFigures);
+  return t.copyWith(
+    displayLarge: f(t.displayLarge),
+    displayMedium: f(t.displayMedium),
+    displaySmall: f(t.displaySmall),
+    headlineLarge: f(t.headlineLarge),
+    headlineMedium: f(t.headlineMedium),
+    headlineSmall: f(t.headlineSmall),
+    titleLarge: f(t.titleLarge),
+    titleMedium: f(t.titleMedium),
+    titleSmall: f(t.titleSmall),
+    bodyLarge: f(t.bodyLarge),
+    bodyMedium: f(t.bodyMedium),
+    bodySmall: f(t.bodySmall),
+    labelLarge: f(t.labelLarge),
+    labelMedium: f(t.labelMedium),
+    labelSmall: f(t.labelSmall),
+  );
+}
 
 /// The theme for [b]; [black] is the dark one on true black (for OLED screens).
 ThemeData buildTheme(
@@ -47,11 +72,11 @@ ThemeData buildTheme(
   bool black = false,
   bool contrast = false,
   ColourVision vision = ColourVision.off,
-  // the family of the letter font chosen; null is the app's own
+  // the family of the font chosen; null is the default one
   String? font,
 }) {
-  final family = font ?? _appFont;
-  final fallback = font == null ? null : const [_appFont];
+  final family = font ?? tileFonts[defaultTileFont]!.family;
+  final fallback = family == monoFont ? null : const [monoFont];
   final ground = b == Brightness.light
       ? Ground.cream
       : (black ? Ground.black : Ground.night);
@@ -67,8 +92,9 @@ ThemeData buildTheme(
     fontWeight: FontWeight.bold,
     letterSpacing: 1,
     fontSize: 15,
+    fontFeatures: tabularFigures,
   );
-  return ThemeData(
+  final theme = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     extensions: [tones],
@@ -218,6 +244,10 @@ ThemeData buildTheme(
       linearTrackColor: tones.s3,
       linearMinHeight: 6,
     ),
+  );
+  return theme.copyWith(
+    textTheme: _tabular(theme.textTheme),
+    primaryTextTheme: _tabular(theme.primaryTextTheme),
   );
 }
 

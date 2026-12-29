@@ -33,6 +33,7 @@ class TileLetter {
     this.patch = false,
     this.tilt = 0,
   });
+
   /// Degrees the letter hangs about the tile's middle, with its body.
   final double tilt;
   final double y, size, markY;

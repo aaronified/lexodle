@@ -15,7 +15,7 @@ class TileLook {
 
   /// The texture of the plain tile ([noTexture] with a design).
   final String texture;
-  final ({String? family, String name, double scale}) font;
+  final ({String family, String name, double scale}) font;
 
   /// Plain with no texture: the tiles are drawn as they always were.
   bool get bare => style == null && texture == noTexture;

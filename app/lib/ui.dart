@@ -13,6 +13,7 @@ import 'medal.dart';
 import 'motion.dart';
 import 'words.dart';
 import 'main.dart';
+import 'tiles/ids.dart' show monoFont;
 import 'tiles/look.dart';
 import 'tiles/view.dart';
 import 'tonal.dart';
@@ -1303,6 +1304,16 @@ class _Squish extends StatelessWidget {
 /// The smallest text of the app: 13 (#342). Every caption, note and label under
 /// the normal text takes it; only a letter that scales with a tiny tile is less.
 const captionSize = 13.0;
+
+/// Figures of one width (a font without them, Merienda, ignores this).
+const tabularFigures = [FontFeature.tabularFigures()];
+
+/// The family for figures that change in place: [monoFont] when the theme's
+/// has no figures of one width, else null (the theme's own).
+String? steadyFamily(BuildContext context) =>
+    Theme.of(context).textTheme.bodyMedium?.fontFamily == 'TileMerienda'
+    ? monoFont
+    : null;
 
 /// Small tracked lowercase caption, the section label of the whole app.
 class Caption extends StatelessWidget {

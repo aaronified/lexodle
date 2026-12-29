@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_log.dart';
+import '../tonal.dart' show tileLight, tileShadow;
 import 'draw.dart';
 import 'face.dart';
 
@@ -78,7 +79,7 @@ void paintTextured(TileCanvas t, String name) {
   final spec = _textures[name];
   final base = f.blank ? p.blank : f.f;
   final shape = rrect(0, 0, 100, 100, 10 * f.u);
-  const white = Color(0xFFFFFFFF), black = Color(0xFF000000);
+  const white = tileLight, black = tileShadow;
   final (side, a, b) = f.blank
       ? (p.dark ? (0, .085, .2) : (1, .11, .3))
       : grain(f);

@@ -1,9 +1,12 @@
-"""Checks that the app's own font draws every character the app can show.
+"""Checks that the fallback font draws every character the app can show.
 
-A character the font lacks is drawn from a fallback font, which a web page has to
-fetch from a font server (and which a test draws as a box). So every letter of
-every word list, every language name and every character in the interface text
-must be in the bundled JetBrains Mono, regular and bold. Run from the app folder:
+The app is drawn in the font the player chose (Libron by default), and every one
+of them falls back to JetBrains Mono for a glyph it lacks. A character JetBrains
+Mono lacks as well is drawn from a font a web page has to fetch from a font
+server (and which a test draws as a box). So every letter of every word list,
+every language name and every character in the interface text must be in the
+bundled JetBrains Mono, regular and bold. What the default font leaves to the
+fallback is counted, not a failure. Run from the app folder:
 
     pip install fonttools
     python tools/check_glyphs.py
@@ -22,6 +25,7 @@ FONTS = [
     "assets/fonts/JetBrainsMono-Regular.ttf",
     "assets/fonts/JetBrainsMono-Bold.ttf",
 ]
+DEFAULT = "assets/tiles/fonts/Libron-Regular.ttf"
 
 
 def cmap(path):
@@ -69,14 +73,18 @@ def interface():
 def main():
     fonts = {p: cmap(p) for p in FONTS}
     bad = {}
+    default, left = cmap(DEFAULT), set()
     for source in (words(), names(), interface()):
         for where, chars in source:
             for c in chars:
+                if ord(c) not in default:
+                    left.add(c)
                 for p, have in fonts.items():
                     if ord(c) not in have:
                         bad.setdefault((c, p), set()).add(where)
+    print(f"{len(left)} characters fall back from the default font")
     if not bad:
-        print("every character is in the font (regular and bold)")
+        print("every character is in the fallback font (regular and bold)")
         return 0
     for (c, p), where in sorted(bad.items()):
         print(f"U+{ord(c):04X} {c!r} is not in {p}: {', '.join(sorted(where))}")

@@ -60,6 +60,7 @@ import 'sounds.dart';
 import 'spoken.dart';
 import 'swipe_clear.dart';
 import 'tiles/look.dart';
+import 'tiles/reveal.dart';
 import 'tonal.dart';
 import 'store.dart';
 import 'ui.dart';
@@ -2886,6 +2887,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                       )
                     : null,
               ),
+            if (widget.theirs == null && appState.stepOpen('achievements'))
+              ?tileUnlockSection(unlocked),
             if (_showSummary)
               _summary(c)
             else if (_shareButton() case final share?)
