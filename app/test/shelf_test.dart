@@ -177,6 +177,34 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('done-word-about')));
     await tester.pump();
     expect(find.text('open the entry ›'), findsOneWidget);
+
+    // a lost quartet: the word solved on it is not marked missed
+    appState.chooseDaily('en', GameMode.quartet, on: true);
+    appState.recordDaily(today, dailyMissed, mode: GameMode.quartet);
+    appState.history.add(
+      at: DateTime.now().millisecondsSinceEpoch,
+      lang: 'en',
+      mode: GameMode.quartet,
+      length: 5,
+      tries: 9,
+      pool: 100,
+      answers: ['stone', 'river'],
+      won: false,
+      daily: today,
+      guesses: const [GuessRow(game: 0, n: 0, word: 'stone')],
+    );
+    await show();
+    Color? ink(String w) => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(ValueKey('done-word-$w')),
+            matching: find.byType(Text),
+          ),
+        )
+        .style!
+        .color;
+    expect(ink('stone'), ink('about'));
+    expect(ink('river'), ink('crane'));
     expect(tester.takeException(), isNull);
   });
 }

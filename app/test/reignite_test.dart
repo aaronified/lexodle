@@ -133,6 +133,22 @@ void main() {
     expect(appState.lex.balance, 50);
   });
 
+  testWidgets('nothing is taken once the day has turned', (tester) async {
+    await ask(tester);
+    dailyClock = () => DateTime.utc(2026, 11, 14, 6);
+    await tester.tap(find.byKey(const ValueKey('reignite-yes')));
+    await tester.pumpAndSettle();
+    expect(appState.lex.balance, 150);
+    expect(appState.dailyLogOf('en')['2026-11-13'], isNull);
+  });
+
+  testWidgets('a second yes takes nothing more', (tester) async {
+    expect(appState.reignite('en', GameMode.classic), isTrue);
+    appState.lex.balance = 150;
+    expect(appState.reignite('en', GameMode.classic), isFalse);
+    expect(appState.lex.balance, 150);
+  });
+
   testWidgets('a tap outside the sheet turns it down', (tester) async {
     await ask(tester);
     await tester.tapAt(const Offset(10, 10));

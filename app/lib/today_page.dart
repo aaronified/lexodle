@@ -369,9 +369,13 @@ class TodayPage extends StatelessWidget {
         if (r.mode == GameMode.themed || r.mode.isEquations) continue;
         final g = dailyGamesOf(appState.history, lang, r.mode)[today];
         if (g == null || !g.countsAsDaily) continue;
+        // a lost quartet or relay still has the words that were solved
+        final guessed = {
+          for (final row in appState.history.guessesOf(g.id)) row.word,
+        };
         for (final w in g.answers) {
           if (out.any((e) => e.$1 == w)) continue;
-          out.add((w, r.state == _State.lost));
+          out.add((w, !g.won && !guessed.contains(w)));
         }
       }
     } catch (e) {

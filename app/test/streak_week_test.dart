@@ -91,6 +91,19 @@ void main() {
     expect(find.byKey(const ValueKey('sw-month-2026-11-01')), findsNothing);
   });
 
+  testWidgets('the month stamps a skipped day, with its legend', (
+    tester,
+  ) async {
+    appState.dailyLogOf('en')['2026-11-10'] = dailySkipped;
+    await show(tester);
+    await tester.tap(find.byKey(const ValueKey('sw-month-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('sw-stamp-2026-11-10')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sw-legend-skipped')), findsOneWidget);
+    expect(find.text('skipped'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the month opens and closes', (tester) async {
     await show(tester);
     await tester.tap(find.byKey(const ValueKey('sw-month-toggle')));

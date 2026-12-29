@@ -29,7 +29,9 @@ Future<void> maybeShowReignite(
       builder: (_) => _Reignite(mode: mode, offer: offer),
     );
     if (yes == true) {
-      appState.reignite(lang, mode);
+      // the day turned while the sheet was up: the missed days are not the
+      // ones asked about, so nothing is taken
+      if (date == dailyDate()) appState.reignite(lang, mode);
     } else {
       appState.declineReignite(lang, mode);
     }
