@@ -21,6 +21,7 @@ void main() {
     // tall: the home list builds lazily
     await tester.binding.setSurfaceSize(const Size(420, 1700));
     await appState.load();
+    appState.endNumbersOpen = true;
     appState.setup(lang: 'fr', length: 4, tries: 3);
     await tester.pumpWidget(const LexodleApp());
     await tester.pumpAndSettle();
@@ -39,6 +40,7 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(420, 1700));
     await appState.load();
+    appState.endNumbersOpen = true;
     appState.setup(lang: 'fr', length: 4, tries: 3);
     final bank = (await tester.runAsync(
       () async => WordBank.load(
@@ -87,6 +89,7 @@ void main() {
   testWidgets('a blank can be typed but not submitted', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 1700));
     await appState.load();
+    appState.endNumbersOpen = true;
     appState.setup(lang: 'fr', length: 4, tries: 3);
     final bank = (await tester.runAsync(
       () async => WordBank.load(
@@ -125,6 +128,7 @@ void main() {
   testWidgets('the left and right arrows move the cursor', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 1700));
     await appState.load();
+    appState.endNumbersOpen = true;
     appState.setup(lang: 'fr', length: 4, tries: 3);
     final bank = (await tester.runAsync(
       () async => WordBank.load(
@@ -189,6 +193,7 @@ void main() {
   testWidgets('lose a game, then review it step by step', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 1700));
     await appState.load();
+    appState.endNumbersOpen = true;
     // the review comes with every mode open
     appState.lex.veteran = true;
     appState.setup(lang: 'fr', length: 4, tries: 3);

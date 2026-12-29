@@ -47,6 +47,7 @@ void main() {
     Wiktionary.reset();
     await tester.binding.setSurfaceSize(const Size(420, 1700));
     await appState.load();
+    appState.endNumbersOpen = true;
     // every step is open, so the game over panel shows all it has
     appState.lex.veteran = true;
     appState.setup(lang: 'fr', length: 4, tries: 3, mode: GameMode.classic);

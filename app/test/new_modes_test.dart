@@ -175,6 +175,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
+      appState.endNumbersOpen = true;
       appState.lex.veteran = true; // every step is open
       appState.setup(lang: 'en', length: 5, mode: mode);
       await tester.pumpWidget(
@@ -276,7 +277,8 @@ void main() {
       final board = find.byType(GestureDetector).first;
       final firstTile = tester.getTopLeft(find.text('p').first);
       expect(height(), screen * .5);
-      final text = find.byKey(const ValueKey('measure-skill'));
+      // (anywhere in the panel: its text moves under the finger)
+      final text = panel;
       // the text up: the panel rises first, and stops at 75% of the screen
       await tester.drag(text, const Offset(0, -100));
       await tester.pump();

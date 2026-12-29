@@ -179,4 +179,69 @@ void main() {
       lessThan(8),
     );
   });
+
+  Future<void> pumpEnd(WidgetTester tester, double scale) => tester.pumpWidget(
+    MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: const Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                WordInfoView(
+                  word: 'about',
+                  language: _english,
+                  showWord: true,
+                  collapsible: true,
+                  trailing: SizedBox(width: 48, height: 48),
+                ),
+                Text('under it'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('the end panel entry: one meaning, then all, with no jump', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final gate = Completer<void>();
+    _fakeWiktionary(gate.future, _entry);
+    await pumpEnd(tester, 1);
+    await tester.pump();
+    final under = tester.getTopLeft(find.text('under it')).dy;
+
+    gate.complete();
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('word-first-meaning')), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsNothing);
+    expect(tester.getTopLeft(find.text('under it')).dy, closeTo(under, 4));
+
+    await tester.tap(find.text('more about this word'));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('word-first-meaning')), findsNothing);
+    expect(find.byType(OutlinedButton), findsOneWidget);
+    await tester.ensureVisible(find.text('less'));
+    await tester.pump();
+    await tester.tap(find.text('less'));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('word-first-meaning')), findsOneWidget);
+  });
+
+  testWidgets('the end panel entry fits huge text on a small screen', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    _fakeWiktionary(Future.value(), _entry);
+    await pumpEnd(tester, 3);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+  });
 }

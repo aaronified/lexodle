@@ -4488,6 +4488,19 @@ class AppState extends ChangeNotifier {
   /// player's own order (see today_prefs.dart). All three are kept.
   bool todayTiles = false;
 
+  /// Whether the end panel's plain line was left open to the numbers (#470).
+  bool endNumbersOpen = false;
+
+  void setEndNumbersOpen(bool open) {
+    if (endNumbersOpen == open) return;
+    endNumbersOpen = open;
+    try {
+      _w('endNumbersOpen', _prefs?.setBool('endNumbersOpen', open));
+    } catch (e) {
+      appLog.w('endpanel', 'could not keep the choice: ${e.runtimeType}');
+    }
+  }
+
   /// The range of the history chart, as the index of days (0), weeks (1) or
   /// months (2); kept so that it opens as the player left it.
   int historyRange = 1;
@@ -4547,6 +4560,7 @@ class AppState extends ChangeNotifier {
   void _readTodayView(SharedPreferences p) {
     try {
       todayTiles = p.getBool('todayTiles') ?? false;
+      endNumbersOpen = p.getBool('endNumbersOpen') ?? false;
       historyRange = (p.getInt('historyRange') ?? 1).clamp(0, 2);
       todaySort = TodaySort.fromIndex(p.getInt('todaySort'));
       final raw = p.getString('dailyOrder');

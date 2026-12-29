@@ -7,6 +7,13 @@ it to the version.
 
 ## Unreleased
 
+- the end of a game praises you, gives the word first, and one plain line
+  A line under the header praises a win by the tries it took, and takes a loss
+  gently. The word, its sound and first meaning stand above the numbers, with
+  "more about this word" for the whole entry. Skill, luck and risk are one plain
+  line now; a tap opens them, and it stays open next time. Quartet and relay
+  list their words above the numbers too.
+
 ## 0.18.7
 
 - wins hop and throw confetti, and the game has sounds
