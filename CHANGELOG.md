@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- Wiktionary lookups are turned away less often
+  The app now tells Wikimedia where to reach its makers, as their User-Agent
+  policy asks. Clients that do not are limited harder.
+
 - streak lex that does not fit is paid as the streak goes on
   When the balance is full (250 lex), what a daily or win streak level could not
   pay is kept, and paid by the next games that raise that streak, in full or in
