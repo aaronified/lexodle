@@ -248,10 +248,10 @@ class BlindPencil {
     }
   }
 
-  static const _cycle = <Mark?>[Mark.correct, Mark.present, Mark.absent, null];
+  static const _cycle = <Mark?>[Mark.absent, Mark.present, Mark.correct, null];
 
   /// A tap on tile [i] of [word], the guess of row [row]: the next colour of
-  /// green, yellow, grey, none, passing over a colour the row has no room for:
+  /// grey, yellow, green, none, passing over a colour the row has no room for:
   /// with the greens (or the yellows) its counts give already coloured, the
   /// tile does not go green (or yellow) to be red at once. So in `calls` with
   /// 1 green and 2 yellow, once c is green and a and the first l are yellow,

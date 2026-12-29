@@ -2109,7 +2109,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   }
 
   /// A tap on tile [i] of submitted guess [r] in a blind game. With the colour
-  /// logic off the tile takes the next colour of none, green, yellow, grey;
+  /// logic off the tile takes the next colour of none, grey, yellow, green;
   /// on, the next one that keeps the rules, and a toast says why one was
   /// passed over.
   /// The real colours of guess [r] of a blind game, tile by tile (what
@@ -2172,13 +2172,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     );
   }
 
-  /// The colour after [m] in the cycle a tap goes through: none, green,
-  /// yellow, grey, and round to none.
+  /// The colour after [m] in the cycle a tap goes through: none, grey (the
+  /// commonest), yellow, green, and round to none.
   static Mark? _nextNote(Mark? m) => switch (m) {
-    null => Mark.correct,
-    Mark.correct => Mark.present,
-    Mark.present => Mark.absent,
-    Mark.absent => null,
+    null => Mark.absent,
+    Mark.absent => Mark.present,
+    Mark.present => Mark.correct,
+    Mark.correct => null,
   };
 
   Widget _withTrailing(int r, double tile, Widget row) {
