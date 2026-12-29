@@ -1,36 +1,81 @@
 import 'dart:math';
 
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'motion.dart';
 import 'ui.dart' show yellowOf;
 
-/// One piece of confetti: where it starts, how it flies and what it looks like.
-typedef _Piece = ({
-  double wait,
-  Offset from,
-  Offset speed,
-  double width,
-  double height,
-  double angle,
-  double spin,
-  Color colour,
+/// A weight of paper: how hard it is pulled down, how much the air holds it,
+/// how hard it is thrown and how big it is cut. The package gives each piece a
+/// mass of its own, but the speed it ends up falling at depends only on pull
+/// and drag (about 60 * sqrt(pull / drag) px a second), so it is these that
+/// make one piece float and another drop.
+typedef _Paper = ({
+  double pull,
+  double drag,
+  double minForce,
+  double maxForce,
+  Size minSize,
+  Size maxSize,
 });
 
-/// Confetti over the whole screen, in the colours of the tiles. It is drawn on
-/// a layer that takes no touches and removes itself when the last piece has
-/// faded, so nothing waits for it. With nothing to move (see [Motion.off])
-/// there is none.
+// (sqrt(drag * maxForce) stays near 1: above that the package's lightest
+// pieces overshoot and shoot off)
+const _Paper _light = (
+  pull: .45,
+  drag: .1,
+  minForce: 4,
+  maxForce: 15,
+  minSize: Size(6, 5),
+  maxSize: Size(11, 9),
+);
+const _Paper _middle = (
+  pull: .8,
+  drag: .055,
+  minForce: 8,
+  maxForce: 27,
+  minSize: Size(8, 6),
+  maxSize: Size(15, 11),
+);
+const _Paper _heavy = (
+  pull: 1.4,
+  drag: .032,
+  minForce: 14,
+  maxForce: 44,
+  minSize: Size(10, 8),
+  maxSize: Size(17, 13),
+);
+const _papers = [_light, _middle, _heavy];
+
+/// One handful thrown from [at]: [aim] is the angle (0 is right, -pi/2 up), or
+/// null for every way.
+typedef _Handful = ({
+  Offset at,
+  double? aim,
+  _Paper paper,
+  int pieces,
+  double force,
+});
+
+/// Confetti over the whole screen, in the colours of the tiles, thrown by the
+/// confetti package. It is drawn on a layer that takes no touches and removes
+/// itself once it has faded, so nothing waits for it. With nothing to move
+/// (see [Motion.off]) there is none.
 class Confetti {
   const Confetti._();
 
-  /// Confetti falling from the top: a game won.
-  static void rain(BuildContext context) => _show(context, 110, null);
+  /// How long each stays on the screen.
+  static const rainLife = Duration(milliseconds: 4800);
+  static const burstLife = Duration(milliseconds: 1600);
+
+  /// Two cannons at the sides and a puff above: a game won.
+  static void rain(BuildContext context) => _show(context, 150, null);
 
   /// A small burst from [at], in global coordinates: a board solved, or an
   /// achievement.
-  static void burst(BuildContext context, Offset at, {int pieces = 26}) =>
+  static void burst(BuildContext context, Offset at, {int pieces = 30}) =>
       _show(context, pieces, at);
 
   static void _show(BuildContext context, int pieces, Offset? at) {
@@ -42,36 +87,32 @@ class Confetti {
       final colours = [c.secondary, yellowOf(c), c.primary, c.onSurface];
       // (mostly the tiles' green and yellow)
       final mix = [...colours, c.secondary, yellowOf(c)];
-      final width = MediaQuery.sizeOf(context).width;
+      final size = MediaQuery.sizeOf(context);
       final box = overlay.context.findRenderObject();
       final from = at == null || box is! RenderBox ? at : box.globalToLocal(at);
-      final rng = Random();
-      double r() => rng.nextDouble();
-      final list = <_Piece>[
-        for (var i = 0; i < pieces; i++)
-          () {
-            final a = r() * pi * 2, v = 70 + r() * 190;
-            return (
-              wait: from == null ? r() * .26 : 0.0,
-              from: from ?? Offset(r() * width, -12 - r() * 40),
-              speed: from == null
-                  ? Offset((r() - .5) * 110, 220 + r() * 330)
-                  : Offset(cos(a) * v, sin(a) * v - 90),
-              width: 5 + r() * 5,
-              height: 3 + r() * 4,
-              angle: r() * 6,
-              spin: (r() - .5) * 16,
-              colour: mix[i % mix.length],
-            );
-          }(),
-      ];
+      // the package moves its pieces by the frame: this keeps a fast screen
+      // throwing them as far as a 60 Hz one does
+      final rate = (View.of(context).display.refreshRate / 60).clamp(1.0, 2.0);
+      final handfuls = from == null
+          ? _cannons(size, pieces)
+          : [
+              for (final paper in _papers)
+                (
+                  at: from,
+                  aim: null,
+                  paper: paper,
+                  pieces: max(1, pieces ~/ _papers.length),
+                  force: .35,
+                ),
+            ];
       late final OverlayEntry entry;
       entry = OverlayEntry(
         builder: (_) => _ConfettiLayer(
           key: ValueKey(from == null ? 'confetti-rain' : 'confetti-burst'),
-          pieces: list,
-          life: from == null ? 1.5 : .7,
-          gravity: from == null ? 260 : 520,
+          handfuls: handfuls,
+          colours: mix,
+          rate: rate,
+          life: from == null ? rainLife : burstLife,
           onDone: () {
             try {
               entry.remove();
@@ -87,21 +128,78 @@ class Confetti {
       appLog.w('confetti', 'not shown: ${e.runtimeType}');
     }
   }
+
+  /// The win: from each side, low down, a fan of handfuls thrown up and
+  /// inwards, each at its own angle and weight (one handful of the package's
+  /// goes one way only), and light paper puffed out near the top.
+  static List<_Handful> _cannons(Size size, int pieces) {
+    final rng = Random();
+    double spread(double by) => (rng.nextDouble() - .5) * by;
+    const fan = 6;
+    final puff = pieces ~/ 5;
+    final each = (pieces - puff) ~/ (fan * 2);
+    return [
+      for (final left in [true, false])
+        for (var i = 0; i < fan; i++)
+          (
+            at: Offset(
+              left ? -4 : size.width + 4,
+              size.height * (.62 + spread(.16)),
+            ),
+            // from nearly straight up to well across
+            aim: () {
+              final up = -1.45 + i * .15 + spread(.2);
+              return left ? up : -pi - up;
+            }(),
+            paper: _papers[(i + (left ? 0 : 1)) % _papers.length],
+            pieces: each,
+            force: 1.0,
+          ),
+      for (final paper in [_light, _middle])
+        (
+          at: Offset(size.width * (.5 + spread(.3)), size.height * .24),
+          aim: null,
+          paper: paper,
+          pieces: puff ~/ 2,
+          force: .7,
+        ),
+    ];
+  }
+}
+
+/// A scrap of paper of [size], cut as a square-cornered piece, a thin strip, a
+/// disc or a triangle, around its middle (so it tumbles about itself).
+Path _scrap(Size size, Random rng) {
+  final w = size.width, h = size.height;
+  final middle = Rect.fromCenter(center: Offset.zero, width: w, height: h);
+  return switch (rng.nextInt(6)) {
+    0 => Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: h / 2)),
+    1 =>
+      Path()
+        ..moveTo(0, -h / 2)
+        ..lineTo(w / 2, h / 2)
+        ..lineTo(-w / 2, h / 2)
+        ..close(),
+    2 => Path()..addRect(Rect.fromLTWH(-w * .7, -h / 6, w * 1.4, h / 3)),
+    _ => Path()..addRect(middle),
+  };
 }
 
 class _ConfettiLayer extends StatefulWidget {
   const _ConfettiLayer({
     super.key,
-    required this.pieces,
+    required this.handfuls,
+    required this.colours,
+    required this.rate,
     required this.life,
-    required this.gravity,
     required this.onDone,
   });
-  final List<_Piece> pieces;
+  final List<_Handful> handfuls;
+  final List<Color> colours;
 
-  /// How long a piece flies, in seconds.
-  final double life;
-  final double gravity;
+  /// The screen's frames a second, over 60.
+  final double rate;
+  final Duration life;
   final VoidCallback onDone;
 
   @override
@@ -110,79 +208,86 @@ class _ConfettiLayer extends StatefulWidget {
 
 class _ConfettiLayerState extends State<_ConfettiLayer>
     with SingleTickerProviderStateMixin {
-  late final double _seconds =
-      widget.life + widget.pieces.fold(0.0, (m, p) => max(m, p.wait));
-
-  late final AnimationController _c = AnimationController(
+  // the package only lets go of a piece once it is off the screen, so how long
+  // the confetti lasts is kept here
+  late final AnimationController _life = AnimationController(
     vsync: this,
-    duration: Duration(milliseconds: (_seconds * 1000).ceil()),
+    duration: widget.life,
   );
+
+  late final Animation<double> _fade = _life.drive(
+    TweenSequence([
+      TweenSequenceItem(tween: ConstantTween(1.0), weight: 75),
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 25),
+    ]),
+  );
+
+  late final List<ConfettiController> _throws = [
+    for (final _ in widget.handfuls)
+      ConfettiController(duration: widget.life)..play(),
+  ];
 
   @override
   void initState() {
     super.initState();
-    _c.forward().whenComplete(() {
+    _life.forward().whenComplete(() {
       if (mounted) widget.onDone();
     });
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    try {
+      _life.dispose();
+      for (final t in _throws) {
+        t.dispose();
+      }
+    } catch (e) {
+      appLog.w('confetti', 'not disposed: ${e.runtimeType}');
+    }
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => Positioned.fill(
-    child: IgnorePointer(
-      child: RepaintBoundary(
-        child: CustomPaint(
-          painter: _ConfettiPainter(
-            _c,
-            _seconds,
-            widget.pieces,
-            widget.life,
-            widget.gravity,
+  Widget build(BuildContext context) {
+    final rng = Random();
+    final k = widget.rate;
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: FadeTransition(
+          opacity: _fade,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (final (i, h) in widget.handfuls.indexed)
+                Positioned(
+                  left: h.at.dx,
+                  top: h.at.dy,
+                  child: ConfettiWidget(
+                    confettiController: _throws[i],
+                    // thrown once, all together
+                    emissionFrequency: 0,
+                    numberOfParticles: h.pieces,
+                    blastDirectionality: h.aim == null
+                        ? BlastDirectionality.explosive
+                        : BlastDirectionality.directional,
+                    blastDirection: h.aim ?? 0,
+                    minBlastForce: h.paper.minForce * h.force * k * k,
+                    maxBlastForce: h.paper.maxForce * h.force * k * k,
+                    // (the package reads 0..1 as a pull of 0.1..5)
+                    gravity: (h.paper.pull * k - .1) / 4.9,
+                    particleDrag: h.paper.drag * k,
+                    minimumSize: h.paper.minSize,
+                    maximumSize: h.paper.maxSize,
+                    colors: widget.colours,
+                    createParticlePath: (size) => _scrap(size, rng),
+                    pauseEmissionOnLowFrameRate: false,
+                  ),
+                ),
+            ],
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _ConfettiPainter extends CustomPainter {
-  _ConfettiPainter(this.at, this.seconds, this.pieces, this.life, this.gravity)
-    : super(repaint: at);
-  final Animation<double> at;
-  final double seconds;
-  final List<_Piece> pieces;
-  final double life;
-  final double gravity;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint();
-    for (final p in pieces) {
-      final s = at.value * seconds - p.wait;
-      if (s < 0 || s >= life) continue;
-      final k = s / life;
-      paint.color = p.colour.withValues(alpha: k > .75 ? (1 - k) * 4 : 1);
-      canvas.save();
-      canvas.translate(
-        p.from.dx + p.speed.dx * s,
-        p.from.dy + p.speed.dy * s + gravity * s * s / 2,
-      );
-      canvas.rotate(p.angle + p.spin * s);
-      // it flutters: its height comes and goes
-      final h = p.height * cos(s * 7 + p.angle).abs() + 1;
-      canvas.drawRect(
-        Rect.fromLTWH(-p.width / 2, -p.height / 2, p.width, h),
-        paint,
-      );
-      canvas.restore();
-    }
+    );
   }
-
-  @override
-  bool shouldRepaint(_ConfettiPainter old) => old.pieces != pieces;
 }

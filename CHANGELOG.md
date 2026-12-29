@@ -8,7 +8,7 @@ it to the version.
 ## Unreleased
 
 - wins hop and throw confetti, and the game has sounds
-  Tiles click as they turn. A win hops the winning row and rains confetti, with
+  Tiles click as they turn. A win hops the winning row and throws confetti from both sides, with
   the end panel 0.65 s later (a tap brings it at once). A quartet or relay board
   solved bursts, an achievement pops a toast, and losing, a refused word and a
   hint have their own sounds. The one sound switch turns sounds off, the phone's
