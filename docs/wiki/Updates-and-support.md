@@ -45,6 +45,11 @@ needs Android 10 or later (no permission is asked). The web app has no such butt
 
 ## Support
 
+**No accessibility or gameplay feature will ever be behind a paywall. And there will never be any ads.**
+
+The GitHub version is free, customisation included. Only the Play Store app will charge, once, to
+unlock customisation (tile styles and textures).
+
 Lexodle is free and has no ads. The settings have a **support lexodle** sheet with a UPI ID
 (copy it), its QR code (scan it from any UPI app) and a button that opens a UPI app with the payee
 filled in; the amount is up to you. The app sends nothing: the code is drawn once by

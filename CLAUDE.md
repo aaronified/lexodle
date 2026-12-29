@@ -30,3 +30,9 @@
 ## Changing a word or equation pool
 
 The owner's rule: any change to a word pool or an equation pool applies from the next IST day after it ships (a pool change changes the dailies and the precomputed openings). Gate it with a date constant (see `dailyEquationZeroFrom` in `app/lib/daily.dart`) and keep the old pool for earlier dates, so past dailies, history reviews and replays do not change. The precompute run publishes the openings of both pools until that date.
+
+## Money
+
+- No accessibility or gameplay feature will ever be behind a paywall. And there will never be any ads.
+- Fonts are free everywhere. Only customisation (tile styles and textures) is paid, once, and only in the Play Store app. The GitHub version has no payment.
+- The first lines of the Play Store listing stay that promise (`fastlane/metadata/android/en-US/full_description.txt`).
