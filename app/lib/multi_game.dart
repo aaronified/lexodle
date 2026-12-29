@@ -54,6 +54,7 @@ import 'review_text.dart';
 import 'routes.dart';
 import 'today_page.dart' show nextDailyOf, openNextDaily;
 import 'store.dart';
+import 'tiles/look.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
@@ -672,7 +673,8 @@ class _MultiGamePageState extends State<MultiGamePage>
       onChange: () {
         if (!mounted) return;
         // (a tile has just shown its colour)
-        if (_flip.running) Sounds.tile();
+        // (a styled tile sounds for itself, see FlipReveal)
+        if (_flip.running && tileLook.bare) Sounds.tile();
         setState(() {
           if (!_flip.running) {
             _quadBefore = null;
@@ -1631,6 +1633,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                 bad: typing && _typedUnknown,
                 flipDelay: mine ? Flips.delayOf(k, length) : Duration.zero,
                 flipDuration: mine ? Flips.tile : Flips.quick,
+                sounding: mine,
               ),
             ),
           ],
@@ -1745,6 +1748,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     bool squished = false,
     HintKind? hint,
     bool bad = false,
+    bool sounding = false,
     VoidCallback? onTap,
     Duration flipDelay = Duration.zero,
     Duration flipDuration = Flips.tile,
@@ -1769,6 +1773,8 @@ class _MultiGamePageState extends State<MultiGamePage>
         delay: flipDelay,
         duration: flipDuration,
         epoch: _flip.epoch,
+        markOf: (v) => v as Mark?,
+        sounding: sounding,
         builder: (context, v) => face(v as Mark?),
       ),
     );

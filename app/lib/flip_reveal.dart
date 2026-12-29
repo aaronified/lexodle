@@ -4,6 +4,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
+import 'logic.dart';
+import 'sounds.dart';
+import 'tiles/look.dart';
+import 'tiles/view.dart';
 
 /// The flips of the boards (see [FlipReveal]) and how long they take. A row is
 /// turned in under half a second, and nothing waits for it: the next letters
@@ -121,7 +125,17 @@ class FlipReveal extends StatefulWidget {
     this.delay = Duration.zero,
     this.duration = Flips.tile,
     this.epoch,
+    this.markOf,
+    this.sounding = false,
   });
+
+  /// For a letter tile: the colour in a [value]. The tile under it is then told
+  /// of the change (see [TileScope]), so the chosen style can move with it.
+  final Mark? Function(Object? value)? markOf;
+
+  /// Whether a change of colour here is the player's to hear: a row being
+  /// revealed, or a colour given or taken off by hand.
+  final bool sounding;
 
   /// What is shown; a change of it is a flip.
   final Object? value;
@@ -152,6 +166,36 @@ class _FlipRevealState extends State<FlipReveal>
   var _delay = Duration.zero;
   var _duration = Flips.tile;
 
+  /// For what is random on a tile: it stays with this place.
+  final _seed = Random().nextInt(1 << 30);
+  Timer? _sound;
+
+  /// The sound of the change from [old] to the new value, as the tile starts to
+  /// turn. A reveal of the bare tile has the row's own sound (see the pages).
+  void _hear(Object? old) {
+    _sound?.cancel();
+    final markOf = widget.markOf;
+    if (markOf == null || !widget.sounding) return;
+    try {
+      final from = markOf(old), to = markOf(widget.value);
+      if (from == to) return;
+      final quick = widget.duration <= Flips.quick;
+      final still = Flips.instant || MediaQuery.disableAnimationsOf(context);
+      // with nothing turning a revealed row has one sound, the page's
+      if (!quick && still) return;
+      final look = tileLook;
+      if (!quick && look.bare) return;
+      final name = look.sound(to, quick: quick);
+      if (still || widget.delay <= Duration.zero) {
+        Sounds.tileChange(name);
+      } else {
+        _sound = Timer(widget.delay, () => Sounds.tileChange(name));
+      }
+    } catch (e) {
+      appLog.w('flip', 'a tile sound failed: ${e.runtimeType}');
+    }
+  }
+
   /// How far through the flip the tile is, 0 to 1, after its delay.
   double get _t {
     final total = _delay + _duration;
@@ -178,6 +222,7 @@ class _FlipRevealState extends State<FlipReveal>
       if (_running && old.epoch != widget.epoch) _snap();
       return;
     }
+    _hear(old.value);
     if (Flips.instant ||
         MediaQuery.disableAnimationsOf(context) ||
         widget.delay + widget.duration <= Duration.zero) {
@@ -196,13 +241,34 @@ class _FlipRevealState extends State<FlipReveal>
 
   @override
   void dispose() {
+    _sound?.cancel();
     _c.dispose();
     super.dispose();
   }
 
+  /// [child], told of the change at [t] when it is a letter tile. Always the
+  /// same tree, so the tile keeps its state as a flip starts and ends.
+  Widget _scope(double t, Widget child) {
+    final markOf = widget.markOf;
+    if (markOf == null) return child;
+    return TileScope(
+      from: markOf(_running ? _from : _to),
+      to: markOf(_to),
+      t: _running ? t : 1,
+      quick: _duration <= Flips.quick,
+      seed: _seed,
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (!_running) return widget.builder(context, _to);
+    if (!_running) {
+      return _scope(
+        1,
+        Builder(builder: (context) => widget.builder(context, _to)),
+      );
+    }
     return AnimatedBuilder(
       animation: _c,
       builder: (context, _) {
@@ -211,12 +277,18 @@ class _FlipRevealState extends State<FlipReveal>
         final turn = t < .5
             ? Curves.easeIn.transform(t * 2)
             : 1 - Curves.easeOut.transform((t - .5) * 2);
-        return Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, .0024)
-            ..rotateX(-turn * pi / 2),
-          child: widget.builder(context, face),
+        // a split flap does its own turning
+        final turns =
+            widget.markOf == null || (tileLook.style?.turnsOver ?? true);
+        return _scope(
+          t,
+          Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, .0024)
+              ..rotateX(turns ? -turn * pi / 2 : 0),
+            child: Builder(builder: (context) => widget.builder(context, face)),
+          ),
         );
       },
     );

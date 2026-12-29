@@ -88,5 +88,17 @@
   "settingsLangLedeApp": "menus et aide.",
   "settingsLangLedePuzzles": "les mots à deviner.",
   "settingsSwitcher": "sélecteur de l’accueil",
-  "settingsSwitcherSub": "ses langues"
+  "settingsSwitcherSub": "ses langues",
+  "settingsTiles": "tuiles",
+  "settingsTilesSub": "style, texture et police des lettres",
+  "settingsTilesTry": "touchez une tuile pour changer sa couleur",
+  "settingsTilesStyle": "style",
+  "settingsTilesTexture": "texture",
+  "settingsTilesNoTexture": "sans texture",
+  "settingsTilesOnlyPlain": "seulement avec le style simple",
+  "settingsTilesFont": "police des lettres",
+  "settingsTilesLocked": "verrouillé",
+  "settingsTilesBuyAtOnce": "achat unique : à vous tout de suite",
+  "settingsTilesBuyThen": "achat unique, puis : {how}",
+  "settingsTilesBuy": "acheter les styles de tuiles"
 }

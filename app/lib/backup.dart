@@ -18,6 +18,7 @@ import 'saved_words.dart';
 import 'reminders.dart' show ReminderSettings;
 import 'share_link.dart' show LinkGames;
 import 'store.dart';
+import 'tiles/ids.dart';
 
 /// The version of the backup file; a file from a later one is refused rather
 /// than half understood.
@@ -385,6 +386,18 @@ Map<String, Object> _settings(Object? raw) {
       _bad('colourVision');
     }
     out['colourVision'] = vision;
+  }
+  final tileStyle = integer('tileStyle', 0, tileStyleNames.length - 1);
+  if (tileStyle != null) out['tileStyle'] = tileStyle;
+  for (final (key, known) in [
+    ('tileTexture', tileTextureNames),
+    ('tileFont', tileFonts.keys),
+  ]) {
+    final v = raw[key];
+    if (v != null) {
+      if (v is! String || !known.contains(v)) _bad(key);
+      out[key] = v;
+    }
   }
   final squishModes = raw['squishModes'];
   if (squishModes != null) {

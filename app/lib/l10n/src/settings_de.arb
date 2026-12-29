@@ -88,5 +88,17 @@
   "settingsLangLedeApp": "menüs und hilfe.",
   "settingsLangLedePuzzles": "die wörter, die du rätst.",
   "settingsSwitcher": "startbildschirm-umschalter",
-  "settingsSwitcherSub": "seine sprachen"
+  "settingsSwitcherSub": "seine sprachen",
+  "settingsTiles": "kacheln",
+  "settingsTilesSub": "stil, textur und buchstabenschrift",
+  "settingsTilesTry": "tippe auf eine kachel, um die farbe zu ändern",
+  "settingsTilesStyle": "stil",
+  "settingsTilesTexture": "textur",
+  "settingsTilesNoTexture": "keine textur",
+  "settingsTilesOnlyPlain": "nur mit dem schlichten stil",
+  "settingsTilesFont": "buchstabenschrift",
+  "settingsTilesLocked": "gesperrt",
+  "settingsTilesBuyAtOnce": "einmaliger kauf: sofort deins",
+  "settingsTilesBuyThen": "einmaliger kauf, dann: {how}",
+  "settingsTilesBuy": "kachelstile kaufen"
 }

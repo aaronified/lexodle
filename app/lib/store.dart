@@ -21,6 +21,7 @@ import 'my_dailies.dart';
 import 'profile.dart';
 import 'puzzle.dart' show savedAnswerHash;
 import 'reminders.dart' show ReminderSettings;
+import 'tiles/ids.dart';
 import 'today_prefs.dart';
 import 'learn_log.dart';
 import 'medal.dart';
@@ -3005,6 +3006,66 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The look of the tiles (see lib/tiles/): the design by number (0 plain),
+  /// the plain tile's texture and the letter font. What is not open is kept but
+  /// not drawn. [tileLookChanges] ticks when the tiles must be redrawn.
+  int tileStyle = 0;
+  String tileTexture = noTexture;
+  String tileFont = defaultTileFont;
+  final tileLookChanges = ValueNotifier(0);
+
+  /// The Play version's one-time purchase (see lib/tiles/supporter.dart); not
+  /// part of a backup.
+  bool supporter = false;
+
+  void setTileStyle(int n) {
+    if (n < 0 || n >= tileStyleNames.length) return;
+    tileStyle = n;
+    _saveSetting('tileStyle', () => _prefs?.setInt('tileStyle', n));
+    _tilesChanged();
+  }
+
+  void setTileTexture(String name) {
+    if (!tileTextureNames.contains(name)) return;
+    tileTexture = name;
+    _saveSetting('tileTexture', () => _prefs?.setString('tileTexture', name));
+    _tilesChanged();
+  }
+
+  void setTileFont(String id) {
+    if (!tileFonts.containsKey(id)) return;
+    tileFont = id;
+    _saveSetting('tileFont', () => _prefs?.setString('tileFont', id));
+    _tilesChanged();
+  }
+
+  void setSupporter(bool owned) {
+    supporter = owned;
+    _saveSetting('supporter', () => _prefs?.setBool('supporter', owned));
+    _tilesChanged();
+  }
+
+  void _tilesChanged() {
+    tileLookChanges.value++;
+    notifyListeners();
+  }
+
+  /// The choices as read from preferences or a backup: what this version does
+  /// not know is left as it is.
+  void _setTileLook(Object? style, Object? texture, Object? font) {
+    if (style is int && style >= 0 && style < tileStyleNames.length) {
+      tileStyle = style;
+    }
+    if (tileTextureNames.contains(texture)) tileTexture = texture! as String;
+    if (tileFonts.containsKey(font)) tileFont = font! as String;
+    tileLookChanges.value++;
+  }
+
+  /// Whether level [level] of achievement [id] has been earned, in any language.
+  bool earnedAnywhere(String id, int level) =>
+      (_globalAch[id]?.times ?? 0) > level ||
+      _langAch.values.any((m) => (m[id]?.times ?? 0) > level);
+
   /// The hearts of an ordinary lockdown game: one of [lockdownHearts].
   int hearts = 5;
 
@@ -5011,6 +5072,12 @@ class AppState extends ChangeNotifier {
           squishModes.clear(); // the switch this replaced
         }
         sound = p.getBool('sound') ?? true;
+        _setTileLook(
+          p.get('tileStyle'),
+          p.get('tileTexture'),
+          p.get('tileFont'),
+        );
+        supporter = p.getBool('supporter') ?? false;
         final hs = p.getInt('hearts');
         if (hs != null && lockdownHearts.any((h) => h.$2 == hs)) hearts = hs;
         final bt = p.getInt('blindTries');
@@ -5470,6 +5537,9 @@ class AppState extends ChangeNotifier {
     'black': blackTheme,
     'colourBlind': colourBlind,
     'colourVision': colourVision.name,
+    'tileStyle': tileStyle,
+    'tileTexture': tileTexture,
+    'tileFont': tileFont,
     'squishModes': [for (final m in squishModes) m.name],
     'langsLinked': langsLinked,
     'uiLang': uiLang ?? followPhone,
@@ -5607,6 +5677,17 @@ class AppState extends ChangeNotifier {
     } else if (settings['colourBlind'] case final bool b) {
       colourVision = b ? ColourVision.deuteranopia : ColourVision.off;
     }
+    _setTileLook(
+      settings['tileStyle'],
+      settings['tileTexture'],
+      settings['tileFont'],
+    );
+    _saveSetting('tileStyle', () => _prefs?.setInt('tileStyle', tileStyle));
+    _saveSetting(
+      'tileTexture',
+      () => _prefs?.setString('tileTexture', tileTexture),
+    );
+    _saveSetting('tileFont', () => _prefs?.setString('tileFont', tileFont));
     if (settings['squishModes'] case final List l) {
       _setSquishNames(l);
       _saveSquish();

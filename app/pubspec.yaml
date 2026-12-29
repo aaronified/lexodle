@@ -48,9 +48,41 @@ flutter:
     - assets/donate/
     - assets/fonts/OFL.txt
     - assets/changelog.txt
+    - assets/tiles/textures/
+    - assets/tiles/fonts/
   fonts:
     - family: JetBrainsMono
       fonts:
         - asset: assets/fonts/JetBrainsMono-Regular.ttf
         - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700
+    - family: TileAtkinson
+      fonts:
+        - asset: assets/tiles/fonts/AtkinsonHyperlegibleNext-Regular.ttf
+        - asset: assets/tiles/fonts/AtkinsonHyperlegibleNext-Bold.ttf
+          weight: 700
+    - family: TileLibron
+      fonts:
+        - asset: assets/tiles/fonts/Libron-Regular.ttf
+        - asset: assets/tiles/fonts/Libron-Bold.ttf
+          weight: 700
+    - family: TileMerienda
+      fonts:
+        - asset: assets/tiles/fonts/Merienda-Regular.ttf
+        - asset: assets/tiles/fonts/Merienda-Bold.ttf
+          weight: 700
+    - family: TileNunito
+      fonts:
+        - asset: assets/tiles/fonts/Nunito-Regular.ttf
+        - asset: assets/tiles/fonts/Nunito-Bold.ttf
+          weight: 700
+    - family: TileBitter
+      fonts:
+        - asset: assets/tiles/fonts/Bitter-Regular.ttf
+        - asset: assets/tiles/fonts/Bitter-Bold.ttf
+          weight: 700
+    - family: TileFira
+      fonts:
+        - asset: assets/tiles/fonts/FiraSans-Regular.ttf
+        - asset: assets/tiles/fonts/FiraSans-Bold.ttf
           weight: 700

@@ -20,6 +20,7 @@ import 'reader_detect.dart';
 import 'reminders.dart';
 import 'shortcuts_overlay.dart';
 import 'store.dart';
+import 'tiles/ids.dart';
 import 'update_check.dart';
 import 'update_section.dart';
 import 'app_log.dart';
@@ -37,8 +38,8 @@ import 'wiktionary.dart' show Wiktionary;
 /// [AppTones]; nothing here is written as a colour.
 const _radius = BorderRadius.all(Radius.circular(radiusElement));
 
-/// The app's one font (assets/fonts).
-const _font = 'JetBrainsMono';
+/// The app's own font (assets/fonts), and what a chosen one falls back to.
+const _appFont = 'JetBrainsMono';
 
 /// The theme for [b]; [black] is the dark one on true black (for OLED screens).
 ThemeData buildTheme(
@@ -46,7 +47,11 @@ ThemeData buildTheme(
   bool black = false,
   bool contrast = false,
   ColourVision vision = ColourVision.off,
+  // the family of the letter font chosen; null is the app's own
+  String? font,
 }) {
+  final family = font ?? _appFont;
+  final fallback = font == null ? null : const [_appFont];
   final ground = b == Brightness.light
       ? Ground.cream
       : (black ? Ground.black : Ground.night);
@@ -56,8 +61,9 @@ ThemeData buildTheme(
   const container = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(radiusContainer)),
   );
-  const labelStyle = TextStyle(
-    fontFamily: _font,
+  final labelStyle = TextStyle(
+    fontFamily: family,
+    fontFamilyFallback: fallback,
     fontWeight: FontWeight.bold,
     letterSpacing: 1,
     fontSize: 15,
@@ -96,7 +102,8 @@ ThemeData buildTheme(
       elevation: 8,
       shape: container,
     ),
-    fontFamily: _font,
+    fontFamily: family,
+    fontFamilyFallback: fallback,
     // Material's own small text (12 and 11) is raised to the app's floor
     textTheme: const TextTheme(
       bodySmall: TextStyle(fontSize: captionSize),
@@ -110,7 +117,8 @@ ThemeData buildTheme(
       elevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        fontFamily: _font,
+        fontFamily: family,
+        fontFamilyFallback: fallback,
         fontWeight: FontWeight.bold,
         fontSize: 22,
         color: scheme.onSurface,
@@ -138,7 +146,11 @@ ThemeData buildTheme(
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         shape: shape,
-        textStyle: const TextStyle(fontFamily: _font, letterSpacing: 1),
+        textStyle: TextStyle(
+          fontFamily: family,
+          fontFamilyFallback: fallback,
+          letterSpacing: 1,
+        ),
       ),
     ),
     // a field is a tonal fill; focused, it gets the pink ring
@@ -361,44 +373,52 @@ class _LexodleAppState extends State<LexodleApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: appState,
-      builder: (context, _) => MaterialApp(
-        title: 'lexodle',
-        locale: uiLocale.value,
-        supportedLocales: [for (final code in enabledUiLangs) Locale(code)],
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        scaffoldMessengerKey: appMessengerKey,
-        navigatorKey: appNavigatorKey,
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(
-          Brightness.light,
-          contrast: appState.contrast,
-          vision: appState.colourVision,
-        ),
-        darkTheme: buildTheme(
-          Brightness.dark,
-          black: appState.blackTheme,
-          contrast: appState.contrast,
-          vision: appState.colourVision,
-        ),
-        themeMode: appState.themeMode,
-        initialRoute: widget.initialRoute,
-        // a mouse drags a list as a finger does
-        scrollBehavior: const AppScrollBehavior(),
-        navigatorObservers: widget.observers,
-        // up and down scroll whatever the mouse is over, on every screen
-        // and a press anywhere gives a short vibration on a phone
-        // and Alt held shows the shortcuts and gestures
-        builder: (context, child) => MediaQuery.withClampedTextScaling(
-          // the text size chosen in settings, on top of the device's
-          minScaleFactor: appState.textScale,
-          maxScaleFactor: appState.textScale,
-          child: ShortcutsOverlay(
-            child: TapHaptics(child: ArrowScroll(child: child!)),
+      builder: (context, _) {
+        final font =
+            tileFonts[appState.tileFont] ?? tileFonts[defaultTileFont]!;
+        // the size a font is drawn at, on top of the one chosen in settings
+        final textScale = appState.textScale * font.scale;
+        return MaterialApp(
+          title: 'lexodle',
+          locale: uiLocale.value,
+          supportedLocales: [for (final code in enabledUiLangs) Locale(code)],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          scaffoldMessengerKey: appMessengerKey,
+          navigatorKey: appNavigatorKey,
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(
+            Brightness.light,
+            contrast: appState.contrast,
+            vision: appState.colourVision,
+            font: font.family,
           ),
-        ),
-        onGenerateRoute: onGenerateRoute,
-        onGenerateInitialRoutes: onGenerateInitialRoutes,
-      ),
+          darkTheme: buildTheme(
+            Brightness.dark,
+            black: appState.blackTheme,
+            contrast: appState.contrast,
+            vision: appState.colourVision,
+            font: font.family,
+          ),
+          themeMode: appState.themeMode,
+          initialRoute: widget.initialRoute,
+          // a mouse drags a list as a finger does
+          scrollBehavior: const AppScrollBehavior(),
+          navigatorObservers: widget.observers,
+          // up and down scroll whatever the mouse is over, on every screen
+          // and a press anywhere gives a short vibration on a phone
+          // and Alt held shows the shortcuts and gestures
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            // the text size chosen in settings, on top of the device's
+            minScaleFactor: textScale,
+            maxScaleFactor: textScale,
+            child: ShortcutsOverlay(
+              child: TapHaptics(child: ArrowScroll(child: child!)),
+            ),
+          ),
+          onGenerateRoute: onGenerateRoute,
+          onGenerateInitialRoutes: onGenerateInitialRoutes,
+        );
+      },
     );
   }
 }

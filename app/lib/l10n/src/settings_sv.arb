@@ -88,5 +88,17 @@
   "settingsLangLedeApp": "menyer och hjälp.",
   "settingsLangLedePuzzles": "orden du gissar.",
   "settingsSwitcher": "växlaren på startsidan",
-  "settingsSwitcherSub": "dess språk"
+  "settingsSwitcherSub": "dess språk",
+  "settingsTiles": "brickor",
+  "settingsTilesSub": "stil, textur och bokstavstypsnitt",
+  "settingsTilesTry": "tryck på en bricka för att byta färg",
+  "settingsTilesStyle": "stil",
+  "settingsTilesTexture": "textur",
+  "settingsTilesNoTexture": "ingen textur",
+  "settingsTilesOnlyPlain": "endast med den enkla stilen",
+  "settingsTilesFont": "bokstavstypsnitt",
+  "settingsTilesLocked": "låst",
+  "settingsTilesBuyAtOnce": "engångsköp: ditt direkt",
+  "settingsTilesBuyThen": "engångsköp, sedan: {how}",
+  "settingsTilesBuy": "köp brickstilar"
 }

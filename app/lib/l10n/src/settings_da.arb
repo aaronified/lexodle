@@ -88,5 +88,17 @@
   "settingsLangLedeApp": "menuer og hjælp.",
   "settingsLangLedePuzzles": "ordene du gætter.",
   "settingsSwitcher": "skifteren på startskærmen",
-  "settingsSwitcherSub": "dens sprog"
+  "settingsSwitcherSub": "dens sprog",
+  "settingsTiles": "brikker",
+  "settingsTilesSub": "stil, tekstur og bogstavskrift",
+  "settingsTilesTry": "tryk på en brik for at skifte farve",
+  "settingsTilesStyle": "stil",
+  "settingsTilesTexture": "tekstur",
+  "settingsTilesNoTexture": "ingen tekstur",
+  "settingsTilesOnlyPlain": "kun med den enkle stil",
+  "settingsTilesFont": "bogstavskrift",
+  "settingsTilesLocked": "låst",
+  "settingsTilesBuyAtOnce": "engangskøb: dit med det samme",
+  "settingsTilesBuyThen": "engangskøb, derefter: {how}",
+  "settingsTilesBuy": "køb brikstile"
 }

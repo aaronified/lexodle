@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- tile styles, textures and letter fonts, unlocked by achievements
+  Settings, tiles (under appearance): 28 designs, 11 textures for the plain tile and 7 fonts,
+  each design with its own motion and sound. Each design and texture opens with one
+  achievement; plain and the fonts are free. In blind, taking a colour off now turns
+  the tile and sounds too.
+
 - blind: a tap now colours grey first, then yellow, then green
   Grey is the commonest colour, so it is one tap away. A further tap clears the
   tile.

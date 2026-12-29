@@ -88,5 +88,17 @@
   "settingsLangLedeApp": "menüler ve yardım.",
   "settingsLangLedePuzzles": "tahmin ettiğin sözcükler.",
   "settingsSwitcher": "ana ekran değiştiricisi",
-  "settingsSwitcherSub": "oradaki diller"
+  "settingsSwitcherSub": "oradaki diller",
+  "settingsTiles": "karolar",
+  "settingsTilesSub": "stil, doku ve harf yazı tipi",
+  "settingsTilesTry": "rengini değiştirmek için bir karoya dokun",
+  "settingsTilesStyle": "stil",
+  "settingsTilesTexture": "doku",
+  "settingsTilesNoTexture": "doku yok",
+  "settingsTilesOnlyPlain": "yalnızca sade stille",
+  "settingsTilesFont": "harf yazı tipi",
+  "settingsTilesLocked": "kilitli",
+  "settingsTilesBuyAtOnce": "tek seferlik satın alma: hemen senin",
+  "settingsTilesBuyThen": "tek seferlik satın alma, ardından: {how}",
+  "settingsTilesBuy": "karo stillerini satın al"
 }

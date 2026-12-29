@@ -169,5 +169,24 @@
   "settingsLangLedeApp": "menus and help.",
   "settingsLangLedePuzzles": "the words you guess.",
   "settingsSwitcher": "home screen switcher",
-  "settingsSwitcherSub": "its languages"
+  "settingsSwitcherSub": "its languages",
+  "settingsTiles": "tiles",
+  "settingsTilesSub": "style, texture and letter font",
+  "settingsTilesTry": "tap a tile to change its colour",
+  "settingsTilesStyle": "style",
+  "settingsTilesTexture": "texture",
+  "settingsTilesNoTexture": "no texture",
+  "settingsTilesOnlyPlain": "only with the plain style",
+  "settingsTilesFont": "letter font",
+  "settingsTilesLocked": "locked",
+  "settingsTilesBuyAtOnce": "one-time purchase: yours at once",
+  "settingsTilesBuyThen": "one-time purchase, then: {how}",
+  "settingsTilesBuy": "buy tile styles",
+  "@settingsTilesBuyThen": {
+    "placeholders": {
+      "how": {
+        "type": "String"
+      }
+    }
+  }
 }

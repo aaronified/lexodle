@@ -346,6 +346,13 @@ class _SettingsPageState extends State<SettingsPage> {
             appState.contrast,
             appState.setContrast,
           ),
+          _goRow(
+            'settings-row-tiles',
+            'layout-grid',
+            tr.settingsTiles,
+            tr.settingsTilesSub,
+            () => _push(context, Routes.tiles),
+          ),
         ],
       ),
       _field(

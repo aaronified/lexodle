@@ -39,6 +39,7 @@ import 'reminders_page.dart';
 import 'settings_page.dart';
 import 'share_link.dart';
 import 'solver_hub.dart';
+import 'tiles_page.dart';
 import 'ui.dart';
 import 'geography.dart';
 import 'modes.dart';
@@ -91,6 +92,7 @@ class Routes {
   static const about = '/about';
   static const words = '/words';
   static const reminders = '/reminders';
+  static const tiles = '/tiles';
 
   /// One saved word; it travels as the route's argument, so an address alone
   /// shows the list instead.
@@ -370,6 +372,8 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return sheet(const PlaystylePage());
     case Routes.reminders:
       return sheet(const RemindersPage());
+    case Routes.tiles:
+      return sheet(const TilesPage());
     case Routes.about:
       return sheet(const LicencesPage());
     case Routes.firstGame:
@@ -440,6 +444,7 @@ const _known = {
   Routes.about,
   Routes.words,
   Routes.reminders,
+  Routes.tiles,
 };
 
 /// Loads the word list of the saved language before building a screen that

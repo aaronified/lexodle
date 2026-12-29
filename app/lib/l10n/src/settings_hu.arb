@@ -88,5 +88,17 @@
   "settingsLangLedeApp": "menük és súgó.",
   "settingsLangLedePuzzles": "a kitalálandó szavak.",
   "settingsSwitcher": "kezdőképernyős váltó",
-  "settingsSwitcherSub": "a nyelvei"
+  "settingsSwitcherSub": "a nyelvei",
+  "settingsTiles": "csempék",
+  "settingsTilesSub": "stílus, textúra és betűtípus",
+  "settingsTilesTry": "koppints egy csempére a színváltáshoz",
+  "settingsTilesStyle": "stílus",
+  "settingsTilesTexture": "textúra",
+  "settingsTilesNoTexture": "nincs textúra",
+  "settingsTilesOnlyPlain": "csak az egyszerű stílussal",
+  "settingsTilesFont": "betűtípus",
+  "settingsTilesLocked": "zárolva",
+  "settingsTilesBuyAtOnce": "egyszeri vásárlás: azonnal a tiéd",
+  "settingsTilesBuyThen": "egyszeri vásárlás, utána: {how}",
+  "settingsTilesBuy": "csempestílusok megvétele"
 }

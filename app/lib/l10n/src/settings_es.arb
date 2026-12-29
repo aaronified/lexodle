@@ -88,5 +88,17 @@
   "settingsLangLedeApp": "menús y ayuda.",
   "settingsLangLedePuzzles": "las palabras que adivinas.",
   "settingsSwitcher": "selector del inicio",
-  "settingsSwitcherSub": "sus idiomas"
+  "settingsSwitcherSub": "sus idiomas",
+  "settingsTiles": "fichas",
+  "settingsTilesSub": "estilo, textura y fuente de las letras",
+  "settingsTilesTry": "toca una ficha para cambiar su color",
+  "settingsTilesStyle": "estilo",
+  "settingsTilesTexture": "textura",
+  "settingsTilesNoTexture": "sin textura",
+  "settingsTilesOnlyPlain": "solo con el estilo simple",
+  "settingsTilesFont": "fuente de las letras",
+  "settingsTilesLocked": "bloqueado",
+  "settingsTilesBuyAtOnce": "compra única: tuyo al momento",
+  "settingsTilesBuyThen": "compra única y luego: {how}",
+  "settingsTilesBuy": "comprar estilos de ficha"
 }
