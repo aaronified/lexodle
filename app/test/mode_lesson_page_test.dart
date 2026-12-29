@@ -232,8 +232,8 @@ void main() {
     );
     expect(example(), findsNothing);
 
-    // the h of house pencilled grey (green, yellow, grey): no dot yet
-    await tapTile(t, 1, 0, 3);
+    // the h of house pencilled grey (grey, yellow, green): no dot yet
+    await tapTile(t, 1, 0);
     expect(find.byKey(const ValueKey('seen-dot')), findsNothing);
     await typeWord(t, 'ghost');
     await enter(t);
@@ -247,20 +247,22 @@ void main() {
     final grey = t.widget<MarkTile>(example());
     expect((grey.ch, grey.mark, grey.seen), ('h', null, Mark.absent));
 
-    // the s of house: green, then yellow, each dot explained when it shows
-    await tapTile(t, 1, 3);
+    // the s of house: yellow, then green, each dot explained when it shows.
+    // the taps go grey, yellow, green, so the yellow is explained on the way
+    // to the green, and the green is the third colour: it carries the note
+    await tapTile(t, 1, 3, 2);
     expect(
       coach(t),
-      'a right-place dot: s is marked in the right place elsewhere on this '
+      'a wrong-place dot: s is marked in the wrong place elsewhere on this '
       'board, in guess 2.',
     );
     await tapTile(t, 1, 3);
     expect(
       coach(t),
-      'a wrong-place dot: s is marked in the wrong place elsewhere on this '
+      'a right-place dot: s is marked in the right place elsewhere on this '
       'board, in guess 2. grey, wrong place or right place: as marked there.',
     );
-    expect(t.widget<MarkTile>(example()).seen, Mark.present);
+    expect(t.widget<MarkTile>(example()).seen, Mark.correct);
   });
 
   testWidgets('blind: the settled dot is named white in the dark theme', (

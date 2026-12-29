@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- blind: a tap now colours grey first, then yellow, then green
+  Grey is the commonest colour, so it is one tap away. A further tap clears the
+  tile.
+
 - the end of a game praises you, gives the word first, and one plain line
   A line under the header praises a win by the tries it took, and takes a loss
   gently. The word, its sound and first meaning stand above the numbers, with

@@ -29,34 +29,33 @@ List<bool> dots(BlindPencil p, BlindFacts f, int r) => [
 ];
 
 void main() {
-  test('a tap cycles green, yellow, grey, none, when the counts have room', () {
+  test('a tap cycles grey, yellow, green, none, when the counts have room', () {
     final p = BlindPencil(5);
     final f = BlindLogic.settle([const BlindRow('abcde', 1, 1)]);
     expect(p.tap(f, 'abcde', 0, 0), isNull);
-    expect(p.shown(f, 'abcde', 0, 0), Mark.correct);
+    expect(p.shown(f, 'abcde', 0, 0), Mark.absent);
     tap(p, f, 0, 0);
     expect(p.shown(f, 'abcde', 0, 0), Mark.present);
     tap(p, f, 0, 0);
-    expect(p.shown(f, 'abcde', 0, 0), Mark.absent);
+    expect(p.shown(f, 'abcde', 0, 0), Mark.correct);
     tap(p, f, 0, 0);
     expect(p.shown(f, 'abcde', 0, 0), isNull);
   });
 
   test('a tap passes over a colour the counts have no room for', () {
     final p = BlindPencil(5);
-    // one green and no yellow: after the green, the next tile cannot be
-    // green or yellow, so it goes straight to grey
+    // one green and no yellow: a tile goes grey first, then the next tap
+    // passes over yellow (no room) and green (the one green is taken)
     final f = BlindLogic.settle([const BlindRow('abcde', 1, 0)]);
-    tap(p, f, 0, 0);
+    tap(p, f, 0, 0, 2);
     expect(p.shown(f, 'abcde', 0, 0), Mark.correct);
     tap(p, f, 0, 1);
     expect(p.shown(f, 'abcde', 0, 1), Mark.absent);
     tap(p, f, 0, 1);
     expect(p.shown(f, 'abcde', 0, 1), isNull);
-    // the green itself: its own colour does not count against it, and yellow
-    // is passed over (no yellow in the counts)
+    // the green itself: a tap clears it, nothing is passed over
     tap(p, f, 0, 0);
-    expect(p.shown(f, 'abcde', 0, 0), Mark.absent);
+    expect(p.shown(f, 'abcde', 0, 0), isNull);
   });
 
   test('a letter twice: with the counts met, the other copy goes to grey', () {
@@ -65,20 +64,20 @@ void main() {
     final rows = [const BlindRow('calls', 1, 2)];
     final f = BlindLogic.settle(rows);
     final p = BlindPencil(5);
-    tap(p, f, 0, 0); // c: green
-    tap(p, f, 0, 1, 2); // a: green is full, so yellow, then grey... first tap
-    // the first tap on a passes the full green and lands on yellow
-    p.clearRow('calls', 0);
-    tap(p, f, 0, 0);
-    tap(p, f, 0, 1);
-    tap(p, f, 0, 2);
+    // grey, yellow, green: three taps make c green
+    tap(p, f, 0, 0, 3);
+    tap(p, f, 0, 1, 2); // a: grey, then yellow
+    tap(p, f, 0, 2, 2); // the first l: grey, then yellow
     expect(p.shown(f, 'calls', 0, 0), Mark.correct);
     expect(p.shown(f, 'calls', 0, 1), Mark.present);
     expect(p.shown(f, 'calls', 0, 2), Mark.present);
-    // the second l: greens and yellows are full, so the first tap is grey
+    // the second l: the counts are full of yellow, so the first tap is grey,
+    // and the next one, with no room for yellow or green, clears it
     tap(p, f, 0, 3);
     expect(p.shown(f, 'calls', 0, 3), Mark.absent);
     expect(p.wrong(f, 0, 3), isFalse);
+    tap(p, f, 0, 3);
+    expect(p.shown(f, 'calls', 0, 3), isNull);
   });
 
   test('a colour past the counts can be pencilled: it gets a red dot', () {
@@ -167,7 +166,7 @@ void main() {
   test('more greens than the counts say is dotted at once', () {
     final f = BlindLogic.settle([const BlindRow('chits', 1, 2)]);
     final p = BlindPencil(5);
-    tap(p, f, 0, 2);
+    tap(p, f, 0, 2, 3); // grey, yellow, green
     expect(dots(p, f, 0), everyElement(isFalse));
     put(p, f, 0, 3, Mark.correct);
     expect(dots(p, f, 0), [false, false, true, true, false]);
@@ -195,9 +194,9 @@ void main() {
       const BlindRow('chart', 1, 0),
     ]);
     final p = BlindPencil(5);
-    tap(p, f, 0, 2);
+    tap(p, f, 0, 2, 3); // grey, yellow, green
     expect(p.wrong(f, 0, 2), isFalse);
-    tap(p, f, 1, 2);
+    tap(p, f, 1, 2, 2); // no yellow in the counts: grey, then green
     expect(p.wrong(f, 0, 2), isTrue);
     expect(p.wrong(f, 1, 2), isTrue);
     // nothing else is dotted
@@ -254,7 +253,7 @@ void main() {
   test('the pencil is saved and restored', () {
     final f = BlindLogic.settle([const BlindRow('abcde', 1, 0)]);
     final p = BlindPencil(5);
-    tap(p, f, 0, 0);
+    tap(p, f, 0, 0, 2); // grey, then green
     final q = BlindPencil(5)..restore(p.toJson());
     expect(q.shown(f, 'abcde', 0, 0), Mark.correct);
   });
@@ -269,7 +268,7 @@ void main() {
       final f = BlindLogic.settle([tares, const BlindRow('ozeeq', 0, 2)]);
       expect(f.tile(1, 3), isNull);
       final p = BlindPencil(5);
-      tap(p, f, 0, 3);
+      tap(p, f, 0, 3, 2); // grey, then yellow
       expect(p.shown(f, 'tares', 0, 3), Mark.present);
       expect(BlindPencil.keyOf('ozeeq', 1, 3), 'e#1');
       expect(p.shown(f, 'ozeeq', 1, 3), isNull);
@@ -287,18 +286,18 @@ void main() {
         const BlindRow('eject', 1, 1),
       ]);
       final p = BlindPencil(5);
-      tap(p, f, 0, 0);
+      tap(p, f, 0, 0, 3); // grey, yellow, green
       expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
       // the same letter at the same place, in the other rows: left alone
       expect(p.shown(f, 'ether', 1, 0), isNull);
       expect(p.shown(f, 'eject', 2, 0), isNull);
       // and a tap on one of them moves only that one
-      tap(p, f, 1, 0);
+      tap(p, f, 1, 0, 3);
       expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
       expect(p.shown(f, 'ether', 1, 0), Mark.correct);
       tap(p, f, 1, 0);
       expect(p.shown(f, 'eagle', 0, 0), Mark.correct);
-      expect(p.shown(f, 'ether', 1, 0), Mark.present);
+      expect(p.shown(f, 'ether', 1, 0), isNull);
     });
 
     test('colours that cannot be true together are told by red dots', () {
@@ -320,11 +319,9 @@ void main() {
     test('a save of the colours comes back, and an older one is read', () {
       final f = BlindLogic.settle([const BlindRow('eagle', 1, 1)]);
       final p = BlindPencil(5);
-      tap(p, f, 0, 0);
-      tap(p, f, 0, 0);
-      tap(p, f, 0, 0);
-      tap(p, f, 0, 0);
+      tap(p, f, 0, 0, 3); // grey, yellow, green
       final q = BlindPencil(5)..restore(p.toJson());
+      expect(q.shown(f, 'eagle', 0, 0), Mark.correct);
       expect(q.shown(f, 'eagle', 0, 0), p.shown(f, 'eagle', 0, 0));
       // an older save kept green by letter and place
       final old = BlindPencil(5)
@@ -334,15 +331,15 @@ void main() {
           },
         });
       expect(old.shown(f, 'eagle', 0, 0), Mark.correct);
-      // a tap replaces it, and the tile stays as the player left it
+      // a tap replaces it: green is the last colour before none
       tap(old, f, 0, 0);
-      expect(old.shown(f, 'eagle', 0, 0), Mark.present);
+      expect(old.shown(f, 'eagle', 0, 0), isNull);
     });
 
     test('green on one copy and grey on the other fit the counts', () {
       final f = BlindLogic.settle([elden]);
       final p = BlindPencil(5);
-      tap(p, f, 0, 0);
+      tap(p, f, 0, 0, 2); // grey, then green (no yellow in the counts)
       tap(p, f, 0, 3, 3);
       expect(p.shown(f, 'elden', 0, 0), Mark.correct);
       expect(p.shown(f, 'elden', 0, 3), Mark.absent);
@@ -355,7 +352,7 @@ void main() {
     test('a yellow on the second copy is dotted: the guess has no yellow', () {
       final f = BlindLogic.settle([elden]);
       final p = BlindPencil(5);
-      tap(p, f, 0, 0);
+      tap(p, f, 0, 0, 2); // grey, then green
       put(p, f, 0, 3, Mark.present);
       expect(p.shown(f, 'elden', 0, 3), Mark.present);
       // the yellow cannot be; the green can
@@ -365,13 +362,13 @@ void main() {
     test('a grey copy does not grey the letter on the keyboard', () {
       final f = BlindLogic.settle([elden]);
       final p = BlindPencil(5);
-      tap(p, f, 0, 0);
+      tap(p, f, 0, 0, 2); // grey, then green
       tap(p, f, 0, 3, 3);
       expect(p.shown(f, 'elden', 0, 3), Mark.absent);
       expect(p.keyboard(f)['e'], Mark.correct);
       // a lone grey copy (nothing else known of e) leaves the key alone
       final q = BlindPencil(5);
-      tap(q, f, 0, 3, 3);
+      tap(q, f, 0, 3);
       expect(q.keyboard(f)['e'], isNull);
       // and the other copy is not coloured by it
       expect(q.shown(f, 'elden', 0, 0), isNull);
@@ -443,14 +440,14 @@ void main() {
       expect(p.own('speed', 2, 3), Mark.present);
       expect(p.own('speed', 2, 2), isNull);
       expect(p.own('eagle', 1, 1), Mark.correct);
-      // a tap on one copy moves that copy alone
+      // a tap on one copy moves that copy alone: grey, on to yellow
       tap(p, f, 0, 1);
-      expect(p.own('geese', 0, 1), isNull);
+      expect(p.own('geese', 0, 1), Mark.present);
       expect(p.own('geese', 0, 2), Mark.absent);
       expect(p.own('geese', 0, 4), Mark.absent);
       // and it is saved and read back the same
       final q = BlindPencil(5)..restore(p.toJson());
-      expect(q.own('geese', 0, 1), isNull);
+      expect(q.own('geese', 0, 1), Mark.present);
       expect(q.own('geese', 0, 2), Mark.absent);
       expect(q.own('eagle', 1, 0), Mark.correct);
     });

@@ -346,8 +346,8 @@ void main() {
         final tile = tester.getSize(find.byKey(const ValueKey('tile-0-0')));
         expect(tester.getSize(find.byKey(const ValueKey('count-0-g'))), tile);
         expect(tester.getSize(find.byKey(const ValueKey('count-0-y'))), tile);
-        // a tap on a letter of a submitted guess cycles its colour: green,
-        // yellow, grey, none
+        // a tap on a letter of a submitted guess cycles its colour: grey,
+        // yellow, green, none
         final scheme = Theme.of(tester.element(find.byType(GamePage)))
             .colorScheme;
         Color? fill() {
@@ -368,7 +368,7 @@ void main() {
 
         expect(fill(), isNull);
         // crane has one green and no yellow: the cycle passes the yellow by
-        for (final mark in [Mark.correct, Mark.absent]) {
+        for (final mark in [Mark.absent, Mark.correct]) {
           await tester.tap(find.byKey(const ValueKey('tile-0-2')));
           await tester.pump();
           expect(fill(), markColors(scheme, mark).$1, reason: '$mark');
@@ -385,11 +385,13 @@ void main() {
         );
         await tester.pump();
         expect(fill(), isNull);
-        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+        // none, then grey, green, and none again
         await tester.tap(find.byKey(const ValueKey('tile-0-2')));
         await tester.pump();
         expect(fill(), markColors(scheme, Mark.absent).$1);
-        // grey, then it clears
+        await tester.tap(find.byKey(const ValueKey('tile-0-2')));
+        await tester.pump();
+        expect(fill(), markColors(scheme, Mark.correct).$1);
         await tester.tap(find.byKey(const ValueKey('tile-0-2')));
         await tester.pump();
         expect(fill(), isNull);
@@ -423,8 +425,11 @@ void main() {
           of: find.byKey(ValueKey('tile-$r-$i')),
           matching: find.byKey(ValueKey('$kind-dot')),
         );
-        // crane has one green: one pencilled is fine (the red dots past the
-        // counts are in the pencil tests: a tap passes a full colour by)
+        // crane has one green: one pencilled green is fine (the red dots past
+        // the counts are in the pencil tests: a tap passes a full colour by).
+        // grey, then green
+        await tester.tap(find.byKey(const ValueKey('tile-0-1')));
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('tile-0-1')));
         await tester.pump();
         expect(dot('wrong', 0, 1), findsNothing);
@@ -484,8 +489,10 @@ void main() {
         await open(tester, GameMode.blind, bank, 'prism', 10);
         appState.setup(blindAssist: true);
         await guess(tester, 'crane');
-        // crane has no green and one yellow: the first tap on the c is yellow,
-        // and the c is not in prism
+        // crane has no green and one yellow: the second tap on the c is
+        // yellow (grey, then yellow), and the c is not in prism
+        await tester.tap(find.byKey(const ValueKey('tile-0-0')));
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('tile-0-0')));
         await tester.pump();
         BoxDecoration deco(int r, int i) =>
@@ -564,11 +571,17 @@ void main() {
         // the m of blimp is yellow on the board: a grey on the m of minds is a
         // letter grey and yellow, so a red dot, though the deduction that
         // settles the tile is not given away
-        // (the cycle passes the green by: the counts have none)
+        // (the cycle passes the green by: the counts have none). grey, then
+        // yellow
+        await tester.tap(find.byKey(const ValueKey('tile-3-0')));
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('tile-3-0')));
         await tester.pump();
         expect(fill(3, 0), markColors(scheme, Mark.present).$1);
         expect(dot('wrong', 3, 0), findsNothing);
+        // yellow, then none (the green is passed), then grey
+        await tester.tap(find.byKey(const ValueKey('tile-3-0')));
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('tile-3-0')));
         await tester.pump();
         expect(fill(3, 0), markColors(scheme, Mark.absent).$1);
@@ -598,7 +611,10 @@ void main() {
         await tester.tap(counts);
         await tester.pumpAndSettle();
         expect(lockOn(1), findsNothing);
-        // pencil the r green (one tap), then double tap the counts
+        // pencil the r green (two taps: grey, then green), then double tap
+        // the counts
+        await tester.tap(find.byKey(const ValueKey('tile-0-1')));
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('tile-0-1')));
         await tester.pump();
         await tester.tap(counts);
