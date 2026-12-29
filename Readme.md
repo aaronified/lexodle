@@ -10,6 +10,11 @@
 </p>
 
 <p align="center">
+  <strong>No accessibility or gameplay feature will ever be behind a paywall. And there will never be any ads.</strong><br>
+  The GitHub version is free, customisation included. Only the Play Store app will charge, once, to unlock customisation.
+</p>
+
+<p align="center">
   <a href="https://github.com/aaronified/lexodle/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/aaronified/lexodle?sort=semver&label=release&color=blue"></a>
   <a href="https://github.com/aaronified/lexodle/releases/latest"><img alt="Android APK" src="https://img.shields.io/badge/Android-APK-3DDC84?logo=android&logoColor=white"></a>
   <a href="https://github.com/aaronified/lexodle/releases"><img alt="APK downloads" src="https://img.shields.io/github/downloads/aaronified/lexodle/total?label=APK%20downloads&color=3DDC84"></a>
