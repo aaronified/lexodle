@@ -41,6 +41,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 1700));
     await appState.load();
     appState.lex.veteran = veteran;
+    appState.endNumbersOpen = true;
     appState.setup(lang: 'en', length: 5, tries: 6, mode: GameMode.classic);
     appState.stats.played = step - 1;
     bank = (await tester.runAsync(
@@ -138,6 +139,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 1700));
     await appState.load();
     appState.lex.veteran = false;
+    appState.endNumbersOpen = true;
     appState.setup(lang: 'en', length: 5, mode: GameMode.quartet, share: 10);
     appState.stats.played = 1;
     // the quartet is open at game 4: teach it early, as a card would

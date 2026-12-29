@@ -66,6 +66,26 @@ void main() {
     expect(intro, findsNothing);
   });
 
+  testWidgets('a broken streak is asked about before the daily', (
+    tester,
+  ) async {
+    await loadBank(tester);
+    appState.dailyIntroSeen = true;
+    appState.lex.balance = 150;
+    appState.dailyLogOf('en').clear();
+    appState.recordDaily(dailyShift(dailyDate(), -2), dailySolved, lang: 'en');
+    await open(tester, daily());
+    final ask = find.byKey(const ValueKey('reignite-sheet'));
+    expect(ask, findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('reignite-no')));
+    await tester.pumpAndSettle();
+    expect(ask, findsNothing);
+    await open(tester, const SizedBox());
+    await open(tester, daily());
+    expect(ask, findsNothing);
+    appState.dailyLogOf('en').clear();
+  });
+
   testWidgets('tapping outside dismisses it', (tester) async {
     await loadBank(tester);
     appState.dailyIntroSeen = false;

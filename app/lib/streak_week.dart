@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'analysis.dart' show summarise;
@@ -15,7 +17,7 @@ import 'words.dart';
 import 'l10n/tr.dart';
 
 /// How a day of a daily log looks in the streak week and its month.
-enum _Mark { solved, double, ongoing, lost, none }
+enum _Mark { solved, double, ongoing, lost, skipped, none }
 
 List<String> get _months => [
   tr.homeMonth1,
@@ -34,8 +36,8 @@ List<String> get _months => [
 
 /// The streak of one daily at a time: pills for the modes that have a daily and
 /// are chosen, the streak and best, the last seven days (today last) with a
-/// mark each, and a button that opens the current month with the same marks.
-/// Green flames are solved days (two for a super solved), yellow is today still
+/// mark each, and a button that opens the current month with a stamp a day and
+/// a legend under it. In the week, green flames are solved days (two for a super solved), yellow is today still
 /// to play or under way, a skull a daily played and lost, a dim flame a day not
 /// played. It listens to [appState] for itself.
 class StreakWeek extends StatefulWidget {
@@ -408,6 +410,7 @@ class _StreakWeekState extends State<StreakWeek>
       if (t == dailyMissed) return _Mark.lost;
       if (t == dailyDouble) return _Mark.double;
       if (t == dailySolved) return _Mark.solved;
+      if (t == dailySkipped) return _Mark.skipped;
       if (date == today && (underWay || streak > 0)) return _Mark.ongoing;
       return _Mark.none;
     }
@@ -416,6 +419,7 @@ class _StreakWeekState extends State<StreakWeek>
       _Mark.solved || _Mark.double => c.secondary,
       _Mark.ongoing => yellowOf(c),
       _Mark.lost => heartColor(c),
+      _Mark.skipped => c.primary,
       _Mark.none => c.outlineVariant,
     };
 
@@ -424,6 +428,7 @@ class _StreakWeekState extends State<StreakWeek>
       _Mark.double => tr.homeSuperSolved,
       _Mark.ongoing => tr.homeOngoing,
       _Mark.lost => tr.homeNotSolved,
+      _Mark.skipped => tr.homeSkipped,
       _Mark.none => tr.homeNotPlayed,
     };
 
@@ -475,6 +480,14 @@ class _StreakWeekState extends State<StreakWeek>
           color: color,
         );
       }
+      if (m == _Mark.skipped) {
+        return TablerIcon(
+          'player-track-next',
+          key: ValueKey('sw-skip-$id'),
+          size: size,
+          color: color,
+        );
+      }
       if (m != _Mark.double) {
         return TablerIcon(
           'flame',
@@ -515,8 +528,7 @@ class _StreakWeekState extends State<StreakWeek>
     Widget cell(
       String prefix,
       String date, {
-      required Widget top,
-      required Widget bottom,
+      required Widget content,
       required bool mark,
       VoidCallback? onTap,
     }) {
@@ -530,10 +542,7 @@ class _StreakWeekState extends State<StreakWeek>
           color: isToday ? c.secondaryContainer : null,
           borderRadius: BorderRadius.circular(radiusInner),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [top, const SizedBox(height: 4), bottom],
-        ),
+        child: Center(heightFactor: 1, child: content),
       );
       return Semantics(
         container: true,
@@ -570,8 +579,14 @@ class _StreakWeekState extends State<StreakWeek>
               date,
               mark: true,
               onTap: () => _tapDay(lang, mode, date, markOf(date), today),
-              top: dim(dailyLetter(date)),
-              bottom: withBulb(date, flames('w-$date', markOf(date), 22), 22),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  dim(dailyLetter(date)),
+                  const SizedBox(height: 4),
+                  withBulb(date, flames('w-$date', markOf(date), 22), 22),
+                ],
+              ),
             ),
           ),
       ],
@@ -607,14 +622,14 @@ class _StreakWeekState extends State<StreakWeek>
       setState(() => _viewing = DateTime.utc(view!.year, view.month + by, 1));
     }
 
-    Widget monthGrid() {
+    Widget monthGrid(double stampSize) {
       final d = view;
       if (d == null) return const SizedBox.shrink();
       final first = DateTime.utc(d.year, d.month, 1);
       final days = DateTime.utc(d.year, d.month + 1, 0).day;
       final lead = first.weekday - 1; // monday first
       final rows = ((lead + days) / 7).ceil();
-      Widget empty() => const SizedBox(height: 44);
+      Widget empty() => SizedBox(height: stampSize + 10);
       return Column(
         children: [
           Row(
@@ -655,10 +670,16 @@ class _StreakWeekState extends State<StreakWeek>
                         onTap: past
                             ? () => _tapDay(lang, mode, date, m, today)
                             : null,
-                        top: past
-                            ? flames('m-$date', markOf(date), 20)
-                            : const SizedBox(height: 20),
-                        bottom: dim('$day'),
+                        content: withBulb(
+                          date,
+                          _DayStamp(
+                            key: past ? ValueKey('sw-stamp-$date') : null,
+                            mark: past ? m : null,
+                            size: stampSize,
+                            day: '$day',
+                          ),
+                          stampSize * .6,
+                        ),
                       );
                     }(),
                   ),
@@ -673,20 +694,61 @@ class _StreakWeekState extends State<StreakWeek>
       children: [
         icon,
         const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: captionSize)),
+        Flexible(
+          child: Text(label, style: const TextStyle(fontSize: captionSize)),
+        ),
       ],
     );
-    final legend = Wrap(
-      spacing: 14,
-      runSpacing: 8,
-      children: [
-        legendItem(tr.gameSolved, flames('l-s', _Mark.solved, 16)),
-        legendItem(tr.homeSuperSolved, flames('l-d', _Mark.double, 16)),
-        legendItem(tr.homeOngoing, flames('l-o', _Mark.ongoing, 16)),
-        legendItem(tr.homeNotSolved, flames('l-w', _Mark.lost, 16)),
-        legendItem(tr.homeNotPlayed, flames('l-n', _Mark.none, 16)),
-      ],
-    );
+    // every stamp is the same size, in the calendar and here
+    Widget legend(double size) {
+      Widget stamp(_Mark m) =>
+          _DayStamp(key: ValueKey('sw-legend-${m.name}'), mark: m, size: size);
+      return Column(
+        key: const ValueKey('sw-legend'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          dim(tr.homeStampNote),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 14,
+            runSpacing: 8,
+            children: [
+              legendItem(tr.gameSolved, stamp(_Mark.solved)),
+              legendItem(tr.homeSuperSolved, stamp(_Mark.double)),
+              legendItem(tr.homeOngoing, stamp(_Mark.ongoing)),
+              legendItem(tr.homeNotSolved, stamp(_Mark.lost)),
+              legendItem(tr.homeNotPlayed, stamp(_Mark.none)),
+              legendItem(tr.homeSkipped, stamp(_Mark.skipped)),
+              legendItem(
+                tr.homeToday,
+                Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    color: c.secondaryContainer,
+                    borderRadius: BorderRadius.circular(radiusInner),
+                  ),
+                ),
+              ),
+              legendItem(
+                tr.homeStampHint,
+                SizedBox(
+                  width: size,
+                  height: size,
+                  child: Center(
+                    child: TablerIcon(
+                      'bulb',
+                      size: size * .6,
+                      color: yellowOf(c),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
 
     final streakColor = streak > 0
         ? (markOf(today) == _Mark.ongoing ? yellowOf(c) : c.secondary)
@@ -794,12 +856,138 @@ class _StreakWeekState extends State<StreakWeek>
             ],
           ),
           const SizedBox(height: 6),
-          monthGrid(),
-          const SizedBox(height: 12),
-          legend,
+          LayoutBuilder(
+            builder: (context, box) {
+              // as large as a seventh of the row allows
+              final size = math.min(36.0, box.maxWidth / 7 - 4);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  monthGrid(size),
+                  const SizedBox(height: 12),
+                  legend(size),
+                ],
+              );
+            },
+          ),
         ],
       ],
     );
     return (top, bottom);
   }
+}
+
+/// The stamp of one day of the month, a circle of one [size] for every mark:
+/// a green ring solved, a double ring super solved, a dashed yellow ring still
+/// going, a red ring not solved, a dotted pink ring skipped (reignited), a grey
+/// ring not played. A day to come ([mark]
+/// null) is its number alone.
+class _DayStamp extends StatelessWidget {
+  const _DayStamp({
+    super.key,
+    required this.mark,
+    required this.size,
+    this.day,
+  });
+  final _Mark? mark;
+  final double size;
+  final String? day;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final m = mark;
+    final dim = c.onSurface.withValues(alpha: .45);
+    final color = switch (m) {
+      _Mark.solved || _Mark.double => c.secondary,
+      _Mark.ongoing => yellowOf(c),
+      _Mark.lost => heartColor(c),
+      _Mark.skipped => c.primary,
+      _Mark.none => c.outlineVariant,
+      null => Colors.transparent,
+    };
+    final plain = m == null || m == _Mark.none;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _StampRing(m, color),
+        child: day == null
+            // the legend's skipped stamp carries the week row's skip mark
+            ? (m == _Mark.skipped
+                  ? Center(
+                      child: TablerIcon(
+                        'player-track-next',
+                        size: size * .5,
+                        color: color,
+                      ),
+                    )
+                  : null)
+            : Padding(
+                padding: const EdgeInsets.all(7),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      day!,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: plain ? null : FontWeight.bold,
+                        color: plain ? dim : color,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _StampRing extends CustomPainter {
+  const _StampRing(this.mark, this.color);
+  final _Mark? mark;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (mark == null) return;
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = color;
+    final centre = size.center(Offset.zero);
+    final r = size.shortestSide / 2 - 1;
+    if (mark == _Mark.ongoing) {
+      const dashes = 10;
+      for (var i = 0; i < dashes; i++) {
+        canvas.drawArc(
+          Rect.fromCircle(center: centre, radius: r),
+          i * 2 * math.pi / dashes,
+          math.pi / dashes * 1.2,
+          false,
+          p,
+        );
+      }
+      return;
+    }
+    if (mark == _Mark.skipped) {
+      const dots = 18;
+      for (var i = 0; i < dots; i++) {
+        canvas.drawArc(
+          Rect.fromCircle(center: centre, radius: r),
+          i * 2 * math.pi / dots,
+          math.pi / dots * .35,
+          false,
+          p,
+        );
+      }
+      return;
+    }
+    canvas.drawCircle(centre, r, p);
+    if (mark == _Mark.double) canvas.drawCircle(centre, r - 4, p);
+  }
+
+  @override
+  bool shouldRepaint(_StampRing old) => old.mark != mark || old.color != color;
 }

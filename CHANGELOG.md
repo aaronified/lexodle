@@ -7,6 +7,26 @@ it to the version.
 
 ## Unreleased
 
+- the end of a game praises you, gives the word first, and one plain line
+  A line under the header praises a win by the tries it took, and takes a loss
+  gently. The word, its sound and first meaning stand above the numbers, with
+  "more about this word" for the whole entry. Skill, luck and risk are one plain
+  line now; a tap opens them, and it stays open next time. Quartet and relay
+  list their words above the numbers too.
+
+- word shelves, month stamps, and today's words when you finish
+  Words, collected: a button by the sort turns the grid into shelves of spines,
+  newest month first, with a mode filter; a tap pulls a word out with its
+  meaning. On the you tab, the month shows a stamp for each day, with a legend
+  under it. Once every daily is done, a card on top of the today screen lists
+  today's words, and a tap on one shows its meaning.
+
+- a streak broken by missed days can be reignited for 100 lex
+  Opening a daily after 1 to 3 missed days asks first; cancel, close, back or a tap outside turns it
+  down until a streak fails again. Reigniting keeps the count and marks the missed days skipped in
+  the streak week and month. Each daily streak (mode and language) is its own. Not offered below
+  100 lex, or for a daily played and lost.
+
 ## 0.18.7
 
 - wins hop and throw confetti, and the game has sounds

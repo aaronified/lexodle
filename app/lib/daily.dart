@@ -141,22 +141,51 @@ String dailyShift(String date, int days) {
 
 /// How each day of a daily log went: 0 missed, 1 solved, 2 solved with a double
 /// fire (in three guesses or fewer, or with every guess at 80 skill or more).
-const dailyMissed = 0, dailySolved = 1, dailyDouble = 2;
+/// -1 is a day not played that the player bridged by reigniting the streak
+/// (issue #473): it neither adds to the streak nor breaks it.
+const dailyMissed = 0, dailySolved = 1, dailyDouble = 2, dailySkipped = -1;
+
+/// What reigniting a streak costs in lex, and the most missed days it bridges.
+const reignitePrice = 100, reigniteMaxDays = 3;
 
 /// The daily streak: the days in a row, up to [today], on which the daily was
 /// solved. [log] maps a date to how that day went. A day not yet played does
 /// not break it (the streak is still alive until the day is over); a day played
-/// and missed does.
+/// and missed does. A skipped day ([dailySkipped]) is passed over.
 int dailyStreakOf(Map<String, int> log, String today) {
   final t = log[today];
   if (t == dailyMissed) return 0;
   var day = t == null ? dailyShift(today, -1) : today;
   var n = 0;
-  while ((log[day] ?? dailyMissed) >= dailySolved) {
-    n++;
+  while (true) {
+    final v = log[day];
+    if (v != dailySkipped) {
+      if (v == null || v < dailySolved) break;
+      n++;
+    }
     day = dailyShift(day, -1);
   }
   return n;
+}
+
+/// A broken streak that can be reignited: its length, the days missed (oldest
+/// first) and the last day before them.
+typedef ReigniteOffer = ({int streak, List<String> days, String last});
+
+/// The offer [log] allows on [today]: one to [reigniteMaxDays] days not played
+/// at all right before today, after a streak that was still alive. A day played
+/// and lost is not a missed day, and today already played takes it away.
+ReigniteOffer? reigniteOfferOf(Map<String, int> log, String today) {
+  if (log[today] != null || DateTime.tryParse(today) == null) return null;
+  final days = <String>[];
+  var day = dailyShift(today, -1);
+  while (log[day] == null && days.length <= reigniteMaxDays) {
+    days.insert(0, day);
+    day = dailyShift(day, -1);
+  }
+  if (days.isEmpty || days.length > reigniteMaxDays) return null;
+  final streak = dailyStreakOf(log, day);
+  return streak > 0 ? (streak: streak, days: days, last: day) : null;
 }
 
 /// The last [days] dates ending with [today], oldest first: a rolling week,

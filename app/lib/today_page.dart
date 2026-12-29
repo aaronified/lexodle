@@ -13,6 +13,7 @@ import 'main.dart';
 import 'mode_wheel.dart';
 import 'modes.dart';
 import 'routes.dart';
+import 'today_done.dart';
 import 'today_prefs.dart';
 import 'tonal.dart';
 import 'language_picker.dart';
@@ -31,6 +32,7 @@ class _Row {
     this.streak, [
     this.hinted = false,
     this.streakEnded = false,
+    this.reignite,
   ]);
   final GameMode mode;
   final _State state;
@@ -38,6 +40,9 @@ class _Row {
   /// The guesses used so far (in progress) or taken (solved), when known.
   final int? tries;
   final int streak;
+
+  /// The broken streak waiting to be reignited, while it is offered.
+  final int? reignite;
 
   /// Whether the daily was done with a hint: a bulb before the flame.
   final bool hinted;
@@ -287,6 +292,16 @@ class TodayPage extends StatelessWidget {
                           ]),
                         ],
                       ),
+                      // all done: today's words, above the list
+                      if (next == null) ...[
+                        const SizedBox(height: 16),
+                        AllDoneCard(
+                          key: const ValueKey('today-done-card'),
+                          lang: lang,
+                          words: _todaysWords(lang, today, rows),
+                          nextIn: _untilNext(),
+                        ),
+                      ],
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -313,17 +328,6 @@ class TodayPage extends StatelessWidget {
                         ),
                       if (newPlayer) ..._skipCard(context, lang),
                       if (newPlayer) ..._cards(context, lang),
-                      // all done: the last row of the scrolled area
-                      if (next == null) ...[
-                        const SizedBox(height: 16),
-                        Center(
-                          child: Text(
-                            tr.homeAllDone(_untilNext()),
-                            key: const ValueKey('today-all-done'),
-                            style: TextStyle(fontSize: captionSize, color: dim),
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -350,6 +354,34 @@ class TodayPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The words of today's finished dailies, each with whether it was missed.
+  /// Only words: a place or an equation has no meaning to show.
+  static List<(String, bool)> _todaysWords(
+    String lang,
+    String today,
+    List<_Row> rows,
+  ) {
+    final out = <(String, bool)>[];
+    try {
+      for (final r in rows) {
+        if (r.mode == GameMode.themed || r.mode.isEquations) continue;
+        final g = dailyGamesOf(appState.history, lang, r.mode)[today];
+        if (g == null || !g.countsAsDaily) continue;
+        // a lost quartet or relay still has the words that were solved
+        final guessed = {
+          for (final row in appState.history.guessesOf(g.id)) row.word,
+        };
+        for (final w in g.answers) {
+          if (out.any((e) => e.$1 == w)) continue;
+          out.add((w, !g.won && !guessed.contains(w)));
+        }
+      }
+    } catch (e) {
+      appLog.w('today', 'could not list the words: ${e.runtimeType}');
+    }
+    return out;
   }
 
   /// A group of flat icon buttons on one tonal fill, with no edge.
@@ -586,9 +618,15 @@ class TodayPage extends StatelessWidget {
           : null,
       appState.dailyStreakFor(lang, m),
       _hintedToday(lang, today, m),
-      (appState.dailyLogOf(lang, m)[dailyShift(today, -1)] ?? dailyMissed) >=
-          dailySolved,
+      _aliveYesterday(appState.dailyLogOf(lang, m), today),
+      state == _State.fresh ? appState.reigniteOffer(lang, m)?.streak : null,
     );
+  }
+
+  /// Whether a streak ran up to yesterday, skipped days and all.
+  static bool _aliveYesterday(Map<String, int> log, String today) {
+    final yesterday = dailyShift(today, -1);
+    return log[yesterday] != null && dailyStreakOf(log, yesterday) > 0;
   }
 
   /// Whether the daily of [m] on [today] was played with a hint.
@@ -632,15 +670,34 @@ class TodayPage extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
         children: [
-          Text(
-            look.stateText,
-            style: TextStyle(
-              fontSize: 13,
-              color: look.lost ? heartColor(c) : look.dim,
-              fontWeight: look.lost ? FontWeight.w700 : null,
+          if (r.reignite == null)
+            Text(
+              look.stateText,
+              style: TextStyle(
+                fontSize: 13,
+                color: look.lost ? heartColor(c) : look.dim,
+                fontWeight: look.lost ? FontWeight.w700 : null,
+              ),
             ),
-          ),
-          if (look.lost && r.streakEnded)
+          if (r.reignite != null)
+            Text.rich(
+              TextSpan(
+                children: [
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: TablerIcon('flame', size: 14, color: c.primary),
+                  ),
+                  TextSpan(text: ' ${tr.homeReigniteAsk(r.reignite!)}'),
+                ],
+              ),
+              key: ValueKey('today-reignite-${m.name}'),
+              style: TextStyle(
+                fontSize: 13,
+                color: c.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            )
+          else if (look.lost && r.streakEnded)
             Text(
               ' · ${tr.homeStreakEnded}',
               style: TextStyle(fontSize: 13, color: look.dim),

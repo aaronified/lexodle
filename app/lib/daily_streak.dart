@@ -37,6 +37,14 @@ class DailyStreak extends StatelessWidget {
     final lostToday = log[today] == dailyMissed;
 
     Widget flames(String date, int tier) {
+      if (tier == dailySkipped) {
+        return TablerIcon(
+          'player-track-next',
+          key: ValueKey('skip-$date'),
+          size: 22,
+          color: c.primary,
+        );
+      }
       // a daily played and lost: the campfire out, in red, with a cross
       if (tier == dailyMissed) {
         return LostFire(key: ValueKey('lost-$date'), size: 22);
@@ -82,6 +90,8 @@ class DailyStreak extends StatelessWidget {
 
     String describe(String date, int? tier) => tier == null
         ? tr.homeNotPlayed
+        : tier == dailySkipped
+        ? tr.homeSkipped
         : tier == dailyDouble
         ? tr.homeDoubleFire
         : tier == dailySolved
@@ -115,7 +125,7 @@ class DailyStreak extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              flames(date, tier ?? -1),
+              flames(date, tier ?? -2),
             ],
           ),
         ),

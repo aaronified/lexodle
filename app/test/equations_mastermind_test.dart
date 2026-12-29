@@ -332,6 +332,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
+      appState.endNumbersOpen = true;
       appState.lex.veteran = true; // every step is open
       appState.setup(lang: 'fr', length: 4, mode: GameMode.mastermind);
       final bank = await frBank(tester);
@@ -377,6 +378,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
+      appState.endNumbersOpen = true;
       appState.lex.veteran = true;
       appState.daily.clear();
       appState.setup(lang: 'en', length: 5, mode: GameMode.mastermind);
@@ -469,6 +471,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
+      appState.endNumbersOpen = true;
       appState.lex.veteran = true; // every step is open
       appState.setup(lang: 'en', length: 5, mode: GameMode.mastermind);
       final bank = (await tester.runAsync(
@@ -509,6 +512,7 @@ void main() {
         (tester) async {
           await tester.binding.setSurfaceSize(const Size(420, 1700));
           await appState.load();
+          appState.endNumbersOpen = true;
           appState.lex.veteran = true; // every step is open
           appState.setup(
             lang: 'en',
@@ -561,6 +565,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
+      appState.endNumbersOpen = true;
       appState.lex.veteran = true; // every step is open
       appState.setup(lang: 'fr', length: 4, mode: GameMode.mastermind);
       final bank = await frBank(tester);
@@ -614,6 +619,7 @@ void main() {
         'to any seed', (tester) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
+      appState.endNumbersOpen = true;
       appState.lex.veteran = true; // every step is open
       appState.setup(lang: 'fr', mode: GameMode.mastermind);
       final bank = await frBank(tester);
@@ -676,6 +682,7 @@ void main() {
         'guess says why', (tester) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
+      appState.endNumbersOpen = true;
       appState.lex.veteran = true; // every step is open
       appState.setup(mode: GameMode.equations, eqTries: 7);
       final bank = (await tester.runAsync(
@@ -756,6 +763,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
+      appState.endNumbersOpen = true;
       appState.lex.veteran = true; // every step is open
       appState.setup(mode: GameMode.equations, eqTries: 7, eqLength: 6);
       final bank = (await tester.runAsync(
@@ -798,6 +806,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 1700));
       await appState.load();
+      appState.endNumbersOpen = true;
       appState.lex.veteran = true; // every step is open
       appState.setup(mode: GameMode.equations, eqTries: 7);
       final bank = (await tester.runAsync(

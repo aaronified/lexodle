@@ -6,10 +6,12 @@ import 'package:flutter/services.dart';
 
 import 'background.dart';
 import 'daily.dart';
+import 'end_summary.dart';
 import 'end_word_row.dart';
 import 'flip_reveal.dart';
 import 'follow_row.dart';
 import 'daily_intro.dart';
+import 'reignite.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
 import 'l10n/tr.dart';
@@ -357,20 +359,20 @@ class _MultiGamePageState extends State<MultiGamePage>
         _over) {
       return;
     }
-    if (appState.dailyIntroSeen) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      maybeShowDailyIntro(
-        context,
-        d.mode,
-        onClosed: () {
-          try {
-            if (mounted) _focus.requestFocus();
-          } catch (e) {
-            appLog.w('game', 'could not refocus: ${e.runtimeType}');
-          }
-        },
-      );
+      void refocus() {
+        try {
+          if (mounted) _focus.requestFocus();
+        } catch (e) {
+          appLog.w('game', 'could not refocus: ${e.runtimeType}');
+        }
+      }
+
+      // the streak is asked about before the daily starts
+      await maybeShowReignite(context, d.mode, d.date, onClosed: refocus);
+      if (!mounted) return;
+      await maybeShowDailyIntro(context, d.mode, onClosed: refocus);
     });
   }
 
@@ -2378,13 +2380,18 @@ class _MultiGamePageState extends State<MultiGamePage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MeasureBasics(
-          skill: game.steps.every((s) => s.ready)
-              ? avg((s) => s.skill).round().toString()
-              : '…',
-          luck: luckText(avg((s) => s.luck)),
-          explain: full,
-          theirName: name,
+        EndNumbers(
+          line: game.steps.every((s) => s.ready)
+              ? plainLine(skill: avg((s) => s.skill), luck: avg((s) => s.luck))
+              : null,
+          numbers: MeasureBasics(
+            skill: game.steps.every((s) => s.ready)
+                ? avg((s) => s.skill).round().toString()
+                : '…',
+            luck: luckText(avg((s) => s.luck)),
+            explain: full,
+            theirName: name,
+          ),
         ),
         // share joins review under the scores (#284)
         if (full || _shareButton() != null)
@@ -2470,6 +2477,16 @@ class _MultiGamePageState extends State<MultiGamePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 6),
+          if (widget.theirs == null)
+            PraiseLine(
+              praiseLine(
+                won: game.won,
+                used: game.guesses.length,
+                tries: tries,
+                promise: _daily != null && !_asFree && !widget.practice,
+                words: true,
+              ),
+            ),
           if (_timeUp) Caption(tr.gameTimeUp),
           if (_timed) Caption(tr.gameTime(formatElapsed(_ms))),
           if (_daily != null && widget.linkKey == null && widget.theirs == null)
@@ -2503,18 +2520,7 @@ class _MultiGamePageState extends State<MultiGamePage>
           const SizedBox(height: 10),
           const Divider(),
           const SizedBox(height: 10),
-          if (_showSummary) ...[
-            _summary(),
-            const SizedBox(height: 10),
-            const Divider(),
-            const SizedBox(height: 10),
-          ] else if (_shareButton() case final share?) ...[
-            Align(alignment: Alignment.centerRight, child: share),
-            const SizedBox(height: 10),
-            const Divider(),
-            const SizedBox(height: 10),
-          ],
-          if (_senders.isNotEmpty && !_sendersGone) _compare(),
+          // the words first, then how they were played
           for (var i = 0; i < game.boards.length; i++)
             EndWordRow(
               word: game.boards[i].answer,
@@ -2523,6 +2529,18 @@ class _MultiGamePageState extends State<MultiGamePage>
               solved: game.boards[i].solved,
               saveable: appState.stepOpen('my words'),
             ),
+          for (final section in [
+            if (_showSummary)
+              _summary()
+            else if (_shareButton() case final share?)
+              Align(alignment: Alignment.centerRight, child: share),
+            if (_senders.isNotEmpty && !_sendersGone) _compare(),
+          ]) ...[
+            const SizedBox(height: 10),
+            const Divider(),
+            const SizedBox(height: 10),
+            section,
+          ],
           const SizedBox(height: 12),
         ],
       ),

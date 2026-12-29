@@ -14,6 +14,7 @@ import 'flip_reveal.dart';
 import 'follow_row.dart';
 import 'daily.dart';
 import 'daily_intro.dart';
+import 'reignite.dart';
 import 'equations.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
@@ -49,6 +50,7 @@ import 'logic.dart';
 import 'resizable_panel.dart';
 import 'review.dart';
 import 'review_maths.dart' show MeasureBasics;
+import 'end_summary.dart';
 import 'review_text.dart';
 import 'routes.dart';
 import 'today_page.dart' show nextDailyOf, openNextDaily;
@@ -509,20 +511,20 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (d == null || d.date.isEmpty || widget.practice || widget.past || over) {
       return;
     }
-    if (appState.dailyIntroSeen) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      maybeShowDailyIntro(
-        context,
-        mode,
-        onClosed: () {
-          try {
-            if (mounted) _focus.requestFocus();
-          } catch (e) {
-            appLog.w('game', 'could not refocus: ${e.runtimeType}');
-          }
-        },
-      );
+      void refocus() {
+        try {
+          if (mounted) _focus.requestFocus();
+        } catch (e) {
+          appLog.w('game', 'could not refocus: ${e.runtimeType}');
+        }
+      }
+
+      // the streak is asked about before the daily starts
+      await maybeShowReignite(context, mode, d.date, onClosed: refocus);
+      if (!mounted) return;
+      await maybeShowDailyIntro(context, mode, onClosed: refocus);
     });
   }
 
@@ -2693,15 +2695,24 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MeasureBasics(
-          skill: metrics.every((m) => m.ready)
-              ? avg(metrics.map((m) => m.skill)).round().toString()
-              : '…',
-          // (a reply with no chance in it has no luck)
-          luck: largest ? null : luckText(avg(metrics.map((m) => m.luck))),
-          risk: risk == null ? '–' : risk.round().toString(),
-          explain: full,
-          theirName: name,
+        EndNumbers(
+          line: metrics.isNotEmpty && metrics.every((m) => m.ready)
+              ? plainLine(
+                  skill: avg(metrics.map((m) => m.skill)),
+                  luck: largest ? null : avg(metrics.map((m) => m.luck)),
+                  risk: risk,
+                )
+              : null,
+          numbers: MeasureBasics(
+            skill: metrics.every((m) => m.ready)
+                ? avg(metrics.map((m) => m.skill)).round().toString()
+                : '…',
+            // (a reply with no chance in it has no luck)
+            luck: largest ? null : luckText(avg(metrics.map((m) => m.luck))),
+            risk: risk == null ? '–' : risk.round().toString(),
+            explain: full,
+            theirName: name,
+          ),
         ),
         // share joins review under the scores (#284)
         if (full || _shareButton() != null)
@@ -2796,6 +2807,21 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 6),
+          // (not for a game of a friend's, played back)
+          if (widget.theirs == null)
+            PraiseLine(
+              praiseLine(
+                won: won,
+                used: guesses.length,
+                tries: _endless ? null : tries,
+                // only today's daily word has a next one tomorrow
+                promise:
+                    _daily != null &&
+                    !_asFree &&
+                    !widget.practice &&
+                    !equations,
+              ),
+            ),
           if (_timeUp) Caption(tr.gameTimeUp),
           if (_timed) Caption(tr.gameTime(formatElapsed(_ms))),
           if (_daily != null && widget.linkKey == null && widget.theirs == null)
@@ -2831,34 +2857,36 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               hinted: _earnedPaid == null ? null : _earnedHinted,
               full: _earnedPaid == null ? null : _earnedFull,
             ),
-          const SizedBox(height: 10),
-          const Divider(),
-          const SizedBox(height: 10),
-          if (_showSummary) ...[
-            _summary(c),
+          // the word, then how it was played: each section under a rule
+          for (final section in [
+            if (themed && Geography.placeOf(answer) != null)
+              PlaceInfoView(place: Geography.placeOf(answer)!)
+            else if (!equations)
+              WordInfoView(
+                word: answer,
+                language: widget.bank.language,
+                showWord: true,
+                collapsible: true,
+                // green when found, red when missed, as every end word row
+                wordColor: won ? c.secondary : c.error,
+                trailing: appState.stepOpen('my words')
+                    ? SaveWordButton(
+                        word: answer,
+                        language: widget.bank.language,
+                      )
+                    : null,
+              ),
+            if (_showSummary)
+              _summary(c)
+            else if (_shareButton() case final share?)
+              Align(alignment: Alignment.centerRight, child: share),
+            if (_senders.isNotEmpty && !_sendersGone) _compare(),
+          ]) ...[
             const SizedBox(height: 10),
             const Divider(),
             const SizedBox(height: 10),
-          ] else if (_shareButton() case final share?) ...[
-            Align(alignment: Alignment.centerRight, child: share),
-            const SizedBox(height: 10),
-            const Divider(),
-            const SizedBox(height: 10),
+            section,
           ],
-          if (_senders.isNotEmpty && !_sendersGone) _compare(),
-          if (themed && Geography.placeOf(answer) != null)
-            PlaceInfoView(place: Geography.placeOf(answer)!)
-          else if (!equations)
-            WordInfoView(
-              word: answer,
-              language: widget.bank.language,
-              showWord: true,
-              // green when found, red when missed, as every end word row
-              wordColor: won ? c.secondary : c.error,
-              trailing: appState.stepOpen('my words')
-                  ? SaveWordButton(word: answer, language: widget.bank.language)
-                  : null,
-            ),
           const SizedBox(height: 12),
         ],
       ),

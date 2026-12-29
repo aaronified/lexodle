@@ -328,6 +328,8 @@ void main() {
         expect(find.byKey(const ValueKey('share-result')), findsNothing);
         expect(find.byKey(const ValueKey('earned-fold')), findsNothing);
 
+        await tester.ensureVisible(button);
+        await tester.pump();
         await tester.tap(button);
         await settle(tester);
         expect(tester.takeException(), isNull);

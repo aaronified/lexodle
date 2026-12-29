@@ -1259,6 +1259,29 @@
       }
     }
   },
+  "endPraiseOne": "first try. remarkable.",
+  "endPraiseTwo": "two tries. brilliant.",
+  "endPraiseThree": "three tries. lovely work.",
+  "endPraiseFour": "four tries. well played.",
+  "endPraiseFive": "five tries. nicely done.",
+  "endPraiseLast": "the last try, and you got there.",
+  "endPraiseBrilliant": "brilliant.",
+  "endPraiseLovely": "lovely work.",
+  "endPraiseWell": "well played.",
+  "endPraiseNice": "nicely done.",
+  "endPraiseLostWord": "this one got away. a new word tomorrow.",
+  "endPraiseLostWords": "this one got away. new words tomorrow.",
+  "endPraiseLost": "this one got away.",
+  "endLineSharp": "every guess pulled its weight",
+  "endLineLucky": "luck was on your side",
+  "endLineStingy": "the replies were stingy this time",
+  "endLineBold": "you took some bold chances",
+  "endLineNarrowed": "your guesses narrowed it down well",
+  "endLineLooser": "there was a sharper guess or two to be had",
+  "endNumbers": "numbers",
+  "endHide": "hide",
+  "endMoreWord": "more about this word",
+  "endLess": "less",
   "firstrunClose": "close",
   "firstrunOkay": "okay",
   "firstrunGotIt": "got it",
@@ -4679,6 +4702,115 @@
   "homeAboutVersion": "version",
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licences",
+  "homeShelfToggle": "shelf or grid",
+  "homeShelfWon": "{n, plural, one{{n} word won} other{{n} words won}}",
+  "@homeShelfWon": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeShelfWonIn": "{n, plural, one{{n} word won in {name}} other{{n} words won in {name}}}",
+  "@homeShelfWonIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeShelfUndated": "date not kept",
+  "homeOpenEntry": "open the entry ›",
+  "homeStampNote": "the ring shows how the day went",
+  "homeStampHint": "hint used",
+  "homeAllDoneToday": "all done for today",
+  "homeTodaysWords": "today’s words · tap one for its meaning",
+  "homeReigniteTitle": "reignite your streak?",
+  "homeReigniteMissedOne": "your {mode} streak of {streak} stopped. you missed {date}.",
+  "@homeReigniteMissedOne": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "streak": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeReigniteMissedMany": "your {mode} streak of {streak} stopped. you missed {n} days, {from} to {to}.",
+  "@homeReigniteMissedMany": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "streak": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "homeReigniteOfferOne": "reignite it for {price} lex and it goes on from {streak}. the missed day is marked skipped.",
+  "@homeReigniteOfferOne": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReigniteOfferMany": "reignite it for {price} lex and it goes on from {streak}. the missed days are marked skipped.",
+  "@homeReigniteOfferMany": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReigniteAfter": "{lex} after reigniting",
+  "@homeReigniteAfter": {
+    "placeholders": {
+      "lex": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReigniteDo": "reignite · {price} lex",
+  "@homeReigniteDo": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReigniteCancel": "cancel",
+  "homeSkipped": "skipped",
+  "homeReigniteAsk": "{streak} · reignite?",
+  "@homeReigniteAsk": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
   "learnCount": "{thing, select, equation{{count, plural, one{{n} equation} other{{n} equations}}} place{{count, plural, one{{n} place} other{{n} places}}} other{{count, plural, one{{n} word} other{{n} words}}}}",
   "@learnCount": {
     "placeholders": {

@@ -11,6 +11,9 @@ import 'wiktionary.dart';
 import 'app_log.dart';
 import 'l10n/tr.dart';
 
+const _glossHeight = 1.45;
+const _moreHeight = 40.0;
+
 /// Meaning, pronunciation, synonyms and antonyms of the answer, from
 /// the Wiktionary of the word's language. Shown after the game ends; every failure degrades to a
 /// one-line note, since the game itself never depends on the network.
@@ -22,9 +25,14 @@ class WordInfoView extends StatefulWidget {
     this.showWord = false,
     this.trailing,
     this.wordColor,
+    this.collapsible = false,
   });
   final String word;
   final Language language;
+
+  /// Whether only the first meaning shows until "more about this word" is
+  /// tapped (the end panel, #471).
+  final bool collapsible;
 
   /// The colour of the word in its row: the end sheet's feedback green when
   /// the word was found, red when it was missed; the pink when not given.
@@ -89,37 +97,56 @@ class _WordInfoViewState extends State<WordInfoView> {
   /// The word and the bookmark on their own row, for while the entry loads and
   /// when there is none.
   Widget _row(BuildContext context, Widget below) {
-    if (!widget.showWord && widget.trailing == null) return below;
+    if (!widget.showWord && widget.trailing == null) return _reserve(below);
     final c = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: widget.showWord
-                  ? Text(
-                      widget.word,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: widget.wordColor ?? c.primary,
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+    return _reserve(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: widget.collapsible ? 48 : 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: widget.showWord
+                      ? Text(
+                          widget.word,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: widget.wordColor ?? c.primary,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                if (widget.trailing != null)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 200),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: widget.trailing,
+                    ),
+                  ),
+              ],
             ),
-            if (widget.trailing != null)
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 200),
-                child: FittedBox(fit: BoxFit.scaleDown, child: widget.trailing),
-              ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        below,
-      ],
+          ),
+          const SizedBox(height: 6),
+          below,
+        ],
+      ),
+    );
+  }
+
+  /// Holds the room the word, two lines of its meaning and "more" will take,
+  /// so that what is under it does not jump when the entry arrives.
+  Widget _reserve(Widget child) {
+    if (!widget.collapsible) return child;
+    final line = MediaQuery.textScalerOf(context).scale(14) * _glossHeight;
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: 48 + 6 + 2 * line + _moreHeight),
+      child: child,
     );
   }
 
@@ -138,7 +165,8 @@ class _WordInfoViewState extends State<WordInfoView> {
         if (info == null || info.isEmpty) {
           return _row(context, Caption(tr.homeNoWiktionaryEntry));
         }
-        return WordInfoBody(
+        final body = WordInfoBody(
+          collapsible: widget.collapsible,
           info: info,
           word: widget.showWord ? widget.word : null,
           wordColor: widget.wordColor,
@@ -150,6 +178,7 @@ class _WordInfoViewState extends State<WordInfoView> {
                 : RootSenses(root: root, pos: b.pos, language: widget.language);
           },
         );
+        return _reserve(body);
       },
     );
   }
@@ -167,8 +196,13 @@ class WordInfoBody extends StatefulWidget {
     this.saved,
     this.word,
     this.wordColor,
+    this.collapsible = false,
   });
   final WordInfo info;
+
+  /// Whether it opens as the first meaning alone, under the pronunciation row,
+  /// with "more about this word" for the rest.
+  final bool collapsible;
 
   /// The colour of [word] (the pink when not given).
   final Color? wordColor;
@@ -189,6 +223,7 @@ class WordInfoBody extends StatefulWidget {
 
 class _WordInfoBodyState extends State<WordInfoBody> {
   AudioPlayer? _player;
+  bool _more = false;
 
   @override
   void dispose() {
@@ -221,56 +256,120 @@ class _WordInfoBodyState extends State<WordInfoBody> {
             info.audio != null ||
             widget.saved != null ||
             widget.word != null)
-          _pronunciation(context, c, info),
-        for (var i = 0; i < info.blocks.length; i++) ...[
-          SectionLabel(_posLabel(info.blocks[i]), first: i == 0),
-          GroupedList(
-            rows: [
-              for (var j = 0; j < info.blocks[i].senses.length; j++)
-                _senseRow(
-                  context,
-                  c,
-                  j + 1,
-                  info.blocks[i],
-                  info.blocks[i].senses[j],
-                ),
-            ],
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: widget.collapsible ? 48 : 0),
+            child: _pronunciation(context, c, info),
           ),
+        if (widget.collapsible && !_more)
+          ..._first(info)
+        else ...[
+          ..._rest(context, c, info, dim),
+          if (widget.collapsible) _moreButton(c),
         ],
-        if (info.etymology.isNotEmpty) ...[
-          SectionLabel(tr.homeOrigin),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
-              info.etymology,
-              style: TextStyle(
-                fontSize: 14,
-                fontStyle: FontStyle.italic,
-                color: dim,
-              ),
-            ),
-          ),
-        ],
-        if (info.synonyms.isNotEmpty) ...[
-          SectionLabel(tr.homeSynonyms),
-          _pills(info.synonyms, c.onSurface, tonesOf(context).s2),
-        ],
-        if (info.antonyms.isNotEmpty) ...[
-          SectionLabel(tr.homeAntonyms),
-          _pills(info.antonyms, c.onErrorContainer, c.errorContainer),
-        ],
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () => launchUrl(Uri.parse(info.url)),
-            icon: TablerIcon('link', size: 18, color: c.onSurface),
-            label: Text(linkLabelFor(info.url)),
-          ),
-        ),
       ],
     );
   }
+
+  /// The first meaning, two lines at most, and the way to the rest.
+  List<Widget> _first(WordInfo info) {
+    final block = info.blocks.where((b) => b.senses.isNotEmpty).firstOrNull;
+    return [
+      if (block != null) ...[
+        const SizedBox(height: 6),
+        Text(
+          block.senses.first.text,
+          key: const ValueKey('word-first-meaning'),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, height: _glossHeight),
+        ),
+      ],
+      _moreButton(Theme.of(context).colorScheme),
+    ];
+  }
+
+  Widget _moreButton(ColorScheme c) => TextButton(
+    key: const ValueKey('word-more'),
+    style: TextButton.styleFrom(
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(0, _moreHeight),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    onPressed: () => setState(() => _more = !_more),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            _more ? tr.endLess : tr.endMoreWord,
+            style: TextStyle(fontSize: captionSize, color: c.primary),
+          ),
+        ),
+        const SizedBox(width: 4),
+        TablerIcon(
+          _more ? 'chevron-up' : 'chevron-down',
+          size: 18,
+          color: c.primary,
+        ),
+      ],
+    ),
+  );
+
+  /// Everything under the pronunciation: meanings, origin, related words and
+  /// the link.
+  List<Widget> _rest(
+    BuildContext context,
+    ColorScheme c,
+    WordInfo info,
+    Color dim,
+  ) => [
+    for (var i = 0; i < info.blocks.length; i++) ...[
+      SectionLabel(_posLabel(info.blocks[i]), first: i == 0),
+      GroupedList(
+        rows: [
+          for (var j = 0; j < info.blocks[i].senses.length; j++)
+            _senseRow(
+              context,
+              c,
+              j + 1,
+              info.blocks[i],
+              info.blocks[i].senses[j],
+            ),
+        ],
+      ),
+    ],
+    if (info.etymology.isNotEmpty) ...[
+      SectionLabel(tr.homeOrigin),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Text(
+          info.etymology,
+          style: TextStyle(
+            fontSize: 14,
+            fontStyle: FontStyle.italic,
+            color: dim,
+          ),
+        ),
+      ),
+    ],
+    if (info.synonyms.isNotEmpty) ...[
+      SectionLabel(tr.homeSynonyms),
+      _pills(info.synonyms, c.onSurface, tonesOf(context).s2),
+    ],
+    if (info.antonyms.isNotEmpty) ...[
+      SectionLabel(tr.homeAntonyms),
+      _pills(info.antonyms, c.onErrorContainer, c.errorContainer),
+    ],
+    const SizedBox(height: 16),
+    SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: () => launchUrl(Uri.parse(info.url)),
+        icon: TablerIcon('link', size: 18, color: c.onSurface),
+        label: Text(linkLabelFor(info.url)),
+      ),
+    ),
+  ];
 
   /// The pronunciation (dim, 16) with the round listen button, and the saved
   /// info at the right of the same row.
@@ -302,7 +401,14 @@ class _WordInfoBodyState extends State<WordInfoBody> {
               if (info.ipa.isNotEmpty)
                 Flexible(
                   child: Text(
-                    info.ipa.join('   '),
+                    // (the end panel's short form: the first one, on a line)
+                    widget.collapsible && !_more
+                        ? info.ipa.first
+                        : info.ipa.join('   '),
+                    maxLines: widget.collapsible && !_more ? 1 : null,
+                    overflow: widget.collapsible && !_more
+                        ? TextOverflow.ellipsis
+                        : null,
                     style: TextStyle(color: c.onSurfaceVariant, fontSize: 16),
                   ),
                 ),
