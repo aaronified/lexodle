@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
-import 'package:lexodle/history.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/streak_week.dart';
@@ -107,14 +106,36 @@ void main() {
     );
     expect((cell.decoration as BoxDecoration).border, isNull);
     expect(find.text('november'), findsOneWidget);
-    expect(find.byKey(const ValueKey('sw-skull-m-2026-11-09')), findsOneWidget);
+    final c = Theme.of(tester.element(find.byType(StreakWeek))).colorScheme;
+    Finder stamp(int d) => find.byKey(ValueKey('sw-stamp-2026-11-$d'));
+    Finder ringOf(Finder f) =>
+        find.descendant(of: f, matching: find.byType(CustomPaint)).first;
+    // one ring solved and lost, two super solved
     expect(
-      find.byKey(const ValueKey('sw-flame-m-2026-11-08-1')),
-      findsOneWidget,
+      ringOf(stamp(11)),
+      paints..circle(color: c.secondary, style: PaintingStyle.stroke),
     );
-    // a day to come has no mark
-    expect(find.byKey(const ValueKey('sw-flame-m-2026-11-20-0')), findsNothing);
+    expect(
+      ringOf(find.byKey(const ValueKey('sw-stamp-2026-11-09'))),
+      paints..circle(color: heartColor(c)),
+    );
+    expect(
+      ringOf(find.byKey(const ValueKey('sw-stamp-2026-11-08'))),
+      paints
+        ..circle(color: c.secondary)
+        ..circle(color: c.secondary),
+    );
+    // a day to come has no stamp
+    expect(stamp(20), findsNothing);
+    // the legend explains every mark, at the size of the calendar's stamps
     expect(find.text('super solved'), findsOneWidget);
+    expect(find.text('the ring shows how the day went'), findsOneWidget);
+    expect(find.text('today'), findsOneWidget);
+    expect(find.text('hint used'), findsOneWidget);
+    final size = tester.getSize(stamp(11));
+    for (final m in ['solved', 'double', 'ongoing', 'lost', 'none']) {
+      expect(tester.getSize(find.byKey(ValueKey('sw-legend-$m'))), size);
+    }
     await tester.tap(find.byKey(const ValueKey('sw-month-toggle')));
     await tester.pumpAndSettle();
     expect(find.text('show the month'), findsOneWidget);
@@ -268,10 +289,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('sw-month-prev')));
     await tester.pumpAndSettle();
     expect(find.text('september'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('sw-flame-m-2026-09-28-0')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('sw-stamp-2026-09-28')), findsOneWidget);
     // nothing before the first month of the log
     expect(enabled(tester, 'sw-month-prev'), isFalse);
     await tester.tap(find.byKey(const ValueKey('sw-month-next')));

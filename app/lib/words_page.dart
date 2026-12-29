@@ -5,10 +5,14 @@ import 'motion.dart';
 import 'app_log.dart';
 import 'collection.dart';
 import 'geography.dart';
+import 'mode_wheel.dart' show modeIconName;
+import 'modes.dart';
 import 'main.dart';
 import 'routes.dart';
 import 'save_word_button.dart';
 import 'saved_words.dart';
+import 'shelf.dart';
+import 'shelf_view.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -74,6 +78,11 @@ class _WordsPageState extends State<WordsPage> {
 
   final _cSearch = TextEditingController();
   String _cQuery = '';
+
+  /// Whether the collected words are shelves rather than the grid, and the
+  /// mode the shelves are filtered to (null: all); in memory only.
+  bool _shelf = false;
+  GameMode? _shelfMode;
 
   /// The languages by code, for the save buttons; null until they are known.
   Map<String, Language>? _langByCode;
@@ -468,6 +477,23 @@ class _WordsPageState extends State<WordsPage> {
       summary = tr.homeWordsWonIn(won.length, name, savedHere);
     }
 
+    // places are not words: they stay in the grid
+    final shelf = _shelf && sel != 'places';
+    var shelves = const <(DateTime?, List<String>)>[];
+    String slotKey(String k) => sel == allLanguages ? k : '$sel\t$k';
+    if (shelf) {
+      final slots = shelfSlots(appState.history);
+      shelves = shelvesFor(keys, slots, slotKey, _shelfMode);
+      final n = shelves.fold(0, (s, e) => s + e.$2.length);
+      final won = sel == allLanguages
+          ? tr.homeShelfWon(n)
+          : tr.homeShelfWonIn(
+              n,
+              (_langByCode?[sel]?.name ?? sel).toLowerCase(),
+            );
+      summary = _shelfMode == null ? won : '$won · ${_shelfMode!.label}';
+    }
+
     final slider = ChoiceSlider<String>(
       id: 'collected-language',
       compact: true,
@@ -518,6 +544,7 @@ class _WordsPageState extends State<WordsPage> {
             decoration: _searchDecoration(c, tr.homeSearchCollected),
           ),
         ),
+        toggle: sel == 'places' ? null : _shelfButton(c),
         sort: _sortButton(
           c,
           key: const ValueKey('collected-sort'),
@@ -532,6 +559,7 @@ class _WordsPageState extends State<WordsPage> {
         ),
       ),
       const SizedBox(height: 16),
+      if (shelf) ...[_modeChips(), const SizedBox(height: 10)],
       if (summary != null) _subtext(c, summary),
       if (keys.isEmpty) Caption(tr.homeNoCollectedMatch),
     ];
@@ -539,6 +567,14 @@ class _WordsPageState extends State<WordsPage> {
       top,
       keys.isEmpty
           ? null
+          : shelf
+          ? ShelfSliver(
+              shelves: shelves,
+              monthName: shelfMonthName,
+              langOf: (k) =>
+                  sel == allLanguages ? k.substring(0, k.indexOf('\t')) : sel,
+              wordOf: _wordOf,
+            )
           : SliverGrid.builder(
               itemCount: keys.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -592,13 +628,64 @@ class _WordsPageState extends State<WordsPage> {
     );
   }
 
-  /// The search field and the sort button, on one centre line.
-  Widget _searchRow({required Widget search, required Widget sort}) {
+  /// The shelf or grid button, beside the sort.
+  Widget _shelfButton(ColorScheme c) => Semantics(
+    label: tr.homeShelfToggle,
+    button: true,
+    toggled: _shelf,
+    child: InkWell(
+      key: const ValueKey('collected-shelf'),
+      onTap: () => setState(() => _shelf = !_shelf),
+      borderRadius: BorderRadius.circular(radiusElement),
+      child: Container(
+        width: 48,
+        height: 48,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radiusElement),
+          color: _shelf ? c.secondaryContainer : tonesOf(context).s1,
+        ),
+        child: TablerIcon(
+          _shelf ? 'cards' : 'layout-grid',
+          size: 22,
+          color: _shelf ? c.onSecondaryContainer : c.onSurface,
+        ),
+      ),
+    ),
+  );
+
+  Widget _modeChips() {
+    const modes = [
+      GameMode.classic,
+      GameMode.quartet,
+      GameMode.relay,
+      GameMode.lockdown,
+      GameMode.blind,
+      GameMode.mastermind,
+    ];
+    return ShelfModeChips<GameMode?>(
+      items: [
+        (null, 'apps', tr.homeAll),
+        for (final m in modes) (m, modeIconName(m), m.label),
+      ],
+      selected: _shelfMode,
+      onSelected: (m) => setState(() => _shelfMode = m),
+    );
+  }
+
+  /// The search field and the sort button, on one centre line, with [toggle]
+  /// between them.
+  Widget _searchRow({
+    required Widget search,
+    required Widget sort,
+    Widget? toggle,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(child: search),
         const SizedBox(width: 8),
+        if (toggle != null) ...[toggle, const SizedBox(width: 8)],
         sort,
       ],
     );

@@ -14,6 +14,13 @@ it to the version.
   line now; a tap opens them, and it stays open next time. Quartet and relay
   list their words above the numbers too.
 
+- word shelves, month stamps, and today's words when you finish
+  Words, collected: a button by the sort turns the grid into shelves of spines,
+  newest month first, with a mode filter; a tap pulls a word out with its
+  meaning. On the you tab, the month shows a stamp for each day, with a legend
+  under it. Once every daily is done, a card on top of the today screen lists
+  today's words, and a tap on one shows its meaning.
+
 ## 0.18.7
 
 - wins hop and throw confetti, and the game has sounds

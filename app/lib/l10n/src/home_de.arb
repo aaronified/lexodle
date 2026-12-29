@@ -471,5 +471,14 @@
   "homeAboutAppLabel": "die app",
   "homeAboutVersion": "version",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "lizenzen"
+  "homeAboutLicencesLabel": "lizenzen",
+  "homeShelfToggle": "Regal oder Raster",
+  "homeShelfWon": "{n, plural, one{{n} Wort gewonnen} other{{n} Wörter gewonnen}}",
+  "homeShelfWonIn": "{n, plural, one{{n} Wort gewonnen auf {name}} other{{n} Wörter gewonnen auf {name}}}",
+  "homeShelfUndated": "ohne Datum",
+  "homeOpenEntry": "Eintrag öffnen ›",
+  "homeStampNote": "der Ring zeigt, wie der Tag lief",
+  "homeStampHint": "Tipp genutzt",
+  "homeAllDoneToday": "für heute alles erledigt",
+  "homeTodaysWords": "die Wörter von heute · für die Bedeutung antippen"
 }

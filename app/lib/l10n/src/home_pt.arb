@@ -471,5 +471,14 @@
   "homeAboutAppLabel": "o app",
   "homeAboutVersion": "versão",
   "homeAboutWiki": "wiki",
-  "homeAboutLicencesLabel": "licenças"
+  "homeAboutLicencesLabel": "licenças",
+  "homeShelfToggle": "estante ou grelha",
+  "homeShelfWon": "{n, plural, one{{n} palavra ganha} other{{n} palavras ganhas}}",
+  "homeShelfWonIn": "{n, plural, one{{n} palavra ganha em {name}} other{{n} palavras ganhas em {name}}}",
+  "homeShelfUndated": "sem data guardada",
+  "homeOpenEntry": "abrir a entrada ›",
+  "homeStampNote": "o anel mostra como correu o dia",
+  "homeStampHint": "dica usada",
+  "homeAllDoneToday": "tudo feito por hoje",
+  "homeTodaysWords": "as palavras de hoje · toque numa para ver o significado"
 }
