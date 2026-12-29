@@ -227,7 +227,9 @@ void showMedalToast(
     if (!appState.stepOpen('achievements')) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final messenger = ScaffoldMessenger.of(context);
-    final icon = GlobalKey();
+    // the messenger builds the toast in every screen's scaffold, those behind
+    // too: no GlobalKey in it, and one burst between them
+    var burst = false;
     messenger
       ..clearSnackBars()
       ..showSnackBar(
@@ -235,7 +237,11 @@ void showMedalToast(
           messenger,
           _MedalToast(
             key: const ValueKey('medal-toast'),
-            iconKey: icon,
+            onShown: (at) {
+              if (burst) return;
+              burst = true;
+              Confetti.burst(at.$1, at.$2);
+            },
             earned: earned,
             lex: appState.lexUnlocked ? lex : 0,
           ),
@@ -243,7 +249,6 @@ void showMedalToast(
         ),
       );
     Sounds.earned();
-    burstFrom(icon);
   } catch (e) {
     appLog.w('celebration', 'no toast: ${e.runtimeType}');
   }
@@ -252,11 +257,13 @@ void showMedalToast(
 class _MedalToast extends StatelessWidget {
   const _MedalToast({
     super.key,
-    required this.iconKey,
+    required this.onShown,
     required this.earned,
     required this.lex,
   });
-  final GlobalKey iconKey;
+
+  /// Told where the icon of the toast on the screen in front is.
+  final ValueChanged<(BuildContext, Offset)> onShown;
   final List<Achievement> earned;
   final int lex;
 
@@ -265,8 +272,8 @@ class _MedalToast extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final content = Row(
       children: [
-        KeyedSubtree(
-          key: iconKey,
+        _Shown(
+          onShown: onShown,
           child: TablerIcon(
             earned.first.icon,
             size: 24,
@@ -300,4 +307,38 @@ class _MedalToast extends StatelessWidget {
       },
     );
   }
+}
+
+/// Tells [onShown] where [child] is, once it is laid out on the screen in
+/// front.
+class _Shown extends StatefulWidget {
+  const _Shown({required this.onShown, required this.child});
+  final ValueChanged<(BuildContext, Offset)> onShown;
+  final Widget child;
+
+  @override
+  State<_Shown> createState() => _ShownState();
+}
+
+class _ShownState extends State<_Shown> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+        final box = context.findRenderObject();
+        if (box is! RenderBox || !box.hasSize) return;
+        widget.onShown((
+          context,
+          box.localToGlobal(box.size.center(Offset.zero)),
+        ));
+      } catch (e) {
+        appLog.w('celebration', 'no burst: ${e.runtimeType}');
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

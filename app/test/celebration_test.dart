@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/celebration.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/flip_reveal.dart';
 import 'package:lexodle/game.dart';
@@ -11,6 +12,7 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/sounds.dart';
+import 'package:lexodle/store.dart' show achievements;
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -168,6 +170,8 @@ void main() {
     await wait(tester, 620);
     expect(toast, findsOneWidget);
     expect(played.last, 'earned');
+    await tester.pump();
+    expect(burst, findsOneWidget);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -197,6 +201,32 @@ void main() {
     expect(toast, findsNothing);
     expect(played, isEmpty);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('the medal toast over a screen with another behind it', (
+    tester,
+  ) async {
+    await open(tester, GameMode.classic);
+    Flips.instant = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        // the game's route over another: the messenger shows the toast in both
+        initialRoute: '/game',
+        routes: {
+          '/': (_) => const Scaffold(),
+          '/game': (_) => const Scaffold(body: Text('game')),
+        },
+      ),
+    );
+    await tester.pump();
+    showMedalToast(tester.element(find.text('game')), [achievements.first]);
+    await tester.pump();
+    await tester.pump();
+    expect(burst, findsOneWidget);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a quartet board solved bursts and clicks, and the last one wins '
