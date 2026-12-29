@@ -29,6 +29,7 @@ import 'lex.dart';
 import 'lex_widgets.dart';
 import 'answer_lookup.dart';
 import 'app_log.dart';
+import 'celebration.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
@@ -45,6 +46,7 @@ import 'puzzle.dart';
 import 'share_link.dart';
 import 'share_sheet.dart';
 import 'resizable_panel.dart';
+import 'sounds.dart';
 import 'review_maths.dart' show MeasureBasics;
 import 'review_text.dart';
 import 'routes.dart';
@@ -275,8 +277,12 @@ class _MultiGamePageState extends State<MultiGamePage>
     _timeUp = true;
     message = null;
     input.clear();
-    if (live) Haptics.fire(Haptic.lose);
+    if (live) {
+      Haptics.fire(Haptic.lose);
+      _end.begin(won: false);
+    }
     _finish();
+    _end.play();
     final d = _daily;
     if (d != null && !widget.practice && !_asFree) {
       appState.saveDaily(
@@ -599,6 +605,15 @@ class _MultiGamePageState extends State<MultiGamePage>
     }, ms: _timer.elapsedMs);
   }
 
+  /// The sounds and the celebration of the game's end (see [GameEnd]).
+  late final _end = GameEnd(
+    vsync: this,
+    context: () => context,
+    onChange: () {
+      if (mounted) setState(() {});
+    },
+  );
+
   /// The row whose guess has just been made, while its tiles flip, and what
   /// the keys showed before it: a key takes its new colours as the tile of its
   /// letter turns. Nothing waits for the flip but the end panel, which comes
@@ -630,9 +645,15 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// running from the guess before is over at once: nothing queues.
   void _startFlip(String word) {
     _flip.stop();
+    // a board solved by the guess before, whose flip is cut short
+    _flipOver();
     _quadBefore = null;
     _marksBefore = null;
-    if (Motion.off(context)) return;
+    // with nothing to turn the row is shown at once, with one sound for it
+    if (Motion.off(context)) {
+      Sounds.tile();
+      return;
+    }
     _flipWord = word;
     if (mode == GameMode.relay && game.active != null) {
       _marksBefore = {
@@ -648,14 +669,39 @@ class _MultiGamePageState extends State<MultiGamePage>
       length,
       onChange: () {
         if (!mounted) return;
+        // (a tile has just shown its colour)
+        if (_flip.running) Sounds.tile();
         setState(() {
           if (!_flip.running) {
             _quadBefore = null;
             _marksBefore = null;
           }
         });
+        if (!_flip.running) _flipOver();
       },
     );
+  }
+
+  /// The boards the last guess solved, until its row has turned.
+  List<(int, int)> _solvedNow = const [];
+
+  /// What waits for the last tile: the burst and the click of a board solved,
+  /// or the end of the game.
+  void _flipOver() {
+    try {
+      final solved = _solvedNow;
+      _solvedNow = const [];
+      if (solved.isNotEmpty) {
+        Sounds.hint();
+        for (final at in solved) {
+          final key = _rowKeys[at];
+          if (key != null) burstFrom(key);
+        }
+      }
+      _end.play();
+    } catch (e) {
+      appLog.w('multi', 'could not celebrate: ${e.runtimeType}');
+    }
   }
 
   /// What the keys show while a row flips: [before] (what they showed before
@@ -742,6 +788,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _timer.dispose();
     ScreenAwake.release();
     _nudge.dispose();
+    _end.dispose();
     _flip.stop();
     _focus.dispose();
     super.dispose();
@@ -760,6 +807,8 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   void _reset({List<String>? answers}) {
+    _end.reset();
+    _solvedNow = const [];
     for (final l in _looks) {
       l.stop();
     }
@@ -892,6 +941,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     ScreenAwake.poke();
     if (!input.complete) {
       Haptics.fire(Haptic.reject);
+      Sounds.reject();
       _shakeRow();
       setState(
         () => message = input.hasBlank
@@ -905,12 +955,14 @@ class _MultiGamePageState extends State<MultiGamePage>
       answers: [for (final b in game.boards) b.answer],
     );
     if (game.guesses.contains(word)) {
+      Sounds.reject();
       _shakeRow();
       setState(() => message = () => tr.gameAlreadyGuessed);
       return;
     }
     if (!widget.bank.valid.contains(word)) {
       Haptics.fire(Haptic.reject);
+      Sounds.reject();
       _shakeRow();
       setState(() => message = () => tr.gameNotInWordList);
       return;
@@ -935,8 +987,19 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// guess: it is not saved or recorded again.
   void _apply(String word, {bool restoring = false}) {
     final solvedBefore = game.solvedCount;
+    final open = [
+      for (var i = 0; i < game.boards.length; i++)
+        if (!game.boards[i].solved) i,
+    ];
     if (!restoring) _startFlip(word);
     game.guess(word);
+    // (the game going on; its end has a celebration of its own)
+    if (!restoring && !game.over) {
+      _solvedNow = [
+        for (final i in open)
+          if (game.boards[i].solved) (i, game.boards[i].solvedAt!),
+      ];
+    }
     _stepEnds.add(restoring ? null : _timer.elapsedMs);
     _lookAhead();
     // nothing is kept once the game is over: no letter stays locked. Nor in a
@@ -990,8 +1053,11 @@ class _MultiGamePageState extends State<MultiGamePage>
     }
     if (game.over && !restoring) {
       Haptics.fire(game.won ? Haptic.win : Haptic.lose);
+      _end.begin(won: game.won);
       _finish();
     }
+    // (with a flip running it follows the last tile)
+    if (!restoring && !_flip.running) _flipOver();
   }
 
   /// The mean luck of the guesses so far, or null with none.
@@ -1212,6 +1278,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         ),
       );
       _carried = List.of(appState.lex.lastCarried);
+      _end.medals(unlocked, appState.lex.lastPaid);
       // what it earned stays with the game in the history
       if (savedId != null) appState.markEarned(savedId, unlocked);
       if (_linkKey case final link?) {
@@ -1307,7 +1374,7 @@ class _MultiGamePageState extends State<MultiGamePage>
             // the rules while playing; once the end sheet is up, its share in
             // their place (both do not fit a small phone, #300). A game with
             // nothing to share keeps the rules
-            if (_over && !_flip.running && _shareLink != null)
+            if (_over && !_flip.running && !_end.holding && _shareLink != null)
               HeaderShareButton(onTap: _share)
             else
               ModeHelpButton(
@@ -1330,44 +1397,52 @@ class _MultiGamePageState extends State<MultiGamePage>
             ),
           ),
         ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Stack(
-                children: [
-                  Column(
-                    children: [
-                      // the tries left and the pills float over the foot of the
-                      // boards, which run on beneath them (see [_boards]'
-                      // padding); the panel is drawn over them too, so
-                      // lowering it shows them
-                      Expanded(
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            PinchSquish(mode: mode, builder: (_) => _boards(c)),
-                            if (!_over && !_trayOpen)
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                child: _floating(c),
+        // a tap during the hop of a win brings the end panel at once
+        body: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _end.release(),
+          child: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Stack(
+                  children: [
+                    Column(
+                      children: [
+                        // the tries left and the pills float over the foot of the
+                        // boards, which run on beneath them (see [_boards]'
+                        // padding); the panel is drawn over them too, so
+                        // lowering it shows them
+                        Expanded(
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              PinchSquish(
+                                mode: mode,
+                                builder: (_) => _boards(c),
                               ),
-                          ],
+                              if (!_over && !_trayOpen)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  child: _floating(c),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      if (!_over && _trayOpen) ...[
-                        Center(child: _status(c)),
-                        _trayView(c),
+                        if (!_over && _trayOpen) ...[
+                          Center(child: _status(c)),
+                          _trayView(c),
+                        ],
+                        if (!_over && !_trayOpen) _keyboard(),
+                        const SizedBox(height: 12),
                       ],
-                      if (!_over && !_trayOpen) _keyboard(),
-                      const SizedBox(height: 12),
-                    ],
-                  ),
-                  if (_over && !_flip.running)
-                    Positioned.fill(child: _overPanel(c)),
-                ],
+                    ),
+                    if (_over && !_flip.running && !_end.holding)
+                      Positioned.fill(child: _overPanel(c)),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1527,22 +1602,34 @@ class _MultiGamePageState extends State<MultiGamePage>
         children: [
           for (var k = 0; k < length; k++) ...[
             if (k > 0) SizedBox(width: gap),
-            _tile(
-              c,
-              tile,
-              r < b.marks.length
-                  ? game.guesses[r][k]
-                  : (typing ? input.slot(k) : ''),
-              r < b.marks.length ? b.marks[r][k] : null,
-              active: typing,
-              cursor: typing && k == input.cursor,
-              locked: typing && input.isLocked(k),
-              onTap: typing ? () => _select(k) : null,
-              squished: squished,
-              hint: r == b.solvedAt ? bulbs[k] : null,
-              bad: typing && _typedUnknown,
-              flipDelay: mine ? Flips.delayOf(k, length) : Duration.zero,
-              flipDuration: mine ? Flips.tile : Flips.quick,
+            HopTile(
+              // the row that solved the last of the boards
+              hop:
+                  _over &&
+                      game.won &&
+                      r == b.solvedAt &&
+                      r == game.guesses.length - 1
+                  ? _end.hop
+                  : null,
+              index: k,
+              count: length,
+              child: _tile(
+                c,
+                tile,
+                r < b.marks.length
+                    ? game.guesses[r][k]
+                    : (typing ? input.slot(k) : ''),
+                r < b.marks.length ? b.marks[r][k] : null,
+                active: typing,
+                cursor: typing && k == input.cursor,
+                locked: typing && input.isLocked(k),
+                onTap: typing ? () => _select(k) : null,
+                squished: squished,
+                hint: r == b.solvedAt ? bulbs[k] : null,
+                bad: typing && _typedUnknown,
+                flipDelay: mine ? Flips.delayOf(k, length) : Duration.zero,
+                flipDuration: mine ? Flips.tile : Flips.quick,
+              ),
             ),
           ],
         ],
@@ -1889,6 +1976,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         return;
       }
       appState.gestureUsed(Gesture.holdHint);
+      Sounds.hint();
       setState(() {
         _picks.add(pick);
         _save();
@@ -1998,6 +2086,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       _flip.stop();
       _quadBefore = null;
       _marksBefore = null;
+      _flipOver();
     });
     explainKey(context, ch, () {
       final relay = mode == GameMode.relay;

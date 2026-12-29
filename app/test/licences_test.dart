@@ -24,6 +24,7 @@ void main() {
         containsAll([
           'JetBrains Mono (font)',
           'Tabler Icons',
+          'button-sounds (sounds)',
           'Word lists (adapted from wordfreq, CC BY-SA 4.0)',
           'Spelling dictionaries used to filter the word lists',
         ]),

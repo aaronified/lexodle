@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_log.dart';
+import 'confetti.dart';
+import 'sounds.dart';
 import 'calc_dialog.dart';
 import 'key_why.dart';
 import 'keyboard.dart';
@@ -152,9 +154,17 @@ class _MasterPageState extends State<MasterPage> {
 
   Future<void> _submit() async {
     try {
+      final over = game.done;
       final why = await game.submit();
-      if (why != null) _toast(why);
+      if (why != null) {
+        Sounds.reject();
+        _toast(why);
+      }
       if (why == null) {
+        if (!over && game.done && mounted) {
+          Sounds.won();
+          Confetti.rain(context);
+        }
         _showTyping();
       }
     } catch (e) {

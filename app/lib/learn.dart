@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'celebration.dart';
 import 'analysis_worker.dart';
 import 'app_log.dart';
 import 'earned_rows.dart';
@@ -300,7 +301,10 @@ class _LearnPageState extends State<LearnPage> {
         mode: appState.learnMode,
       ),
     );
-    if (earned.isNotEmpty) setState(() => _earned = earned);
+    if (earned.isNotEmpty) {
+      setState(() => _earned = earned);
+      showMedalToast(context, earned, lexPaid(earned, appState.lex.lastPaid));
+    }
   }
 
   /// Takes the last guess back, with the position it was made in.

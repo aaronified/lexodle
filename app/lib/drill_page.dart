@@ -1,3 +1,4 @@
+import 'celebration.dart';
 import 'haptics.dart';
 
 import 'dart:math';
@@ -142,6 +143,7 @@ class _DrillPageState extends State<DrillPage> {
         done = true;
         _earned = earned;
       });
+      showMedalToast(context, earned, lexPaid(earned, appState.lex.lastPaid));
       return;
     }
     setState(() {

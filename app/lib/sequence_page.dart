@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'celebration.dart';
 import 'earned_rows.dart';
 import 'guess_input.dart';
 import 'keyboard.dart';
@@ -9,6 +10,7 @@ import 'learn_log.dart';
 import 'main.dart';
 import 'opening.dart';
 import 'sequence.dart';
+import 'sounds.dart';
 import 'store.dart' show Achievement;
 import 'swipe_clear.dart';
 import 'typing_keys.dart';
@@ -111,6 +113,7 @@ class _SequencePageState extends State<SequencePage> {
 
   void _submit() {
     if (!input.complete) {
+      Sounds.reject();
       setState(
         () => message = input.hasBlank
             ? tr.learnFillBlanks
@@ -120,6 +123,7 @@ class _SequencePageState extends State<SequencePage> {
     }
     final word = input.word;
     if (!widget.bank.valid.contains(word)) {
+      Sounds.reject();
       setState(() => message = tr.learnNotInWords);
       return;
     }
@@ -129,6 +133,7 @@ class _SequencePageState extends State<SequencePage> {
         if (i != at) words[i],
     ];
     if (others.contains(word)) {
+      Sounds.reject();
       setState(() => message = tr.learnAlreadyInSet);
       return;
     }
@@ -179,7 +184,10 @@ class _SequencePageState extends State<SequencePage> {
         mode: appState.learnMode,
       ),
     );
-    if (got.isNotEmpty && mounted) setState(() => earned = got);
+    if (got.isNotEmpty && mounted) {
+      setState(() => earned = got);
+      showMedalToast(context, got, lexPaid(got, appState.lex.lastPaid));
+    }
   }
 
   void _edit(int i) => setState(() {

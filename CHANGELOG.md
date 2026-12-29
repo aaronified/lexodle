@@ -7,6 +7,13 @@ it to the version.
 
 ## Unreleased
 
+- wins hop and throw confetti, and the game has sounds
+  Tiles click as they turn. A win hops the winning row and rains confetti, with
+  the end panel 0.65 s later (a tap brings it at once). A quartet or relay board
+  solved bursts, an achievement pops a toast, and losing, a refused word and a
+  hint have their own sounds. The one sound switch turns sounds off, the phone's
+  reduced motion setting turns the hop and confetti off.
+
 - Wiktionary lookups are turned away less often
   The app now tells Wikimedia where to reach its makers, as their User-Agent
   policy asks. Clients that do not are limited harder.
