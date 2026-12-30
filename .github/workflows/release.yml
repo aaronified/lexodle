@@ -263,8 +263,9 @@ jobs:
           range=${prev:+$prev..}${TAG}
           {
             echo "Install \`lexodle-${TAG}.apk\` on an Android phone (allow installs from your"
-            echo "browser or file manager when asked). It plays offline; the only things it asks the"
-            echo "network for are the meaning of the answer and the date (see the wiki)."
+            echo "browser or file manager when asked). It plays offline. If you sign in, your games are"
+            echo "kept on Lexodle's server too. All that it sends or asks for is on the wiki's page"
+            echo "[Offline and privacy](https://github.com/${GITHUB_REPOSITORY}/wiki/Offline-and-privacy)."
             if [ "$HAS_KEY" = true ]; then
               echo "Signed with the release key."
             else
