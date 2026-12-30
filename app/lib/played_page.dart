@@ -35,6 +35,7 @@ Widget? playedGamePage(
     if (g.mode == GameMode.equations) {
       bank = Equations.bankOfGame(bank, g.daily, g.at);
     }
+    bank = bank.onDayOf(g.daily, g.at);
     // (an answer since taken out of the list is still a guess of this game)
     for (final a in answers) {
       bank = bank.withWord(a);

@@ -3,8 +3,10 @@ import 'dart:math' show exp, max;
 
 import 'package:flutter/services.dart';
 
+import 'daily.dart' show dailyDate;
 import 'modes.dart' show Draw;
 import 'own_letters.dart';
+import 'plain_spellings.dart';
 import 'retired_words.dart' show ownLettersOnly, removedWords;
 
 class Language {
@@ -37,6 +39,7 @@ class WordBank {
     this._weights,
     this.valid, {
     WordBank? full,
+    _Pools? pools,
     this.curveOrigin = defaultCurveOrigin,
     this.curveWidth = defaultCurveWidth,
     this.curveFloor = 1,
@@ -44,15 +47,12 @@ class WordBank {
     this.added = const {},
     this.wellKnown = const {},
     this.wellKnownTimes = 1,
-    this.spellings = const {},
-  }) : _full = full;
-
-  /// The words the list writes without a letter their spelling has (Russian ё,
-  /// written е: еще), with that spelling (ещё).
-  final Map<String, String> spellings;
+  }) : _full = full,
+       _pools = pools;
 
   /// How [word] of the language [code] is spelled when its list, if it has been
-  /// loaded, writes it another way (see [spellings]); null when it does not.
+  /// loaded, writes it without a letter its spelling has (Russian ё, written е:
+  /// ещё for еще); null when it does not.
   static String? spellingOf(String code, String word) =>
       _cache[code]?.spellings[word];
 
@@ -62,6 +62,41 @@ class WordBank {
   /// else (the guesses, free play, the solvers) uses this bank.
   final WordBank? _full;
   WordBank get daily => _full ?? this;
+
+  /// The pools of the language this bank is one of, or null for a bank of other
+  /// words (the places, the equations).
+  final _Pools? _pools;
+
+  /// This bank as the language's list was on [date] (see [dailyPlainFrom]), with
+  /// the words [withWord] put in. A bank of other words is itself.
+  WordBank on(String date) {
+    if (_pools == null || date.length != 10) return this;
+    var b = _pools.on(date);
+    if (identical(b.daily, daily)) return this;
+    for (final w in added) {
+      b = b.withWord(w);
+    }
+    return b;
+  }
+
+  /// [on] for a game of the history: the day of the [daily] it was, or else the
+  /// day (in IST) it was played [at] (ms since the epoch).
+  WordBank onDayOf(String daily, int at) => on(
+    daily.isNotEmpty
+        ? daily
+        : dailyDate(DateTime.fromMillisecondsSinceEpoch(at)),
+  );
+
+  /// The whole list of [date], which its dailies are drawn from (see [daily]).
+  WordBank dailyOn(String date) => _pools?.full(date) ?? daily;
+
+  /// Every word of [length] the language has or had, for a link made with a word
+  /// since taken out.
+  Set<String> everyWord(int length) => {
+    ...?_pools?.fullBefore.answers(length),
+    ...?_pools?.fullFrom.answers(length),
+    ...daily.answers(length),
+  };
 
   /// A bank of other words than a language's list (the places of the themed
   /// wordle): [words] by length, most famous first, with their [weights]. Its
@@ -98,6 +133,7 @@ class WordBank {
     _weights,
     valid,
     full: _full,
+    pools: _pools,
     curveOrigin: curveOrigin,
     curveWidth: curveWidth,
     curveFloor: curveFloor,
@@ -147,6 +183,7 @@ class WordBank {
       weights,
       {...valid, word},
       full: _full,
+      pools: _pools,
       curveOrigin: curveOrigin,
       curveWidth: curveWidth,
       curveFloor: curveFloor,
@@ -274,7 +311,7 @@ class WordBank {
     return b.toString();
   }
 
-  static final _cache = <String, WordBank>{};
+  static final _cache = <String, _Pools>{};
 
   /// Forgets the loaded banks, so the next load reads the lists again (tests).
   static void clearCache() => _cache.clear();
@@ -305,11 +342,10 @@ class WordBank {
 
   static Future<WordBank> load(Language lang) async {
     final hit = _cache[lang.code];
-    if (hit != null) return hit;
+    if (hit != null) return hit.on(dailyDate());
     final raw = await rootBundle.loadString('assets/words/${lang.code}.txt');
     final words = <int, List<String>>{};
     final weights = <int, List<int>>{};
-    final valid = <String>{};
     final spellings = <String, String>{};
     for (final line in const LineSplitter().convert(raw)) {
       final tab = line.indexOf('\t');
@@ -322,40 +358,93 @@ class WordBank {
       (weights[w.length] ??= []).add(
         int.parse(line.substring(tab + 1, next < 0 ? null : next)),
       );
-      valid.add(w);
     }
-    final full = WordBank._(lang, words, weights, valid, spellings: spellings);
-    // the words that are only abbreviations or respellings are no guesses and
-    // no free play answers: a copy of the lists without them
-    // and the words with a letter the language has no key for
+    // (two loads at once must end with the same banks)
+    final pools = _cache[lang.code] ??= _Pools(lang, words, weights, spellings);
+    return pools.on(dailyDate());
+  }
+
+  /// This bank without the words that are only abbreviations or respellings,
+  /// which are no guesses and no free play answers, and without the words with
+  /// a letter the language has no key for: a copy of the lists, or this bank
+  /// when it has none of them.
+  WordBank _trimmed() {
     final out = {
-      ...removedWords(lang.code),
+      ...removedWords(language.code),
       if (ownLettersOnly())
         for (final w in valid)
-          if (!ownWord(lang.code, w)) w,
+          if (!ownWord(language.code, w)) w,
     };
-    if (out.isEmpty || !valid.any(out.contains)) {
-      return _cache[lang.code] = full;
-    }
+    if (out.isEmpty || !valid.any(out.contains)) return this;
     final fw = <int, List<String>>{};
     final fwt = <int, List<int>>{};
-    for (final e in words.entries) {
+    for (final e in _words.entries) {
       for (var i = 0; i < e.value.length; i++) {
         if (out.contains(e.value[i])) continue;
         (fw[e.key] ??= []).add(e.value[i]);
-        (fwt[e.key] ??= []).add(weights[e.key]![i]);
+        (fwt[e.key] ??= []).add(_weights[e.key]![i]);
       }
     }
-    return _cache[lang.code] = WordBank._(
-      lang,
+    return WordBank._(
+      language,
       fw,
       fwt,
       {
         for (final w in valid)
           if (!out.contains(w)) w,
       },
-      full: full,
-      spellings: spellings,
+      full: this,
+      pools: _pools,
     );
   }
+}
+
+/// The two pools of a language: as its list is, for the days before
+/// [dailyPlainFrom], and with the plain spelling of its borrowed words in their
+/// place (see [plainSpellings]) from that day. The order and the weights are the
+/// same in both. Each is made when it is first asked for.
+class _Pools {
+  _Pools(this.language, this.words, this.weights, this.spellings);
+  final Language language;
+  final Map<int, List<String>> words;
+  final Map<int, List<int>> weights;
+
+  /// The words the list writes without a letter their spelling has, with that
+  /// spelling (see [WordBank.spellingOf]).
+  final Map<String, String> spellings;
+
+  WordBank _bank(Map<int, List<String>> words) => WordBank._(
+    language,
+    words,
+    weights,
+    {for (final l in words.values) ...l},
+    pools: this,
+  );
+
+  /// The whole list, before any word was taken out.
+  late final fullBefore = _bank(words);
+
+  late final fullFrom = () {
+    final has = fullBefore.valid;
+    final plain = {
+      for (final e in (plainSpellings[language.code] ?? const {}).entries)
+        // (a list built again may have the plain spelling by itself)
+        if (!has.contains(e.value)) e.key: e.value,
+    };
+    if (plain.isEmpty) return fullBefore;
+    return _bank({
+      for (final e in words.entries)
+        e.key: [for (final w in e.value) plain[w] ?? w],
+    });
+  }();
+
+  late final before = fullBefore._trimmed();
+  late final from = identical(fullFrom, fullBefore)
+      ? before
+      : fullFrom._trimmed();
+
+  WordBank full(String date) => _isPlain(date) ? fullFrom : fullBefore;
+  WordBank on(String date) => _isPlain(date) ? from : before;
+
+  static bool _isPlain(String date) => date.compareTo(dailyPlainFrom) >= 0;
 }

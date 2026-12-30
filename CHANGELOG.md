@@ -24,6 +24,12 @@ it to the version.
   off for English, French, Polish and Catalan. Fira Sans and Nunito now carry
   Cyrillic, and Fira Sans Greek.
 
+- borrowed words are played plain: shonen in french, cafe in german
+  From 4 January 2027, 141 borrowed words whose accent their language does not have
+  come back by their plain spelling, in 13 languages. They had been out of play since
+  14 December, as no key types them. Each language's own accents stay, and earlier
+  dailies, reviews and replays do not change.
+
 ## 0.18.8
 
 - tile styles, textures and letter fonts, unlocked by achievements
