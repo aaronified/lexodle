@@ -155,7 +155,7 @@ void main() {
       final langs = (await tester.runAsync(WordBank.languages))!;
       expect(
         langs,
-        hasLength(17),
+        hasLength(19),
       ); // English and Portuguese are one language each, spellings merged
       expect(langs.map((l) => l.code), isNot(contains('fi')));
       expect(langs.map((l) => l.code), isNot(contains('en-GB')));

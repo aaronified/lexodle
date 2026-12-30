@@ -77,7 +77,11 @@ ThemeData buildTheme(
   String? font,
 }) {
   final family = font ?? tileFonts[defaultTileFont]!.family;
-  final fallback = family == monoFont ? null : const [monoFont];
+  // Fira Sans first: it has the Cyrillic letters (a language's name in a list)
+  // that the Latin fonts lack, and JetBrains Mono the signs
+  final fallback = family == monoFont
+      ? null
+      : const [cyrillicFallback, monoFont];
   final ground = b == Brightness.light
       ? Ground.cream
       : (black ? Ground.black : Ground.night);

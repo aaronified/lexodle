@@ -2,8 +2,9 @@
 
 Every language is built the same way:
 
-1. candidates: the words `wordfreq` knows for the language, Latin letters only,
-   4 to 8 letters long, most frequent first;
+1. candidates: the words `wordfreq` knows for the language, in its own script
+   (Latin letters, or the letters of ALPHABETS), 4 to 8 letters long, most
+   frequent first;
 2. filter: a candidate is kept if the language's Hunspell dictionary accepts it
    (inflected forms included) or en.wiktionary.org has it as a lemma or a form
    of the language (the dictionary lacks many words Wiktionary has, and the
@@ -30,7 +31,17 @@ also have its lowercase page on en.wiktionary.org as a Portuguese lemma or
 non-lemma form, which names do not. Finnish was dropped: no Hunspell dictionary
 exists for it in either collection.
 
-Output (assets/words/): <code>.txt, lines of `word<TAB>weight`, sorted by weight
+Russian and Ukrainian are written in Cyrillic: a candidate has only letters of
+the language's own alphabet, so a word of the other one with a letter it lacks
+(ы, і) is out at once. A word with an apostrophe or a hyphen is no single run of
+letters and is out, as in every language. Their dictionaries are by far the
+largest here and list the inflected forms, so they are the whole filter
+(HUNSPELL_ONLY): Wiktionary is not asked. Russian ё is written е, as most
+Russian text writes it: the two spellings of a word are one word, their
+frequencies added up, and the line of a word that is spelled with ё has that
+spelling as a third column, which is only used to look the word up.
+
+Output (assets/words/): <code>.txt, lines of `word<TAB>weight[<TAB>spelling]`, sorted by weight
 descending within each length; languages.json (names, flags, lengths, counts,
 filter); SOURCES.md (the dictionaries and the licences they state).
 
@@ -49,6 +60,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from non_words import is_non_word  # noqa: E402
 from swears import is_swear  # noqa: E402
 from abbreviations import is_abbreviation  # noqa: E402
 
@@ -66,6 +78,16 @@ FREQUENCY_ONLY_ZIPF = 3.0
 # lists whose dictionary words also need a Wiktionary entry: the Portuguese
 # dictionary accepts many names in lowercase (see the module docstring)
 WIKTIONARY_REQUIRED = {"pt"}
+# languages whose Hunspell dictionary is the only filter (see the docstring)
+HUNSPELL_ONLY = {"ru", "uk"}
+# the letters of a language that is not written in Latin letters, as the pools
+# hold them (lib/own_letters.dart has the same); a letter of FOLD is written as
+# another one
+ALPHABETS = {
+    "ru": "абвгдежзийклмнопрстуфхцчшщъыьэюя",
+    "uk": "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя",
+}
+FOLD = {"ru": str.maketrans("ё", "е")}
 WIKT_API = "https://en.wiktionary.org/w/api.php"
 WIKT_UA = "lexodle-build/1.0 (https://github.com/aaronified/lexodle)"
 
@@ -97,6 +119,8 @@ LANGS = [
     ("id", "Indonesia", "Indonesian", "id", "id", "svg:id"),
     ("hu", "Magyar", "Hungarian", "hu", "hu", "svg:hu"),
     ("ca", "Català", "Catalan", "ca", "ca", "svg:ca"),
+    ("ru", "Русский", "Russian", "ru", "ru", "svg:ru"),
+    ("uk", "Українська", "Ukrainian", "uk", "uk", "svg:ua"),
 ]
 
 
@@ -195,27 +219,46 @@ def is_latin_word(w):
     return w.isalpha() and all(unicodedata.name(c, "").startswith("LATIN") for c in w)
 
 
+def is_own_word(code, w):
+    """Whether [w] is written in the letters of the language [code]."""
+    abc = ALPHABETS.get(code)
+    return set(w) <= set(abc) if abc else is_latin_word(w)
+
+
 _candidates = {}
 
 
-def candidates(wf):
-    """{length: [(word, zipf)]} for a wordfreq language, most frequent first."""
+def candidates(wf, code):
+    """{length: [(word, zipf, spellings)]} for a wordfreq language, most frequent
+    first. The spellings of a word are the ways wordfreq has it written, itself
+    or with a letter of FOLD (еще, ещё), most frequent first."""
     if wf in _candidates:
         return _candidates[wf]
+    import math
+
     from wordfreq import get_frequency_dict, zipf_frequency
 
-    by_len = {n: [] for n in LENGTHS}
-    for w, _ in sorted(get_frequency_dict(wf).items(), key=lambda x: -x[1]):
-        w = w.lower()
-        if len(w) in by_len and is_latin_word(w):
-            by_len[len(w)].append(w)
+    fold = FOLD.get(code)
+    by_len = {n: {} for n in LENGTHS}  # length -> word -> {spelling: frequency}
+    for w, f in sorted(get_frequency_dict(wf).items(), key=lambda x: -x[1]):
+        spelled = w.lower()
+        if code in ALPHABETS:
+            # one code point a letter, and no stress marks
+            spelled = unicodedata.normalize("NFC", spelled).replace("\u0301", "")
+        w = spelled.translate(fold) if fold else spelled
+        if len(w) in by_len and is_own_word(code, w):
+            by_len[len(w)].setdefault(w, {}).setdefault(spelled, f)
     out = {}
     for n, ws in by_len.items():
-        seen, uniq = set(), []
-        for w in ws:  # the same word can appear twice after lowercasing
-            if w not in seen:
-                seen.add(w)
-                uniq.append((w, zipf_frequency(w, wf)))
+        uniq = []
+        for w, spellings in ws.items():
+            if len(spellings) > 1:
+                z = round(math.log10(sum(spellings.values())) + 9, 2)
+            else:
+                z = zipf_frequency(next(iter(spellings)), wf)
+            uniq.append((w, z, list(spellings)))
+        if fold:  # the sums are not in order any more
+            uniq.sort(key=lambda x: -x[1])
         out[n] = uniq
     _candidates[wf] = out
     return out
@@ -233,7 +276,7 @@ def acceptor(code, wf, dictdir):
         accept = lambda w, z: d.lookup(w) or d.lookup(w.capitalize())  # noqa: E731
     else:
         accept = lambda w, z: d.lookup(w)  # noqa: E731
-    kind = "hunspell+wiktionary"
+    kind = "hunspell" if code in HUNSPELL_ONLY else "hunspell+wiktionary"
     if code in WIKTIONARY_REQUIRED:
         members = wiktionary_members(HEADINGS[code])
         hunspell_ok = accept
@@ -252,20 +295,24 @@ def build(code, wf, dictdir, heading):
     import heapq
 
     HEADINGS[code] = heading
-    cands = candidates(wf)
+    spelled = {}  # word -> the spelling with ё, when it is a word
+    cands = {}
     # Roman numerals (xviii) pass a dictionary but are no words to guess
-    cands = {
-        n: [(w, z) for w, z in c if not ROMAN.match(w) and not is_swear(code, w)
-                and not is_abbreviation(code, w)]
-        for n, c in cands.items()
-    }
+    for n, c in candidates(wf, code).items():
+        cands[n] = [(w, z) for w, z, _ in c if not ROMAN.match(w) and not is_swear(code, w)
+                    and not is_abbreviation(code, w) and not is_non_word(code, w)]
+        spelled.update({w: s for w, _, s in c if s != [w]})
     dirs = dictdir if isinstance(dictdir, list) else [dictdir]
     accepts, names, kind = [], [], None
     for dd in dirs:
         acc, nm, kind = acceptor(code, wf, dd)
         accepts.append(acc)
         names.append(nm)
-    members = wiktionary_members(heading)
+    members = set() if code in HUNSPELL_ONLY else wiktionary_members(heading)
+    if code in FOLD:
+        # a word counts when the dictionary has it in any of its spellings
+        plain = accepts[0]
+        accepts[0] = lambda w, z: any(plain(s, z) for s in {w: 0, **dict.fromkeys(spelled.get(w, []))})
 
     def listed(w):
         """Wiktionary has the word, which no dictionary accepts, and it is no name."""
@@ -305,7 +352,10 @@ def build(code, wf, dictdir, heading):
         counts[str(n)] = len(kept)
         if len(kept) >= MIN_POOL:
             lengths.append(n)
-            lines += [f"{w}\t{c}" for w, c in kept]
+            for w, c in kept:
+                # (the other spelling only if the dictionary has it)
+                other = next((s for s in spelled.get(w, []) if s != w and plain(s, 0)), None)
+                lines.append(f"{w}\t{c}\t{other}" if other else f"{w}\t{c}")
     return lines, lengths, counts, kind
 
 

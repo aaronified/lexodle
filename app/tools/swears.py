@@ -4,11 +4,14 @@ Hand-picked per language, after going through the hits of the LDNOOBW lists
 (github.com/LDNOOBW, CC BY 4.0) against the shipped lists: that list also holds
 ordinary words (comer, mama, hård, sexy), which are kept here. Anatomy and
 clinical words (penis, vagina, nipple) are not swears and stay. A word matches
-as written or with its accents removed.
+as written or with its accents removed. Russian and Ukrainian words have too many
+forms to write out, so theirs are found by their stem (STEMS), and й and ї are
+letters of their own, not accented ones.
 
     python swears.py        remove them from the shipped lists and languages.json
 """
 import json
+import re
 import sys
 import unicodedata
 from pathlib import Path
@@ -53,6 +56,27 @@ SWEARS = {
         maricó marica putada""",
 }
 
+# Regular expressions a whole word is matched against, for the languages whose
+# words are found by stem.
+_RU = """ху[йеяию]\\w* \\w*пизд\\w* бля \\w*бляд\\w* блят\\w* (вы|до|за|на|об|отъ|по|под|при|про|раз|съ|у)?[еъ]б(а|л|у|ан|ет|ёт|ну)\\w*
+    долбоеб\\w* мудак\\w* мудил\\w* муд[ао]зв\\w* г[ао]ндон\\w* залуп\\w* манд[аоуеы] мандой (вы|за|на|по|с)?дроч\\w*
+    сук[аиуе] сукой сучк[аиуе] сучкой сучкам\\w* сучках сучек сучья сучье сучьи сучьей сучьим\\w* сучьих сучий сучар\\w* шлюх\\w* шлюшк\\w* курв\\w* шалав\\w* потаску\\w* жоп\\w*
+    (за|на|об|обо|про|по|вы|у|до)?сра(т|л|н)\\w* говн\\w* говен дерьм\\w* (за|на|обо|по|у)?сса(т|л)\\w* ссыт\\w* ссык\\w*
+    (за|на|от|пере|по|с|у)?трахать\\w* (за|на|от|по)?трах(а|н)\\w* пид[оа]р\\w* педик педик[аиу] педиков педикам\\w* педрил\\w* гомик\\w*
+    жид жид[аыуе] жидом жидов\\w* жидам\\w* жидах жидка жидки жидок чмо чмошн\\w* нигер\\w* ниггер\\w* негр негр[аыуе] негром негров
+    неграм\\w* неграх негрит\\w* чурк\\w* чурок чучмек\\w* черномаз\\w* хач хач[аиу] хохол хохл[аыуе] хохлом хохлов хохлам\\w* хохлах
+    москал\\w* кацап\\w* сиськ\\w* сисек титьк\\w* титек минет\\w* порно порнух\\w* хер хер[аеуы] хером херн\\w* херов\\w* похер\\w*
+    нахер\\w* задрот\\w* ублюд\\w* изнасил\\w* насилов\\w* дилдо оргия оргии оргий оргию оргией оргиям\\w* оргиях милф\\w*"""
+_UK = """ху[йяєюї]\\w* \\w*пизд\\w* бля блят\\w* бляд\\w* \\w*[їє]б(а|у|л|н)\\w* (на|ви|за|роз)їб\\w* \\w*йоб\\w* мудак\\w* мудил\\w*
+    г[ао]ндон\\w* залуп\\w* (за|на|по)?дроч\\w* сук[аиуо] суці сукою сучк[аиуо] сучкою сучкам\\w* сучках сучц\\w* сучий сучар\\w* шльонд\\w* хвойд\\w* повія повії
+    повію повією повіям\\w* повіях курв\\w* скурв\\w* шалав\\w* жоп\\w* срак\\w* сраці дуп[аиуо] дупою дупі дупам\\w* дупах
+    (за|на|обі|про|по|ви|у)?ср(ат|ал|ан|ут)\\w* г[іо]вн\\w* лайн[оауі] лайном лайняни\\w* (за|на|обі|по|у)?сц(ят|ял|ик|ит)\\w* засцяли
+    (за|на|по|пере)?трах(а|н)\\w* п[іи]?д[оа]р підр педик педики педика педиків педрил\\w* гомик\\w* жид жид[аиуі] жиде жидом
+    жидів\\w* жидам\\w* жидах жидк[аи] жидок чмо ніг[е]р\\w* нігг\\w* негр негр[аиуі] негром негрів неграм\\w* неграх
+    чурк\\w* хач[аіу]? чорномаз\\w* хохол хохл\\w* москал\\w* кацап\\w* цицьк\\w* мінет\\w* порно порнух\\w* хер хер[ауи] хером
+    задрот\\w* виблядк\\w* зґвалт\\w* ґвалтує\\w* ґвалтув\\w* дилдо оргія оргії оргій оргію оргією оргіям\\w* оргіях"""
+STEMS = {code: re.compile("|".join(f"(?:{s})" for s in stems.split())) for code, stems in (("ru", _RU), ("uk", _UK))}
+
 
 def fold(w):
     return "".join(c for c in unicodedata.normalize("NFD", w) if not unicodedata.combining(c))
@@ -62,6 +86,8 @@ BAD = {code: {x for w in ws.split() for x in (w, fold(w))} for code, ws in SWEAR
 
 
 def is_swear(code, word):
+    if code in STEMS:
+        return bool(STEMS[code].fullmatch(word.replace("ё", "е")))
     bad = BAD.get(code, ())
     return word in bad or fold(word) in bad
 

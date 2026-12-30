@@ -148,6 +148,12 @@ void main() {
     expect(fontFor('atkinson', 'es'), 'atkinson');
     expect(fontFor('nunito', 'ca'), 'nunito');
     expect(fontFor('gone', 'en'), defaultTileFont);
+    // the default has no Cyrillic: Fira Sans stands in, for the words or for
+    // the interface alone
+    expect(fontFor(defaultTileFont, 'ru'), 'fira');
+    expect(fontFor(defaultTileFont, 'uk'), 'fira');
+    expect(fontFor(defaultTileFont, 'en', 'uk'), 'fira');
+    expect(fontFor('bitter', 'ru', 'ru'), 'bitter');
   });
 
   testWidgets('the font setting leaves out a font without the letters', (
@@ -171,7 +177,7 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('all languages'), findsOneWidget);
+    expect(find.text('not: русский, українська'), findsOneWidget);
     final seen = <String>{};
     for (var i = 0; i < tileFonts.length; i++) {
       await tester.tap(find.byKey(const ValueKey('font-next')));

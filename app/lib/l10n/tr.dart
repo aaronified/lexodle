@@ -27,6 +27,8 @@ const uiLangNames = {
   'id': 'indonesia',
   'hu': 'magyar',
   'ca': 'català',
+  'ru': 'русский',
+  'uk': 'українська',
 };
 
 /// The interface languages on offer; the "app language" setting appears when

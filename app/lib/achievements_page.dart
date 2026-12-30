@@ -13,6 +13,7 @@ import 'lex_widgets.dart' show LexChip;
 import 'main.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart' show GameMode;
+import 'own_letters.dart' show alphabetical;
 import 'page_sheet.dart';
 import 'sheet_language.dart';
 import 'routes.dart';
@@ -567,7 +568,7 @@ String _byName(String name) {
   for (final e in accents.entries) {
     s = s.replaceAll(RegExp('[${e.value}]'), e.key);
   }
-  return s;
+  return alphabetical(s);
 }
 
 /// The highest of the [done] levels of [a] that carries [medal], or null.

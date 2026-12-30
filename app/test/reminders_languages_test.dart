@@ -45,11 +45,11 @@ void main() {
     final slots = {
       for (final c in [
         'en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'sv', 'da', 'nb', 'tr',
-        'ro', 'cs', 'id', 'hu', 'ca', //
+        'ro', 'cs', 'id', 'hu', 'ca', 'ru', 'uk', //
       ])
         languageSlot(c),
     };
-    expect(slots.length, 17);
+    expect(slots.length, 19);
     final ids = <int>{
       for (final s in slots) ...[
         for (var d = 1; d <= 7; d++) ...[
@@ -59,8 +59,8 @@ void main() {
         availableIdOf(s),
       ],
     };
-    // 17 languages x (14 reminders + the open one), no id twice
-    expect(ids.length, 17 * 15);
+    // 19 languages x (14 reminders + the open one), no id twice
+    expect(ids.length, 19 * 15);
   });
 
   test(

@@ -20,14 +20,52 @@ const ownLetters = <String, String>{
   'id': '',
   'hu': 'áéíóöőúüű',
   'ca': 'àéèíïóòúüçŀ',
+  // the whole alphabet: these have no a to z (see [baseLetters]). Russian ё is
+  // written е in the lists and has no key (see [typedLetter])
+  'ru': 'абвгдежзийклмнопрстуфхцчшщъыьэюя',
+  'uk': 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя',
 };
 
-final _plain = RegExp(r'^[a-z]$');
+/// The languages written in Cyrillic.
+const cyrillicLanguages = {'ru', 'uk'};
+
+/// The letters every language of the script of [code] has: a to z, or none for
+/// a language whose [ownLetters] are its whole alphabet.
+String baseLetters(String code) =>
+    cyrillicLanguages.contains(code) ? '' : 'abcdefghijklmnopqrstuvwxyz';
+
+/// Every letter with a key in the language [code].
+Set<String> alphabetOf(String code) => {
+  ...'${baseLetters(code)}${ownLetters[code] ?? ''}'.split(''),
+};
 
 /// Whether the letter [ch] has a key in the language [code].
 bool ownLetter(String code, String ch) =>
-    _plain.hasMatch(ch) || (ownLetters[code] ?? '').contains(ch);
+    ch.length == 1 &&
+    (baseLetters(code).contains(ch) || (ownLetters[code] ?? '').contains(ch));
 
 /// Whether every letter of [word] has a key in the language [code].
 bool ownWord(String code, String word) =>
     word.split('').every((ch) => ownLetter(code, ch));
+
+/// The letter a typed [ch] stands for on a keyboard of [letters]: ё is е, as
+/// the Russian lists write it, unless the keyboard has a ё.
+String typedLetter(String ch, Set<String> letters) =>
+    ch == 'ё' && !letters.contains(ch) ? 'е' : ch;
+
+/// [s] with the letters whose code points are out of place moved to where the
+/// Russian and Ukrainian alphabets have them (ґ after г, є and ё after е, і and
+/// ї after и), for comparing two words from a to z.
+String alphabetical(String s) {
+  final b = StringBuffer();
+  for (final ch in s.split('')) {
+    b.write(switch (ch) {
+      'ґ' => 'г\uffff',
+      'є' || 'ё' => 'е\uffff',
+      'і' => 'и\uffff',
+      'ї' => 'и\uffff\uffff',
+      _ => ch,
+    });
+  }
+  return b.toString();
+}

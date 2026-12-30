@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import 'own_letters.dart' show typedLetter;
+
 /// The row a guess is typed into: [length] slots, a cursor, and blanks.
 ///
 /// A blank is a pencil mark, not a letter: `a_ode` records that the second
@@ -78,7 +80,7 @@ class GuessInput {
   /// A letter that is the letter of the next locked slot typing passed by
   /// steps over that slot: nothing is written, and -1 is returned.
   int type(String ch, Set<String> letters) {
-    final c = ch == '_' ? blank : ch;
+    final c = ch == '_' ? blank : typedLetter(ch, letters);
     if (_passed.isNotEmpty) {
       final skip = _passed.first;
       if (isLocked(skip) && _slots[skip] == c) {

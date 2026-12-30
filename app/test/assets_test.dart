@@ -40,7 +40,7 @@ void main() {
 
   group('the flags', () {
     test('every language has one, and it is a file in the assets', () {
-      expect(langs.length, 17);
+      expect(langs.length, 19);
       for (final m in langs) {
         final flag = m['flag'] as String;
         expect(flag, startsWith('svg:'), reason: '${m['code']}: not an emoji');

@@ -1,15 +1,24 @@
 # Languages
 
-There are 17 languages: English (`en`, US and UK), Español (`es`), Français (`fr`), Deutsch (`de`),
+There are 19 languages: English (`en`, US and UK), Español (`es`), Français (`fr`), Deutsch (`de`),
 Italiano (`it`), Português (`pt`, Brazil and Portugal), Nederlands (`nl`), Polski (`pl`), Svenska
 (`sv`), Dansk (`da`), Norsk bokmål (`nb`), Türkçe (`tr`), Română (`ro`), Čeština (`cs`), Indonesia
-(`id`), Magyar (`hu`) and Català (`ca`). Each has its flag; English and Portuguese show two. A word
+(`id`), Magyar (`hu`), Català (`ca`), Русский (`ru`) and Українська (`uk`). Each has its flag; English and Portuguese show two. A word
 is looked up in the Wiktionary of its own language (Norsk on no.wiktionary.org, English on
-en.wiktionary.org).
+en.wiktionary.org). Russian and Ukrainian words are looked up on en.wiktionary.org too, so their
+meanings are in English for now.
 
-Each language's keyboard has a to z and the letters that language itself has, and its word lists hold only words
+Each language's keyboard has a to z and the letters that language itself has (Russian and Ukrainian
+have their own ЙЦУКЕН keyboard and no a to z), and its word lists hold only words
 made of them (from 14 December 2026; see [Word lists](Word-lists)).
 The extra letters sit beside the space key, the same number on each side (up to 3); an odd one is tucked into a free place of the letter rows, and what does not fit makes one row above the space key.
+
+In Russian ё counts as е, as most Russian text writes it: there is no ё key, a ё typed on a real keyboard
+goes in as е, and a word that is spelled with it (*ещё*) is in the list as *еще*.
+
+Libron, the app's font, has no Cyrillic. While the words or the interface are in Russian or Ukrainian the
+app is drawn in Fira Sans, and the font setting offers the fonts that have the letters (Fira Sans, Nunito,
+Bitter and JetBrains Mono). The font chosen for the other languages is kept.
 
 In you, the languages row ticks the languages you play: the ticked ones are the stops of every language slider, and at least one stays ticked.
 

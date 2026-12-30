@@ -6,7 +6,7 @@
 
 <p align="center">
   A word game that shows you how well you played.<br>
-  17 languages, a daily word, four boards at once, and a score for every guess.
+  19 languages, a daily word, four boards at once, and a score for every guess.
 </p>
 
 <p align="center">
@@ -254,10 +254,10 @@
   <tr>
     <td width="40%"><img src="docs/screenshots/features/languages.png" width="100%" alt="The list of the 17 languages, each with its flag"></td>
     <td width="60%">
-      <h3>🌐 Seventeen languages</h3>
+      <h3>🌐 Nineteen languages</h3>
       English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Swedish, Danish,
-      Norwegian, Turkish, Romanian, Czech, Indonesian, Hungarian and Catalan, each with its own
-      word list, keyboard letters, daily, streak and achievements. The app itself speaks all seventeen
+      Norwegian, Turkish, Romanian, Czech, Indonesian, Hungarian, Catalan, Russian and Ukrainian, each with its own
+      word list, keyboard letters, daily, streak and achievements. The app itself speaks all nineteen
       too.
       <a href="https://github.com/aaronified/lexodle/wiki/Languages">The languages</a>.
     </td>

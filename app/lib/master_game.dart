@@ -9,6 +9,7 @@ import 'calc_dialog.dart';
 import 'l10n/tr.dart';
 import 'logic.dart';
 import 'modes.dart';
+import 'own_letters.dart' show typedLetter;
 import 'review_plots.dart' show Outcome;
 import 'words.dart';
 
@@ -190,7 +191,7 @@ class MasterGame extends ChangeNotifier {
 
   void type(String ch) {
     if (done || typed.length >= length) return;
-    typed += ch;
+    typed += typedLetter(ch, bank.letters(length));
     notifyListeners();
   }
 

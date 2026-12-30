@@ -1,6 +1,7 @@
 # Lexodle wiki
 
-Lexodle is a minimal word game in 17 Latin-script languages. Try the browser demo at
+Lexodle is a minimal word game in 19 languages, 17 in Latin letters and two, Russian and
+Ukrainian, in Cyrillic. Try the browser demo at
 <https://aaronified.github.io/lexodle/> or install the Android APK from the
 [releases](https://github.com/aaronified/lexodle/releases/latest). The [README](https://github.com/aaronified/lexodle#readme)
 has the highlights; these pages have the detail.

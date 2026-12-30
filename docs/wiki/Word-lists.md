@@ -9,7 +9,7 @@ app/tools/.venv/Scripts/python app/tools/build_words.py
 ```
 
 Every language is built the same way. The candidates are the words
-[wordfreq](https://github.com/rspeer/wordfreq) knows, Latin letters only, 4 to 8 letters, most
+[wordfreq](https://github.com/rspeer/wordfreq) knows, in the language's own script, 4 to 8 letters, most
 frequent first. Each is kept if the language's Hunspell dictionary accepts it, with inflected
 forms included, **or** en.wiktionary.org has it as a lemma or a form of the language and it is not a name (the
 dictionary lacks many words Wiktionary has, and the other way round; a name is a word whose
@@ -18,7 +18,7 @@ capitalised form the dictionary has and the lowercase form it has not: `texas`, 
 Hunspell stores proper nouns capitalised and the candidates are lowercase, so names and most
 abbreviations drop out; German nouns are capitalised in its dictionary, so German also tries the
 capitalised form. Every word that passes is kept as a valid guess, with a weight from its frequency (the build
-caps a length at 30,000 words; Polish reaches it at 7 and 8 letters and Czech at 6, 7 and 8).
+caps a length at 30,000 words; Polish, Russian and Ukrainian reach it at 7 and 8 letters and Czech at 6, 7 and 8).
 
 Spelling variants are one language each: English (US and UK) is `en`, Portuguese (Brazil and
 Portugal) is `pt`. wordfreq has one frequency list per language and each variant's dictionary
@@ -30,6 +30,28 @@ does (the other variant never uses it); a word only Wiktionary has counts for bo
 There is no migration of progress saved under the old codes `en-GB` and `pt-PT`: the app
 falls back to the first language for a code it does not know, and that data is ignored. Flags are the SVGs in `app/assets/flags`, one per language (two side by side, each cropped
 to half, for a merged one), set in the table of `build_words.py`.
+
+## Russian and Ukrainian
+
+A candidate must be written in the 32 letters the Russian list uses or the 33 of the Ukrainian alphabet, so
+a word of the other language with a letter this one lacks is out at once. Words with an apostrophe
+(*м'яч*, *сім'я*) are out, as in every language: a tile holds a letter. Both dictionaries are large and list
+the inflected forms, so they are the whole filter: Wiktionary has not been asked, and a word only it has is
+missing. In Russian ё is written е: *еще* and *ещё* are one word with their frequencies added up, and the
+line of the 2,850 words spelled with ё has that spelling as a third column, for the look-up.
+
+| Letters | Russian | Ukrainian |
+| --- | --- | --- |
+| 4 | 5,223 | 4,874 |
+| 5 | 14,992 | 12,864 |
+| 6 | 27,432 | 21,674 |
+| 7 | 30,000 | 30,000 |
+| 8 | 30,000 | 30,000 |
+
+`tools/swears.py` finds their swear words and slurs by stem, and `tools/non_words.py` lists what the
+dictionaries hold in lowercase and is no word to guess: abbreviations (*млрд*), first halves of compounds
+(*северо*), names whose common noun is rare (*германия*, a form of germanium), stretched sounds and, in
+Ukrainian, Russian words. No native speaker has read either list.
 
 ## Known gaps
 

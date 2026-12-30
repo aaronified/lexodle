@@ -20,7 +20,7 @@ void main() {
   group('which flags the "choose languages" tile shows', () {
     test('the first four not ticked, in the switcher order, one per '
         'language', () {
-      expect(langs, hasLength(17));
+      expect(langs, hasLength(19));
       expect(collageFlags(langs, ['en']), [
         'svg:es',
         'svg:fr',
@@ -40,13 +40,13 @@ void main() {
         'svg:pl',
         'svg:se',
       ]);
-      expect(collageFlags(langs, codes().take(14)), [
-        'svg:id',
-        'svg:hu',
+      expect(collageFlags(langs, codes().take(16)), [
         'svg:ca',
+        'svg:ru',
+        'svg:ua',
       ]);
-      expect(collageFlags(langs, codes().take(15)), ['svg:hu', 'svg:ca']);
-      expect(collageFlags(langs, codes().take(16)), ['svg:ca']);
+      expect(collageFlags(langs, codes().take(17)), ['svg:ru', 'svg:ua']);
+      expect(collageFlags(langs, codes().take(18)), ['svg:ua']);
       expect(collageFlags(langs, codes()), isEmpty);
     });
   });
@@ -105,23 +105,24 @@ void main() {
     testWidgets('three: two over one; two: side by side; one: full size', (
       tester,
     ) async {
-      await show(tester, codes().take(14));
+      await show(tester, codes().take(16));
       expect(find.byType(FlagBadge), findsNWidgets(3));
       expect({
         for (final e in find.byType(FlagBadge).evaluate())
           tester.getTopLeft(find.byWidget(e.widget)).dy,
       }, hasLength(2));
-      await show(tester, codes().take(15));
+      await show(tester, codes().take(17));
       expect(find.byType(FlagBadge), findsNWidgets(2));
       final ys = {
         for (final e in find.byType(FlagBadge).evaluate())
           tester.getTopLeft(find.byWidget(e.widget)).dy,
       };
       expect(ys, hasLength(1));
-      await show(tester, codes().take(16));
+      await show(tester, codes().take(18));
       expect(find.byType(FlagBadge), findsOneWidget);
-      // catalan is 3:2
-      expect(flagSizes(tester).single, const Size(33, 22));
+      // the ukrainian flag is 36:26
+      expect(flagSizes(tester).single.height, 22);
+      expect(flagSizes(tester).single.width, closeTo(30.5, .1));
     });
 
     testWidgets('every language ticked: the world icon', (tester) async {
@@ -134,9 +135,9 @@ void main() {
     });
 
     testWidgets('ticking a language changes the tile', (tester) async {
-      await show(tester, codes().take(15));
+      await show(tester, codes().take(17));
       expect(find.byType(FlagBadge), findsNWidgets(2));
-      appState.setPlayLang('hu', true);
+      appState.setPlayLang('ru', true);
       await tester.pump();
       expect(find.byType(FlagBadge), findsOneWidget);
     });

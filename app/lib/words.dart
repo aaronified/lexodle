@@ -44,7 +44,17 @@ class WordBank {
     this.added = const {},
     this.wellKnown = const {},
     this.wellKnownTimes = 1,
+    this.spellings = const {},
   }) : _full = full;
+
+  /// The words the list writes without a letter their spelling has (Russian ё,
+  /// written е: еще), with that spelling (ещё).
+  final Map<String, String> spellings;
+
+  /// How [word] of the language [code] is spelled when its list, if it has been
+  /// loaded, writes it another way (see [spellings]); null when it does not.
+  static String? spellingOf(String code, String word) =>
+      _cache[code]?.spellings[word];
 
   /// The bank before the words that are no words (the abbreviations, the
   /// respellings) were taken out, or null when none were. The dailies are drawn
@@ -300,15 +310,21 @@ class WordBank {
     final words = <int, List<String>>{};
     final weights = <int, List<int>>{};
     final valid = <String>{};
+    final spellings = <String, String>{};
     for (final line in const LineSplitter().convert(raw)) {
       final tab = line.indexOf('\t');
       if (tab < 0) continue;
       final w = line.substring(0, tab);
+      // the weight, then for some words how it is spelled (see [spellings])
+      final next = line.indexOf('\t', tab + 1);
+      if (next > 0) spellings[w] = line.substring(next + 1);
       (words[w.length] ??= []).add(w);
-      (weights[w.length] ??= []).add(int.parse(line.substring(tab + 1)));
+      (weights[w.length] ??= []).add(
+        int.parse(line.substring(tab + 1, next < 0 ? null : next)),
+      );
       valid.add(w);
     }
-    final full = WordBank._(lang, words, weights, valid);
+    final full = WordBank._(lang, words, weights, valid, spellings: spellings);
     // the words that are only abbreviations or respellings are no guesses and
     // no free play answers: a copy of the lists without them
     // and the words with a letter the language has no key for
@@ -330,9 +346,16 @@ class WordBank {
         (fwt[e.key] ??= []).add(weights[e.key]![i]);
       }
     }
-    return _cache[lang.code] = WordBank._(lang, fw, fwt, {
-      for (final w in valid)
-        if (!out.contains(w)) w,
-    }, full: full);
+    return _cache[lang.code] = WordBank._(
+      lang,
+      fw,
+      fwt,
+      {
+        for (final w in valid)
+          if (!out.contains(w)) w,
+      },
+      full: full,
+      spellings: spellings,
+    );
   }
 }

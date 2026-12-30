@@ -348,11 +348,11 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// The app's font: the whole app's. A font without the letters of the
-  /// language of the words is left out.
+  /// language of the words, or of a Cyrillic interface, is left out.
   Widget _font(ColorScheme c) {
     final ids = [
       for (final id in tileFonts.keys)
-        if (fontSupports(id, appState.lang)) id,
+        if (fontOffered(id, appState.lang, uiLocale.value.languageCode)) id,
     ];
     final at = ids.indexOf(fontInUse);
     return _swiper(

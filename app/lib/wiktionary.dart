@@ -7,10 +7,12 @@ import 'package:html/parser.dart' as html;
 import 'package:http/http.dart' as http;
 
 import 'net_retry.dart';
+import 'own_letters.dart' show cyrillicLanguages;
 import 'root_meaning.dart' show rootsOf;
 import 'update_check.dart' show appVersion;
 import 'word_cache.dart';
 import 'word_cache_disk.dart';
+import 'words.dart' show WordBank;
 
 import 'app_log.dart';
 import 'wikt/ca.dart';
@@ -654,7 +656,14 @@ List<String> titleCandidates(String word, String lang) {
   if (cap == word) return [word];
   // German nouns live on the capitalised page; the lowercase page is usually
   // just a verb form, so it goes second.
-  return lang == 'de' ? [cap, word] : [word, cap];
+  if (lang == 'de') return [cap, word];
+  // a Russian word with ё has its page under that spelling; the page without it
+  // is another word (берет, берёт), or a note that it is one with ё. No name is
+  // in the Cyrillic lists, so the capitalised page is not asked for
+  if (cyrillicLanguages.contains(lang)) {
+    return [?WordBank.spellingOf(lang, word), word];
+  }
+  return [word, cap];
 }
 
 /// Combines lookups of the same word under different titles.
