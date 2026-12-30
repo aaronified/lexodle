@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import 'swear_words.dart';
 import 'words.dart';
 
 /// A place of the themed wordle: its name as letters, as shown, what it is,
@@ -74,6 +75,6 @@ class Geography {
       curveOrigin: curveOrigin,
       curveWidth: curveWidth,
       wellKnown: known,
-    );
+    ).without(swearWords('places'));
   }
 }

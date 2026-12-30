@@ -248,7 +248,6 @@ sturgeon	animals,fish	2187
 toad	animals,reptiles_and_amphibians	2187
 canine	animals,mammals,dogs_and_cats	2137
 doggy	animals,mammals,dogs_and_cats	2137
-jackass	animals,mammals	2137
 kiwi	birds,plants	2137
 celery	plants,vegetables	2089
 giraffe	animals,mammals	2089
@@ -458,7 +457,6 @@ nautilus	animals,other_animals	741
 nymph	animals,insects_and_spiders,other_animals	741
 papaya	plants,trees,fruits	741
 shamrock	plants,trees	741
-smut	microbes_and_fungi	741
 turmeric	plants,vegetables	741
 cacao	plants,trees	724
 cale	fish	724
@@ -636,7 +634,6 @@ tamarind	plants,trees,fruits	389
 anchovy	animals,fish	380
 durian	plants,trees,fruits	380
 mastiff	animals,mammals,dogs_and_cats	380
-poon	plants,trees	380
 sorrel	plants,vegetables	380
 tomcat	animals,mammals,dogs_and_cats	380
 wombat	animals,mammals	380

@@ -397,7 +397,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// left half played. Nothing is saved or counted: it is practice.
   void _replay() {
     for (final g in widget.replay) {
-      if (_over || g.length != length || !widget.bank.valid.contains(g)) {
+      if (_over || g.length != length || !widget.bank.had(g)) {
         break;
       }
       _apply(g, restoring: true);
@@ -496,7 +496,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     }
     for (final g in saved) {
       // a damaged save stops the replay rather than breaking the game
-      if (_over || g.length != length || !widget.bank.valid.contains(g)) {
+      if (_over || g.length != length || !widget.bank.had(g)) {
         break;
       }
       _apply(g, restoring: true);

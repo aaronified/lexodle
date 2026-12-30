@@ -73,13 +73,21 @@ String? mastermindAnswer(WordBank bank, GameRow g, List<String> guesses) {
   if (!g.largest && g.daily.isEmpty) return null;
   var eligible = lawOfGame(bank, g).eligible;
   final plain = bank.language.code == 'en';
+  final marks = <List<Mark>>[];
   for (final (i, word) in guesses.indexed) {
     final m = g.largest
         ? mastermindLargest(eligible, word)
-        : mastermindDailyReply(eligible, word, bank.language.code, g.daily, i);
+        : mastermindDailyAnswer(
+            bank.on(g.daily),
+            g.daily,
+            guesses.take(i).toList(),
+            marks,
+            word,
+          );
     if (m.every((x) => x == Mark.correct)) {
       return i == guesses.length - 1 ? word : null;
     }
+    marks.add(m);
     eligible = filterEligible(eligible, word, m, plain: plain);
   }
   return eligible.firstOrNull;
@@ -94,7 +102,7 @@ String? mastermindAnswer(WordBank bank, GameRow g, List<String> guesses) {
   List<String> words,
 ) {
   if (g.tries > 0 && words.length > g.tries) return null;
-  if (words.any((w) => w.length != g.length || !bank.valid.contains(w))) {
+  if (words.any((w) => w.length != g.length || !bank.had(w))) {
     return null;
   }
   double mean(Iterable<double> v) => v.reduce((a, b) => a + b) / v.length;

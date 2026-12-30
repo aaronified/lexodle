@@ -17,9 +17,18 @@ void main() {
   late List<String> pool;
 
   setUpAll(() async {
+    // (the games below are of the days before the swear words went, and are
+    // replayed in the pool of those days)
+    dailyClock = () => DateTime.utc(2026, 12, 30);
+    WordBank.clearCache();
     final langs = await WordBank.languages();
     bank = await WordBank.load(langs.firstWhere((l) => l.code == 'fr'));
     pool = bank.answers(4);
+  });
+
+  tearDownAll(() {
+    dailyClock = DateTime.now;
+    WordBank.clearCache();
   });
 
   /// A game row, and guess rows holding garbage scores: only the words matter.

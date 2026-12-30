@@ -49,7 +49,7 @@ Widget? playedGamePage(
     }
     // (liar has no limit on tries)
     if ((g.tries > 0 && words.length > g.tries && g.mode != GameMode.liar) ||
-        words.any((w) => w.length != g.length || !bank.valid.contains(w)) ||
+        words.any((w) => w.length != g.length || !bank.had(w)) ||
         (g.won && !answers.every(words.contains))) {
       return null;
     }

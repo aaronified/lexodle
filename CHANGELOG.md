@@ -7,6 +7,14 @@ it to the version.
 
 ## Unreleased
 
+- swear words and adult words are out, in every language
+  5,376 more words are no longer accepted, drawn, suggested or counted as possible: swear
+  words, slurs and sexual words with all their forms, in all 19 languages, and 30 places
+  in geography named like one. The list had the words themselves but let forms through
+  (plurals, verb forms, compounds). Ordinary words with a second meaning stay. Dailies keep
+  their words, except on a day that would have had one of these. Games you already played
+  still open as they were. Synonyms under a word leave them out too.
+
 ## 0.19.0
 
 - sign in with google to keep your games on every device
