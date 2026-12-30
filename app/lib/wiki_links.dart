@@ -15,7 +15,8 @@ enum WikiPage {
   solverAndLearn('Solver-and-learn-mode'),
   dailyWord('Daily-word'),
   wordLists('Word-lists'),
-  updatesAndSupport('Updates-and-support');
+  updatesAndSupport('Updates-and-support'),
+  privacy('Offline-and-privacy');
 
   const WikiPage(this.slug);
   final String slug;

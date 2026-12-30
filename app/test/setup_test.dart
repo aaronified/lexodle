@@ -341,10 +341,10 @@ void main() {
     'no colour is hard-coded: everything comes from the Material You scheme',
     () {
       final hardCoded = RegExp(r'Color\(\s*0x|Colors\.(?!transparent)');
-      // two places fix a colour by design: the one colour of each measure
-      // (skill blue, luck yellow, daring green; ui.dart) and the black theme
-      // (main.dart)
-      final fixedByDesign = RegExp(r'(ui|main|tonal)\.dart$');
+      // three places fix a colour by design: the one colour of each measure
+      // (skill blue, luck yellow, daring green; ui.dart), the black theme
+      // (main.dart) and Google's button, whose colours are Google's to say
+      final fixedByDesign = RegExp(r'(ui|main|tonal|google_button)\.dart$');
       final offenders = [
         for (final f in Directory('lib').listSync(recursive: true))
           if (f is File && f.path.endsWith('.dart'))

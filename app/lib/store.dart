@@ -4155,6 +4155,7 @@ class AppState extends ChangeNotifier {
   }
 
   void _saveLearn() {
+    onProgress?.call(null);
     try {
       _w(
         'learnLog',
@@ -4437,6 +4438,7 @@ class AppState extends ChangeNotifier {
   }
 
   void _saveLex() {
+    onProgress?.call(null);
     try {
       _w('lex', _prefs?.setString('lex', jsonEncode(lex.toJson())));
     } catch (e) {
@@ -5131,6 +5133,10 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Called when playing changed something that is synced (see sync.dart): with
+  /// the end time of the game that was saved, or null for anything else.
+  void Function(int? at)? onProgress;
+
   /// Tells the screens to redraw (the clock they show a date from changed).
   void refresh() => notifyListeners();
 
@@ -5185,6 +5191,7 @@ class AppState extends ChangeNotifier {
         ? blitzSolvedWords(answers, [for (final g in guesses) g.word])
         : answers;
     if (won && !unscored && _collect(lang, mode, found)) _saveCollection();
+    onProgress?.call(row.at);
     notifyListeners();
     return row.id;
   }
@@ -5205,6 +5212,7 @@ class AppState extends ChangeNotifier {
     ];
     if (history.setEarned(gameId, ids)) {
       saveHistory();
+      onProgress?.call(history.byId(gameId)?.at);
       notifyListeners();
     }
   }
@@ -5886,6 +5894,68 @@ class AppState extends ChangeNotifier {
     _saveCollection();
     _replayLearn();
     refreshCounted();
+  }
+
+  /// The achievements kept: the global ones, and those of each language.
+  (Map<String, AchState>, Map<String, Map<String, AchState>>)
+  get achievementsKept => (
+    Map.of(_globalAch),
+    {for (final e in _langAch.entries) e.key: Map.of(e.value)},
+  );
+
+  /// Puts the achievements [global] and [byLang] in the place of those kept.
+  void setAchievements(
+    Map<String, AchState> global,
+    Map<String, Map<String, AchState>> byLang,
+  ) {
+    _globalAch
+      ..clear()
+      ..addAll(global);
+    _langAch
+      ..clear()
+      ..addAll(byLang);
+    _saveAchievements();
+    notifyListeners();
+  }
+
+  /// Empties everything that is synced, as on a device nobody has played on (a
+  /// player signed out and took the games along). The settings, the saved words
+  /// and the profile stay.
+  void forgetProgress() {
+    appLog.i('store', 'games and progress are cleared');
+    stats = Stats();
+    _globalAch.clear();
+    _langAch.clear();
+    _styles.clear();
+    _stylesHeld.clear();
+    _styleChanges.clear();
+    _dailyLogs.clear();
+    _dailyBests.clear();
+    _reigniteDeclined.clear();
+    daily = {};
+    progress = {};
+    collection = Collection();
+    learnLog = LearnLog();
+    linkGames = LinkGames();
+    lex = Lex();
+    _replaceHistory(History());
+    _saveStyle();
+    _saveDailyLog();
+    _saveCollection();
+    _saveLearn();
+    _saveLinkGames();
+    _saveAchievements();
+    _writeProgress();
+    try {
+      _w('stats', _prefs?.setString('stats', jsonEncode(stats.toJson())));
+      _w('daily', _prefs?.setString('daily', jsonEncode(daily)));
+      _w('reigniteDeclined', _prefs?.remove('reigniteDeclined'));
+    } catch (e) {
+      appLog.w('store', 'could not clear the totals: ${e.runtimeType}');
+    }
+    // (saved with it: a player with no games is no veteran)
+    _activateLex();
+    notifyListeners();
   }
 
   /// The achievements as they are saved: the global ones, then each language's.

@@ -9,8 +9,8 @@
     {
       "binding": "DB",
       "database_name": "lexodle",
-      // filled in when the database is made; it is not a secret
-      "database_id": "",
+      // (not a secret)
+      "database_id": "9a10f74a-c2c3-4ccf-9181-01b7f0517cf8",
       "migrations_dir": "migrations"
     }
   ],
@@ -18,9 +18,9 @@
   "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveVersus" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveVersus"] }],
   "vars": {
-    // Google's ID for Lexodle's web sign-in; it is not a secret. Until it is
-    // filled in, nobody can sign in.
-    "GOOGLE_CLIENT_ID": "",
+    // Google's ID for Lexodle's web sign-in, as in app/lib/google_account.dart;
+    // it is not a secret. Without it nobody can sign in.
+    "GOOGLE_CLIENT_ID": "683371979139-6sd0c8q531tagqel2h6nkdhje1hgq80t.apps.googleusercontent.com",
     // the only site whose pages may call the server
     "WEB_ORIGIN": "https://aaronified.github.io",
     // an app older than this is told to update before it can sync

@@ -9277,5 +9277,55 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syncGoogle": "Sign in with Google",
+  "syncPrivacy": "your games are kept on lexodle's server. your email isn't kept, and nothing is sold or shared.",
+  "syncAgain": "sign in again to sync. your games are safe on this device.",
+  "syncFailed": "could not sign in. try again",
+  "syncSyncing": "syncing…",
+  "syncSynced": "synced",
+  "syncJustNow": "just now",
+  "syncWaiting": "{games} waiting. they go when you're online",
+  "@syncWaiting": {
+    "placeholders": {
+      "games": {
+        "type": "String"
+      }
+    }
+  },
+  "syncWaitingMore": "waiting to sync. it goes when you're online",
+  "syncMustUpdate": "update to sync again",
+  "syncAccount": "account",
+  "syncAddTitle": "add this device's games?",
+  "syncAddBody": "this device has {games}. add them if they are yours, and every game counts once.",
+  "@syncAddBody": {
+    "placeholders": {
+      "games": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAddHint": "a daily finished on two devices counts once, by the first finish. your account keeps the larger lex balance.",
+  "syncAdd": "add them",
+  "syncNotMine": "they're not mine, cancel",
+  "syncSignOut": "sign out",
+  "syncOutTitle": "sign out?",
+  "syncOutBody": "your games are safe in your account. sign in again to get them back on any device.",
+  "syncOutKeep": "sign out, keep my games here",
+  "syncOutClear": "sign out and clear my games here",
+  "syncSignedOut": "signed out",
+  "syncNotYet": "not everything has reached your account yet. try again when you're online",
+  "syncDelete": "delete account",
+  "syncDelTitle": "delete your account?",
+  "syncDelBody": "this erases your games, dailies and progress from lexodle's server, for all your devices. it can't be undone.",
+  "syncDelHint": "the games on this device stay here.",
+  "syncDelKeep": "keep my account",
+  "syncDelYes": "delete my account",
+  "syncDeleted": "account deleted",
+  "syncDelFailed": "could not delete the account. try again when you're online",
+  "syncMovingTitle": "you must update",
+  "syncMovingBody": "we are moving servers. update lexodle to keep your games in sync.",
+  "syncMovingHint": "you can still play. nothing on this device is lost, and your games sync after the update.",
+  "syncReload": "reload",
+  "syncLater": "later"
 }

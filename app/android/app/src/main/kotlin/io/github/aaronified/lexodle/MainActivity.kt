@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -13,6 +15,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import androidx.core.content.FileProvider
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
 
@@ -55,6 +58,21 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
             } catch (e: Exception) {
                 result.error("keepalive", e.message, null)
+            }
+        }
+        // Google's mark, for the button that signs in: the picture is in Google's
+        // own library, which comes with signing in
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "io.github.aaronified.lexodle/google",
+        ).setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "mark" -> result.success(googleMark())
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("google", e.message, null)
             }
         }
         MethodChannel(
@@ -107,6 +125,16 @@ class MainActivity : FlutterActivity() {
                 result.error("files", e.message, null)
             }
         }
+    }
+
+    /// Google's mark as a PNG, or null when the library has none by that name.
+    private fun googleMark(): ByteArray? {
+        val id = resources.getIdentifier("googleg_standard_color_18", "drawable", packageName)
+        if (id == 0) return null
+        val picture = BitmapFactory.decodeResource(resources, id) ?: return null
+        val out = ByteArrayOutputStream()
+        picture.compress(Bitmap.CompressFormat.PNG, 100, out)
+        return out.toByteArray()
     }
 
     /// The update downloaded by ota_update: files/ota_update/<name>.

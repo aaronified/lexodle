@@ -106,57 +106,82 @@ String backupToText(AppState state, {DateTime? now}) {
     'version': backupVersion,
     'exported': stamp,
     'settings': state.settingsJson(),
-    'stats': state.stats.toJson(),
-    // the ones that belong to no language; each language has its own below
-    'achievements': {
-      for (final e in state.achOf('').entries)
-        if (achievementById(e.key)?.global ?? false) e.key: e.value.toJson(),
-    },
-    'languages': {
-      for (final l in state.playedLanguages.toList()..sort())
-        l: {
-          'playstyle': {
-            'current': state.styleIdOf(l),
-            'held': state.stylesHeldOf(l).toList()..sort(),
-            'changes': state.styleChangesOf(l),
-            // the other modes with playstyles have one of their own
-            'modes': {
-              for (final m in GameMode.values.where(
-                (m) => m != GameMode.classic && hasPlaystyle(m),
-              ))
-                m.name: {
-                  'current': state.styleIdOf(l, m),
-                  'held': state.stylesHeldOf(l, m).toList()..sort(),
-                  'changes': state.styleChangesOf(l, m),
-                },
-            },
-          },
-          'daily': {
-            'log': state.dailyLogOf(l),
-            'best': state.dailyBestOf(l),
-            // the daily quartet and relay race have a log and a streak of their own
-            for (final m in GameMode.values.where((m) => m != GameMode.classic))
-              m.name: {
-                'log': state.dailyLogOf(l, m),
-                'best': state.dailyBestOf(l, m),
-              },
-          },
-          'achievements': {
-            for (final e in state.achOf(l).entries)
-              if (!(achievementById(e.key)?.global ?? true))
-                e.key: e.value.toJson(),
-          },
-        },
-    },
+    ..._progressOf(state),
     // one compact line: indented, a few hundred games would swamp the file
     'history': jsonEncode(state.history.toJson()),
-    'learn': jsonEncode(state.learnLog.toJson()),
     'words': jsonEncode(state.savedWords.toJson()),
-    'collection': jsonEncode(state.collection.toJson()),
-    'lex': jsonEncode(state.lex.toJson()),
     'linkGames': jsonEncode(state.linkGames.toJson()),
   });
 }
+
+/// What the account keeps beside the games (see sync.dart): the backup without
+/// them, the settings and the saved words, which are not synced. [save] names
+/// this very text, so that a device can tell its own when it comes back.
+String progressToText(AppState state, {required String save}) => jsonEncode({
+  'app': 'lexodle',
+  'version': backupVersion,
+  'save': save,
+  ..._progressOf(state),
+  // (a history row is a number of this device alone)
+  'linkGames': jsonEncode(
+    LinkGames(
+      counted: {
+        for (final k in state.linkGames.counted.keys) k: LinkGames.noRow,
+      },
+      made: state.linkGames.made,
+    ).toJson(),
+  ),
+});
+
+/// The statistics, the achievements, what each language has, and what learn
+/// mode, the collection and the lex hold: everything but the games.
+Map<String, Object> _progressOf(AppState state) => {
+  'stats': state.stats.toJson(),
+  // the ones that belong to no language; each language has its own below
+  'achievements': {
+    for (final e in state.achOf('').entries)
+      if (achievementById(e.key)?.global ?? false) e.key: e.value.toJson(),
+  },
+  'languages': {
+    for (final l in state.playedLanguages.toList()..sort())
+      l: {
+        'playstyle': {
+          'current': state.styleIdOf(l),
+          'held': state.stylesHeldOf(l).toList()..sort(),
+          'changes': state.styleChangesOf(l),
+          // the other modes with playstyles have one of their own
+          'modes': {
+            for (final m in GameMode.values.where(
+              (m) => m != GameMode.classic && hasPlaystyle(m),
+            ))
+              m.name: {
+                'current': state.styleIdOf(l, m),
+                'held': state.stylesHeldOf(l, m).toList()..sort(),
+                'changes': state.styleChangesOf(l, m),
+              },
+          },
+        },
+        'daily': {
+          'log': state.dailyLogOf(l),
+          'best': state.dailyBestOf(l),
+          // the daily quartet and relay race have a log and a streak of their own
+          for (final m in GameMode.values.where((m) => m != GameMode.classic))
+            m.name: {
+              'log': state.dailyLogOf(l, m),
+              'best': state.dailyBestOf(l, m),
+            },
+        },
+        'achievements': {
+          for (final e in state.achOf(l).entries)
+            if (!(achievementById(e.key)?.global ?? true))
+              e.key: e.value.toJson(),
+        },
+      },
+  },
+  'learn': jsonEncode(state.learnLog.toJson()),
+  'collection': jsonEncode(state.collection.toJson()),
+  'lex': jsonEncode(state.lex.toJson()),
+};
 
 /// Saves a backup of everything [state] keeps to a file the player chooses (the
 /// settings page's "download", and the update's safety net). True when it was
