@@ -60,7 +60,7 @@ queries on the SQLite that comes with Node.
 It is online at `https://lexodle.aaronified.workers.dev`. A new version goes up by hand only, with
 the **Server** workflow, run from `main`. It tests, applies the migrations that are new and deploys. It
 needs two repository secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and
-`GOOGLE_CLIENT_ID` in `wrangler.jsonc`, which is not secret. Until it is filled in, nobody can sign in.
+`GOOGLE_CLIENT_ID` in `wrangler.jsonc`, which is not secret, and in `app/lib/google_account.dart`. Without it nobody can sign in.
 
 The app reads the server's address, and the oldest version that may sync, from `app/web/server.json` on
 the site. To move the server, change that file: the apps already installed follow it.

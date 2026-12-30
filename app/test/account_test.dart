@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -33,6 +34,7 @@ class FakeGoogle extends GoogleAccount {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final webClientId = GoogleAccount.webClientId;
   // (the app makes its client once, so there is one server for the file)
   final server = FakeServer();
   late FakeGoogle google;
@@ -49,17 +51,14 @@ void main() {
       ..sessions.clear()
       ..tooOld = false;
     GoogleAccount.current = google = FakeGoogle(me = 'player${++players}');
-    GoogleAccount.webClientId = 'lexodle';
+    GoogleAccount.webClientId = webClientId;
     await WordBank.languages();
     await appState.load();
     appState.forgetProgress();
     await appSync.start();
   });
 
-  tearDown(() async {
-    await appSync.signOut();
-    GoogleAccount.webClientId = '';
-  });
+  tearDown(() => appSync.signOut());
 
   final button = find.byKey(const ValueKey('google-button'));
   final status = find.byKey(const ValueKey('account-status'));
@@ -98,6 +97,12 @@ void main() {
     won: true,
     guesses: const [GuessRow(game: 0, n: 0, word: 'slate')],
   );
+
+  test('the app and the server know the same ID from Google', () {
+    final server = File('../server/wrangler.jsonc').readAsStringSync();
+    expect(webClientId, endsWith('.apps.googleusercontent.com'));
+    expect(server, contains('"GOOGLE_CLIENT_ID": "$webClientId"'));
+  });
 
   testWidgets('without an ID from Google there is no word of signing in', (
     tester,

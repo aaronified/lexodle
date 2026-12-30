@@ -15,9 +15,9 @@
     }
   ],
   "vars": {
-    // Google's ID for Lexodle's web sign-in; it is not a secret. Until it is
-    // filled in, nobody can sign in.
-    "GOOGLE_CLIENT_ID": "",
+    // Google's ID for Lexodle's web sign-in, as in app/lib/google_account.dart;
+    // it is not a secret. Without it nobody can sign in.
+    "GOOGLE_CLIENT_ID": "683371979139-6sd0c8q531tagqel2h6nkdhje1hgq80t.apps.googleusercontent.com",
     // the only site whose pages may call the server
     "WEB_ORIGIN": "https://aaronified.github.io",
     // an app older than this is told to update before it can sync

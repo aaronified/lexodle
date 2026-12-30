@@ -12,10 +12,11 @@ class GoogleAccount {
   /// What the app uses; tests put a fake one here.
   static GoogleAccount current = GoogleAccount();
 
-  /// Google's ID for Lexodle's web sign-in, which the server knows too. It is
-  /// not a secret. Until it is filled in there is no way to sign in, and
-  /// nothing about it is shown.
-  static String webClientId = '';
+  /// Google's ID for Lexodle's web sign-in, which the server knows too
+  /// (server/wrangler.jsonc). It is not a secret. Without it there is no way to
+  /// sign in, and nothing about it is shown.
+  static String webClientId =
+      '683371979139-6sd0c8q531tagqel2h6nkdhje1hgq80t.apps.googleusercontent.com';
 
   static const _channel = MethodChannel('io.github.aaronified.lexodle/google');
   Future<void>? _ready;
