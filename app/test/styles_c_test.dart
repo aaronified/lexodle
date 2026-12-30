@@ -51,7 +51,7 @@ void main() {
         await tester.runAsync(() async {
           for (final s in stylesC) {
             for (var side = 0; side < 2; side++) {
-              TileImages.instance.shader(s.material!, side);
+              TileImages.instance.shader(s.material!, side, 7);
             }
           }
           await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -79,8 +79,8 @@ void main() {
                               to: removing ? null : mark,
                               t: t,
                               quick: false,
-                              seed: 7,
                               child: StyledTile(
+                                seed: 7,
                                 look: TileLook(
                                   s,
                                   noTexture,

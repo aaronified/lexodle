@@ -717,6 +717,7 @@ class _ReviewPageState extends State<ReviewPage> {
                           child: i <= step
                               ? MarkTile(
                                   r.guesses[i][k],
+                                  seed: tileSeed(i, k),
                                   // a blind game's marks are counts, not places: the
                                   // review shows the real colours
                                   mark: r.blind
@@ -724,7 +725,7 @@ class _ReviewPageState extends State<ReviewPage> {
                                       : r.marks[i][k],
                                   size: tile,
                                 )
-                              : MarkTile('', size: tile),
+                              : MarkTile('', seed: tileSeed(i, k), size: tile),
                         ),
                       if (r.blind && i <= step) ...[
                         const SizedBox(width: 8),

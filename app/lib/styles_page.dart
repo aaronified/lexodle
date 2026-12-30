@@ -336,7 +336,12 @@ class _StylesPageState extends State<StylesPage> {
         for (var i = 0; i < word.length; i++)
           Padding(
             padding: const EdgeInsets.only(right: 3),
-            child: MarkTile(word[i], mark: marks[i], size: size),
+            child: MarkTile(
+              word[i],
+              seed: tileSeed(word, i),
+              mark: marks[i],
+              size: size,
+            ),
           ),
       ],
     ),

@@ -177,6 +177,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   late final Daily? _daily = widget.daily;
 
+  /// What tells this game's tiles from another's (see [tileSeed]): read once a
+  /// game, as an equation's answer can settle on another way of writing it.
+  int get _tilesId => _tiles ??= tileSeed(
+    widget.bank.language.code,
+    mode.name,
+    length,
+    mastermind ? _daily?.date : answer,
+  );
+  int? _tiles;
+
   /// The identity of the shared game being played (a past day's daily, or any
   /// other from a link), or null for a game that is not one, and for one only
   /// played back or not scored.
@@ -962,6 +972,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   void _reset() {
     _end.reset();
+    _tiles = null;
     // read with each new game: the equations' pool changes with the day
     _pool = widget.bank.answers(length);
     // the mastermind has no answer: it is whichever word is left at the end
@@ -1908,6 +1919,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                                 !over &&
                                 i == input.cursor,
                             key: ValueKey('tile-$r-$i'),
+                            seed: tileSeed(_tilesId, r, i),
                             flip: (markAt(r, i), r < guesses.length),
                             // a blind row being revealed has no colours to
                             // sound: it keeps the plain flips (see _startFlip)
@@ -2209,6 +2221,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                   ? MarkTile(
                       '$n',
                       key: ValueKey('count-$r-$kind'),
+                      seed: tileSeed(_tilesId, r, kind),
                       mark: mark,
                       size: tile,
                       squished: true,
@@ -2325,6 +2338,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     HintKind? hint,
     bool bad = false,
     Key? key,
+    int? seed,
     VoidCallback? onTap,
     (Mark?, bool)? flip,
     bool squished = false,
@@ -2335,6 +2349,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     Widget face(Mark? mark) => MarkTile(
       ch,
       key: key,
+      seed: seed,
       mark: mark,
       size: size,
       onTap: onTap,

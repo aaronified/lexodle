@@ -32,34 +32,32 @@ const stylesB = <TileStyle>[
 Color _detail(TileFace f, [double x = .7]) =>
     f.x ? mix(f.f, f.palette.faint, x) : mix(f.f, f.i, .6);
 
-/// A soft highlight, and a shaded lower edge.
-void _gleam(TileCanvas t, String d, [double w = 4.5, double o = .85]) {
-  final f = t.face;
-  t.line(
-    svg(d),
-    lit(f.f, f.x && f.palette.dark ? .12 : .6),
-    w,
-    opacity: f.x ? o * .55 : o,
-    shine: true,
-  );
-}
-
-void _under(TileCanvas t, String d, [double w = 4]) =>
-    t.line(svg(d), shade(t.face.f, .3), w, opacity: .55);
-
-/// A polished surface of an unassigned face.
-void _sheen(TileCanvas t, String d) => t.line(
-  svg(d),
-  lit(t.face.palette.blank, t.face.palette.dark ? .16 : .85),
-  3.5,
-  shine: true,
-);
-
 void _thread(TileCanvas t, String d, [double w = 2.2, List<double>? dash]) =>
     t.line(svg(d), t.face.ink, w, dash: dash);
 
 void _card(TileCanvas t, double m, double r) =>
     t.sheet(rrect(m, m, 100 - 2 * m, 100 - 2 * m, r));
+
+/// This tile's own small departures from the drawing: each call gives the next
+/// one, from -[by] to [by], the same for the same seed. Take them in a fixed
+/// order and never inside a piece's body, which is not run while it is hidden.
+double Function(double by) _hand(TileFace f) {
+  // (scrambled, so that seeds next to each other do not draw alike)
+  final r = rnd(f.seed * 48271 % 2147483646 + 1);
+  for (var n = 0; n < 4; n++) {
+    r();
+  }
+  return (by) => (r() * 2 - 1) * by;
+}
+
+Path _seg(double x0, double y0, double x1, double y1) => Path()
+  ..moveTo(x0, y0)
+  ..lineTo(x1, y1);
+
+Path _bend(double x0, double y0, double cx, double cy, double x1, double y1) =>
+    Path()
+      ..moveTo(x0, y0)
+      ..quadraticBezierTo(cx, cy, x1, y1);
 
 /// The mockup's `pop`, `from` and growing keyframes, boosted as its pieces are.
 final _pop = [
@@ -128,17 +126,76 @@ Widget _part(double x0, double y0, double x1, double y1, Widget child) =>
 
 // ---------- 11 origami ----------
 
-/// Each corner: the triangle, the middle of its crease and the crease's turn.
-const _folds = [
-  (Offset(0, 0), Offset(50, 0), Offset(0, 50), Offset(25, 25), 45.0),
-  (Offset(100, 0), Offset(100, 50), Offset(50, 0), Offset(75, 25), 135.0),
-  (Offset(100, 100), Offset(50, 100), Offset(100, 50), Offset(75, 75), 225.0),
-  (Offset(0, 100), Offset(0, 50), Offset(50, 100), Offset(25, 75), 315.0),
-];
+/// How one sheet came out: where the middle diamond meets each side, where its
+/// four quarters meet, how far each flap catches the light and the dog ear.
+class _Sheet {
+  factory _Sheet(TileFace f) {
+    final h = _hand(f);
+    final top = 50 + h(4), right = 50 + h(4);
+    final bottom = 50 + h(4), left = 50 + h(4);
+    return _Sheet._(
+      Offset(top, 0),
+      Offset(100, right),
+      Offset(bottom, 100),
+      Offset(0, left),
+      Offset(50 + h(4), 50 + h(4)),
+      [
+        for (final tone in const [.1, .0, .05, .02]) max(0.0, tone + h(.055)),
+      ],
+      26 + h(5),
+    );
+  }
 
-/// The four flaps catch the light differently, away from the letter's colour.
-Color _crease(Color f, Color i, int j) =>
-    away(f, i, const [.1, .0, .05, .02][j]);
+  _Sheet._(
+    this.top,
+    this.right,
+    this.bottom,
+    this.left,
+    this.centre,
+    this.tones,
+    this.ear,
+  );
+
+  final Offset top, right, bottom, left, centre;
+  final List<double> tones;
+  final double ear;
+
+  /// A corner's flap: the corner and the two ends of its crease.
+  (Offset, Offset, Offset) flap(int j) => switch (j) {
+    0 => (Offset.zero, top, left),
+    1 => (const Offset(100, 0), right, top),
+    2 => (const Offset(100, 100), bottom, right),
+    _ => (const Offset(0, 100), left, bottom),
+  };
+
+  /// A quarter of the middle diamond, the one against flap [j].
+  Path quarter(int j) {
+    final (_, a, b) = flap(j);
+    return poly([centre, a, b]);
+  }
+
+  Path get diamond => poly([top, right, bottom, left]);
+
+  /// The short creases from the corners and the sides, down to [under].
+  Path creases(double under) {
+    final path = Path();
+    void seg(Offset a, Offset b) => path
+      ..moveTo(a.dx, a.dy)
+      ..lineTo(b.dx, b.dy);
+    for (var j = 0; j < 4; j++) {
+      final (corner, a, b) = flap(j);
+      seg(corner, (a + b) / 2);
+    }
+    seg(top, top + const Offset(0, 17));
+    seg(right, right - const Offset(17, 0));
+    seg(bottom, Offset(bottom.dx, under));
+    seg(left, left + const Offset(17, 0));
+    return path;
+  }
+
+  /// The flaps catch the light differently, away from the letter's colour.
+  Color crease(Color f, Color i, int j) => away(f, i, tones[j]);
+}
 
 class _Origami extends TileStyle {
   const _Origami();
@@ -153,46 +210,39 @@ class _Origami extends TileStyle {
   @override
   void paint(TileCanvas t) {
     final face = t.face, f = face.f;
+    final sheet = _Sheet(face);
     t.rect(0, 0, 100, 100, 2, face.x ? f : shade(f, .08));
-    const quarters = [
-      'M50 50L0 50L50 0Z',
-      'M50 50L50 0L100 50Z',
-      'M50 50L100 50L50 100Z',
-      'M50 50L50 100L0 50Z',
-    ];
     for (var j = 0; j < 4; j++) {
-      t.fill(svg(quarters[j]), _crease(f, face.i, j));
+      t.fill(sheet.quarter(j), sheet.crease(f, face.i, j));
     }
     final c = face.x ? mix(f, face.palette.faint, .6) : shade(f, .3);
     final h = face.x ? mix(f, face.palette.faint, .25) : lit(f, .4);
-    t.line(svg('M50 0L100 50L50 100L0 50Z'), c, 1.6);
-    t.line(svg('M51.5 2L98 48.5'), h, 1);
-    t.line(
-      svg(
-        'M0 0L25 25M100 0L75 25M100 100L75 75M0 100L25 75M50 0V17M100 50H83'
-        'M50 100V92M0 50H17',
-      ),
-      c,
-      1.2,
-    );
+    t.line(sheet.diamond, c, 1.6);
+    t.line(_seg(sheet.top.dx + 1.5, 2, 98, sheet.right.dy - 1.5), h, 1);
+    t.line(sheet.creases(92), c, 1.2);
     if (face.y) {
       // a dog ear more where the letter is misplaced
-      t.fill(svg('M100 0V26L74 0Z'), face.palette.bg);
-      t.fill(svg('M74 0L100 26L78 22Z'), lit(f, .4));
-      t.line(svg('M74 0L100 26L78 22Z'), c, 1);
+      final e = sheet.ear;
+      t.fill(
+        poly([const Offset(100, 0), Offset(100, e), Offset(100 - e, 0)]),
+        face.palette.bg,
+      );
+      final ear = poly([
+        Offset(100 - e, 0),
+        Offset(100, e),
+        Offset(104 - e, e - 4),
+      ]);
+      t.fill(ear, lit(f, .4));
+      t.line(ear, c, 1);
     }
   }
 
   @override
   void paintBlank(TileCanvas t) {
+    final sheet = _Sheet(t.face);
     _card(t, 1, 3);
-    _thread(t, 'M50 2L98 50L50 98L2 50Z', 1.6);
-    _thread(
-      t,
-      'M2 2L25 25M98 2L75 25M98 98L75 75M2 98L25 75M50 2V17M98 50H83'
-      'M50 98V83M2 50H17',
-      1.2,
-    );
+    t.line(sheet.diamond, t.face.ink, 1.6);
+    t.line(sheet.creases(83), t.face.ink, 1.2);
   }
 
   /// The sheet's four corners are folded in one after another, each turning
@@ -205,21 +255,23 @@ class _Origami extends TileStyle {
     final p = [
       for (var j = 0; j < 4; j++) ((c.t - j * step) / len).clamp(0.0, 1.0),
     ];
+    final old = _Sheet(was), sheet = _Sheet(now);
     void flaps(Canvas canvas) {
       final before = TileCanvas(canvas, was, material: material);
       final after = TileCanvas(canvas, now, material: material);
       final f = fill(now);
       for (var j = 0; j < 4; j++) {
-        final (a, b, d, _, _) = _folds[j];
+        final (a, b, d) = sheet.flap(j);
         if (p[j] >= .08) {
           after.fill(poly([a, b, d]), now.x || now.blank ? f : shade(f, .08));
         }
       }
       for (var j = 0; j < 4; j++) {
-        final (a, b, d, m, turn) = _folds[j];
+        final (a, b, d) = sheet.flap(j);
+        final m = (b + d) / 2;
         if (p[j] <= 0) continue;
         final s = 1 - 2 * Curves.easeInOut.transform(p[j]);
-        final r = turn * pi / 180;
+        final r = atan2(d.dy - b.dy, d.dx - b.dx) + pi / 2;
         canvas.save();
         canvas.translate(m.dx, m.dy);
         canvas.rotate(r);
@@ -229,10 +281,10 @@ class _Origami extends TileStyle {
         final tri = poly([a, b, d]);
         if (s > 0) {
           final pf = fill(was);
-          before.fill(tri, _crease(pf, was.i, j));
+          before.fill(tri, old.crease(pf, was.i, j));
           before.line(tri, was.blank ? was.palette.faint : shade(pf, .3), 1.5);
         } else {
-          after.fill(tri, _crease(f, now.i, j));
+          after.fill(tri, sheet.crease(f, now.i, j));
           after.line(tri, shade(f, .3), 1);
         }
         canvas.restore();
@@ -460,8 +512,30 @@ class _ScratchCard extends TileStyle {
     final face = t.face, f = face.f, foil = _foil(face);
     final s = _Scratches(face.seed);
     t.fill(rrect(0, 0, 100, 100, 14), foil, mat: 'brushed', grainAt: .26);
-    _gleam(t, 'M7 30V15Q7 7 15 7H30', 3.5, .6);
-    _under(t, 'M70 95H86Q95 95 95 86V70', 3);
+    // the card's own foil: how far its light and shade run
+    final h = _hand(face);
+    final down = 30 + h(7), along = 30 + h(7), from = 70 + h(7);
+    t.line(
+      Path()
+        ..moveTo(7, down)
+        ..lineTo(7, 15)
+        ..quadraticBezierTo(7, 7, 15, 7)
+        ..lineTo(along, 7),
+      lit(f, face.x && face.palette.dark ? .12 : .6),
+      3.5,
+      opacity: face.x ? .33 : .6,
+      shine: true,
+    );
+    t.line(
+      Path()
+        ..moveTo(from, 95)
+        ..lineTo(86, 95)
+        ..quadraticBezierTo(95, 95, 95, 86)
+        ..lineTo(95, 140 - from),
+      shade(f, .3),
+      3,
+      opacity: .55,
+    );
     final middle = oval(50, 51, 31, 34);
     t.clip(rrect(4, 4, 92, 92, 10), () {
       for (final (path, w) in s.strokes) {
@@ -470,7 +544,7 @@ class _ScratchCard extends TileStyle {
       t.fill(middle, f, raw: true);
       // the paper of what was uncovered
       final (side, a, _) = grain(face);
-      final shader = TileImages.instance.shader(material, side);
+      final shader = TileImages.instance.shader(material, side, face.seed);
       if (shader == null) return;
       final canvas = t.canvas;
       canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, a));
@@ -499,18 +573,27 @@ class _ScratchCard extends TileStyle {
     for (final (x, y, r) in s.crumbs) {
       t.circle(x, y, r, lit(foil, .25), raw: true);
     }
-    void spark(double x, double y) => t.piece(
-      x,
-      y,
-      Pose.at(face.part(.6, .4), _pop, _popAt),
-      () => t.fill(
-        svg(
-          'M$x ${y - 8}l2.2 5.8l5.8 2.2l-5.8 2.2l-2.2 5.8l-2.2-5.8'
-          'l-5.8-2.2l5.8-2.2z',
+    void spark(double x0, double y0) {
+      final x = x0 + h(3), y = y0 + h(3), turn = h(.4), r = 8 + h(1.2);
+      final waist = r * .35;
+      t.piece(
+        x,
+        y,
+        Pose.at(face.part(.6, .4), _pop, _popAt),
+        () => t.fill(
+          poly([
+            for (var n = 0; n < 8; n++)
+              Offset(x, y) +
+                  Offset.fromDirection(
+                    turn + n * pi / 4 - pi / 2,
+                    n.isEven ? r : waist,
+                  ),
+          ]),
+          mix(f, face.i, .85),
         ),
-        mix(f, face.i, .85),
-      ),
-    );
+      );
+    }
+
     if (face.g) {
       spark(17, 18);
       spark(83, 79);
@@ -530,14 +613,16 @@ class _ScratchCard extends TileStyle {
       grainAt: p.dark ? .02 : null,
     );
     t.line(panel, t.face.ink, 1.4);
-    t.line(svg('M15 38L38 15M62 85L85 62'), lit(p.blank, p.dark ? .14 : .8), 3);
-    for (final (x, y) in const [
-      (17.0, 83.0),
-      (24.0, 83.0),
-      (83.0, 17.0),
-      (76.0, 17.0),
-    ]) {
-      t.circle(x, y, 1.6, t.face.ink);
+    // where the light falls across this card, and how its dots were printed
+    final h = _hand(t.face);
+    final sheen = lit(p.blank, p.dark ? .14 : .8);
+    final a = 38 + h(8), b = 62 + h(8);
+    t.line(_seg(15, a, a, 15), sheen, 3);
+    t.line(_seg(b, 85, 85, b), sheen, 3);
+    for (final (x, y) in const [(17.0, 83.0), (83.0, 17.0)]) {
+      final dx = h(1.5), dy = h(1.5), gap = (x < 50 ? 7 : -7) + h(1);
+      t.circle(x + dx, y + dy, 1.6, t.face.ink);
+      t.circle(x + dx + gap, y + dy + h(1), 1.6, t.face.ink);
     }
   }
 
@@ -641,6 +726,8 @@ class _Chatai extends TileStyle {
   void paint(TileCanvas t) {
     final face = t.face, f = face.f;
     final deep = shade(f, face.palette.dark ? .45 : .4);
+    // the hand that wove it: no strip lies or is dyed quite like the next
+    final j = _hand(face);
     // strip [i] of [n] lying across (h) slides in from the left, the others
     // from above
     void strip(bool h, int i, int n, VoidCallback body) => t.piece(
@@ -658,15 +745,17 @@ class _Chatai extends TileStyle {
       for (var r = 0; r < 4; r++) {
         for (var c = 0; c < 4; c++) {
           final h = (r + c).isEven;
-          final x = c * 25.0, y = r * 25.0;
+          final x = c * 25.0 + j(.7), y = r * 25.0 + j(.7);
+          final dye = j(.07);
+          final at = [for (var n = 0; n < 3; n++) 1.4 + n * 7.9 + j(.7)];
           strip(h, h ? hs++ : vs++, 8, () {
             for (var n = 0; n < 3; n++) {
               final col = h
-                  ? lit(f, n == 1 ? .28 : .08)
-                  : shade(f, n == 1 ? 0 : .14);
+                  ? lit(f, max(0, (n == 1 ? .28 : .08) + dye))
+                  : shade(f, max(0, (n == 1 ? .02 : .14) + dye * .6));
               h
-                  ? t.rect(x + .8, y + 1.4 + n * 7.9, 23.4, 6.2, 3, col)
-                  : t.rect(x + 1.4 + n * 7.9, y + .8, 6.2, 23.4, 3, col);
+                  ? t.rect(x + .8, y + at[n], 23.4, 6.2, 3, col)
+                  : t.rect(x + at[n], y + .8, 6.2, 23.4, 3, col);
             }
           });
         }
@@ -674,17 +763,25 @@ class _Chatai extends TileStyle {
     } else if (face.y) {
       t.rect(0, 0, 100, 100, 6, deep);
       t.clip(rrect(0, 0, 100, 100, 6), () {
+        final turn = pi / 4 + j(.04), slide = j(6);
         t.canvas.save();
         t.canvas.translate(50, 50);
-        t.canvas.rotate(pi / 4);
-        t.canvas.translate(-50, -50);
+        t.canvas.rotate(turn);
+        t.canvas.translate(-50 + slide, -50);
         for (var n = 0; n < 14; n++) {
+          final x = -33 + n * 12 + j(.9), w = 10 + j(.9), dye = j(.08);
           strip(
             n.isOdd,
             n ~/ 2,
             7,
-            () =>
-                t.rect(-33 + n * 12, -30, 10, 160, 4, n.isOdd ? f : lit(f, .3)),
+            () => t.rect(
+              x,
+              -30,
+              w,
+              160,
+              4,
+              n.isOdd ? lit(f, max(0, dye)) : lit(f, .3 + dye),
+            ),
           );
         }
         t.canvas.restore();
@@ -693,13 +790,19 @@ class _Chatai extends TileStyle {
       t.rect(0, 0, 100, 100, 6, f);
       final c = mix(f, face.palette.faint, .6);
       var i = 0;
-      for (final x in const [6, 17, 83, 94]) {
-        strip(false, i++, 4, () => t.line(svg('M$x 3V97'), c, 2.4));
+      for (final x0 in const [6, 17, 83, 94]) {
+        final top = x0 + j(1.8), foot = x0 + j(1.8);
+        strip(false, i++, 4, () => t.line(_seg(top, 3, foot, 97), c, 2.4));
       }
-      strip(true, 0, 1, () => t.line(svg('M3 9H97M3 91H97'), c, 2.4));
+      final over = 9 + j(1.8), under = 91 + j(1.8);
+      strip(true, 0, 1, () {
+        t.line(_seg(3, over, 97, over), c, 2.4);
+        t.line(_seg(3, under, 97, under), c, 2.4);
+      });
     }
-    t.circle(50, 50, 34, f);
-    t.ring(50, 50, 34, deep, 2.5);
+    final disc = 34 + j(.8);
+    t.circle(50, 50, disc, f);
+    t.ring(50, 50, disc, deep, 2.5);
     for (final y in const [1.0, 91.0]) {
       t.rect(
         1,
@@ -709,29 +812,38 @@ class _Chatai extends TileStyle {
         2,
         face.x ? mix(f, face.palette.faint, .35) : shade(f, .22),
       );
-      t.line(svg('M6 ${y + 4}H94'), lit(f, .4), 1.6, dash: const [3, 4]);
+      t.line(
+        _seg(7.5 + j(2.5), y + 4, 94, y + 4),
+        lit(f, .4),
+        1.6,
+        dash: const [3, 4],
+      );
     }
   }
 
   @override
   void paintBlank(TileCanvas t) {
     _card(t, 1, 6);
+    final j = _hand(t.face);
     for (var r = 0; r < 4; r++) {
       for (var c = 0; c < 4; c++) {
         final x = c * 25, y = r * 25;
         for (var n = 1; n < 3; n++) {
-          _thread(
-            t,
+          final from = 4.0 + j(1.5), to = 21.0 + j(1.5);
+          final at = n * 8.3 + j(1.2);
+          t.line(
             (r + c).isEven
-                ? 'M${x + 4} ${y + n * 8.3}h17'
-                : 'M${x + n * 8.3} ${y + 4}v17',
+                ? _seg(x + from, y + at, x + to, y + at)
+                : _seg(x + at, y + from, x + at, y + to),
+            t.face.ink,
             1.6,
           );
         }
       }
     }
-    t.circle(50, 50, 34, t.face.palette.blank);
-    t.ring(50, 50, 34, t.face.ink, 2);
+    final disc = 34 + j(.8);
+    t.circle(50, 50, disc, t.face.palette.blank);
+    t.ring(50, 50, disc, t.face.ink, 2);
   }
 
   @override
@@ -766,46 +878,76 @@ class _Kite extends TileStyle {
     final k = svg('M50 0Q76 22 99 45Q78 70 50 93Q22 70 1 45Q24 22 50 0Z');
     final c = face.x ? mix(f, face.palette.faint, .8) : mix(f, i, .7);
     final seam = away(f, i, .2) == f ? f : shade(f, .16);
+    // each kite is glued and tied by hand, and hangs its own way
+    final h = _hand(face);
+    final hang = h(2.2), bow = h(5), knot = 50 + h(3), lean = h(5);
+    final half = 13 + h(2.5), over = 17 + h(3), under = 18 + h(3);
+    final left = 17 + h(3), right = 17 + h(3);
+    final stitch = [7 + h(1.5), 2.5 + h(.7)];
     t.canvas.save();
-    if (face.x) {
-      // the grey kite hangs a little askew
-      t.canvas.translate(50, 50);
-      t.canvas.rotate(-7 * pi / 180);
-      t.canvas.translate(-50, -50);
-    }
+    t.canvas.translate(50, 50);
+    // (the grey kite hangs a little askew)
+    t.canvas.rotate(((face.x ? -7 : 0) + hang) * pi / 180);
+    t.canvas.translate(-50, -50);
     t.fill(k, f);
     t.clip(k, () {
       if (face.g) {
-        t.rect(0, 0, 100, 17, 0, mix(f, i, .3));
-        t.rect(0, 82, 100, 20, 0, mix(f, i, .3));
+        t.rect(0, 0, 100, over, 0, mix(f, i, .3));
+        t.rect(0, 100 - under, 100, under + 2, 0, mix(f, i, .3));
       }
       if (face.y) {
-        t.fill(svg('M0 0H17V100H0ZM83 0H100V100H83Z'), mix(f, i, .25));
+        t.rect(0, 0, left, 100, 0, mix(f, i, .25));
+        t.rect(100 - right, 0, right, 100, 0, mix(f, i, .25));
       }
       t.line(k, seam, 11, opacity: .6);
       t.line(
         svg('M50 5Q74 24 93 45Q74 68 50 87Q26 68 7 45Q26 24 50 5Z'),
         shade(f, .3),
         1,
-        dash: const [7, 2.5],
+        dash: stitch,
       );
       t.line(svg('M50 2V21M50 84V92'), lit(f, .35), 7, opacity: .8);
     });
     t.line(svg('M50 1V22M50 83V92'), c, 3);
-    t.line(svg('M2 45Q50 -3 98 45'), c, 3.4);
-    t.line(svg('M7 42Q50 -5 93 42'), lit(f, .45), 1.1);
-    t.line(svg('M46 18l8 7M54 18l-8 7'), shade(f, .45), 1.5);
+    t.line(_bend(2, 45, 50, -3 + bow, 98, 45), c, 3.4);
+    t.line(_bend(7, 42, 50, -5 + bow, 93, 42), lit(f, .45), 1.1);
+    t.line(_seg(knot - 4, 18, knot + 4, 25), shade(f, .45), 1.5);
+    t.line(_seg(knot + 4, 18, knot - 4, 25), shade(f, .45), 1.5);
     t.fill(svg('M1 45l9-5v10zM99 45l-9-5v10zM50 93l-6-9h12z'), shade(f, .22));
-    t.fill(svg(face.x ? 'M50 93L44 100H56Z' : 'M50 92L37 103H63Z'), f);
+    final (y0, y1, w) = face.x ? (93.0, 100.0, half / 2) : (92.0, 103.0, half);
+    t.fill(
+      poly([
+        Offset(50, y0),
+        Offset(50 - w + lean, y1),
+        Offset(50 + w + lean, y1),
+      ]),
+      f,
+    );
     t.canvas.restore();
   }
 
   @override
   void paintBlank(TileCanvas t) {
+    final h = _hand(t.face);
+    final hang = h(2.2), bow = h(5), knot = 50 + h(3), lean = h(5);
+    final half = 10 + h(2);
+    t.canvas.save();
+    t.canvas.translate(50, 50);
+    t.canvas.rotate(hang * pi / 180);
+    t.canvas.translate(-50, -50);
     t.sheet(svg('M50 1Q76 22 99 45Q78 70 50 93Q22 70 1 45Q24 22 50 1Z'));
-    _thread(t, 'M50 3V22M50 83V92M3 45Q50 -2 97 45', 2.4);
-    _thread(t, 'M46 18l8 7M54 18l-8 7', 1.4);
-    t.sheet(svg('M50 93L40 99.5H60Z'));
+    _thread(t, 'M50 3V22M50 83V92', 2.4);
+    t.line(_bend(3, 45, 50, -2 + bow, 97, 45), t.face.ink, 2.4);
+    t.line(_seg(knot - 4, 18, knot + 4, 25), t.face.ink, 1.4);
+    t.line(_seg(knot + 4, 18, knot - 4, 25), t.face.ink, 1.4);
+    t.sheet(
+      poly([
+        const Offset(50, 93),
+        Offset(50 - half + lean, 99.5),
+        Offset(50 + half + lean, 99.5),
+      ]),
+    );
+    t.canvas.restore();
   }
 
   @override
@@ -838,6 +980,12 @@ class _Diya extends TileStyle {
   void paint(TileCanvas t) {
     final face = t.face, f = face.f, i = face.i;
     final dot = mix(f, i, .7);
+    // no two lamps burn or are stamped alike
+    final h = _hand(face);
+    final lean = h(.14), wide = 1 + h(.1), tall = 1 + h(.08), glow = 22 + h(2);
+    final rim = 42 + h(2), fold = 46 + h(1.8), wick = h(3.5);
+    final off = [for (var k = 0; k < 4; k++) (h(1.6), h(1.4), 2.6 + h(.45))];
+    final stamp = [for (var k = 0; k < 4; k++) (h(2), h(1.3), 1.5 + h(.35))];
     Pose popped(int k, int n) =>
         // by hand the flame is all there is time for
         face.quick && !face.x
@@ -846,7 +994,8 @@ class _Diya extends TileStyle {
     void flame(double s) {
       t.canvas.save();
       t.canvas.translate(50, 33);
-      t.canvas.scale(s);
+      t.canvas.rotate(lean);
+      t.canvas.scale(s * wide, s * tall);
       t.piece(
         0,
         0,
@@ -879,8 +1028,10 @@ class _Diya extends TileStyle {
 
     void dots(List<double> xs) {
       for (var k = 0; k < xs.length; k++) {
-        final x = xs[k], y = x == 34 || x == 66 ? 32.0 : 30.0;
-        t.piece(x, y, popped(k, xs.length), () => t.circle(x, y, 2.6, dot));
+        final (dx, dy, r) = off[k];
+        final x = xs[k] + dx;
+        final y = (xs[k] == 34 || xs[k] == 66 ? 32.0 : 30.0) + dy;
+        t.piece(x, y, popped(k, xs.length), () => t.circle(x, y, r, dot));
       }
     }
 
@@ -889,11 +1040,11 @@ class _Diya extends TileStyle {
         50,
         18,
         Pose.at(face.part(.1, .9), [const Pose(s: .3).boosted(), Pose.rest]),
-        () => t.circle(50, 18, 22, f, opacity: .25),
+        () => t.circle(50, 18, glow, f, opacity: .25),
       );
     }
     t.fill(svg(_bowl), f);
-    t.line(svg('M9 34Q50 42 91 34'), mix(f, i, .45), 2.4);
+    t.line(_bend(9, 34, 50, rim, 91, 34), mix(f, i, .45), 2.4);
     if (face.g) {
       flame(.92);
       dots(const [18, 34, 66, 82]);
@@ -907,23 +1058,35 @@ class _Diya extends TileStyle {
         50,
         27.5,
         popped(0, 1),
-        () => t.line(svg('M50 33V22'), face.palette.faint, 3.5),
+        () => t.line(
+          _bend(50, 33, 50, 27, 50 + wick, 22),
+          face.palette.faint,
+          3.5,
+        ),
       );
     }
-    t.line(svg('M13 37Q50 46 87 37'), shade(f, .3), 1.6);
-    t.line(svg('M50 34q-2-5 1-8'), lit(f, .6), 2.6);
-    for (final x in const [24.0, 37.0, 63.0, 76.0]) {
-      t.circle(x, x < 30 || x > 70 ? 42.5 : 44.5, 1.5, _detail(face));
+    t.line(_bend(13, 37, 50, fold, 87, 37), shade(f, .3), 1.6);
+    t.line(_bend(50, 34, 48, 29, 51 + wick / 2, 26), lit(f, .6), 2.6);
+    for (final (k, x) in const [24.0, 37.0, 63.0, 76.0].indexed) {
+      final (dx, dy, r) = stamp[k];
+      t.circle(x + dx, (x < 30 || x > 70 ? 42.5 : 44.5) + dy, r, _detail(face));
     }
   }
 
   @override
   void paintBlank(TileCanvas t) {
+    final h = _hand(t.face);
+    final rim = 43 + h(2), wick = h(4);
     t.sheet(svg(_bowl));
-    _thread(t, 'M9 34Q50 43 91 34', 1.8);
-    t.line(svg('M50 34q-2-6 1-13'), t.face.palette.faint, 3.2);
+    t.line(_bend(9, 34, 50, rim, 91, 34), t.face.ink, 1.8);
+    t.line(_bend(50, 34, 48, 28, 51 + wick, 21), t.face.palette.faint, 3.2);
     for (final x in const [24.0, 37.0, 63.0, 76.0]) {
-      t.circle(x, x < 30 || x > 70 ? 43 : 45, 1.7, t.face.ink);
+      t.circle(
+        x + h(2),
+        (x < 30 || x > 70 ? 43 : 45) + h(1.3),
+        1.7 + h(.35),
+        t.face.ink,
+      );
     }
   }
 
@@ -948,6 +1111,10 @@ class _Jar extends TileStyle {
   void paint(TileCanvas t) {
     final face = t.face, f = face.f, i = face.i;
     final jar = rrect(3, 3, 94, 94, 26);
+    // no two jars are filled quite level, nor catch the light the same
+    final h = _hand(face);
+    final level = h(3.5), from = -75 + h(25), crest = 9 + h(2.5);
+    final tiltL = 13 + h(3.5), tiltR = 13 + h(3.5);
     t.line(jar, f, 5);
     t.clip(jar, () {
       // the liquid rises and its wave runs
@@ -958,28 +1125,49 @@ class _Jar extends TileStyle {
       );
       t.piece(50, 50, rise, () {
         if (face.x) {
-          t.rect(0, 13, 100, 90, 0, f);
+          t.fill(
+            poly([
+              Offset(0, tiltL),
+              Offset(100, tiltR),
+              const Offset(100, 103),
+              const Offset(0, 103),
+            ]),
+            f,
+          );
           return;
         }
-        final y = face.g ? -12 : 19;
+        final y = (face.g ? -12 : 19) + level;
         t.piece(
           50,
           50,
           Pose.at(face.part(0, 1), [const Pose(x: -25).boosted(), Pose.rest]),
-          () => t.fill(
-            svg(
-              'M-50 ${y}q12.5-9 25 0t25 0t25 0t25 0t25 0t25 0t25 0t25 0'
-              'V120H-50Z',
-            ),
-            f,
-          ),
+          () {
+            final wave = Path()
+              ..moveTo(from, y)
+              ..relativeQuadraticBezierTo(12.5, -crest, 25, 0);
+            // each hump the mirror of the one before (the mockup's `t`)
+            for (var n = 1; n < 10; n++) {
+              wave.relativeQuadraticBezierTo(
+                12.5,
+                n.isOdd ? crest : -crest,
+                25,
+                0,
+              );
+            }
+            wave
+              ..lineTo(from + 250, 120)
+              ..lineTo(from, 120)
+              ..close();
+            t.fill(wave, f);
+          },
         );
       });
     });
     if (face.g) {
       const bubbles = [(21.0, 24.0, 4.5), (29.0, 13.0, 2.5), (81.0, 80.0, 3.5)];
       for (var k = 0; k < 3; k++) {
-        final (x, y, r) = bubbles[k];
+        final (x0, y0, r0) = bubbles[k];
+        final x = x0 + h(3.5), y = y0 + h(3.5), r = r0 + h(.9);
         t.piece(
           x,
           y,
@@ -988,17 +1176,57 @@ class _Jar extends TileStyle {
         );
       }
     }
-    t.line(svg('M24 6H76M22 11H78'), _detail(face), 1.8, opacity: .75);
-    _gleam(t, 'M11 70V32Q11 23 16 18');
-    _gleam(t, 'M90 62V72', 3.5);
-    _under(t, 'M20 90Q50 95 80 90');
+    t.line(_seg(24 + h(4), 6, 76 + h(4), 6), _detail(face), 1.8, opacity: .75);
+    t.line(
+      _seg(22 + h(4), 11, 78 + h(4), 11),
+      _detail(face),
+      1.8,
+      opacity: .75,
+    );
+    final shine = lit(f, face.x && face.palette.dark ? .12 : .6);
+    final glint = face.x ? .47 : .85;
+    t.line(
+      Path()
+        ..moveTo(11, 68 + h(8))
+        ..lineTo(11, 32)
+        ..quadraticBezierTo(11, 23, 16, 18),
+      shine,
+      4.5,
+      opacity: glint,
+      shine: true,
+    );
+    final spot = 62 + h(8);
+    t.line(
+      _seg(90, spot, 90, spot + 10 + h(3)),
+      shine,
+      3.5,
+      opacity: glint,
+      shine: true,
+    );
+    t.line(
+      _bend(20 + h(4), 90, 50, 95 + h(1.5), 80 + h(4), 90),
+      shade(f, .3),
+      4,
+      opacity: .55,
+    );
   }
 
   @override
   void paintBlank(TileCanvas t) {
+    final p = t.face.palette;
+    final h = _hand(t.face);
     _card(t, 3, 26);
-    _thread(t, 'M24 9H76M27 15H73', 2);
-    _sheen(t, 'M11 68V34Q11 27 15 22');
+    t.line(_seg(24 + h(4), 9, 76 + h(4), 9), t.face.ink, 2);
+    t.line(_seg(27 + h(4), 15, 73 + h(4), 15), t.face.ink, 2);
+    t.line(
+      Path()
+        ..moveTo(11, 66 + h(9))
+        ..lineTo(11, 34)
+        ..quadraticBezierTo(11, 27, 15, 22),
+      lit(p.blank, p.dark ? .16 : .85),
+      3.5,
+      shine: true,
+    );
   }
 
   @override
@@ -1035,22 +1263,35 @@ class _Contour extends TileStyle {
     final face = t.face, f = face.f;
     final c = face.x ? mix(f, face.palette.faint, .65) : mix(f, face.i, .45);
     t.rect(0, 0, 100, 100, 16, f);
+    // every tile is another piece of the map: the same hills, seen elsewhere
+    final h = _hand(face);
+    final turn = h(pi);
+    final near = Offset(50 + h(3), 50 + h(3));
+    final far = Offset(104 + h(8), 104 + h(8));
+    final knoll = Offset(-4 + h(5), -4 + h(5));
     // the lines in order, each with its middle
     final lines = <(Offset, Path)>[
       if (face.g)
         for (final (n, r) in const [40.0, 48.0, 57.0, 66.0].indexed)
-          (const Offset(50, 50), _ring(50, 50, r, 1 + n * .25)),
+          (near, _ring(near.dx, near.dy, r + h(1.5), 1 + n * .25 + turn)),
       if (face.y) ...[
         for (final (n, r) in const [30.0, 42.0, 54.0, 66.0, 78.0].indexed)
-          (const Offset(104, 104), _ring(104, 104, r, 2 + n * .3)),
-        (const Offset(-4, -4), _ring(-4, -4, 22, 4)),
+          (far, _ring(far.dx, far.dy, r + h(2.5), 2 + n * .3 + turn)),
+        (knoll, _ring(knoll.dx, knoll.dy, 22 + h(3), 4 + turn)),
       ],
       if (face.x)
         (
           const Offset(50, 50),
-          svg('M-2 14Q30 6 52 14T102 10M-2 89Q28 82 55 90T102 86'),
+          Path()
+            ..moveTo(-2, 14 + h(4))
+            ..quadraticBezierTo(30, 6 + h(6), 52, 14 + h(4))
+            ..quadraticBezierTo(74, 22 + h(6), 102, 10 + h(4))
+            ..moveTo(-2, 89 + h(4))
+            ..quadraticBezierTo(28, 82 + h(6), 55, 90 + h(4))
+            ..quadraticBezierTo(82, 98 + h(5), 102, 86 + h(4)),
         ),
     ];
+    final needle = h(.45);
     t.clip(rrect(0, 0, 100, 100, 16), () {
       for (var i = 0; i < lines.length; i++) {
         final (at, path) = lines[i];
@@ -1068,19 +1309,35 @@ class _Contour extends TileStyle {
     t.circle(50, 50, 32, f);
     t.line(svg('M33 1V14M67 86V99M1 62H12M88 38H99'), lit(f, .35), 2.2);
     t.line(svg('M35 1V14M69 86V99M1 64H12M88 40H99'), shade(f, .25), 1);
+    t.canvas.save();
+    t.canvas.translate(89, 15);
+    t.canvas.rotate(needle);
+    t.canvas.translate(-89, -15);
     t.fill(svg('M89 7l4 12l-4-3l-4 3z'), _detail(face, .7));
+    t.canvas.restore();
   }
 
   @override
   void paintBlank(TileCanvas t) {
     _card(t, 1, 16);
+    // the sheet's scraps of line, turned and mirrored as this tile has them
+    final h = _hand(t.face);
+    final quarter = (h(2) + 2).floor();
+    final flip = h(1) < 0 ? -1.0 : 1.0;
+    final slant = h(.07), r = 37 + h(1.5);
+    t.canvas.save();
+    t.canvas.translate(50, 50);
+    t.canvas.rotate(quarter * pi / 2 + slant);
+    t.canvas.scale(flip * .97, .97);
+    t.canvas.translate(-50, -50);
     _thread(
       t,
       'M35 4Q50 -1 68 6M94 30Q100 50 92 70M66 94Q48 100 30 93M6 68Q1 50 8 32'
       'M2 20Q14 16 18 2M98 82Q86 84 82 98',
       1.6,
     );
-    t.ring(50, 50, 37, t.face.ink, 1.6);
+    t.canvas.restore();
+    t.ring(50, 50, r, t.face.ink, 1.6);
   }
 
   @override
@@ -1112,7 +1369,11 @@ class _Ticket extends TileStyle {
   void paint(TileCanvas t) {
     final face = t.face, f = face.f, p = face.palette;
     t.fill(svg(_stub), f);
-    t.line(svg('M9 76H91'), mix(f, face.i, .4), 2, dash: const [3.5, 5]);
+    // each stub was printed a shade off register and punched by hand
+    final h = _hand(face);
+    final tear = 10.5 + h(2.5), holes = h(2.5);
+    final dx = h(2), dy = h(1.4);
+    t.line(_seg(tear, 76, 91, 76), mix(f, face.i, .4), 2, dash: const [3.5, 5]);
     // the punches come down one after another
     void punch(double x, double y, int i, int n, VoidCallback body) => t.piece(
       x,
@@ -1127,12 +1388,13 @@ class _Ticket extends TileStyle {
     );
     if (face.g) {
       for (var i = 0; i < 3; i++) {
-        final x = const [27.0, 50.0, 73.0][i];
-        final outer = ngon(x, 87, 8.5, 10, -pi / 2);
-        final inner = ngon(x, 87, 8.5 * .45, 10, -pi / 2);
+        final x = const [27.0, 50.0, 73.0][i] + h(2.2);
+        final y = 86.5 + h(1.8), turn = -pi / 2 + h(.35);
+        final outer = ngon(x, y, 8.5, 10, turn);
+        final inner = ngon(x, y, 8.5 * .45, 10, turn);
         punch(
           x,
-          87,
+          y,
           i,
           3,
           () => t.fill(
@@ -1142,43 +1404,47 @@ class _Ticket extends TileStyle {
         );
       }
     }
-    if (face.y) punch(50, 86, 0, 1, () => t.circle(50, 86, 6.5, p.bg));
-    if (face.x) {
-      punch(
-        53,
-        87,
-        0,
-        1,
-        () => t.line(
-          svg('M24 92L38 82M43 92L57 82M62 92L76 82'),
-          mix(f, p.faint, .85),
-          3,
-        ),
-      );
+    if (face.y) {
+      final x = 50 + h(9), y = 86 + h(2), r = 6.5 + h(.6);
+      punch(x, y, 0, 1, () => t.circle(x, y, r, p.bg));
     }
-    t.line(svg('M13 13H29M71 13H87'), mix(f, face.i, .45), 3);
+    if (face.x) {
+      final strike = Path();
+      final slide = h(4), rise = h(1.2);
+      for (final x in const [24.0, 43.0, 62.0]) {
+        final a = x + slide + h(1.5);
+        strike
+          ..moveTo(a, 92 + rise)
+          ..lineTo(a + 14 + h(2), 82 + rise);
+      }
+      punch(53, 87, 0, 1, () => t.line(strike, mix(f, p.faint, .85), 3));
+    }
+    final head = mix(f, face.i, .45);
+    t.line(_seg(13 + dx, 13 + dy, 29 + dx, 13 + dy), head, 3);
+    t.line(_seg(71 + dx, 13 + dy, 87 + dx, 13 + dy), head, 3);
     for (var n = 0; n < 8; n++) {
-      t.circle(20 + n * 8.6, 4.5, 1.4, p.bg);
+      t.circle(20 + n * 8.6 + holes, 4.5, 1.4, p.bg);
     }
     if (face.x) {
-      t.line(
-        svg(
-          'M38 88V93M41 88V93M45 88V93M48 88V93M50 88V93M54 88V93'
-          'M59 88V93M62 88V93',
-        ),
-        _detail(face),
-        1.4,
-      );
+      for (final x in const [38.0, 41.0, 45.0, 48.0, 50.0, 54.0, 59.0, 62.0]) {
+        t.line(_seg(x, 88, x, 93), _detail(face), h(1) > 0 ? 2.2 : 1.1);
+      }
     }
   }
 
   @override
   void paintBlank(TileCanvas t) {
+    final h = _hand(t.face);
+    final tear = 10.5 + h(2.5), dx = h(2), dy = h(1.4);
+    final ink = t.face.ink;
     t.sheet(svg(_stub));
-    _thread(t, 'M9 76H91', 2, const [3.5, 5]);
-    _thread(t, 'M13 13H29M71 13H87', 3);
+    t.line(_seg(tear, 76, 91, 76), ink, 2, dash: const [3.5, 5]);
+    t.line(_seg(13 + dx, 13 + dy, 29 + dx, 13 + dy), ink, 3);
+    t.line(_seg(71 + dx, 13 + dy, 87 + dx, 13 + dy), ink, 3);
+    // its own number
     for (var n = 0; n < 7; n++) {
-      _thread(t, 'M${32 + n * 6} 83v8', n % 3 > 0 ? 1.4 : 2.6);
+      final x = 32.0 + n * 6 + h(.8);
+      t.line(_seg(x, 83, x, 91), ink, h(1) > .2 ? 2.6 : 1.3);
     }
   }
 

@@ -101,7 +101,12 @@ class _CluePageState extends State<CluePage> {
     children: [
       for (var i = 0; i < word.length; i++) ...[
         if (i > 0) const SizedBox(width: 6),
-        MarkTile(word[i], mark: blind ? null : marks[i], size: size),
+        MarkTile(
+          word[i],
+          seed: tileSeed(word, i),
+          mark: blind ? null : marks[i],
+          size: size,
+        ),
       ],
       if (blind) ...[
         const SizedBox(width: 12),

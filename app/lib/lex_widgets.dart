@@ -747,11 +747,16 @@ class HintMiniRow extends StatelessWidget {
       HintKind.yellow => tr.gameInWordSomewhere(items.length),
       HintKind.grey => tr.gameNotInWord(items.length),
     };
-    Widget tile(String ch, {Mark? mark}) => ExcludeSemantics(
+    Widget tile(String ch, {Mark? mark, int at = 0}) => ExcludeSemantics(
       child: SizedBox(
         width: _size,
         height: _size,
-        child: MarkTile(ch, mark: mark, size: _size),
+        child: MarkTile(
+          ch,
+          seed: tileSeed(kind.name, at),
+          mark: mark,
+          size: _size,
+        ),
       ),
     );
     final tiles = kind == HintKind.green
@@ -763,15 +768,16 @@ class HintMiniRow extends StatelessWidget {
                     ? tile(
                         items.firstWhere((e) => e.$2 == i).$1,
                         mark: Mark.correct,
+                        at: i,
                       )
-                    : tile(''),
+                    : tile('', at: i),
               ),
           ]
         : [
             for (var i = 0; i < items.length; i++)
               Padding(
                 padding: EdgeInsets.only(right: i < items.length - 1 ? 3 : 0),
-                child: tile(items[i].$1, mark: _markOf(kind)),
+                child: tile(items[i].$1, mark: _markOf(kind), at: i),
               ),
           ];
     final row = Row(
@@ -872,6 +878,7 @@ class HintEndLine extends StatelessWidget {
                     height: 22,
                     child: MarkTile(
                       group.picks[i].letter,
+                      seed: tileSeed('pick', i),
                       mark: Mark.absent,
                       size: 22,
                     ),

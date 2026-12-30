@@ -281,6 +281,10 @@ class _SolverPageState extends State<SolverPage> {
                                       if (i > 0) const SizedBox(width: gap),
                                       MarkTile(
                                         chars[i],
+                                        seed: tileSeed(
+                                          cursor == null ? chars.join() : '',
+                                          i,
+                                        ),
                                         mark:
                                             chars[i].isEmpty ||
                                                 chars[i] == GuessInput.blank

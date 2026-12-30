@@ -394,6 +394,7 @@ class _MasterPageState extends State<MasterPage> {
                           ? _BlindTile(
                               game.rows[r].word[i],
                               key: ValueKey('blind-$r-$i'),
+                              seed: tileSeed(r, i),
                               mark: game.shownAt(r, i),
                               // every colour has its reason behind a dot: on
                               // a tile the counts set, it is the helper's dot
@@ -411,6 +412,7 @@ class _MasterPageState extends State<MasterPage> {
                           : MarkTile(
                               game.rows[r].word[i],
                               mark: game.rows[r].marks[i],
+                              seed: tileSeed(r, i),
                               size: size,
                             ),
                   ],
@@ -419,12 +421,14 @@ class _MasterPageState extends State<MasterPage> {
                           MarkTile(
                             '${game.rows[r].green}',
                             key: ValueKey('count-green-$r'),
+                            seed: tileSeed(r, 'green'),
                             mark: Mark.correct,
                             size: size,
                           ),
                           MarkTile(
                             '${game.rows[r].yellow}',
                             key: ValueKey('count-yellow-$r'),
+                            seed: tileSeed(r, 'yellow'),
                             mark: Mark.present,
                             size: size,
                           ),
@@ -440,13 +444,19 @@ class _MasterPageState extends State<MasterPage> {
                     MarkTile(
                       i < game.typed.length ? game.typed[i] : '',
                       cursor: i == game.typed.length,
+                      seed: tileSeed(game.rows.length, i),
                       size: size,
                     ),
                 ],
                 counts: blind
                     ? [
-                        MarkTile('', mark: Mark.absent, size: size),
-                        MarkTile('', mark: Mark.absent, size: size),
+                        for (final kind in ['green', 'yellow'])
+                          MarkTile(
+                            '',
+                            mark: Mark.absent,
+                            seed: tileSeed(game.rows.length, kind),
+                            size: size,
+                          ),
                       ]
                     : const [],
               ),
@@ -900,6 +910,7 @@ class _MasterPageState extends State<MasterPage> {
                       children: [
                         _BlindTile(
                           game.rows[r].word[i],
+                          seed: tileSeed(r, i),
                           mark: game.blind
                               ? game.shownAt(r, i)
                               : game.rows[r].marks[i],
@@ -1115,6 +1126,7 @@ class _BlindTile extends StatelessWidget {
   const _BlindTile(
     this.ch, {
     super.key,
+    this.seed,
     required this.mark,
     required this.helper,
     this.fixed = false,
@@ -1126,6 +1138,7 @@ class _BlindTile extends StatelessWidget {
     this.infoKey,
   });
   final String ch;
+  final int? seed;
   final Mark? mark;
   final bool helper;
 
@@ -1150,6 +1163,7 @@ class _BlindTile extends StatelessWidget {
       sounding: true,
       builder: (context, v) => MarkTile(
         ch,
+        seed: seed,
         mark: v as Mark?,
         size: size,
         onTap: onTap,

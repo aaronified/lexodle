@@ -493,7 +493,12 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
         children: [
           for (var i = 0; i < length; i++) ...[
             if (i > 0) SizedBox(width: gap),
-            MarkTile(chars[i], size: size, cursor: i == cursor),
+            MarkTile(
+              chars[i],
+              seed: tileSeed(cursor == null ? chars.join() : '', i),
+              size: size,
+              cursor: i == cursor,
+            ),
           ],
         ],
       );

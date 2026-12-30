@@ -1000,6 +1000,20 @@ const squishDuration = Motion.squish;
 /// colour, so it reads the same on every tile and the lessons can name it.
 Color helperDotColor(ColorScheme c) => c.onSurface;
 
+/// What is random on a tile comes from where it is, so that it stays itself
+/// across rebuilds and reopened games, and neighbours differ (two of the same
+/// letter too). Give it what names the place: a game, a row, a column. The same
+/// parts give the same number on every run and platform (Object.hash does not).
+int tileSeed(Object? a, [Object? b, Object? c, Object? d]) {
+  var h = 0x811c9dc5;
+  for (final u in '$a|$b|$c|$d'.codeUnits) {
+    h = (h ^ u) & 0x3fffffff;
+    // times 16777619, in two parts so that it is exact on the web too
+    h = (h * 403 + ((h & 0x3f) << 24)) & 0x3fffffff;
+  }
+  return h;
+}
+
 class MarkTile extends StatelessWidget {
   const MarkTile(
     this.ch, {
@@ -1018,7 +1032,11 @@ class MarkTile extends StatelessWidget {
     this.bad = false,
     this.squished,
     this.look,
+    this.seed,
   });
+
+  /// The tile's own place (see [tileSeed]); the letter stands in without it.
+  final int? seed;
 
   /// Drawn in this look and not the one in use (the previews of the tiles
   /// page).
@@ -1184,6 +1202,7 @@ class MarkTile extends StatelessWidget {
                     letter: isBlank ? '_' : faceOf(ch),
                     size: size,
                     ink: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
+                    seed: seed,
                   )
                 else ...[
                   lift == 0
