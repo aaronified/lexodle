@@ -54,6 +54,16 @@ void main() {
       for (final w in ['сука', 'дупа', 'млрд', 'хммм', 'конечно', 'город']) {
         expect(uk.valid, isNot(contains(w)), reason: w);
       }
+      // every form of a word that is out is out, and a decent word that only
+      // looks like one stays
+      for (final w in ['сукин', 'суками', 'шлюшек', 'мразью', 'путину']) {
+        expect(ru.valid, isNot(contains(w)), reason: w);
+      }
+      for (final w in ['шлюха', 'сукам', 'сучі', 'жидові', 'путина']) {
+        expect(uk.valid, isNot(contains(w)), reason: w);
+      }
+      expect(ru.valid, containsAll(['сукно', 'сучок', 'страхует', 'жидкий']));
+      expect(uk.valid, containsAll(['сукало', 'сучок', 'сукня', 'дрючок']));
       expect(ru.valid, isNot(contains('життя')));
       expect(uk.valid, isNot(contains('жизнь')));
     });

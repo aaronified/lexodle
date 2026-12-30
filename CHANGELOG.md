@@ -8,7 +8,7 @@ it to the version.
 ## Unreleased
 
 - russian and ukrainian, words and interface, in cyrillic
-  107,647 Russian and 99,412 Ukrainian words of 4 to 8 letters, each language with its own
+  107,600 Russian and 99,364 Ukrainian words of 4 to 8 letters, each language with its own
   ЙЦУКЕН keyboard, dailies, streaks and achievements. In Russian ё counts as е: type
   either. Definitions come from the English Wiktionary for now. The app can be read in
   both languages too. They are drawn in Fira Sans, as Libron has no Cyrillic.

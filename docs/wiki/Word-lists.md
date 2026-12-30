@@ -38,13 +38,13 @@ a word of the other language with a letter this one lacks is out at once. Words 
 (*м'яч*, *сім'я*) are out, as in every language: a tile holds a letter. Both dictionaries are large and list
 the inflected forms, so they are the whole filter: Wiktionary has not been asked, and a word only it has is
 missing. In Russian ё is written е: *еще* and *ещё* are one word with their frequencies added up, and the
-line of the 2,850 words spelled with ё has that spelling as a third column, for the look-up.
+line of the 2,849 words spelled with ё has that spelling as a third column, for the look-up.
 
 | Letters | Russian | Ukrainian |
 | --- | --- | --- |
-| 4 | 5,223 | 4,874 |
-| 5 | 14,992 | 12,864 |
-| 6 | 27,432 | 21,674 |
+| 4 | 5,216 | 4,863 |
+| 5 | 14,978 | 12,846 |
+| 6 | 27,406 | 21,655 |
 | 7 | 30,000 | 30,000 |
 | 8 | 30,000 | 30,000 |
 

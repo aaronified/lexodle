@@ -4,7 +4,7 @@
 library;
 
 /// The words the game accepts as a guess, all languages and lengths.
-const aboutWordCount = 1087749;
+const aboutWordCount = 1087654;
 
 /// The example of the maths card: [aboutGuess] as the first guess of a classic
 /// English free play game whose answer is [aboutAnswer].
