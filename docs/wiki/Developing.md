@@ -36,6 +36,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/store.dart`, `backup.dart` | Settings, the per-language state, the achievement definitions; the backup file |
 | `app/lib/merge.dart` | The rules for joining what two devices of one player hold, for sync: one fixed ID per finished game, and the joined history, dailies, counts and lex. Nothing calls it yet |
 | `app/lib/achievements_page.dart`, `language_picker.dart` | The achievements page and the flag picker |
+| `app/web/about.html`, `privacy.html`, `pages.css` | The site's plain pages about the game and privacy, which Google's sign-in links to |
 | `app/assets/words/` | Generated word lists, one file per language |
 | `app/lib/wiktionary.dart`, `wikt/` | The Wiktionary client, the editions table (one parser per language edition) and the audio links; `word_cache.dart` keeps the entries found on the device for 7 days |
 | `app/lib/reminders.dart`, `reminders_page.dart` | Reminders, as local notifications (Android) |

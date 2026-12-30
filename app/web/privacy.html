@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What Lexodle keeps, where, who can see it, and how to delete it.">
+  <title>Lexodle: privacy</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <header>
+    <img src="icons/Icon-192.png" alt="">
+    <h1>Lexodle and your privacy</h1>
+  </header>
+  <main>
+    <p class="dim">Last changed on 30 December 2026.</p>
+    <blockquote>Your games and progress are saved on your device. If you sign in with Google, they are also
+      saved on Lexodle’s server, so you can play on any device. The server keeps an ID from Google to
+      recognise you, and not your email, name or photo. Nothing is sold or shared, and you can delete your
+      account and its data at any time.</blockquote>
+    <p>All that other players can ever see is listed under
+      <a href="#others">leaderboards, friends and versus</a>.</p>
+    <p class="dim">Signing in, leaderboards, friends and versus are new and come one after the other. Until
+      the version you play has them, nothing said here about them happens.</p>
+
+    <h2>If you don’t sign in</h2>
+    <p>Your games stay on your device, or in your browser’s storage. There are no ads, no trackers and no
+      statistics about you. The game asks other sites only for these things, and never sends them your name
+      or your games:</p>
+    <ul>
+      <li>the meaning of a word, from Wiktionary, which is sent that word;</li>
+      <li>a place’s summary and photo, from Wikipedia, after a geography game;</li>
+      <li>a word’s pronunciation, from Wikimedia Commons, when you tap the speaker;</li>
+      <li>the time, from the site that this page is on;</li>
+      <li>new versions of the Android app, and ready-made openings, from GitHub.</li>
+    </ul>
+    <p>As with any site you open, those sites see your internet address. A backup or a shared game goes only
+      where you send it.</p>
+
+    <h2>If you sign in with Google</h2>
+    <p>Google tells Lexodle which account you picked: its ID, and with it your email address, name and photo.
+      Lexodle’s server uses that once, to check that it is you, and keeps only the ID. The app shows you your
+      email address, so that you know the account; it is kept on your device until you sign out. Lexodle asks
+      for nothing else in your Google account and uses this for nothing but signing you in.</p>
+    <p>The server keeps:</p>
+    <ul>
+      <li>the ID from Google, and a random one of its own;</li>
+      <li>your finished games with their guesses, your dailies, streaks, achievements, playstyle, hint
+        balance, learning progress and collected words;</li>
+      <li>the devices you are signed in on, each as a code, and the day it was last used.</li>
+    </ul>
+    <p>Your settings, your saved words and their notes, and a photo you put on your profile stay on the
+      device. The server’s log says only what kind of thing went wrong, never who was playing or what.</p>
+
+    <h2 id="others">Leaderboards, friends and versus</h2>
+    <p>These work only when you are signed in. For them the server also keeps the name, icon and colour that
+      you chose for your profile in the app, a short player ID, how each of your dailies went, who your friends
+      are and whom you blocked, and your versus games.</p>
+    <ul>
+      <li><strong>Your profile name</strong>, icon and colour are hidden from other players unless you turn
+        your name on. Until then your results count without a name.</li>
+      <li><strong>Your friends</strong> always see your profile name, how your dailies went and your streak.
+        Nobody becomes your friend unless you both agree.</li>
+      <li><strong>In a versus game</strong>, the players in it see how you did and your guesses. Your name
+        shows as above.</li>
+      <li><strong>Your player ID</strong> lets someone you give it to ask to be your friend.</li>
+      <li><strong>Someone you block</strong> can no longer find you or see your name.</li>
+    </ul>
+    <p>Nobody is ever shown the name, the email address or the photo of your Google account.</p>
+
+    <h2 id="delete">Deleting your account</h2>
+    <ol>
+      <li>Open the <strong>you</strong> tab in the app, or on <a href="./">the web</a> if you no longer have
+        the app, signed in.</li>
+      <li>Tap the line about syncing at the foot of your profile card.</li>
+      <li>Tap <strong>delete account</strong>, and confirm.</li>
+    </ol>
+    <p>That erases everything the server keeps for you at once, for all your devices, and can’t be undone. The
+      games on the device you hold stay there, and the word of a versus game stays for the others in it. Until
+      you do this, the server keeps your account.</p>
+
+    <h2>Who runs the server</h2>
+    <p>The server and its database run at Cloudflare, which may hold recovery copies of the database for up to
+      7 more days after something is deleted. This site and the app’s downloads are at GitHub. Both handle
+      the connection to your device for Lexodle, as any host does.</p>
+
+    <h2>Questions</h2>
+    <p>Ask in Lexodle’s <a href="https://github.com/aaronified/lexodle/issues">issues on GitHub</a>. They are
+      public, so leave out anything you don’t want others to read. If this page changes, the date at the top
+      changes too, and every earlier version stays readable in the project’s history there.</p>
+  </main>
+  <footer><a href="about.html">About Lexodle</a> · <a href="./">Play</a></footer>
+</body>
+</html>
