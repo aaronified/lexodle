@@ -1,8 +1,9 @@
 # Offline and privacy
 
 Lexodle keeps what you play on your device. If you sign in, your games go to Lexodle's own server too,
-so that you have them on every device you play on. Only gameplay is collected. Nothing is ever sold,
-or shared with anyone. See [Signing in](#signing-in).
+so that you have them on every device you play on, and so that you can play with friends. Only gameplay
+is collected, with the profile name, icon and colour you chose in the app. Nothing is ever sold. See
+[Signing in](#signing-in) and [what other players see](#what-other-players-see).
 
 Everything the app draws with is in the app, so a page or a phone asks no other site for a font, an
 emoji, an icon or a flag:
@@ -83,6 +84,26 @@ the games on the device you hold.
 
 On the web, Google's button is drawn by Google's own script, as Google asks. The page loads it only when
 you open the **you** tab without being signed in.
+
+## What other players see
+
+Leaderboards, friends and versus work only when you are signed in. For them the server also keeps your
+profile's name, icon and colour, a player ID of eight letters and digits that it gives you, how each daily
+went, your friends and whom you blocked, and your versus games.
+
+- **Leaderboards** count every signed-in player, but show a name, icon and colour only for those who turn on
+  **show my name on leaderboards** (in the profile card's sheet, or on the leaderboard). Everyone else is
+  "a player".
+- **Friends** see your name, which dailies you finished and your streak. How a daily went (tries, skill, luck,
+  risk, your guesses, and whether you used a hint) shows to a friend only once they finished that daily too.
+  Nobody is your friend unless you both agree, and you can end it or block a player at any time.
+- **The end of a daily** shows the numbers of everyone who finished it, with no names.
+- **Versus**: the players in it see how you did and your guesses once they finish theirs. In a live versus
+  the other one also sees the colours of each row as you make it and how many letters you have typed,
+  never the letters. Your name shows only if you turned it on or they are a friend.
+- **Search** finds a name only of a player who shows it. Your ID finds you, but not your name.
+
+The profile photo never leaves the phone, and nothing of your Google account is shown to anyone.
 
 ## Permissions (Android)
 

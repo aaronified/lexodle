@@ -21,6 +21,10 @@ class FakeServer {
   /// Takes the next progress but loses the answer to it.
   bool losesAnswer = false;
 
+  /// What it answers about the other players, by its route; one that throws a
+  /// status and a code refuses (see players_test.dart).
+  final others = <String, Object Function(Map<String, dynamic> body)>{};
+
   http.Client client() => MockClient((q) async {
     if (offline) throw http.ClientException('no connection');
     if (q.url.path.endsWith('server.json')) {
@@ -42,6 +46,19 @@ class FakeServer {
     final a = accounts[sessions[bearer]];
     if (a == null) return _reply({'error': 'signed_out'}, 401);
     if (tooOld) return _reply({'error': 'update_needed'}, 426);
+    if (others['${q.method} ${q.url.path}'] case final answer?) {
+      try {
+        return _reply(
+          answer(
+            q.body.isEmpty
+                ? q.url.queryParameters
+                : jsonDecode(q.body) as Map<String, dynamic>,
+          ),
+        );
+      } on (int, String) catch (e) {
+        return _reply({'error': e.$2}, e.$1);
+      }
+    }
     switch ('${q.method} ${q.url.path}') {
       case 'POST /v1/signout':
         sessions.remove(bearer);

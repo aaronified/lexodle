@@ -19,6 +19,23 @@ it to the version.
   account and all it holds. When a version gets too old for the server, the app says so once
   a day and offers the update; you can still play.
 
+- friends, versus and leaderboards, once you sign in
+  Three rows on the you tab. Friends: add them with a link, by name or by the player ID
+  everyone gets, and see each one's day and streak. Once you both finished a daily you see
+  how theirs went, a hint they used too. Versus: the same word for all of you, fewest tries
+  wins, ties count, no hints. Take up to 7 days with up to 10 players, or play one friend
+  live for 5 minutes and watch the colours of their rows come in, never the letters. The
+  clock runs on if you close the app, and a lost connection comes back by itself. Blitz and
+  mastermind have no versus, and liar no live one. Leaderboards: every language and mode,
+  today, 7 days or 30. Your name shows there only if you turn it on; until then you are "a
+  player", and still counted.
+
+- the end of a daily shows how friends and everyone did
+  "How you compare" now has your place among your friends and among everyone who finished
+  the daily, with everyone's numbers as ticks on each line and no names. Friends' boards
+  open from the strip under the bar, as those of a shared game do. Signed out, one line
+  offers to sign in.
+
 - russian and ukrainian, words and interface, in cyrillic
   107,600 Russian and 99,364 Ukrainian words of 4 to 8 letters, each language with its own
   ЙЦУКЕН keyboard, dailies, streaks and achievements. In Russian ё counts as е: type

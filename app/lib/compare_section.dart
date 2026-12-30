@@ -8,6 +8,7 @@ import 'history.dart';
 import 'l10n/tr.dart';
 import 'logic.dart';
 import 'modes.dart';
+import 'players.dart' show EveryoneNumbers, EveryoneRow;
 import 'profile_sheet.dart';
 import 'replay.dart';
 import 'share_link.dart';
@@ -28,11 +29,15 @@ class CompareNumbers {
     this.luck,
     this.risk,
     this.pending = false,
+    this.hinted = false,
   });
   final int guesses;
   final bool solved;
   final double? skill, luck, risk;
   final bool pending;
+
+  /// Whether a hint was used, for one whose numbers the server gave.
+  final bool hinted;
 
   /// The try the game ended on; an unsolved one counts as one more than the
   /// [limit] (0: an endless game).
@@ -161,6 +166,8 @@ class _Sender {
 
   /// Null until the guesses have been replayed.
   CompareNumbers? numbers;
+
+  bool get hinted => sender.hinted.isNotEmpty || (numbers?.hinted ?? false);
 }
 
 class CompareSection extends StatefulWidget {
@@ -171,8 +178,23 @@ class CompareSection extends StatefulWidget {
     required this.senders,
     required this.mine,
     required this.measures,
+    this.everyone,
+    this.known = const {},
+    this.words = false,
   });
   final WordBank bank;
+
+  /// The numbers of everyone else who played this daily; null when
+  /// they are not known (no daily, not signed in, offline).
+  final EveryoneNumbers? everyone;
+
+  /// The numbers of the senders the server gave them of: their guesses need no
+  /// replay.
+  final Map<LinkSender, CompareNumbers> known;
+
+  /// Whether the number compared is of words solved, the most first (blitz), not
+  /// of tries.
+  final bool words;
 
   /// The player's game: what the senders' guesses are replayed in.
   final GameRow game;
@@ -187,7 +209,7 @@ class CompareSection extends StatefulWidget {
 }
 
 class _CompareSectionState extends State<CompareSection> {
-  late final List<_Sender> _senders;
+  List<_Sender> _senders = const [];
 
   /// The senders picked by their pills; none means everyone.
   final _picked = <_Sender>{};
@@ -195,14 +217,23 @@ class _CompareSectionState extends State<CompareSection> {
   @override
   void initState() {
     super.initState();
-    final all = widget.senders.where((s) => s.guesses.isNotEmpty).toList();
+    _fill();
+  }
+
+  void _fill() {
+    _picked.clear();
+    _replayed.clear();
+    final all = widget.senders
+        .where((s) => s.guesses.isNotEmpty || widget.known.containsKey(s))
+        .toList();
     final names = <String, int>{};
     for (final s in all) {
       names[s.shown] = (names[s.shown] ?? 0) + 1;
     }
     _senders = [
       for (final s in all)
-        _Sender(s, names[s.shown]! > 1 ? ' ${s.id.substring(0, 2)}' : ''),
+        _Sender(s, names[s.shown]! > 1 ? ' ${s.id.substring(0, 2)}' : '')
+          ..numbers = widget.known[s],
     ];
     WidgetsBinding.instance.addPostFrameCallback((_) => _work());
   }
@@ -214,12 +245,16 @@ class _CompareSectionState extends State<CompareSection> {
   @override
   void didUpdateWidget(CompareSection old) {
     super.didUpdateWidget(old);
+    // more is known of the others
+    if (!identical(widget.senders, old.senders)) return _fill();
     // skill and risk can unlock while the sheet is up
     if (widget.measures && !old.measures) _score();
   }
 
   Future<void> _work() async {
-    for (final s in List.of(_senders)) {
+    final senders = _senders;
+    for (final s in List.of(senders)) {
+      if (s.numbers != null) continue;
       try {
         final r = _replaySender(widget.bank, widget.game, s.sender.guesses);
         if (r != null) {
@@ -231,9 +266,9 @@ class _CompareSectionState extends State<CompareSection> {
       } catch (e) {
         appLog.w('compare', 'could not replay a sender: ${e.runtimeType}');
       }
-      _senders.remove(s);
+      senders.remove(s);
     }
-    if (!mounted) return;
+    if (!mounted || !identical(senders, _senders)) return;
     setState(() {});
     if (widget.measures) await _score();
   }
@@ -243,9 +278,10 @@ class _CompareSectionState extends State<CompareSection> {
     if (_scoring || _replayed.isEmpty) return;
     _scoring = true;
     // the first guess is made in one position for every sender
+    final senders = _senders;
     final opening = <String, Landscape>{};
     for (final MapEntry(key: s, value: row) in List.of(_replayed.entries)) {
-      if (!mounted) return;
+      if (!mounted || !identical(senders, _senders)) break;
       final base = s.numbers!;
       try {
         s.numbers = await _scoreSender(
@@ -266,6 +302,7 @@ class _CompareSectionState extends State<CompareSection> {
       }
       if (mounted) setState(() {});
     }
+    _scoring = false;
   }
 
   void _pick(_Sender? s) => setState(() {
@@ -279,18 +316,23 @@ class _CompareSectionState extends State<CompareSection> {
 
   @override
   Widget build(BuildContext context) {
-    if (_senders.isEmpty) return const SizedBox.shrink();
+    if (_senders.isEmpty && widget.everyone == null) {
+      return const SizedBox.shrink();
+    }
     final c = Theme.of(context).colorScheme;
     final shown = [
       for (final s in _senders)
         if (_picked.isEmpty || _picked.contains(s)) s,
     ];
-    final limit = widget.game.tries;
+    final limit = widget.words ? 0 : widget.game.tries;
     final most = limit > 0
         ? limit + 1
         : [
             widget.mine.guesses,
             for (final s in shown) s.numbers?.guesses ?? 0,
+            if (_picked.isEmpty)
+              for (final r in widget.everyone?.rows ?? const <EveryoneRow>[])
+                r.score ?? 0,
           ].fold(2, max);
     final luckShown = [
       ?widget.mine.luck,
@@ -303,27 +345,28 @@ class _CompareSectionState extends State<CompareSection> {
       children: [
         Caption(tr.gameHowYouCompare),
         const SizedBox(height: 4),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _pill(c, null),
-              for (final s in _senders) ...[
-                const SizedBox(width: 8),
-                _pill(c, s),
+        if (_senders.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _pill(c, null),
+                for (final s in _senders) ...[
+                  const SizedBox(width: 8),
+                  _pill(c, s),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
         _measure(
           c,
           shown,
           name: 'tries',
           color: c.onSurface,
-          low: 1,
+          low: widget.words ? 0 : 1,
           high: most.toDouble(),
           value: (n) => n.tries(limit).toDouble(),
-          fewer: true,
+          fewer: !widget.words,
         ),
         if (widget.measures) ...[
           _measure(
@@ -366,9 +409,34 @@ class _CompareSectionState extends State<CompareSection> {
     );
   }
 
+  /// Where one of everyone is on the line of the tries: not solved is one more
+  /// than the limit, and not on the line of a game with no limit.
+  double? _triesOf(EveryoneRow r) => widget.words
+      ? (r.score ?? 0).toDouble()
+      : (r.score ?? (widget.game.tries > 0 ? widget.game.tries + 1 : null))
+            ?.toDouble();
+
+  /// A place among everyone or the friends, its icon before it.
+  Widget _placeLine(ColorScheme c, IconData icon, String text, Color ink) =>
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: c.onSurfaceVariant),
+            const SizedBox(width: 5),
+            Text(
+              text,
+              style: TextStyle(fontSize: captionSize, color: ink),
+            ),
+          ],
+        ),
+      );
+
   Widget _pill(ColorScheme c, _Sender? s) {
     final on = s == null ? _picked.isEmpty : _picked.contains(s);
-    final hinted = s != null && s.sender.hinted.isNotEmpty;
+    final hinted = s != null && s.hinted;
     return Semantics(
       button: true,
       selected: on,
@@ -439,7 +507,9 @@ class _CompareSectionState extends State<CompareSection> {
   }) {
     final isTries = name == 'tries';
     String say(CompareNumbers n, double v) =>
-        isTries && !n.solved ? '✕' : (text ?? (x) => '${x.round()}')(v);
+        isTries && !n.solved && !widget.words
+        ? '✕'
+        : (text ?? (x) => '${x.round()}')(v);
     // the tries are known at once; the luck once the guesses are replayed
     bool pending(CompareNumbers? n) =>
         n == null || (n.pending && (name == 'skill' || name == 'risk'));
@@ -457,15 +527,35 @@ class _CompareSectionState extends State<CompareSection> {
         if (fewer ? v.round() < my.round() : v.round() > my.round()) better++;
       }
       final place = _ordinal(better + 1);
-      rank = safest
+      rank = safest && widget.everyone == null
           ? (better == 0 ? tr.gameSafest : tr.gamePlaceSafest(place))
           : tr.gamePlaceOf(place, ranked);
+    }
+    // everyone's: the ticks on the line, and the place among them
+    final crowd = _picked.isNotEmpty || widget.everyone == null
+        ? const <double>[]
+        : [
+            for (final r in widget.everyone!.rows)
+              ?switch (name) {
+                'tries' => _triesOf(r),
+                'skill' => r.skill,
+                'luck' => r.luck,
+                _ => r.risk,
+              },
+          ];
+    String? overall;
+    if (crowd.isNotEmpty && my != null) {
+      final ahead = crowd.where(
+        (v) => fewer ? v.round() < my.round() : v.round() > my.round(),
+      );
+      // (you are not in it)
+      overall = tr.gamePlaceOf(_ordinal(ahead.length + 1), crowd.length + 1);
     }
     final myText = my != null ? say(mine, my) : (pending(mine) ? '…' : '–');
 
     // the metric's name as shown; [name] stays its id
     final word = switch (name) {
-      'tries' => tr.gameTries,
+      'tries' => widget.words ? tr.playersWords : tr.gameTries,
       'skill' => tr.gameSkill,
       'luck' => tr.gameLuck,
       _ => tr.gameRisk,
@@ -473,7 +563,7 @@ class _CompareSectionState extends State<CompareSection> {
 
     String theirs(_Sender s) {
       final n = s.numbers;
-      final hinted = isTries && s.sender.hinted.isNotEmpty;
+      final hinted = isTries && s.hinted;
       if (pending(n)) {
         return hinted
             ? tr.gameStillWorkingHinted(s.label)
@@ -482,15 +572,20 @@ class _CompareSectionState extends State<CompareSection> {
       final v = value(n!);
       final t = v == null
           ? tr.gameNone
-          : (isTries && !n.solved ? tr.gameNotSolved : say(n, v));
+          : (isTries && !n.solved && !widget.words
+                ? tr.gameNotSolved
+                : say(n, v));
       return hinted ? tr.gameValueHinted(s.label, t) : '${s.label} $t';
     }
 
-    final myself = isTries && !mine.solved ? tr.gameNotSolved : myText;
+    final myself = isTries && !mine.solved && !widget.words
+        ? tr.gameNotSolved
+        : myText;
     final others = shown.map(theirs).join(', ');
-    final said = waiting || rank.isEmpty
+    var said = waiting || rank.isEmpty
         ? tr.gameCompareSaid(word, myself, others)
         : tr.gameCompareSaidRanked(word, myself, others, rank);
+    if (overall != null) said = '$said, ${tr.gameEveryone} $overall';
 
     double place(double v) => high <= low
         ? .5
@@ -547,6 +642,16 @@ class _CompareSectionState extends State<CompareSection> {
                           height: 1,
                           child: ColoredBox(color: c.outlineVariant),
                         ),
+                        for (final (v, n) in _ticks(crowd, place))
+                          Positioned(
+                            left: v * w - 1,
+                            top: 21.5 - 3.0 - n,
+                            height: 7.0 + 2 * n,
+                            width: 2,
+                            child: ColoredBox(
+                              color: c.onSurfaceVariant.withValues(alpha: .7),
+                            ),
+                          ),
                         for (final (s, at) in dots)
                           Positioned(
                             key: ValueKey('compare-dot-$name-${s.id}'),
@@ -589,21 +694,45 @@ class _CompareSectionState extends State<CompareSection> {
             ),
             const SizedBox(width: 8),
             SizedBox(
-              width: 84,
-              child: Text(
-                // (a long one wraps before "of", not after it)
-                !safest && !waiting
-                    ? rank.replaceFirst(RegExp(r' (?=\S+$)'), '\u00a0')
-                    : rank,
-                textAlign: TextAlign.right,
-                style: style.copyWith(color: c.onSurfaceVariant),
-              ),
+              width: 92,
+              child: overall == null
+                  ? Text(
+                      // (a long one wraps before "of", not after it)
+                      !safest && !waiting
+                          ? rank.replaceFirst(RegExp(r' (?=\S+$)'), '\u00a0')
+                          : rank,
+                      textAlign: TextAlign.right,
+                      style: style.copyWith(color: c.onSurfaceVariant),
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        _placeLine(c, Icons.public, overall, c.onSurface),
+                        if (shown.isNotEmpty)
+                          _placeLine(c, Icons.group, rank, c.onSurfaceVariant),
+                      ],
+                    ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Where everyone's ticks go on a line: a place once, longer the more players
+/// share it.
+List<(double, double)> _ticks(
+  List<double> values,
+  double Function(double) place,
+) {
+  final at = <double, int>{};
+  for (final v in values) {
+    final x = place(v.roundToDouble());
+    at[x] = (at[x] ?? 0) + 1;
+  }
+  return [for (final e in at.entries) (e.key, min(e.value - 1, 5).toDouble())];
 }
 
 /// Where each sender's circle is drawn on a line [width] wide: at [place] of

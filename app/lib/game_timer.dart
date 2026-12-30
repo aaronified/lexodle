@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/widgets.dart';
 
@@ -29,9 +30,17 @@ String formatStepTime(int ms) {
 /// a resumed game had already counted.
 class GameTimer extends ChangeNotifier with WidgetsBindingObserver {
   /// [now] is the clock (a monotonic time); tests give their own.
-  GameTimer({int elapsedMs = 0, Duration Function()? now})
-    : _base = elapsedMs < 0 ? 0 : elapsedMs,
-      _now = now ?? _systemNow {
+  /// [played] is a clock that runs for everyone in the game (a live versus): it
+  /// counts from the start whatever the player does, also while the app is
+  /// closed, and only [stop] ends it.
+  GameTimer({
+    int elapsedMs = 0,
+    Duration Function()? now,
+    Duration Function()? played,
+  }) : _base = elapsedMs < 0 ? 0 : elapsedMs,
+       _now = now ?? _systemNow,
+       _played = played {
+    if (played != null) start();
     try {
       WidgetsBinding.instance.addObserver(this);
       _observing = true;
@@ -44,6 +53,7 @@ class GameTimer extends ChangeNotifier with WidgetsBindingObserver {
   static Duration _systemNow() => _watch.elapsed;
 
   final Duration Function() _now;
+  final Duration Function()? _played;
   int _base;
   int _banked = 0;
   Duration? _since;
@@ -55,10 +65,11 @@ class GameTimer extends ChangeNotifier with WidgetsBindingObserver {
   bool _disposed = false;
 
   /// The time counted so far, in milliseconds.
-  int get elapsedMs =>
-      _base +
-      _banked +
-      (_since == null ? 0 : (_now() - _since!).inMilliseconds);
+  int get elapsedMs => _played != null && _since != null
+      ? max(0, _played().inMilliseconds)
+      : _base +
+            _banked +
+            (_since == null ? 0 : (_now() - _since!).inMilliseconds);
 
   /// Whether it is counting now.
   bool get running => _since != null;
@@ -73,7 +84,8 @@ class GameTimer extends ChangeNotifier with WidgetsBindingObserver {
   /// Sets the time of a game finished earlier and opened again (its time was
   /// kept with its history row, not with the saved game).
   void restore(int ms) {
-    if (running || ms <= 0) return;
+    if (ms <= 0 || (running && _played == null)) return;
+    if (_played != null) stop();
     _base = ms;
     _banked = 0;
   }
@@ -103,7 +115,7 @@ class GameTimer extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Stops counting until [resume] (the app left the foreground).
   void pause() {
-    if (!running) return;
+    if (!running || _played != null) return;
     _halt();
     if (!_disposed) notifyListeners();
   }
@@ -125,7 +137,11 @@ class GameTimer extends ChangeNotifier with WidgetsBindingObserver {
 
   void _halt() {
     if (_since != null) {
-      _banked += (_now() - _since!).inMilliseconds;
+      if (_played != null) {
+        _base = elapsedMs;
+      } else {
+        _banked += (_now() - _since!).inMilliseconds;
+      }
       _since = null;
     }
     _ticker?.cancel();

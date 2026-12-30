@@ -35,6 +35,10 @@ import 'celebration.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
+import 'other_players.dart';
+import 'players.dart' show resultOf;
+import 'players_ui.dart' show LiveStrip, SignInToCompare, VersusLine;
+import 'versus_game.dart';
 import 'motion.dart';
 import 'multi_analysis.dart';
 import 'multi_review.dart';
@@ -85,6 +89,7 @@ class MultiGamePage extends StatefulWidget {
     this.theirs,
     this.theirName,
     this.played,
+    this.versus,
   });
 
   /// Set for the page of a sender's game, played back from the guesses in
@@ -100,6 +105,10 @@ class MultiGamePage extends StatefulWidget {
   /// row (see played_page.dart): its time and medals are the row's.
   final GameRow? played;
   final WordBank bank;
+
+  /// The versus this game is: no hints, a clock of the server's when it is live,
+  /// and it is told how the game goes.
+  final VersusGame? versus;
 
   /// The made puzzle this game is, when a link opened one: its link is what
   /// a share of the game sends.
@@ -154,6 +163,10 @@ class _MultiGamePageState extends State<MultiGamePage>
   late final GameTimer _timer = GameTimer(
     elapsedMs: _saveKey == null ? 0 : appState.savedElapsedMs(_saveKey!),
     now: widget.clock,
+    // (a live versus runs on for both, whatever happens here)
+    played: (widget.versus?.live ?? false) && widget.played == null
+        ? widget.versus!.played
+        : null,
   );
 
   late final DailyMulti? _daily = widget.daily;
@@ -349,6 +362,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       ScreenAwake.poke();
     }
     _timer.addListener(_tick);
+    if (_over) _others.finished();
     _introduce();
   }
 
@@ -568,6 +582,12 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// Keeps the game as it stands, to be resumed; a finished game is not kept.
   void _save() {
+    widget.versus?.typed(
+      [
+        for (var i = 0; i < length; i++)
+          if (input.isLetter(i)) i,
+      ].length,
+    );
     final key = _saveKey;
     if (key == null) return;
     if (_counted) {
@@ -795,6 +815,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     ScreenAwake.release();
     _nudge.dispose();
     _end.dispose();
+    _others.dispose();
     _flip.stop();
     _focus.dispose();
     super.dispose();
@@ -998,7 +1019,18 @@ class _MultiGamePageState extends State<MultiGamePage>
         if (!game.boards[i].solved) i,
     ];
     if (!restoring) _startFlip(word);
+    final active = mode == GameMode.relay ? game.active : null;
     game.guess(word);
+    // (a board out of play has no colours in this row)
+    widget.versus?.row(
+      game.guesses.length - 1,
+      [
+        for (final (i, b) in game.boards.indexed)
+          open.contains(i) && (active == null || i == active)
+              ? b.marks.last.map(colourCode).join()
+              : colourCode(null) * length,
+      ].join('|'),
+    );
     // (the game going on; its end has a celebration of its own)
     if (!restoring && !game.over) {
       _solvedNow = [
@@ -1197,11 +1229,19 @@ class _MultiGamePageState extends State<MultiGamePage>
       _listPractice();
       return;
     }
+    widget.versus?.ended(List.of(game.guesses), won: game.won);
     final epoch = _epoch;
     void record() {
       // (the same link can be open twice: it counts once)
       if (_counted) return;
       final d = _daily;
+      final extra = _playedExtra();
+      if (d != null && !_asFree) {
+        players.note(
+          dailyGameKey(widget.bank.language.code, mode, d.date),
+          extra,
+        );
+      }
       final code = widget.bank.language.code;
       final result = GameResult(
         lang: code,
@@ -1287,6 +1327,12 @@ class _MultiGamePageState extends State<MultiGamePage>
       _end.medals(unlocked, appState.lex.lastPaid);
       // what it earned stays with the game in the history
       if (savedId != null) appState.markEarned(savedId, unlocked);
+      // (a game with no guess in it went as it ended: see VersusGame.ended)
+      if (appState.history.byId(savedId ?? 0) case final row?) {
+        widget.versus?.recorded(
+          resultOf(row, appState.history.guessesOf(row.id), extra: extra),
+        );
+      }
       if (_linkKey case final link?) {
         appState.countLinkGame(link, savedId);
         _save();
@@ -1786,7 +1832,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   /// Whether the player can buy hints here: the game is on and lex is shown.
-  bool get _hintable => !_over && appState.lexUnlocked;
+  bool get _hintable => !_over && widget.versus == null && appState.lexUnlocked;
 
   /// The board a hint would be for: in a relay race the word that is on, in a
   /// duo or a quartet the board picked (a tap on its number), else the first
@@ -2156,19 +2202,31 @@ class _MultiGamePageState extends State<MultiGamePage>
       game.steps.isNotEmpty && appState.stepOpen('skill, luck and risk');
 
   /// Who sent this game by link, kept when the link was opened (#284).
-  late final List<LinkSender> _senders = widget.theirs != null
-      ? const []
-      : sendersOf(
-          widget.linkKey ??
-              gameKeyOf(
+  /// With them the friends who played the same daily, or the players of the
+  /// versus.
+  late final OtherPlayers _others =
+      (widget.theirs != null
+            ? OtherPlayers.none()
+            : OtherPlayers(
                 lang: widget.bank.language.code,
                 mode: mode,
-                date: _daily?.date ?? '',
-                length: length,
-                tries: tries,
-                answers: [for (final b in game.boards) b.answer],
-              ),
-        );
+                date: _asFree ? '' : _daily?.date ?? '',
+                versus: widget.versus,
+                linked: () => sendersOf(
+                  widget.linkKey ??
+                      gameKeyOf(
+                        lang: widget.bank.language.code,
+                        mode: mode,
+                        date: _daily?.date ?? '',
+                        length: length,
+                        tries: tries,
+                        answers: [for (final b in game.boards) b.answer],
+                      ),
+                ),
+              ))
+        ..addListener(() {
+          if (mounted) setState(() {});
+        });
 
   bool _sendersGone = false;
 
@@ -2180,11 +2238,16 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// The strip of senders, and once the game is over the switch to their
   /// boards.
   PreferredSizeWidget? _strip() {
-    if (_senders.isEmpty || _sendersGone) return null;
+    if (widget.versus case final v? when v.live && !(_over && v.themOver)) {
+      return LiveStrip(v);
+    }
+    if (_others.senders.isEmpty || _sendersGone) return null;
     final answers = [for (final b in game.boards) b.answer];
     return sendersStrip(
       bank: widget.bank,
-      senders: _senders,
+      senders: _others.senders,
+      label: _others.label,
+      states: _others.states,
       answers: answers,
       you: _over && !_flip.running
           ? (game.won
@@ -2221,9 +2284,9 @@ class _MultiGamePageState extends State<MultiGamePage>
   }
 
   /// On which try each sender finished, marked between the boards.
-  late final SenderMarks _allMarks = SenderMarks.of(
+  SenderMarks _marksOf(List<LinkSender> senders) => SenderMarks.of(
     bank: widget.bank,
-    senders: _senders,
+    senders: senders,
     game: GameRow(
       id: 0,
       at: 0,
@@ -2239,7 +2302,8 @@ class _MultiGamePageState extends State<MultiGamePage>
     ),
   );
 
-  SenderMarks get _marks => _sendersGone ? SenderMarks.none : _allMarks;
+  SenderMarks get _marks =>
+      _sendersGone ? SenderMarks.none : _others.marks(_marksOf);
 
   /// How you compare with the senders of this game.
   Widget _compare() {
@@ -2247,7 +2311,9 @@ class _MultiGamePageState extends State<MultiGamePage>
     return CompareSection(
       key: const ValueKey('compare'),
       bank: widget.bank,
-      senders: _senders,
+      senders: _others.senders,
+      known: _others.known,
+      everyone: _others.everyone,
       measures: _showSummary,
       game: GameRow(
         id: 0,
@@ -2330,6 +2396,16 @@ class _MultiGamePageState extends State<MultiGamePage>
           ShareTry(st.skill, luck: st.luck, hinted: hintAt.contains(i)),
       ],
     );
+  }
+
+  /// What the server is told of this game beside its guesses: the tries made
+  /// after a hint.
+  Map<String, Object?> _playedExtra() {
+    final hinted = {
+      for (final h in _hints.bought)
+        if (h.guesses < game.guesses.length) h.guesses,
+    };
+    return {if (hinted.isNotEmpty) 'x': hinted.toList()};
   }
 
   /// Opens the share sheet of the finished game.
@@ -2499,6 +2575,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                 words: true,
               ),
             ),
+          if (widget.versus case final v?) VersusLine(v),
           if (_timeUp) Caption(tr.gameTimeUp),
           if (_timed) Caption(tr.gameTime(formatElapsed(_ms))),
           if (_daily != null && widget.linkKey == null && widget.theirs == null)
@@ -2548,7 +2625,10 @@ class _MultiGamePageState extends State<MultiGamePage>
               _summary()
             else if (_shareButton() case final share?)
               Align(alignment: Alignment.centerRight, child: share),
-            if (_senders.isNotEmpty && !_sendersGone) _compare(),
+            if (_others.comparable && !_sendersGone)
+              _compare()
+            else if (_others.offersSignIn && !widget.practice)
+              const SignInToCompare(),
           ]) ...[
             const SizedBox(height: 10),
             const Divider(),

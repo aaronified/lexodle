@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app_log.dart';
 import 'blitz.dart';
 import 'celebration.dart';
+import 'compare_section.dart';
 import 'daily.dart';
 import 'difficulty.dart';
 import 'end_summary.dart';
@@ -26,6 +27,8 @@ import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
 import 'motion.dart';
+import 'other_players.dart';
+import 'players_ui.dart' show SignInToCompare;
 import 'puzzle.dart';
 import 'resizable_panel.dart';
 import 'row_game.dart';
@@ -278,6 +281,7 @@ class _BlitzPageState extends State<BlitzPage>
     if (_over) {
       _timer.stop();
       _loadRow();
+      _others.finished();
       return;
     }
     ScreenAwake.poke();
@@ -307,6 +311,7 @@ class _BlitzPageState extends State<BlitzPage>
     _timer.dispose();
     ScreenAwake.release();
     _end.dispose();
+    _others.dispose();
     super.dispose();
   }
 
@@ -704,9 +709,18 @@ class _BlitzPageState extends State<BlitzPage>
           else
             ModeHelpButton(mode: mode, daily: _daily),
         ],
-        bottom: _senders.isEmpty
+        bottom: _others.senders.isEmpty
             ? null
-            : SendersStrip(senders: _senders, answers: const []),
+            : SendersStrip(
+                senders: _others.senders,
+                answers: const [],
+                label: _others.label,
+                states: {
+                  for (final MapEntry(key: s, value: n)
+                      in _others.known.entries)
+                    s.id: '${n.solved ? n.guesses : 0}',
+                },
+              ),
         centerTitle: true,
         title: gameTitle(
           context,
@@ -830,18 +844,55 @@ class _BlitzPageState extends State<BlitzPage>
     );
   }
 
-  late final List<LinkSender> _senders = !_daily
-      ? const []
-      : sendersOf(
-          gameKeyOf(
-            lang: _lang,
-            mode: mode,
-            date: widget.date,
-            length: length,
-            tries: blitzMisses,
-            answers: const [],
-          ),
-        );
+  late final OtherPlayers _others =
+      (!_daily
+            ? OtherPlayers.none()
+            : OtherPlayers(
+                lang: _lang,
+                mode: mode,
+                date: widget.past ? '' : widget.date,
+                linked: () => sendersOf(
+                  gameKeyOf(
+                    lang: _lang,
+                    mode: mode,
+                    date: widget.date,
+                    length: length,
+                    tries: blitzMisses,
+                    answers: const [],
+                  ),
+                ),
+              ))
+        ..addListener(() {
+          if (mounted) setState(() {});
+        });
+
+  /// How many words the others solved, the most first.
+  Widget _compare(int solved) => CompareSection(
+    key: const ValueKey('compare'),
+    bank: bank,
+    senders: [
+      // (a run cannot be replayed from a link)
+      for (final s in _others.senders)
+        if (_others.known.containsKey(s)) s,
+    ],
+    known: _others.known,
+    everyone: _others.everyone,
+    measures: false,
+    words: true,
+    game: GameRow(
+      id: 0,
+      at: 0,
+      lang: _lang,
+      mode: mode,
+      length: length,
+      tries: 0,
+      pool: 0,
+      answers: const [],
+      won: solved > 0,
+      daily: widget.date,
+    ),
+    mine: CompareNumbers(guesses: solved, solved: solved > 0),
+  );
 
   /// The link of a share: the day of a daily; any other run has no puzzle to
   /// name, so its share opens the app.
@@ -967,6 +1018,11 @@ class _BlitzPageState extends State<BlitzPage>
                   key: const ValueKey('share-result'),
                 ),
               ),
+            if (_daily && !_again)
+              if (_others.known.isNotEmpty || _others.everyone != null)
+                _compare(solved)
+              else if (_others.offersSignIn && !widget.practice)
+                const SignInToCompare(),
           ]),
         ],
       ),

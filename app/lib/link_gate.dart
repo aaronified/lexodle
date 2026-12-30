@@ -337,8 +337,17 @@ class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
     this.you,
     this.viewing,
     this.onTap,
+    this.label,
+    this.states,
   });
   final List<LinkSender> senders;
+
+  /// What the chips are, in place of "sent by": friends, a versus.
+  final String? label;
+
+  /// What a chip says in place of how the game went, by the sender's id: a
+  /// versus tells no result before yours.
+  final Map<String, String>? states;
 
   /// How your game went; null until it is over (no "you" chip).
   final String? you;
@@ -405,7 +414,7 @@ class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
               ),
               const SizedBox(width: 8),
             ],
-            Caption(tr.gameSentBy),
+            Caption(label ?? tr.gameSentBy),
             for (final s in senders) ...[
               const SizedBox(width: 8),
               chip(
@@ -437,7 +446,7 @@ class SendersStrip extends StatelessWidget implements PreferredSizeWidget {
                       style: const TextStyle(fontSize: captionSize),
                     ),
                   ),
-                  if (senderResult(s, answers) case final r
+                  if (states?[s.id] ?? senderResult(s, answers) case final r
                       when r.isNotEmpty) ...[
                     const SizedBox(width: 6),
                     result(r),

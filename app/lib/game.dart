@@ -22,6 +22,10 @@ import 'l10n/tr.dart';
 import 'screen_awake.dart';
 import 'hearts.dart';
 import 'modes.dart';
+import 'other_players.dart';
+import 'players.dart' show resultOf;
+import 'players_ui.dart' show LiveStrip, SignInToCompare, VersusLine;
+import 'versus_game.dart';
 import 'motion.dart';
 import 'diy.dart' show DiyPuzzle;
 import 'compare_section.dart';
@@ -90,6 +94,7 @@ class GamePage extends StatefulWidget {
     this.theirs,
     this.theirName,
     this.played,
+    this.versus,
   });
 
   /// Set for the page of a sender's game, played back from the guesses in
@@ -104,6 +109,10 @@ class GamePage extends StatefulWidget {
   /// Set when a game finished on this phone is played back from its history
   /// row (see played_page.dart): its time and medals are the row's.
   final GameRow? played;
+
+  /// The versus this game is: no hints, a clock of the server's when it is live,
+  /// and it is told how the game goes.
+  final VersusGame? versus;
 
   /// The made puzzle this game is, when a link opened one: its link is what
   /// a share of the game sends.
@@ -173,6 +182,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   late final GameTimer _timer = GameTimer(
     elapsedMs: _saveKey == null ? 0 : appState.savedElapsedMs(_saveKey!),
     now: widget.clock,
+    // (a live versus runs on for both, whatever happens here)
+    played: (widget.versus?.live ?? false) && widget.played == null
+        ? widget.versus!.played
+        : null,
   );
 
   late final Daily? _daily = widget.daily;
@@ -364,7 +377,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// Whether this game has a known word to hint at, and the player sees lex.
   /// Every mode with a fixed answer has hints; mastermind picks its word as it
   /// goes, so it has nothing to hint at.
-  bool get _hintable => !over && !mastermind && appState.lexUnlocked;
+  bool get _hintable =>
+      !over && !mastermind && widget.versus == null && appState.lexUnlocked;
   late final input = GuessInput(length);
 
   /// The line under the tries, asked when shown so it follows the language.
@@ -460,6 +474,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       ScreenAwake.poke();
     }
     _timer.addListener(_tick);
+    if (over) _others.finished();
     _introduce();
   }
 
@@ -852,6 +867,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// Keeps the game as it stands, to be resumed; a finished game is not kept.
   void _save() {
+    widget.versus?.typed(
+      [
+        for (var i = 0; i < length; i++)
+          if (input.isLetter(i)) i,
+      ].length,
+    );
     final key = _saveKey;
     if (key == null) return;
     if (_counted) {
@@ -952,6 +973,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     _rumble.dispose();
     _nudge.dispose();
     _end.dispose();
+    _others.dispose();
     _flip.stop();
     _scroll.dispose();
     _focus.dispose();
@@ -1364,6 +1386,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     guesses.add(word);
     _stepEnds.add(restoring ? null : _timer.elapsedMs);
     marks.add(m);
+    widget.versus?.row(guesses.length - 1, m.map(colourCode).join());
     if (blind) notes.add(List.filled(length, null));
     for (var i = 0; i < length; i++) {
       final k = word[i];
@@ -1567,11 +1590,19 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       _listPractice();
       return;
     }
+    widget.versus?.ended(List.of(guesses), won: won);
     final epoch = _epoch;
     void record() {
       // (the same link can be open twice: it counts once)
       if (_counted) return;
       final d = _daily;
+      final extra = _playedExtra();
+      if (d != null && !_asFree) {
+        players.note(
+          dailyGameKey(widget.bank.language.code, mode, d.date),
+          extra,
+        );
+      }
       final traits = gameTraits(metrics);
       // an endless game is kept with the tries it took: a record has at least one
       final triesKept = _endless ? guesses.length.clamp(1, 40) : tries;
@@ -1658,6 +1689,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       _end.medals(unlocked, appState.lex.lastPaid);
       // what it earned stays with the game in the history
       if (savedId != null) appState.markEarned(savedId, unlocked);
+      // (a game with no guess in it went as it ended: see VersusGame.ended)
+      if (appState.history.byId(savedId ?? 0) case final row?) {
+        widget.versus?.recorded(
+          resultOf(row, appState.history.guessesOf(row.id), extra: extra),
+        );
+      }
       if (_linkKey case final link?) {
         appState.countLinkGame(link, savedId);
         _save();
@@ -2494,19 +2531,31 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       metrics.isNotEmpty && appState.stepOpen('skill, luck and risk');
 
   /// Who sent this game by link, kept when the link was opened (#284).
-  late final List<LinkSender> _senders = widget.theirs != null
-      ? const []
-      : sendersOf(
-          widget.linkKey ??
-              gameKeyOf(
+  /// With them the friends who played the same daily, or the players of the
+  /// versus.
+  late final OtherPlayers _others =
+      (widget.theirs != null
+            ? OtherPlayers.none()
+            : OtherPlayers(
                 lang: widget.bank.language.code,
                 mode: mode,
-                date: _daily?.date ?? '',
-                length: length,
-                tries: tries,
-                answers: [answer],
-              ),
-        );
+                date: _asFree ? '' : _daily?.date ?? '',
+                versus: widget.versus,
+                linked: () => sendersOf(
+                  widget.linkKey ??
+                      gameKeyOf(
+                        lang: widget.bank.language.code,
+                        mode: mode,
+                        date: _daily?.date ?? '',
+                        length: length,
+                        tries: tries,
+                        answers: [answer],
+                      ),
+                ),
+              ))
+        ..addListener(() {
+          if (mounted) setState(() {});
+        });
 
   bool _sendersGone = false;
 
@@ -2519,11 +2568,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// The strip of senders, and once the game is over the switch to their
   /// boards.
   PreferredSizeWidget? _strip() {
-    if (_senders.isEmpty || _sendersGone) return null;
+    if (widget.versus case final v? when v.live && !(over && v.themOver)) {
+      return LiveStrip(v);
+    }
+    if (_others.senders.isEmpty || _sendersGone) return null;
     final word = _daily?.answer ?? answer;
     return sendersStrip(
       bank: widget.bank,
-      senders: _senders,
+      senders: _others.senders,
+      label: _others.label,
+      states: _others.states,
       answers: mastermind ? const [] : [answer],
       you: over && !_flip.running ? (won ? '${guesses.length}' : '✕') : null,
       game: GameRow(
@@ -2557,9 +2611,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   }
 
   /// On which try each sender finished, marked on the board.
-  late final SenderMarks _allMarks = SenderMarks.of(
+  SenderMarks _marksOf(List<LinkSender> senders) => SenderMarks.of(
     bank: widget.bank,
-    senders: _senders,
+    senders: senders,
     game: GameRow(
       id: 0,
       at: 0,
@@ -2575,7 +2629,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     ),
   );
 
-  SenderMarks get _marks => _sendersGone ? SenderMarks.none : _allMarks;
+  SenderMarks get _marks =>
+      _sendersGone ? SenderMarks.none : _others.marks(_marksOf);
 
   /// The marks of row [r]; a mastermind's show as the try is reached.
   List<SenderMark> _marksAt(int r) =>
@@ -2589,7 +2644,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     return CompareSection(
       key: const ValueKey('compare'),
       bank: widget.bank,
-      senders: _senders,
+      senders: _others.senders,
+      known: _others.known,
+      everyone: _others.everyone,
       measures: _showSummary,
       game: GameRow(
         id: 0,
@@ -2675,6 +2732,20 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           ),
       ],
     );
+  }
+
+  /// What the server is told of this game beside its guesses: the tries made
+  /// after a hint, and the colours of a blind one.
+  Map<String, Object?> _playedExtra() {
+    final hinted = {
+      for (final h in _hints.bought)
+        if (h.guesses < guesses.length) h.guesses,
+    };
+    final colours = _sharedColours();
+    return {
+      if (hinted.isNotEmpty) 'x': hinted.toList(),
+      if (colours.isNotEmpty) 'm': colours,
+    };
   }
 
   /// Opens the share sheet of the finished game.
@@ -2848,6 +2919,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                     !equations,
               ),
             ),
+          if (widget.versus case final v?) VersusLine(v),
           if (_timeUp) Caption(tr.gameTimeUp),
           if (_timed) Caption(tr.gameTime(formatElapsed(_ms))),
           if (_daily != null && widget.linkKey == null && widget.theirs == null)
@@ -2908,7 +2980,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               _summary(c)
             else if (_shareButton() case final share?)
               Align(alignment: Alignment.centerRight, child: share),
-            if (_senders.isNotEmpty && !_sendersGone) _compare(),
+            if (_others.comparable && !_sendersGone)
+              _compare()
+            else if (_others.offersSignIn && !widget.practice)
+              const SignInToCompare(),
           ]) ...[
             const SizedBox(height: 10),
             const Divider(),
