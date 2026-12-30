@@ -93,7 +93,10 @@ void main() {
     expect(find.text('october 2026'), findsOneWidget);
     expect(find.text('date not kept'), findsOneWidget);
     expect(find.text('2 words won in english'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('shelf-mode-layout-grid')));
+    final quartet = find.byKey(const ValueKey('shelf-mode-layout-grid'));
+    await tester.ensureVisible(quartet);
+    await tester.pumpAndSettle();
+    await tester.tap(quartet);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('shelf-spine-about')), findsNothing);
     expect(find.text('1 word won in english · quartet'), findsOneWidget);

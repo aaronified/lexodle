@@ -168,9 +168,10 @@ Mark? colourOf(String code) => switch (code) {
 List<String> _colourRows(List<String>? rows) =>
     rows != null && rows.every(RegExp(r'^[gyx-]+$').hasMatch) ? rows : const [];
 
-/// The link to share, [link] with [sender] on it (null: the game alone).
+/// The link to share, [link] with [sender] on it (null: the game alone, and so
+/// is a link that names no game).
 String linkWithSender(String link, LinkSender? sender) =>
-    sender == null ? link : '$link&${sender.query}';
+    sender == null || !link.contains('?') ? link : '$link&${sender.query}';
 
 const _veil = 'lexodle-share';
 

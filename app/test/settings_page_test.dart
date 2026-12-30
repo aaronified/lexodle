@@ -115,8 +115,12 @@ void main() {
     games(500);
     await show(tester, newUi: true);
     await open(tester, 'settings-row-squish');
+    // (the rows of liar and blitz stay whole)
     for (final m in GameMode.values) {
-      expect(key('squish-switch-${m.name}'), findsOneWidget);
+      expect(
+        key('squish-switch-${m.name}'),
+        m.scored ? findsOneWidget : findsNothing,
+      );
     }
     expect(appState.squishIn(GameMode.classic), isFalse);
     addTearDown(() => appState.setSquishIn(GameMode.classic, false));

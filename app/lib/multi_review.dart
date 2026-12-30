@@ -331,10 +331,7 @@ class _MultiReviewPageState extends State<MultiReviewPage> {
       skillDrawLine(r.kind!, daily: r.daily),
       luckDrawLine(r.kind!, daily: r.daily),
     ],
-    if (r.mode == GameMode.quartet)
-      tr.reviewAllAverage
-    else
-      tr.reviewRelayJudged,
+    if (r.mode != GameMode.relay) tr.reviewAllAverage else tr.reviewRelayJudged,
     tr.reviewLastTryLuck,
     if (r.mode == GameMode.relay) tr.reviewHeadStart,
   ];

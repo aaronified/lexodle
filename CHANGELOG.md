@@ -7,6 +7,22 @@ it to the version.
 
 ## Unreleased
 
+- three new modes: duo, liar and blitz, each with its own daily
+  Duo (opens at game 8): two words at once, every guess on both boards, with one try more
+  than classic (7 in the daily). Each key is split in two halves, one a board. Liar (game
+  15): every row but the winning one shows exactly one false colour. Tap the tile you
+  suspect and give it its true colour; the keyboard takes its colours only from the rows
+  you marked, the same guess always tells the same lie, and there is no limit on guesses.
+  Every lie is told at the end. Blitz (game 20): 90 seconds, word after word, each sharing
+  a letter with the one before. A guess that shows something new adds 6 s and a solved
+  word 25 s, less with each word solved (1 s and 5 s at the least). A word missed after six
+  guesses goes by. The clock waits while tiles turn and while the app is out of sight.
+  Each mode has a daily (the same for everyone, blitz one run a day), a streak, a lesson,
+  a how to play, its achievements, and its place in today, the history, reminders and the
+  backup. The dailies of the older modes are the same words as before. A day of every
+  daily solved asks for the new three from 5 January 2027 on; days before that stay.
+  Liar and blitz give no skill or luck, and have no hints. Diy has none of the three yet.
+
 - no two tiles look quite alike
   Stitches, dots, ink, seals, folds and grain fall a little differently on each tile,
   and each takes its own cut of its texture. A tile keeps its look when a game is

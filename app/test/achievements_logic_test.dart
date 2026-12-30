@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/daily.dart';
 import 'package:lexodle/medal.dart';
 import 'package:lexodle/difficulty.dart';
 import 'package:lexodle/history.dart';
@@ -200,6 +201,12 @@ void main() {
           'streakLockdown',
           'streakBlind',
           'streakEquations',
+          'streakDuo',
+          'streakLiar',
+          'streakBlitz',
+          'winStreakDuo',
+          'catchStreakLiar',
+          'winStreakBlitz',
           'winStreakQuartet',
           'winStreakRelay',
           'winStreakLockdown',
@@ -952,18 +959,28 @@ void main() {
     });
 
     test('a day with every daily solved is counted once', () {
-      final day1 = [for (final m in dailyModes) dailyOf(m, '2026-11-01')];
+      final day1 = [for (final m in dailyModes) dailyOf(m, '2027-02-01')];
       final day2 = [
         for (final m in dailyModes.take(dailyModes.length - 1))
-          dailyOf(m, '2026-11-02'),
+          dailyOf(m, '2027-02-02'),
       ];
-      final day3 = [for (final m in dailyModes) dailyOf(m, '2026-11-03')];
+      final day3 = [for (final m in dailyModes) dailyOf(m, '2027-02-03')];
       final (st, earned) = play([...day1, ...day1, ...day2, ...day3]);
       expect(st['daily_full_days']!.value, 2, reason: 'days 1 and 3');
       // it counts up and starts again after its top level
       final d = st['daily_day']!;
       expect(d.times > 0 || d.rounds > 0, isTrue);
       expect(earned.expand((e) => e), contains('daily_full_days'));
+    });
+
+    test('a day before duo, liar and blitz stays a full one', () {
+      final (st, _) = play([
+        for (final m in dailyModes)
+          if (!m.added) dailyOf(m, '2026-11-01'),
+        for (final m in dailyModes)
+          if (!m.added) dailyOf(m, dailyAddedFrom),
+      ]);
+      expect(st['daily_full_days']!.value, 1);
     });
 
     test('an earlier day, or a game that is not a daily, changes nothing', () {

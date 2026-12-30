@@ -21,6 +21,9 @@ String _idea(GameMode m) => switch (m) {
   GameMode.blind => tr.firstrunIdeaBlind,
   GameMode.equations => tr.firstrunIdeaEquations,
   GameMode.mastermind => tr.firstrunIdeaMastermind,
+  GameMode.duo => tr.duoIdea,
+  GameMode.liar => tr.liarIdea,
+  GameMode.blitz => tr.blitzIdea,
   GameMode.classic => '',
 };
 
@@ -32,6 +35,9 @@ String _rule(GameMode m) => switch (m) {
   GameMode.blind => tr.firstrunRuleBlind,
   GameMode.equations => tr.firstrunRuleEquations,
   GameMode.mastermind => tr.firstrunRuleMastermind(mastermindDailyTries),
+  GameMode.duo => tr.duoRule,
+  GameMode.liar => tr.liarRule,
+  GameMode.blitz => tr.blitzRule,
   GameMode.classic => '',
 };
 

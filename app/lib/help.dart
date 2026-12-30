@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'blitz.dart';
 import 'daily.dart' show mastermindDailyTries;
 import 'equations.dart' show equationsAllowZero;
 import 'hearts.dart';
 import 'game_header.dart';
+import 'liar_mark.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'ui.dart';
@@ -19,6 +21,12 @@ class HelpSection {
   /// What the crop shows, by name (see [HelpCrop]); null for lines alone.
   final String? crop;
 }
+
+/// [lines] with each sentence on a line of its own.
+List<String> sentencesOf(List<String> lines) => [
+  for (final l in lines) ...l.split(_afterStop),
+];
+final _afterStop = RegExp(r'(?<=\.) ');
 
 /// How to play [mode], as short lines under headings, each with a crop of the
 /// screen where one says more than words. The typing, spaces, locks and erase
@@ -62,6 +70,32 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       tr.helpMasterLeft,
       tr.helpMasterLimit(mastermindDailyTries),
     ], 'reply'),
+    GameMode.duo => rule(
+      sentencesOf([tr.duoRule, tr.duoHelpKeys, tr.helpQuartetHint]),
+      'halves',
+    ),
+    GameMode.liar => rule(
+      sentencesOf([
+        tr.liarRule,
+        tr.liarHelpMark,
+        tr.liarHelpSame,
+        tr.liarHelpKeys,
+      ]),
+      'lie',
+    ),
+    GameMode.blitz => rule(
+      sentencesOf([
+        tr.blitzRule,
+        '${tr.blitzRuleClue}: ${tr.blitzGain(blitzClueGain(0))}. '
+            '${tr.blitzRuleLess(1, blitzClueGain(1000))}.',
+        '${tr.blitzRuleSolve}: ${tr.blitzGain(blitzSolveGain(0))}. '
+            '${tr.blitzRuleLess(2, blitzSolveGain(1000))}.',
+        tr.blitzHelpMiss,
+        tr.blitzHelpChain,
+        tr.blitzHelpPause,
+      ]),
+      'time',
+    ),
     GameMode.themed => rule([
       tr.helpPlacesWords,
       tr.helpPlacesOnly,
@@ -93,7 +127,11 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
     HelpSection(tr.helpHeadSpaces, [tr.helpSpacesBlank], crop: 'blank'),
     HelpSection(tr.helpHeadLocks, [
       tr.helpLocksTile,
-      if (blind) tr.helpLocksCounts else tr.helpLocksGuesses,
+      // (a green of liar may be the lie: its guesses lock nothing)
+      if (blind)
+        tr.helpLocksCounts
+      else if (mode != GameMode.liar)
+        tr.helpLocksGuesses,
       if (mode == GameMode.relay) tr.helpLocksRelay,
     ], crop: blind ? 'locks-blind' : 'locks'),
     HelpSection(tr.helpHeadErase, [
@@ -277,6 +315,39 @@ class HelpCrop extends StatelessWidget {
           _row([_tile('e', mark: a), _tile('e')]),
           const SizedBox(width: 12),
           _label(context, tr.helpCropSplit),
+        ]);
+      case 'halves':
+        return _frame(context, [
+          // one key, cut in two: what each board says about the letter
+          _row([_tile('e', mark: g), _tile('e', mark: y)]),
+          const SizedBox(width: 12),
+          _label(context, tr.duoCropSplit),
+        ]);
+      case 'lie':
+        return _frame(context, [
+          // a tile marked as the lie, with what it said in its corner
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _word('cra', [a, y, g]),
+              const SizedBox(width: 6),
+              LiarMark(
+                said: a,
+                size: 28,
+                child: _tile('n', mark: y),
+              ),
+              const SizedBox(width: 6),
+              _tile('e', mark: a),
+            ],
+          ),
+          const SizedBox(width: 12),
+          _label(context, tr.liarCropLie),
+        ]);
+      case 'time':
+        return _frame(context, [
+          _word('crane', [a, y, g, a, a]),
+          const SizedBox(width: 12),
+          _label(context, tr.blitzCropTime),
         ]);
       case 'relay':
         return _frame(context, [

@@ -23,7 +23,10 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | ---- | ---------- |
 | `app/lib/logic.dart` | Guess scoring, eligible-word filter, skill, luck and risk in bits, the recommenders, weighted word pick |
 | `app/lib/solver.dart`, `multi_solver.dart`, `learn.dart` | The solver (one board, and the quartet / relay race) and learn mode |
-| `app/lib/multi_analysis.dart`, `modes.dart` | The maths and the state of the quartet and the relay race |
+| `app/lib/multi_analysis.dart`, `modes.dart` | The maths and the state of duo, the quartet and the relay race |
+| `app/lib/liar.dart`, `liar_page.dart`, `liar_mark.dart` | Liar: the lies, the game and the mark of a tile |
+| `app/lib/blitz.dart`, `blitz_page.dart` | Blitz: the clock, the chain and the score, and the run |
+| `app/lib/row_game.dart` | What the screens of liar and blitz (and their lessons) share: the rows, the typing, the page |
 | `app/lib/keyboard.dart`, `guess_input.dart` | The on-screen keyboard and the row a guess is typed into |
 | `app/lib/words.dart`, `difficulty.dart` | The per-language word lists, and the difficulty grid |
 | `app/lib/daily.dart`, `clock.dart`, `daily_streak.dart` | The daily word, the trusted clock, and the streak card |

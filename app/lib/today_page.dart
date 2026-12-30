@@ -366,7 +366,12 @@ class TodayPage extends StatelessWidget {
     final out = <(String, bool)>[];
     try {
       for (final r in rows) {
-        if (r.mode == GameMode.themed || r.mode.isEquations) continue;
+        // (nor the many words of a blitz run)
+        if (r.mode == GameMode.themed ||
+            r.mode == GameMode.blitz ||
+            r.mode.isEquations) {
+          continue;
+        }
         final g = dailyGamesOf(appState.history, lang, r.mode)[today];
         if (g == null || !g.countsAsDaily) continue;
         // a lost quartet or relay still has the words that were solved
@@ -582,7 +587,11 @@ class TodayPage extends StatelessWidget {
       lost: r.state == _State.lost,
       stateText: switch (r.state) {
         _State.fresh => tr.homeNotStarted,
+        // (liar has no limit to name, and the tries of a blitz are each word's)
+        _State.progress when !m.scored => tr.gameGuessCount(r.tries ?? 0),
         _State.progress => tr.homeTriesOf(r.tries ?? 0, dailyTriesOf(m)),
+        _State.solved when m == GameMode.blitz && r.tries != null =>
+          tr.blitzSolvedCount(r.tries!),
         _State.solved =>
           r.tries == null || r.tries == 0
               ? tr.gameSolved
@@ -614,13 +623,25 @@ class TodayPage extends StatelessWidget {
       m,
       state,
       state == _State.progress || state == _State.solved
-          ? e?.guesses.length
+          ? (state == _State.solved && m == GameMode.blitz
+                ? _blitzSolved(lang, today)
+                : e?.guesses.length)
           : null,
       appState.dailyStreakFor(lang, m),
       _hintedToday(lang, today, m),
       _aliveYesterday(appState.dailyLogOf(lang, m), today),
       state == _State.fresh ? appState.reigniteOffer(lang, m)?.streak : null,
     );
+  }
+
+  /// The words today's blitz run solved, from its history row.
+  static int? _blitzSolved(String lang, String today) {
+    try {
+      return appState.history.blitzSolvedOn(today, lang);
+    } catch (e) {
+      appLog.w('today', 'could not count the words: ${e.runtimeType}');
+      return null;
+    }
   }
 
   /// Whether a streak ran up to yesterday, skipped days and all.

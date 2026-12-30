@@ -29,7 +29,11 @@ void main() {
   group('the link', () {
     test('every mode with an answer round trips; the mastermind has none', () {
       for (final m in GameMode.values) {
-        expect(diyApplies(m), m != GameMode.mastermind, reason: '$m');
+        expect(
+          diyApplies(m),
+          m != GameMode.mastermind && !m.added,
+          reason: '$m',
+        );
       }
       final classic = back(DiyPuzzle('en', 'crane', 6))!;
       expect(classic.mode, GameMode.classic);

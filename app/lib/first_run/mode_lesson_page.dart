@@ -19,12 +19,14 @@ import 'first_game_engine.dart';
 import 'first_game_page.dart';
 import 'lesson_boards.dart';
 import 'lesson_game.dart';
+import 'row_lessons.dart';
 
-/// What a lesson plays on: the language (for the flag and the keys), the keys,
+/// What a lesson plays on: the words (their language is the flag's), the keys,
 /// and the engine over the words (the equations, or the places, of the mode).
 class LessonBank {
-  const LessonBank(this.language, this.letters, this.engine);
-  final Language language;
+  const LessonBank(this.bank, this.letters, this.engine);
+  final WordBank bank;
+  Language get language => bank.language;
   final Set<String> letters;
   final FirstGameEngine engine;
 }
@@ -68,7 +70,7 @@ Future<LessonBank> loadLessonBank(GameMode mode) async {
     pool = n;
   }
   return LessonBank(
-    pick,
+    bank,
     bank.letters(length),
     FirstGameEngine(words, poolSize: pool),
   );
@@ -128,10 +130,13 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
 
   GameMode get _mode => widget.mode;
 
+  /// Liar and blitz each have a lesson in their own file.
+  bool get _ownPage => _mode == GameMode.liar || _mode == GameMode.blitz;
+
   @override
   void initState() {
     super.initState();
-    if (_mode != GameMode.classic) _load();
+    if (_mode != GameMode.classic && !_ownPage) _load();
   }
 
   @override
@@ -560,12 +565,21 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     if (g.done) {
       return switch (_mode) {
         GameMode.mastermind => tr.firstrunCornered,
+        GameMode.duo => tr.duoLessonDone,
         GameMode.quartet => tr.firstrunAllFourSolved,
         GameMode.relay => tr.firstrunAllFourWordsSolved,
         _ => tr.firstrunSolved,
       };
     }
     return switch (_mode) {
+      GameMode.duo =>
+        n == 0
+            ? tr.duoLessonStart
+            : g.solved.contains(true)
+            ? tr.duoLessonLocked
+            : n < 2
+            ? tr.duoLessonKeys
+            : tr.duoLessonLater,
       GameMode.quartet =>
         n == 0
             ? tr.firstrunQuartetStart
@@ -598,6 +612,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       GameMode.quartet => tr.firstrunSolvedOfFour(
         g.solved.where((s) => s).length,
       ),
+      GameMode.duo => tr.gameBoardsSolved(g.solved.where((s) => s).length, 2),
       GameMode.relay => tr.firstrunWordOfFour(g.done ? 4 : g.active + 1),
       GameMode.mastermind => tr.firstrunPossibleWords(g.candidates.length),
       _ => null,
@@ -615,6 +630,13 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
         onDone: () => _end(taught: true),
         onClose: () => _end(taught: false),
       );
+    }
+    if (_ownPage) {
+      void taught() => _end(taught: true);
+      void close() => _end(taught: false);
+      return _mode == GameMode.liar
+          ? LiarLessonPage(onTaught: taught, onClose: close)
+          : BlitzLessonPage(onTaught: taught, onClose: close);
     }
     final lang = _bank?.language;
     return Focus(
@@ -810,7 +832,9 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       numberPad: _mode.isEquations,
       onCursor: _move,
       marks: marks,
-      quadMarks: _mode == GameMode.quartet ? g.quadMarks() : const {},
+      quadMarks: _mode == GameMode.duo || _mode == GameMode.quartet
+          ? g.quadMarks()
+          : const {},
       onLetter: _type,
       onBlank: () => _type(GuessInput.blank),
       onEnter: _submit,

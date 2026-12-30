@@ -29,6 +29,7 @@ import 'medal.dart';
 import 'equations.dart' show equationLengths, equationTriesLevels;
 import 'gesture_tips.dart';
 import 'l10n/tr.dart' show applyUiLang, enabledUiLangs, uiLocale;
+import 'blitz.dart';
 import 'modes.dart';
 import 'achievement_text.dart';
 import 'playstyle.dart';
@@ -93,7 +94,15 @@ class GameResult {
     this.date = '',
     this.hints = const [],
     this.ms,
+    this.liesCaught = false,
+    this.run,
   });
+
+  /// Liar: every lie of the game was marked, each with its true colour.
+  final bool liesCaught;
+
+  /// Blitz: what the run came to (null for the other modes).
+  final BlitzTally? run;
 
   /// How long the game took, in milliseconds (null when it is not known).
   final int? ms;
@@ -157,9 +166,15 @@ class GameResult {
   final double maxBits;
 
   /// A double fire: a win in three guesses or fewer, or with every guess at 80
-  /// skill or more.
-  bool get isDouble =>
-      won && (used <= 3 || (skills.isNotEmpty && skills.every((s) => s >= 80)));
+  /// skill or more; in blitz, a run of [blitzHot] words.
+  bool get isDouble => switch (run) {
+    _? => hotRun,
+    _ =>
+      won && (used <= 3 || (skills.isNotEmpty && skills.every((s) => s >= 80))),
+  };
+
+  /// A blitz run of [blitzHot] words or more.
+  bool get hotRun => (run?.solved ?? 0) >= blitzHot;
 
   /// How the day went, for the daily log (see [dailyMissed]).
   int get dailyTier => !won
@@ -497,12 +512,29 @@ class Achievement {
     'equation_wins',
     'mastermind_wins',
     'largest_wins',
+    'duo_wins',
+    'liar_wins',
   }.contains(id);
 }
 
 /// The metrics that count up (they get a progress bar), and those that count
 /// languages (kept once for the player, not per language).
 const _counted = {
+  'duoWins',
+  'duoLast',
+  'duoTwin',
+  'liarWins',
+  'liarQuick',
+  'liarCaught',
+  'blitzWords',
+  'blitzQuick',
+  'blitzClean',
+  'streakDuo',
+  'streakLiar',
+  'streakBlitz',
+  'winStreakDuo',
+  'winStreakBlitz',
+  'catchStreakLiar',
   'beatMedian',
   'hintFree',
   'streakThemed',
@@ -571,6 +603,9 @@ const _counted = {
 /// The metrics that count runs: the streaks of wins, and of dailies without a
 /// hint, whose levels are each an icon and count the runs that get there.
 const _runMetrics = {
+  'winStreakDuo',
+  'winStreakBlitz',
+  'catchStreakLiar',
   'streak',
   'hintFree',
   'winStreakQuartet',
@@ -602,6 +637,7 @@ const _anyMode = {
   GameMode.relay,
   GameMode.lockdown,
   GameMode.blind,
+  GameMode.duo,
 };
 const _quartetOnly = {GameMode.quartet};
 const _relayOnly = {GameMode.relay};
@@ -609,12 +645,21 @@ const _lockdownOnly = {GameMode.lockdown};
 const _blindOnly = {GameMode.blind};
 const _equationsOnly = {GameMode.equations};
 const _mastermindOnly = {GameMode.mastermind};
+const _duoOnly = {GameMode.duo};
+const _liarOnly = {GameMode.liar};
+const _blitzOnly = {GameMode.blitz};
 const _themedOnly = {GameMode.themed};
 final _allModes = GameMode.values.toSet();
 
-/// Every game counts as a game played and won, the two new modes too. The other
+/// Every game counts as a game played and won, the later modes too. The other
 /// achievements that read a word's length or its skill stay with [_anyMode].
-const _everyMode = {..._anyMode, GameMode.equations, GameMode.mastermind};
+const _everyMode = {
+  ..._anyMode,
+  GameMode.equations,
+  GameMode.mastermind,
+  GameMode.liar,
+  GameMode.blitz,
+};
 
 /// The achievements taken out of the list: a state kept for one is dropped
 /// when the achievements are read, and the lex it paid stays paid.
@@ -1440,10 +1485,260 @@ final achievements = <Achievement>[
     icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
     mode: GameMode.equations,
   ),
+  // duo, liar and blitz
+  Achievement.leveled(
+    'duo_wins',
+    'cards',
+    'duoWins',
+    _lv(
+      [1, 10, 50, 200],
+      ['two of a kind', 'duo regular', 'duo veteran', 'duo legend'],
+    ),
+    mode: GameMode.duo,
+  ),
+  Achievement.leveled(
+    'duo_last',
+    'lungs',
+    'duoLast',
+    _lv(
+      [1, 5, 20, 50],
+      [
+        'both just in time',
+        'two close calls',
+        'two cliffhangers',
+        'two threads',
+      ],
+    ),
+    mode: GameMode.duo,
+  ),
+  Achievement.leveled(
+    'duo_twin',
+    'butterfly',
+    'duoTwin',
+    _lv(
+      [1, 5, 15, 40],
+      ['twin find', 'double act', 'mirror image', 'two in one breath'],
+    ),
+    mode: GameMode.duo,
+  ),
+  Achievement.leveled(
+    'duo_fast',
+    'bolt',
+    'fastestDuo',
+    _lv(
+      [6, 5, 4, 3],
+      ['quick pair', 'brisk pair', 'swift pair', 'instant pair'],
+      bases: [null, null, 6, 11],
+    ),
+    hit: (r, t) => r.won && r.used <= t,
+    smaller: true,
+    mode: GameMode.duo,
+  ),
+  Achievement.leveled(
+    'duo_skill',
+    'diamond',
+    'duoSkill',
+    _lv(
+      [60, 70, 80, 90],
+      ['steady pair', 'sharp pair', 'keen pair', 'flawless pair'],
+      bases: [null, null, 4, 12],
+    ),
+    hit: (r, t) => r.won && r.skills.isNotEmpty && r.avgSkill > t,
+    strict: true,
+    mode: GameMode.duo,
+  ),
+  Achievement.leveled(
+    'duo_luck',
+    'clover',
+    'duoLuck',
+    _lv(
+      [20, 40, 60, 80],
+      ['lucky pair', 'charmed pair', 'blessed pair', 'fated pair'],
+    ),
+    hit: (r, t) => r.won && r.luck != null && r.luck! >= t,
+    mode: GameMode.duo,
+  ),
+  Achievement.leveled(
+    'duo_risk',
+    'dice-5',
+    'duoRisk',
+    _lv(
+      [15, 25, 35, 45],
+      ['duo dabbler', 'duo risk taker', 'duo daredevil', 'duo all in'],
+    ),
+    hit: (r, t) => r.won && r.risk != null && r.risk! >= t,
+    mode: GameMode.duo,
+  ),
+  Achievement.leveled(
+    'duo_time',
+    'clock',
+    'timeDuo',
+    _lv(
+      [120, 90, 60, 40],
+      ['two at pace', 'two at speed', 'two in a flash', 'two in a trice'],
+    ),
+    hit: _within,
+    smaller: true,
+    mode: GameMode.duo,
+  ),
+  Achievement.leveled(
+    'liar_wins',
+    'ghost',
+    'liarWins',
+    _lv(
+      [1, 10, 50, 200],
+      ['first truth', 'liar regular', 'liar veteran', 'liar legend'],
+    ),
+    mode: GameMode.liar,
+  ),
+  Achievement.leveled(
+    'liar_quick',
+    'bulb',
+    'liarQuick',
+    _lv(
+      [1, 5, 20, 50],
+      ['not fooled', 'sees through it', 'hard to fool', 'never taken in'],
+    ),
+    mode: GameMode.liar,
+  ),
+  Achievement.leveled(
+    'liar_caught',
+    'microscope',
+    'liarCaught',
+    _lv(
+      [1, 5, 25, 100],
+      ['raised eyebrow', 'cross-examiner', 'polygraph', 'human lie detector'],
+    ),
+    mode: GameMode.liar,
+  ),
+  Achievement.leveled(
+    'liar_fast',
+    'bolt',
+    'fastestLiar',
+    _lv(
+      [10, 8, 6, 4],
+      ['cuts to it', 'short trial', 'swift verdict', 'open and shut case'],
+    ),
+    hit: (r, t) => r.won && r.used <= t,
+    smaller: true,
+    mode: GameMode.liar,
+  ),
+  Achievement.leveled(
+    'liar_time',
+    'clock',
+    'timeLiar',
+    _lv(
+      [300, 210, 150, 90],
+      ['patient judge', 'quick judge', 'swift judge', 'instant judge'],
+    ),
+    hit: _within,
+    smaller: true,
+    mode: GameMode.liar,
+  ),
+  Achievement.leveled(
+    'blitz_words',
+    'bolt',
+    'blitzWords',
+    _lv(
+      [10, 100, 500, 2000],
+      ['first sparks', 'blitz regular', 'blitz veteran', 'blitz legend'],
+    ),
+    mode: GameMode.blitz,
+  ),
+  Achievement.leveled(
+    'blitz_run',
+    'flame',
+    'blitzRun',
+    _lv(
+      [3, 6, 10, 15],
+      ['short chain', 'long chain', 'iron chain', 'endless chain'],
+      bases: [null, null, 6, 12],
+    ),
+    hit: (r, t) => (r.run?.solved ?? 0) >= t,
+    mode: GameMode.blitz,
+  ),
+  Achievement.leveled(
+    'blitz_quick',
+    'sparkles',
+    'blitzQuick',
+    _lv([1, 10, 50, 200], ['snap', 'snappy', 'finger snap', 'snapped shut']),
+    mode: GameMode.blitz,
+  ),
+  Achievement.leveled(
+    'blitz_time',
+    'clock',
+    'timeBlitz',
+    _lv([30, 20, 12, 7], ['spark', 'flash', 'thunderclap', 'lightning strike']),
+    hit: (r, t) => (r.run?.fastest ?? _never) <= t * 1000,
+    smaller: true,
+    mode: GameMode.blitz,
+  ),
+  Achievement.leveled(
+    'blitz_clean',
+    'shield-check',
+    'blitzClean',
+    _lv(
+      [1, 5, 20, 50],
+      ['no loose ends', 'tidy work', 'none left behind', 'not one missed'],
+    ),
+    mode: GameMode.blitz,
+  ),
+  // their streaks: days of the daily, and games in a row
+  for (final (mode, metric) in [
+    (GameMode.duo, 'streakDuo'),
+    (GameMode.liar, 'streakLiar'),
+    (GameMode.blitz, 'streakBlitz'),
+  ])
+    Achievement.leveled(
+      '${mode.name}_streak',
+      'campfire',
+      metric,
+      _lv(
+        [3, 10, 30, 100],
+        [
+          for (final fire in ['kindling', 'campfire', 'furnace', 'phoenix'])
+            '${mode.name} $fire',
+        ],
+        bases: [5, 15, 20, 25],
+      ),
+      hit: (r, t) =>
+          r.daily && r.mode == mode && _cycle(r.dailyStreak, 100) == t,
+      separate: true,
+      icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
+      mode: mode,
+    ),
+  for (final (mode, id, metric) in [
+    (GameMode.duo, 'duo_win_streak', 'winStreakDuo'),
+    (GameMode.liar, 'liar_catch_streak', 'catchStreakLiar'),
+    (GameMode.blitz, 'blitz_win_streak', 'winStreakBlitz'),
+  ])
+    Achievement.leveled(
+      id,
+      'balloon',
+      metric,
+      _lv(
+        [3, 7, 15, 30],
+        [
+          for (final n in ['three', 'seven', 'fifteen', 'thirty'])
+            '${mode.name} $n straight',
+        ],
+        bases: [5, 15, 20, 25],
+      ),
+      separate: true,
+      icons: const [
+        'square-number-3',
+        'square-number-7',
+        'balloon',
+        'diamonds',
+      ],
+      mode: mode,
+    ),
   // Learn mode (see learnMetrics): kept once for the player, whatever the
   // language. Free practice shows the answer, so what it counts has to be about
   // the quality of the guesses; the drills hide it.
-  for (final m in GameMode.values) ..._learnOf(m),
+  // (duo, liar and blitz have no learn achievements of their own)
+  for (final m in GameMode.values)
+    if (!m.added) ..._learnOf(m),
   Achievement.leveled(
     'learn_streak',
     'flame',
@@ -2242,8 +2537,9 @@ StreakMove? streakMove(Achievement a, GameResult r, int mark) {
     return r.daily ? (broke: !r.won || r.hinted, mark: 0) : null;
   }
   if (a.metric == 'streak' || a.metric.startsWith('winStreak')) {
-    return (broke: !r.won, mark: 0);
+    return (broke: a.metric == 'winStreakBlitz' ? !r.hotRun : !r.won, mark: 0);
   }
+  if (a.metric == 'catchStreakLiar') return (broke: !r.liesCaught, mark: 0);
   if (!r.daily) return null;
   // lost, or a new run after a day missed
   if (r.dailyStreak <= 1) return (broke: true, mark: 0);
@@ -2255,11 +2551,20 @@ StreakMove? streakMove(Achievement a, GameResult r, int mark) {
       : null;
 }
 
-/// Wins in a row in [modes]; a loss starts again.
-Metric _winStreak(Set<GameMode> modes) => Metric(modes, (st, r) {
-  st.progress = r.won ? st.progress + 1 : 0;
-  return _best(st.value, st.progress.toDouble());
-});
+/// Wins in a row in [modes]; a loss starts again. [holds] is what a game has to
+/// do, where that is not to be won.
+Metric _winStreak(Set<GameMode> modes, [bool Function(GameResult r)? holds]) =>
+    Metric(modes, (st, r) {
+      st.progress = (holds?.call(r) ?? r.won) ? st.progress + 1 : 0;
+      return _best(st.value, st.progress.toDouble());
+    });
+
+/// Longer than any word took, for a run that solved none.
+const _never = 1 << 30;
+
+/// Whether [r] was won within [secs] seconds.
+bool _within(GameResult r, int secs) =>
+    r.won && r.ms != null && r.ms! > 0 && r.ms! / 1000 <= secs;
 
 /// The fewest seconds a win took, in [modes].
 Metric _fastestTime(Set<GameMode> modes) => Metric(modes, (st, r) {
@@ -2276,6 +2581,8 @@ const _medianWindow = 20;
 const _medianNeeds = 5;
 final _beatMedian = Metric(_allModes, (st, r) {
   final ms = r.ms;
+  // (how long a blitz run lasted is no time to beat)
+  if (r.mode == GameMode.blitz) return st.value;
   if (!r.won || ms == null || ms <= 0) return st.value;
   final secs = ms / 1000;
   final tag = '${r.mode.name}:';
@@ -2374,10 +2681,15 @@ final metrics = <String, Metric>{
   // the days on which every daily was solved ('done' marks the day counted)
   'dailyFullDays': Metric(_dailyModes, (st, r) {
     if (!_dailyDaySeen(st, r)) return st.value;
-    // (the themed wordle is English only: elsewhere it is not one to solve)
+    // (the themed wordle is English only: elsewhere it is not one to solve;
+    // duo, liar and blitz are from [dailyAddedFrom] on)
     if (st.seen.contains('done') ||
         !GameMode.loopFor(r.lang)
-            .where((m) => m.hasDaily)
+            .where(
+              (m) =>
+                  m.hasDaily &&
+                  (!m.added || r.date.compareTo(dailyAddedFrom) >= 0),
+            )
             .every((m) => st.seen.contains(m.name))) {
       return st.value;
     }
@@ -2528,6 +2840,39 @@ final metrics = <String, Metric>{
   'onceRoller': _count(_allModes, (r) => r.won && (r.risk ?? 0) >= 75),
   'onceFour': _count(_quartetOnly, (r) => r.won && r.used <= 6),
   'onceBaton': _count(_relayOnly, (r) => r.won && r.used <= 6),
+  'duoWins': _count(_duoOnly, (r) => r.won),
+  'duoLast': _count(_duoOnly, (r) => r.won && r.used == r.tries),
+  'duoTwin': _count(_duoOnly, (r) => r.won && r.used <= 4),
+  'fastestDuo': _fastest(_duoOnly),
+  'duoSkill': _most(
+    _duoOnly,
+    (r) => r.won && r.skills.isNotEmpty ? r.avgSkill : null,
+  ),
+  'duoLuck': _most(_duoOnly, (r) => r.won ? r.luck : null),
+  'duoRisk': _most(_duoOnly, (r) => r.won ? r.risk : null),
+  'timeDuo': _fastestTime(_duoOnly),
+  'streakDuo': _dailyStreak(GameMode.duo),
+  'winStreakDuo': _winStreak(_duoOnly),
+  'liarWins': _count(_liarOnly, (r) => r.won),
+  'liarQuick': _count(_liarOnly, (r) => r.won && r.used <= 6),
+  'liarCaught': _count(_liarOnly, (r) => r.won && r.liesCaught),
+  'fastestLiar': _fastest(_liarOnly),
+  'timeLiar': _fastestTime(_liarOnly),
+  'streakLiar': _dailyStreak(GameMode.liar),
+  'catchStreakLiar': _winStreak(_liarOnly, (r) => r.liesCaught),
+  'blitzWords': Metric(_blitzOnly, (st, r) => st.value + (r.run?.solved ?? 0)),
+  'blitzRun': _most(_blitzOnly, (r) => r.run?.solved.toDouble()),
+  'blitzQuick': Metric(_blitzOnly, (st, r) => st.value + (r.run?.quick ?? 0)),
+  'timeBlitz': Metric(_blitzOnly, (st, r) {
+    final secs = (r.run?.fastest ?? 0) / 1000;
+    return secs > 0 && (st.value == 0 || secs < st.value) ? secs : st.value;
+  }),
+  'blitzClean': _count(
+    _blitzOnly,
+    (r) => r.run != null && r.run!.solved >= 3 && r.run!.missed == 0,
+  ),
+  'streakBlitz': _dailyStreak(GameMode.blitz),
+  'winStreakBlitz': _winStreak(_blitzOnly, (r) => r.hotRun),
   for (final p in playstyles) 'style_${p.id}': _style(p.id),
   'styleChanges': _count(_anyMode, (r) => r.styleChanged),
   'stylesWorn': Metric(
@@ -4836,7 +5181,10 @@ class AppState extends ChangeNotifier {
     );
     saveHistory();
     // a won game's words are collected like trophies
-    if (won && !unscored && _collect(lang, mode, answers)) _saveCollection();
+    final found = mode == GameMode.blitz
+        ? blitzSolvedWords(answers, [for (final g in guesses) g.word])
+        : answers;
+    if (won && !unscored && _collect(lang, mode, found)) _saveCollection();
     notifyListeners();
     return row.id;
   }
@@ -5440,7 +5788,7 @@ class AppState extends ChangeNotifier {
     final held = collection;
     collection = Collection();
     for (final g in games) {
-      if (g.won) _collect(g.lang, g.mode, g.answers);
+      if (g.won) _collect(g.lang, g.mode, history.foundAnswers(g));
       final rows = history.guessesOf(g.id);
       var luck = 0.0, risk = 0.0, n = 0, rn = 0, bits = 0.0;
       for (final r in rows) {
@@ -5478,6 +5826,12 @@ class AppState extends ChangeNotifier {
         stylesHeld: last ? stylesHeldOf(g.lang, g.mode).length : 0,
         ms: g.ms,
         hints: g.hinted ? const [HintKind.grey] : const [],
+        // (a row of liar says whether its lie was caught)
+        liesCaught:
+            g.mode == GameMode.liar &&
+            rows.length > 1 &&
+            rows.take(rows.length - 1).every((r) => r.fits),
+        run: history.blitzRunOf(g),
       );
       var played = result();
       if (g.countsAsDaily) {
@@ -5672,7 +6026,7 @@ class AppState extends ChangeNotifier {
     } else {
       collection = Collection();
       for (final g in this.history.scoredGames) {
-        if (g.won) _collect(g.lang, g.mode, g.answers);
+        if (g.won) _collect(g.lang, g.mode, this.history.foundAnswers(g));
       }
     }
     _saveCollection();

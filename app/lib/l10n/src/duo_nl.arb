@@ -1,0 +1,20 @@
+{
+  "duoName": "duo",
+  "duoSub": "twee tegelijk",
+  "duoIdea": "twee woorden tegelijk.",
+  "duoRule": "elke poging geldt voor beide borden. je krijgt een poging meer dan bij klassiek. een opgelost bord gaat op slot.",
+  "duoShort": "twee tegelijk · +{n, plural, one{{n} poging} other{{n} pogingen}}",
+  "duoExtra": "+1 poging, ",
+  "duoHelpKeys": "elke toets is in tweeën gedeeld: de linkerhelft is bord 1, de rechterhelft bord 2.",
+  "duoCropSplit": "één toets, twee borden",
+  "duoLessonStart": "twee borden. één poging gaat naar allebei.",
+  "duoLessonKeys": "elke toets is gedeeld: de linkerhelft is bord 1, de rechterhelft bord 2.",
+  "duoLessonLater": "los een bord op en het gaat op slot.",
+  "duoLessonLocked": "dat bord zit op slot. je pogingen gaan nu naar het andere.",
+  "duoLessonDone": "allebei opgelost. dat is duo.",
+  "duoGuideBoth": "één poging, twee borden",
+  "duoGuideFirst": "gebruik de eerste pogingen voor letters die voor beide borden nieuw zijn.",
+  "duoGuideKeys": "een toets die op de ene helft grijs is, kan op de andere nog goed zijn.",
+  "duoGuideClear": "los eerst het duidelijkste bord op: de letters kunnen het andere helpen.",
+  "duoGuideTries": "je hebt een poging meer dan bij klassiek: een herhaling verspilt die."
+}

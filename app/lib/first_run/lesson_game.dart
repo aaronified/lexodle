@@ -22,8 +22,8 @@ class LessonRow {
 class LessonGame {
   LessonGame(this.mode, this.engine)
     : length = mode.isEquations ? 8 : 5,
-      boards = [for (var i = 0; i < (mode.multi ? 4 : 1); i++) <LessonRow>[]],
-      solved = List.filled(mode.multi ? 4 : 1, false),
+      boards = [for (var i = 0; i < mode.boards; i++) <LessonRow>[]],
+      solved = List.filled(mode.boards, false),
       candidates = mode == GameMode.mastermind
           ? List.of(engine.pool)
           : <String>[],
@@ -35,11 +35,12 @@ class LessonGame {
   /// The tiles of a word: 8 for an equation, else 5.
   final int length;
 
-  /// The rows of each board: four for the quartet and the relay, else one.
+  /// The rows of each board: two for a duo, four for the quartet and the
+  /// relay, else one.
   final List<List<LessonRow>> boards;
   final List<bool> solved;
 
-  /// The words chosen so far: all four after the first guess of a quartet, one
+  /// The words chosen so far: all after the first guess of a duo or a quartet, one
   /// more for each word of a relay, one for the others.
   final List<String> targets = [];
 
@@ -128,6 +129,7 @@ class LessonGame {
   void guess(String g) {
     made++;
     switch (mode) {
+      case GameMode.duo:
       case GameMode.quartet:
         if (targets.isEmpty) {
           for (final shape in <bool Function(String)>[
@@ -135,11 +137,11 @@ class LessonGame {
             _noGreenTwoYellow,
             _greenAndYellow,
             Shape.any,
-          ]) {
+          ].take(boards.length)) {
             targets.add(engine.pick(g, shape, targets));
           }
         }
-        for (var b = 0; b < 4; b++) {
+        for (var b = 0; b < boards.length; b++) {
           if (solved[b]) continue;
           boards[b].add(_row(g, targets[b]));
           if (g == targets[b]) solved[b] = true;

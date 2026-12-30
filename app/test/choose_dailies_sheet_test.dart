@@ -71,7 +71,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('no limit', skipOffstage: false), findsNothing);
+    // (the daily of liar has none either)
+    expect(
+      find.textContaining('dodges you · no limit', skipOffstage: false),
+      findsNothing,
+    );
   });
 
   testWidgets('the last daily cannot be switched off', (tester) async {

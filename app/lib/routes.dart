@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'motion.dart';
 
 import 'achievements_page.dart';
+import 'blitz_page.dart';
 import 'clue_page.dart';
+import 'liar_page.dart';
 import 'daily.dart';
 import 'diy.dart';
 import 'first_run/first_run_flow.dart' show practiceRoute;
@@ -121,6 +123,14 @@ String routeOf(String? raw) {
 Widget _linkFallback(Uri uri, Widget screen) =>
     uri.query.isEmpty ? screen : LinkNote(text: tr.homeBadLink, child: screen);
 
+/// The page of an ordinary game of [mode] in [bank]'s language.
+Widget freePage(WordBank bank, GameMode mode) => switch (mode) {
+  GameMode.liar => LiarPage(bank: bank),
+  GameMode.blitz => BlitzPage(bank: bank),
+  _ when mode.multi => MultiGamePage(bank: bank),
+  _ => GamePage(bank: bank, mode: mode),
+};
+
 /// The page of a daily of [dailyMode] in [bank]'s language: today's, or the
 /// day [day] names (played as practice, as an ordinary game after its day, or
 /// played back from the history).
@@ -154,6 +164,12 @@ Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
             past: day?.past ?? false,
             replay: back ? day.replay : const [],
           );
+  }
+  if (dailyMode == GameMode.liar) {
+    return liarDailyPage(bank, day) ?? const HomeSwitch();
+  }
+  if (dailyMode == GameMode.blitz) {
+    return blitzDailyPage(bank, day) ?? const HomeSwitch();
   }
   // (the equations of the day's own pool, not of today's)
   if (dailyMode == GameMode.equations) {
@@ -208,9 +224,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         BankGate(
           places: appState.mode == GameMode.themed,
           equations: appState.mode == GameMode.equations,
-          builder: (bank) => appState.mode.multi
-              ? MultiGamePage(bank: bank)
-              : GamePage(bank: bank, mode: appState.mode),
+          builder: (bank) => freePage(bank, appState.mode),
         ),
       );
     case Routes.daily:
@@ -656,7 +670,16 @@ class _PuzzleGateState extends State<PuzzleGate> {
       tries: p.tries,
       answers: answers,
       shown: p.guesses.isNotEmpty,
-      play: (linkKey) => p.mode.multi
+      play: (linkKey) => p.mode == GameMode.liar
+          ? LiarPage(
+              bank: all,
+              answer: answers.first,
+              practice: linkKey == null,
+              linkKey: linkKey,
+              replay: p.guesses,
+              draw: p.draw,
+            )
+          : p.mode.multi
           ? MultiGamePage(
               bank: all,
               practice: linkKey == null,

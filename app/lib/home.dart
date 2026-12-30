@@ -108,7 +108,13 @@ class _HomePageState extends State<HomePage> {
     final e = appState.dailyFor(lang, dailyDate(), mode);
     if (e == null) return null;
     if (!e.over) {
-      return '${e.guesses.length}/${dailyTriesOf(mode)}';
+      return mode.scored
+          ? '${e.guesses.length}/${dailyTriesOf(mode)}'
+          : tr.gameGuessCount(e.guesses.length);
+    }
+    if (mode == GameMode.blitz && e.won!) {
+      final n = appState.history.blitzSolvedOn(dailyDate(), lang);
+      return n == null ? tr.gameSolved : tr.blitzSolvedCount(n);
     }
     return e.won! ? tr.gameSolvedIn(e.guesses.length) : tr.homeMissed;
   }

@@ -116,12 +116,15 @@ void main() {
       {for (final i in stepper.items) i.$1: i.$3},
       {
         GameMode.classic: 'one word',
+        GameMode.duo: 'two at once · +1 try',
         GameMode.quartet: 'four at once · +3 tries',
         GameMode.relay: 'four in turn · +4 tries',
         GameMode.lockdown: 'right places lock · lose hearts',
+        GameMode.liar: 'one colour lies per row · no limit',
         GameMode.blind: 'only counts, no tile colours',
         GameMode.equations: 'find the true equation',
         GameMode.mastermind: 'the word dodges · no limit',
+        GameMode.blitz: 'words against the clock',
       },
     );
   });
