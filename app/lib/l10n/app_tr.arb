@@ -2476,5 +2476,6 @@
   "syncMovingBody": "sunucu değiştiriyoruz. oyunların eşit kalsın diye lexodle’ı güncelle.",
   "syncMovingHint": "oynamaya devam edebilirsin. bu cihazda hiçbir şey kaybolmaz, oyunların güncellemeden sonra eşitlenir.",
   "syncReload": "yeniden yükle",
-  "syncLater": "sonra"
+  "syncLater": "sonra",
+  "syncPrivacyPlay": "oyunların lexodle sunucusunda saklanır, başarımların google play games’e de gider. e-postan saklanmaz, hiçbir şey satılmaz ya da paylaşılmaz."
 }

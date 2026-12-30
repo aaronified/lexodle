@@ -34,5 +34,6 @@
   "syncMovingBody": "stěhujeme server. aktualizuj lexodle, ať tvoje hry zůstanou synchronizované.",
   "syncMovingHint": "hrát můžeš dál. na tomto zařízení se nic neztratí a hry se po aktualizaci synchronizují.",
   "syncReload": "načíst znovu",
-  "syncLater": "později"
+  "syncLater": "později",
+  "syncPrivacyPlay": "tvoje hry jsou na serveru lexodle a úspěchy jdou i do google play games. tvůj e-mail neukládáme a nic neprodáváme ani nesdílíme."
 }

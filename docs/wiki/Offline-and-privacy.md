@@ -81,6 +81,10 @@ app and the server log only that something went wrong and of what kind, never a 
 phone, say). **Delete account** erases everything on the server at once, for all your devices, and leaves
 the games on the device you hold.
 
+On Android the same button connects **Google Play Games**, if you want it: the achievements you have earned
+are unlocked there too, under Google's own terms. Nothing else goes there. Signing out of Lexodle stops it;
+what is there already, and your Play Games profile, you manage in Google's settings.
+
 On the web, Google's button is drawn by Google's own script, as Google asks. The page loads it only when
 you open the **you** tab without being signed in.
 

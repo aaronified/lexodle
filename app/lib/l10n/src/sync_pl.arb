@@ -34,5 +34,6 @@
   "syncMovingBody": "przenosimy serwer. zaktualizuj lexodle, aby twoje gry były zsynchronizowane.",
   "syncMovingHint": "możesz grać dalej. nic na tym urządzeniu nie zginie, a gry zsynchronizują się po aktualizacji.",
   "syncReload": "odśwież",
-  "syncLater": "później"
+  "syncLater": "później",
+  "syncPrivacyPlay": "twoje gry są na serwerze lexodle, a osiągnięcia trafiają też do google play games. nie przechowujemy twojego e-maila, niczego nie sprzedajemy ani nie udostępniamy."
 }

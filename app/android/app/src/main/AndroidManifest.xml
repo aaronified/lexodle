@@ -52,6 +52,15 @@
                       android:pathPrefix="/lexodle"/>
             </intent-filter>
         </activity>
+        <!-- Google Play Games, which nothing starts until its IDs are there. A
+             player without a profile there is asked for one only by the button that
+             signs in, not as the app opens. -->
+        <meta-data
+            android:name="com.google.android.gms.games.APP_ID"
+            android:value="@string/play_games_id"/>
+        <meta-data
+            android:name="com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION"
+            android:value="true"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

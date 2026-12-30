@@ -34,5 +34,6 @@
   "syncMovingBody": "we verhuizen naar een andere server. update lexodle om je spellen gelijk te houden.",
   "syncMovingHint": "je kunt gewoon spelen. op dit apparaat gaat niets verloren, en je spellen synchroniseren na de update.",
   "syncReload": "herladen",
-  "syncLater": "later"
+  "syncLater": "later",
+  "syncPrivacyPlay": "je spellen staan op de server van lexodle, en je prestaties gaan ook naar google play games. je e-mail wordt niet bewaard, en niets wordt verkocht of gedeeld."
 }

@@ -34,5 +34,6 @@
   "syncMovingBody": "mutăm serverul. actualizează lexodle ca jocurile tale să rămână sincronizate.",
   "syncMovingHint": "poți juca în continuare. nimic de pe acest dispozitiv nu se pierde, iar jocurile se sincronizează după actualizare.",
   "syncReload": "reîncarcă",
-  "syncLater": "mai târziu"
+  "syncLater": "mai târziu",
+  "syncPrivacyPlay": "jocurile tale sunt pe serverul lexodle, iar realizările ajung și în google play games. e-mailul tău nu este păstrat, iar nimic nu este vândut sau distribuit."
 }

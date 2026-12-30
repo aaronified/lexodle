@@ -2476,5 +2476,6 @@
   "syncMovingBody": "nous changeons de serveur. mets lexodle à jour pour que tes parties restent synchronisées.",
   "syncMovingHint": "tu peux toujours jouer. rien n’est perdu sur cet appareil, et tes parties se synchronisent après la mise à jour.",
   "syncReload": "recharger",
-  "syncLater": "plus tard"
+  "syncLater": "plus tard",
+  "syncPrivacyPlay": "tes parties sont gardées sur le serveur de lexodle, et tes succès vont aussi dans google play games. ton e-mail n’est pas gardé, et rien n’est vendu ni partagé."
 }

@@ -17,6 +17,7 @@ import 'words.dart' show WordBank;
 import 'colour_vision.dart';
 import 'routes.dart';
 import 'scroll_shadows.dart';
+import 'play_games.dart';
 import 'reader_detect.dart';
 import 'reminders.dart';
 import 'shortcuts_overlay.dart';
@@ -273,6 +274,9 @@ final appNavigatorKey = GlobalKey<NavigatorState>();
 final appSync = Sync(appState)
   ..mayJoin = () => !(appNavigatorKey.currentState?.canPop() ?? false);
 
+/// The achievements of a signed-in player in Google Play Games, on Android.
+final playGames = PlayGames(appState);
+
 /// Tells [appSync] when the last page over the tabs has closed.
 class SyncGate extends NavigatorObserver {
   void _closed() {
@@ -312,6 +316,7 @@ void main() {
         Reminders.start();
         appSync.addListener(offerServerUpdate);
         unawaited(appSync.start());
+        unawaited(playGames.start());
         return checkForUpdateAtLaunch();
       })
       .then(_toastIfNewer);

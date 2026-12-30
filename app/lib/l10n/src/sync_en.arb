@@ -48,5 +48,6 @@
   "syncMovingBody": "we are moving servers. update lexodle to keep your games in sync.",
   "syncMovingHint": "you can still play. nothing on this device is lost, and your games sync after the update.",
   "syncReload": "reload",
-  "syncLater": "later"
+  "syncLater": "later",
+  "syncPrivacyPlay": "your games are kept on lexodle's server, and your achievements also go to google play games. your email isn't kept, and nothing is sold or shared."
 }

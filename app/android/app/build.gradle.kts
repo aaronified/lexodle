@@ -59,4 +59,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // the achievements in Google Play Games (see lib/play_games.dart)
+    implementation("com.google.android.gms:play-services-games-v2:21.0.0")
 }
