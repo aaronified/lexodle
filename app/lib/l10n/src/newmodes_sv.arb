@@ -37,7 +37,6 @@
   "achBlitzTimeDesc": "lös ett blitzord på högst {time}",
   "achBlitzCleanDesc": "{n, plural, =1{en runda med minst 3 ord utan miss} other{{n} rundor med minst 3 ord utan miss}}",
   "achBlitzWinStreakDesc": "{n, plural, =1{en runda med minst 5 ord} other{{n} rundor i rad med minst 5 ord}}",
-  "todayGuesses": "{n, plural, one{{n} gissning} other{{n} gissningar}}",
   "liarDaily": "{n} bokstäver · ingen gräns",
   "blitzDaily": "{n} bokstäver · en räknad runda om dagen",
   "liarIntro": "ingen gräns för gissningar.",

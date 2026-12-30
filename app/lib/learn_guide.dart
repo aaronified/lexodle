@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'blitz_page.dart' show blitzGuide;
-import 'duo_page.dart' show duoGuide;
 import 'help.dart';
-import 'liar_page.dart' show liarGuide;
 import 'modes.dart';
 import 'settings_button.dart';
 import 'ui.dart';
@@ -12,9 +9,30 @@ import 'l10n/tr.dart';
 
 /// The strategy guide of [mode]: headed paragraphs on how to play it well.
 List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
-  GameMode.duo => duoGuide(),
-  GameMode.liar => liarGuide(),
-  GameMode.blitz => blitzGuide(),
+  GameMode.duo => [
+    HelpSection(tr.duoGuideBoth, [
+      tr.duoGuideFirst,
+      tr.duoGuideKeys,
+    ], crop: 'halves'),
+    HelpSection(tr.learnGuideOrder, [tr.duoGuideClear, tr.learnGuideLateOn]),
+    HelpSection(tr.learnGuideTries, [tr.duoGuideTries]),
+  ],
+  GameMode.liar => [
+    HelpSection(tr.liarGuideSpot, [
+      tr.liarGuideOne,
+      tr.liarGuideAgain,
+      tr.liarGuideOther,
+    ], crop: 'lie'),
+    HelpSection(tr.liarGuideMark, [tr.liarGuideProof, tr.liarGuideBlank]),
+  ],
+  GameMode.blitz => [
+    HelpSection(tr.blitzGuideTime, [
+      tr.blitzGuideNew,
+      tr.blitzGuideQuick,
+      tr.blitzGuideEarly,
+    ], crop: 'time'),
+    HelpSection(tr.blitzGuideChain, [tr.blitzGuideShares]),
+  ],
   GameMode.classic => [
     HelpSection(tr.learnGuideFirstGuesses, [
       tr.learnGuideCommonLetters,

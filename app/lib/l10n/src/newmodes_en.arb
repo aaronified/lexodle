@@ -263,14 +263,6 @@
       }
     }
   },
-  "todayGuesses": "{n, plural, one{{n} guess} other{{n} guesses}}",
-  "@todayGuesses": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "liarDaily": "{n} letters · no limit",
   "@liarDaily": {
     "placeholders": {

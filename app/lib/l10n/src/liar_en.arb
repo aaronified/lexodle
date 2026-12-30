@@ -2,5 +2,76 @@
   "liarName": "liar",
   "liarSub": "one colour lies per row · no limit",
   "liarIdea": "the colours can lie.",
-  "liarRule": "in every row but the winning one, exactly one tile shows a false colour. no limit on guesses."
+  "liarRule": "in every row but the winning one, exactly one tile shows a false colour. no limit on guesses.",
+  "liarHint": "one tile in each row lies. tap it to mark it; tap again to change the colour you think is true.",
+  "liarStatus": "{guesses} · no limit",
+  "@liarStatus": {
+    "placeholders": {
+      "guesses": {
+        "type": "String"
+      }
+    }
+  },
+  "liarCaught": "{caught} of {told} lies caught",
+  "@liarCaught": {
+    "placeholders": {
+      "caught": {
+        "type": "int"
+      },
+      "told": {
+        "type": "int"
+      }
+    }
+  },
+  "liarSpokenMark": "marked as the lie: {letter}, {colour}",
+  "@liarSpokenMark": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "liarSpokenLie": "{letter} lied: it was {colour}",
+  "@liarSpokenLie": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "liarSpokenAction": "mark letter {n}, {letter}",
+  "@liarSpokenAction": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, and once more to take it off.",
+  "liarHelpSame": "the same guess always tells the same lie.",
+  "liarHelpKeys": "the keys take their colours only from the rows you marked.",
+  "liarCropLie": "marked: it said grey",
+  "liarLessonStart": "type a word. one tile of its row will lie.",
+  "liarLessonTap": "one of these colours is false. tap the tile you doubt.",
+  "liarLessonRight": "yes, that tile lied. it shows its true colour now, and the corner shows what it said.",
+  "liarLessonColour": "that is the tile. tap it again for the other colour.",
+  "liarLessonWrong": "not that tile. in a game nobody tells you: you compare the rows.",
+  "liarLessonCompare": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
+  "liarLessonDone": "solved. the winning row never lies, and every lie shows now.",
+  "liarGuideSpot": "spotting the lie",
+  "liarGuideOne": "one tile in each row lies: never none, never two.",
+  "liarGuideAgain": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
+  "liarGuideOther": "find the lie of a row and every other tile in it is true.",
+  "liarGuideMark": "marking it",
+  "liarGuideProof": "mark a tile once you can prove it: the keys then take their colours from that row.",
+  "liarGuideBlank": "a key stays blank when two marked rows disagree. one of your marks is wrong."
 }

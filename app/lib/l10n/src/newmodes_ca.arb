@@ -37,7 +37,6 @@
   "achBlitzTimeDesc": "resol una paraula del blitz en {time} o menys",
   "achBlitzCleanDesc": "{n, plural, =1{una tanda de 3 paraules o més sense fallar-ne cap} other{{n} tandes de 3 paraules o més sense fallar-ne cap}}",
   "achBlitzWinStreakDesc": "{n, plural, =1{una tanda de 5 paraules o més} other{{n} tandes seguides de 5 paraules o més}}",
-  "todayGuesses": "{n, plural, one{{n} intent} other{{n} intents}}",
   "liarDaily": "{n} lletres · sense límit",
   "blitzDaily": "{n} lletres · una tanda puntuada al dia",
   "liarIntro": "intents il·limitats.",

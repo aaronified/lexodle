@@ -26,7 +26,7 @@ class DailyStreak extends StatelessWidget {
     final today = dailyDate();
     final week = dailyRolling(today);
     // the streak of the mode in view: each has a daily and a streak of its own
-    final mode = appState.mode.hasDaily ? appState.mode : GameMode.classic;
+    final mode = appState.mode;
     final log = appState.dailyLogOf(appState.lang, mode);
     final best = appState.dailyBestOf(appState.lang, mode);
     final streak = appState.dailyStreakFor(appState.lang, mode);
@@ -228,11 +228,10 @@ String _streakIcon(GameMode mode, int streak) {
     GameMode.lockdown => 'lockdown_streak',
     GameMode.blind => 'blind_streak',
     GameMode.equations => 'equations_streak',
-    GameMode.themed ||
-    GameMode.mastermind ||
-    GameMode.duo ||
-    GameMode.liar ||
-    GameMode.blitz => 'daily_streak',
+    GameMode.duo => 'duo_streak',
+    GameMode.liar => 'liar_streak',
+    GameMode.blitz => 'blitz_streak',
+    GameMode.themed || GameMode.mastermind => 'daily_streak',
   };
   final a = achievementById(id);
   if (a == null) return 'flame';

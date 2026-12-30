@@ -75,8 +75,9 @@ class LetterKeyboard extends StatelessWidget {
 
   /// For the games with several boards: per letter, what each board says about
   /// it. A key with any of these is split into equal parts, one per board in
-  /// reading order (top left, top right, bottom left, bottom right), each in
-  /// that board's feedback colour, with no edge or gap between them.
+  /// reading order (top left, top right, bottom left, bottom right; two boards
+  /// have a half each, left and right), each in that board's feedback colour,
+  /// with no edge or gap between them.
   final Map<String, List<Mark?>> quadMarks;
   final void Function(String) onLetter;
   final VoidCallback onEnter;
@@ -623,8 +624,10 @@ class _QuadKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    // two boards have a half each, more a quarter
+    final parts = marks.length == 2 ? 2 : 4;
     final colors = [
-      for (var i = 0; i < 4; i++)
+      for (var i = 0; i < parts; i++)
         i < marks.length && marks[i] != null
             ? markColors(c, marks[i]!).$1
             : null,
@@ -634,9 +637,9 @@ class _QuadKey extends StatelessWidget {
     final shown = [for (final x in colors) x ?? base];
     final avg = Color.fromARGB(
       255,
-      shown.map((x) => (x.r * 255).round()).reduce((a, b) => a + b) ~/ 4,
-      shown.map((x) => (x.g * 255).round()).reduce((a, b) => a + b) ~/ 4,
-      shown.map((x) => (x.b * 255).round()).reduce((a, b) => a + b) ~/ 4,
+      shown.map((x) => (x.r * 255).round()).reduce((a, b) => a + b) ~/ parts,
+      shown.map((x) => (x.g * 255).round()).reduce((a, b) => a + b) ~/ parts,
+      shown.map((x) => (x.b * 255).round()).reduce((a, b) => a + b) ~/ parts,
     );
     // the letter has an outline of the opposite colour, so it reads over any of
     // the four parts, yellow and green included
@@ -673,8 +676,8 @@ class _QuadKey extends StatelessWidget {
                 ),
                 Center(child: _HaloText(label, ink, halo)),
                 if (isColourBlind(c))
-                  for (var i = 0; i < 4; i++)
-                    if (i < marks.length) ?_quarterMark(c, i),
+                  for (var i = 0; i < parts; i++)
+                    if (i < marks.length) ?_partMark(c, i),
               ],
             ),
           ),
@@ -683,13 +686,17 @@ class _QuadKey extends StatelessWidget {
     );
   }
 
-  /// The mark of the quarter of board [i] (a row of two over a row of two), in
-  /// the middle of its width and at the key's outer edge, clear of the letter.
-  Widget? _quarterMark(ColorScheme c, int i) {
+  /// The mark of the part of board [i] (a row of two over a row of two), in the
+  /// middle of its width and at the key's outer edge, clear of the letter. A
+  /// half has its mark at the foot, as a whole key does.
+  Widget? _partMark(ColorScheme c, int i) {
     final sign = TileMark.onPart(c, marks[i]);
     if (sign == null) return null;
     return Align(
-      alignment: Alignment(i.isEven ? -1 : 1, i < 2 ? -1 : 1),
+      alignment: Alignment(
+        i.isEven ? -1 : 1,
+        i < 2 && marks.length != 2 ? -1 : 1,
+      ),
       child: FractionallySizedBox(
         widthFactor: .5,
         child: Padding(
@@ -793,20 +800,27 @@ class _ChanceKey extends StatelessWidget {
   }
 }
 
-/// Paints [colors] (null = leave clear) as the four quarters of its box.
+/// Paints [colors] (null = leave clear) as the four quarters of its box, or as
+/// its two halves, side by side, when there are two.
 class QuadPainter extends CustomPainter {
   QuadPainter(this.colors);
   final List<Color?> colors;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width / 2, h = size.height / 2;
-    for (var i = 0; i < 4; i++) {
+    final halves = colors.length == 2;
+    final w = size.width / 2, h = halves ? size.height : size.height / 2;
+    for (var i = 0; i < colors.length; i++) {
       final color = colors[i];
       if (color == null) continue;
       final x = (i % 2) * w, y = (i ~/ 2) * h;
       canvas.drawRect(
-        Rect.fromLTWH(x, y, w + (i % 2 == 0 ? .5 : 0), h + (i < 2 ? .5 : 0)),
+        Rect.fromLTWH(
+          x,
+          y,
+          w + (i % 2 == 0 ? .5 : 0),
+          h + (i < 2 && !halves ? .5 : 0),
+        ),
         Paint()
           ..color = color
           ..isAntiAlias = false,

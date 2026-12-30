@@ -135,9 +135,7 @@ String backupToText(AppState state, {DateTime? now}) {
             'log': state.dailyLogOf(l),
             'best': state.dailyBestOf(l),
             // the daily quartet and relay race have a log and a streak of their own
-            for (final m in GameMode.values.where(
-              (m) => m != GameMode.classic && m.hasDaily,
-            ))
+            for (final m in GameMode.values.where((m) => m != GameMode.classic))
               m.name: {
                 'log': state.dailyLogOf(l, m),
                 'best': state.dailyBestOf(l, m),

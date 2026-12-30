@@ -34,6 +34,11 @@ String dailySettingsOf(GameMode m) {
       return tr.homeDailyTiles(equationDailyLength, equationDailyTries);
     case GameMode.lockdown:
       return tr.homeDailyHearts(dailyLength, lockdownTries, dailyHearts);
+    case GameMode.liar:
+      return tr.liarDaily(dailyLength);
+    case GameMode.blitz:
+      return tr.blitzDaily(dailyLength);
+    case GameMode.duo:
     case GameMode.quartet:
     case GameMode.relay:
       return tr.homeDailyShared(dailyLength, dailyTriesOf(m), dailyShare);
@@ -479,7 +484,7 @@ class DailyInfoSheet extends StatelessWidget {
           ),
           GroupedList(
             rows: [
-              for (final m in openedModes().where((m) => m.hasDaily))
+              for (final m in openedModes())
                 GroupRow(
                   key: ValueKey('daily-row-${m.name}'),
                   title: Text(m.label),

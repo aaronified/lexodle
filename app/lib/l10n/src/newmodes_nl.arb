@@ -37,7 +37,6 @@
   "achBlitzTimeDesc": "los een blitzwoord op in {time} of minder",
   "achBlitzCleanDesc": "{n, plural, =1{een run van 3 of meer woorden zonder missers} other{{n} runs van 3 of meer woorden zonder missers}}",
   "achBlitzWinStreakDesc": "{n, plural, =1{een run van 5 of meer woorden} other{{n} runs op rij van 5 of meer woorden}}",
-  "todayGuesses": "{n, plural, one{{n} poging} other{{n} pogingen}}",
   "liarDaily": "{n} letters · geen limiet",
   "blitzDaily": "{n} letters · één getelde run per dag",
   "liarIntro": "geen limiet op pogingen.",

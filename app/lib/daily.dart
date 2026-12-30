@@ -1,7 +1,9 @@
 import 'dart:math' show min;
 
+import 'blitz.dart' show nextInChain;
 import 'clock.dart';
 import 'equations.dart';
+import 'liar.dart' show liarTries;
 import 'logic.dart' show Mark, evaluate;
 import 'modes.dart';
 import 'retired_words.dart';
@@ -63,6 +65,11 @@ WordBank dailyBankOf(WordBank bank, GameMode? mode, String date) =>
         date.compareTo(dailyKnownFrom) >= 0
     ? bank.favouring(dailyKnownTimes)
     : bank;
+
+/// From this date a day on which every daily was solved counts duo, liar and
+/// blitz too. They have their dailies from the version that brought them; the
+/// days before keep what they were.
+const dailyAddedFrom = '2027-01-05';
 
 /// The tries of a blind daily.
 const blindDailyTries = 10;
@@ -274,7 +281,7 @@ List<int> _totals(List<int> weights) {
 /// The word a hash picks when each word has its weight: the first whose running
 /// total is above the hash taken modulo the whole. Whole numbers only, so every
 /// device picks the same.
-int _byWeight(List<int> totals, int hash) {
+int pickByWeight(List<int> totals, int hash) {
   final r = hash % totals.last;
   var lo = 0, hi = totals.length - 1;
   while (lo < hi) {
@@ -316,7 +323,7 @@ int dailyCurveIndex(
   final laterTotals = later == null
       ? null
       : _totalsOf('$key|from ${later.from}', later.weights);
-  int pick(String ds, int k) => _byWeight(
+  int pick(String ds, int k) => pickByWeight(
     laterTotals != null && ds.compareTo(later!.from) >= 0
         ? laterTotals
         : totals,
@@ -465,18 +472,70 @@ class Daily {
   }
 }
 
+/// The words of the daily blitz run of a date, one after the other for as long
+/// as the run lasts: drawn from the date and the language alone, each sharing a
+/// letter with the one before it, so the chain is the same for everyone,
+/// whatever they solve of it.
+class DailyBlitz {
+  DailyBlitz._(this.date, this._words, this._totals, this._code);
+  final String date;
+  final List<String> _words;
+  final List<int> _totals;
+  final String _code;
+
+  int get length => dailyLength;
+
+  /// The run of [bank]'s language on [date] (default today), or null when the
+  /// language has no words of the daily's length.
+  static DailyBlitz? of(WordBank bank, [String? date]) {
+    final all = bank.daily.answers(dailyLength);
+    if (all.length < 2) return null;
+    final code = bank.language.code;
+    return DailyBlitz._(
+      date ?? dailyDate(),
+      all,
+      _totalsOf(code, bank.daily.curveWeights(dailyLength)),
+      code,
+    );
+  }
+
+  /// The word after [before].
+  String next(List<String> before) => nextInChain(
+    _words,
+    before.isEmpty ? null : before.last,
+    before.toSet(),
+    (k) => pickByWeight(
+      _totals,
+      dailyHash('lexodle-daily-blitz|$_code|$date|${before.length}|$k'),
+    ),
+    skip: (w) => retiredAnswer(_code, w, date),
+  );
+
+  /// The first [count] words.
+  List<String> words(int count) {
+    final out = <String>[];
+    while (out.length < count) {
+      out.add(next(out));
+    }
+    return out;
+  }
+}
+
 /// The tries of a daily in [mode]: the fixed daily difficulty, with the extra
-/// tries the mode has (9 for a quartet, 10 for a relay race).
+/// tries the mode has (none count in liar, and a blitz gives them to each
+/// word; 7 for a duo, 9 for a quartet, 10 for a relay race).
 int dailyTriesOf(GameMode mode) => switch (mode) {
   GameMode.mastermind => mastermindDailyTries,
   GameMode.blind => blindDailyTries,
   GameMode.equations => equationDailyTries,
+  GameMode.liar => liarTries,
+  GameMode.blitz => blitzMisses,
   _ => triesFor(mode, dailyTries),
 };
 
-/// Today's (or [date]'s) daily quartet or relay race: four words, drawn from
+/// Today's (or [date]'s) daily duo, quartet or relay race: two or four words, drawn from
 /// the date, the language and the mode alone, so that every device with the same
-/// word list gets the same four. They are five letters long, among the
+/// word list gets the same ones. They are five letters long, among the
 /// [dailyAnswers] most common words, and share no letter, in the order they are
 /// played.
 class DailyMulti {
@@ -512,7 +571,7 @@ class DailyMulti {
         : null;
     String word(int k, int j, int t) {
       final h = dailyHash('lexodle-daily|$code|$d|${mode.name}|$k|$j|$t');
-      return pool[totals == null ? h % pool.length : _byWeight(totals, h)];
+      return pool[totals == null ? h % pool.length : pickByWeight(totals, h)];
     }
 
     // from dailyShareFrom a word that shares a letter is kept with the chance

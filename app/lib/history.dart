@@ -1,3 +1,4 @@
+import 'blitz.dart';
 import 'logic.dart';
 import 'modes.dart';
 
@@ -488,7 +489,8 @@ class GuessRow {
     final k = j['k'];
     return GuessRow(
       game: _int(j['g'], 0, _big),
-      n: _int(j['n'], 0, 40),
+      // (liar and blitz have no limit on guesses)
+      n: _int(j['n'], 0, 20000),
       word: word,
       skill: _num(j['s'], 0, 100),
       luck: _num(j['l'], -100, 100),
@@ -699,6 +701,23 @@ class History {
       ? blitzSolvedWords(g.answers, [for (final r in guessesOf(g.id)) r.word])
       : g.answers;
 
+  /// What the blitz run [g] came to; null for a game of another mode.
+  BlitzTally? blitzRunOf(GameRow g) {
+    if (g.mode != GameMode.blitz) return null;
+    final rows = guessesOf(g.id);
+    return blitzTally(
+      g.answers,
+      [for (final r in rows) r.word],
+      [for (final r in rows) r.ms],
+    );
+  }
+
+  /// The words the blitz daily of [date] solved in [lang], when it was played.
+  int? blitzSolvedOn(String date, String lang) {
+    final g = dailyRow(date, lang, GameMode.blitz);
+    return g == null ? null : blitzRunOf(g)?.solved;
+  }
+
   /// The most words a scored blitz run has solved in [lang] at [length] (0
   /// when there is none).
   int blitzBest(String lang, int length) {
@@ -706,7 +725,7 @@ class History {
     for (final g in games) {
       if (g.mode != GameMode.blitz || g.unscored) continue;
       if (g.lang != lang || g.length != length) continue;
-      final n = foundAnswers(g).length;
+      final n = blitzRunOf(g)!.solved;
       if (n > best) best = n;
     }
     return best;

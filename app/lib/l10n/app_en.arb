@@ -1271,6 +1271,152 @@
       }
     }
   },
+  "blitzTitle": "{length} letters · {seconds} s",
+  "@blitzTitle": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzClockStarts": "the clock starts with your first letter",
+  "blitzWordNumber": "word {n}",
+  "@blitzWordNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzSolvedNext": "{word} solved · next word",
+  "@blitzSolvedNext": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzWasNext": "it was {word} · next word",
+  "@blitzWasNext": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzNothingNew": "nothing new · no time added",
+  "blitzPrevious": "previous word, shares a letter: {word}",
+  "@blitzPrevious": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzFirst": "first word of the chain",
+  "blitzRate": "new clue +{clue} s · solve +{solve} s",
+  "@blitzRate": {
+    "placeholders": {
+      "clue": {
+        "type": "int"
+      },
+      "solve": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzGain": "+{n} s",
+  "@blitzGain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzPaused": "paused",
+  "blitzPausedLine": "the clock is stopped",
+  "blitzResume": "tap to resume",
+  "blitzTimeUp": "time’s up",
+  "blitzNewBest": "a new best.",
+  "blitzWellRun": "well run.",
+  "blitzStatSolved": "solved",
+  "blitzStatPlayed": "words",
+  "blitzStatBest": "best",
+  "blitzWordIn": "in {n}",
+  "@blitzWordIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzRuleStart": "you start with",
+  "blitzRuleClue": "a new clue adds",
+  "blitzRuleSolve": "a solved word adds",
+  "blitzRuleLess": "{less} less per solved word, down to {least} s",
+  "@blitzRuleLess": {
+    "placeholders": {
+      "less": {
+        "type": "int"
+      },
+      "least": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzRuleSeconds": "{n} s",
+  "@blitzRuleSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzScore": "the score is the words you solve.",
+  "blitzHelpMiss": "a word has six guesses. miss it and the next one comes, with no time added.",
+  "blitzHelpChain": "each word shares a letter with the one before it.",
+  "blitzHelpLess": "each solved word makes the next gains smaller.",
+  "blitzHelpPause": "leave the app and the clock stops.",
+  "blitzCropTime": "new clue: more time",
+  "blitzLessonStart": "type a word. the clock starts with your first letter. in this lesson it never runs out.",
+  "blitzLessonNew": "that showed something new: {n} seconds more.",
+  "@blitzLessonNew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzLessonNothing": "nothing new in that one, so no time. try letters you have not used.",
+  "blitzLessonSolved": "solved: {n} seconds more. the next word shares a letter with {word}.",
+  "@blitzLessonSolved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzLessonMissed": "six guesses, so the next word comes, with no time added. it shares a letter with {word}.",
+  "@blitzLessonMissed": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzLessonDone": "that is blitz: solve as many words as you can before the clock runs out.",
+  "blitzGuideTime": "time",
+  "blitzGuideNew": "a guess with nothing new adds nothing: do not use a grey letter again.",
+  "blitzGuideQuick": "a quick guess with new letters beats a long think.",
+  "blitzGuideEarly": "the first words add the most time.",
+  "blitzGuideChain": "the chain",
+  "blitzGuideShares": "start with letters of the word before: at least one is in the new word.",
   "duoName": "duo",
   "duoSub": "two at once",
   "duoIdea": "two words at once.",
@@ -1284,6 +1430,18 @@
     }
   },
   "duoExtra": "+1 try, ",
+  "duoHelpKeys": "every key is split in two: the left half is board 1, the right half board 2.",
+  "duoCropSplit": "one key, two boards",
+  "duoLessonStart": "two boards. one guess goes to both.",
+  "duoLessonKeys": "each key is split: the left half is board 1, the right half board 2.",
+  "duoLessonLater": "solve a board and it locks.",
+  "duoLessonLocked": "that board is locked. your guesses now go to the other one.",
+  "duoLessonDone": "both solved. that is duo.",
+  "duoGuideBoth": "one guess, two boards",
+  "duoGuideFirst": "spend the first guesses on letters new to both boards.",
+  "duoGuideKeys": "a key grey on one half can still be right on the other.",
+  "duoGuideClear": "solve the clearer board first: its letters may help the other.",
+  "duoGuideTries": "you have one try more than in classic: a repeat wastes it.",
   "endPraiseOne": "first try. remarkable.",
   "endPraiseTwo": "two tries. brilliant.",
   "endPraiseThree": "three tries. lovely work.",
@@ -6948,6 +7106,77 @@
   "liarSub": "one colour lies per row · no limit",
   "liarIdea": "the colours can lie.",
   "liarRule": "in every row but the winning one, exactly one tile shows a false colour. no limit on guesses.",
+  "liarHint": "one tile in each row lies. tap it to mark it; tap again to change the colour you think is true.",
+  "liarStatus": "{guesses} · no limit",
+  "@liarStatus": {
+    "placeholders": {
+      "guesses": {
+        "type": "String"
+      }
+    }
+  },
+  "liarCaught": "{caught} of {told} lies caught",
+  "@liarCaught": {
+    "placeholders": {
+      "caught": {
+        "type": "int"
+      },
+      "told": {
+        "type": "int"
+      }
+    }
+  },
+  "liarSpokenMark": "marked as the lie: {letter}, {colour}",
+  "@liarSpokenMark": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "liarSpokenLie": "{letter} lied: it was {colour}",
+  "@liarSpokenLie": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "liarSpokenAction": "mark letter {n}, {letter}",
+  "@liarSpokenAction": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, and once more to take it off.",
+  "liarHelpSame": "the same guess always tells the same lie.",
+  "liarHelpKeys": "the keys take their colours only from the rows you marked.",
+  "liarCropLie": "marked: it said grey",
+  "liarLessonStart": "type a word. one tile of its row will lie.",
+  "liarLessonTap": "one of these colours is false. tap the tile you doubt.",
+  "liarLessonRight": "yes, that tile lied. it shows its true colour now, and the corner shows what it said.",
+  "liarLessonColour": "that is the tile. tap it again for the other colour.",
+  "liarLessonWrong": "not that tile. in a game nobody tells you: you compare the rows.",
+  "liarLessonCompare": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
+  "liarLessonDone": "solved. the winning row never lies, and every lie shows now.",
+  "liarGuideSpot": "spotting the lie",
+  "liarGuideOne": "one tile in each row lies: never none, never two.",
+  "liarGuideAgain": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
+  "liarGuideOther": "find the lie of a row and every other tile in it is true.",
+  "liarGuideMark": "marking it",
+  "liarGuideProof": "mark a tile once you can prove it: the keys then take their colours from that row.",
+  "liarGuideBlank": "a key stays blank when two marked rows disagree. one of your marks is wrong.",
   "achModeWinsName": "{mode} wins",
   "@achModeWinsName": {
     "placeholders": {
@@ -7206,14 +7435,6 @@
   },
   "achBlitzWinStreakDesc": "{n, plural, =1{a run of 5 or more words} other{{n} runs of 5 or more words in a row}}",
   "@achBlitzWinStreakDesc": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "todayGuesses": "{n, plural, one{{n} guess} other{{n} guesses}}",
-  "@todayGuesses": {
     "placeholders": {
       "n": {
         "type": "int"

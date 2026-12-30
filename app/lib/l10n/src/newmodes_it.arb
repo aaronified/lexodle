@@ -37,7 +37,6 @@
   "achBlitzTimeDesc": "risolvi una parola di blitz in {time} o meno",
   "achBlitzCleanDesc": "{n, plural, =1{una corsa di almeno 3 parole senza mancarne} other{{n} corse di almeno 3 parole senza mancarne}}",
   "achBlitzWinStreakDesc": "{n, plural, =1{una corsa di almeno 5 parole} other{{n} corse di fila di almeno 5 parole}}",
-  "todayGuesses": "{n, plural, one{{n} tentativo} other{{n} tentativi}}",
   "liarDaily": "{n} lettere · senza limite",
   "blitzDaily": "{n} lettere · una corsa valida al giorno",
   "liarIntro": "tentativi illimitati.",

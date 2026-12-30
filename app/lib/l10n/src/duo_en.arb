@@ -11,5 +11,17 @@
       }
     }
   },
-  "duoExtra": "+1 try, "
+  "duoExtra": "+1 try, ",
+  "duoHelpKeys": "every key is split in two: the left half is board 1, the right half board 2.",
+  "duoCropSplit": "one key, two boards",
+  "duoLessonStart": "two boards. one guess goes to both.",
+  "duoLessonKeys": "each key is split: the left half is board 1, the right half board 2.",
+  "duoLessonLater": "solve a board and it locks.",
+  "duoLessonLocked": "that board is locked. your guesses now go to the other one.",
+  "duoLessonDone": "both solved. that is duo.",
+  "duoGuideBoth": "one guess, two boards",
+  "duoGuideFirst": "spend the first guesses on letters new to both boards.",
+  "duoGuideKeys": "a key grey on one half can still be right on the other.",
+  "duoGuideClear": "solve the clearer board first: its letters may help the other.",
+  "duoGuideTries": "you have one try more than in classic: a repeat wastes it."
 }

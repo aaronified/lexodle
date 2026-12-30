@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 import 'daily.dart' show mastermindDailyTries;
 import 'equations.dart' show equationsAllowZero;
 import 'hearts.dart';
-import 'blitz_page.dart' show blitzHelp;
-import 'duo_page.dart' show duoHelp;
 import 'game_header.dart';
-import 'liar_page.dart' show liarHelp;
+import 'liar_mark.dart';
 import 'logic.dart';
 import 'modes.dart';
 import 'ui.dart';
@@ -65,9 +63,24 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       tr.helpMasterLeft,
       tr.helpMasterLimit(mastermindDailyTries),
     ], 'reply'),
-    GameMode.duo => duoHelp(),
-    GameMode.liar => liarHelp(),
-    GameMode.blitz => blitzHelp(),
+    GameMode.duo => rule([
+      tr.duoRule,
+      tr.duoHelpKeys,
+      tr.helpQuartetHint,
+    ], 'halves'),
+    GameMode.liar => rule([
+      tr.liarRule,
+      tr.liarHelpMark,
+      tr.liarHelpSame,
+      tr.liarHelpKeys,
+    ], 'lie'),
+    GameMode.blitz => rule([
+      tr.blitzRule,
+      tr.blitzHelpLess,
+      tr.blitzHelpMiss,
+      tr.blitzHelpChain,
+      tr.blitzHelpPause,
+    ], 'time'),
     GameMode.themed => rule([
       tr.helpPlacesWords,
       tr.helpPlacesOnly,
@@ -99,7 +112,11 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
     HelpSection(tr.helpHeadSpaces, [tr.helpSpacesBlank], crop: 'blank'),
     HelpSection(tr.helpHeadLocks, [
       tr.helpLocksTile,
-      if (blind) tr.helpLocksCounts else tr.helpLocksGuesses,
+      // (a green of liar may be the lie: its guesses lock nothing)
+      if (blind)
+        tr.helpLocksCounts
+      else if (mode != GameMode.liar)
+        tr.helpLocksGuesses,
       if (mode == GameMode.relay) tr.helpLocksRelay,
     ], crop: blind ? 'locks-blind' : 'locks'),
     HelpSection(tr.helpHeadErase, [
@@ -283,6 +300,39 @@ class HelpCrop extends StatelessWidget {
           _row([_tile('e', mark: a), _tile('e')]),
           const SizedBox(width: 12),
           _label(context, tr.helpCropSplit),
+        ]);
+      case 'halves':
+        return _frame(context, [
+          // one key, cut in two: what each board says about the letter
+          _row([_tile('e', mark: g), _tile('e', mark: y)]),
+          const SizedBox(width: 12),
+          _label(context, tr.duoCropSplit),
+        ]);
+      case 'lie':
+        return _frame(context, [
+          // a tile marked as the lie, with what it said in its corner
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _word('cra', [a, y, g]),
+              const SizedBox(width: 6),
+              LiarMark(
+                said: a,
+                size: 28,
+                child: _tile('n', mark: y),
+              ),
+              const SizedBox(width: 6),
+              _tile('e', mark: a),
+            ],
+          ),
+          const SizedBox(width: 12),
+          _label(context, tr.liarCropLie),
+        ]);
+      case 'time':
+        return _frame(context, [
+          _word('crane', [a, y, g, a, a]),
+          const SizedBox(width: 12),
+          _label(context, tr.blitzCropTime),
         ]);
       case 'relay':
         return _frame(context, [

@@ -4,5 +4,17 @@
   "duoIdea": "to ord på én gang.",
   "duoRule": "hvert gæt går til begge brætter. du får ét forsøg mere end i klassisk. et løst bræt låses.",
   "duoShort": "to på én gang · +{n, plural, one{{n} forsøg} other{{n} forsøg}}",
-  "duoExtra": "+1 forsøg, "
+  "duoExtra": "+1 forsøg, ",
+  "duoHelpKeys": "hver tast er delt i to: venstre halvdel er bræt 1, højre halvdel bræt 2.",
+  "duoCropSplit": "én tast, to brætter",
+  "duoLessonStart": "to brætter. ét gæt går til begge.",
+  "duoLessonKeys": "hver tast er delt: venstre halvdel er bræt 1, højre halvdel bræt 2.",
+  "duoLessonLater": "løs et bræt, så låses det.",
+  "duoLessonLocked": "det bræt er låst. dine gæt går nu til det andet.",
+  "duoLessonDone": "begge løst. det er duo.",
+  "duoGuideBoth": "ét gæt, to brætter",
+  "duoGuideFirst": "brug de første gæt på bogstaver, der er nye for begge brætter.",
+  "duoGuideKeys": "en tast, der er grå på den ene halvdel, kan stadig være rigtig på den anden.",
+  "duoGuideClear": "løs det klareste bræt først: dets bogstaver kan hjælpe på det andet.",
+  "duoGuideTries": "du har ét forsøg mere end i klassisk: en gentagelse spilder det."
 }

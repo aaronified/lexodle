@@ -248,13 +248,15 @@ class TimerPill extends StatelessWidget {
   const TimerPill(
     this.timer, {
     this.limit,
+    this.warn = const Duration(seconds: 10),
     super.key = const ValueKey('timer-pill'),
   });
   final GameTimer timer;
 
-  /// With a limit the pill shows the time left, in red for the last ten
-  /// seconds, instead of the time played.
+  /// With a limit the pill shows the time left, in red once no more than
+  /// [warn] is, instead of the time played.
   final Duration? limit;
+  final Duration warn;
 
   @override
   Widget build(BuildContext context) {
@@ -296,7 +298,7 @@ class TimerPill extends StatelessWidget {
                         fontFamily: steadyFamily(context),
                         fontSize: 13,
                         height: 1,
-                        color: left != null && left <= 10000
+                        color: left != null && left <= warn.inMilliseconds
                             ? heartColor(c)
                             : c.onSurfaceVariant,
                       ),

@@ -163,6 +163,12 @@ Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
             replay: back ? day.replay : const [],
           );
   }
+  if (dailyMode == GameMode.liar) {
+    return liarDailyPage(bank, day) ?? const HomeSwitch();
+  }
+  if (dailyMode == GameMode.blitz) {
+    return blitzDailyPage(bank, day) ?? const HomeSwitch();
+  }
   // (the equations of the day's own pool, not of today's)
   if (dailyMode == GameMode.equations) {
     bank = Equations.bankFor(bank, day?.date);
@@ -225,13 +231,11 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       // the mode in view (the free play one) is only the default
       final arg = settings.arguments;
       final day = arg is DailyDay ? arg : null;
-      final asked = day != null
+      final dailyMode = day != null
           ? day.mode
           : arg is GameMode
           ? arg
           : appState.mode;
-      // a mode with no daily opens the classic one
-      final dailyMode = asked.hasDaily ? asked : GameMode.classic;
       return page(
         BankGate(
           places: dailyMode == GameMode.themed,
@@ -669,6 +673,7 @@ class _PuzzleGateState extends State<PuzzleGate> {
               practice: linkKey == null,
               linkKey: linkKey,
               replay: p.guesses,
+              draw: p.draw,
             )
           : p.mode.multi
           ? MultiGamePage(

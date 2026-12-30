@@ -2,7 +2,19 @@
   "duoName": "duo",
   "duoSub": "to på én gang",
   "duoIdea": "to ord på én gang.",
-  "duoRule": "hvert gjett går til begge brettene. du får ett forsøk mer enn i klassisk. et løst brett låses.",
+  "duoRule": "hvert forsøk går til begge brettene. du får ett forsøk mer enn i klassisk. et løst brett låses.",
   "duoShort": "to på én gang · +{n, plural, one{{n} forsøk} other{{n} forsøk}}",
-  "duoExtra": "+1 forsøk, "
+  "duoExtra": "+1 forsøk, ",
+  "duoHelpKeys": "hver tast er delt i to: venstre halvdel er brett 1, høyre halvdel brett 2.",
+  "duoCropSplit": "én tast, to brett",
+  "duoLessonStart": "to brett. ett forsøk går til begge.",
+  "duoLessonKeys": "hver tast er delt: venstre halvdel er brett 1, høyre halvdel brett 2.",
+  "duoLessonLater": "løs et brett, så låses det.",
+  "duoLessonLocked": "det brettet er låst. forsøkene dine går nå til det andre.",
+  "duoLessonDone": "begge løst. det er duo.",
+  "duoGuideBoth": "ett forsøk, to brett",
+  "duoGuideFirst": "bruk de første forsøkene på bokstaver som er nye for begge brettene.",
+  "duoGuideKeys": "en tast som er grå på den ene halvdelen, kan likevel være rett på den andre.",
+  "duoGuideClear": "løs det klareste brettet først: bokstavene derfra kan hjelpe på det andre.",
+  "duoGuideTries": "du har ett forsøk mer enn i klassisk: en gjentakelse kaster det bort."
 }

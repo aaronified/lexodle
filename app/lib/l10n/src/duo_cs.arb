@@ -2,7 +2,19 @@
   "duoName": "duo",
   "duoSub": "dvě najednou",
   "duoIdea": "dvě slova najednou.",
-  "duoRule": "každý pokus jde na obě desky. máš o pokus víc než v klasické hře. vyřešená deska se zamkne.",
+  "duoRule": "každý pokus jde do obou mřížek. máš o pokus víc než v klasické hře. vyřešená mřížka se zamkne.",
   "duoShort": "dvě najednou · +{n, plural, one{{n} pokus} few{{n} pokusy} other{{n} pokusů}}",
-  "duoExtra": "+1 pokus, "
+  "duoExtra": "+1 pokus, ",
+  "duoHelpKeys": "každá klávesa je rozdělená na dvě: levá půlka je mřížka 1, pravá půlka mřížka 2.",
+  "duoCropSplit": "jedna klávesa, dvě mřížky",
+  "duoLessonStart": "dvě mřížky. jeden pokus jde do obou.",
+  "duoLessonKeys": "každá klávesa je rozdělená: levá půlka je mřížka 1, pravá půlka mřížka 2.",
+  "duoLessonLater": "vyřešená mřížka se zamkne.",
+  "duoLessonLocked": "ta mřížka je zamčená. tvé pokusy teď jdou do té druhé.",
+  "duoLessonDone": "obě vyřešené. to je duo.",
+  "duoGuideBoth": "jeden pokus, dvě mřížky",
+  "duoGuideFirst": "první pokusy věnuj písmenům, která jsou nová pro obě mřížky.",
+  "duoGuideKeys": "klávesa, která je na jedné půlce šedá, může být na druhé pořád správná.",
+  "duoGuideClear": "nejdřív vyřeš jasnější mřížku: její písmena můžou pomoct v té druhé.",
+  "duoGuideTries": "máš o pokus víc než v klasice: opakováním ho promarníš."
 }

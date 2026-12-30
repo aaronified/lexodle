@@ -12,7 +12,9 @@ import 'ui_kit.dart';
 /// The modes, in the order of a swipe (themed last).
 List<GameMode> get _modes => [
   for (final m in GameMode.loopFor('en'))
-    if (!m.added) m,
+    // (the rows of liar and blitz stay whole: there are few, and they are
+    // tapped or gone in a moment)
+    if (m.scored) m,
 ];
 
 /// What the squish row of the settings says: off, all modes, up to two named,

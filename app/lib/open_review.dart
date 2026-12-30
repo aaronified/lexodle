@@ -8,7 +8,7 @@ import 'history.dart';
 import 'l10n/tr.dart';
 import 'main.dart';
 import 'blitz_page.dart' show blitzHistoryPage;
-import 'liar_page.dart' show liarHistoryPage;
+import 'liar_page.dart';
 import 'modes.dart';
 import 'motion.dart';
 import 'replay.dart';
@@ -35,7 +35,15 @@ Future<String?> openGameReview(
       await navigator.push<void>(
         AppPageRoute<void>(
           builder: (_) => g.mode == GameMode.liar
-              ? liarHistoryPage(bank, history, g)
+              ? LiarPage(
+                  bank: bank.withWord(g.answers.single),
+                  date: g.daily,
+                  answer: g.answers.single,
+                  practice: true,
+                  past: g.past,
+                  replay: [for (final r in history.guessesOf(g.id)) r.word],
+                  played: g,
+                )
               : blitzHistoryPage(bank, history, g),
         ),
       );

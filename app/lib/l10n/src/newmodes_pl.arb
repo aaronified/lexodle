@@ -37,7 +37,6 @@
   "achBlitzTimeDesc": "rozwiąż słowo blitzu w {time} lub szybciej",
   "achBlitzCleanDesc": "{n, plural, =1{bieg z co najmniej 3 słowami bez pudła} other{biegi z co najmniej 3 słowami bez pudła: {n}}}",
   "achBlitzWinStreakDesc": "{n, plural, =1{bieg z co najmniej 5 słowami} other{biegi z rzędu z co najmniej 5 słowami: {n}}}",
-  "todayGuesses": "{n, plural, one{próby: {n}} other{próby: {n}}}",
   "liarDaily": "{n} liter · bez limitu",
   "blitzDaily": "{n} liter · jeden punktowany bieg dziennie",
   "liarIntro": "prób bez limitu.",

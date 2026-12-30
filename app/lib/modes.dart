@@ -76,11 +76,11 @@ enum GameMode {
       if (m != themed || lang == 'en') m,
   ];
 
-  /// The modes added with no daily, no learn achievements and no solver.
+  /// The modes with no learn achievements and no solver.
   bool get added => this == duo || this == liar || this == blitz;
 
-  /// Whether the mode has a daily: every mode but duo, liar and blitz.
-  bool get hasDaily => !added;
+  /// Whether the mode has a daily: every mode has one.
+  bool get hasDaily => true;
 
   /// Whether a guess has skill and luck: the colours of a liar row may be
   /// false, and a blitz run is scored by the words it solves.
@@ -379,14 +379,14 @@ class MultiGame {
       )
       .length;
 
-  /// Won with one guess for each of the later three words: in a quartet, the
+  /// Won with one guess for each of the later words: in a duo or a quartet, the
   /// first word solved and then the other boards on the next guesses, one a
   /// guess; in a relay race, every word after the first solved by a single
   /// guess of its own, or by none (a free ride). The skilled cousin of one
   /// guess for every word, which is luck.
   bool get lateSingles {
     if (!won || boards.length < 2) return false;
-    if (mode == GameMode.quartet) {
+    if (mode != GameMode.relay) {
       final s = [for (final b in boards) b.solvedAt!]..sort();
       for (var i = 1; i < s.length; i++) {
         if (s[i] != s[0] + i) return false;

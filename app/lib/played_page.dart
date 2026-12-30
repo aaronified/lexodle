@@ -53,8 +53,10 @@ Widget? playedGamePage(
     if (g.mode == GameMode.liar) {
       return LiarPage(
         bank: bank,
+        date: g.daily,
         answer: answers.single,
         practice: true,
+        past: g.past,
         linkKey: linkKey,
         replay: words,
         played: g,
