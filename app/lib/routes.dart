@@ -135,6 +135,8 @@ Widget freePage(WordBank bank, GameMode mode) => switch (mode) {
 /// day [day] names (played as practice, as an ordinary game after its day, or
 /// played back from the history).
 Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
+  // (the words of the day's own pool, not of today's)
+  bank = bank.on(day?.date ?? dailyDate());
   // a day whose save is gone is played back from the history
   final back = day != null && day.replay.isNotEmpty && day.answers.isNotEmpty;
   if (dailyMode.multi) {
@@ -570,10 +572,12 @@ class _BankGateState extends State<BankGate> {
             final bank = snap.data;
             return bank == null
                 ? _waiting(tr.gameLoading)
-                // (a page held across [dailyEquationZeroFrom] gets the pool of
-                // the new day)
+                // (a page held across [dailyEquationZeroFrom] or
+                // [dailyPlainFrom] gets the pool of the new day)
                 : widget.builder(
-                    widget.equations ? Equations.bankFor(bank) : bank,
+                    widget.equations
+                        ? Equations.bankFor(bank)
+                        : bank.on(dailyDate()),
                   );
           },
         );
