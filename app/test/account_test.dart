@@ -117,7 +117,7 @@ void main() {
     tester,
   ) async {
     await show(tester);
-    expect(find.textContaining('nothing is sold or shared'), findsOneWidget);
+    expect(find.textContaining('friends and leaderboards show how you did'), findsOneWidget);
     await tap(tester, button);
     expect(button, findsNothing);
     expect(tester.widget<Text>(status).data, 'synced · just now');

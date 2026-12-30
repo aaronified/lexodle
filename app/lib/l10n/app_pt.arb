@@ -2547,7 +2547,7 @@
   "sharedTextRisk": "risco",
   "sharedMapOf": "mapa: {name}",
   "syncGoogle": "Fazer login com o Google",
-  "syncPrivacy": "seus jogos ficam no servidor do lexodle. seu e-mail não é guardado, e nada é vendido nem compartilhado.",
+  "syncPrivacy": "seus jogos ficam no servidor do lexodle. seu e-mail não é guardado e nada é vendido. amigos e rankings mostram como você foi.",
   "syncAgain": "entre de novo para sincronizar. seus jogos estão seguros neste aparelho.",
   "syncFailed": "não deu para entrar. tente de novo",
   "syncSyncing": "sincronizando…",

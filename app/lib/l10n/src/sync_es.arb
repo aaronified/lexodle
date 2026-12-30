@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Iniciar sesión con Google",
-  "syncPrivacy": "tus partidas se guardan en el servidor de lexodle. tu correo no se guarda, y nada se vende ni se comparte.",
+  "syncPrivacy": "tus partidas se guardan en el servidor de lexodle. tu correo no se guarda y nada se vende. los amigos y las clasificaciones muestran cómo te fue.",
   "syncAgain": "inicia sesión de nuevo para sincronizar. tus partidas están a salvo en este dispositivo.",
   "syncFailed": "no se pudo iniciar sesión. reintenta",
   "syncSyncing": "sincronizando…",
