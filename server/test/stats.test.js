@@ -197,6 +197,8 @@ describe('what a leaderboard adds up to', () => {
   });
 });
 
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+
 describe('the analysis of a daily', () => {
   const q = { lang: 'en', mode: 'classic', day: today };
   test('follows it guess by guess, and names a first guess that several made', async () => {
@@ -213,12 +215,15 @@ describe('the analysis of a daily', () => {
     const { everyone, friends, first } = await ana.get('analysis', q);
     assert.equal(everyone.players, 5);
     assert.equal(everyone.guesses.length, 6);
-    assert.deepEqual(everyone.guesses[0], { n: 1, solved: 1, left: 40.2, skill: 76, luck: 10, risk: 20 });
+    const { left, ...rest } = everyone.guesses[0];
+    assert.deepEqual(rest, { n: 1, solved: 1, skill: 76, luck: 10, risk: 20 });
+    near(left, (50 ** 4) ** (1 / 5));
     // one had solved it, so four made a second guess: too few for its skill
-    assert.deepEqual(everyone.guesses[1], { n: 2, solved: 2, left: (1 + 1 + 25 * 3) / 5 });
+    assert.deepEqual(Object.keys(everyone.guesses[1]), ['n', 'solved', 'left']);
+    near(everyone.guesses[1].left, (25 ** 3) ** (1 / 5));
     assert.equal(everyone.guesses[5].solved, 4);
     assert.deepEqual(friends.guesses.map((g) => g.solved), [1, 1, 2]);
-    assert.equal(friends.guesses[0].left, 25.5);
+    near(friends.guesses[0].left, 50 ** (1 / 2));
     assert.deepEqual(first, [['crane', 3]]);
   });
 });

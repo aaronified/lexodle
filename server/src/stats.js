@@ -178,7 +178,8 @@ const averages = (group) =>
 async function analysis({ account, body, env, refuse }) {
   const { lang, mode, day } = daily(body, refuse);
   const key = [account, lang, mode, day];
-  // (who had solved it has one word left, and makes no more guesses)
+  // (who had solved it has one word left, and makes no more guesses; the words
+  // left are averaged as times fewer, or one with thousands would drown the rest)
   const steps = (who) => `
     WITH RECURSIVE k (n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM k WHERE n < ${STATS.guesses - 1}),
     d AS (SELECT t.account, t.won, t.guesses, json_array_length(t.guesses) AS made FROM dailies t
@@ -186,7 +187,7 @@ async function analysis({ account, body, env, refuse }) {
           WHERE t.lang = ?2 AND t.mode = ?3 AND t.day = ?4 ${who})
     SELECT k.n + 1 AS n, count(*) AS players, sum(d.made > k.n) AS guessed,
       sum(d.won AND d.made <= k.n + 1) AS solved,
-      avg(iif(d.made > k.n, ifnull(nullif(d.guesses ->> ('$[' || k.n || '][1]'), 0), 1), iif(d.won, 1, NULL))) AS left,
+      exp(avg(ln(iif(d.made > k.n, max(ifnull(d.guesses ->> ('$[' || k.n || '][1]'), 1), 1), iif(d.won, 1, NULL))))) AS left,
       avg(d.guesses ->> ('$[' || k.n || '][2]')) AS skill,
       avg(d.guesses ->> ('$[' || k.n || '][3]')) AS luck,
       avg(d.guesses ->> ('$[' || k.n || '][4]')) AS risk
