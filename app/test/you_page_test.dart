@@ -136,7 +136,13 @@ void main() {
   testWidgets('game 3 adds achievements', (t) => gated(t, 3, {'achievements'}));
   testWidgets(
     'game 5 sees everything',
-    (t) => gated(t, 5, {'achievements', 'history', 'friends'}),
+    (t) => gated(t, 5, {
+      'achievements',
+      'history',
+      'versus',
+      'leaderboard',
+      'friends',
+    }),
   );
 
   testWidgets('language is always there, the settings rows are gone', (
