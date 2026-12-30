@@ -5162,7 +5162,7 @@ class AppState extends ChangeNotifier {
           '${unscored ? ', not scored' : ''}',
     );
     final row = history.add(
-      at: (now ?? DateTime.now()).toUtc().millisecondsSinceEpoch,
+      at: (now ?? dailyClock()).toUtc().millisecondsSinceEpoch,
       lang: lang,
       mode: mode,
       length: length,
