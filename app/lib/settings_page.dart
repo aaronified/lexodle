@@ -822,6 +822,7 @@ class _BackupSectionState extends State<_BackupSection> {
       lex: b.lex,
       linkGames: b.linkGames,
     );
+    appSync.backupRestored();
     setState(() {
       _pending = null;
       _error = false;

@@ -34,7 +34,9 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/analysis.dart`, `period_chart.dart` | Adding games up, overall and by week and month, the expected guesses, and the line chart |
 | `app/lib/playstyle.dart`, `style_chip.dart` | The six playstyles and how a player is placed in one |
 | `app/lib/store.dart`, `backup.dart` | Settings, the per-language state, the achievement definitions; the backup file |
-| `app/lib/merge.dart` | The rules for joining what two devices of one player hold, for sync: one fixed ID per finished game, and the joined history, dailies, counts and lex. Nothing calls it yet |
+| `app/lib/merge.dart` | The rules for joining what two devices of one player hold, for sync: one fixed ID per finished game, and the joined history, dailies, counts and lex |
+| `app/lib/sync.dart`, `app/web/server.json` | Sync for players who sign in: when games and progress are sent and fetched, and the page on the site that says where the server is |
+| `server/` | The server for accounts and sync, a Cloudflare Worker with a D1 database, and its own README |
 | `app/lib/achievements_page.dart`, `language_picker.dart` | The achievements page and the flag picker |
 | `app/assets/words/` | Generated word lists, one file per language |
 | `app/lib/wiktionary.dart`, `wikt/` | The Wiktionary client, the editions table (one parser per language edition) and the audio links; `word_cache.dart` keeps the entries found on the device for 7 days |

@@ -328,6 +328,16 @@ void main() {
     });
   });
 
+  test('lex: joined before, what was spent since stays spent', () {
+    final a = AppState(), b = AppState();
+    a.lex.balance = 75; // (both had 100: 25 were spent here)
+    b.lex.balance = 110;
+    final m = mergeBackups(held(a), held(b), lexBase: 100);
+    expect(m.lex!.balance, 85);
+    a.lex.balance = 250;
+    expect(mergeBackups(held(a), held(b), lexBase: 0).lex!.balance, 250);
+  });
+
   test('lex: the larger balance is kept, and nothing is paid twice', () {
     final a = AppState(), b = AppState();
     a.lex = Lex.fromJson({

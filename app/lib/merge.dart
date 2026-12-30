@@ -32,10 +32,12 @@ String gameKey(GameRow g) =>
 /// - Counts and achievements never go down. They are the higher of the two:
 ///   what the joined games add up to is for [AppState.rebuildAchievements] to
 ///   work out once the result is restored.
-/// - The larger lex balance is kept, not the sum of both.
+/// - The larger lex balance is kept, not the sum of both. Once the two have been
+///   joined before, [lexBase] is the balance they had then, and what [here] has
+///   gained or spent since goes on top of the balance [there].
 /// - The settings and the saved words are not synced: they stay as they are
 ///   here.
-Backup mergeBackups(Backup here, Backup there) {
+Backup mergeBackups(Backup here, Backup there, {int? lexBase}) {
   final a = here.history ?? History(), b = there.history ?? History();
   final joined = _mergeHistory(a, b);
   final langs = {...?here.languages?.keys, ...?there.languages?.keys};
@@ -71,7 +73,7 @@ Backup mergeBackups(Backup here, Backup there) {
     collected: here.collected == null || there.collected == null
         ? null
         : _mergeCollected(here.collected!, there.collected!),
-    lex: _mergeLex(here.lex, there.lex),
+    lex: _mergeLex(here.lex, there.lex, lexBase),
     linkGames: _mergeLinks(here.linkGames, there.linkGames, joined),
   );
 }
@@ -359,9 +361,11 @@ Collection _mergeCollected(Collection a, Collection b) {
 
 /// The lex of the side with the larger balance. Both sides may have been given
 /// the same starting grant and paid for the same achievements, so a sum would
-/// pay twice. A free hint used on one is used, and what either has paid today
-/// is paid.
-Lex? _mergeLex(Lex? a, Lex? b) {
+/// pay twice. With [base], the balance both had when they were last joined, the
+/// change of [a] since is added to [b]: a hint bought on one device is then not
+/// given back by the other. A free hint used on one is used, and what either has
+/// paid today is paid.
+Lex? _mergeLex(Lex? a, Lex? b, int? base) {
   if (a == null || b == null) return a ?? b;
   final (more, less) = b.balance > a.balance ? (b, a) : (a, b);
   final j = more.toJson(), other = less.toJson();
@@ -372,11 +376,28 @@ Lex? _mergeLex(Lex? a, Lex? b) {
   }
   return Lex.fromJson({
     ...j,
+    if (base != null) ...{
+      'balance': (b.balance + a.balance - base).clamp(0, lexMaxBalance),
+      'ledger': _mergeLedger(a, b),
+    },
     'free': a.freeHints < b.freeHints ? a.freeHints : b.freeHints,
     'activated': a.activated || b.activated,
     'veteran': a.veteran || b.veteran,
     'paid': paid,
   });
+}
+
+/// The lines of both ledgers, each once, oldest first.
+List<List<Object>> _mergeLedger(Lex a, Lex b) {
+  final lines =
+      <String, LexEntry>{
+        for (final l in [b, a])
+          for (final e in l.ledger) e.toJson().join('|'): e,
+      }.entries.toList()..sort((x, y) {
+        final byTime = x.value.at.compareTo(y.value.at);
+        return byTime != 0 ? byTime : x.key.compareTo(y.key);
+      });
+  return [for (final e in lines) e.value.toJson()];
 }
 
 /// Whether the payout [x] (`date|value|sum`) is later than [than], or of the

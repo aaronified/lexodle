@@ -20,6 +20,7 @@ import 'reader_detect.dart';
 import 'reminders.dart';
 import 'shortcuts_overlay.dart';
 import 'store.dart';
+import 'sync.dart';
 import 'tiles/ids.dart';
 import 'tiles/look.dart';
 import 'update_check.dart';
@@ -265,6 +266,27 @@ final appMessengerKey = GlobalKey<ScaffoldMessengerState>();
 /// The navigator of the whole app, so a tapped notification can open a daily.
 final appNavigatorKey = GlobalKey<NavigatorState>();
 
+/// Keeps the games of a signed-in player the same on every device. What others
+/// played is joined in only while the tabs are all there is on screen, as a game
+/// or a review open over them holds on to rows of the history.
+final appSync = Sync(appState)
+  ..mayJoin = () => !(appNavigatorKey.currentState?.canPop() ?? false);
+
+/// Tells [appSync] when the last page over the tabs has closed.
+class SyncGate extends NavigatorObserver {
+  void _closed() {
+    if (navigator?.canPop() ?? true) return;
+    appSync.pagesClosed();
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _closed();
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _closed();
+}
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   registerLicences();
@@ -286,6 +308,7 @@ void main() {
           appNavigatorKey.currentState?.pushNamed(Routes.daily);
         };
         Reminders.start();
+        unawaited(appSync.start());
         return checkForUpdateAtLaunch();
       })
       .then(_toastIfNewer);
@@ -341,6 +364,7 @@ class AppResume with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
     appState.refresh();
+    unawaited(appSync.sync());
     if (!TrustedClock.isFresh()) {
       TrustedClock.sync().then((_) => appState.refresh());
     }
@@ -359,6 +383,8 @@ class LexodleApp extends StatefulWidget {
 }
 
 class _LexodleAppState extends State<LexodleApp> with WidgetsBindingObserver {
+  late final _observers = [...widget.observers, SyncGate()];
+
   @override
   void initState() {
     super.initState();
@@ -437,7 +463,7 @@ class _LexodleAppState extends State<LexodleApp> with WidgetsBindingObserver {
           initialRoute: widget.initialRoute,
           // a mouse drags a list as a finger does
           scrollBehavior: const AppScrollBehavior(),
-          navigatorObservers: widget.observers,
+          navigatorObservers: _observers,
           // up and down scroll whatever the mouse is over, on every screen
           // and a press anywhere gives a short vibration on a phone
           // and Alt held shows the shortcuts and gestures
