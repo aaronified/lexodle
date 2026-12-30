@@ -2547,7 +2547,7 @@
   "sharedTextRisk": "risico",
   "sharedMapOf": "kaart: {name}",
   "syncGoogle": "Inloggen met Google",
-  "syncPrivacy": "je spellen staan op de server van lexodle. je e-mail wordt niet bewaard, en niets wordt verkocht of gedeeld.",
+  "syncPrivacy": "je spellen staan op de server van lexodle. je e-mail wordt niet bewaard en niets wordt verkocht. vrienden en ranglijsten laten zien hoe je het deed.",
   "syncAgain": "log opnieuw in om te synchroniseren. je spellen zijn veilig op dit apparaat.",
   "syncFailed": "inloggen lukte niet. probeer het opnieuw",
   "syncSyncing": "synchroniseren…",

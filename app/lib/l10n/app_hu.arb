@@ -2547,7 +2547,7 @@
   "sharedTextRisk": "kockázat",
   "sharedMapOf": "térkép: {name}",
   "syncGoogle": "Bejelentkezés Google-fiókkal",
-  "syncPrivacy": "a játékaid a lexodle szerverén vannak. az e-mail-címedet nem tároljuk, és semmit sem adunk el vagy osztunk meg.",
+  "syncPrivacy": "a játékaid a lexodle szerverén vannak. az e-mail-címedet nem tároljuk, és semmit sem adunk el. a barátoknál és a ranglistákon látszik, hogyan ment neked.",
   "syncAgain": "a szinkronizáláshoz jelentkezz be újra. a játékaid biztonságban vannak ezen az eszközön.",
   "syncFailed": "nem sikerült a bejelentkezés. próbáld újra",
   "syncSyncing": "szinkronizálás…",

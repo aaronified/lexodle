@@ -2547,7 +2547,7 @@
   "sharedTextRisk": "risiko",
   "sharedMapOf": "peta: {name}",
   "syncGoogle": "Login dengan Google",
-  "syncPrivacy": "game-mu disimpan di server lexodle. emailmu tidak disimpan, dan tidak ada yang dijual atau dibagikan.",
+  "syncPrivacy": "game-mu disimpan di server lexodle. emailmu tidak disimpan dan tidak ada yang dijual. teman dan papan peringkat menampilkan hasilmu.",
   "syncAgain": "masuk lagi untuk sinkron. game-mu aman di perangkat ini.",
   "syncFailed": "tidak bisa masuk. coba lagi",
   "syncSyncing": "menyinkronkan…",

@@ -2547,7 +2547,7 @@
   "sharedTextRisk": "risiko",
   "sharedMapOf": "kort: {name}",
   "syncGoogle": "Log ind med Google",
-  "syncPrivacy": "dine spil ligger på lexodles server. din e-mail gemmes ikke, og intet sælges eller deles.",
+  "syncPrivacy": "dine spil ligger på lexodles server. din e-mail gemmes ikke, og intet sælges. venner og ranglister viser, hvordan det gik dig.",
   "syncAgain": "log ind igen for at synkronisere. dine spil er i sikkerhed på denne enhed.",
   "syncFailed": "kunne ikke logge ind. prøv igen",
   "syncSyncing": "synkroniserer…",

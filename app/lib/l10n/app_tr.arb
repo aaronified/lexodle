@@ -2547,7 +2547,7 @@
   "sharedTextRisk": "risk",
   "sharedMapOf": "harita: {name}",
   "syncGoogle": "Google ile oturum açın",
-  "syncPrivacy": "oyunların lexodle sunucusunda saklanır. e-postan saklanmaz, hiçbir şey satılmaz ya da paylaşılmaz.",
+  "syncPrivacy": "oyunların lexodle sunucusunda saklanır. e-postan saklanmaz, hiçbir şey satılmaz. arkadaşların ve sıralamalar nasıl oynadığını gösterir.",
   "syncAgain": "eşitlemek için yeniden oturum aç. oyunların bu cihazda güvende.",
   "syncFailed": "oturum açılamadı. yeniden dene",
   "syncSyncing": "eşitleniyor…",
