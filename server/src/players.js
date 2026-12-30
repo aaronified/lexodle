@@ -33,6 +33,7 @@ export const played = {
   'POST /v1/results': putResult,
   'GET /v1/board': board,
   'GET /v1/friends': getFriends,
+  'GET /v1/friends/day': friendDay,
   'POST /v1/friends': askFriend,
   'DELETE /v1/friends': removeFriend,
   'POST /v1/friends/accept': acceptFriend,
@@ -324,6 +325,33 @@ async function getFriends({ account, body, env, refuse }) {
     }
   }
   return answer;
+}
+
+/**
+ * How a friend's dailies of a day went in one language. How one went is told
+ * only to a player who finished it too; of the others, that it is done.
+ */
+async function friendDay({ account, body, env, refuse }) {
+  if (!isDay(body.day) || !isLang(body.lang)) refuse(400, 'bad_day');
+  const other = await byId(body.id, env, refuse);
+  const [friend, theirs] = await env.DB.batch([
+    env.DB.prepare(
+      "SELECT 1 FROM friends WHERE account = ? AND other = ? AND state = 'friend'",
+    ).bind(account, other),
+    env.DB.prepare(
+      `SELECT t.mode, t.score, t.hinted, me.account IS NOT NULL AS seen FROM results t
+       LEFT JOIN results me
+         ON me.lang = t.lang AND me.mode = t.mode AND me.day = t.day AND me.account = ?1
+       WHERE t.account = ?2 AND t.lang = ?3 AND t.day = ?4 ORDER BY t.mode`,
+    ).bind(account, other, body.lang, body.day),
+  ]);
+  if (friend.results.length === 0) refuse(404, 'no_player');
+  return {
+    dailies: theirs.results.map(({ mode, score, hinted, seen }) => ({
+      mode,
+      ...(seen && { score, hinted: hinted === 1 }),
+    })),
+  };
 }
 
 const versusOrder = (who) =>

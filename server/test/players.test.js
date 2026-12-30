@@ -446,6 +446,23 @@ describe('friends', () => {
   });
 });
 
+test("a friend's day shows how a daily went once you finished it too", async () => {
+  const [ana, bo, cy] = [await someone('ana'), await someone('bo'), await someone('cy')];
+  await befriend(ana, bo);
+  await bo.post('results', went(3, { hinted: true }));
+  await bo.post('results', went(null, { mode: 'duo' }));
+  await bo.post('results', went(5, { lang: 'fr' }));
+  await ana.post('results', went(4));
+  const day = (p, extra) => p.get('friends/day', { id: bo.id, lang: 'en', day: today, ...extra });
+  assert.deepEqual((await day(ana)).dailies, [
+    { mode: 'classic', score: 3, hinted: true },
+    { mode: 'duo' },
+  ]);
+  assert.deepEqual((await day(ana, { day: ago(1) })).dailies, []);
+  assert.equal((await day(cy)).error, 'no_player');
+  assert.equal((await day(ana, { day: 'x' })).status, 400);
+});
+
 describe('a versus', () => {
   const word = { lang: 'en', mode: 'classic', puzzle: 'length=5&w=abc' };
   const result = (id, score) => ({ id, ...went(score) });

@@ -52,6 +52,7 @@ guesses that the server never looks inside.
 | `GET /v1/results?…daily` | `{place, of, everyone: [[score, skill, luck, risk]], friends: [{player, …result, hinted}]}`; only once you finished that daily |
 | `GET /v1/board?…daily&days=1\|7\|30` | `{of, rows}`: the first 100 places, you and your friends. One day: the fewest tries first, only once you finished it. More: the most dailies solved, then the lowest mean. Equal ones share a place |
 | `GET /v1/friends?day=` | `{friends, requests, asked, blocked}`; each friend with `done` of `plays` dailies that day, `streak`, and your versus `wins`, `ties` and `losses` |
+| `GET /v1/friends/day?id=&lang=&day=` | a friend's dailies of a day: `{dailies: [{mode, score, hinted}]}`; only the mode of one that you have not finished |
 | `POST /v1/friends` `{id}` | asks that player; `{state}` is `friend` if they had asked you |
 | `POST /v1/friends/accept` `{id}` | says yes to who asked |
 | `POST /v1/friends/block` `{id}` | ends it and hides the two from each other |
