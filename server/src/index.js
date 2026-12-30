@@ -4,6 +4,7 @@
 import { googleId } from './google.js';
 import { openLive } from './live.js';
 import { played } from './players.js';
+import { derive, stats } from './stats.js';
 
 export { LiveVersus } from './live.js';
 
@@ -78,7 +79,7 @@ async function answer(request, env) {
   const refuse = (status, code) => {
     throw new Refused(status, code);
   };
-  const answerTo = played[`${method} ${pathname}`];
+  const answerTo = played[`${method} ${pathname}`] ?? stats[`${method} ${pathname}`];
   if (answerTo) {
     checkVersion(request, env);
     const { account } = await session(request, env);
@@ -227,6 +228,7 @@ async function putGames({ account }, env, request) {
          WHERE body <> excluded.body`,
     ).bind(games.length - 1, list, account),
     env.DB.prepare('SELECT games FROM accounts WHERE id = ?').bind(account),
+    ...derive(account, [...ids], env),
   ]);
   const kept = results[0]?.games ?? 0;
   if (kept > LIMITS.games + LIMITS.gamesSlack) await trim(account, kept - LIMITS.games, env);

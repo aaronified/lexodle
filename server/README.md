@@ -15,6 +15,8 @@ Cloudflare Worker with one D1 database, and has no dependencies.
 | `players` | the profile others see: the name, icon and colour set in the app (never the photo), whether others may see the name, an ID that no other player has, and the days in a row with a daily |
 | `results` | how each daily went: tries, skill, luck, risk, whether a hint was used, and the guesses |
 | `friends` | who asked whom, who is friends and who is blocked |
+| `plays`, `dailies` | worked out from `games` as they come in: what each day of play adds up to in a language and mode, and each daily guess by guess |
+| `styles`, `medals` | the player's playstyle in each language and mode, and the names of the achievements they have |
 | `matches`, `match_players` | versus games: the puzzle, who is in it and how it went for each |
 
 All of it goes when the account is deleted. The puzzle of a versus stays for the others in it.
@@ -70,6 +72,28 @@ whom one blocked the other. The search finds a hidden name by its ID only, and t
 Players who blocked each other don't find one another. The scores of the others in a versus come once you finished it, or it is
 over. Hints show to friends only.
 
+### Friends and everyone, added up
+
+`src/stats.js`. None of these is one person's number: an average or a share of everyone comes only
+with 5 players or more (`null`, or left out, with fewer), one of friends with 2 or more, and a first
+guess is named once 3 made it. An average is of each player's own, so one who plays a lot counts as
+one. Everyone means who finished at least one game, of any kind, on the day or in the days in question.
+
+| Request | What it does |
+| --- | --- |
+| `GET /v1/today?lang=&day=` | the today tab: `{players, dailies: {<mode>: {friends, done}}}`, how many finished each daily so far and how many played that day. Never how it went |
+| `GET /v1/stats?…daily&days=1\|7\|30` | what a leaderboard adds up to: `{everyone, friends}`, each `{players, played, solved, mean, scores: [[score, how many]], skill, luck, risk}`. One day: only once you finished it |
+| `GET /v1/analysis?…daily` | a daily guess by guess, once you finished it: `{everyone, friends, first: [[word, how many]]}`, each of the two `{players, guesses: [{n, solved, left, skill, luck, risk}]}` |
+| `GET /v1/trends?from=…&day=&lang=&mode=` | up to 50 periods, by the days they start on: `{everyone, friends}`, each a list of `{players, games, won, tries, skill, luck, risk}`. Without `lang` or `mode`: all of them |
+| `GET /v1/styles?lang=&mode=` | how many have each playstyle, of who played in the last 30 days: `{everyone, friends}` |
+| `GET /v1/styles?lang=&id=` | the playstyles of a friend, or of a player who shows the name: `{styles}` |
+| `PUT /v1/styles` `{lang, mode, style, games, skill, luck, risk, habits}` | keeps yours, as the app worked it out |
+| `GET /v1/medals?lang=` | how many have each achievement: `{players, have: {<name>: [friends, everyone]}}` |
+| `PUT /v1/medals` `{lang, ids}` | keeps the names of yours |
+
+Each line of `GET /v1/board` has the player's `style` too, also of one who hides the name: that line
+is still `{}` but for it, and the ID of such a player gives no playstyle, so nothing links the two.
+
 ### A live versus
 
 Two players, the same puzzle, five minutes, at the same moment. Each game runs in an object of its own
@@ -95,7 +119,7 @@ over the WebSocket is at the top of that file. In short:
   sync. It can still sign out and delete its account.
 
 The two devices are joined in the app, by the rules in `app/lib/merge.dart`. The server never looks
-inside a game or the progress.
+inside the progress, and inside a game only to add up the numbers below.
 
 It believes what the app says of a daily: it checks that the day is on somewhere (or was in the last
 two days) and that the numbers are possible, not that the game was played well or honestly.
