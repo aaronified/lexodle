@@ -877,6 +877,7 @@ class _BlitzPageState extends State<BlitzPage>
     ],
     known: _others.known,
     everyone: _others.everyone,
+    stats: _others.stats,
     measures: false,
     words: true,
     game: GameRow(

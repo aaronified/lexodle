@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -17,6 +18,8 @@ import 'own_letters.dart' show alphabetical;
 import 'page_sheet.dart';
 import 'sheet_language.dart';
 import 'routes.dart';
+import 'stats.dart' show MedalShare;
+import 'stats_ui.dart' show LevelShares;
 import 'store.dart';
 import 'settings_button.dart';
 import 'tonal.dart';
@@ -251,9 +254,15 @@ class _AchievementsPageState extends State<AchievementsPage> {
   Widget build(BuildContext context) {
     return SheetLanguageScope(
       child: ListenableBuilder(
-        listenable: Listenable.merge([appState, sheetLanguage]),
+        listenable: Listenable.merge([
+          appState,
+          sheetLanguage,
+          socialStats,
+          players,
+        ]),
         builder: (context, _) {
           final all = _lang == allLanguages;
+          unawaited(socialStats.loadMedals(all ? null : _lang));
           final codes = appState.playedLanguages.toList()..sort();
           final s = _record(all ? null : _lang);
           final mine = all ? _merged(codes) : appState.achOf(_lang);
@@ -496,6 +505,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
                 : const {},
             // progress is a language's own
             showBar: !(all && !a.global),
+            have: socialStats.medals(all ? null : _lang),
           ),
       ];
       if (rows.length <= _longGroup) {
@@ -926,6 +936,7 @@ GroupRow _achievementRow(
   required List<String> badges,
   required Set<String> dimmed,
   required bool showBar,
+  MedalShare? have,
 }) {
   final c = Theme.of(context).colorScheme;
   final tones = tonesOf(context);
@@ -954,55 +965,71 @@ GroupRow _achievementRow(
   Widget dim(Widget w) => locked ? Opacity(opacity: .55, child: w) : w;
 
   // a tap lists every level: its name, what it asks, and when it was earned
-  void tap() => showAchievementDetail(context, a, st);
+  void tap() => showAchievementDetail(context, a, st, have: have);
   final target = a.targetAt(next.level, languages: languages, words: words);
 
-  Widget pips() => Row(
-    key: ValueKey('levels-${a.id}'),
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (var i = 0; i < a.count; i++)
-        Container(
-          key: ValueKey('level-${a.id}-$i'),
-          width: 8,
-          height: 8,
-          margin: const EdgeInsets.only(right: 4),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: i < done ? c.onSurface : tones.s3,
-          ),
-        ),
-    ],
+  Widget pip(int i) => Container(
+    key: ValueKey('level-${a.id}-$i'),
+    width: 8,
+    height: 8,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: i < done ? c.onSurface : tones.s3,
+    ),
   );
+  // who else has it is of each level: under its dot (or its icon)
+  final counted =
+      have != null && (have.players != null || socialStats.hasFriends);
+  Widget pips() => counted
+      ? LevelShares(
+          a,
+          have,
+          key: ValueKey('levels-${a.id}'),
+          levels: [for (var i = 0; i < a.count; i++) pip(i)],
+        )
+      : Row(
+          key: ValueKey('levels-${a.id}'),
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [for (var i = 0; i < a.count; i++) pip(i)],
+        );
 
   // a streak shows an icon for each of its levels instead
-  final streakIcons = Row(
-    key: ValueKey('streak-icons-${a.id}'),
-    mainAxisSize: MainAxisSize.min,
+  Widget streakIcon(int i) => Column(
     children: [
-      for (var i = 0; i < a.count; i++)
-        Padding(
-          padding: const EdgeInsets.only(right: 10),
-          child: Column(
-            children: [
-              TablerIcon(
-                a.atLevel(i).icon,
-                key: ValueKey('streak-icon-${a.id}-$i'),
-                size: 34,
-                color: i < done ? medalColor(c, a.levels[i].medal) : ghost,
-              ),
-              Text(
-                '${a.levels[i].target}',
-                style: TextStyle(
-                  fontSize: captionSize,
-                  color: c.onSurface.withValues(alpha: dimAlpha),
-                ),
-              ),
-            ],
-          ),
+      TablerIcon(
+        a.atLevel(i).icon,
+        key: ValueKey('streak-icon-${a.id}-$i'),
+        size: 34,
+        color: i < done ? medalColor(c, a.levels[i].medal) : ghost,
+      ),
+      Text(
+        '${a.levels[i].target}',
+        style: TextStyle(
+          fontSize: captionSize,
+          color: c.onSurface.withValues(alpha: dimAlpha),
         ),
+      ),
     ],
   );
+  Widget streakIcons() => counted
+      ? LevelShares(
+          a,
+          have,
+          key: ValueKey('streak-icons-${a.id}'),
+          levels: [for (var i = 0; i < a.count; i++) streakIcon(i)],
+        )
+      : Row(
+          key: ValueKey('streak-icons-${a.id}'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < a.count; i++)
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: streakIcon(i),
+              ),
+          ],
+        );
 
   // at large text the count and date go under the card, so the name keeps the
   // width its words need
@@ -1060,7 +1087,7 @@ GroupRow _achievementRow(
       ),
       if (a.separate) ...[
         const SizedBox(height: 6),
-        streakIcons,
+        streakIcons(),
       ] else ...[
         const SizedBox(height: 6),
         pips(),

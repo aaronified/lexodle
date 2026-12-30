@@ -183,34 +183,6 @@ void main() {
     expect((g.everyone!.luck, g.everyone!.risk), (-1.5, null));
   });
 
-  test('a daily guess by guess, asked once the game is sent', () async {
-    answer('GET /v1/analysis', (_) {
-      expect(server.accounts['me']!.games, hasLength(1));
-      return {
-        'everyone': {
-          'players': 6,
-          'guesses': [
-            {'n': 1, 'solved': 0, 'left': 120.5, 'skill': 80, 'luck': 2},
-            {'n': 2, 'solved': 3, 'left': 1},
-          ],
-        },
-        'friends': null,
-        'first': [
-          ['crane', 4],
-        ],
-      };
-    });
-    await signIn();
-    play();
-    await stats.loadAnalysis('en', classic, dailyDate());
-    final a = stats.analysis('en', classic, dailyDate())!;
-    expect(a.firsts, [('crane', 4)]);
-    expect(a.groups.friends, isNull);
-    final [one, two] = a.groups.everyone!;
-    expect((one.solved, one.left, one.skill, one.risk), (0, 120.5, 80, null));
-    expect((two.solved, two.left, two.skill), (50, 1, null));
-  });
-
   test('trends, with the periods of too few players left out', () async {
     answer(
       'GET /v1/trends',
@@ -279,18 +251,28 @@ void main() {
       (_) => {
         'players': 10,
         'have': {
-          'wins': [2, 9],
+          'wins_1': [2, 9],
+          'wins_2': [0, 4],
         },
       },
     );
     await signIn();
     await stats.loadMedals('en');
     final m = stats.medals('en')!;
-    expect((m.friends('wins'), m.share('wins')), (2, .9));
-    expect((m.friends('fastest'), m.share('fastest')), (0, 0));
+    // (each level by itself)
+    expect((m.friends('wins', 0), m.share('wins', 0)), (2, .9));
+    expect((m.friends('wins', 1), m.share('wins', 1)), (0, .4));
+    expect((m.friends('wins', 2), m.share('wins', 2)), (0, 0));
+    // every language together is a question of its own
+    expect(stats.medals(null), isNull);
+    await stats.loadMedals(null);
+    expect(said['GET /v1/medals']!.last, isEmpty);
+    expect(stats.medals(null)!.players, 10);
   });
 
   test('no answer leaves the last one, and is asked again', () async {
+    SocialStats.retryAfter = Duration.zero;
+    addTearDown(() => SocialStats.retryAfter = const Duration(seconds: 15));
     answer('GET /v1/today', (_) => throw (500, 'internal'));
     await signIn();
     await stats.loadDay('en');
@@ -303,6 +285,24 @@ void main() {
     expect(stats.day('en')!.players, 5);
   });
 
+  test('with no connection it is not asked at every drawing', () async {
+    answer('GET /v1/today', (_) => throw (500, 'internal'));
+    await signIn();
+    await stats.loadDay('en');
+    await stats.loadDay('en');
+    expect(said['GET /v1/today'], hasLength(1));
+  });
+
+  test('the today tab is asked again after a game was sent', () async {
+    answer('GET /v1/today', (_) => {'players': 5, 'dailies': {}});
+    await signIn();
+    await stats.loadDay('en');
+    play();
+    await settle();
+    await stats.loadDay('en');
+    expect(said['GET /v1/today'], hasLength(2));
+  });
+
   test('nothing of one account is shown to another', () async {
     answer('GET /v1/today', (_) => {'players': 5, 'dailies': {}});
     await signIn();
@@ -312,7 +312,7 @@ void main() {
   });
 
   test('the playstyles and achievements are sent when they change', () async {
-    state.achOf('en')['wins'] = AchState(times: 1);
+    state.achOf('en')['wins'] = AchState(times: 2);
     state.achOf('en')['perfect'] = AchState();
     play();
     await signIn();
@@ -335,7 +335,7 @@ void main() {
     });
     expect(said['PUT /v1/medals']!.single, {
       'lang': 'en',
-      'ids': ['wins'],
+      'ids': ['wins_1', 'wins_2'],
     });
 
     // the same again is not sent, also after a restart
@@ -354,7 +354,8 @@ void main() {
   test('every achievement and playstyle has an ID the server takes', () {
     // (as in server/src/stats.js)
     for (final a in allAchievements) {
-      expect(a.id, matches(RegExp(r'^[a-z0-9_]{1,40}$')));
+      final id = MedalShare.level(a.id, a.count - 1);
+      expect(id, matches(RegExp(r'^[a-z0-9_]{1,40}$')));
     }
     for (final p in playstyles) {
       expect(p.id, matches(RegExp(r'^[a-z]{1,20}$')));

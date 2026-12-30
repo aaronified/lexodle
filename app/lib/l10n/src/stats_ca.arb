@@ -1,0 +1,13 @@
+{
+  "statsAll": "tots {count}",
+  "statsDone": "acabat",
+  "statsHave": "ho tenen",
+  "statsPlayThisWay": "juguen així",
+  "statsShareOf": "{share} dels jugadors",
+  "statsYours": "teu",
+  "statsGames": "{who}: {count, plural, one{{count} partida} other{{count} partides}}",
+  "statsGamesEach": "{who}, {count, plural, one{{count} partida cadascú} other{{count} partides cadascú}}",
+  "statsNeedsGames": "calen {count} partides en un mode.",
+  "statsHidesName": "aquesta persona amaga el seu nom.",
+  "statsAddFriend": "afegeix amistat"
+}

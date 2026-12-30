@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'motion.dart';
@@ -18,6 +20,7 @@ import 'today_prefs.dart';
 import 'tonal.dart';
 import 'language_picker.dart';
 import 'ui.dart';
+import 'stats_ui.dart' show DoneBy;
 import 'ui_kit.dart';
 import 'l10n/tr.dart';
 
@@ -138,8 +141,10 @@ class TodayPage extends StatelessWidget {
   const TodayPage({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: appState, builder: _build);
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([appState, socialStats]),
+    builder: _build,
+  );
 
   static List<_Row> _rows(String lang, String today) {
     final modes = appState.dailiesOf(lang);
@@ -198,6 +203,8 @@ class TodayPage extends StatelessWidget {
     final lang = appState.lang;
     final today = dailyDate();
     final rows = _rows(lang, today);
+    // (asked for each time the tab is drawn: it knows when that is too soon)
+    if (appState.stepOpen('friends')) unawaited(socialStats.loadDay(lang));
     final done = rows.where((r) => r.state == _State.solved).length;
     final veteran = appState.lex.veteran;
     final canChoose = isOpen(GameMode.quartet, appState.level);
@@ -542,10 +549,9 @@ class TodayPage extends StatelessWidget {
                     fontWeight: look.lost ? FontWeight.w700 : null,
                   ),
                 ),
-                if (!look.lost)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                Row(
+                  children: [
+                    if (!look.lost) ...[
                       if (r.hinted) ...[
                         TablerIcon('bulb', size: 12, color: yellowOf(c)),
                         const SizedBox(width: 6),
@@ -558,8 +564,17 @@ class TodayPage extends StatelessWidget {
                           color: look.flame,
                         ),
                       ),
+                      const SizedBox(width: 6),
                     ],
-                  ),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: DoneBy(m),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ],
@@ -740,13 +755,20 @@ class TodayPage extends StatelessWidget {
             ),
         ],
       ),
-      trailing: Text(
-        look.verb,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-          color: c.onSurface,
-        ),
+      trailing: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            look.verb,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: c.onSurface,
+            ),
+          ),
+          DoneBy(m, gap: 5),
+        ],
       ),
     );
   }

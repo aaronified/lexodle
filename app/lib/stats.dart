@@ -88,49 +88,6 @@ class DayDone {
   };
 }
 
-/// A group after its nth guess.
-class GuessNumbers {
-  const GuessNumbers({
-    required this.solved,
-    this.left,
-    this.skill,
-    this.luck,
-    this.risk,
-  });
-
-  /// The share that had solved it by then, 0 to 100.
-  final double solved;
-  final double? left, skill, luck, risk;
-}
-
-/// A daily guess by guess, and the first guesses that enough players made.
-class DailyAnalysis {
-  const DailyAnalysis(this.groups, this.firsts);
-  final Groups<List<GuessNumbers>> groups;
-  final List<(String, int)> firsts;
-
-  static DailyAnalysis read(Map j) => DailyAnalysis(
-    Groups.read(j, (g) {
-      if (g is! Map) return null;
-      final players = g['players'] as int;
-      return [
-        for (final n in (g['guesses'] as List).cast<Map>())
-          GuessNumbers(
-            solved: 100 * ((n['solved'] as int? ?? 0) / players),
-            left: _double(n['left']),
-            skill: _double(n['skill']),
-            luck: _double(n['luck']),
-            risk: _double(n['risk']),
-          ),
-      ];
-    }),
-    [
-      for (final f in (j['first'] as List).cast<List>())
-        (f[0] as String, f[1] as int),
-    ],
-  );
-}
-
 /// A group in one period of the history's plot: the mean of what each of its
 /// players had.
 class TrendNumbers {
@@ -188,17 +145,20 @@ class StyleNumbers {
   }
 }
 
-/// How many have each achievement of a language, of who played it in the last 30
-/// days ([players], null with too few of them).
+/// How many have each level of each achievement of a language, of who played it
+/// in the last 30 days ([players], null with too few of them).
 class MedalShare {
   const MedalShare(this.players, this._have);
   final int? players;
   final Map<String, (int, int?)> _have;
 
-  int friends(String id) => _have[id]?.$1 ?? 0;
-  double? share(String id) => switch (players) {
+  /// The name of a level of the achievement [id], the first being 0.
+  static String level(String id, int level) => '${id}_${level + 1}';
+
+  int friends(String id, int at) => _have[level(id, at)]?.$1 ?? 0;
+  double? share(String id, int at) => switch (players) {
     null || 0 => null,
-    final n => (_have[id]?.$2 ?? 0) / n,
+    final n => (_have[level(id, at)]?.$2 ?? 0) / n,
   };
 }
 
@@ -221,9 +181,15 @@ class SocialStats extends ChangeNotifier {
   /// How long an answer is taken as it is, when a page asks for it again.
   static const _fresh = Duration(minutes: 2);
 
+  /// How long nothing is asked again after there was no answer: a page may ask
+  /// each time it is drawn.
+  static Duration retryAfter = const Duration(seconds: 15);
+
   SharedPreferences? _prefs;
   final _known = <String, Object>{};
-  final _asked = <String, DateTime>{};
+
+  /// When each may be asked for again.
+  final _next = <String, DateTime>{};
   final _asking = <String, Future<void>>{};
 
   /// The account that all of this is of, and that [_sent] was sent for.
@@ -252,7 +218,7 @@ class SocialStats extends ChangeNotifier {
     if (account != _account) {
       _account = account;
       _known.clear();
-      _asked.clear();
+      _next.clear();
       _asking.clear();
       _looked = null;
       notifyListeners();
@@ -261,6 +227,9 @@ class SocialStats extends ChangeNotifier {
         sync.status == SyncStatus.synced &&
         sync.last != _looked) {
       _looked = sync.last;
+      // (what was just sent may be a daily: the player is one who finished it)
+      _next.removeWhere((k, _) => k.startsWith('day|'));
+      notifyListeners();
       unawaited(share());
     }
   }
@@ -276,27 +245,33 @@ class SocialStats extends ChangeNotifier {
   }) {
     final account = _account;
     if (account == null) return Future.value();
-    if (_asked[key] case final at?
-        when DateTime.now().difference(at) < _fresh) {
+    if (_next[key] case final at? when DateTime.now().isBefore(at)) {
       return Future.value();
     }
     return _asking[key] ??= () async {
+      var again = retryAfter;
       try {
         await first?.call();
         final got = read(await sync.ask('GET', path, query: query));
         if (account != _account) return;
         _known[key] = got;
-        _asked[key] = DateTime.now();
-        notifyListeners();
+        again = _fresh;
       } on ServerRefused catch (e) {
         appLog.w('stats', '$path refused: ${e.status} ${e.code}');
       } catch (e) {
         appLog.w('stats', '$path failed: ${e.runtimeType}');
       } finally {
-        if (account == _account) unawaited(_asking.remove(key));
+        if (account == _account) {
+          _next[key] = DateTime.now().add(again);
+          unawaited(_asking.remove(key));
+          if (again == _fresh) notifyListeners();
+        }
       }
     }();
   }
+
+  /// Whether there are friends to count: with none only everyone shows.
+  bool get hasFriends => players.friends?.friends.isNotEmpty ?? false;
 
   // ---- the today tab
 
@@ -345,25 +320,6 @@ class SocialStats extends ChangeNotifier {
     first: players.sendResults,
   );
 
-  // ---- the analysis of a daily
-
-  static String _analysisKey(String lang, GameMode mode, String date) =>
-      'analysis|${dailyGameKey(lang, mode, date)}';
-
-  DailyAnalysis? analysis(String lang, GameMode mode, String date) =>
-      _known[_analysisKey(lang, mode, date)] as DailyAnalysis?;
-
-  Future<void> loadAnalysis(String lang, GameMode mode, String date) => _load(
-    _analysisKey(lang, mode, date),
-    'analysis',
-    {'lang': lang, 'mode': mode.name, 'day': date},
-    DailyAnalysis.read,
-    // (it is told only to who finished it, as the games sent say)
-    first: () async {
-      if (sync.waitingGames > 0) await sync.sync(full: false);
-    },
-  );
-
   // ---- the history's plot
 
   static String _trendKey(List<String> from, String? lang, GameMode? mode) =>
@@ -405,17 +361,18 @@ class SocialStats extends ChangeNotifier {
 
   // ---- playstyles
 
-  static String _shareKey(String lang, GameMode mode) =>
-      'styles|$lang|${mode.name}';
+  static String _shareKey(String? lang, GameMode mode) =>
+      'styles|${lang ?? ''}|${mode.name}';
 
-  /// How many have each playstyle, by its ID.
-  Groups<Map<String, int>>? styleShare(String lang, GameMode mode) =>
+  /// How many have each playstyle, by its ID; with no [lang], each in the one
+  /// they played the most.
+  Groups<Map<String, int>>? styleShare(String? lang, GameMode mode) =>
       _known[_shareKey(lang, mode)] as Groups<Map<String, int>>?;
 
-  Future<void> loadStyleShare(String lang, GameMode mode) => _load(
+  Future<void> loadStyleShare(String? lang, GameMode mode) => _load(
     _shareKey(lang, mode),
     'styles',
-    {'lang': lang, 'mode': mode.name},
+    {'lang': ?lang, 'mode': mode.name},
     (j) => Groups.read(j, (g) => g is Map ? g.cast<String, int>() : null),
   );
 
@@ -435,12 +392,14 @@ class SocialStats extends ChangeNotifier {
 
   // ---- achievements
 
-  MedalShare? medals(String lang) => _known['medals|$lang'] as MedalShare?;
+  /// With no [lang], those of every language.
+  MedalShare? medals(String? lang) =>
+      _known['medals|${lang ?? ''}'] as MedalShare?;
 
-  Future<void> loadMedals(String lang) => _load(
-    'medals|$lang',
+  Future<void> loadMedals(String? lang) => _load(
+    'medals|${lang ?? ''}',
     'medals',
-    {'lang': lang},
+    {'lang': ?lang},
     (j) => MedalShare(j['players'] as int?, {
       for (final MapEntry(:key, value: List v) in (j['have'] as Map).entries)
         '$key': (v[0] as int, v.length > 1 ? v[1] as int : null),
@@ -523,9 +482,11 @@ class SocialStats extends ChangeNotifier {
         {
           'lang': lang,
           'ids': [
-            for (final MapEntry(:key, :value) in state.achOf(lang).entries)
-              if (value.times > 0) key,
-          ]..sort(),
+            for (final a in allAchievements)
+              for (var i = 0; i < a.count; i++)
+                if (i < (state.achOf(lang)[a.id]?.times ?? 0))
+                  MedalShare.level(a.id, i),
+          ],
         },
       );
     }

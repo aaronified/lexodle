@@ -4,6 +4,9 @@
 **bronze**, **silver**, **gold** or **platinum**, and a family of them climbs in difficulty, from
 the easy version to the platinum one.
 
+Signed in, each level says what share of the players of the last 30 days have it, and how many of your
+friends (see [what other players see](Offline-and-privacy#what-other-players-see)).
+
 | Family | Rungs |
 | --- | --- |
 | wins, games played, win streak | 1/25/100/500 wins; 10/50/250/1,000 games; 3/7/15/30 in a row |

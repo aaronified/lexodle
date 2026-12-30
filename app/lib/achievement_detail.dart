@@ -2,14 +2,22 @@ import 'package:flutter/material.dart';
 
 import 'achievement_text.dart';
 import 'l10n/tr.dart';
+import 'main.dart' show socialStats;
 import 'routes.dart';
+import 'stats.dart' show MedalShare;
+import 'stats_ui.dart' show FriendsAndShare;
 import 'store.dart';
 import 'ui.dart';
 
 /// The popup of one achievement: every level of it, with its medal, what it
 /// asks, and the day it was earned. Opened from the achievements list and from
-/// an earned row of the game summary.
-void showAchievementDetail(BuildContext context, Achievement a, AchState st) {
+/// an earned row of the game summary. [have] says who else has each level.
+void showAchievementDetail(
+  BuildContext context,
+  Achievement a,
+  AchState st, {
+  MedalShare? have,
+}) {
   final c = Theme.of(context).colorScheme;
   final done = st.times.clamp(0, a.count);
   final ghost = c.onSurface.withValues(alpha: .22);
@@ -50,6 +58,18 @@ void showAchievementDetail(BuildContext context, Achievement a, AchState st) {
                       ),
                     ),
                     if (i < done && i < st.dates.length) Caption(st.dates[i]),
+                    if (have != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: FriendsAndShare(
+                          key: ValueKey('have-${a.id}-$i'),
+                          friends: socialStats.hasFriends
+                              ? have.friends(a.id, i)
+                              : null,
+                          share: have.share(a.id, i),
+                          what: tr.statsHave,
+                        ),
+                      ),
                   ],
                 ),
               ),

@@ -933,7 +933,12 @@ class EarnedRow extends StatelessWidget {
     // a tap opens the achievement: its levels, medals and the days earned
     void open() {
       try {
-        showAchievementDetail(context, a, appState.ach[a.id] ?? AchState());
+        showAchievementDetail(
+          context,
+          a,
+          appState.ach[a.id] ?? AchState(),
+          have: socialStats.medals(appState.lang),
+        );
       } catch (e) {
         appLog.w('earned', 'detail: ${e.runtimeType}');
       }

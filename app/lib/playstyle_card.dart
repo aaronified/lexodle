@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
@@ -9,6 +11,7 @@ import 'playstyle.dart';
 import 'routes.dart';
 import 'page_sheet.dart';
 import 'sheet_language.dart';
+import 'stats_ui.dart' show FriendsAndShare;
 import 'ui.dart';
 import 'l10n/tr.dart';
 
@@ -132,6 +135,32 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
     );
   }
 
+  /// How many friends and what share of everyone have this playstyle too.
+  Widget _others(String? lang, GameMode mode, Playstyle p) {
+    unawaited(socialStats.loadStyleShare(lang, mode));
+    return ListenableBuilder(
+      listenable: Listenable.merge([socialStats, players]),
+      builder: (context, _) {
+        final have = socialStats.styleShare(lang, mode);
+        if (have == null || have.isEmpty) return const SizedBox.shrink();
+        final all = have.everyone;
+        return Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: FriendsAndShare(
+            key: const ValueKey('style-others'),
+            friends: socialStats.hasFriends && have.friends != null
+                ? have.friends![p.id] ?? 0
+                : null,
+            share: all == null
+                ? null
+                : (all[p.id] ?? 0) / all.values.fold(0, (a, b) => a + b),
+            what: tr.statsPlayThisWay,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
@@ -247,6 +276,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
                       key: const ValueKey('profile-blurb'),
                       style: dim,
                     ),
+                    if (p != null && mode != null) _others(lang, mode, p),
                   ],
                 ),
               ),

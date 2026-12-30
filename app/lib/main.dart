@@ -21,6 +21,7 @@ import 'scroll_shadows.dart';
 import 'reader_detect.dart';
 import 'reminders.dart';
 import 'shortcuts_overlay.dart';
+import 'stats.dart';
 import 'store.dart';
 import 'sync.dart';
 import 'tiles/ids.dart';
@@ -277,6 +278,9 @@ final appSync = Sync(appState)
 /// The friends, the leaderboards and the versus games of a signed-in player.
 final players = Players(appSync, appState);
 
+/// What the friends and everyone add up to, for a signed-in player.
+final socialStats = SocialStats(appSync, appState, players);
+
 /// Tells [appSync] when the last page over the tabs has closed.
 class SyncGate extends NavigatorObserver {
   void _closed() {
@@ -315,7 +319,12 @@ void main() {
         };
         Reminders.start();
         appSync.addListener(offerServerUpdate);
-        unawaited(players.start().then((_) => appSync.start()));
+        unawaited(
+          players
+              .start()
+              .then((_) => socialStats.start())
+              .then((_) => appSync.start()),
+        );
         return checkForUpdateAtLaunch();
       })
       .then(_toastIfNewer);
