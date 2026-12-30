@@ -13,15 +13,16 @@ import 'store.dart';
 /// [Backup]s and gives the one both devices should hold.
 
 /// The ID of a finished game, the same on every device: when it ended, its
-/// language and mode, and what was to be found. It is worked out from the facts
-/// of the game, so games from before sync have one too, and a game that reached
-/// two devices through a backup file is still one game.
+/// language and mode, and the first word to find (one is enough: a game can have
+/// many). It is worked out from the facts of the game, so games from before sync
+/// have one too, and a game that reached two devices through a backup file is
+/// still one game.
 ///
 /// [GameRow.id] will not do: it counts up on each device, so two devices use
 /// the same numbers for different games. The mode is by name, as its index is
 /// only known to a version that has the mode.
 String gameKey(GameRow g) =>
-    '${g.at}|${g.lang}|${g.mode.name}|${g.answers.join(',')}';
+    '${g.at}|${g.lang}|${g.mode.name}|${g.answers.first}';
 
 /// What the player holds once [here] (this device) and [there] (the other one,
 /// or the account) are joined.
