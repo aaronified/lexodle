@@ -34,5 +34,6 @@
   "syncMovingBody": "vi byter server. uppdatera lexodle för att hålla dina spel synkade.",
   "syncMovingHint": "du kan fortfarande spela. inget på den här enheten går förlorat, och dina spel synkas efter uppdateringen.",
   "syncReload": "ladda om",
-  "syncLater": "senare"
+  "syncLater": "senare",
+  "syncPrivacyPlay": "dina spel finns på lexodles server, och dina prestationer skickas också till google play games. din e-post sparas inte, och inget säljs eller delas."
 }

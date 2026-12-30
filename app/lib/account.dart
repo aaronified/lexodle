@@ -9,6 +9,7 @@ import 'google_button.dart';
 import 'l10n/tr.dart';
 import 'main.dart';
 import 'settings_popup.dart';
+import 'store.dart' show achievements;
 import 'sync.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -48,13 +49,14 @@ class _AccountLineState extends State<AccountLine> {
     if (!mounted) return;
     switch (result) {
       case SignInResult.done:
-        break;
+        await playGames.connect();
       case SignInResult.failed:
         showToast(context, tr.syncFailed);
       case SignInResult.askGames:
         // (closing the question is a no, and changes nothing)
         if (await _askGames(context)) {
           appSync.addGames();
+          await playGames.connect();
         } else {
           await GoogleAccount.current.forget();
           await appSync.cancelSignIn();
@@ -115,7 +117,10 @@ class _AccountLineState extends State<AccountLine> {
               : GoogleButton(onTap: _busy ? null : _pick),
           if (!again) ...[
             const SizedBox(height: 8),
-            Text(tr.syncPrivacy, style: dim),
+            Text(
+              playGames.offered ? tr.syncPrivacyPlay : tr.syncPrivacy,
+              style: dim,
+            ),
             const Align(
               alignment: AlignmentDirectional.centerStart,
               child: WikiLink(WikiPage.privacy),
@@ -274,7 +279,7 @@ Future<bool> _askGames(BuildContext context) async {
 Future<void> showAccount(BuildContext context) => showSettingsPopup(
   context,
   (_) => ListenableBuilder(
-    listenable: appSync,
+    listenable: Listenable.merge([appSync, playGames]),
     builder: (sheet, _) {
       final c = Theme.of(sheet).colorScheme;
       return SettingsPopup(
@@ -297,6 +302,21 @@ Future<void> showAccount(BuildContext context) => showSettingsPopup(
                   title: Text(accountStatus(DateTime.now())),
                   subtitle: Text(appSync.email),
                 ),
+                if (playGames.offered)
+                  GroupRow(
+                    key: const ValueKey('account-play'),
+                    leading: LeadTile(
+                      TablerIcon('trophy', size: 22, color: c.primary),
+                    ),
+                    title: const Text('google play games'),
+                    subtitle: Text(
+                      '${tr.homeAchievements} · '
+                      '${playGames.unlocked}/${achievements.length}',
+                    ),
+                    onTap: playGames.connected
+                        ? playGames.show
+                        : playGames.connect,
+                  ),
               ],
             ),
             Padding(
@@ -335,7 +355,10 @@ Future<void> _askSignOut(BuildContext context) {
   Future<void> go(BuildContext sheet, {required bool clear}) async {
     Navigator.pop(sheet);
     final done = await appSync.signOut(clear: clear);
-    if (done) await GoogleAccount.current.forget();
+    if (done) {
+      await GoogleAccount.current.forget();
+      await playGames.stop();
+    }
     if (!context.mounted) return;
     showToast(context, done ? tr.syncSignedOut : tr.syncNotYet);
   }
@@ -388,7 +411,10 @@ Future<void> _askDelete(BuildContext context) =>
               onPressed: () async {
                 Navigator.pop(sheet);
                 final done = await appSync.deleteAccount();
-                if (done) await GoogleAccount.current.forget();
+                if (done) {
+                  await GoogleAccount.current.forget();
+                  await playGames.stop();
+                }
                 if (!context.mounted) return;
                 showToast(context, done ? tr.syncDeleted : tr.syncDelFailed);
               },

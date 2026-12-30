@@ -11,6 +11,10 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.view.WindowManager
+import com.google.android.gms.games.AuthenticationResult
+import com.google.android.gms.games.PlayGames
+import com.google.android.gms.games.PlayGamesSdk
+import com.google.android.gms.tasks.Task
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -24,6 +28,11 @@ import java.security.MessageDigest
 /// survives anything, even uninstalling). No plugin and no permission: the
 /// Downloads copy goes through MediaStore, which needs none from Android 10 on.
 class MainActivity : FlutterActivity() {
+    private companion object {
+        // Play Games wants an answer asked for, though there is nothing to read
+        const val PLAY_ACHIEVEMENTS = 9003
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // the service that keeps a download going when the app is left
@@ -69,6 +78,28 @@ class MainActivity : FlutterActivity() {
             try {
                 when (call.method) {
                     "mark" -> result.success(googleMark())
+                    // Play Games: its library signs in by itself once started
+                    "playStart" -> {
+                        PlayGamesSdk.initialize(applicationContext)
+                        PlayGames.getGamesSignInClient(this).isAuthenticated
+                            .addOnCompleteListener { result.success(signedIn(it)) }
+                    }
+                    "playConnect" -> {
+                        PlayGamesSdk.initialize(applicationContext)
+                        PlayGames.getGamesSignInClient(this).signIn()
+                            .addOnCompleteListener { result.success(signedIn(it)) }
+                    }
+                    "playUnlock" -> {
+                        val client = PlayGames.getAchievementsClient(this)
+                        call.argument<List<String>>("ids")?.forEach { client.unlock(it) }
+                        result.success(null)
+                    }
+                    "playShow" -> PlayGames.getAchievementsClient(this).achievementsIntent
+                        .addOnSuccessListener {
+                            startActivityForResult(it, PLAY_ACHIEVEMENTS)
+                            result.success(true)
+                        }
+                        .addOnFailureListener { result.success(false) }
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {
@@ -126,6 +157,9 @@ class MainActivity : FlutterActivity() {
             }
         }
     }
+
+    private fun signedIn(task: Task<AuthenticationResult>): Boolean =
+        task.isSuccessful && task.result.isAuthenticated
 
     /// Google's mark as a PNG, or null when the library has none by that name.
     private fun googleMark(): ByteArray? {

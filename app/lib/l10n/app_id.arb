@@ -2476,5 +2476,6 @@
   "syncMovingBody": "kami pindah server. perbarui lexodle agar game-mu tetap sinkron.",
   "syncMovingHint": "kamu masih bisa bermain. tidak ada yang hilang di perangkat ini, dan game-mu disinkronkan setelah diperbarui.",
   "syncReload": "muat ulang",
-  "syncLater": "nanti"
+  "syncLater": "nanti",
+  "syncPrivacyPlay": "game-mu disimpan di server lexodle, dan pencapaianmu juga dikirim ke google play games. emailmu tidak disimpan, dan tidak ada yang dijual atau dibagikan."
 }

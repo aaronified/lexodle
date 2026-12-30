@@ -34,5 +34,6 @@
   "syncMovingBody": "szervert váltunk. frissítsd a lexodle-t, hogy a játékaid szinkronban maradjanak.",
   "syncMovingHint": "továbbra is játszhatsz. ezen az eszközön semmi sem vész el, és a játékaid a frissítés után szinkronizálódnak.",
   "syncReload": "újratöltés",
-  "syncLater": "később"
+  "syncLater": "később",
+  "syncPrivacyPlay": "a játékaid a lexodle szerverén vannak, a teljesítményeid pedig a google play gamesbe is eljutnak. az e-mail-címedet nem tároljuk, és semmit sem adunk el vagy osztunk meg."
 }

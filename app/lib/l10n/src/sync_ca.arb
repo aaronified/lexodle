@@ -34,5 +34,6 @@
   "syncMovingBody": "canviem de servidor. actualitza lexodle per mantenir les partides sincronitzades.",
   "syncMovingHint": "pots continuar jugant. no es perd res d’aquest dispositiu, i les partides se sincronitzen després d’actualitzar.",
   "syncReload": "torna a carregar",
-  "syncLater": "més tard"
+  "syncLater": "més tard",
+  "syncPrivacyPlay": "les teves partides es guarden al servidor de lexodle, i els teus assoliments també van a google play games. el teu correu no es guarda, i no es ven ni es comparteix res."
 }

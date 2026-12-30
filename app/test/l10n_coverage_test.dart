@@ -14,6 +14,8 @@ const allowed = <String, Set<String>>{
   'settings_page.dart': {r'lexodle $appVersion'},
   'first_run/lex_step_page.dart': {'lex'},
   'lex_widgets.dart': {r'lex · $count'},
+  // Google's name for it
+  'account.dart': {'google play games'},
   // a site's name
   'place_info_view.dart': {'wikipedia ↗'},
   // the theme choice, hidden (_showThemes) until there is a second theme

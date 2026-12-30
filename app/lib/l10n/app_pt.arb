@@ -2476,5 +2476,6 @@
   "syncMovingBody": "estamos mudando de servidor. atualize o lexodle para manter seus jogos sincronizados.",
   "syncMovingHint": "você ainda pode jogar. nada neste aparelho se perde, e seus jogos sincronizam depois de atualizar.",
   "syncReload": "recarregar",
-  "syncLater": "mais tarde"
+  "syncLater": "mais tarde",
+  "syncPrivacyPlay": "seus jogos ficam no servidor do lexodle, e suas conquistas vão também para o google play games. seu e-mail não é guardado, e nada é vendido nem compartilhado."
 }
