@@ -49,8 +49,8 @@ enum SignInResult {
 }
 
 /// The server turned a request away.
-class _Refused implements Exception {
-  const _Refused(this.status, this.code);
+class ServerRefused implements Exception {
+  const ServerRefused(this.status, this.code);
   final int status;
   final String code;
 }
@@ -79,6 +79,10 @@ class Sync extends ChangeNotifier {
   Sync(this.state, {this.wait = const Duration(seconds: 3)});
 
   final AppState state;
+
+  /// Told the end time of each game a player who signed in finishes, and again
+  /// when more is known of it (see players.dart).
+  void Function(int at)? onGame;
 
   /// How long after a change it is sent, so that what a finished game changes
   /// goes together.
@@ -159,6 +163,10 @@ class Sync extends ChangeNotifier {
   }
 
   String get email => _email;
+
+  /// The account signed in here, or null: what is kept of the other players is
+  /// this one's.
+  String? get account => _token == null ? null : _who;
 
   /// When everything was last the same here and there.
   DateTime? get last => _last;
@@ -272,7 +280,7 @@ class Sync extends ChangeNotifier {
       }
       _begin(picked);
       return SignInResult.done;
-    } on _Refused catch (e) {
+    } on ServerRefused catch (e) {
       appLog.w('sync', 'sign-in refused: ${e.status} ${e.code}');
       if (e.status == 426) _tooOld = true;
     } catch (e) {
@@ -374,7 +382,7 @@ class Sync extends ChangeNotifier {
     try {
       await _send(method, path, token: token);
       return true;
-    } on _Refused catch (e) {
+    } on ServerRefused catch (e) {
       // (a session that is gone is as good as signed out, but erases nothing)
       if (e.status == 401 && method == 'POST') return true;
       appLog.w('sync', '$path refused: ${e.status} ${e.code}');
@@ -406,6 +414,7 @@ class Sync extends ChangeNotifier {
     }
     _save();
     if (_token == null) return;
+    if (at != null) onGame?.call(at);
     _timer?.cancel();
     _timer = Timer(wait, () => sync(full: false));
     notifyListeners();
@@ -453,7 +462,7 @@ class Sync extends ChangeNotifier {
     } on _TooOld {
       _tooOld = true;
       appLog.w('sync', 'the account is from a newer version');
-    } on _Refused catch (e) {
+    } on ServerRefused catch (e) {
       appLog.w('sync', 'refused: ${e.status} ${e.code}');
       if (e.status == 426) _tooOld = true;
       if (e.status == 401) {
@@ -489,7 +498,7 @@ class Sync extends ChangeNotifier {
       if (!_dirty || await _sendProgress()) return;
       _full = true; // another device was first
     }
-    throw const _Refused(409, 'changed');
+    throw const ServerRefused(409, 'changed');
   }
 
   // ---- sending
@@ -565,7 +574,7 @@ class Sync extends ChangeNotifier {
         body: progressToText(state, save: save),
       );
       _rev = a['rev'] as int;
-    } on _Refused catch (e) {
+    } on ServerRefused catch (e) {
       if (e.status == 409) return false;
       rethrow;
     }
@@ -767,6 +776,50 @@ class Sync extends ChangeNotifier {
 
   // ---- the requests
 
+  /// Asks the server something for the player signed in (see players.dart):
+  /// throws [ServerRefused], or what the connection failed with.
+  Future<Map> ask(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Object? body,
+  }) async {
+    if (_tooOld) throw const ServerRefused(426, 'update_needed');
+    try {
+      return await _send(
+        method,
+        path,
+        query: query,
+        body: body == null ? null : jsonEncode(body),
+      );
+    } on ServerRefused catch (e) {
+      if (e.status == 401 && _token != null) {
+        _token = null;
+        _save();
+        notifyListeners();
+      }
+      if (e.status == 426) {
+        _tooOld = true;
+        notifyListeners();
+      }
+      rethrow;
+    }
+  }
+
+  /// Where the live versus [id] is played, and what to say to be let in: a
+  /// browser sends no headers with a WebSocket, so the token goes as its second
+  /// protocol. Null when signed out.
+  (Uri, List<String>)? liveAddress(String id) => _token == null
+      ? null
+      : (
+          _server.replace(
+            scheme: _server.isScheme('http') ? 'ws' : 'wss',
+            path: '/v1/versus/live',
+            queryParameters: {'id': id, 'version': appVersion},
+          ),
+          ['lexodle', _token!],
+        );
+
   Future<Map> _send(
     String method,
     String path, {
@@ -776,7 +829,7 @@ class Sync extends ChangeNotifier {
   }) async {
     final bearer = token ?? _token;
     if (bearer == null && path != 'signin') {
-      throw const _Refused(401, 'signed_out');
+      throw const ServerRefused(401, 'signed_out');
     }
     final uri = _server.replace(path: '/v1/$path', queryParameters: query);
     final r = await retryDropped(() async {
@@ -794,10 +847,10 @@ class Sync extends ChangeNotifier {
     try {
       answer = jsonDecode(utf8.decode(r.bodyBytes));
     } on FormatException {
-      throw _Refused(r.statusCode == 200 ? 502 : r.statusCode, 'not_json');
+      throw ServerRefused(r.statusCode == 200 ? 502 : r.statusCode, 'not_json');
     }
     if (r.statusCode != 200 || answer is! Map) {
-      throw _Refused(
+      throw ServerRefused(
         r.statusCode,
         answer is Map ? '${answer['error']}' : 'not_json',
       );

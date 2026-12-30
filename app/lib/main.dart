@@ -13,6 +13,7 @@ import 'haptics.dart';
 import 'l10n/tr.dart';
 import 'licences.dart';
 import 'modes.dart' show GameMode;
+import 'players.dart';
 import 'words.dart' show WordBank;
 import 'colour_vision.dart';
 import 'routes.dart';
@@ -273,6 +274,9 @@ final appNavigatorKey = GlobalKey<NavigatorState>();
 final appSync = Sync(appState)
   ..mayJoin = () => !(appNavigatorKey.currentState?.canPop() ?? false);
 
+/// The friends, the leaderboards and the versus games of a signed-in player.
+final players = Players(appSync, appState);
+
 /// Tells [appSync] when the last page over the tabs has closed.
 class SyncGate extends NavigatorObserver {
   void _closed() {
@@ -311,7 +315,7 @@ void main() {
         };
         Reminders.start();
         appSync.addListener(offerServerUpdate);
-        unawaited(appSync.start());
+        unawaited(players.start().then((_) => appSync.start()));
         return checkForUpdateAtLaunch();
       })
       .then(_toastIfNewer);
@@ -368,6 +372,7 @@ class AppResume with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed) return;
     appState.refresh();
     unawaited(appSync.sync());
+    unawaited(players.catchUp());
     if (!TrustedClock.isFresh()) {
       TrustedClock.sync().then((_) => appState.refresh());
     }

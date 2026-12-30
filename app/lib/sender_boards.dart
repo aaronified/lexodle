@@ -23,12 +23,16 @@ PreferredSizeWidget sendersStrip({
   required List<LinkSender> senders,
   required List<String> answers,
   required String? you,
+  String? label,
+  Map<String, String>? states,
   required Widget Function(LinkSender sender, PreferredSizeWidget strip) page,
 }) {
   SendersStrip strip(LinkSender? viewing) => SendersStrip(
     senders: senders,
     answers: answers,
     you: you,
+    label: label,
+    states: states,
     viewing: viewing,
     onTap: (context, sender) {
       try {

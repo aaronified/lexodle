@@ -25,6 +25,11 @@ import 'link_gate.dart' show gameKeyOf, sendersOf;
 import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
+import 'compare_section.dart';
+import 'other_players.dart';
+import 'players.dart' show resultOf;
+import 'players_ui.dart' show SignInToCompare, VersusLine;
+import 'versus_game.dart';
 import 'puzzle.dart';
 import 'resizable_panel.dart';
 import 'row_game.dart';
@@ -76,6 +81,7 @@ class LiarPage extends StatefulWidget {
     this.theirName,
     this.played,
     this.draw,
+    this.versus,
     this.random,
     this.clock,
   });
@@ -111,6 +117,9 @@ class LiarPage extends StatefulWidget {
 
   /// How the word of a link was drawn; null for the usual rule.
   final Draw? draw;
+
+  /// The versus this game is, which is told how it went.
+  final VersusGame? versus;
   final Random? random;
   final Duration Function()? clock;
 
@@ -206,6 +215,7 @@ class _LiarPageState extends State<LiarPage>
     if (_over) {
       _timer.stop();
       _lookUp();
+      _others.finished();
     } else {
       ScreenAwake.poke();
     }
@@ -219,6 +229,7 @@ class _LiarPageState extends State<LiarPage>
     _timer.dispose();
     ScreenAwake.release();
     _end.dispose();
+    _others.dispose();
     super.dispose();
   }
 
@@ -439,6 +450,7 @@ class _LiarPageState extends State<LiarPage>
     _lookUp();
     // (guesses a link carried are not the player's)
     if (_counted || widget.replay.isNotEmpty) return;
+    widget.versus?.ended([for (final r in _rows) r.guess], won: true);
     try {
       final (:caught, :told) = liesCaught(_rows, _marks);
       final id = appState.recordHistory(
@@ -493,6 +505,11 @@ class _LiarPageState extends State<LiarPage>
       _carried = List.of(appState.lex.lastCarried);
       _end.medals(_earned, appState.lex.lastPaid);
       appState.markEarned(id, _earned);
+      if (appState.history.byId(id) case final row?) {
+        widget.versus?.recorded(
+          resultOf(row, appState.history.guessesOf(row.id)),
+        );
+      }
       if (_linkKey case final link?) appState.countLinkGame(link, id);
       if (_earned.isNotEmpty) {
         Haptics.fireLater(Haptic.reward, const Duration(milliseconds: 600));
@@ -504,27 +521,39 @@ class _LiarPageState extends State<LiarPage>
 
   // --- the people who sent it, and sharing it ---
 
-  late final List<LinkSender> _senders = widget.theirs != null
-      ? const []
-      : sendersOf(
-          widget.linkKey ??
-              gameKeyOf(
+  late final OtherPlayers _others =
+      (widget.theirs != null
+            ? OtherPlayers.none()
+            : OtherPlayers(
                 lang: _lang,
                 mode: mode,
-                date: widget.date,
-                length: length,
-                tries: liarTries,
-                answers: [_answer],
-              ),
-        );
+                date: _asFree ? '' : widget.date,
+                versus: widget.versus,
+                linked: () => sendersOf(
+                  widget.linkKey ??
+                      gameKeyOf(
+                        lang: _lang,
+                        mode: mode,
+                        date: widget.date,
+                        length: length,
+                        tries: liarTries,
+                        answers: [_answer],
+                      ),
+                ),
+              ))
+        ..addListener(() {
+          if (mounted) setState(() {});
+        });
   late final String _firstAnswer = _answer;
 
   PreferredSizeWidget? _strip() {
     // (a new game on the same page has nothing to do with them)
-    if (_senders.isEmpty || _answer != _firstAnswer) return null;
+    if (_others.senders.isEmpty || _answer != _firstAnswer) return null;
     return sendersStrip(
       bank: bank,
-      senders: _senders,
+      senders: _others.senders,
+      label: _others.label,
+      states: _others.states,
       answers: [_answer],
       you: _told ? '${_rows.length}' : null,
       game: GameRow(
@@ -552,6 +581,36 @@ class _LiarPageState extends State<LiarPage>
       ),
     );
   }
+
+  /// How the others did, for the tries alone: no guess of a liar is scored.
+  Widget _compare() => CompareSection(
+    key: const ValueKey('compare'),
+    bank: bank,
+    senders: [
+      // (a link's guesses are not replayed here)
+      for (final s in _others.senders)
+        if (_others.known.containsKey(s)) s,
+    ],
+    known: _others.known,
+    everyone: _others.everyone,
+    measures: false,
+    game: GameRow(
+      id: 0,
+      at: 0,
+      lang: _lang,
+      mode: mode,
+      length: length,
+      tries: 0,
+      pool: 0,
+      answers: [_answer],
+      won: true,
+      daily: widget.date,
+    ),
+    mine: CompareNumbers(
+      guesses: _rows.length,
+      solved: _rows.isNotEmpty && _rows.last.won,
+    ),
+  );
 
   String? get _shareLink {
     if (!_over || widget.theirs != null) return null;
@@ -712,6 +771,7 @@ class _LiarPageState extends State<LiarPage>
           const SizedBox(height: 6),
           if (widget.theirs == null)
             PraiseLine(praiseLine(won: won, used: _rows.length, tries: null)),
+          if (widget.versus case final v?) VersusLine(v),
           // (a friend's marks do not come with their guesses)
           if (told > 0 && widget.theirs == null)
             Caption(tr.liarCaught(caught, told)),
@@ -758,6 +818,11 @@ class _LiarPageState extends State<LiarPage>
                   key: const ValueKey('share-result'),
                 ),
               ),
+            if (_answer == _firstAnswer)
+              if (_others.known.isNotEmpty || _others.everyone != null)
+                _compare()
+              else if (_others.offersSignIn && !widget.practice)
+                const SignInToCompare(),
           ]),
         ],
       ),

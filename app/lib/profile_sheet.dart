@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -8,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app_log.dart';
 import 'main.dart';
+import 'players.dart';
 import 'profile.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -103,6 +105,8 @@ Future<void> showProfileSheet(
         docsDir: docsDir,
       ),
     );
+    // (what others see of it, once it is as the player wants it)
+    unawaited(players.profileChanged());
   } catch (e) {
     appLog.w('profile', 'sheet failed ${e.runtimeType}');
   }
@@ -120,6 +124,43 @@ Future<String?> pickProfilePhoto() async {
     imageQuality: 80,
   );
   return f?.path;
+}
+
+/// Whether others see the name and icon on the leaderboards.
+class _NamedSwitch extends StatefulWidget {
+  const _NamedSwitch();
+
+  @override
+  State<_NamedSwitch> createState() => _NamedSwitchState();
+}
+
+class _NamedSwitchState extends State<_NamedSwitch> {
+  @override
+  void initState() {
+    super.initState();
+    if (players.id.isEmpty) unawaited(players.loadMe());
+  }
+
+  Future<void> _set(bool on) async {
+    if (await players.setNamed(on) != Asked.done && mounted) {
+      showToast(context, tr.playersOffline);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: players,
+    builder: (context, _) => SwitchListTile(
+      key: const ValueKey('profile-named'),
+      contentPadding: EdgeInsets.zero,
+      title: Text(tr.playersShowName),
+      subtitle: Text(
+        players.named ? tr.playersEveryoneSees : tr.playersOthersSee,
+      ),
+      value: players.named,
+      onChanged: _set,
+    ),
+  );
 }
 
 class _ProfileSheet extends StatefulWidget {
@@ -242,6 +283,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                           maxLength,
                         }) => nameCounter(c, currentLength),
                       ),
+                      if (players.signedIn) const _NamedSwitch(),
                       if (widget.photoSupported) ...[
                         const SizedBox(height: 16),
                         Row(

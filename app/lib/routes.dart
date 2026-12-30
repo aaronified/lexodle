@@ -34,6 +34,7 @@ import 'multi_game.dart';
 import 'multi_review.dart';
 import 'review.dart';
 import 'game_modes_dialog.dart';
+import 'players_ui.dart';
 import 'playstyle_card.dart';
 import 'page_sheet.dart';
 import 'puzzle.dart';
@@ -41,6 +42,7 @@ import 'reminders_page.dart';
 import 'settings_page.dart';
 import 'share_link.dart';
 import 'solver_hub.dart';
+import 'versus_gate.dart';
 import 'tiles_page.dart';
 import 'ui.dart';
 import 'geography.dart';
@@ -95,6 +97,14 @@ class Routes {
   static const words = '/words';
   static const reminders = '/reminders';
   static const tiles = '/tiles';
+  static const leaderboard = '/leaderboard';
+  static const friends = '/friends';
+
+  /// The versus games, or with an ID (`/versus?id=…`, the link of one) that one.
+  static const versus = '/versus';
+
+  /// The link that asks a player to be a friend (`/friend?id=…`).
+  static const friend = '/friend';
 
   /// One saved word; it travels as the route's argument, so an address alone
   /// shows the list instead.
@@ -390,6 +400,16 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return sheet(const RemindersPage());
     case Routes.tiles:
       return sheet(const TilesPage());
+    case Routes.leaderboard:
+      return sheet(const LeaderboardPage());
+    case Routes.friends:
+      return sheet(const FriendsPage());
+    case Routes.versus:
+      final id = Uri.tryParse(full)?.queryParameters['id'];
+      return id == null ? sheet(const VersusPage()) : page(VersusGate(id));
+    case Routes.friend:
+      final id = Uri.tryParse(full)?.queryParameters['id'];
+      return id == null ? page(const HomeSwitch()) : page(FriendGate(id));
     case Routes.about:
       return sheet(const LicencesPage());
     case Routes.firstGame:
@@ -458,6 +478,8 @@ const _known = {
   Routes.modeSettings,
   Routes.playstyle,
   Routes.about,
+  Routes.versus,
+  Routes.friend,
   Routes.words,
   Routes.reminders,
   Routes.tiles,

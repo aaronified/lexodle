@@ -9,12 +9,14 @@ import 'history.dart';
 import 'liar_page.dart';
 import 'modes.dart';
 import 'multi_game.dart';
+import 'versus_game.dart';
 import 'words.dart';
 
 /// A game finished on this phone as its own page, played back from the history
 /// with its end sheet: nothing is scored, saved or counted again. Null when the
 /// history cannot be turned into that page. [linkKey] is the identity of the
-/// shared game that opens it (its senders are kept under it).
+/// shared game that opens it (its senders are kept under it). [words] are the
+/// guesses of a game that is not in the history.
 Widget? playedGamePage(
   WordBank bank,
   History history,
@@ -22,11 +24,13 @@ Widget? playedGamePage(
   required String linkKey,
   DiyPuzzle? diy,
   Duration? limit,
+  VersusGame? versus,
+  List<String>? words,
 }) {
   try {
     final rows = [...history.guessesOf(g.id)]
       ..sort((a, b) => a.n.compareTo(b.n));
-    final words = [for (final r in rows) r.word];
+    words ??= [for (final r in rows) r.word];
     final answers = g.answers;
     // a blitz run cannot be played back as one game
     if (g.mode == GameMode.blitz) return null;
@@ -61,6 +65,7 @@ Widget? playedGamePage(
         linkKey: linkKey,
         replay: words,
         played: g,
+        versus: versus,
       );
     }
     return g.mode.multi
@@ -80,6 +85,7 @@ Widget? playedGamePage(
             played: g,
             diy: diy,
             limit: limit,
+            versus: versus,
           )
         : GamePage(
             bank: bank,
@@ -99,6 +105,7 @@ Widget? playedGamePage(
             played: g,
             diy: diy,
             limit: limit,
+            versus: versus,
           );
   } catch (e) {
     appLog.w('share', 'could not play a game back: ${e.runtimeType}');

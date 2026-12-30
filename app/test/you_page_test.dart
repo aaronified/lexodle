@@ -35,10 +35,16 @@ void main() {
   testWidgets('a veteran sees every row', (tester) async {
     player(played: 500, veteran: true);
     await show(tester);
-    for (final id in ['achievements', 'history', 'friends']) {
+    for (final id in [
+      'achievements',
+      'history',
+      'versus',
+      'leaderboard',
+      'friends',
+    ]) {
       expect(row(id), findsOneWidget, reason: id);
     }
-    expect(find.text('coming in an upcoming release'), findsOneWidget);
+    expect(find.text('add them with a link or an id'), findsOneWidget);
   });
 
   testWidgets('how to play classic ends you until the learn tab shows', (
@@ -111,7 +117,13 @@ void main() {
   ) async {
     player(played: played, veteran: false);
     await show(tester);
-    for (final id in ['achievements', 'history', 'friends']) {
+    for (final id in [
+      'achievements',
+      'history',
+      'versus',
+      'leaderboard',
+      'friends',
+    ]) {
       expect(
         row(id),
         expected.contains(id) ? findsOneWidget : findsNothing,

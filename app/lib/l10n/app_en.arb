@@ -4061,7 +4061,6 @@
     }
   },
   "homeFriends": "friends and social",
-  "homeComingSoon": "coming in an upcoming release",
   "homeYourRecord": "your record",
   "homeSectionPlay": "play",
   "homeSectionYou": "you",
@@ -7457,6 +7456,348 @@
   },
   "liarIntro": "no limit on guesses.",
   "blitzIntro": "one scored run. the clock starts with your first letter.",
+  "playersLeaderboard": "leaderboard",
+  "playersFriends": "friends",
+  "playersVersus": "versus",
+  "playersWithOthers": "with others",
+  "playersAPlayer": "a player",
+  "playersVersusLine": "the same word, against friends",
+  "playersWaiting": "{count, plural, one{{count} game waits for you} other{{count} games wait for you}}",
+  "@playersWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersBoardLine": "everyone, by language and mode",
+  "playersBoardPlace": "{mode}: {place} of {all}",
+  "@playersBoardPlace": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      }
+    }
+  },
+  "playersFriendsLine": "add them with a link or an id",
+  "playersFriendCount": "{count, plural, one{{count} friend} other{{count} friends}}",
+  "@playersFriendCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRequestCount": "{count, plural, one{{count} request} other{{count} requests}}",
+  "@playersRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersToday": "today",
+  "playersDays": "{count, plural, one{{count} day} other{{count} days}}",
+  "@playersDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersNameHidden": "your name is hidden",
+  "playersOthersSee": "others see “a player”",
+  "playersEveryoneSees": "everyone sees your name and icon",
+  "playersShowName": "show my name on leaderboards",
+  "playersPlayedToday": "{count, plural, one{{count} played today} other{{count} played today}}",
+  "@playersPlayedToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersPlayedDays": "{count, plural, one{{count} played in these days} other{{count} played in these days}}",
+  "@playersPlayedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersBoardToday": "fewest tries first. the same tries share a place.",
+  "playersBoardTodayWords": "most words first. the same number shares a place.",
+  "playersBoardDays": "most dailies solved first, then the fewest tries.",
+  "playersBoardDaysWords": "most dailies solved first, then the most words.",
+  "playersMeanTries": "{n} tries on average",
+  "@playersMeanTries": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playersMeanWords": "{n} words on average",
+  "@playersMeanWords": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playersOf": "{n} of {all}",
+  "@playersOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      }
+    }
+  },
+  "playersBoardFinish": "finish today’s daily to see its leaderboard.",
+  "playersOffline": "no answer from the server. try again in a moment.",
+  "playersCannot": "that did not work. try again.",
+  "playersTooMany": "you have as many as you can have at once.",
+  "playersSearch": "search by name or id",
+  "playersNobody": "nobody found",
+  "playersIsFriend": "friend",
+  "playersAdd": "add",
+  "playersAsked": "asked",
+  "playersYourId": "your id",
+  "playersSendLink": "send link",
+  "playersSendALink": "send a link",
+  "playersFriendsIntro": "friends see how your dailies went once they finish theirs, and you see how theirs went. a hint you used shows too.",
+  "playersWantsFriend": "wants to be your friend",
+  "playersNo": "no",
+  "playersAccept": "accept",
+  "playersWaitingAnswer": "waiting for their answer",
+  "playersTakeBack": "take back",
+  "playersBlocked": "blocked",
+  "playersUnblock": "unblock",
+  "playersNowFriends": "you are friends now",
+  "playersAskedToast": "asked. you are friends once they accept.",
+  "playersNoSuch": "there is no player with this id.",
+  "playersNotPlayed": "not played today",
+  "playersDailiesToday": "{done} of {all} dailies today",
+  "@playersDailiesToday": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      }
+    }
+  },
+  "playersYouWon": "you won",
+  "playersTied": "tied",
+  "playersWon": "{name} won",
+  "@playersWon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playersTodayIn": "today, in {language}",
+  "@playersTodayIn": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "playersDone": "done",
+  "playersNotYet": "not yet",
+  "playersFinishToSee": "finish a daily to see how they did.",
+  "playersPlayVersus": "play a versus",
+  "playersRemove": "remove friend",
+  "playersBlock": "block",
+  "playersNewVersus": "new versus",
+  "playersLiveWaiting": "live, waiting for you",
+  "playersYourTurn": "your turn",
+  "playersWaitingThem": "waiting for them",
+  "playersFinished": "finished",
+  "playersLive": "live",
+  "playersFiveMinutes": "5 minutes",
+  "playersDaysLeft": "{count, plural, one{{count} day left} other{{count} days left}}",
+  "@playersDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersJoin": "join",
+  "playersPlay": "play",
+  "playersAnd": "{names} and {last}",
+  "@playersAnd": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "playersVersusIntro": "the same word, each in your own time. fewest tries wins, no hints.",
+  "playersLiveIntro": "the same word at the same time. you see their colours as they play, never their letters. fewest tries wins, no hints.",
+  "playersLiveTab": "live, 5 minutes",
+  "playersWordsIn": "{count, plural, one{{count} word in {language}} other{{count} words in {language}}}",
+  "@playersWordsIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "playersModeIn": "{mode} in {language}",
+  "@playersModeIn": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "playersLiveVersus": "live versus",
+  "playersHere": "here",
+  "playersNotHere": "not here yet",
+  "playersLobbyCall": "{name} sees this in versus while lexodle is open. send the link to call them over.",
+  "@playersLobbyCall": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playersLobbyAnyone": "send the link to the one you want to play.",
+  "playersClockRuns": "once it starts, the clock runs on even if you close lexodle.",
+  "playersCancel": "cancel",
+  "playersOfflineClock": "you are offline. the clock runs on",
+  "playersElsewhere": "you opened it on another device",
+  "playersDoneIn": "done in {n}",
+  "@playersDoneIn": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playersOnRow": "on row {n} of {all}",
+  "@playersOnRow": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      }
+    }
+  },
+  "playersOnRowNow": "{name} is on row {n}. you see who won once they are done or the time is up.",
+  "@playersOnRowNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playersBeat": "you beat {names}.",
+  "@playersBeat": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "playersBeatIn": "you beat {names}, who took {n}.",
+  "@playersBeatIn": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playersTiedWith": "you tied with {names}.",
+  "@playersTiedWith": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "playersWonIn": "{names} won, in {n}.",
+  "@playersWonIn": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playersWaitingFor": "waiting for {names}.",
+  "@playersWaitingFor": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "playersSeeOthers": "see how friends and everyone did",
+  "playersSignIn": "sign in",
+  "playersSignInTitle": "play with others",
+  "playersGone": "this versus is not there any more.",
+  "playersVersusOver": "this versus is over.",
+  "playersFull": "this versus is full.",
+  "playersNeedsUpdate": "this versus needs a newer version of lexodle.",
+  "playersFriendText": "add me as a friend in lexodle: {link}",
+  "@playersFriendText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "playersVersusText": "play me in lexodle. the same word for both: {link}",
+  "@playersVersusText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "playersLiveText": "play me live in lexodle, 5 minutes: {link}",
+  "@playersLiveText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "playersWords": "words",
   "restHintAllKnown": "every letter of the word is already known",
   "restHintNothing": "nothing left to hint at",
   "restDownloadingOpenings": "downloading openings",

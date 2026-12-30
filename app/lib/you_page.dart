@@ -10,10 +10,13 @@ import 'learn_home.dart' show howToPlayRow;
 import 'lex_widgets.dart' show LexChip;
 import 'main.dart';
 import 'medal.dart';
+import 'daily.dart' show dailyDate;
+import 'players_ui.dart' show openWithOthers;
 import 'modes.dart' show GameMode;
 import 'mode_settings_page.dart' show knownModes;
 import 'profile_sheet.dart';
 import 'routes.dart';
+import 'share_link.dart' show dailyGameKey;
 import 'store.dart' show achievements;
 import 'tonal.dart';
 import 'streak_week.dart';
@@ -24,7 +27,7 @@ import 'l10n/tr.dart';
 
 /// The fourth tab: the player chip and the settings cog, the week's streak, and
 /// the doors to the achievements, history, the modes, the solver, diy, the
-/// language and friends, in three groups, then how to play classic until the
+/// language and the other players, in four groups, then how to play classic until the
 /// learn tab shows. A new player sees a door once enough games are played.
 class YouPage extends StatefulWidget {
   const YouPage({super.key});
@@ -124,7 +127,7 @@ class _YouPageState extends State<YouPage> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: appState,
+      listenable: Listenable.merge([appState, players]),
       builder: (context, _) {
         final style = appState.style;
         final progress = <GroupRow>[
@@ -201,14 +204,51 @@ class _YouPageState extends State<YouPage> {
               icon: 'world',
               onTap: _pickLanguages,
             ),
-          if (appState.stepOpen('friends'))
+        ];
+        final waiting =
+            players.versus?.where((v) => v.yours && !v.over).length ?? 0;
+        final lang = appState.lang;
+        final standing = players.standing(
+          dailyGameKey(lang, GameMode.classic, dailyDate()),
+        );
+        final friends = players.friends;
+        final others = <GroupRow>[
+          if (appState.stepOpen('friends')) ...[
+            _row(
+              'versus',
+              tr.playersVersus,
+              waiting == 0 ? tr.playersVersusLine : tr.playersWaiting(waiting),
+              icon: 'swords',
+              onTap: () => openWithOthers(context, Routes.versus),
+            ),
+            _row(
+              'leaderboard',
+              tr.playersLeaderboard,
+              standing == null
+                  ? tr.playersBoardLine
+                  : tr.playersBoardPlace(
+                      GameMode.classic.label,
+                      '${standing.place}',
+                      '${standing.of}',
+                    ),
+              icon: 'laurel-wreath',
+              onTap: () => openWithOthers(context, Routes.leaderboard),
+            ),
             _row(
               'friends',
               tr.homeFriends,
-              tr.homeComingSoon,
+              friends == null ||
+                      (friends.friends.isEmpty && friends.requests.isEmpty)
+                  ? tr.playersFriendsLine
+                  : [
+                      tr.playersFriendCount(friends.friends.length),
+                      if (friends.requests.isNotEmpty)
+                        tr.playersRequestCount(friends.requests.length),
+                    ].join(' · '),
               icon: 'bubble-text',
-              onTap: () => showToast(context, tr.homeComingSoon),
+              onTap: () => openWithOthers(context, Routes.friends),
             ),
+          ],
         ];
         // how to play classic, until a second mode opens the learn tab
         final learn = <GroupRow>[
@@ -239,6 +279,10 @@ class _YouPageState extends State<YouPage> {
                     _hero(context),
                     const SizedBox(height: 12),
                     const StreakWeek(),
+                    if (others.isNotEmpty) ...[
+                      SectionLabel(tr.playersWithOthers),
+                      GroupedList(rows: others),
+                    ],
                     if (progress.isNotEmpty) ...[
                       SectionLabel(tr.homeYourRecord),
                       GroupedList(rows: progress),

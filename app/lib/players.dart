@@ -1,0 +1,878 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app_log.dart';
+import 'compare_section.dart' show CompareNumbers;
+import 'daily.dart';
+import 'history.dart';
+import 'modes.dart';
+import 'profile.dart';
+import 'puzzle.dart' show puzzleBase;
+import 'share_link.dart' show LinkSender, dailyGameKey;
+import 'store.dart';
+import 'sync.dart';
+
+/// The other players: friends, leaderboards and versus games, for a player who
+/// signed in (server/src/players.js has the other side). The pages read what
+/// the server answered last from here. Nothing of it is ever logged but the
+/// kind of an error.
+
+/// A player as others see them: the name, icon and colour of their profile
+/// (never a photo, which stays on their phone).
+class PlayerFace {
+  const PlayerFace({
+    this.id = '',
+    this.name = '',
+    this.icon = 'ghost',
+    this.colour = 0,
+    this.friend = false,
+    this.you = false,
+  });
+
+  /// Reads what the server gives of a player: nothing of one who hides the name.
+  factory PlayerFace.of(Object? j, {bool friend = false}) {
+    if (j is! Map) return const PlayerFace();
+    final name = j['name'], icon = j['icon'], colour = j['colour'];
+    return PlayerFace(
+      id: j['id'] is String ? j['id'] as String : '',
+      name: name is String ? name : '',
+      icon: icon is String ? icon : 'ghost',
+      colour: colour is int ? colour : 0,
+      friend: friend || j['friend'] == true,
+      you: j['you'] == true,
+    );
+  }
+
+  /// The ID the server gave them, unique among all players; '' when it is not
+  /// told.
+  final String id;
+
+  /// '' for a player who does not show their name.
+  final String name;
+  final String icon;
+  final int colour;
+  final bool friend, you;
+
+  bool get named => name.isNotEmpty;
+
+  Profile get profile => Profile(name: name, icon: icon, bg: colour);
+
+  /// What tells them from the others of a game: their ID, or for one who hides
+  /// it their place among the players ([no]).
+  String senderId(int no) => id.isEmpty ? '?$no' : id;
+
+  /// Them on the strip of a game not finished: with no guesses.
+  LinkSender sender(int no) =>
+      LinkSender(name: name, id: senderId(no), colour: colour);
+}
+
+/// An ID as it is shown.
+String shownId(String id) => id.isEmpty ? '' : '#$id';
+
+/// The time a leaderboard adds up.
+enum BoardSpan {
+  today(1),
+  week(7),
+  month(30);
+
+  const BoardSpan(this.days);
+  final int days;
+}
+
+/// One line of a leaderboard. Over one day [score] is of that daily; over more,
+/// [solved] dailies and the [mean] score.
+class BoardRow {
+  const BoardRow({
+    required this.player,
+    required this.place,
+    this.score,
+    this.mean,
+    this.solved = 0,
+    this.skill,
+    this.luck,
+    this.risk,
+    this.hinted = false,
+  });
+  final PlayerFace player;
+  final int place;
+
+  /// The tries (in blitz the words solved); null when it was not solved.
+  final int? score;
+  final double? mean;
+  final int solved;
+  final double? skill, luck, risk;
+  final bool hinted;
+}
+
+typedef PlayerBoard = ({int of, List<BoardRow> rows});
+
+/// One of everyone: the score is the tries (in blitz the words solved), null
+/// when not solved.
+typedef EveryoneRow = ({int? score, double? skill, double? luck, double? risk});
+
+/// The numbers of everyone else who played a daily, with no names.
+class EveryoneNumbers {
+  const EveryoneNumbers(this.rows);
+  final List<EveryoneRow> rows;
+}
+
+/// A friend's game of a daily, or another player's of a versus: who, how it
+/// went, and the guesses as a link would carry them.
+class PlayerGame {
+  const PlayerGame(this.face, this.numbers, this.sender);
+  final PlayerFace face;
+  final CompareNumbers numbers;
+  final LinkSender sender;
+
+  /// [no] tells apart those with no ID.
+  static PlayerGame of(PlayerFace face, Map j, {int no = 0}) {
+    final g = j['game'] is Map ? j['game'] as Map : const {};
+    final sender = LinkSender.fromJson({
+      'id': 'none', // (its own ID is longer than a link's: put in below)
+      'n': face.name,
+      'c': face.colour,
+      'g': g['g'] is List ? g['g'] : const [],
+      'x': g['x'],
+      'm': g['m'],
+    })!;
+    final score = j['score'] as int?;
+    return PlayerGame(
+      face,
+      CompareNumbers(
+        guesses: score ?? sender.guesses.length,
+        solved: score != null,
+        skill: _double(j['skill']),
+        luck: _double(j['luck']),
+        risk: _double(j['risk']),
+        hinted: j['hinted'] == true,
+      ),
+      LinkSender(
+        name: sender.name,
+        id: face.senderId(no),
+        colour: sender.colour,
+        guesses: sender.guesses,
+        hinted: sender.hinted,
+        colours: sender.colours,
+      ),
+    );
+  }
+}
+
+/// How a daily went for the others, for a player who finished it.
+class Standing {
+  const Standing({
+    required this.place,
+    required this.of,
+    required this.everyone,
+    required this.friends,
+  });
+  final int place, of;
+  final EveryoneNumbers everyone;
+  final List<PlayerGame> friends;
+
+  static Standing read(Map j) => Standing(
+    place: j['place'] as int,
+    of: j['of'] as int,
+    everyone: EveryoneNumbers([
+      for (final r in j['everyone'] as List)
+        (
+          score: (r as List)[0] as int?,
+          skill: _double(r[1]),
+          luck: _double(r[2]),
+          risk: _double(r[3]),
+        ),
+    ]),
+    friends: [
+      for (final f in j['friends'] as List)
+        PlayerGame.of(PlayerFace.of((f as Map)['player'], friend: true), f),
+    ],
+  );
+}
+
+/// How a friend's day goes.
+class Friend {
+  const Friend({
+    required this.face,
+    this.done = 0,
+    this.of = 0,
+    this.streak = 0,
+    this.wins = 0,
+    this.ties = 0,
+    this.losses = 0,
+  });
+  final PlayerFace face;
+
+  /// The dailies done today, of those they played this week.
+  final int done, of;
+  final int streak;
+
+  /// Your versus games with them, as you see them.
+  final int wins, ties, losses;
+}
+
+/// The friends, and who is on the way to be one or not to be.
+typedef Friends = ({
+  List<Friend> friends,
+  List<PlayerFace> requests,
+  List<PlayerFace> asked,
+  List<PlayerFace> blocked,
+});
+
+/// A daily a friend did on a day: how it went once you finished it too.
+typedef FriendDaily = ({GameMode mode, bool seen, int? score, bool hinted});
+
+/// One player of a versus game. [game] is there once you may see it.
+class VersusPlayer {
+  const VersusPlayer(this.face, {this.done = false, this.game, this.score});
+  final PlayerFace face;
+  final bool done;
+
+  /// The tries, once you may see them; null when it was not solved.
+  final int? score;
+  final PlayerGame? game;
+}
+
+/// A versus game: the same word for everyone in it. Each plays it in their own
+/// time, or, when it is [live], two play it at once.
+class Versus {
+  const Versus({
+    required this.id,
+    required this.lang,
+    required this.mode,
+    required this.players,
+    required this.ends,
+    this.starts,
+    this.live = false,
+    this.over = false,
+    this.puzzle,
+  });
+  final String id, lang;
+  final GameMode mode;
+
+  /// You first, when you are in it.
+  final List<VersusPlayer> players;
+  final DateTime ends;
+
+  /// When a live one started; null while it waits for both.
+  final DateTime? starts;
+  final bool live, over;
+
+  /// The puzzle, as the query of its link; null for one you are not in.
+  final String? puzzle;
+
+  bool get joined => players.isNotEmpty && players.first.face.you;
+  bool get done => joined && players.first.done;
+
+  /// Whether it waits for you.
+  bool get yours => joined && !over && !done;
+  Iterable<VersusPlayer> get others => players.where((p) => !p.face.you);
+
+  /// How [p] did, the best first: the fewest tries; one who did not solve it, or
+  /// ran out of time, after all who did.
+  int rank(VersusPlayer p) => p.done ? p.score ?? 1000 : 1000;
+
+  int daysLeft(DateTime now) => (ends.difference(now).inHours / 24).ceil();
+
+  /// Null for one this version cannot play (a mode it does not know).
+  static Versus? read(Map j) {
+    final mode = GameMode.values.where((m) => m.name == j['mode']);
+    if (mode.isEmpty) return null;
+    DateTime at(Object? ms) => DateTime.fromMillisecondsSinceEpoch(ms as int);
+    return Versus(
+      id: j['id'] as String,
+      lang: j['lang'] as String,
+      mode: mode.single,
+      ends: at(j['ends']),
+      starts: j['starts'] == null ? null : at(j['starts']),
+      live: j['live'] == true,
+      over: j['over'] == true,
+      puzzle: j['puzzle'] as String?,
+      players: [
+        for (final (no, p) in (j['players'] as List).cast<Map>().indexed)
+          () {
+            final face = PlayerFace.of(p['player']);
+            return VersusPlayer(
+              face,
+              done: p['done'] == true,
+              score: p['score'] as int?,
+              game: p['game'] is Map ? PlayerGame.of(face, p, no: no) : null,
+            );
+          }(),
+      ],
+    );
+  }
+}
+
+double? _double(Object? v) => v is num ? v.toDouble() : null;
+
+/// How a finished game went, as the server keeps it.
+Map<String, Object?> resultOf(
+  GameRow g,
+  List<GuessRow> rows, {
+  Map<String, Object?> extra = const {},
+}) {
+  double? mean(Iterable<double> v) =>
+      v.isEmpty ? null : v.reduce((a, b) => a + b) / v.length;
+  double? within(double? v, double low) => v?.clamp(low, 100);
+  final words = [for (final r in rows) r.word];
+  final blitz = g.mode == GameMode.blitz;
+  final scored = !blitz && g.mode != GameMode.liar && rows.isNotEmpty;
+  final solved = blitz ? blitzSolvedWords(g.answers, words).length : 0;
+  final guesses = {'g': words, ...extra};
+  return {
+    'score': blitz
+        ? (solved == 0 ? null : solved)
+        : g.won
+        ? words.length
+        : null,
+    'skill': scored ? within(mean(rows.map((r) => r.skill)), 0) : null,
+    'luck': scored && !g.largest
+        ? within(mean(rows.map((r) => r.luck)), -100)
+        : null,
+    // (as gameTraits: a guess with one word left is not a gamble)
+    'risk': scored && !g.mode.multi
+        ? within(
+            mean([
+              for (final r in rows)
+                if (r.before > 1) ?r.risk,
+            ]),
+            0,
+          )
+        : null,
+    // (a very long run goes without its words)
+    'game': jsonEncode(guesses).length > 3500 ? {'g': const []} : guesses,
+  };
+}
+
+/// What asking the server came to, for the page that asked.
+enum Asked {
+  done,
+
+  /// No connection, or no answer.
+  offline,
+
+  /// There is no such player or versus.
+  gone,
+
+  /// It is over.
+  over,
+
+  /// It has all the players it can.
+  full,
+
+  /// Too many friends, or too many versus games at once.
+  tooMany,
+
+  /// Not possible now: signed out, or a version too old.
+  refused,
+}
+
+/// What is known of the other players, and the questions put to the server.
+class Players extends ChangeNotifier {
+  Players(this.sync, this.state) {
+    sync.addListener(_synced);
+    sync.onGame = (_) => unawaited(sendResults());
+  }
+
+  final Sync sync;
+  final AppState state;
+
+  static const _key = 'players';
+
+  /// The latest day a daily is still taken for (lateDays in the server).
+  static const _lateDays = 2;
+
+  SharedPreferences? _prefs;
+
+  // ---- what is kept on the device
+
+  String? _account;
+  String _id = '';
+  bool _named = false;
+
+  /// The profile the server was last sent, to send it again when it changes.
+  String _profile = '';
+
+  /// The dailies sent, of the last days.
+  final _sent = <String>{};
+
+  /// How versus games went that could not be sent yet, by their ID.
+  final _unsent = <String, Map<String, Object?>>{};
+
+  // ---- what the server answered last
+
+  Friends? friends;
+  List<Versus>? versus;
+  final _standings = <String, Standing>{};
+
+  /// What a game knows beside its history row (the tries after a hint, a blind
+  /// game's colours), by its identity.
+  final _extra = <String, Map<String, Object?>>{};
+
+  bool get signedIn => sync.account != null;
+
+  /// Your ID, or '' before the server gave it.
+  String get id => _id;
+
+  /// Whether others see your name.
+  bool get named => _named;
+
+  /// How the daily of this identity (dailyGameKey) went for the others.
+  Standing? standing(String key) => _standings[key];
+
+  /// The link that adds you as a friend, and that of a versus.
+  String get friendLink => '$puzzleBase#/friend?id=$_id';
+  static String versusLink(String id) => '$puzzleBase#/versus?id=$id';
+
+  Future<void> start() async {
+    try {
+      _prefs = await SharedPreferences.getInstance();
+      final raw = _prefs?.getString(_key);
+      if (raw != null) {
+        final j = jsonDecode(raw) as Map<String, dynamic>;
+        _account = j['account'] as String?;
+        _id = j['id'] as String? ?? '';
+        _named = j['named'] == true;
+        _profile = j['profile'] as String? ?? '';
+        _sent.addAll((j['sent'] as List? ?? const []).cast<String>());
+        (j['unsent'] as Map? ?? const {}).forEach(
+          (id, r) => _unsent['$id'] = (r as Map).cast<String, Object?>(),
+        );
+      }
+    } catch (e) {
+      appLog.w('players', 'what was kept could not be read: ${e.runtimeType}');
+    }
+    _synced();
+  }
+
+  void _save() {
+    try {
+      final oldest = dailyShift(dailyDate(), -_lateDays - 2);
+      _sent.removeWhere((k) => k.split('|').last.compareTo(oldest) < 0);
+      unawaited(
+        _prefs?.setString(
+          _key,
+          jsonEncode({
+            'account': _account,
+            'id': _id,
+            'named': _named,
+            'profile': _profile,
+            'sent': _sent.toList(),
+            'unsent': _unsent,
+          }),
+        ),
+      );
+    } catch (e) {
+      appLog.w('players', 'could not be kept: ${e.runtimeType}');
+    }
+  }
+
+  /// Someone signed in or out: nothing of one account is shown to another.
+  void _synced() {
+    final account = sync.account;
+    if (account == _shown) return;
+    _shown = account;
+    // (signed out by the server: the same player may sign in again)
+    if (account != null && account != _account) {
+      _account = account;
+      _id = '';
+      _named = false;
+      _profile = '';
+      _sent.clear();
+      _unsent.clear();
+      _save();
+    }
+    friends = null;
+    versus = null;
+    _standings.clear();
+    // (what was on its way is of the account before)
+    _sending = null;
+    _going.clear();
+    notifyListeners();
+    if (account != null) unawaited(catchUp());
+  }
+
+  /// The account what is known now is of.
+  String? _shown;
+
+  /// Sends what waits, and looks at who and what waits for the player.
+  Future<void> catchUp() async {
+    await sendResults();
+    if (!signedIn || !state.stepOpen('friends')) return;
+    await _try('friends', _readFriends);
+    await loadVersus();
+  }
+
+  /// Runs [what] and says how it ended. Never throws.
+  Future<Asked> _try(String what, Future<void> Function() run) async {
+    try {
+      await run();
+      notifyListeners();
+      return Asked.done;
+    } on ServerRefused catch (e) {
+      appLog.w('players', '$what refused: ${e.status} ${e.code}');
+      return switch (e.code) {
+        'no_player' || 'no_request' || 'no_versus' || 'yourself' => Asked.gone,
+        'over' => Asked.over,
+        'full' => Asked.full,
+        'too_many' => Asked.tooMany,
+        _ => e.status >= 500 ? Asked.offline : Asked.refused,
+      };
+    } catch (e) {
+      appLog.w('players', '$what failed: ${e.runtimeType}');
+      return Asked.offline;
+    }
+  }
+
+  // ---- your profile, as others see it
+
+  /// Sends the name, icon and colour when the server does not have them as they
+  /// are. Only what shares something with others calls this, so a player who
+  /// only syncs gives no name.
+  Future<void> _introduce() async {
+    final p = state.profile;
+    final body = {
+      // (the name nobody changed is no name)
+      'name': p.name == 'player' ? '' : p.name,
+      'icon': p.icon,
+      'colour': p.bg,
+      'named': _named,
+    };
+    final text = jsonEncode(body);
+    if (text == _profile && _id.isNotEmpty) return;
+    if (_id.isEmpty) {
+      // (the choice made on another device stands)
+      _named = (await sync.ask('GET', 'player'))['named'] == true;
+      body['named'] = _named;
+    }
+    final a = await sync.ask('PUT', 'player', body: body);
+    _id = a['id'] as String;
+    _profile = jsonEncode(body);
+    _save();
+  }
+
+  /// Gets the ID and whether the name shows.
+  Future<Asked> loadMe() => _try('the profile', _introduce);
+
+  /// Sends the profile again after it was changed.
+  Future<void> profileChanged() async {
+    if (signedIn && _id.isNotEmpty) await _try('the profile', _introduce);
+  }
+
+  Future<Asked> setNamed(bool on) async {
+    final was = _named;
+    // (an ID first: it comes with what another device chose)
+    final ready = _id.isNotEmpty ? Asked.done : await loadMe();
+    if (ready != Asked.done) return ready;
+    _named = on;
+    notifyListeners();
+    final asked = await _try('the name', _introduce);
+    if (asked != Asked.done) {
+      _named = was;
+      notifyListeners();
+    }
+    return asked;
+  }
+
+  // ---- dailies
+
+  /// Keeps what the history does not know of a game, until it is sent.
+  void note(String key, Map<String, Object?> extra) {
+    if (extra.isEmpty) return;
+    _extra[key] = extra;
+  }
+
+  Future<void>? _sending;
+  var _more = false;
+
+  /// Sends the dailies of the last days that the server does not have. What
+  /// comes back is how each went for the others.
+  Future<void> sendResults() {
+    if (!signedIn || (state.history.games.isEmpty && _unsent.isEmpty)) {
+      return Future.value();
+    }
+    if (_sending case final run?) {
+      _more = true;
+      return run;
+    }
+    final account = _shown;
+    return _sending = () async {
+      try {
+        do {
+          _more = false;
+          await _sendOnce(account);
+        } while (_more && account == _shown);
+      } finally {
+        if (account == _shown) _sending = null;
+      }
+    }();
+  }
+
+  Future<void> _sendOnce(String? account) async {
+    for (final id in List.of(_unsent.keys)) {
+      if (await _sendVersus(id) == Asked.offline) return;
+    }
+    final oldest = dailyShift(dailyDate(), -_lateDays);
+    for (final g in List.of(state.history.games.reversed)) {
+      if (!g.countsAsDaily || g.daily.compareTo(oldest) < 0) continue;
+      final key = dailyGameKey(g.lang, g.mode, g.daily);
+      if (_sent.contains(key)) continue;
+      if (account != _shown) return;
+      final asked = await _try('a daily', () async {
+        await _introduce();
+        final a = await sync.ask(
+          'POST',
+          'results',
+          body: {
+            'lang': g.lang,
+            'mode': g.mode.name,
+            'day': g.daily,
+            'hinted': g.hinted,
+            ...resultOf(
+              g,
+              state.history.guessesOf(g.id),
+              extra: _extra.remove(key) ?? const {},
+            ),
+          },
+        );
+        if (account == _shown) _standings[key] = Standing.read(a);
+      });
+      if (asked == Asked.offline || account != _shown) return;
+      // (one that is refused would be again)
+      _sent.add(key);
+      _save();
+    }
+  }
+
+  /// Asks how a daily finished here went for the others by now.
+  Future<void> loadStanding(String lang, GameMode mode, String date) async {
+    if (!signedIn || date.isEmpty) return;
+    await sendResults();
+    await _try('how a daily went', () async {
+      final a = await sync.ask(
+        'GET',
+        'results',
+        query: {'lang': lang, 'mode': mode.name, 'day': date},
+      );
+      _standings[dailyGameKey(lang, mode, date)] = Standing.read(a);
+    });
+  }
+
+  /// A leaderboard; null with the reason when there is none to show. Of today,
+  /// one that you have not finished is [Asked.refused].
+  Future<(Asked, PlayerBoard?)> board(
+    String lang,
+    GameMode mode,
+    BoardSpan span,
+  ) async {
+    PlayerBoard? board;
+    await sendResults();
+    final asked = await _try('a leaderboard', () async {
+      final a = await sync.ask(
+        'GET',
+        'board',
+        query: {
+          'lang': lang,
+          'mode': mode.name,
+          'day': dailyDate(),
+          'days': '${span.days}',
+        },
+      );
+      board = (
+        of: a['of'] as int,
+        rows: [
+          for (final r in (a['rows'] as List).cast<Map>())
+            BoardRow(
+              player: PlayerFace.of(r['player']),
+              place: r['place'] as int,
+              score: r['score'] as int?,
+              mean: _double(r['mean']),
+              solved: r['solved'] as int? ?? 0,
+              skill: _double(r['skill']),
+              luck: _double(r['luck']),
+              risk: _double(r['risk']),
+              hinted: r['hinted'] == true,
+            ),
+        ],
+      );
+    });
+    return (asked, board);
+  }
+
+  // ---- friends
+
+  Future<Asked> loadFriends() => _try('friends', () async {
+    await _introduce();
+    await _readFriends();
+  });
+
+  Future<void> _readFriends() async {
+    final a = await sync.ask('GET', 'friends', query: {'day': dailyDate()});
+    List<PlayerFace> faces(String k) => [
+      for (final p in a[k] as List) PlayerFace.of(p),
+    ];
+    friends = (
+      friends: [
+        for (final f in (a['friends'] as List).cast<Map>())
+          Friend(
+            face: PlayerFace.of(f, friend: true),
+            done: f['done'] as int,
+            of: f['plays'] as int,
+            streak: f['streak'] as int,
+            wins: f['wins'] as int,
+            ties: f['ties'] as int,
+            losses: f['losses'] as int,
+          ),
+      ],
+      requests: faces('requests'),
+      asked: faces('asked'),
+      blocked: faces('blocked'),
+    );
+  }
+
+  /// Players by the start of a name, or by an ID.
+  Future<(Asked, List<PlayerFace>)> find(String text) async {
+    var found = const <PlayerFace>[];
+    final asked = await _try('the search', () async {
+      final a = await sync.ask('GET', 'players', query: {'q': text});
+      found = [for (final p in a['players'] as List) PlayerFace.of(p)];
+    });
+    return (asked, found);
+  }
+
+  Future<Asked> _friend(String method, String path, String id) =>
+      _try('a friend', () async {
+        await _introduce();
+        await sync.ask(method, path, body: {'id': id});
+        await _readFriends();
+      });
+
+  Future<Asked> askFriend(String id) => _friend('POST', 'friends', id);
+  Future<Asked> acceptFriend(String id) =>
+      _friend('POST', 'friends/accept', id);
+  Future<Asked> blockPlayer(String id) => _friend('POST', 'friends/block', id);
+
+  /// Ends it, turns a request down, takes yours back, or unblocks.
+  Future<Asked> removeFriend(String id) => _friend('DELETE', 'friends', id);
+
+  /// A friend's dailies of today in [lang]; null when they could not be asked.
+  Future<List<FriendDaily>?> friendDay(String id, String lang) async {
+    List<FriendDaily>? out;
+    await _try("a friend's day", () async {
+      final a = await sync.ask(
+        'GET',
+        'friends/day',
+        query: {'id': id, 'lang': lang, 'day': dailyDate()},
+      );
+      out = [
+        for (final d in (a['dailies'] as List).cast<Map>())
+          for (final m in GameMode.values)
+            if (m.name == d['mode'])
+              (
+                mode: m,
+                seen: d.containsKey('hinted'),
+                score: d['score'] as int?,
+                hinted: d['hinted'] == true,
+              ),
+      ];
+    });
+    return out;
+  }
+
+  // ---- versus
+
+  Future<Asked> loadVersus() => _try('versus', () async {
+    final a = await sync.ask('GET', 'versus');
+    versus = [
+      for (final v in (a['versus'] as List).cast<Map>()) ?Versus.read(v),
+    ];
+  });
+
+  /// One versus, looked at or joined.
+  Future<(Asked, Versus?)> openVersus(String id, {bool join = false}) =>
+      _versus(() async {
+        if (join) await _introduce();
+        return join
+            ? await sync.ask('POST', 'versus/join', body: {'id': id})
+            : await sync.ask('GET', 'versus', query: {'id': id});
+      });
+
+  Future<(Asked, Versus?)> newVersus({
+    required String lang,
+    required GameMode mode,
+    required String puzzle,
+    required List<String> with_,
+    required bool live,
+  }) => _versus(() async {
+    await _introduce();
+    return sync.ask(
+      'POST',
+      'versus',
+      body: {
+        'lang': lang,
+        'mode': mode.name,
+        'puzzle': puzzle,
+        'with': with_,
+        'live': live,
+      },
+    );
+  });
+
+  /// Sends how a versus went, now or when there is a connection again. The first
+  /// one the server gets counts.
+  Future<Asked> finishVersus(String id, Map<String, Object?> result) {
+    _unsent[id] = result;
+    _save();
+    return _sendVersus(id);
+  }
+
+  /// The results on their way, each asked for once at a time.
+  final _going = <String, Future<Asked>>{};
+
+  Future<Asked> _sendVersus(String id) =>
+      _going[id] ??= _sendResult(id).whenComplete(() {
+        // (not returned: it would wait for itself)
+        _going.remove(id);
+      });
+
+  Future<Asked> _sendResult(String id) async {
+    final (asked, _) = await _versus(
+      () =>
+          sync.ask('POST', 'versus/result', body: {'id': id, ...?_unsent[id]}),
+    );
+    if (asked != Asked.offline) {
+      _unsent.remove(id);
+      _save();
+    }
+    return asked;
+  }
+
+  /// A versus as the server answered it last.
+  Versus? versusOf(String id) => versus?.where((v) => v.id == id).firstOrNull;
+
+  Future<Asked> leaveVersus(String id) => _try('leaving a versus', () async {
+    await sync.ask('DELETE', 'versus', body: {'id': id});
+    versus = [...?versus?.where((v) => v.id != id)];
+  });
+
+  Future<(Asked, Versus?)> _versus(Future<Map> Function() run) async {
+    Versus? got;
+    final asked = await _try('a versus', () async {
+      got = Versus.read(await run());
+      if (got case final v? when v.joined) {
+        versus = [v, ...?versus?.where((o) => o.id != v.id)];
+      }
+    });
+    // (a mode of a newer version)
+    return (asked == Asked.done && got == null ? Asked.refused : asked, got);
+  }
+
+  @override
+  void dispose() {
+    sync.removeListener(_synced);
+    super.dispose();
+  }
+}
