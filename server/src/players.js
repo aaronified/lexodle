@@ -4,6 +4,8 @@
 // Each address is `({ account, body, env, refuse }) => answer`, for a player who
 // is signed in. `body` is the JSON sent, or the query of a GET.
 
+import { STYLE } from './stats.js';
+
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
@@ -244,7 +246,11 @@ async function board({ account, body, env, refuse }) {
          count(*) OVER () AS n
        FROM sums
      )
-     SELECT s.*, ${FACE} FROM places s ${faceOf('s.account')}
+     SELECT s.*, ${FACE}, (
+       -- the playstyle in this mode; a mode with none gives the one played most
+       SELECT ${STYLE} FROM styles y WHERE y.account = s.account AND y.lang = ?2
+       ORDER BY y.mode = ?3 DESC, y.style IS NULL, y.games DESC LIMIT 1) AS style
+     FROM places s ${faceOf('s.account')}
      WHERE s.place <= ?6 OR s.account = ?1 OR mine.state = 'friend'
      ORDER BY s.place, s.account <> ?1, mine.state IS NOT 'friend', p.id LIMIT ?7`,
   )
@@ -262,6 +268,7 @@ async function board({ account, body, env, refuse }) {
         skill: r.skill,
         luck: r.luck,
         risk: r.risk,
+        ...(r.style && { style: JSON.parse(r.style) }),
         // (a hint is shown to friends only)
         ...(days === 1 && (player.you || player.friend) && { hinted: r.hinted === 1 }),
       };
