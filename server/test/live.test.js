@@ -68,7 +68,8 @@ async function match() {
 }
 async function connect(account, id) {
   const socket = new Socket();
-  await live.join(socket, account, id);
+  const { ends } = env.DB.raw.prepare('SELECT ends FROM matches WHERE id = ?').get(id);
+  await live.join(socket, account, id, ends);
   return socket;
 }
 const say = (socket, value) => live.webSocketMessage(socket, JSON.stringify(value));
@@ -181,6 +182,33 @@ describe('a live versus', () => {
     assert.equal(players[1].score, 3);
     assert.equal((await ask('GET /v1/friends', 'ana', { day })).friends[0].wins, 1);
     assert.equal((await ask('GET /v1/friends', 'bo', { day })).friends[0].losses, 1);
+  });
+
+  test('keeps nothing when the other one never comes', async () => {
+    const id = await match();
+    const { ends } = await ask('GET /v1/versus', 'ana', { id });
+    const first = await connect('ana', id);
+    assert.equal(ctx.kept.get('alarm'), ends);
+    ctx.drop(first);
+    now += 60_000;
+    const ana = await connect('ana', id); // (coming back does not make it longer)
+    assert.equal(ctx.kept.get('alarm'), ends);
+    now = ends;
+    await live.alarm();
+    assert.deepEqual([ana.told.at(-1), ana.closed], [{ over: true }, 1000]);
+    assert.equal(ctx.kept.size, 0);
+  });
+
+  test('waits no longer once both are there', async () => {
+    const id = await match();
+    await connect('ana', id);
+    const waits = ctx.kept.get('alarm');
+    const bo = await connect('bo', id);
+    const ends = bo.told[0].ends + LATE;
+    assert.notEqual(ends, waits);
+    assert.equal(ctx.kept.get('alarm'), ends);
+    await connect('ana', id); // (a lost connection leaves the end as it is)
+    assert.equal(ctx.kept.get('alarm'), ends);
   });
 
   test('is for two, and goes when they never both came', async () => {

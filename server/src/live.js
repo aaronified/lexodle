@@ -12,7 +12,7 @@
 //     on every connection, so one that was lost carries on where it was
 //   {"starts", "ends", "now"}  both are here
 //   {"them": {…}}              what changed for the other one
-//   {"over": true}             the time is up
+//   {"over": true}             the time is up, to play or to wait for the other
 // "ping" is answered with "pong".
 
 import { SHARED, versusOf } from './players.js';
@@ -31,7 +31,7 @@ export async function openLive({ account, id, request, env, refuse }) {
   if (versus.over) refuse(409, 'over');
   return env.LIVE.get(env.LIVE.idFromName(id)).fetch(
     new Request('https://live/', {
-      headers: { upgrade: 'websocket', 'x-account': account, 'x-match': id },
+      headers: { upgrade: 'websocket', 'x-account': account, 'x-match': id, 'x-ends': versus.ends },
     }),
   );
 }
@@ -56,6 +56,7 @@ export class LiveVersus {
       server,
       request.headers.get('x-account'),
       request.headers.get('x-match'),
+      Number(request.headers.get('x-ends')),
     );
     return new Response(null, {
       status: 101,
@@ -64,7 +65,8 @@ export class LiveVersus {
     });
   }
 
-  async join(socket, account, match) {
+  /** [waits]: until when the match waits for both to come. */
+  async join(socket, account, match, waits) {
     // (one device at a time: the newest)
     for (const old of this.ctx.getWebSockets(account)) old.close(4000, 'elsewhere');
     this.ctx.acceptWebSocket(socket, [account]);
@@ -78,8 +80,9 @@ export class LiveVersus {
     if (starting) {
       game.starts = Date.now() + COUNTDOWN;
       game.ends = game.starts + SHARED.liveMinutes * 60_000;
-      await this.ctx.storage.setAlarm(game.ends + LATE);
     }
+    // (when nobody else comes, the alarm clears what is kept here too)
+    await this.ctx.storage.setAlarm(game.starts === null ? waits : game.ends + LATE);
     await this.ctx.storage.put('game', game);
     const { starts, ends } = game;
     // (told again if it failed the first time: a player who connects tries it)
@@ -147,7 +150,7 @@ export class LiveVersus {
     this.webSocketClose(socket);
   }
 
-  /** The time is up: nothing of the game stays here. */
+  /** The time is up, to play or to wait: nothing of the game stays here. */
   async alarm() {
     for (const socket of this.ctx.getWebSockets()) {
       send(socket, { over: true });
