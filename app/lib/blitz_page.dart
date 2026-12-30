@@ -67,8 +67,8 @@ Widget blitzSetup({
   ],
 );
 
-/// The clock of blitz as a small table: what a run starts with, and what a
-/// clue and a solved word add.
+/// The clock of blitz in three numbers: what a run starts with, and what a
+/// clue and a solved word add, from the first word to the last.
 class BlitzRules extends StatelessWidget {
   const BlitzRules({super.key});
 
@@ -76,54 +76,41 @@ class BlitzRules extends StatelessWidget {
   Widget build(BuildContext context) {
     final dim = Theme.of(context).colorScheme.onSurface
         .withValues(alpha: dimAlpha);
-    Widget row(String what, String gives, [String? less]) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                text: what,
-                children: [
-                  if (less != null)
-                    TextSpan(
-                      text: '\n$less',
-                      style: TextStyle(color: dim),
-                    ),
-                ],
-              ),
-              style: const TextStyle(fontSize: captionSize),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            gives,
-            style: const TextStyle(
-              fontSize: captionSize,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-    return Column(
+    String range(int Function(int solved) gain) =>
+        '+${gain(0)} … ${tr.blitzGain(gain(1000))}';
+    return Row(
       key: const ValueKey('blitz-rules'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
       children: [
-        row(tr.blitzRuleStart, tr.blitzRuleSeconds(blitzSeconds)),
-        row(
-          tr.blitzRuleClue,
-          tr.blitzGain(blitzClueGain(0)),
-          tr.blitzRuleLess(1, blitzClueGain(1000)),
-        ),
-        row(
-          tr.blitzRuleSolve,
-          tr.blitzGain(blitzSolveGain(0)),
-          tr.blitzRuleLess(2, blitzSolveGain(1000)),
-        ),
-        const SizedBox(height: 4),
-        Caption(tr.blitzScore),
+        for (final (gives, what) in [
+          (tr.blitzRuleSeconds(blitzSeconds), tr.blitzRuleStart),
+          (range(blitzClueGain), tr.blitzRuleClue),
+          (range(blitzSolveGain), tr.blitzRuleSolve),
+        ])
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  gives,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    height: 1.2,
+                  ),
+                ),
+                Text(
+                  what,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: captionSize,
+                    height: 1.15,
+                    color: dim,
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -311,6 +298,8 @@ class _BlitzPageState extends State<BlitzPage>
 
   @override
   void dispose() {
+    // (the clock too: leaving is no way to have the time back)
+    if (!_over && _timer.elapsedMs > 0) saveGame();
     WidgetsBinding.instance.removeObserver(this);
     _next?.cancel();
     _alarm?.cancel();

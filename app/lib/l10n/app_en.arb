@@ -1262,7 +1262,7 @@
   "blitzName": "blitz",
   "blitzSub": "words against the clock",
   "blitzIdea": "words against the clock.",
-  "blitzRule": "you start with 90 seconds. a guess that shows something new adds time, and so does each solved word.",
+  "blitzRule": "you start with 90 seconds. a guess that shows something new adds time. so does each solved word.",
   "blitzSolvedCount": "{count, plural, one{{count} word solved} other{{count} words solved}}",
   "@blitzSolvedCount": {
     "placeholders": {
@@ -1353,9 +1353,9 @@
       }
     }
   },
-  "blitzRuleStart": "you start with",
-  "blitzRuleClue": "a new clue adds",
-  "blitzRuleSolve": "a solved word adds",
+  "blitzRuleStart": "at the start",
+  "blitzRuleClue": "a new clue",
+  "blitzRuleSolve": "a solved word",
   "blitzRuleLess": "{less} less per solved word, down to {least} s",
   "@blitzRuleLess": {
     "placeholders": {
@@ -1375,10 +1375,8 @@
       }
     }
   },
-  "blitzScore": "the score is the words you solve.",
   "blitzHelpMiss": "a word has six guesses. miss it and the next one comes, with no time added.",
   "blitzHelpChain": "each word shares a letter with the one before it.",
-  "blitzHelpLess": "each solved word makes the next gains smaller.",
   "blitzHelpPause": "leave the app and the clock stops.",
   "blitzCropTime": "new clue: more time",
   "blitzLessonStart": "type a word. the clock starts with your first letter. in this lesson it never runs out.",
@@ -1412,11 +1410,11 @@
   },
   "blitzLessonDone": "that is blitz: solve as many words as you can before the clock runs out.",
   "blitzGuideTime": "time",
-  "blitzGuideNew": "a guess with nothing new adds nothing: do not use a grey letter again.",
+  "blitzGuideNew": "a guess with nothing new adds nothing: no grey letters again.",
   "blitzGuideQuick": "a quick guess with new letters beats a long think.",
   "blitzGuideEarly": "the first words add the most time.",
   "blitzGuideChain": "the chain",
-  "blitzGuideShares": "start with letters of the word before: at least one is in the new word.",
+  "blitzGuideShares": "try letters of the word before: the new one has at least one.",
   "duoName": "duo",
   "duoSub": "two at once",
   "duoIdea": "two words at once.",
@@ -1430,7 +1428,7 @@
     }
   },
   "duoExtra": "+1 try, ",
-  "duoHelpKeys": "every key is split in two: the left half is board 1, the right half board 2.",
+  "duoHelpKeys": "every key is split: left half board 1, right half board 2.",
   "duoCropSplit": "one key, two boards",
   "duoLessonStart": "two boards. one guess goes to both.",
   "duoLessonKeys": "each key is split: the left half is board 1, the right half board 2.",
@@ -7105,7 +7103,7 @@
   "liarName": "liar",
   "liarSub": "one colour lies per row · no limit",
   "liarIdea": "the colours can lie.",
-  "liarRule": "in every row but the winning one, exactly one tile shows a false colour. no limit on guesses.",
+  "liarRule": "one tile in each row shows a false colour. only the winning row is all true. no limit on guesses.",
   "liarHint": "one tile in each row lies. tap it to mark it; tap again to change the colour you think is true.",
   "liarStatus": "{guesses} · no limit",
   "@liarStatus": {
@@ -7159,7 +7157,7 @@
       }
     }
   },
-  "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, and once more to take it off.",
+  "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, once more to take it off.",
   "liarHelpSame": "the same guess always tells the same lie.",
   "liarHelpKeys": "the keys take their colours only from the rows you marked.",
   "liarCropLie": "marked: it said grey",
@@ -7175,7 +7173,7 @@
   "liarGuideAgain": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
   "liarGuideOther": "find the lie of a row and every other tile in it is true.",
   "liarGuideMark": "marking it",
-  "liarGuideProof": "mark a tile once you can prove it: the keys then take their colours from that row.",
+  "liarGuideProof": "mark a tile once you can prove it: the keys then use that row.",
   "liarGuideBlank": "a key stays blank when two marked rows disagree. one of your marks is wrong.",
   "achModeWinsName": "{mode} wins",
   "@achModeWinsName": {

@@ -18,12 +18,15 @@ List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
     HelpSection(tr.learnGuideTries, [tr.duoGuideTries]),
   ],
   GameMode.liar => [
-    HelpSection(tr.liarGuideSpot, [
-      tr.liarGuideOne,
-      tr.liarGuideAgain,
-      tr.liarGuideOther,
-    ], crop: 'lie'),
-    HelpSection(tr.liarGuideMark, [tr.liarGuideProof, tr.liarGuideBlank]),
+    HelpSection(
+      tr.liarGuideSpot,
+      sentencesOf([tr.liarGuideOne, tr.liarGuideAgain, tr.liarGuideOther]),
+      crop: 'lie',
+    ),
+    HelpSection(
+      tr.liarGuideMark,
+      sentencesOf([tr.liarGuideProof, tr.liarGuideBlank]),
+    ),
   ],
   GameMode.blitz => [
     HelpSection(tr.blitzGuideTime, [

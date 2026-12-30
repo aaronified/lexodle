@@ -422,7 +422,7 @@ void main() {
     // the arrow selects the next mode
     await tester.tap(find.byKey(const ValueKey('free-play-next')));
     await tester.pumpAndSettle();
-    expect(appState.mode, GameMode.quartet);
+    expect(appState.mode, GameMode.duo);
     // a swipe turns it too
     await tester.fling(
       find.byKey(const ValueKey('free-play')),
@@ -430,7 +430,7 @@ void main() {
       1000,
     );
     await tester.pumpAndSettle();
-    expect(appState.mode, isNot(GameMode.quartet));
+    expect(appState.mode, isNot(GameMode.duo));
     final now = appState.mode;
     expect(pushed, isNot(contains(Routes.play)));
     // free play starts the mode the strip shows

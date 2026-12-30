@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'blitz.dart';
 import 'daily.dart' show mastermindDailyTries;
 import 'equations.dart' show equationsAllowZero;
 import 'hearts.dart';
@@ -20,6 +21,12 @@ class HelpSection {
   /// What the crop shows, by name (see [HelpCrop]); null for lines alone.
   final String? crop;
 }
+
+/// [lines] with each sentence on a line of its own.
+List<String> sentencesOf(List<String> lines) => [
+  for (final l in lines) ...l.split(_afterStop),
+];
+final _afterStop = RegExp(r'(?<=\.) ');
 
 /// How to play [mode], as short lines under headings, each with a crop of the
 /// screen where one says more than words. The typing, spaces, locks and erase
@@ -63,24 +70,32 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       tr.helpMasterLeft,
       tr.helpMasterLimit(mastermindDailyTries),
     ], 'reply'),
-    GameMode.duo => rule([
-      tr.duoRule,
-      tr.duoHelpKeys,
-      tr.helpQuartetHint,
-    ], 'halves'),
-    GameMode.liar => rule([
-      tr.liarRule,
-      tr.liarHelpMark,
-      tr.liarHelpSame,
-      tr.liarHelpKeys,
-    ], 'lie'),
-    GameMode.blitz => rule([
-      tr.blitzRule,
-      tr.blitzHelpLess,
-      tr.blitzHelpMiss,
-      tr.blitzHelpChain,
-      tr.blitzHelpPause,
-    ], 'time'),
+    GameMode.duo => rule(
+      sentencesOf([tr.duoRule, tr.duoHelpKeys, tr.helpQuartetHint]),
+      'halves',
+    ),
+    GameMode.liar => rule(
+      sentencesOf([
+        tr.liarRule,
+        tr.liarHelpMark,
+        tr.liarHelpSame,
+        tr.liarHelpKeys,
+      ]),
+      'lie',
+    ),
+    GameMode.blitz => rule(
+      sentencesOf([
+        tr.blitzRule,
+        '${tr.blitzRuleClue}: ${tr.blitzGain(blitzClueGain(0))}. '
+            '${tr.blitzRuleLess(1, blitzClueGain(1000))}.',
+        '${tr.blitzRuleSolve}: ${tr.blitzGain(blitzSolveGain(0))}. '
+            '${tr.blitzRuleLess(2, blitzSolveGain(1000))}.',
+        tr.blitzHelpMiss,
+        tr.blitzHelpChain,
+        tr.blitzHelpPause,
+      ]),
+      'time',
+    ),
     GameMode.themed => rule([
       tr.helpPlacesWords,
       tr.helpPlacesOnly,

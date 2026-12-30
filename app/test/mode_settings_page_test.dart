@@ -50,11 +50,11 @@ void main() {
   test('the shared note says what else a change changes', () {
     // a veteran: every mode open, so the tries are shared too
     const length = 'same length: all word modes';
-    const tries = 'tries: classic, quartet, relay race, geography';
+    const tries = 'tries: classic, duo, quartet, relay race, geography';
     expect(sharedNote(GameMode.classic), '$length · $tries');
     expect(
       sharedNote(GameMode.quartet),
-      '$length · $tries · letters: quartet, relay race',
+      '$length · $tries · letters: duo, quartet, relay race',
     );
     expect(sharedNote(GameMode.blind), length);
     expect(helperOffNote(GameMode.themed), 'classic + lockdown only');
@@ -62,6 +62,8 @@ void main() {
 
   testWidgets('quartet says in one line that it has no helper', (tester) async {
     await show(tester);
+    await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
     await tester.pump();
     expect(find.byKey(const ValueKey('settings-quartet')), findsOneWidget);
@@ -74,6 +76,8 @@ void main() {
   ) async {
     appState.setup(share: 10);
     await show(tester);
+    await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
     await tester.pump();
     expect(find.byKey(const ValueKey('settings-quartet')), findsOneWidget);

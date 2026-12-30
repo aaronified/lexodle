@@ -2,7 +2,7 @@
   "blitzName": "blitz",
   "blitzSub": "words against the clock",
   "blitzIdea": "words against the clock.",
-  "blitzRule": "you start with 90 seconds. a guess that shows something new adds time, and so does each solved word.",
+  "blitzRule": "you start with 90 seconds. a guess that shows something new adds time. so does each solved word.",
   "blitzSolvedCount": "{count, plural, one{{count} word solved} other{{count} words solved}}",
   "@blitzSolvedCount": {
     "placeholders": {
@@ -93,9 +93,9 @@
       }
     }
   },
-  "blitzRuleStart": "you start with",
-  "blitzRuleClue": "a new clue adds",
-  "blitzRuleSolve": "a solved word adds",
+  "blitzRuleStart": "at the start",
+  "blitzRuleClue": "a new clue",
+  "blitzRuleSolve": "a solved word",
   "blitzRuleLess": "{less} less per solved word, down to {least} s",
   "@blitzRuleLess": {
     "placeholders": {
@@ -115,10 +115,8 @@
       }
     }
   },
-  "blitzScore": "the score is the words you solve.",
   "blitzHelpMiss": "a word has six guesses. miss it and the next one comes, with no time added.",
   "blitzHelpChain": "each word shares a letter with the one before it.",
-  "blitzHelpLess": "each solved word makes the next gains smaller.",
   "blitzHelpPause": "leave the app and the clock stops.",
   "blitzCropTime": "new clue: more time",
   "blitzLessonStart": "type a word. the clock starts with your first letter. in this lesson it never runs out.",
@@ -152,9 +150,9 @@
   },
   "blitzLessonDone": "that is blitz: solve as many words as you can before the clock runs out.",
   "blitzGuideTime": "time",
-  "blitzGuideNew": "a guess with nothing new adds nothing: do not use a grey letter again.",
+  "blitzGuideNew": "a guess with nothing new adds nothing: no grey letters again.",
   "blitzGuideQuick": "a quick guess with new letters beats a long think.",
   "blitzGuideEarly": "the first words add the most time.",
   "blitzGuideChain": "the chain",
-  "blitzGuideShares": "start with letters of the word before: at least one is in the new word."
+  "blitzGuideShares": "try letters of the word before: the new one has at least one."
 }

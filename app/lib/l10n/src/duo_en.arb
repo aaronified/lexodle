@@ -12,7 +12,7 @@
     }
   },
   "duoExtra": "+1 try, ",
-  "duoHelpKeys": "every key is split in two: the left half is board 1, the right half board 2.",
+  "duoHelpKeys": "every key is split: left half board 1, right half board 2.",
   "duoCropSplit": "one key, two boards",
   "duoLessonStart": "two boards. one guess goes to both.",
   "duoLessonKeys": "each key is split: the left half is board 1, the right half board 2.",

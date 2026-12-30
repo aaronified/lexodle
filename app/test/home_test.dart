@@ -118,6 +118,9 @@ void main() {
       await home(tester);
       await tester.tap(find.byKey(const ValueKey('mode-next')));
       await tester.pumpAndSettle();
+      expect(appState.mode, GameMode.duo);
+      await tester.tap(find.byKey(const ValueKey('mode-next')));
+      await tester.pumpAndSettle();
       expect(appState.mode, GameMode.quartet);
       await tester.tap(find.byKey(const ValueKey('mode-next')));
       await tester.pumpAndSettle();
@@ -126,6 +129,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(appState.mode, GameMode.lockdown);
       // every mode has a daily, mastermind and themed (last) too
+      await tester.tap(find.byKey(const ValueKey('mode-next')));
+      await tester.pumpAndSettle();
+      expect(appState.mode, GameMode.liar);
       await tester.tap(find.byKey(const ValueKey('mode-next')));
       await tester.pumpAndSettle();
       expect(appState.mode, GameMode.blind);
@@ -137,6 +143,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('mode-next')));
       await tester.pumpAndSettle();
       expect(appState.mode, GameMode.mastermind);
+      expect(find.byKey(const ValueKey('daily-button')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mode-next')));
+      await tester.pumpAndSettle();
+      expect(appState.mode, GameMode.blitz);
       expect(find.byKey(const ValueKey('daily-button')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('mode-next')));
       await tester.pumpAndSettle();
@@ -154,7 +164,7 @@ void main() {
     testWidgets('themed is not in the loop in another language', (
       tester,
     ) async {
-      appState.setup(lang: 'fr', mode: GameMode.mastermind);
+      appState.setup(lang: 'fr', mode: GameMode.blitz);
       await home(tester);
       await tester.tap(find.byKey(const ValueKey('mode-next')));
       await tester.pumpAndSettle();
@@ -171,7 +181,7 @@ void main() {
         const Offset(-140, 0),
       );
       await tester.pumpAndSettle();
-      expect(appState.mode, GameMode.quartet);
+      expect(appState.mode, GameMode.duo);
       expect(find.byType(HomePage), findsOneWidget);
       await tester.drag(
         find.widgetWithText(FilledButton, 'play'),

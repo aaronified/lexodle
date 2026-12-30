@@ -2,7 +2,7 @@
   "liarName": "liar",
   "liarSub": "one colour lies per row · no limit",
   "liarIdea": "the colours can lie.",
-  "liarRule": "in every row but the winning one, exactly one tile shows a false colour. no limit on guesses.",
+  "liarRule": "one tile in each row shows a false colour. only the winning row is all true. no limit on guesses.",
   "liarHint": "one tile in each row lies. tap it to mark it; tap again to change the colour you think is true.",
   "liarStatus": "{guesses} · no limit",
   "@liarStatus": {
@@ -56,7 +56,7 @@
       }
     }
   },
-  "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, and once more to take it off.",
+  "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, once more to take it off.",
   "liarHelpSame": "the same guess always tells the same lie.",
   "liarHelpKeys": "the keys take their colours only from the rows you marked.",
   "liarCropLie": "marked: it said grey",
@@ -72,6 +72,6 @@
   "liarGuideAgain": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
   "liarGuideOther": "find the lie of a row and every other tile in it is true.",
   "liarGuideMark": "marking it",
-  "liarGuideProof": "mark a tile once you can prove it: the keys then take their colours from that row.",
+  "liarGuideProof": "mark a tile once you can prove it: the keys then use that row.",
   "liarGuideBlank": "a key stays blank when two marked rows disagree. one of your marks is wrong."
 }

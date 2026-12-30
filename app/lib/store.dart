@@ -1488,7 +1488,7 @@ final achievements = <Achievement>[
   // duo, liar and blitz
   Achievement.leveled(
     'duo_wins',
-    'columns',
+    'cards',
     'duoWins',
     _lv(
       [1, 10, 50, 200],
@@ -1583,7 +1583,7 @@ final achievements = <Achievement>[
   ),
   Achievement.leveled(
     'liar_wins',
-    'mask',
+    'ghost',
     'liarWins',
     _lv(
       [1, 10, 50, 200],
@@ -1593,7 +1593,7 @@ final achievements = <Achievement>[
   ),
   Achievement.leveled(
     'liar_quick',
-    'eye',
+    'bulb',
     'liarQuick',
     _lv(
       [1, 5, 20, 50],
@@ -1647,7 +1647,7 @@ final achievements = <Achievement>[
   ),
   Achievement.leveled(
     'blitz_run',
-    'link',
+    'flame',
     'blitzRun',
     _lv(
       [3, 6, 10, 15],
@@ -1679,7 +1679,7 @@ final achievements = <Achievement>[
     'blitzClean',
     _lv(
       [1, 5, 20, 50],
-      ['no loose ends', 'tidy work', 'spotless', 'not one missed'],
+      ['no loose ends', 'tidy work', 'none left behind', 'not one missed'],
     ),
     mode: GameMode.blitz,
   ),
