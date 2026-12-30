@@ -2,6 +2,7 @@
 // See ../README.md for what each address does and what is kept.
 
 import { googleId } from './google.js';
+import { played } from './players.js';
 
 const DAY = 86_400_000;
 
@@ -69,6 +70,23 @@ async function answer(request, env) {
     case 'PUT /v1/progress':
       checkVersion(request, env);
       return putProgress(await session(request, env), env, request, searchParams);
+  }
+  // what players share with each other
+  const answerTo = played[`${method} ${pathname}`];
+  if (answerTo) {
+    checkVersion(request, env);
+    const { account } = await session(request, env);
+    const body = method === 'GET' ? Object.fromEntries(searchParams) : parse(await readText(request));
+    return reply(
+      await answerTo({
+        account,
+        body,
+        env,
+        refuse: (status, code) => {
+          throw new Refused(status, code);
+        },
+      }),
+    );
   }
   throw new Refused(404, 'not_found');
 }
