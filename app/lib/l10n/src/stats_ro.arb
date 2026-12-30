@@ -1,0 +1,13 @@
+{
+  "statsAll": "toți: {count}",
+  "statsDone": "terminat",
+  "statsHave": "o au",
+  "statsPlayThisWay": "joacă așa",
+  "statsShareOf": "{share} dintre jucători",
+  "statsYours": "ale tale",
+  "statsGames": "{who}: {count, plural, one{{count} joc} few{{count} jocuri} other{{count} de jocuri}}",
+  "statsGamesEach": "{who}, {count, plural, one{câte {count} joc} few{câte {count} jocuri} other{câte {count} de jocuri}}",
+  "statsNeedsGames": "e nevoie de {count} jocuri într-un mod.",
+  "statsHidesName": "acest jucător își ascunde numele.",
+  "statsAddFriend": "adaugă prieten"
+}

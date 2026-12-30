@@ -7512,8 +7512,8 @@
     }
   },
   "playersNameHidden": "your name is hidden",
-  "playersOthersSee": "others see “a player”",
-  "playersEveryoneSees": "everyone sees your name and icon",
+  "playersOthersSee": "others see “a player” and your playstyle",
+  "playersEveryoneSees": "everyone sees your name, icon and playstyle",
   "playersShowName": "show my name on leaderboards",
   "playersPlayedToday": "{count, plural, one{{count} played today} other{{count} played today}}",
   "@playersPlayedToday": {
@@ -9618,6 +9618,81 @@
         "type": "String"
       }
     }
+  },
+  "statsAll": "all {count}",
+  "@statsAll": {
+    "description": "The name of the line of everyone in a table of numbers: all 17 players.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDone": "finished",
+  "@statsDone": {
+    "description": "Said by a screen reader after how many friends, or what share of players, finished a daily: \"3 friends, 42% of players: finished\"."
+  },
+  "statsHave": "have it",
+  "@statsHave": {
+    "description": "After how many friends and what share of players have an achievement."
+  },
+  "statsPlayThisWay": "play this way",
+  "@statsPlayThisWay": {
+    "description": "After how many friends and what share of players have the same playstyle: \"2 · 42% play this way\"."
+  },
+  "statsShareOf": "{share} of players",
+  "@statsShareOf": {
+    "description": "Said by a screen reader for a share of everyone: 42% of players.",
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "statsYours": "yours",
+  "@statsYours": {
+    "description": "The side of the history chart with only the player's own lines; the other side is \"with others\"."
+  },
+  "statsGames": "{who}: {count, plural, one{{count} game} other{{count} games}}",
+  "@statsGames": {
+    "description": "How many games someone played in a period: \"you: 3 games\".",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsGamesEach": "{who}, {count, plural, one{{count} game each} other{{count} games each}}",
+  "@statsGamesEach": {
+    "description": "How many games each player of a group played on average: \"3 friends, 5 games each\".",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsNeedsGames": "it takes {count} games in a mode.",
+  "@statsNeedsGames": {
+    "description": "Under \"not rated yet\": how many games a playstyle needs.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsHidesName": "this player hides their name.",
+  "@statsHidesName": {
+    "description": "At the foot of the sheet of a player with a hidden name."
+  },
+  "statsAddFriend": "add friend",
+  "@statsAddFriend": {
+    "description": "A button that asks a player to be a friend."
   },
   "syncGoogle": "Sign in with Google",
   "syncPrivacy": "your games are kept on lexodle's server. your email isn't kept and nothing is sold. friends and leaderboards show how you did.",

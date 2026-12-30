@@ -1,0 +1,13 @@
+{
+  "statsAll": "alle {count}",
+  "statsDone": "klaar",
+  "statsHave": "hebben het",
+  "statsPlayThisWay": "spelen zo",
+  "statsShareOf": "{share} van de spelers",
+  "statsYours": "van jou",
+  "statsGames": "{who}: {count, plural, one{{count} spel} other{{count} spellen}}",
+  "statsGamesEach": "{who}, {count, plural, one{elk {count} spel} other{elk {count} spellen}}",
+  "statsNeedsGames": "daar zijn {count} spellen in een modus voor nodig.",
+  "statsHidesName": "deze speler verbergt de naam.",
+  "statsAddFriend": "vriend toevoegen"
+}

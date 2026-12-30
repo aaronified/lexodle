@@ -1,0 +1,13 @@
+{
+  "statsAll": "všichni: {count}",
+  "statsDone": "dohráno",
+  "statsHave": "to mají",
+  "statsPlayThisWay": "hrají takto",
+  "statsShareOf": "{share} hráčů",
+  "statsYours": "tvoje",
+  "statsGames": "{who}: {count, plural, one{{count} hra} few{{count} hry} other{{count} her}}",
+  "statsGamesEach": "{who}, {count, plural, one{každý {count} hra} few{každý {count} hry} other{každý {count} her}}",
+  "statsNeedsGames": "je potřeba {count} her v jednom režimu.",
+  "statsHidesName": "tento hráč skrývá své jméno.",
+  "statsAddFriend": "přidat přítele"
+}

@@ -12,6 +12,7 @@ import 'modes.dart';
 import 'profile.dart';
 import 'puzzle.dart' show puzzleBase;
 import 'share_link.dart' show LinkSender, dailyGameKey;
+import 'stats.dart' show StyleNumbers;
 import 'store.dart';
 import 'sync.dart';
 
@@ -95,9 +96,14 @@ class BoardRow {
     this.luck,
     this.risk,
     this.hinted = false,
+    this.style,
   });
   final PlayerFace player;
   final int place;
+
+  /// Their playstyle in the mode, or for a mode with none in the one they play
+  /// the most; null for one who has not sent any.
+  final StyleNumbers? style;
 
   /// The tries (in blitz the words solved); null when it was not solved.
   final int? score;
@@ -695,6 +701,7 @@ class Players extends ChangeNotifier {
               luck: _double(r['luck']),
               risk: _double(r['risk']),
               hinted: r['hinted'] == true,
+              style: StyleNumbers.read(r['style']),
             ),
         ],
       );

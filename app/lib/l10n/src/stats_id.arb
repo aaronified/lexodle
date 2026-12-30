@@ -1,0 +1,13 @@
+{
+  "statsAll": "semua {count}",
+  "statsDone": "selesai",
+  "statsHave": "memilikinya",
+  "statsPlayThisWay": "bermain begini",
+  "statsShareOf": "{share} pemain",
+  "statsYours": "milikmu",
+  "statsGames": "{who}: {count, plural, other{{count} game}}",
+  "statsGamesEach": "{who}, {count, plural, other{masing-masing {count} game}}",
+  "statsNeedsGames": "perlu {count} game dalam satu mode.",
+  "statsHidesName": "pemain ini menyembunyikan namanya.",
+  "statsAddFriend": "tambah teman"
+}

@@ -593,6 +593,7 @@ class _LiarPageState extends State<LiarPage>
     ],
     known: _others.known,
     everyone: _others.everyone,
+    stats: _others.stats,
     measures: false,
     game: GameRow(
       id: 0,

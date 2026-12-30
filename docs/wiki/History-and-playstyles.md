@@ -22,7 +22,9 @@ adds up every mode). It has:
   seven-day windows ending today) or 50 months, with a gap where nothing was played. Tap
   or drag along it to pick a period and see its games, its numbers, the change on the last period
   you played. The chart opens on the range you last chose. Luck is drawn about the middle
-  line, which is a luck of 0; see [Skill, luck and risk](Skill-luck-and-risk);
+  line, which is a luck of 0; see [Skill, luck and risk](Skill-luck-and-risk). Signed in, **with others**
+  draws one measure at a time beside the average of your friends and of everyone who played in the period
+  (see [what other players see](Offline-and-privacy#what-other-players-see));
 - the games, newest first: **the last ten, and "load 10 more" as you need them**. Each opens its
   review, rebuilt from the guesses alone, over the same words the game had (a daily over the daily's own
   list), so its words left are those of the review at the end of the game. A game that earned [achievements](Achievements) shows

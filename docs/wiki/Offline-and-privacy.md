@@ -94,6 +94,15 @@ went, your friends and whom you blocked, and your versus games.
 - **Leaderboards** count every signed-in player, but show a name, icon and colour only for those who turn on
   **show my name on leaderboards** (in the profile card's sheet, or on the leaderboard). Everyone else is
   "a player".
+- **Your playstyle** opens with a tap on your line of a leaderboard: the style, the average skill, luck and
+  risk it comes from, your habits and the number of games. It opens for "a player" too, with no name, icon,
+  ID or button. Friends also have it on your page.
+- **Combined numbers** never show one player: how many friends and what share of everyone finished a daily, on
+  the today tab; the averages of friends and of everyone at the end of a daily, on the leaderboards and in the
+  history; and how many have a playstyle or a level of an achievement. The server leaves out an average of
+  fewer than 5 players, or of fewer than 2 friends. **Everyone** is whoever finished at least one game on
+  that day, or in those days (the last 30 for playstyles and achievements), signed in. Before you finish a
+  daily you are told only how many finished it, not how it went.
 - **Friends** see your name, which dailies you finished and your streak. How a daily went (tries, skill, luck,
   risk, your guesses, and whether you used a hint) shows to a friend only once they finished that daily too.
   Nobody is your friend unless you both agree, and you can end it or block a player at any time.

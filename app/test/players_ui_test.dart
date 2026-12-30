@@ -23,6 +23,7 @@ import 'package:lexodle/you_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_sync_server.dart';
+import 'support/fonts.dart';
 
 class _Google extends GoogleAccount {
   _Google(this.token);
@@ -92,7 +93,10 @@ void main() {
     'blocked': const [],
   };
 
-  setUpAll(() => Sync.clientFactory = server.client);
+  setUpAll(() async {
+    await loadAppFonts();
+    Sync.clientFactory = server.client;
+  });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({'seenHowTo': true});
@@ -126,7 +130,7 @@ void main() {
 
   tearDown(() async {
     GoogleAccount.webClientId = webClientId;
-    uiLocale.value = const Locale('en');
+    applyUiLang('en');
     await appSync.signOut();
   });
 
@@ -593,7 +597,7 @@ void main() {
   // the pages on a small phone, with large text, in the longest languages
   for (final code in ['de', 'ru', 'hu', 'tr']) {
     testWidgets('nothing is cut off on a small phone in $code', (tester) async {
-      uiLocale.value = Locale(code);
+      applyUiLang(code);
       final open = {
         'lang': 'en',
         'mode': 'quartet',

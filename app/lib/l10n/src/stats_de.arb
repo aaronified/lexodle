@@ -1,0 +1,13 @@
+{
+  "statsAll": "alle {count}",
+  "statsDone": "beendet",
+  "statsHave": "haben es",
+  "statsPlayThisWay": "spielen so",
+  "statsShareOf": "{share} der spieler",
+  "statsYours": "deine",
+  "statsGames": "{who}: {count, plural, one{{count} spiel} other{{count} spiele}}",
+  "statsGamesEach": "{who}, {count, plural, one{je {count} spiel} other{je {count} spiele}}",
+  "statsNeedsGames": "dafür braucht es {count} spiele in einem modus.",
+  "statsHidesName": "diese person verbirgt ihren namen.",
+  "statsAddFriend": "befreunden"
+}

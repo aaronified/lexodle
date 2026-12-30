@@ -23,6 +23,9 @@ import 'settings_popup.dart';
 import 'share_link.dart' show colourOf;
 import 'share_text.dart';
 import 'sheet_language.dart';
+import 'playstyle.dart' show Playstyle;
+import 'stats.dart' show StyleNumbers;
+import 'stats_ui.dart' show GroupTable, TriesBars, showPlayerSheet;
 import 'tonal.dart' show tonesOf;
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -205,7 +208,9 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
 
   Future<void> _load((String, GameMode, BoardSpan) what) async {
     if (players.id.isEmpty) await players.loadMe();
-    final (asked, board) = await players.board(what.$1, what.$2, what.$3);
+    final (lang, mode, span) = what;
+    unawaited(socialStats.loadGroup(lang, mode, dailyDate(), days: span.days));
+    final (asked, board) = await players.board(lang, mode, span);
     if (!mounted || what != _shown) return;
     setState(() {
       _asked = asked;
@@ -228,7 +233,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
       child: PageSheet(
         title: tr.playersLeaderboard,
         child: ListenableBuilder(
-          listenable: Listenable.merge([players, sheetLanguage]),
+          listenable: Listenable.merge([players, sheetLanguage, socialStats]),
           builder: (context, _) {
             // (until the sheet has a language of its own, it is the app's)
             _look(sheetLanguage.language ?? appState.lang);
@@ -291,6 +296,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                     style: _dim(context, 14),
                   ),
                 ] else ...[
+                  ..._together(board, today: today, words: words),
                   SectionLabel(
                     today
                         ? tr.playersPlayedToday(board.of)
@@ -321,6 +327,42 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     );
   }
 
+  /// What everyone and the friends add up to, over the places.
+  List<Widget> _together(
+    PlayerBoard board, {
+    required bool today,
+    required bool words,
+  }) {
+    final (lang, mode, span) = _shown!;
+    final stats = socialStats.group(lang, mode, dailyDate(), days: span.days);
+    if (stats == null || stats.isEmpty) return const [];
+    final tries = mode == GameMode.liar || words ? 0 : dailyTriesOf(mode);
+    final you = board.rows.where((r) => r.player.you).firstOrNull;
+    return [
+      const SizedBox(height: 12),
+      TonalCard(
+        key: const ValueKey('board-stats'),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        child: Column(
+          children: [
+            if (stats.everyone case final all? when today && tries > 0)
+              TriesBars(
+                all,
+                tries: tries,
+                mine: you == null ? null : you.score ?? 0,
+              ),
+            GroupTable(
+              stats,
+              words: words,
+              measures: mode.scored,
+              risk: !mode.multi,
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
   GroupRow _row(
     ColorScheme c,
     int i,
@@ -339,6 +381,9 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     return GroupRow(
       key: ValueKey('board-$i'),
       selected: f.you,
+      chevron: false,
+      onTap: () =>
+          showPlayerSheet(context, f, r.style ?? StyleNumbers(mode: _mode)),
       leading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -849,6 +894,7 @@ class _FriendSheetState extends State<_FriendSheet> {
       final day = await players.friendDay(widget.friend.face.id, _lang);
       if (mounted && day != null) setState(() => _day = day);
     }());
+    unawaited(socialStats.loadStylesOf(widget.friend.face.id, _lang));
   }
 
   String _score(GameMode mode, int? score) {
@@ -867,6 +913,38 @@ class _FriendSheetState extends State<_FriendSheet> {
         : appState.history.guessesOf(row.id).length;
     return _score(mode, row.won || mode == GameMode.blitz ? n : null);
   }
+
+  /// The playstyle in the mode they play the most, which opens all of it.
+  Widget _style(ColorScheme c) => ListenableBuilder(
+    listenable: socialStats,
+    builder: (context, _) {
+      final f = widget.friend.face;
+      final StyleNumbers? s = socialStats
+          .stylesOf(f.id, _lang)
+          ?.where((s) => s.style != null)
+          .firstOrNull;
+      final Playstyle? p = s?.style;
+      if (s == null || p == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: GroupedList(
+          rows: [
+            GroupRow(
+              key: const ValueKey('friend-style'),
+              leading: TonalTile(
+                p.icon,
+                big: true,
+                color: behaviourColor(c, p.early.label),
+              ),
+              title: Text(p.name),
+              subtitle: Text(tr.homePlaystyleOf(s.mode.label)),
+              onTap: () => showPlayerSheet(context, f, s),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 
   Widget _daily(ColorScheme c, GameMode mode, FriendDaily? theirs) {
     final yours = _yours(mode);
@@ -954,6 +1032,7 @@ class _FriendSheetState extends State<_FriendSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  _style(c),
                   TonalCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

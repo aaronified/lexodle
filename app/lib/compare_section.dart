@@ -12,6 +12,8 @@ import 'players.dart' show EveryoneNumbers, EveryoneRow;
 import 'profile_sheet.dart';
 import 'replay.dart';
 import 'share_link.dart';
+import 'stats.dart' show GroupNumbers, Groups;
+import 'stats_ui.dart' show GroupTable, TriesBars;
 import 'ui.dart';
 import 'words.dart';
 
@@ -179,6 +181,7 @@ class CompareSection extends StatefulWidget {
     required this.mine,
     required this.measures,
     this.everyone,
+    this.stats = const Groups(),
     this.known = const {},
     this.words = false,
   });
@@ -187,6 +190,9 @@ class CompareSection extends StatefulWidget {
   /// The numbers of everyone else who played this daily; null when
   /// they are not known (no daily, not signed in, offline).
   final EveryoneNumbers? everyone;
+
+  /// What the results of the friends and of everyone add up to.
+  final Groups<GroupNumbers> stats;
 
   /// The numbers of the senders the server gave them of: their guesses need no
   /// replay.
@@ -345,6 +351,7 @@ class _CompareSectionState extends State<CompareSection> {
       children: [
         Caption(tr.gameHowYouCompare),
         const SizedBox(height: 4),
+        ..._together(),
         if (_senders.isNotEmpty)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -407,6 +414,40 @@ class _CompareSectionState extends State<CompareSection> {
         const SizedBox(height: 10),
       ],
     );
+  }
+
+  /// What everyone and the friends add up to, beside the player's own numbers.
+  List<Widget> _together() {
+    final stats = widget.stats, mine = widget.mine;
+    if (stats.isEmpty) return const [];
+    String whole(double? v) => v == null
+        ? mine.pending
+              ? '…'
+              : '–'
+        : '${v.round()}';
+    return [
+      if (stats.everyone case final all? when widget.game.tries > 0)
+        TriesBars(
+          all,
+          tries: widget.game.tries,
+          mine: mine.solved ? mine.guesses : 0,
+        ),
+      const SizedBox(height: 6),
+      GroupTable(
+        stats,
+        words: widget.words,
+        measures: widget.measures,
+        risk: !widget.game.mode.multi,
+        you: [
+          mine.solved ? '✓' : '✕',
+          mine.solved ? '${mine.guesses}' : '–',
+          whole(mine.skill),
+          mine.luck == null ? '–' : luckText(mine.luck!),
+          whole(mine.risk),
+        ],
+      ),
+      const SizedBox(height: 14),
+    ];
   }
 
   /// Where one of everyone is on the line of the tries: not solved is one more

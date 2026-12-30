@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -22,6 +23,8 @@ import 'puzzle.dart';
 import 'replay.dart';
 import 'routes.dart';
 import 'share_puzzle.dart';
+import 'stats.dart';
+import 'stats_ui.dart' show GroupChart, GroupLegend, groupLines;
 import 'store.dart' show earnedFrom;
 import 'tonal.dart';
 import 'ui.dart';
@@ -527,6 +530,24 @@ class _TrendState extends State<_Trend> {
   /// The period picked (null: the last, which is the one running now).
   int? _picked;
 
+  /// The one measure drawn for the player, their friends and everyone; null:
+  /// the player's own lines.
+  PeriodSeries? _with;
+
+  @override
+  void initState() {
+    super.initState();
+    socialStats.addListener(_known);
+  }
+
+  @override
+  void dispose() {
+    socialStats.removeListener(_known);
+    super.dispose();
+  }
+
+  void _known() => setState(() {});
+
   // working the periods out reads every game, so it is done again only when the
   // history, the day or the choice of days, weeks or months has changed
   List<Period>? _periods;
@@ -588,6 +609,15 @@ class _TrendState extends State<_Trend> {
     final dim = TextStyle(
       fontSize: captionSize,
       color: c.onSurface.withValues(alpha: dimAlpha),
+    );
+    final from = [for (final p in periods) p.start];
+    unawaited(
+      socialStats.loadTrend(from, lang: widget.lang, mode: widget.mode),
+    );
+    final others = socialStats.trend(
+      from,
+      lang: widget.lang,
+      mode: widget.mode,
     );
 
     // for each line drawn, the change on the last period before this one that
@@ -654,113 +684,222 @@ class _TrendState extends State<_Trend> {
             ),
           ),
           const SizedBox(height: 12),
-          PeriodChart(
-            periods: periods,
-            shown: _shown,
-            selected: sel,
-            onSelect: (i) => setState(() => _picked = i),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              const SizedBox(width: 28),
-              Text(
-                periods.first.label,
-                style: dim.copyWith(fontSize: captionSize),
-              ),
-              const Spacer(),
-              Text(tr.homeNow, style: dim.copyWith(fontSize: captionSize)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          // the legend, which also switches each line on and off; luck is drawn
-          // about the middle line, which is a luck of 0%
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final series in PeriodSeries.values)
-                _SeriesPill(
-                  switch (series) {
-                    PeriodSeries.luck => tr.homeLuckMiddle,
-                    _ => _seriesName(series),
-                  },
-                  key: ValueKey('series-${series.name}'),
-                  shown: _shown.contains(series),
-                  color: seriesColors(c)[series]!,
-                  style: isColourBlind(c) ? lineStyleOf(series) : null,
-                  onTap: () => setState(() {
-                    if (!_shown.remove(series)) _shown.add(series);
-                  }),
+          // (still there while the numbers of another range are on their way)
+          if (_with != null || !(others?.isEmpty ?? true)) ...[
+            SegmentTrack(
+              items: [
+                (
+                  tr.statsYours,
+                  _with == null,
+                  () => setState(() => _with = null),
+                  const ValueKey('trend-yours'),
                 ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _range == _Range.weeks ? tr.homeRange(p.start, p.end) : p.label,
-            key: const ValueKey('period-label'),
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 2),
-          Text.rich(
-            s.isEmpty
-                ? TextSpan(text: tr.homeNoGames)
-                : TextSpan(
-                    children: [
-                      TextSpan(
-                        text: tr.homePeriodGames(s.games, s.winRate.round()),
-                      ),
+                (
+                  tr.playersWithOthers,
+                  _with != null,
+                  () => setState(() => _with ??= PeriodSeries.skill),
+                  const ValueKey('trend-with'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (_with case final one?)
+            ..._together(c, one, periods, sel, others, dim)
+          else ...[
+            PeriodChart(
+              periods: periods,
+              shown: _shown,
+              selected: sel,
+              onSelect: (i) => setState(() => _picked = i),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const SizedBox(width: 28),
+                Text(
+                  periods.first.label,
+                  style: dim.copyWith(fontSize: captionSize),
+                ),
+                const Spacer(),
+                Text(tr.homeNow, style: dim.copyWith(fontSize: captionSize)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            // the legend, which also switches each line on and off; luck is drawn
+            // about the middle line, which is a luck of 0%
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final series in PeriodSeries.values)
+                  _SeriesPill(
+                    switch (series) {
+                      PeriodSeries.luck => tr.homeLuckMiddle,
+                      _ => _seriesName(series),
+                    },
+                    key: ValueKey('series-${series.name}'),
+                    shown: _shown.contains(series),
+                    color: seriesColors(c)[series]!,
+                    style: isColourBlind(c) ? lineStyleOf(series) : null,
+                    onTap: () => setState(() {
+                      if (!_shown.remove(series)) _shown.add(series);
+                    }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              _range == _Range.weeks ? tr.homeRange(p.start, p.end) : p.label,
+              key: const ValueKey('period-label'),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 2),
+            Text.rich(
+              s.isEmpty
+                  ? TextSpan(text: tr.homeNoGames)
+                  : TextSpan(
+                      children: [
+                        TextSpan(
+                          text: tr.homePeriodGames(s.games, s.winRate.round()),
+                        ),
+                        metricSpan(
+                          c,
+                          tr.gameSkillValue(
+                            whole(s.scored == 0 ? null : s.skill),
+                          ),
+                          'skill',
+                        ),
+                        const TextSpan(text: ' · '),
+                        metricSpan(c, tr.homeRiskValue(whole(s.risk)), 'risk'),
+                        const TextSpan(text: ' · '),
+                        metricSpan(
+                          c,
+                          tr.gameLuckValue(
+                            s.scored == 0 ? '–' : luckText(s.luck),
+                          ),
+                          'luck',
+                        ),
+                      ],
+                    ),
+              key: const ValueKey('period-detail'),
+              style: const TextStyle(fontSize: captionSize, height: 1.4),
+            ),
+            if (changes.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    for (final (i, e) in changes.entries.indexed) ...[
+                      if (i > 0) const TextSpan(text: ' · '),
                       metricSpan(
                         c,
-                        tr.gameSkillValue(
-                          whole(s.scored == 0 ? null : s.skill),
-                        ),
-                        'skill',
-                      ),
-                      const TextSpan(text: ' · '),
-                      metricSpan(c, tr.homeRiskValue(whole(s.risk)), 'risk'),
-                      const TextSpan(text: ' · '),
-                      metricSpan(
-                        c,
-                        tr.gameLuckValue(
-                          s.scored == 0 ? '–' : luckText(s.luck),
-                        ),
-                        'luck',
+                        '${_seriesName(e.key)} ${e.value}',
+                        e.key.label,
                       ),
                     ],
-                  ),
-            key: const ValueKey('period-detail'),
-            style: const TextStyle(fontSize: captionSize, height: 1.4),
-          ),
-          if (changes.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text.rich(
-              TextSpan(
-                children: [
-                  for (final (i, e) in changes.entries.indexed) ...[
-                    if (i > 0) const TextSpan(text: ' · '),
-                    metricSpan(
-                      c,
-                      '${_seriesName(e.key)} ${e.value}',
-                      e.key.label,
+                    TextSpan(
+                      text:
+                          ' ${switch (_range) {
+                            _Range.days => tr.homeOnLastDay,
+                            _Range.weeks => tr.homeOnLastWeek,
+                            _Range.months => tr.homeOnLastMonth,
+                          }}',
                     ),
                   ],
-                  TextSpan(
-                    text:
-                        ' ${switch (_range) {
-                          _Range.days => tr.homeOnLastDay,
-                          _Range.weeks => tr.homeOnLastWeek,
-                          _Range.months => tr.homeOnLastMonth,
-                        }}',
-                  ),
-                ],
+                ),
+                key: const ValueKey('period-change'),
+                style: dim,
               ),
-              key: const ValueKey('period-change'),
-              style: dim,
-            ),
+            ],
           ],
         ],
       ),
     );
+  }
+
+  /// One measure over the periods: the player's line, friends' and everyone's.
+  List<Widget> _together(
+    ColorScheme c,
+    PeriodSeries one,
+    List<Period> periods,
+    int sel,
+    Groups<List<TrendNumbers?>>? others,
+    TextStyle dim,
+  ) {
+    double? of(TrendNumbers? g) => switch (one) {
+      PeriodSeries.skill => g?.skill,
+      PeriodSeries.luck => g?.luck,
+      PeriodSeries.risk => g?.risk,
+    };
+    final lines = groupLines(
+      c,
+      you: [for (final p in periods) one.of(p.stats)],
+      friends: others?.friends?.map(of).toList(),
+      everyone: others?.everyone?.map(of).toList(),
+    );
+    final luck = one == PeriodSeries.luck;
+    final p = periods[sel];
+    final friends = others?.friends?[sel], all = others?.everyone?[sel];
+    return [
+      GroupLegend(lines, sel, luck ? luckText : (v) => '${v.round()}'),
+      const SizedBox(height: 10),
+      GroupChart(
+        lines: lines,
+        low: luck ? -50 : 0,
+        high: luck ? 50 : 100,
+        marks: luck ? const [-50, 0, 50] : const [0, 50, 100],
+        text: luck ? luckText : null,
+        selected: sel,
+        onSelect: (i) => setState(() => _picked = i),
+      ),
+      const SizedBox(height: 4),
+      Row(
+        children: [
+          const SizedBox(width: 36),
+          Text(periods.first.label, style: dim),
+          const Spacer(),
+          Text(tr.homeNow, style: dim),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final s in PeriodSeries.values)
+            _SeriesPill(
+              _seriesName(s),
+              key: ValueKey('with-${s.name}'),
+              shown: s == one,
+              color: seriesColors(c)[s]!,
+              style: null,
+              onTap: () => setState(() => _with = s),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Text(
+        _range == _Range.weeks ? tr.homeRange(p.start, p.end) : p.label,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+      ),
+      const SizedBox(height: 2),
+      Text(
+        [
+          tr.statsGames(tr.gameYou, p.stats.games),
+          if (friends != null)
+            tr.statsGamesEach(
+              tr.playersFriendCount(friends.players),
+              max(1, friends.games.round()),
+            ),
+          if (all != null)
+            tr.statsGamesEach(
+              tr.statsAll(all.players),
+              max(1, all.games.round()),
+            ),
+        ].join(' · '),
+        key: const ValueKey('with-detail'),
+        style: const TextStyle(fontSize: captionSize, height: 1.4),
+      ),
+    ];
   }
 }
 

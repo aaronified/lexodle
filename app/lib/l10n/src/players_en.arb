@@ -55,8 +55,8 @@
     }
   },
   "playersNameHidden": "your name is hidden",
-  "playersOthersSee": "others see “a player”",
-  "playersEveryoneSees": "everyone sees your name and icon",
+  "playersOthersSee": "others see “a player” and your playstyle",
+  "playersEveryoneSees": "everyone sees your name, icon and playstyle",
   "playersShowName": "show my name on leaderboards",
   "playersPlayedToday": "{count, plural, one{{count} played today} other{{count} played today}}",
   "@playersPlayedToday": {

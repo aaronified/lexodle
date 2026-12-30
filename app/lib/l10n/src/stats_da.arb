@@ -1,0 +1,13 @@
+{
+  "statsAll": "alle {count}",
+  "statsDone": "færdig",
+  "statsHave": "har den",
+  "statsPlayThisWay": "spiller sådan",
+  "statsShareOf": "{share} af spillerne",
+  "statsYours": "dine",
+  "statsGames": "{who}: {count, plural, one{{count} spil} other{{count} spil}}",
+  "statsGamesEach": "{who}, {count, plural, one{{count} spil hver} other{{count} spil hver}}",
+  "statsNeedsGames": "det kræver {count} spil i en tilstand.",
+  "statsHidesName": "denne spiller skjuler sit navn.",
+  "statsAddFriend": "tilføj ven"
+}

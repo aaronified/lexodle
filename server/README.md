@@ -85,11 +85,11 @@ one. Everyone means who finished at least one game, of any kind, on the day or i
 | `GET /v1/stats?…daily&days=1\|7\|30` | what a leaderboard adds up to: `{everyone, friends}`, each `{players, played, solved, mean, scores: [[score, how many]], skill, luck, risk}`. One day: only once you finished it |
 | `GET /v1/analysis?…daily` | a daily guess by guess, once you finished it: `{everyone, friends, first: [[word, how many]]}`, each of the two `{players, guesses: [{n, solved, left, skill, luck, risk}]}` |
 | `GET /v1/trends?from=…&day=&lang=&mode=` | up to 50 periods, by the days they start on: `{everyone, friends}`, each a list of `{players, games, won, tries, skill, luck, risk}`. Without `lang` or `mode`: all of them |
-| `GET /v1/styles?lang=&mode=` | how many have each playstyle, of who played in the last 30 days: `{everyone, friends}` |
+| `GET /v1/styles?lang=&mode=` | how many have each playstyle, of who played in the last 30 days: `{everyone, friends}`. With no `lang`, each player's in the language they played the most |
 | `GET /v1/styles?lang=&id=` | the playstyles of a friend, or of a player who shows the name: `{styles}` |
 | `PUT /v1/styles` `{lang, mode, style, games, skill, luck, risk, habits}` | keeps yours, as the app worked it out |
-| `GET /v1/medals?lang=` | how many have each achievement: `{players, have: {<name>: [friends, everyone]}}` |
-| `PUT /v1/medals` `{lang, ids}` | keeps the names of yours |
+| `GET /v1/medals?lang=` | how many have each level of each achievement: `{players, have: {<name>: [friends, everyone]}}`. With no `lang`, in any language |
+| `PUT /v1/medals` `{lang, ids}` | keeps the names of yours, one for each level (`wins_1`, `wins_2`) |
 
 Each line of `GET /v1/board` has the player's `style` too, also of one who hides the name: that line
 is still `{}` but for it, and the ID of such a player gives no playstyle, so nothing links the two.

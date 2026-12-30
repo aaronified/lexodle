@@ -331,11 +331,12 @@ async function putStyle({ account, body, env, refuse }) {
 /**
  * With an `id`, the playstyles of a friend, or of a player who shows the name.
  * (An ID that hides its name gives none: it would tell which line of a
- * leaderboard is theirs.) With a `mode`, how many have each playstyle.
+ * leaderboard is theirs.) With a `mode`, how many have each playstyle: in one
+ * language, or with no `lang` in the one each player played it in the most.
  */
 async function getStyles({ account, body, env, refuse }) {
   const { id, lang, mode } = body;
-  if (!isLang(lang)) refuse(400, 'bad_style');
+  if (lang === undefined ? id !== undefined : !isLang(lang)) refuse(400, 'bad_style');
   if (id !== undefined) {
     const [who, theirs] = await env.DB.batch([
       env.DB.prepare(
@@ -355,13 +356,17 @@ async function getStyles({ account, body, env, refuse }) {
   }
   if (!isMode(mode)) refuse(400, 'bad_style');
   const { results } = await env.DB.prepare(
-    `SELECT y.style, count(*) AS n, count(f.other) AS friends FROM styles y
+    `WITH rated AS (
+       SELECT *, row_number() OVER (PARTITION BY account ORDER BY games DESC, lang) AS no
+       FROM styles WHERE mode = ?3 AND style IS NOT NULL AND (?2 IS NULL OR lang = ?2)
+     )
+     SELECT y.style, count(*) AS n, count(f.other) AS friends FROM rated y
      LEFT JOIN friends f ON f.account = ?1 AND f.other = y.account AND f.state = 'friend'
-     WHERE y.lang = ?2 AND y.mode = ?3 AND y.style IS NOT NULL AND EXISTS (
+     WHERE y.no = 1 AND EXISTS (
        SELECT 1 FROM plays p WHERE p.account = y.account AND p.day > ?4)
      GROUP BY y.style ORDER BY n DESC, y.style`,
   )
-    .bind(account, lang, mode, shift(dayOf(Date.now()), -STATS.recent))
+    .bind(account, lang ?? null, mode, shift(dayOf(Date.now()), -STATS.recent))
     .all();
   const count = (k) => results.reduce((a, r) => a + r[k], 0);
   const of = (k, least) =>
@@ -387,20 +392,23 @@ async function putMedals({ account, body, env, refuse }) {
   return {};
 }
 
-/** How many have each achievement, of who played the language in the last 30 days. */
+/**
+ * How many have each achievement, of who played the language in the last 30 days;
+ * with no `lang`, in any of them. The app sends one for each level of it.
+ */
 async function getMedals({ account, body, env, refuse }) {
   const { lang } = body;
-  if (!isLang(lang)) refuse(400, 'bad_medals');
+  if (lang !== undefined && !isLang(lang)) refuse(400, 'bad_medals');
   const since = shift(dayOf(Date.now()), -STATS.recent);
-  const recent = 'SELECT DISTINCT account FROM plays WHERE day > ?2 AND lang = ?1';
+  const recent = 'SELECT DISTINCT account FROM plays WHERE day > ?2 AND (?1 IS NULL OR lang = ?1)';
   const [players, have] = await env.DB.batch([
-    env.DB.prepare(`SELECT count(*) AS n FROM (${recent})`).bind(lang, since),
+    env.DB.prepare(`SELECT count(*) AS n FROM (${recent})`).bind(lang ?? null, since),
     env.DB.prepare(
-      `SELECT j.value AS id, count(*) AS n, count(f.other) AS friends
+      `SELECT j.value AS id, count(DISTINCT m.account) AS n, count(DISTINCT f.other) AS friends
        FROM medals m JOIN json_each(m.ids) j
        LEFT JOIN friends f ON f.account = ?3 AND f.other = m.account AND f.state = 'friend'
-       WHERE m.lang = ?1 AND m.account IN (${recent}) GROUP BY j.value`,
-    ).bind(lang, since, account),
+       WHERE (?1 IS NULL OR m.lang = ?1) AND m.account IN (${recent}) GROUP BY j.value`,
+    ).bind(lang ?? null, since, account),
   ]);
   const { n } = players.results[0];
   const enough = n >= STATS.everyone;

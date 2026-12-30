@@ -2314,6 +2314,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       senders: _others.senders,
       known: _others.known,
       everyone: _others.everyone,
+      stats: _others.stats,
       measures: _showSummary,
       game: GameRow(
         id: 0,

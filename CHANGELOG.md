@@ -36,6 +36,21 @@ it to the version.
   open from the strip under the bar, as those of a shared game do. Signed out, one line
   offers to sign in.
 
+- friends' and everyone's numbers all over the app
+  Once you sign in, each daily on the today tab says how many friends finished it and what
+  share of today's players did. The end of a daily and the leaderboards add it up: a bar for
+  each number of tries, and the averages of your friends and of everyone beside yours. The
+  history draws your skill, luck or risk with theirs, by days, weeks or months. The
+  playstyle page says who else plays your way, and each level of an achievement how many
+  have it. Everyone means who played at least once that day, or in those days. The numbers
+  are always combined: an average needs 5 players, or 2 friends, and before you finish a
+  daily you see only how many did, not how it went.
+
+- tap a player on a leaderboard to see their playstyle
+  Their style, average skill, luck and risk, and their habits, with buttons to add them or
+  play a versus. Someone who hides their name stays "a player", with a playstyle and nothing
+  that says who they are. A friend's page has their playstyle too.
+
 - russian and ukrainian, words and interface, in cyrillic
   107,600 Russian and 99,364 Ukrainian words of 4 to 8 letters, each language with its own
   ЙЦУКЕН keyboard, dailies, streaks and achievements. In Russian ё counts as е: type

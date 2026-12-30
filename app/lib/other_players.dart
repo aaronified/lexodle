@@ -9,6 +9,7 @@ import 'modes.dart';
 import 'players.dart';
 import 'sender_marks.dart';
 import 'share_link.dart';
+import 'stats.dart' show GroupNumbers, Groups;
 import 'versus_game.dart';
 
 /// The others who played the game of a page: the friends who finished the same
@@ -25,7 +26,11 @@ class OtherPlayers extends ChangeNotifier {
        _linked = linked() {
     _read();
     versus?.addListener(_changed);
-    if (date.isNotEmpty) players.addListener(_changed);
+    if (date.isNotEmpty) {
+      players.addListener(_changed);
+      _stats = socialStats.group(_lang, _mode, date);
+      socialStats.addListener(_counted);
+    }
   }
 
   /// Those of a game that is not the player's: none.
@@ -51,6 +56,17 @@ class OtherPlayers extends ChangeNotifier {
   /// The numbers of those the server gave them of.
   Map<LinkSender, CompareNumbers> known = const {};
   EveryoneNumbers? everyone;
+
+  /// What the results of the friends and of everyone add up to.
+  Groups<GroupNumbers> get stats => _stats ?? const Groups();
+  Groups<GroupNumbers>? _stats;
+
+  void _counted() {
+    final now = socialStats.group(_lang, _mode, _date);
+    if (identical(now, _stats)) return;
+    _stats = now;
+    notifyListeners();
+  }
 
   /// What the strip calls them; null for those who sent the game.
   String? get label => versus != null
@@ -95,6 +111,8 @@ class OtherPlayers extends ChangeNotifier {
       }
       _read();
       notifyListeners();
+      // (the player's own result is in now, and the others can be added up)
+      if (_standing != null) socialStats.loadGroup(_lang, _mode, _date);
     } catch (e) {
       appLog.w('players', 'could not show the others: ${e.runtimeType}');
     }
@@ -136,6 +154,7 @@ class OtherPlayers extends ChangeNotifier {
   void finished() {
     if (_date.isEmpty) return;
     players.loadStanding(_lang, _mode, _date);
+    socialStats.loadGroup(_lang, _mode, _date);
   }
 
   SenderMarks? _marks;
@@ -153,6 +172,7 @@ class OtherPlayers extends ChangeNotifier {
   void dispose() {
     versus?.removeListener(_changed);
     players.removeListener(_changed);
+    socialStats.removeListener(_counted);
     super.dispose();
   }
 }

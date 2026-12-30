@@ -303,6 +303,11 @@ describe('playstyles', () => {
     });
     await befriend(all[0], all[2]);
     assert.deepEqual((await all[0].get('styles', q)).friends, { analyst: 1, maverick: 1 });
+    // in any language: each player once, with the one they played the most
+    await all[0].put('styles', style({ lang: 'fr', style: 'sweeper', games: 190 }));
+    await all[1].put('styles', style({ lang: 'fr', style: 'sweeper', games: 5 }));
+    assert.deepEqual((await all[0].get('styles', q)).everyone, { maverick: 3, analyst: 2 });
+    assert.deepEqual((await all[0].get('styles', { mode: 'classic' })).everyone, { maverick: 3, analyst: 1, sweeper: 1 });
   });
 
   test('are checked', async () => {
@@ -323,6 +328,13 @@ test('achievements are counted among who played the language of late', async () 
   await send(all[4], solved(3));
   assert.deepEqual(await all[0].get('medals', { lang: 'en' }), {
     status: 200, players: 5, have: { quick: [1, 4], wins: [1, 4] },
+  });
+  // in any language: each player once
+  await all[1].put('medals', { lang: 'fr', ids: ['wins', 'slow'] });
+  await send(all[1], solved(3, { lang: 'fr' }));
+  assert.deepEqual((await all[0].get('medals', { lang: 'fr' })).have, { slow: [1], wins: [1] });
+  assert.deepEqual(await all[0].get('medals', {}), {
+    status: 200, players: 5, have: { quick: [1, 4], slow: [1, 1], wins: [1, 4] },
   });
   assert.equal((await all[0].put('medals', { lang: 'en', ids: ['A!'] })).status, 400);
 });
