@@ -1,0 +1,7 @@
+{
+  "blitzName": "yıldırım",
+  "blitzSub": "saate karşı kelimeler",
+  "blitzIdea": "saate karşı kelimeler.",
+  "blitzRule": "90 saniyeyle başlarsın. yeni bir şey gösteren tahmin süre ekler, çözülen her kelime de.",
+  "blitzSolvedCount": "{count, plural, one{{count} kelime çözüldü} other{{count} kelime çözüldü}}"
+}

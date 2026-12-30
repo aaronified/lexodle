@@ -1,0 +1,15 @@
+{
+  "duoName": "duo",
+  "duoSub": "two at once",
+  "duoIdea": "two words at once.",
+  "duoRule": "each guess goes to both boards. you get one try more than in classic. a solved board locks.",
+  "duoShort": "two at once · +{n, plural, one{{n} try} other{{n} tries}}",
+  "@duoShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "duoExtra": "+1 try, "
+}

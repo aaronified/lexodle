@@ -74,6 +74,9 @@ class LadderStep {
     'support' => tr.homeStepSupport,
     'my words' => tr.homeStepWords,
     'relay race' => tr.homeSubRelay,
+    'duo' => tr.duoSub,
+    'liar' => tr.liarSub,
+    'blitz' => tr.blitzSub,
     'blind' => tr.homeSubBlind,
     'equations' => tr.homeSubEquations,
     'mastermind' => tr.homeStepMastermind,
@@ -208,6 +211,7 @@ const ladder = <LadderStep>[
     mode: GameMode.lockdown,
   ),
   LadderStep(7, StepKind.feature, 'support', 'support the app', card: false),
+  LadderStep(8, StepKind.mode, 'duo', 'two words at once', mode: GameMode.duo),
   LadderStep(
     9,
     StepKind.feature,
@@ -229,6 +233,13 @@ const ladder = <LadderStep>[
     mode: GameMode.blind,
   ),
   LadderStep(
+    15,
+    StepKind.mode,
+    'liar',
+    'one colour lies per row',
+    mode: GameMode.liar,
+  ),
+  LadderStep(
     16,
     StepKind.mode,
     'equations',
@@ -241,6 +252,13 @@ const ladder = <LadderStep>[
     'mastermind',
     'the word dodges you',
     mode: GameMode.mastermind,
+  ),
+  LadderStep(
+    20,
+    StepKind.mode,
+    'blitz',
+    'words against the clock',
+    mode: GameMode.blitz,
   ),
   LadderStep(
     22,

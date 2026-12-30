@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "to på én gang",
+  "duoIdea": "to ord på én gang.",
+  "duoRule": "hvert gjett går til begge brettene. du får ett forsøk mer enn i klassisk. et løst brett låses.",
+  "duoShort": "to på én gang · +{n, plural, one{{n} forsøk} other{{n} forsøk}}",
+  "duoExtra": "+1 forsøk, "
+}

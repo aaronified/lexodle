@@ -1,0 +1,7 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "cuvinte contra cronometru",
+  "blitzIdea": "cuvinte contra cronometru.",
+  "blitzRule": "începi cu 90 de secunde. o încercare care arată ceva nou adaugă timp, la fel și fiecare cuvânt rezolvat.",
+  "blitzSolvedCount": "{count, plural, one{{count} cuvânt rezolvat} few{{count} cuvinte rezolvate} other{{count} de cuvinte rezolvate}}"
+}

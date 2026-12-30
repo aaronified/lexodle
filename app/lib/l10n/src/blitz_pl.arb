@@ -1,0 +1,7 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "słowa na czas",
+  "blitzIdea": "słowa na czas.",
+  "blitzRule": "zaczynasz z 90 sekundami. próba, która odkrywa coś nowego, dodaje czasu, tak jak każde rozwiązane słowo.",
+  "blitzSolvedCount": "{count, plural, one{{count} słowo rozwiązane} few{{count} słowa rozwiązane} other{{count} słów rozwiązanych}}"
+}

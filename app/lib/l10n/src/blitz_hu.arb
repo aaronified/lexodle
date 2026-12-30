@@ -1,0 +1,7 @@
+{
+  "blitzName": "villám",
+  "blitzSub": "szavak az óra ellen",
+  "blitzIdea": "szavak az óra ellen.",
+  "blitzRule": "90 másodperccel indulsz. az újat mutató tipp időt ad, ahogy minden megfejtett szó is.",
+  "blitzSolvedCount": "{count, plural, one{{count} megfejtett szó} other{{count} megfejtett szó}}"
+}

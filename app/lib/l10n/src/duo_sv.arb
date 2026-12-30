@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "två på en gång",
+  "duoIdea": "två ord på en gång.",
+  "duoRule": "varje gissning går till båda brädena. du får ett försök mer än i klassisk. ett löst bräde låses.",
+  "duoShort": "två på en gång · +{n, plural, one{{n} försök} other{{n} försök}}",
+  "duoExtra": "+1 försök, "
+}

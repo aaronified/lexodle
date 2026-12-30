@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "duas de uma vez",
+  "duoIdea": "duas palavras de uma vez.",
+  "duoRule": "cada tentativa vale para os dois quadros. tens uma tentativa a mais do que no clássico. um quadro resolvido fica bloqueado.",
+  "duoShort": "duas de uma vez · +{n, plural, one{{n} tentativa} other{{n} tentativas}}",
+  "duoExtra": "+1 tentativa, "
+}

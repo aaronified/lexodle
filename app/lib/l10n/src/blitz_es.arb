@@ -1,0 +1,7 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "palabras contrarreloj",
+  "blitzIdea": "palabras contrarreloj.",
+  "blitzRule": "empiezas con 90 segundos. un intento que revela algo nuevo suma tiempo, y también cada palabra resuelta.",
+  "blitzSolvedCount": "{count, plural, one{{count} palabra resuelta} other{{count} palabras resueltas}}"
+}

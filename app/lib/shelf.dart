@@ -21,7 +21,7 @@ Map<String, ShelfSlot> shelfSlots(History history) {
       final day = g.daily.isEmpty || g.past ? null : DateTime.tryParse(g.daily);
       final at = day ?? DateTime.fromMillisecondsSinceEpoch(g.at);
       final slot = ShelfSlot(g.mode, DateTime(at.year, at.month));
-      for (final a in g.answers) {
+      for (final a in history.foundAnswers(g)) {
         out.putIfAbsent('${g.lang}\t$a', () => slot);
       }
     }

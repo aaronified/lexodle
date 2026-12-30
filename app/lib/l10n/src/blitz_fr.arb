@@ -1,0 +1,7 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "des mots contre la montre",
+  "blitzIdea": "des mots contre la montre.",
+  "blitzRule": "vous partez avec 90 secondes. un essai qui révèle du nouveau ajoute du temps, comme chaque mot trouvé.",
+  "blitzSolvedCount": "{count, plural, one{{count} mot trouvé} other{{count} mots trouvés}}"
+}

@@ -1,0 +1,8 @@
+{
+  "duoName": "duet",
+  "duoSub": "dwa naraz",
+  "duoIdea": "dwa słowa naraz.",
+  "duoRule": "każda próba trafia na obie plansze. masz o jedną próbę więcej niż w trybie klasycznym. rozwiązana plansza się blokuje.",
+  "duoShort": "dwa naraz · +{n, plural, one{{n} próba} few{{n} próby} other{{n} prób}}",
+  "duoExtra": "+1 próba, "
+}
