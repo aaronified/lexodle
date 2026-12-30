@@ -56,7 +56,9 @@ void main() {
         weights: bank.law(5, Draw.sigmoid),
       ),
     );
-    expect(bets!.first, 'dikes');
+    // (dikes was first while the swear words still counted: 13 of the 585 words
+    // left here were ones)
+    expect(bets!.first, 'kinde');
   });
 
   test('a guess that cannot beat its average is no bet', () async {
