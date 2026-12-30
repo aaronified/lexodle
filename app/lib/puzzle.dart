@@ -106,6 +106,9 @@ class Puzzle {
       return Puzzle.daily(lang, m, d);
     }
 
+    // a blitz run is many words against a clock: a link names only its daily
+    if (m == GameMode.blitz) return null;
+
     // the guesses the link carries, if any
     List<String> guesses = const [];
     final g = q['g'];
@@ -122,7 +125,8 @@ class Puzzle {
         w.any((h) => !RegExp(r'^[0-9a-f]{16}$').hasMatch(h))) {
       return null;
     }
-    if (!_guessesOk(guesses, n, t)) return null;
+    // (liar has no limit: its links carry forty guesses at most)
+    if (!_guessesOk(guesses, n, m == GameMode.liar ? 40 : t)) return null;
     return Puzzle(
       lang,
       m,

@@ -997,7 +997,13 @@ class _GameTile extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              game.answers.join(' '),
+                              game.mode == GameMode.blitz
+                                  ? tr.blitzSolvedCount(
+                                      appState.history
+                                          .foundAnswers(game)
+                                          .length,
+                                    )
+                                  : game.answers.join(' '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: dim,
@@ -1069,7 +1075,7 @@ class _GameTile extends StatelessWidget {
                 ),
                 // a past game can be shared as a puzzle, hashed or with its guesses;
                 // the daily is not shared, as anyone can open the app and play it
-                if (!game.isDaily)
+                if (!game.isDaily && game.mode != GameMode.blitz)
                   Padding(
                     padding: const EdgeInsets.only(left: 4),
                     child: SharePuzzleButton(

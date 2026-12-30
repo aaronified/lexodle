@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/first_run/first_game_page.dart';
 import 'package:lexodle/first_run/gateway_page.dart';
 import 'package:lexodle/first_run/language_theme_page.dart';
+import 'package:lexodle/first_run/first_game_engine.dart';
 import 'package:lexodle/first_run/lesson_game.dart';
 import 'package:lexodle/first_run/lex_step_page.dart';
 import 'package:lexodle/first_run/mode_lesson_page.dart';
@@ -171,6 +172,25 @@ void main() {
           for (var i = 0; i < 8; i++) {
             await t.sendKeyEvent(LogicalKeyboardKey.backspace);
           }
+          // liar and blitz have pages of their own, played to the end
+          if (!mode.scored) {
+            final pool = bank.engine.pool;
+            for (final w in [
+              pool.first,
+              if (mode == GameMode.liar)
+                bank.engine.pick(pool.first, Shape.classic)
+              else
+                ...pool.skip(1).take(11),
+            ]) {
+              if (find.text(tr.firstrunGotIt).evaluate().isNotEmpty) break;
+              await type(t, w);
+              await enter(t);
+              await t.pump(const Duration(seconds: 1));
+              fits(t, '$code ${mode.name} $w');
+            }
+            expect(find.text(tr.firstrunGotIt), findsOneWidget);
+            continue;
+          }
           // a scripted play, as the lesson's own tests play it
           final mirror = LessonGame(mode, bank.engine);
           var guard = 0;
@@ -178,7 +198,7 @@ void main() {
             final w = mirror.made == 0
                 ? bank.engine.pool.first
                 : switch (mode) {
-                    GameMode.quartet =>
+                    GameMode.duo || GameMode.quartet =>
                       mirror.targets[mirror.solved.indexOf(false)],
                     GameMode.relay =>
                       mirror.targets.length > mirror.active

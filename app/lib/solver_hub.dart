@@ -70,7 +70,7 @@ class _SolverHubPageState extends State<SolverHubPage> {
 
   List<GameMode> get _modes => [
     for (final m in openModes(appState.level))
-      if (GameMode.loopFor(appState.lang).contains(m)) m,
+      if (!m.added && GameMode.loopFor(appState.lang).contains(m)) m,
   ];
 
   GameMode _first() {

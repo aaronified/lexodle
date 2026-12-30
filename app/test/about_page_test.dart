@@ -106,7 +106,8 @@ void main() {
         GameMode.mastermind,
       }.contains(m);
       expect(items.contains(LearnItem.guessBest), four, reason: m.name);
-      expect(items.contains(LearnItem.clue), !four, reason: m.name);
+      // (duo, liar and blitz have their guide and their lesson alone)
+      expect(items.contains(LearnItem.clue), !four && !m.added, reason: m.name);
       expect(items.contains(LearnItem.solver), solverIn(m), reason: m.name);
     }
   });

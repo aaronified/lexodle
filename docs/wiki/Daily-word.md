@@ -33,7 +33,10 @@ every letter in the right place): what it says to each
 guess is drawn from the date, the language, the number of the guess and the guess itself (from the
 pool of words still possible, as in the random pool), so everyone who makes the same guesses gets
 the same replies, and the daily always uses random pools. The **geography** daily (English only) is
-one five-letter place name with 6 tries, drawn on the places' own curve by the date. Today lists the dailies you chose (from game 4, in the choose sheet opened from today's count row; the choice is per word language, and the sheet says so); each row plays that mode's daily. The ones you hid are in the same sheet, where you can still play them. Each mode has its own streak, calendar and best. It is saved as you go, so closing the page
+one five-letter place name with 6 tries, drawn on the places' own curve by the date. The **duo** daily
+is two words with 7 tries. The **liar** daily is a single word with no limit, and tells everyone the same
+lies. The **blitz** daily is one run a day: a chain of words drawn from the date, the same for everyone;
+it is solved when at least one word is, and a **double fire** at five words or more. Today lists the dailies you chose (from game 4, in the choose sheet opened from today's count row; the choice is per word language, and the sheet says so); each row plays that mode's daily. The ones you hid are in the same sheet, where you can still play them. Each mode has its own streak, calendar and best. It is saved as you go, so closing the page
 cannot reroll it, and it is played once a day. The end screen of a daily has **next daily** where free play has replay: it opens the first of your dailies not done today, in the order Today lists them. When every other daily is done (or you play classic only), the button is not there.
 
 - **The day** is the calendar date in India (IST, UTC+5:30) for everyone, so the dailies change at the same instant all over the world (18:30 UTC). Today shows the time left;
@@ -55,7 +58,7 @@ cannot reroll it, and it is played once a day. The end screen of a daily has **n
 ## Sharing a game
 
 Every finished game that has a link has a **share** button on its end sheet, beside review: every
-daily (classic, quartet, relay race, lockdown, blind, geography, equations, mastermind), ordinary
+daily, ordinary
 games (every mode with a word to hash) and made puzzles. It opens a sheet with your name from the
 profile (it can be edited, or left out with *add my name*), a preview of exactly what is sent, and
 **copy** or **share** (the phone's share menu). The text has no squares: players know their friends'
@@ -75,7 +78,10 @@ each try: skill · luck · risk
 https://aaronified.github.io/lexodle/#/puzzle?l=en&m=classic&d=2026-12-17&by=maya&id=k3x7&c=0&r=…
 ```
 
-A quartet or a relay race gives skill and luck (no risk) and the try each board was solved on;
+A liar game gives its guesses and the lies caught, and a blitz run the words solved. A blitz run of free
+play has no puzzle to name, so its link opens the app.
+
+A duo, a quartet or a relay race gives skill and luck (no risk) and the try each board was solved on;
 a hint is said after the result and on the try it came before.
 
 The link is the sync: nothing goes through a server. A daily goes by its date (`d=`), as everyone

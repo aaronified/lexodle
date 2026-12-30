@@ -1259,6 +1259,187 @@
       }
     }
   },
+  "blitzName": "blitz",
+  "blitzSub": "words against the clock",
+  "blitzIdea": "words against the clock.",
+  "blitzRule": "you start with 90 seconds. a guess that shows something new adds time. so does each solved word.",
+  "blitzSolvedCount": "{count, plural, one{{count} word solved} other{{count} words solved}}",
+  "@blitzSolvedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzTitle": "{length} letters · {seconds} s",
+  "@blitzTitle": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzClockStarts": "the clock starts with your first letter",
+  "blitzWordNumber": "word {n}",
+  "@blitzWordNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzSolvedNext": "{word} solved · next word",
+  "@blitzSolvedNext": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzWasNext": "it was {word} · next word",
+  "@blitzWasNext": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzNothingNew": "nothing new · no time added",
+  "blitzPrevious": "previous word, shares a letter: {word}",
+  "@blitzPrevious": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzFirst": "first word of the chain",
+  "blitzRate": "new clue +{clue} s · solve +{solve} s",
+  "@blitzRate": {
+    "placeholders": {
+      "clue": {
+        "type": "int"
+      },
+      "solve": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzGain": "+{n} s",
+  "@blitzGain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzPaused": "paused",
+  "blitzPausedLine": "the clock is stopped",
+  "blitzResume": "tap to resume",
+  "blitzTimeUp": "time’s up",
+  "blitzNewBest": "a new best.",
+  "blitzWellRun": "well run.",
+  "blitzStatSolved": "solved",
+  "blitzStatPlayed": "words",
+  "blitzStatBest": "best",
+  "blitzWordIn": "in {n}",
+  "@blitzWordIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzRuleStart": "at the start",
+  "blitzRuleClue": "a new clue",
+  "blitzRuleSolve": "a solved word",
+  "blitzRuleLess": "{less} less per solved word, down to {least} s",
+  "@blitzRuleLess": {
+    "placeholders": {
+      "less": {
+        "type": "int"
+      },
+      "least": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzRuleSeconds": "{n} s",
+  "@blitzRuleSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzHelpMiss": "a word has six guesses. miss it and the next one comes, with no time added.",
+  "blitzHelpChain": "each word shares a letter with the one before it.",
+  "blitzHelpPause": "leave the app and the clock stops.",
+  "blitzCropTime": "new clue: more time",
+  "blitzLessonStart": "type a word. the clock starts with your first letter. in this lesson it never runs out.",
+  "blitzLessonNew": "that showed something new: {n} seconds more.",
+  "@blitzLessonNew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzLessonNothing": "nothing new in that one, so no time. try letters you have not used.",
+  "blitzLessonSolved": "solved: {n} seconds more. the next word shares a letter with {word}.",
+  "@blitzLessonSolved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzLessonMissed": "six guesses, so the next word comes, with no time added. it shares a letter with {word}.",
+  "@blitzLessonMissed": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "blitzLessonDone": "that is blitz: solve as many words as you can before the clock runs out.",
+  "blitzGuideTime": "time",
+  "blitzGuideNew": "a guess with nothing new adds nothing: no grey letters again.",
+  "blitzGuideQuick": "a quick guess with new letters beats a long think.",
+  "blitzGuideEarly": "the first words add the most time.",
+  "blitzGuideChain": "the chain",
+  "blitzGuideShares": "try letters of the word before: the new one has at least one.",
+  "duoName": "duo",
+  "duoSub": "two at once",
+  "duoIdea": "two words at once.",
+  "duoRule": "each guess goes to both boards. you get one try more than in classic. a solved board locks.",
+  "duoShort": "two at once · +{n, plural, one{{n} try} other{{n} tries}}",
+  "@duoShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "duoExtra": "+1 try, ",
+  "duoHelpKeys": "every key is split: left half board 1, right half board 2.",
+  "duoCropSplit": "one key, two boards",
+  "duoLessonStart": "two boards. one guess goes to both.",
+  "duoLessonKeys": "each key is split: the left half is board 1, the right half board 2.",
+  "duoLessonLater": "solve a board and it locks.",
+  "duoLessonLocked": "that board is locked. your guesses now go to the other one.",
+  "duoLessonDone": "both solved. that is duo.",
+  "duoGuideBoth": "one guess, two boards",
+  "duoGuideFirst": "spend the first guesses on letters new to both boards.",
+  "duoGuideKeys": "a key grey on one half can still be right on the other.",
+  "duoGuideClear": "solve the clearer board first: its letters may help the other.",
+  "duoGuideTries": "you have one try more than in classic: a repeat wastes it.",
   "endPraiseOne": "first try. remarkable.",
   "endPraiseTwo": "two tries. brilliant.",
   "endPraiseThree": "three tries. lovely work.",
@@ -1445,6 +1626,9 @@
   "firstrunNumber6": "six",
   "firstrunNumber7": "seven",
   "firstrunNumber8": "eight",
+  "firstrunNumber9": "nine",
+  "firstrunNumber10": "ten",
+  "firstrunNumber11": "eleven",
   "firstrunBasicsTitle": "that is the basics",
   "firstrunOfferIntro": "lexodle has {total} modes. you just played classic. the other {others}:",
   "@firstrunOfferIntro": {
@@ -6916,6 +7100,363 @@
   "learnGuideSmallI": "every guess has a small i.",
   "learnGuideWhatWhere": "it says what the place is, and where.",
   "learnGuideLearnKind": "use it to learn the kind of place.",
+  "liarName": "liar",
+  "liarSub": "one colour lies per row · no limit",
+  "liarIdea": "the colours can lie.",
+  "liarRule": "one tile in each row shows a false colour. only the winning row is all true. no limit on guesses.",
+  "liarHint": "one tile in each row lies. tap it to mark it; tap again to change the colour you think is true.",
+  "liarStatus": "{guesses} · no limit",
+  "@liarStatus": {
+    "placeholders": {
+      "guesses": {
+        "type": "String"
+      }
+    }
+  },
+  "liarCaught": "{caught} of {told} lies caught",
+  "@liarCaught": {
+    "placeholders": {
+      "caught": {
+        "type": "int"
+      },
+      "told": {
+        "type": "int"
+      }
+    }
+  },
+  "liarSpokenMark": "marked as the lie: {letter}, {colour}",
+  "@liarSpokenMark": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "liarSpokenLie": "{letter} lied: it was {colour}",
+  "@liarSpokenLie": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "liarSpokenAction": "mark letter {n}, {letter}",
+  "@liarSpokenAction": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, once more to take it off.",
+  "liarHelpSame": "the same guess always tells the same lie.",
+  "liarHelpKeys": "the keys take their colours only from the rows you marked.",
+  "liarCropLie": "marked: it said grey",
+  "liarLessonStart": "type a word. one tile of its row will lie.",
+  "liarLessonTap": "one of these colours is false. tap the tile you doubt.",
+  "liarLessonRight": "yes, that tile lied. it shows its true colour now, and the corner shows what it said.",
+  "liarLessonColour": "that is the tile. tap it again for the other colour.",
+  "liarLessonWrong": "not that tile. in a game nobody tells you: you compare the rows.",
+  "liarLessonCompare": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
+  "liarLessonDone": "solved. the winning row never lies, and every lie shows now.",
+  "liarGuideSpot": "spotting the lie",
+  "liarGuideOne": "one tile in each row lies: never none, never two.",
+  "liarGuideAgain": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
+  "liarGuideOther": "find the lie of a row and every other tile in it is true.",
+  "liarGuideMark": "marking it",
+  "liarGuideProof": "mark a tile once you can prove it: the keys then use that row.",
+  "liarGuideBlank": "a key stays blank when two marked rows disagree. one of your marks is wrong.",
+  "achModeWinsName": "{mode} wins",
+  "@achModeWinsName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeLastName": "{mode} last try",
+  "@achModeLastName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeFastName": "{mode} fastest",
+  "@achModeFastName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeTimeName": "{mode} fastest time",
+  "@achModeTimeName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeSkillName": "{mode} skill",
+  "@achModeSkillName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeLuckName": "{mode} luck",
+  "@achModeLuckName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeRiskName": "{mode} risk",
+  "@achModeRiskName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeStreakName": "{mode} daily streak",
+  "@achModeStreakName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeWinStreakName": "{mode} wins in a row",
+  "@achModeWinStreakName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achDuoTwinName": "both at once",
+  "achLiarQuickName": "no fooling",
+  "achLiarCaughtName": "lie detector",
+  "achLiarCatchStreakName": "never fooled",
+  "achBlitzWordsName": "blitz words",
+  "achBlitzRunName": "one run",
+  "achBlitzQuickName": "snap words",
+  "achBlitzTimeName": "fastest word",
+  "achBlitzCleanName": "clean run",
+  "achBlitzWinStreakName": "hot runs",
+  "achModeWinsDesc": "{n, plural, =1{win a game of {mode}} other{win {n} games of {mode}}}",
+  "@achModeWinsDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeLastDesc": "{n, plural, =1{win a game of {mode} on your very last try} other{win {n} games of {mode} on your very last try}}",
+  "@achModeLastDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeFastDesc": "win {mode} in {n} guesses or fewer",
+  "@achModeFastDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeTimeDesc": "win {mode} in {time} or less",
+  "@achModeTimeDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeSkillDesc": "win {mode} with an average skill over {n}",
+  "@achModeSkillDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeLuckDesc": "win {mode} with an average luck of {n} or more",
+  "@achModeLuckDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeRiskDesc": "win {mode} with an average risk of {n} or more",
+  "@achModeRiskDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeStreakDesc": "solve the {mode} daily {n} days in a row",
+  "@achModeStreakDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeWinStreakDesc": "{n, plural, =1{win a game of {mode}} other{win {n} games of {mode} in a row}}",
+  "@achModeWinStreakDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achDuoTwinDesc": "{n, plural, =1{solve both boards within 4 guesses} other{solve both boards within 4 guesses in {n} games}}",
+  "@achDuoTwinDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLiarQuickDesc": "{n, plural, =1{win a game of {mode} within 6 guesses} other{win {n} games of {mode} within 6 guesses}}",
+  "@achLiarQuickDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLiarCaughtDesc": "{n, plural, =1{mark every lie right in a game you win} other{mark every lie right in {n} games you win}}",
+  "@achLiarCaughtDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLiarCatchStreakDesc": "{n, plural, =1{mark every lie right and win} other{mark every lie right and win {n} games in a row}}",
+  "@achLiarCatchStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzWordsDesc": "{n, plural, =1{solve a word in blitz} other{solve {n} words in blitz}}",
+  "@achBlitzWordsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzRunDesc": "{n, plural, =1{solve a word in one run} other{solve {n} words in one run}}",
+  "@achBlitzRunDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzQuickDesc": "{n, plural, =1{solve a blitz word within 3 guesses} other{solve {n} blitz words within 3 guesses}}",
+  "@achBlitzQuickDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzTimeDesc": "solve a blitz word in {time} or less",
+  "@achBlitzTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achBlitzCleanDesc": "{n, plural, =1{a run of 3 or more words with none missed} other{{n} runs of 3 or more words with none missed}}",
+  "@achBlitzCleanDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzWinStreakDesc": "{n, plural, =1{a run of 5 or more words} other{{n} runs of 5 or more words in a row}}",
+  "@achBlitzWinStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "liarDaily": "{n} letters · no limit",
+  "@liarDaily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzDaily": "{n} letters · one scored run a day",
+  "@blitzDaily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "liarIntro": "no limit on guesses.",
+  "blitzIntro": "one scored run. the clock starts with your first letter.",
   "restHintAllKnown": "every letter of the word is already known",
   "restHintNothing": "nothing left to hint at",
   "restDownloadingOpenings": "downloading openings",

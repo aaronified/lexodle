@@ -302,7 +302,7 @@ class LessonBoard extends StatelessWidget {
   }
 }
 
-/// The boards of the quartet and the relay: a two by two, as the real game
+/// The boards of a duo, the quartet and the relay: in twos, as the real game
 /// draws them, with no empty rows. A relay's later words wait dimmed.
 class LessonMultiBoard extends StatelessWidget {
   const LessonMultiBoard({
@@ -333,7 +333,7 @@ class LessonMultiBoard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(11, 8, 11, 8),
           child: Column(
             children: [
-              for (var row = 0; row < 4; row += 2)
+              for (var row = 0; row < game.boards.length; row += 2)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Row(

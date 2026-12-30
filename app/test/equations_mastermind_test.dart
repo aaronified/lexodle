@@ -30,15 +30,18 @@ void main() {
       () {
         expect(GameMode.loopFor('en'), [
           GameMode.classic,
+          GameMode.duo,
           GameMode.quartet,
           GameMode.relay,
           GameMode.lockdown,
+          GameMode.liar,
           GameMode.blind,
           GameMode.equations,
           GameMode.mastermind,
+          GameMode.blitz,
           GameMode.themed,
         ]);
-        expect(GameMode.loopFor('fr').last, GameMode.mastermind);
+        expect(GameMode.loopFor('fr').last, GameMode.blitz);
       },
     );
 
@@ -48,6 +51,9 @@ void main() {
       expect(GameMode.blind.index, 5);
       expect(GameMode.equations.index, 6);
       expect(GameMode.mastermind.index, 7);
+      expect(GameMode.duo.index, 8);
+      expect(GameMode.liar.index, 9);
+      expect(GameMode.blitz.index, 10);
     });
 
     test('every mode has a daily, the mastermind and themed ones too', () {

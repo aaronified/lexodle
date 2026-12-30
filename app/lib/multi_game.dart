@@ -61,8 +61,9 @@ import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
 import 'words.dart';
 
-/// Quartet and relay race: four boards that share every guess and one pool of
-/// tries. A quartet plays them all at once; a relay race opens them one at a time.
+/// Duo, quartet and relay race: two or four boards that share every guess and
+/// one pool of tries. A duo and a quartet play them all at once; a relay race
+/// opens them one at a time.
 ///
 /// While it is played, everything the end screen and the review need is worked
 /// out in the background: the Wiktionary entry of every answer is looked up
@@ -1691,7 +1692,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               child: GestureDetector(
                 key: ValueKey('board-caption-$i'),
                 behavior: HitTestBehavior.opaque,
-                onTap: live && mode == GameMode.quartet && _hintable
+                onTap: live && mode != GameMode.relay && _hintable
                     ? () => setState(() => _picked = i)
                     : null,
                 child: Caption(
@@ -1700,7 +1701,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                       ? '${i + 1} · ${tr.gameSolvedIn(b.solvedAt! + 1)}'
                       : (live && mode == GameMode.relay
                             ? '${i + 1} · ${tr.gameNow}'
-                            : '${i + 1}${_hintFor == i && mode == GameMode.quartet && _hintable ? ' · ${tr.gameHint}' : ''}'),
+                            : '${i + 1}${_hintFor == i && mode != GameMode.relay && _hintable ? ' · ${tr.gameHint}' : ''}'),
                 ),
               ),
             ),
@@ -1788,7 +1789,8 @@ class _MultiGamePageState extends State<MultiGamePage>
   bool get _hintable => !_over && appState.lexUnlocked;
 
   /// The board a hint would be for: in a relay race the word that is on, in a
-  /// quartet the board picked (a tap on its number), else the first still live.
+  /// duo or a quartet the board picked (a tap on its number), else the first
+  /// still live.
   int? get _hintFor {
     final a = game.active;
     if (a != null) return a;
@@ -1851,7 +1853,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (mode == GameMode.quartet) ...[
+                          if (mode != GameMode.relay) ...[
                             Caption('${g.board + 1}'),
                             const SizedBox(width: 6),
                           ],
@@ -2084,7 +2086,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         })
       : const {};
 
-  /// The colours of the split keys of a quartet.
+  /// The colours of the split keys of a duo or a quartet.
   Map<String, List<Mark?>> get _quadKeys =>
       mode == GameMode.relay ? const {} : _keysSoFar(_quadBefore, _quadMarks);
 
@@ -2132,7 +2134,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   Widget _keyboard() => LetterKeyboard(
     letters: _letters,
     popups: !_over,
-    // a quartet splits each key by board; a relay race colours the keys by the
+    // a duo and a quartet split each key by board; a relay race colours the keys by the
     // board that is on, as a single game would
     marks: _keyMarks,
     quadMarks: _quadKeys,

@@ -228,6 +228,9 @@ String _streakIcon(GameMode mode, int streak) {
     GameMode.lockdown => 'lockdown_streak',
     GameMode.blind => 'blind_streak',
     GameMode.equations => 'equations_streak',
+    GameMode.duo => 'duo_streak',
+    GameMode.liar => 'liar_streak',
+    GameMode.blitz => 'blitz_streak',
     GameMode.themed || GameMode.mastermind => 'daily_streak',
   };
   final a = achievementById(id);

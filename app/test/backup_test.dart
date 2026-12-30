@@ -326,7 +326,7 @@ void main() {
         ('helper', 4),
         ('helper', -1),
         ('helper', 'full'),
-        ('mode', 8),
+        ('mode', GameMode.values.length),
         ('blindTries', 0),
         ('blindTries', 21),
         ('eqTries', 0),

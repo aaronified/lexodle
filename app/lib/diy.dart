@@ -79,7 +79,7 @@ String? diyDecode(String digits) {
 
 /// The modes a made puzzle can be in: every one with an answer someone can
 /// make up. Not the mastermind, which has none (its word is not chosen).
-bool diyApplies(GameMode m) => m != GameMode.mastermind;
+bool diyApplies(GameMode m) => m != GameMode.mastermind && !m.added;
 
 /// The tries a made quartet or relay race can have.
 const diyMultiTries = [7, 9, 10, 12, 14];

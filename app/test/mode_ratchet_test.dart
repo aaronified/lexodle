@@ -48,7 +48,7 @@ void main() {
       Offset(-width(tester), 0),
     );
     await tester.pumpAndSettle();
-    expect(reported, [GameMode.lockdown]);
+    expect(reported, [GameMode.relay]);
   });
 
   testWidgets('a drag to the right goes back, a third of it one mode', (
@@ -80,10 +80,10 @@ void main() {
     await g.moveBy(Offset(-w / 3 * .8, 0));
     await tester.pump();
     // past half a detent: the next mode takes the face
-    expect(find.byKey(const ValueKey('mode-name-quartet')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mode-name-duo')), findsOneWidget);
     await g.up();
     await tester.pumpAndSettle();
-    expect(reported, [GameMode.quartet]);
+    expect(reported, [GameMode.duo]);
   });
 
   testWidgets('a short drag settles back and changes nothing', (tester) async {

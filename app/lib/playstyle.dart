@@ -29,7 +29,7 @@ import 'l10n/tr.dart';
 /// Whether [mode] has playstyles: the ones with a single board, whose guesses
 /// are scored against the words still possible. A quartet or relay race plays
 /// several boards at once and has no such number.
-bool hasPlaystyle(GameMode mode) => mode.boards == 1;
+bool hasPlaystyle(GameMode mode) => mode.boards == 1 && mode.scored;
 
 /// The phases a guess is counted in.
 enum Phase { early, middle, end }

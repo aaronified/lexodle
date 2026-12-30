@@ -1,0 +1,20 @@
+{
+  "duoName": "duo",
+  "duoSub": "dues alhora",
+  "duoIdea": "dues paraules alhora.",
+  "duoRule": "cada intent va als dos taulers. tens un intent més que al clàssic. un tauler resolt es bloqueja.",
+  "duoShort": "dues alhora · +{n, plural, one{{n} intent} other{{n} intents}}",
+  "duoExtra": "+1 intent, ",
+  "duoHelpKeys": "cada tecla es divideix en dues: la meitat esquerra és el tauler 1, la dreta el tauler 2.",
+  "duoCropSplit": "una tecla, dos taulers",
+  "duoLessonStart": "dos taulers. un intent va a tots dos.",
+  "duoLessonKeys": "cada tecla està dividida: la meitat esquerra és el tauler 1, la dreta el tauler 2.",
+  "duoLessonLater": "resol un tauler i es bloqueja.",
+  "duoLessonLocked": "aquest tauler està bloquejat. ara els teus intents van a l’altre.",
+  "duoLessonDone": "tots dos resolts. això és el duo.",
+  "duoGuideBoth": "un intent, dos taulers",
+  "duoGuideFirst": "gasta els primers intents en lletres noves per als dos taulers.",
+  "duoGuideKeys": "una tecla grisa en una meitat encara pot ser bona a l’altra.",
+  "duoGuideClear": "resol primer el tauler més clar: les seves lletres poden ajudar l’altre.",
+  "duoGuideTries": "tens un intent més que al clàssic: repetir el malgasta."
+}

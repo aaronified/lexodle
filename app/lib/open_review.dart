@@ -7,7 +7,10 @@ import 'geography.dart';
 import 'history.dart';
 import 'l10n/tr.dart';
 import 'main.dart';
+import 'blitz_page.dart' show blitzHistoryPage;
+import 'liar_page.dart';
 import 'modes.dart';
+import 'motion.dart';
 import 'replay.dart';
 import 'routes.dart';
 import 'words.dart';
@@ -25,6 +28,27 @@ Future<String?> openGameReview(
   if (history.guessesOf(g.id).isEmpty) return null;
   final navigator = Navigator.of(context);
   try {
+    // liar and blitz have no skill to step through: each has its own page
+    if (!g.mode.scored) {
+      final bank = await WordBank.load(lang);
+      if (!navigator.mounted) return null;
+      await navigator.push<void>(
+        AppPageRoute<void>(
+          builder: (_) => g.mode == GameMode.liar
+              ? LiarPage(
+                  bank: bank.withWord(g.answers.single),
+                  date: g.daily,
+                  answer: g.answers.single,
+                  practice: true,
+                  past: g.past,
+                  replay: [for (final r in history.guessesOf(g.id)) r.word],
+                  played: g,
+                )
+              : blitzHistoryPage(bank, history, g),
+        ),
+      );
+      return null;
+    }
     final bank = g.mode == GameMode.themed
         ? await Geography.load(lang)
         : g.mode == GameMode.equations

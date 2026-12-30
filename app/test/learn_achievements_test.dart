@@ -57,9 +57,10 @@ void main() {
   group('what is a learn achievement', () {
     test('they are global, and not cut down to the number of languages', () {
       final learn = achievements.where((a) => a.learn).toList();
-      // twelve for each mode, counted on its own, and three for every mode
+      // twelve for each mode learn has word pages for, counted on its own, and three for every mode
       // together (the lengths learnt went when learn was fixed at one, #261)
-      expect(learn, hasLength(12 * GameMode.values.length + 3));
+      final modes = GameMode.values.where((m) => !m.added);
+      expect(learn, hasLength(12 * modes.length + 3));
       for (final a in learn) {
         expect(a.global, isTrue, reason: a.id);
         expect(a.count, 4, reason: a.id);

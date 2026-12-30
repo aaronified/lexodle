@@ -1,3 +1,4 @@
+import 'blitz.dart';
 import 'logic.dart';
 import 'modes.dart';
 
@@ -265,7 +266,9 @@ class GameRow {
   static GameRow fromJson(Map<String, dynamic> j) {
     final mode = _int(j['mode'], 0, GameMode.values.length - 1);
     final answers = j['answers'];
-    if (answers is! List || answers.isEmpty || answers.length > 4) {
+    // (a blitz run keeps every word it hid)
+    final most = mode == GameMode.blitz.index ? 2000 : 4;
+    if (answers is! List || answers.isEmpty || answers.length > most) {
       throw const FormatException('answers');
     }
     final length = _int(j['length'], 1, 12);
@@ -486,7 +489,8 @@ class GuessRow {
     final k = j['k'];
     return GuessRow(
       game: _int(j['g'], 0, _big),
-      n: _int(j['n'], 0, 40),
+      // (liar and blitz have no limit on guesses)
+      n: _int(j['n'], 0, 20000),
       word: word,
       skill: _num(j['s'], 0, 100),
       luck: _num(j['l'], -100, 100),
@@ -691,6 +695,42 @@ class History {
       if (!g.unscored) g,
   ];
 
+  /// The words [g] found, for the ones that collect won words: every answer,
+  /// but of a blitz run only those it solved.
+  List<String> foundAnswers(GameRow g) => g.mode == GameMode.blitz
+      ? blitzSolvedWords(g.answers, [for (final r in guessesOf(g.id)) r.word])
+      : g.answers;
+
+  /// What the blitz run [g] came to; null for a game of another mode.
+  BlitzTally? blitzRunOf(GameRow g) {
+    if (g.mode != GameMode.blitz) return null;
+    final rows = guessesOf(g.id);
+    return blitzTally(
+      g.answers,
+      [for (final r in rows) r.word],
+      [for (final r in rows) r.ms],
+    );
+  }
+
+  /// The words the blitz daily of [date] solved in [lang], when it was played.
+  int? blitzSolvedOn(String date, String lang) {
+    final g = dailyRow(date, lang, GameMode.blitz);
+    return g == null ? null : blitzRunOf(g)?.solved;
+  }
+
+  /// The most words a scored blitz run has solved in [lang] at [length] (0
+  /// when there is none).
+  int blitzBest(String lang, int length) {
+    var best = 0;
+    for (final g in games) {
+      if (g.mode != GameMode.blitz || g.unscored) continue;
+      if (g.lang != lang || g.length != length) continue;
+      final n = blitzRunOf(g)!.solved;
+      if (n > best) best = n;
+    }
+    return best;
+  }
+
   /// The last [n] games of [mode], oldest first (those in [lang] when given):
   /// the ones a playstyle is read from. With no [mode], the games of every mode
   /// with a single board, mixed.
@@ -699,7 +739,9 @@ class History {
     for (var i = games.length - 1; i >= 0 && out.length < n; i--) {
       final g = games[i];
       if (!g.unscored &&
-          (mode == null ? g.mode.boards == 1 : g.mode == mode) &&
+          (mode == null
+              ? g.mode.boards == 1 && g.mode.scored
+              : g.mode == mode) &&
           (lang == null || g.lang == lang)) {
         out.add(g);
       }
@@ -711,7 +753,7 @@ class History {
   /// is not scored has no numbers that anything reads, so it is never stale.
   List<GameRow> stale() => [
     for (final g in games)
-      if (g.version != metricsVersion && !g.unscored) g,
+      if (g.mode.scored && g.version != metricsVersion && !g.unscored) g,
   ];
 
   /// Replaces the numbers of game [id] with [rows] (worked out afresh), under
