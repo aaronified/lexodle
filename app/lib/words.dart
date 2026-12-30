@@ -7,7 +7,8 @@ import 'daily.dart' show dailyDate;
 import 'modes.dart' show Draw;
 import 'own_letters.dart';
 import 'plain_spellings.dart';
-import 'retired_words.dart' show ownLettersOnly, removedWords;
+import 'retired_words.dart' show ownLettersOnly, removedWords, swearsOutFrom;
+import 'swear_words.dart';
 
 class Language {
   const Language(
@@ -39,6 +40,7 @@ class WordBank {
     this._weights,
     this.valid, {
     WordBank? full,
+    WordBank? drawn,
     _Pools? pools,
     this.curveOrigin = defaultCurveOrigin,
     this.curveWidth = defaultCurveWidth,
@@ -48,6 +50,7 @@ class WordBank {
     this.wellKnown = const {},
     this.wellKnownTimes = 1,
   }) : _full = full,
+       _drawn = drawn,
        _pools = pools;
 
   /// How [word] of the language [code] is spelled when its list, if it has been
@@ -57,11 +60,15 @@ class WordBank {
       _cache[code]?.spellings[word];
 
   /// The bank before the words that are no words (the abbreviations, the
-  /// respellings) were taken out, or null when none were. The dailies are drawn
-  /// from it, so the draw of a day does not move when the list does; everything
-  /// else (the guesses, free play, the solvers) uses this bank.
+  /// respellings) were taken out, or null when none were. A daily is scored
+  /// among its words; everything else (the guesses, free play, the solvers) uses
+  /// this bank.
   final WordBank? _full;
   WordBank get daily => _full ?? this;
+
+  /// The bank before the swear words were taken out too, or null when none were
+  /// (a bank of a language has its [_pools] for that). See [dailyOn].
+  final WordBank? _drawn;
 
   /// The pools of the language this bank is one of, or null for a bank of other
   /// words (the places, the equations).
@@ -87,16 +94,23 @@ class WordBank {
         : dailyDate(DateTime.fromMillisecondsSinceEpoch(at)),
   );
 
-  /// The whole list of [date], which its dailies are drawn from (see [daily]).
-  WordBank dailyOn(String date) => _pools?.full(date) ?? daily;
+  /// The whole list of [date], which its dailies are drawn from: with the words
+  /// since taken out in it, so the draw of a day does not move when the pools do.
+  WordBank dailyOn(String date) => _pools?.full(date) ?? _drawn ?? daily;
 
   /// Every word of [length] the language has or had, for a link made with a word
   /// since taken out.
   Set<String> everyWord(int length) => {
     ...?_pools?.fullBefore.answers(length),
     ...?_pools?.fullFrom.answers(length),
+    ...?_drawn?.answers(length),
     ...daily.answers(length),
   };
+
+  /// Whether [word] is a word of this bank, or was before it was taken out: a
+  /// guess of a game played then is still a guess of that game.
+  bool had(String word) =>
+      valid.contains(word) || everyWord(word.length).contains(word);
 
   /// A bank of other words than a language's list (the places of the themed
   /// wordle): [words] by length, most famous first, with their [weights]. Its
@@ -133,6 +147,7 @@ class WordBank {
     _weights,
     valid,
     full: _full,
+    drawn: _drawn,
     pools: _pools,
     curveOrigin: curveOrigin,
     curveWidth: curveWidth,
@@ -183,6 +198,7 @@ class WordBank {
       weights,
       {...valid, word},
       full: _full,
+      drawn: _drawn,
       pools: _pools,
       curveOrigin: curveOrigin,
       curveWidth: curveWidth,
@@ -376,6 +392,16 @@ class WordBank {
           if (!ownWord(language.code, w)) w,
     };
     if (out.isEmpty || !valid.any(out.contains)) return this;
+    return _minus(out, full: this);
+  }
+
+  /// This bank without the words of [out] at all, not even among those a daily
+  /// is scored by; only its dailies are still drawn from the whole of it (see
+  /// [dailyOn]). This bank when it has none of them.
+  WordBank without(Set<String> out) =>
+      valid.any(out.contains) ? _minus(out, drawn: _drawn ?? this) : this;
+
+  WordBank _minus(Set<String> out, {WordBank? full, WordBank? drawn}) {
     final fw = <int, List<String>>{};
     final fwt = <int, List<int>>{};
     for (final e in _words.entries) {
@@ -393,8 +419,15 @@ class WordBank {
         for (final w in valid)
           if (!out.contains(w)) w,
       },
-      full: this,
+      full: full,
+      drawn: drawn,
       pools: _pools,
+      curveOrigin: curveOrigin,
+      curveWidth: curveWidth,
+      curveFloor: curveFloor,
+      anyChar: anyChar,
+      wellKnown: wellKnown,
+      wellKnownTimes: wellKnownTimes,
     );
   }
 }
@@ -402,7 +435,9 @@ class WordBank {
 /// The two pools of a language: as its list is, for the days before
 /// [dailyPlainFrom], and with the plain spelling of its borrowed words in their
 /// place (see [plainSpellings]) from that day. The order and the weights are the
-/// same in both. Each is made when it is first asked for.
+/// same in both. Each is played without its swear words from [swearsOutFrom],
+/// and is drawn from with them (see [WordBank.dailyOn]). Each is made when it is
+/// first asked for.
 class _Pools {
   _Pools(this.language, this.words, this.weights, this.spellings);
   final Language language;
@@ -443,8 +478,18 @@ class _Pools {
       ? before
       : fullFrom._trimmed();
 
+  late final beforeClean = _clean(fullBefore);
+  late final fromClean = identical(fullFrom, fullBefore)
+      ? beforeClean
+      : _clean(fullFrom);
+
+  WordBank _clean(WordBank all) =>
+      all.without(swearWords(language.code))._trimmed();
+
   WordBank full(String date) => _isPlain(date) ? fullFrom : fullBefore;
-  WordBank on(String date) => _isPlain(date) ? from : before;
+  WordBank on(String date) => date.compareTo(swearsOutFrom) >= 0
+      ? (_isPlain(date) ? fromClean : beforeClean)
+      : (_isPlain(date) ? from : before);
 
   static bool _isPlain(String date) => date.compareTo(dailyPlainFrom) >= 0;
 }

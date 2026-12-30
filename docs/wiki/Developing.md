@@ -58,7 +58,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/solver_hub.dart`, `solver_exclusions.dart`, `split_plot.dart`, `equation_solver.dart` | The solver page of each mode, the answers it must not know, the plot of how a guess splits the words, and the equations solver |
 | `app/lib/own_letters.dart` | The letters each language has beyond a to z, and the words made of them |
 | `app/lib/plain_spellings.dart` | The plain spelling each language plays for a borrowed word (`cafe` for `café` in German), and the day it starts |
-| `app/lib/retired_words.dart`, `retired_abbreviations.dart` | The words no daily answers, and the abbreviations that are no guesses (the second is generated) |
+| `app/lib/retired_words.dart`, `retired_abbreviations.dart`, `swear_words.dart` | The words no daily answers, the abbreviations that are no guesses, and the swear words that are neither (the last two are generated) |
 | `app/lib/root_meaning.dart` | The root word a form stands for, read from its meaning (English only) |
 | `app/lib/place_info_view.dart`, `place_map.dart` | The end-of-game place info from English Wikipedia, and the offline locator map |
 | `app/lib/tonal.dart`, `ui_kit.dart`, `motion.dart`, `flip_reveal.dart` | The tonal colour ramps, the shared widgets of the look, the animation times, and the tile flips |
@@ -66,7 +66,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/celebration.dart`, `confetti.dart`, `sounds.dart` | What the end of a game does (the hop, the confetti, the medal toast), and the sounds |
 | `app/assets/sounds/` | The sounds, with their sources and licence (`SOURCES.md`) |
 | `app/lib/share_text.dart` | Opens the system share menu (share_plus), e.g. for a made puzzle's link |
-| `app/tools/` | Generators for the word lists, themes, geography, equations and icons, the abbreviation lists (`wikt_abbreviations.py` and `build_retired_abbreviations.py`, which write `app/lib/retired_abbreviations.dart`), the glyph check, the donate-QR maker, the sound maker (`synth_sounds.py`), and `live_check.dart` (a live Wiktionary check) |
+| `app/tools/` | Generators for the word lists, themes, geography, equations and icons, the abbreviation lists (`wikt_abbreviations.py` and `build_retired_abbreviations.py`, which write `app/lib/retired_abbreviations.dart`), the swear words (`swears.py`, which writes `app/lib/swear_words.dart`), the glyph check, the donate-QR maker, the sound maker (`synth_sounds.py`), and `live_check.dart` (a live Wiktionary check) |
 | `docs/paper/` | The maths of skill, luck and risk in bits, with the simulations |
 | `docs/wiki/` | These pages |
 | `docs/screenshots/` | The pictures in the README |

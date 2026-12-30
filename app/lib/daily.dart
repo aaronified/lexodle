@@ -1,10 +1,10 @@
-import 'dart:math' show min;
+import 'dart:math' show max, min;
 
 import 'blitz.dart' show nextInChain;
 import 'clock.dart';
 import 'equations.dart';
 import 'liar.dart' show liarTries;
-import 'logic.dart' show Mark, evaluate;
+import 'logic.dart' show Mark, evaluate, filterEligible;
 import 'modes.dart';
 import 'retired_words.dart';
 import 'words.dart';
@@ -307,11 +307,16 @@ List<int> _totalsOf(String key, List<int> weights) =>
 /// days are replayed from [dailyCurveFrom]. A pick for which [retired] says yes
 /// (it is given the index and the day) is drawn again too. Days from
 /// [later].from are drawn with its weights instead.
+///
+/// A pick for which [swear] says yes is only swapped for another on its own day:
+/// the replay keeps it, so that no other day moves and a version of the app from
+/// before has the same dailies on all of them.
 int dailyCurveIndex(
   String key,
   String date,
   List<int> weights, {
   bool Function(int index, String date)? retired,
+  bool Function(int index)? swear,
   ({String from, List<int> weights})? later,
 }) {
   final d = DateTime.tryParse(date);
@@ -347,7 +352,18 @@ int dailyCurveIndex(
         (retired != null && retired(p, ds)));
     picks.add(p);
   }
-  return picks[day];
+  var p = picks[day];
+  if (swear == null || !swear(p)) return p;
+  final from = max(0, day - window);
+  for (var k = 0; k < 1000; k++) {
+    p = pick('$date|instead', k);
+    if (!swear(p) &&
+        !(retired != null && retired(p, date)) &&
+        !picks.sublist(from, day + 1).contains(p)) {
+      break;
+    }
+  }
+  return p;
 }
 
 /// The guesses the mastermind daily allows (free play mastermind is endless).
@@ -359,17 +375,56 @@ const mastermindDailyTries = 6;
 /// and the guess itself, so every device that has the same word list gets the
 /// same replies, and a game left half played gives back what it said. The draw
 /// is the one of the mastermind's random pools: each word equally likely, so a
-/// reply is as likely as its pool is large.
+/// reply is as likely as its pool is large. A word [out] says yes to (a swear
+/// word) is drawn again.
 List<Mark> mastermindDailyReply(
   List<String> words,
   String guess,
   String lang,
   String date,
-  int index,
-) {
+  int index, {
+  bool Function(String word)? out,
+}) {
   if (words.isEmpty) return evaluate(guess, guess);
-  final h = dailyHash('lexodle-daily-mastermind|$lang|$date|$index|$guess');
-  return evaluate(words[h % words.length], guess);
+  final key = 'lexodle-daily-mastermind|$lang|$date|$index|$guess';
+  var word = words[dailyHash(key) % words.length];
+  if (out != null && out(word)) {
+    final rest = [
+      for (final w in words)
+        if (!out(w)) w,
+    ];
+    if (rest.isNotEmpty) word = rest[dailyHash('$key|again') % rest.length];
+  }
+  return evaluate(word, guess);
+}
+
+/// What the mastermind daily of [date] in [bank]'s language answers to [guess]
+/// after [guesses] got [marks]: [mastermindDailyReply] among the words of the
+/// day's whole list that still fit. The words taken out of play since are still
+/// counted, though never drawn, so the replies are the same in a version of the
+/// app from before.
+List<Mark> mastermindDailyAnswer(
+  WordBank bank,
+  String date,
+  List<String> guesses,
+  List<List<Mark>> marks,
+  String guess,
+) {
+  final code = bank.language.code;
+  final all = bank.dailyOn(date).answers(guess.length);
+  var words = dailyUsesCurve(date) ? all : all.take(dailyAnswers).toList();
+  for (var i = 0; i < guesses.length; i++) {
+    words = filterEligible(words, guesses[i], marks[i], plain: code == 'en');
+  }
+  final playable = bank.daily.valid;
+  return mastermindDailyReply(
+    words,
+    guess,
+    code,
+    date,
+    guesses.length,
+    out: (w) => !playable.contains(w),
+  );
 }
 
 /// Today's (or [date]'s) daily: the date and its answer.
@@ -466,6 +521,8 @@ class Daily {
           // (an earlier day is replayed with the spelling it had)
           retired: (i, ds) =>
               retiredAnswer(code, bank.dailyOn(ds).answers(dailyLength)[i], ds),
+          swear: (i) =>
+              swearAnswer(mode == GameMode.themed ? 'places' : code, all[i], d),
         )],
         tries: mode == GameMode.lockdown ? lockdownTries : dailyTriesOf(mode),
       );
@@ -491,13 +548,14 @@ class DailyBlitz {
   /// The run of [bank]'s language on [date] (default today), or null when the
   /// language has no words of the daily's length.
   static DailyBlitz? of(WordBank bank, [String? date]) {
-    final all = bank.daily.answers(dailyLength);
+    bank = bank.dailyOn(date ?? dailyDate());
+    final all = bank.answers(dailyLength);
     if (all.length < 2) return null;
     final code = bank.language.code;
     return DailyBlitz._(
       date ?? dailyDate(),
       all,
-      _totalsOf(code, bank.daily.curveWeights(dailyLength)),
+      _totalsOf(code, bank.curveWeights(dailyLength)),
       code,
     );
   }
@@ -511,7 +569,7 @@ class DailyBlitz {
       _totals,
       dailyHash('lexodle-daily-blitz|$_code|$date|${before.length}|$k'),
     ),
-    skip: (w) => retiredAnswer(_code, w, date),
+    skip: (w) => retiredAnswer(_code, w, date) || swearAnswer(_code, w, date),
   );
 
   /// The first [count] words.
@@ -583,7 +641,7 @@ class DailyMulti {
     final mayShare = d.length == 10 && d.compareTo(dailyShareFrom) >= 0;
     bool keeps(List<String> chosen, String w, int k, int j, int t) {
       if (chosen.contains(w)) return false;
-      if (retiredAnswer(code, w, d)) return false;
+      if (retiredAnswer(code, w, d) || swearAnswer(code, w, d)) return false;
       if (!mayShare) return chosen.every((o) => !sharesLetter(o, w));
       final shared =
           chosen.where((o) => sharesLetter(o, w)).length +

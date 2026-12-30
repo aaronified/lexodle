@@ -38,7 +38,6 @@ facial	organs_nerves_and_blood,teeth_skin_and_hair,the_rest_of_the_body	12589
 lung	organs_nerves_and_blood,the_rest_of_the_body	12589
 skull	bones_joints_and_muscles,the_rest_of_the_body	12302
 beard	teeth_skin_and_hair,the_rest_of_the_body	11748
-penis	organs_nerves_and_blood,the_rest_of_the_body	11220
 bust	the_rest_of_the_body	10964
 kidney	organs_nerves_and_blood,the_rest_of_the_body	10715
 axis	bones_joints_and_muscles,the_rest_of_the_body	10471
@@ -56,7 +55,6 @@ dentist	teeth_skin_and_hair	7244
 radius	bones_joints_and_muscles	7244
 elbow	bones_joints_and_muscles,the_rest_of_the_body	6918
 heel	the_rest_of_the_body	6918
-vagina	the_rest_of_the_body	6606
 inferior	teeth_skin_and_hair	6456
 atlas	bones_joints_and_muscles,the_rest_of_the_body	6309
 vent	the_rest_of_the_body	6309
@@ -109,8 +107,6 @@ forearm	the_rest_of_the_body	1905
 pore	the_rest_of_the_body	1905
 distal	teeth_skin_and_hair	1862
 pelvis	the_rest_of_the_body	1819
-anus	the_rest_of_the_body	1778
-genitals	organs_nerves_and_blood,the_rest_of_the_body	1621
 backside	the_rest_of_the_body	1584
 lien	organs_nerves_and_blood,the_rest_of_the_body	1584
 oblique	bones_joints_and_muscles,organs_nerves_and_blood,the_rest_of_the_body	1584
@@ -141,7 +137,6 @@ molar	bones_joints_and_muscles,teeth_skin_and_hair,the_rest_of_the_body	977
 withers	the_rest_of_the_body	954
 talon	the_rest_of_the_body	933
 rectum	the_rest_of_the_body	912
-clitoris	organs_nerves_and_blood,the_rest_of_the_body	891
 cornea	the_rest_of_the_body	851
 aorta	organs_nerves_and_blood,the_rest_of_the_body	831
 porta	the_rest_of_the_body	831
@@ -157,12 +152,10 @@ stubble	teeth_skin_and_hair	741
 thatched	teeth_skin_and_hair,the_rest_of_the_body	724
 dens	bones_joints_and_muscles,the_rest_of_the_body	707
 phalanx	bones_joints_and_muscles,the_rest_of_the_body	707
-scrotum	the_rest_of_the_body	707
 urethra	the_rest_of_the_body	707
 amygdala	the_rest_of_the_body	691
 eyelash	teeth_skin_and_hair,the_rest_of_the_body	691
 privates	organs_nerves_and_blood,the_rest_of_the_body	691
-testicle	organs_nerves_and_blood,the_rest_of_the_body	676
 follicle	teeth_skin_and_hair,the_rest_of_the_body	630
 lingual	teeth_skin_and_hair	630
 palatine	bones_joints_and_muscles,the_rest_of_the_body	616
@@ -174,7 +167,6 @@ lingua	organs_nerves_and_blood,the_rest_of_the_body	575
 sternum	bones_joints_and_muscles,the_rest_of_the_body	575
 synapse	the_rest_of_the_body	575
 mandible	bones_joints_and_muscles,organs_nerves_and_blood,the_rest_of_the_body	562
-vulva	organs_nerves_and_blood,the_rest_of_the_body	549
 carpal	bones_joints_and_muscles,the_rest_of_the_body	524
 dimple	the_rest_of_the_body	524
 humerus	bones_joints_and_muscles,the_rest_of_the_body	524
@@ -184,7 +176,6 @@ cistern	the_rest_of_the_body	489
 cuticle	teeth_skin_and_hair,the_rest_of_the_body	489
 dura	the_rest_of_the_body	489
 jawbone	bones_joints_and_muscles,organs_nerves_and_blood,the_rest_of_the_body	478
-pubes	teeth_skin_and_hair,the_rest_of_the_body	478
 trachea	the_rest_of_the_body	478
 mucosa	the_rest_of_the_body	467
 spina	bones_joints_and_muscles,the_rest_of_the_body	467
@@ -229,7 +220,6 @@ eardrum	the_rest_of_the_body	269
 foramen	bones_joints_and_muscles,the_rest_of_the_body	269
 testis	organs_nerves_and_blood,the_rest_of_the_body	269
 windpipe	the_rest_of_the_body	269
-glans	the_rest_of_the_body	263
 gullet	the_rest_of_the_body	263
 ribosome	organs_nerves_and_blood,the_rest_of_the_body	263
 stache	teeth_skin_and_hair	263
@@ -345,7 +335,6 @@ exocrine	organs_nerves_and_blood,the_rest_of_the_body	79
 mastoid	bones_joints_and_muscles,the_rest_of_the_body	79
 glabella	the_rest_of_the_body	77
 didymus	the_rest_of_the_body	75
-gonad	organs_nerves_and_blood,the_rest_of_the_body	75
 arcus	the_rest_of_the_body	74
 serratus	bones_joints_and_muscles,organs_nerves_and_blood,the_rest_of_the_body	74
 caecum	the_rest_of_the_body	72
@@ -500,4 +489,3 @@ caruncle	the_rest_of_the_body	11
 nasalis	bones_joints_and_muscles,the_rest_of_the_body	11
 loculus	the_rest_of_the_body	10
 sacculus	the_rest_of_the_body	10
-twerker	the_rest_of_the_body	10

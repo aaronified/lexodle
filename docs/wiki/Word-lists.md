@@ -134,6 +134,12 @@ download), then `python3 tools/build_themes.py`.
 
 Roman numerals (xviii, xiii) are left out of every list: a dictionary accepts them, but they are not words to guess or to set as a daily.
 
-Swear words and slurs are left out of every list too (a short hand-picked list per language, `tools/swears.py`, made after going through the hits of the LDNOOBW lists, CC BY 4.0). Ordinary words that such lists also catch (`comer`, `hård`, `sexy`) and anatomy words (`penis`, `nipple`) stay. Taking words out shifts which word a day picks.
+Swear words, slurs, vulgar and sexual words are no words to guess either, genital anatomy with them, in any form: plurals, verb forms, compounds. `tools/swears.py` finds them. It holds a hand-picked list per language of whole words, which the lists here were built without, and roots (regular expressions a whole word is matched against) for the forms such a list lets through. Both were made after going through the hits of the LDNOOBW lists (CC BY 4.0) and of two more public lists. Ordinary words with a second meaning stay (`butt`, `nude`, `comer`, `hård`), and so do the names of peoples and of who someone loves; the words a root catches by accident are listed as exceptions.
+
+The roots catch 5,376 words that are still in the files of `app/assets/words`. They stay in the files because the order of a list is what a daily is drawn by: without them every later day would have another word than in an older version of the app. The app takes them out by `app/lib/swear_words.dart`, which the tool writes (`python3 tools/swears.py`; a test fails when it is stale):
+
+- From **31 December 2026** they are no guesses, no free play answers, no suggestions, and not among the words still possible. A game of an earlier day is still reviewed with the pool it had.
+- From **1 January 2027** no daily has one as its answer. A word that would be drawn is swapped for another on that day only, so every other day has the same word in every version of the app. In the daily mastermind, a reply that would come from one of them is drawn again.
+- 30 places of geography named like one are out as well (`places` in the same file).
 
 Abbreviations, initialisms and acronyms are no words to guess: the English Wiktionary shows nothing but an abbreviation, an initialism or an acronym for 1,044 words across the 17 languages (`app/lib/retired_abbreviations.dart`). From 27 November 2026 they are no guesses, no free play answers and no daily answers; a word that is a clipping of a longer word (condo, corgi) stays. From 25 November 2026 no daily draws an English word spelt as it is said, with its final g dropped (comin, goin, and the others in `app/lib/retired_words.dart`), as its answer; earlier dailies keep their words.

@@ -205,7 +205,7 @@ class _LiarPageState extends State<LiarPage>
     _start(widget.answer);
     _resume();
     for (final g in widget.replay) {
-      if (_over || g.length != length || !bank.valid.contains(g)) break;
+      if (_over || g.length != length || !bank.had(g)) break;
       _add(g);
     }
     if ((widget.theirs != null || widget.played != null) && !_over) {
@@ -325,7 +325,7 @@ class _LiarPageState extends State<LiarPage>
       final guesses =
           day?.guesses ?? [for (final g in kept?['g'] ?? []) g as String];
       for (final g in guesses) {
-        if (_over || g.length != length || !bank.valid.contains(g)) break;
+        if (_over || g.length != length || !bank.had(g)) break;
         _add(g);
       }
       if (kept == null) return;

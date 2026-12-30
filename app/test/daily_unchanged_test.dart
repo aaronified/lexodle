@@ -124,8 +124,8 @@ void main() {
           ? DailyMulti.of(bank, mode, date)!.answers.join(' ')
           : mode == GameMode.mastermind
           ? mastermindDailyReply(
-              bank.answers(5),
-              bank.answers(5).first,
+              bank.on(date).answers(5),
+              bank.on(date).answers(5).first,
               code,
               date,
               0,

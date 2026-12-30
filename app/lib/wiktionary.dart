@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'net_retry.dart';
 import 'own_letters.dart' show cyrillicLanguages;
 import 'root_meaning.dart' show rootsOf;
+import 'swear_words.dart';
 import 'update_check.dart' show appVersion;
 import 'word_cache.dart';
 import 'word_cache_disk.dart';
@@ -666,14 +667,20 @@ List<String> titleCandidates(String word, String lang) {
   return [word, cap];
 }
 
-/// Combines lookups of the same word under different titles.
+/// Combines lookups of the same word of the language [lang] under different
+/// titles.
 WordInfo mergeInfos(
   List<WordInfo> infos, {
   int maxBlocks = 3,
   int maxNyms = 8,
+  String lang = '',
 }) {
-  List<String> union(Iterable<List<String>> lists) =>
-      {for (final l in lists) ...l}.take(maxNyms).toList();
+  // (no swear word of [lang], as nowhere else in the app)
+  List<String> union(Iterable<List<String>> lists) => {
+    for (final l in lists)
+      for (final w in l)
+        if (!isSwear(lang, w.toLowerCase())) w,
+  }.take(maxNyms).toList();
   return WordInfo(
     url: infos.first.url,
     ipa: infos
@@ -984,6 +991,6 @@ class Wiktionary {
           '${Uri.encodeComponent(section.replaceAll(' ', '_'))}';
       found.add(parseSection(t['parse']['text'] as String, url));
     }
-    return found.isEmpty ? null : mergeInfos(found);
+    return found.isEmpty ? null : mergeInfos(found, lang: lang);
   }
 }

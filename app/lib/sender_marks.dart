@@ -91,7 +91,7 @@ class SenderMarks {
     if (words.isEmpty || (game.tries > 0 && words.length > game.tries)) {
       return null;
     }
-    if (words.any((w) => w.length != game.length || !bank.valid.contains(w))) {
+    if (words.any((w) => w.length != game.length || !bank.had(w))) {
       return null;
     }
     var answers = game.answers;

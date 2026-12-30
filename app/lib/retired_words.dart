@@ -1,6 +1,7 @@
 import 'daily.dart' show dailyDate;
 import 'own_letters.dart';
 import 'retired_abbreviations.dart';
+import 'swear_words.dart';
 
 /// The first daily that never has a retired word as its answer. Earlier dailies
 /// keep the draw they had, so one played before replays against the same word.
@@ -48,6 +49,25 @@ const dailyRetireFromAccented = '2026-12-14';
 /// Whether the pools hold only the words a language's keyboard can type: from
 /// [dailyRetireFromAccented], on the calendar of the daily.
 bool ownLettersOnly() => dailyDate().compareTo(dailyRetireFromAccented) >= 0;
+
+/// The first day (on the calendar of the dailies) the pools hold no swear word,
+/// slur, vulgar or sexual word (see [swearWords]): no guess, no answer, no word
+/// still possible. It is the day the change ships and not the one after, at the
+/// owner's word: they went with immediate effect. The days before keep the
+/// pools they had, so their reviews and replays do not change.
+const swearsOutFrom = '2026-12-31';
+
+/// The first daily that never has one of them as its answer: a word that would
+/// be drawn is drawn again. The day after [swearsOutFrom], so the daily of the
+/// day it ships stays the same for everyone. The order the dailies are drawn by
+/// still counts them (see [WordBank.dailyOn]), so every other daily is the same
+/// in a version of the app from before.
+const dailySwearsOutFrom = '2027-01-01';
+
+/// Whether [word] is a swear word that may not be the answer of the daily of
+/// [date] in the language [code] (or of the `places`).
+bool swearAnswer(String code, String word, String date) =>
+    date.compareTo(dailySwearsOutFrom) >= 0 && isSwear(code, word);
 
 /// Whether [word] may not be the answer of the daily of [date] in the language
 /// [code]: the g-dropped English words from [dailyRetireFrom]; from

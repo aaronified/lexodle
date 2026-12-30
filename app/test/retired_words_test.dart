@@ -28,14 +28,14 @@ void main() {
   test('the retired words are all in the list, so guesses stay valid', () {
     for (final w in retiredEnglish) {
       // (the whole list has them; the bank for guesses and free play does not)
-      expect(en.daily.valid.contains(w), isTrue, reason: w);
+      expect(en.had(w), isTrue, reason: w);
       expect(en.valid.contains(w), isFalse, reason: w);
     }
   });
 
   test('the later retired words are in the list and apart from the first', () {
     for (final w in retiredEnglishLater) {
-      expect(en.daily.valid.contains(w), isTrue, reason: w);
+      expect(en.had(w), isTrue, reason: w);
       expect(en.valid.contains(w), isFalse, reason: w);
       expect(retiredEnglish.contains(w), isFalse, reason: w);
     }
@@ -103,7 +103,7 @@ void abbreviationsMain() {
       expect(set, isNotEmpty, reason: code);
       for (final w in set) {
         // in the whole list, out of the guesses and of free play
-        expect(bank.daily.valid.contains(w), isTrue, reason: '$code $w');
+        expect(bank.had(w), isTrue, reason: '$code $w');
         expect(bank.valid.contains(w), isFalse, reason: '$code $w');
         expect(bank.answers(w.length), isNot(contains(w)), reason: '$code $w');
       }

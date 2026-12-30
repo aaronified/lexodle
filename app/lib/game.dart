@@ -559,7 +559,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// left half played. Nothing is saved or counted: it is practice.
   void _replay() {
     for (final g in widget.replay) {
-      if (over || g.length != length || !widget.bank.valid.contains(g)) break;
+      if (over || g.length != length || !widget.bank.had(g)) break;
       // a mastermind of the history answers as the word it settled on would
       // (it fits every reply the game gave)
       final word = widget.played?.answers.first;
@@ -658,7 +658,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
     for (final (i, g) in saved.indexed) {
       // a damaged save stops the replay rather than breaking the game
-      if (over || g.length != length || !widget.bank.valid.contains(g)) break;
+      if (over || g.length != length || !widget.bank.had(g)) break;
       _apply(g, restoring: true, given: savedMarks?[i]);
     }
     // the time of each step, as it was saved
@@ -1360,12 +1360,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
               ? mastermindLargest(eligible, word)
               : _daily != null && _daily.date.isNotEmpty
               // a daily draws its replies from the date: the same for everyone
-              ? mastermindDailyReply(
-                  eligible,
-                  word,
-                  widget.bank.language.code,
+              ? mastermindDailyAnswer(
+                  widget.bank,
                   _daily.date,
-                  guesses.length,
+                  guesses,
+                  marks,
+                  word,
                 )
               : mastermindReply(eligible, word, _rng));
       if (m.every((x) => x == Mark.correct)) answer = word;

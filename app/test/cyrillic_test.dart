@@ -25,7 +25,8 @@ void main() {
     for (final code in ['ru', 'uk']) {
       test('$code: every word is in its own alphabet, most frequent first, and '
           'no word is cut', () async {
-        final b = await bank(code);
+        // (the whole list, with the swear words that are out of play)
+        final b = (await bank(code)).dailyOn('2026-12-30');
         final abc = alphabetOf(code);
         for (final n in b.language.lengths) {
           expect(b.guessable(n).length, b.language.counts[n], reason: '$n');
