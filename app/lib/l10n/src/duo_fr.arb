@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "deux à la fois",
+  "duoIdea": "deux mots à la fois.",
+  "duoRule": "chaque essai vaut pour les deux grilles. vous avez un essai de plus qu’en classique. une grille résolue se verrouille.",
+  "duoShort": "deux à la fois · +{n, plural, one{{n} essai} other{{n} essais}}",
+  "duoExtra": "+1 essai, "
+}

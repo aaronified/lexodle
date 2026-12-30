@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "dvě najednou",
+  "duoIdea": "dvě slova najednou.",
+  "duoRule": "každý pokus jde na obě desky. máš o pokus víc než v klasické hře. vyřešená deska se zamkne.",
+  "duoShort": "dvě najednou · +{n, plural, one{{n} pokus} few{{n} pokusy} other{{n} pokusů}}",
+  "duoExtra": "+1 pokus, "
+}

@@ -1,0 +1,6 @@
+{
+  "liarName": "mentiroso",
+  "liarSub": "un color miente por fila · sin límite",
+  "liarIdea": "los colores pueden mentir.",
+  "liarRule": "en cada fila menos la ganadora, exactamente una ficha muestra un color falso. intentos sin límite."
+}

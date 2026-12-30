@@ -27,6 +27,9 @@ String modeIconName(GameMode m) => switch (m) {
   GameMode.blind => 'eye-off',
   GameMode.equations => 'calculator',
   GameMode.mastermind => 'brain',
+  GameMode.duo => 'columns',
+  GameMode.liar => 'mask',
+  GameMode.blitz => 'bolt',
 };
 
 /// The mode under the modes' own line: "four words at once · +3 tries".

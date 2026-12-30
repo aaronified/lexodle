@@ -16,7 +16,13 @@ enum GameMode {
   // the two last were added after the others: a saved game or setting keeps its
   // mode by position, so the order here must not change
   equations(1, 0),
-  mastermind(1, 0);
+  mastermind(1, 0),
+  // two words at once, one guess more than classic
+  duo(2, 1),
+  // one tile in every row lies; no limit on guesses
+  liar(1, 0),
+  // a run of words against a clock
+  blitz(1, 0);
 
   const GameMode(this.boards, this.extraTries);
 
@@ -31,6 +37,9 @@ enum GameMode {
     blind => tr.homeModeBlind,
     equations => tr.homeModeEquations,
     mastermind => tr.homeModeMastermind,
+    duo => tr.duoName,
+    liar => tr.liarName,
+    blitz => tr.blitzName,
   };
 
   /// The line under the name, as shown.
@@ -43,6 +52,9 @@ enum GameMode {
     blind => tr.homeSubBlind,
     equations => tr.homeSubEquations,
     mastermind => tr.homeSubMastermind,
+    duo => tr.duoSub,
+    liar => tr.liarSub,
+    blitz => tr.blitzSub,
   };
 
   /// The modes of a swipe, in order, for the language [lang]: every mode, and
@@ -50,19 +62,29 @@ enum GameMode {
   static List<GameMode> loopFor(String lang) => [
     for (final m in [
       classic,
+      duo,
       quartet,
       relay,
       lockdown,
+      liar,
       blind,
       equations,
       mastermind,
+      blitz,
       themed,
     ])
       if (m != themed || lang == 'en') m,
   ];
 
-  /// Whether the mode has a daily: every mode has one.
-  bool get hasDaily => true;
+  /// The modes added with no daily, no learn achievements and no solver.
+  bool get added => this == duo || this == liar || this == blitz;
+
+  /// Whether the mode has a daily: every mode but duo, liar and blitz.
+  bool get hasDaily => !added;
+
+  /// Whether a guess has skill and luck: the colours of a liar row may be
+  /// false, and a blitz run is scored by the words it solves.
+  bool get scored => this != liar && this != blitz;
 
   /// Whether the answers are equations, not words.
   bool get isEquations => this == equations;
@@ -78,6 +100,27 @@ enum GameMode {
   final int extraTries;
 
   bool get multi => boards > 1;
+}
+
+/// The guesses a blitz run gives each word before it is missed.
+const blitzMisses = 6;
+
+/// The words of a blitz run that were solved: [answers] in the order they were
+/// hidden, [guesses] every guess of the run in order. A word ends when it is
+/// guessed, or after [blitzMisses] guesses.
+List<String> blitzSolvedWords(List<String> answers, List<String> guesses) {
+  final out = <String>[];
+  var word = 0, tried = 0;
+  for (final g in guesses) {
+    if (word >= answers.length) break;
+    tried++;
+    if (g == answers[word]) out.add(g);
+    if (g == answers[word] || tried >= blitzMisses) {
+      word++;
+      tried = 0;
+    }
+  }
+  return out;
 }
 
 /// How the answer of an ordinary game is drawn: by a sigmoid curve on how
@@ -269,7 +312,7 @@ class Board {
   }
 }
 
-/// The state of a quartet or relay race game; pure, so it is tested without UI.
+/// The state of a duo, quartet or relay race game; pure, so it is tested without UI.
 ///
 /// Given the [words] the game accepts, it also keeps the analysis the review
 /// needs, step by step as the game is played: per board, the words still
@@ -298,8 +341,8 @@ class MultiGame {
          for (final _ in answers) possible ?? words ?? <String>[],
        ] {
     if (words != null) {
-      // a quartet opens every board at once, a relay race the first
-      for (var i = 0; i < (mode == GameMode.quartet ? boards.length : 1); i++) {
+      // a relay race opens the first board, a duo or a quartet every board
+      for (var i = 0; i < (mode == GameMode.relay ? 1 : boards.length); i++) {
         heads.add(HeadStart(i, 0, words.length, words.length));
       }
     }
@@ -417,7 +460,7 @@ class MultiGame {
 
   /// Whether board [i] takes the next guess.
   bool isLive(int i) =>
-      !over && !boards[i].solved && (mode == GameMode.quartet || i == _active);
+      !over && !boards[i].solved && (mode != GameMode.relay || i == _active);
 
   /// Whether board [i] is still waiting for its turn (relay race only).
   bool isLocked(int i) =>
@@ -433,7 +476,7 @@ class MultiGame {
     final finalTry = guesses.length >= tries;
     final live = [
       for (var i = 0; i < boards.length; i++)
-        if (!boards[i].solved && (mode == GameMode.quartet || i == _active)) i,
+        if (!boards[i].solved && (mode != GameMode.relay || i == _active)) i,
     ];
     final before = [for (final i in live) eligible[i]];
     for (final i in live) {

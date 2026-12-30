@@ -1,0 +1,7 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "ord mot klockan",
+  "blitzIdea": "ord mot klockan.",
+  "blitzRule": "du börjar med 90 sekunder. en gissning som visar något nytt ger tid, liksom varje löst ord.",
+  "blitzSolvedCount": "{count, plural, one{{count} ord löst} other{{count} ord lösta}}"
+}

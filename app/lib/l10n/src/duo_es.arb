@@ -1,0 +1,8 @@
+{
+  "duoName": "dúo",
+  "duoSub": "dos a la vez",
+  "duoIdea": "dos palabras a la vez.",
+  "duoRule": "cada intento va a los dos tableros. tienes un intento más que en el clásico. un tablero resuelto se bloquea.",
+  "duoShort": "dos a la vez · +{n, plural, one{{n} intento} other{{n} intentos}}",
+  "duoExtra": "+1 intento, "
+}

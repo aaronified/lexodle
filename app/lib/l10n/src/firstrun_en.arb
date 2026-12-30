@@ -162,6 +162,9 @@
   "firstrunNumber6": "six",
   "firstrunNumber7": "seven",
   "firstrunNumber8": "eight",
+  "firstrunNumber9": "nine",
+  "firstrunNumber10": "ten",
+  "firstrunNumber11": "eleven",
   "firstrunBasicsTitle": "that is the basics",
   "firstrunOfferIntro": "lexodle has {total} modes. you just played classic. the other {others}:",
   "@firstrunOfferIntro": {

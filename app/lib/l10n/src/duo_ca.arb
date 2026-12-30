@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "dues alhora",
+  "duoIdea": "dues paraules alhora.",
+  "duoRule": "cada intent va als dos taulers. tens un intent més que al clàssic. un tauler resolt es bloqueja.",
+  "duoShort": "dues alhora · +{n, plural, one{{n} intent} other{{n} intents}}",
+  "duoExtra": "+1 intent, "
+}

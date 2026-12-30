@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../app_log.dart';
 import '../blind_pencil.dart';
+import '../blitz_page.dart' show BlitzLessonPage;
+import '../duo_page.dart' show DuoLessonPage;
+import '../liar_page.dart' show LiarLessonPage;
 import '../equations.dart';
 import '../game_header.dart';
 import '../geography.dart';
@@ -131,7 +134,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
   @override
   void initState() {
     super.initState();
-    if (_mode != GameMode.classic) _load();
+    if (_mode != GameMode.classic && !_mode.added) _load();
   }
 
   @override
@@ -615,6 +618,16 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
         onDone: () => _end(taught: true),
         onClose: () => _end(taught: false),
       );
+    }
+    // duo, liar and blitz each have a lesson in their own file
+    if (_mode.added) {
+      void taught() => _end(taught: true);
+      void close() => _end(taught: false);
+      return switch (_mode) {
+        GameMode.duo => DuoLessonPage(onTaught: taught, onClose: close),
+        GameMode.liar => LiarLessonPage(onTaught: taught, onClose: close),
+        _ => BlitzLessonPage(onTaught: taught, onClose: close),
+      };
     }
     final lang = _bank?.language;
     return Focus(

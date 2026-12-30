@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "dua sekaligus",
+  "duoIdea": "dua kata sekaligus.",
+  "duoRule": "setiap tebakan masuk ke kedua papan. kamu mendapat satu kesempatan lebih banyak daripada klasik. papan yang selesai terkunci.",
+  "duoShort": "dua sekaligus · +{n, plural, one{{n} percobaan} other{{n} percobaan}}",
+  "duoExtra": "+1 percobaan, "
+}

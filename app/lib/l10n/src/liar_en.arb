@@ -1,0 +1,6 @@
+{
+  "liarName": "liar",
+  "liarSub": "one colour lies per row · no limit",
+  "liarIdea": "the colours can lie.",
+  "liarRule": "in every row but the winning one, exactly one tile shows a false colour. no limit on guesses."
+}

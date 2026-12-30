@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "due alla volta",
+  "duoIdea": "due parole alla volta.",
+  "duoRule": "ogni tentativo vale per entrambe le griglie. hai un tentativo in più che nel classico. una griglia risolta si blocca.",
+  "duoShort": "due alla volta · +{n, plural, one{{n} tentativo} other{{n} tentativi}}",
+  "duoExtra": "+1 tentativo, "
+}

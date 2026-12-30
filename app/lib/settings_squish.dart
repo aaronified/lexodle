@@ -10,7 +10,10 @@ import 'ui.dart';
 import 'ui_kit.dart';
 
 /// The modes, in the order of a swipe (themed last).
-List<GameMode> get _modes => GameMode.loopFor('en');
+List<GameMode> get _modes => [
+  for (final m in GameMode.loopFor('en'))
+    if (!m.added) m,
+];
 
 /// What the squish row of the settings says: off, all modes, up to two named,
 /// or how many.

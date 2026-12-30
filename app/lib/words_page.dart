@@ -657,11 +657,14 @@ class _WordsPageState extends State<WordsPage> {
   Widget _modeChips() {
     const modes = [
       GameMode.classic,
+      GameMode.duo,
       GameMode.quartet,
       GameMode.relay,
       GameMode.lockdown,
+      GameMode.liar,
       GameMode.blind,
       GameMode.mastermind,
+      GameMode.blitz,
     ];
     return ShelfModeChips<GameMode?>(
       items: [

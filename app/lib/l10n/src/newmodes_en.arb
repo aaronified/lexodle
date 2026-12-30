@@ -1,0 +1,292 @@
+{
+  "achModeWinsName": "{mode} wins",
+  "@achModeWinsName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeLastName": "{mode} last try",
+  "@achModeLastName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeFastName": "{mode} fastest",
+  "@achModeFastName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeTimeName": "{mode} fastest time",
+  "@achModeTimeName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeSkillName": "{mode} skill",
+  "@achModeSkillName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeLuckName": "{mode} luck",
+  "@achModeLuckName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeRiskName": "{mode} risk",
+  "@achModeRiskName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeStreakName": "{mode} daily streak",
+  "@achModeStreakName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeWinStreakName": "{mode} wins in a row",
+  "@achModeWinStreakName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "achDuoTwinName": "both at once",
+  "achLiarQuickName": "no fooling",
+  "achLiarCaughtName": "lie detector",
+  "achLiarCatchStreakName": "never fooled",
+  "achBlitzWordsName": "blitz words",
+  "achBlitzRunName": "one run",
+  "achBlitzQuickName": "snap words",
+  "achBlitzTimeName": "fastest word",
+  "achBlitzCleanName": "clean run",
+  "achBlitzWinStreakName": "hot runs",
+  "achModeWinsDesc": "{n, plural, =1{win a game of {mode}} other{win {n} games of {mode}}}",
+  "@achModeWinsDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeLastDesc": "{n, plural, =1{win {mode} on your very last try} other{win {mode} on your very last try {n} times}}",
+  "@achModeLastDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeFastDesc": "win {mode} in {n} guesses or fewer",
+  "@achModeFastDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeTimeDesc": "win {mode} in {time} or less",
+  "@achModeTimeDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achModeSkillDesc": "win {mode} with an average skill over {n}",
+  "@achModeSkillDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeLuckDesc": "win {mode} with an average luck of {n} or more",
+  "@achModeLuckDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeRiskDesc": "win {mode} with an average risk of {n} or more",
+  "@achModeRiskDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeStreakDesc": "solve the {mode} daily {n} days in a row",
+  "@achModeStreakDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achModeWinStreakDesc": "{n, plural, =1{win a game of {mode}} other{win {n} games of {mode} in a row}}",
+  "@achModeWinStreakDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achDuoTwinDesc": "{n, plural, =1{solve both boards within 4 guesses} other{solve both boards within 4 guesses {n} times}}",
+  "@achDuoTwinDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLiarQuickDesc": "{n, plural, =1{win {mode} within 6 guesses} other{win {mode} within 6 guesses {n} times}}",
+  "@achLiarQuickDesc": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLiarCaughtDesc": "{n, plural, =1{mark every lie right in a game you win} other{mark every lie right in {n} games you win}}",
+  "@achLiarCaughtDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achLiarCatchStreakDesc": "{n, plural, =1{mark every lie right and win} other{mark every lie right and win {n} games in a row}}",
+  "@achLiarCatchStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzWordsDesc": "{n, plural, =1{solve a word in blitz} other{solve {n} words in blitz}}",
+  "@achBlitzWordsDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzRunDesc": "{n, plural, =1{solve a word in one run} other{solve {n} words in one run}}",
+  "@achBlitzRunDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzQuickDesc": "{n, plural, =1{solve a blitz word within 3 guesses} other{solve {n} blitz words within 3 guesses}}",
+  "@achBlitzQuickDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzTimeDesc": "solve a blitz word in {time} or less",
+  "@achBlitzTimeDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "achBlitzCleanDesc": "{n, plural, =1{a run of 3 or more words with none missed} other{{n} runs of 3 or more words with none missed}}",
+  "@achBlitzCleanDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "achBlitzWinStreakDesc": "{n, plural, =1{a run of 5 or more words} other{{n} runs of 5 or more words in a row}}",
+  "@achBlitzWinStreakDesc": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "todayGuesses": "{n, plural, one{{n} guess} other{{n} guesses}}",
+  "@todayGuesses": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "liarDaily": "{n} letters · no limit",
+  "@liarDaily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "blitzDaily": "{n} letters · one scored run a day",
+  "@blitzDaily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "liarIntro": "no limit on guesses.",
+  "blitzIntro": "one scored run. the clock starts with your first letter."
+}

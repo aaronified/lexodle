@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'blitz_page.dart' show blitzSetup;
 import 'difficulty.dart';
 import 'equations.dart';
 import 'geography.dart';
@@ -81,6 +82,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
     GameMode.relay => tr.homeShortRelay(m.extraTries),
     GameMode.lockdown => tr.homeShortLockdown,
     GameMode.mastermind => tr.homeShortMastermind,
+    GameMode.duo => tr.duoShort(m.extraTries),
     _ => m.sub,
   };
 
@@ -279,7 +281,9 @@ class _GameModesDialogState extends State<GameModesDialog> {
           available: Equations.counts[appState.eqLength],
           onChanged: (t, n) => appState.setup(eqTries: t, eqLength: n),
         );
+      // liar has no limit on tries, as the mastermind
       case GameMode.mastermind:
+      case GameMode.liar:
         return DifficultyMatrix(
           compact: true,
           cellHeight: _cell,
@@ -290,6 +294,12 @@ class _GameModesDialogState extends State<GameModesDialog> {
           lengths: lang.lengths,
           available: lang.counts[length],
           onChanged: (_, n) => appState.setup(length: n),
+        );
+      case GameMode.blitz:
+        return blitzSetup(
+          lang: lang,
+          length: length,
+          onLength: (n) => appState.setup(length: n),
         );
       case GameMode.blind:
         return DifficultyMatrix(
@@ -346,7 +356,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
   static const _showThemes = false;
 
   static bool _noHelper(GameMode m) =>
-      m.multi || m == GameMode.blind || m == GameMode.themed;
+      m.multi || m.added || m == GameMode.blind || m == GameMode.themed;
 
   /// The theme (and, for mythology, which one): swipers like the mode's. The
   /// themes still to come can be looked at, and cannot be played yet.

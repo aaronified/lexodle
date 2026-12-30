@@ -1,0 +1,14 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "words against the clock",
+  "blitzIdea": "words against the clock.",
+  "blitzRule": "you start with 90 seconds. a guess that shows something new adds time, and so does each solved word.",
+  "blitzSolvedCount": "{count, plural, one{{count} word solved} other{{count} words solved}}",
+  "@blitzSolvedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}
