@@ -1,0 +1,7 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "paraules contra rellotge",
+  "blitzIdea": "paraules contra rellotge.",
+  "blitzRule": "comences amb 90 segons. un intent que revela una cosa nova suma temps, i també cada paraula resolta.",
+  "blitzSolvedCount": "{count, plural, one{{count} paraula resolta} other{{count} paraules resoltes}}"
+}

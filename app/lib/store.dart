@@ -602,6 +602,7 @@ const _anyMode = {
   GameMode.relay,
   GameMode.lockdown,
   GameMode.blind,
+  GameMode.duo,
 };
 const _quartetOnly = {GameMode.quartet};
 const _relayOnly = {GameMode.relay};
@@ -612,9 +613,15 @@ const _mastermindOnly = {GameMode.mastermind};
 const _themedOnly = {GameMode.themed};
 final _allModes = GameMode.values.toSet();
 
-/// Every game counts as a game played and won, the two new modes too. The other
+/// Every game counts as a game played and won, the later modes too. The other
 /// achievements that read a word's length or its skill stay with [_anyMode].
-const _everyMode = {..._anyMode, GameMode.equations, GameMode.mastermind};
+const _everyMode = {
+  ..._anyMode,
+  GameMode.equations,
+  GameMode.mastermind,
+  GameMode.liar,
+  GameMode.blitz,
+};
 
 /// The achievements taken out of the list: a state kept for one is dropped
 /// when the achievements are read, and the lex it paid stays paid.
@@ -1443,7 +1450,9 @@ final achievements = <Achievement>[
   // Learn mode (see learnMetrics): kept once for the player, whatever the
   // language. Free practice shows the answer, so what it counts has to be about
   // the quality of the guesses; the drills hide it.
-  for (final m in GameMode.values) ..._learnOf(m),
+  // (duo, liar and blitz have no learn achievements of their own)
+  for (final m in GameMode.values)
+    if (!m.added) ..._learnOf(m),
   Achievement.leveled(
     'learn_streak',
     'flame',
@@ -2276,6 +2285,8 @@ const _medianWindow = 20;
 const _medianNeeds = 5;
 final _beatMedian = Metric(_allModes, (st, r) {
   final ms = r.ms;
+  // (how long a blitz run lasted is no time to beat)
+  if (r.mode == GameMode.blitz) return st.value;
   if (!r.won || ms == null || ms <= 0) return st.value;
   final secs = ms / 1000;
   final tag = '${r.mode.name}:';
@@ -4836,7 +4847,10 @@ class AppState extends ChangeNotifier {
     );
     saveHistory();
     // a won game's words are collected like trophies
-    if (won && !unscored && _collect(lang, mode, answers)) _saveCollection();
+    final found = mode == GameMode.blitz
+        ? blitzSolvedWords(answers, [for (final g in guesses) g.word])
+        : answers;
+    if (won && !unscored && _collect(lang, mode, found)) _saveCollection();
     notifyListeners();
     return row.id;
   }
@@ -5440,7 +5454,7 @@ class AppState extends ChangeNotifier {
     final held = collection;
     collection = Collection();
     for (final g in games) {
-      if (g.won) _collect(g.lang, g.mode, g.answers);
+      if (g.won) _collect(g.lang, g.mode, history.foundAnswers(g));
       final rows = history.guessesOf(g.id);
       var luck = 0.0, risk = 0.0, n = 0, rn = 0, bits = 0.0;
       for (final r in rows) {
@@ -5672,7 +5686,7 @@ class AppState extends ChangeNotifier {
     } else {
       collection = Collection();
       for (final g in this.history.scoredGames) {
-        if (g.won) _collect(g.lang, g.mode, g.answers);
+        if (g.won) _collect(g.lang, g.mode, this.history.foundAnswers(g));
       }
     }
     _saveCollection();

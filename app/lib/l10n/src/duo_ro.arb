@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "două deodată",
+  "duoIdea": "două cuvinte deodată.",
+  "duoRule": "fiecare încercare merge pe ambele table. ai o încercare în plus față de clasic. o tablă rezolvată se blochează.",
+  "duoShort": "două deodată · +{n, plural, one{{n} încercare} other{{n} încercări}}",
+  "duoExtra": "+1 încercare, "
+}

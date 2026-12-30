@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'daily.dart';
+import 'blitz_page.dart' show blitzSetup;
 import 'difficulty.dart';
 import 'equations.dart';
 import 'geography.dart';
@@ -157,7 +158,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
   }
 
   static bool _noHelper(GameMode m) =>
-      m.multi || m == GameMode.blind || m == GameMode.themed;
+      m.multi || m.added || m == GameMode.blind || m == GameMode.themed;
 
   @override
   Widget build(BuildContext context) {
@@ -370,7 +371,9 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           available: Equations.counts[appState.eqLength],
           onChanged: (t, n) => appState.setup(eqTries: t, eqLength: n),
         );
+      // liar has no limit on tries, as the mastermind
       case GameMode.mastermind:
+      case GameMode.liar:
         return DifficultyMatrix(
           compact: true,
           key: const ValueKey('mastermind-matrix'),
@@ -380,6 +383,12 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           lengths: lang.lengths,
           available: lang.counts[length],
           onChanged: (_, n) => appState.setup(length: n),
+        );
+      case GameMode.blitz:
+        return blitzSetup(
+          lang: lang,
+          length: length,
+          onLength: (n) => appState.setup(length: n),
         );
       case GameMode.blind:
         return DifficultyMatrix(
@@ -412,7 +421,11 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           cellHeight: mode.multi ? 22 : null,
           tries: appState.tries,
           // a quartet and a relay race add tries, as the game does (triesFor)
-          extra: mode.multi ? tr.homeExtraTriesPlus(mode.extraTries) : '',
+          extra: mode == GameMode.duo
+              ? tr.duoExtra
+              : mode.multi
+              ? tr.homeExtraTriesPlus(mode.extraTries)
+              : '',
           length: length,
           lengths: themed
               ? [
@@ -466,7 +479,7 @@ class DailyInfoSheet extends StatelessWidget {
           ),
           GroupedList(
             rows: [
-              for (final m in openedModes())
+              for (final m in openedModes().where((m) => m.hasDaily))
                 GroupRow(
                   key: ValueKey('daily-row-${m.name}'),
                   title: Text(m.label),

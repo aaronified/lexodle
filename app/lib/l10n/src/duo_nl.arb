@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "twee tegelijk",
+  "duoIdea": "twee woorden tegelijk.",
+  "duoRule": "elke poging geldt voor beide borden. je krijgt een poging meer dan bij klassiek. een opgelost bord gaat op slot.",
+  "duoShort": "twee tegelijk · +{n, plural, one{{n} poging} other{{n} pogingen}}",
+  "duoExtra": "+1 poging, "
+}

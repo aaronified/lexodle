@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'daily.dart' show mastermindDailyTries;
 import 'equations.dart' show equationsAllowZero;
 import 'hearts.dart';
+import 'blitz_page.dart' show blitzHelp;
+import 'duo_page.dart' show duoHelp;
 import 'game_header.dart';
+import 'liar_page.dart' show liarHelp;
 import 'logic.dart';
 import 'modes.dart';
 import 'ui.dart';
@@ -62,6 +65,9 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       tr.helpMasterLeft,
       tr.helpMasterLimit(mastermindDailyTries),
     ], 'reply'),
+    GameMode.duo => duoHelp(),
+    GameMode.liar => liarHelp(),
+    GameMode.blitz => blitzHelp(),
     GameMode.themed => rule([
       tr.helpPlacesWords,
       tr.helpPlacesOnly,

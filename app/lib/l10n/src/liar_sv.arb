@@ -1,0 +1,6 @@
+{
+  "liarName": "lögnare",
+  "liarSub": "en färg ljuger per rad · ingen gräns",
+  "liarIdea": "färgerna kan ljuga.",
+  "liarRule": "i varje rad utom den vinnande visar exakt en bricka en falsk färg. obegränsat antal gissningar."
+}

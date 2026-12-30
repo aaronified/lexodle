@@ -1,0 +1,7 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "slova proti času",
+  "blitzIdea": "slova proti času.",
+  "blitzRule": "začínáš s 90 sekundami. pokus, který ukáže něco nového, přidá čas, stejně jako každé vyřešené slovo.",
+  "blitzSolvedCount": "{count, plural, one{{count} vyřešené slovo} few{{count} vyřešená slova} other{{count} vyřešených slov}}"
+}

@@ -1,0 +1,7 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "woorden tegen de klok",
+  "blitzIdea": "woorden tegen de klok.",
+  "blitzRule": "je begint met 90 seconden. een poging die iets nieuws toont levert tijd op, net als elk opgelost woord.",
+  "blitzSolvedCount": "{count, plural, one{{count} woord opgelost} other{{count} woorden opgelost}}"
+}

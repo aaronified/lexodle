@@ -93,6 +93,8 @@ class Puzzle {
     if (lang == null || !RegExp(r'^[a-z]{2,3}$').hasMatch(lang)) return null;
     if (mode.isEmpty) return null;
     final m = mode.first;
+    // a blitz run is many words against a clock: no link names one
+    if (m == GameMode.blitz) return null;
 
     // a daily, by its date: a real day of a mode that has a daily
     final d = q['d'];

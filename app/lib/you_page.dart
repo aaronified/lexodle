@@ -85,7 +85,8 @@ class _YouPageState extends State<YouPage> {
         won: g.won,
         used: h.guessesOf(g.id).length,
         tries: g.tries,
-        endless: g.mode.endless && g.daily.isEmpty,
+        // (liar and blitz keep no limit to show either)
+        endless: !g.mode.scored || (g.mode.endless && g.daily.isEmpty),
         now: DateTime.now(),
       );
     } catch (e) {

@@ -6,6 +6,7 @@ import 'daily.dart';
 import 'equations.dart';
 import 'game.dart';
 import 'history.dart';
+import 'liar_page.dart';
 import 'modes.dart';
 import 'multi_game.dart';
 import 'words.dart';
@@ -27,6 +28,8 @@ Widget? playedGamePage(
       ..sort((a, b) => a.n.compareTo(b.n));
     final words = [for (final r in rows) r.word];
     final answers = g.answers;
+    // a blitz run cannot be played back as one game
+    if (g.mode == GameMode.blitz) return null;
     if (words.isEmpty ||
         answers.length != (g.mode.multi ? g.mode.boards : 1) ||
         answers.any((a) => a.length != g.length)) {
@@ -39,13 +42,24 @@ Widget? playedGamePage(
     for (final a in answers) {
       bank = bank.withWord(a);
     }
-    if ((g.tries > 0 && words.length > g.tries) ||
+    // (liar has no limit on tries)
+    if ((g.tries > 0 && words.length > g.tries && g.mode != GameMode.liar) ||
         words.any((w) => w.length != g.length || !bank.valid.contains(w)) ||
         (g.won && !answers.every(words.contains))) {
       return null;
     }
     // (a daily has its own rule for how its words were drawn)
     final draw = g.daily.isEmpty ? g.draw : null;
+    if (g.mode == GameMode.liar) {
+      return LiarPage(
+        bank: bank,
+        answer: answers.single,
+        practice: true,
+        linkKey: linkKey,
+        replay: words,
+        played: g,
+      );
+    }
     return g.mode.multi
         ? MultiGamePage(
             bank: bank,

@@ -1,0 +1,7 @@
+{
+  "blitzName": "blitz",
+  "blitzSub": "wörter gegen die uhr",
+  "blitzIdea": "wörter gegen die uhr.",
+  "blitzRule": "du startest mit 90 sekunden. ein versuch, der etwas neues zeigt, bringt zeit, ebenso jedes gelöste wort.",
+  "blitzSolvedCount": "{count, plural, one{{count} wort gelöst} other{{count} wörter gelöst}}"
+}

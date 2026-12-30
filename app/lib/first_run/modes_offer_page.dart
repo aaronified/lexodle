@@ -33,6 +33,9 @@ class ModesOfferPage extends StatelessWidget {
       tr.firstrunNumber6,
       tr.firstrunNumber7,
       tr.firstrunNumber8,
+      tr.firstrunNumber9,
+      tr.firstrunNumber10,
+      tr.firstrunNumber11,
     ];
     return n >= 0 && n < words.length ? words[n] : '$n';
   }

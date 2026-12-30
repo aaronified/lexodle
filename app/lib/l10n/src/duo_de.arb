@@ -1,0 +1,8 @@
+{
+  "duoName": "duo",
+  "duoSub": "zwei auf einmal",
+  "duoIdea": "zwei wörter auf einmal.",
+  "duoRule": "jeder versuch gilt für beide felder. du hast einen versuch mehr als im klassischen spiel. ein gelöstes feld wird gesperrt.",
+  "duoShort": "zwei auf einmal · +{n, plural, one{{n} versuch} other{{n} versuche}}",
+  "duoExtra": "+1 versuch, "
+}

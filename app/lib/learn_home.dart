@@ -78,7 +78,10 @@ bool _four(GameMode mode) => const {
 /// The lessons, drills and tools the learn tab has for [mode], in its order.
 List<LearnItem> learnItemsOf(GameMode mode) => [
   LearnItem.howToPlay,
-  if (_four(mode)) ...[
+  // duo, liar and blitz have their lesson and their guide
+  if (mode.added)
+    LearnItem.guide
+  else if (_four(mode)) ...[
     LearnItem.master,
     LearnItem.opening,
     LearnItem.guessBest,
@@ -464,6 +467,7 @@ class LearnHomePage extends StatelessWidget {
 /// Whether the learn tab offers the solver for [mode]: not for blind, the
 /// equations or geography, as the game modes popup did before it moved here.
 bool solverIn(GameMode mode) =>
+    !mode.added &&
     mode != GameMode.blind &&
     mode != GameMode.equations &&
     mode != GameMode.themed;

@@ -1,0 +1,7 @@
+{
+  "blitzName": "kilat",
+  "blitzSub": "kata melawan waktu",
+  "blitzIdea": "kata melawan waktu.",
+  "blitzRule": "kamu mulai dengan 90 detik. tebakan yang menunjukkan hal baru menambah waktu, begitu juga tiap kata yang terjawab.",
+  "blitzSolvedCount": "{count, plural, other{{count} kata terjawab}}"
+}
