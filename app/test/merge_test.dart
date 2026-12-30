@@ -163,21 +163,27 @@ void main() {
 
     test('stop at the cap, and the oldest go', () {
       final a = AppState(), b = AppState();
-      for (var i = 0; i < historyCap; i++) {
-        a.history.games.add(
-          GameRow(
-            id: i,
-            at: 10 + i,
-            lang: 'en',
-            mode: GameMode.classic,
-            length: 5,
-            tries: 6,
-            pool: 1,
-            answers: const ['slate'],
-            won: true,
-          ),
-        );
-      }
+      a.history = History(
+        games: [
+          for (var i = 0; i < historyCap; i++)
+            GameRow(
+              id: i,
+              at: 10 + i,
+              lang: 'en',
+              mode: GameMode.classic,
+              length: 5,
+              tries: 6,
+              pool: 1,
+              answers: const ['slate'],
+              won: true,
+            ),
+        ],
+        // (a scored game with no guesses is refused as damaged)
+        guesses: [
+          for (var i = 0; i < historyCap; i++)
+            GuessRow(game: i, n: 0, word: 'slate'),
+        ],
+      );
       play(b, 1);
       play(b, 1000000);
       final m = mergeBackups(held(a), held(b)).history!;
