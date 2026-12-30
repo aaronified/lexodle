@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- russian and ukrainian, words and interface, in cyrillic
+  107,600 Russian and 99,364 Ukrainian words of 4 to 8 letters, each language with its own
+  ЙЦУКЕН keyboard, dailies, streaks and achievements. In Russian ё counts as е: type
+  either. Definitions come from the English Wiktionary for now. The app can be read in
+  both languages too. They are drawn in Fira Sans, as Libron has no Cyrillic.
+
 - three new modes: duo, liar and blitz, each with its own daily
   Duo (opens at game 8): two words at once, every guess on both boards, with one try more
   than classic (7 in the daily). Each key is split in two halves, one a board. Liar (game
@@ -27,6 +33,12 @@ it to the version.
   Stitches, dots, ink, seals, folds and grain fall a little differently on each tile,
   and each takes its own cut of its texture. A tile keeps its look when a game is
   reopened. The split flap draws the same parts on every tile.
+
+- a font without all of a language's letters is no longer offered for it
+  Libron is used there instead (Fira Sans for Cyrillic), and your choice stays for other languages. The
+  font setting says which languages a font lacks. Atkinson Hyperlegible Next is
+  off for English, French, Polish and Catalan. Fira Sans and Nunito now carry
+  Cyrillic, and Fira Sans Greek.
 
 - borrowed words are played plain: shonen in french, cafe in german
   From 4 January 2027, 141 borrowed words whose accent their language does not have

@@ -18,9 +18,30 @@ import 'l10n/tr.dart';
 /// The widest screen that counts as a phone: below it the keyboard is bigger.
 const phoneWidth = 600.0;
 
-/// The on-screen keyboard: QWERTY for the letters the language uses, then the
-/// language's own extra letters (accents and the like), with keys coloured by
-/// what the game has learned about them.
+/// The rows of letters of each keyboard layout: QWERTY for the languages in
+/// Latin letters, then the Russian and the Ukrainian ЙЦУКЕН. The third row has
+/// enter and backspace at its ends.
+const keyboardLayouts = [
+  ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
+  ['йцукенгшщзхъ', 'фывапролджэ', 'ячсмитьбю'],
+  ['йцукенгшщзхї', 'фівапролджєґ', 'ячсмитьбю'],
+];
+
+/// The layout that has the most of [letters] (the first of them on a tie).
+List<String> layoutFor(Set<String> letters) {
+  int has(List<String> layout) =>
+      layout.join().split('').where(letters.contains).length;
+  var best = keyboardLayouts.first;
+  for (final layout in keyboardLayouts.skip(1)) {
+    if (has(layout) > has(best)) best = layout;
+  }
+  return best;
+}
+
+/// The on-screen keyboard: the layout of the language's script (see
+/// [layoutFor]) with the letters it uses, then the language's own extra letters
+/// (accents and the like), with keys coloured by what the game has learned
+/// about them.
 class LetterKeyboard extends StatelessWidget {
   const LetterKeyboard({
     super.key,
@@ -107,7 +128,7 @@ class LetterKeyboard extends StatelessWidget {
     // keyboard are about this size), with the letters bigger
     final keyHeight = phone ? 56.0 : 46.0;
     final gap = phone ? 2.0 : 2.5;
-    const base = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    final base = layoutFor(letters);
     final extra = letters.where((l) => !base.join().contains(l)).toList()
       ..sort();
     final rows = <List<String>>[

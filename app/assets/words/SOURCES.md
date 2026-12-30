@@ -21,3 +21,5 @@ Candidates come from [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.
 | Indonesia (`id`) | Hunspell, LibreOffice/dictionaries `id` or an en.wiktionary.org entry (not a name) | LGPL-3.0 |
 | Magyar (`hu`) | Hunspell, wooorm/dictionaries `hu` or an en.wiktionary.org entry (not a name) | (GPL-2.0 OR LGPL-2.1 OR MPL-1.1) |
 | Català (`ca`) | Hunspell, wooorm/dictionaries `ca` or an en.wiktionary.org entry (not a name) | (GPL-2.0 OR LGPL-2.1) |
+| Русский (`ru`) | Hunspell, wooorm/dictionaries `ru` | BSD-3-Clause |
+| Українська (`uk`) | Hunspell, wooorm/dictionaries `uk` | GPL-3.0 |

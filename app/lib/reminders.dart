@@ -236,7 +236,7 @@ class PlannedNudge {
 int languageSlot(String code) {
   const known = [
     'en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'sv', 'da', 'nb', 'tr',
-    'ro', 'cs', 'id', 'hu', 'ca', //
+    'ro', 'cs', 'id', 'hu', 'ca', 'ru', 'uk', //
   ];
   final i = known.indexOf(code);
   if (i >= 0) return i;

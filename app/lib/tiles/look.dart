@@ -1,7 +1,9 @@
 /// The tiles' look in use: the player's choice, as far as it is open.
 library;
 
+import '../l10n/tr.dart' show uiLocale;
 import '../main.dart';
+import 'font_support.dart';
 import 'ids.dart';
 import 'registry.dart';
 import 'style.dart';
@@ -38,6 +40,12 @@ class TileLook {
   }
 }
 
+/// The id of the font drawn now: the one chosen, unless it lacks a letter of
+/// the language of the words or of the interface. The choice stays stored for
+/// other languages.
+String get fontInUse =>
+    fontFor(appState.tileFont, appState.lang, uiLocale.value.languageCode);
+
 TileLook get tileLook {
   final n = appState.tileStyle;
   final style = n != 0 && styleOpen(n) ? tileStyles[n] : null;
@@ -45,6 +53,6 @@ TileLook get tileLook {
   return TileLook(
     style,
     n == 0 && textureOpen(tx) ? tx : noTexture,
-    tileFonts[appState.tileFont] ?? tileFonts[defaultTileFont]!,
+    tileFonts[fontInUse]!,
   );
 }

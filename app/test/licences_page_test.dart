@@ -86,7 +86,7 @@ void main() {
       final why = find.byKey(const ValueKey('about-why'));
       expect(why, findsOneWidget);
       expect(find.byKey(const ValueKey('about-languages')), findsOneWidget);
-      expect(find.text('17 languages'), findsOneWidget);
+      expect(find.text('19 languages'), findsOneWidget);
       final title = find.text('about and licences');
       final titleAt = top(tester, title);
       final whyAt = top(tester, why);

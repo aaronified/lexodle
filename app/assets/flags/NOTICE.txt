@@ -1,7 +1,7 @@
 Flags
 
-The flags of 18 countries (us, gb, es, fr, de, it, br, pt, nl, pl, se, dk, no, tr,
-ro, cz, id, hu) are the Twemoji graphics, from https://github.com/jdecked/twemoji
+The flags of 20 countries (us, gb, es, fr, de, it, br, pt, nl, pl, se, dk, no, tr,
+ro, cz, id, hu, ru, ua) are the Twemoji graphics, from https://github.com/jdecked/twemoji
 (assets/svg), copyright Twitter, Inc and other contributors, licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0), the text of which follows.
 They are unchanged apart from the viewBox, which is cropped to the flag itself.

@@ -21,8 +21,12 @@ const tileTextureNames = <String>[
   'walnut', 'leather', 'granite', 'marble', 'brushed metal',
 ];
 
-/// The family every other font falls back to for a glyph it lacks.
+/// The family every other font falls back to, last, for a glyph it lacks.
 const monoFont = 'JetBrainsMono';
+
+/// The family asked before [monoFont] for a glyph a font lacks: Fira Sans, whose
+/// Cyrillic is drawn as text, not in letters of one width.
+const cyrillicFallback = 'TileFira';
 
 /// The fonts by stored id: the font family, the name shown and the size it is
 /// drawn at. A font is the whole app's: tiles, keys and text (see LexodleApp).

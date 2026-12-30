@@ -6,7 +6,7 @@ import 'analysis.dart';
 import 'app_log.dart';
 import 'tonal.dart';
 import 'ui.dart';
-import 'tiles/ids.dart' show monoFont;
+import 'tiles/ids.dart' show cyrillicFallback, monoFont;
 
 /// The colour of each line: skill, luck and risk, from the scheme.
 Map<PeriodSeries, Color> seriesColors(ColorScheme c) => {
@@ -234,7 +234,7 @@ class _ChartPainter extends CustomPainter {
             fontSize: captionSize,
             color: label,
             fontFamily: font,
-            fontFamilyFallback: const [monoFont],
+            fontFamilyFallback: const [cyrillicFallback, monoFont],
             fontFeatures: tabularFigures,
           ),
         ),

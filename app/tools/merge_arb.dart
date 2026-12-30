@@ -9,7 +9,7 @@ import 'dart:io';
 /// The interface languages; English is the template.
 const arbLangs = [
   'en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'sv', 'da', 'nb', 'tr',
-  'ro', 'cs', 'id', 'hu', 'ca', //
+  'ro', 'cs', 'id', 'hu', 'ca', 'ru', 'uk', //
 ];
 
 const sourceDir = 'lib/l10n/src';

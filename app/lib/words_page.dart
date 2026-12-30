@@ -7,6 +7,7 @@ import 'collection.dart';
 import 'geography.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart';
+import 'own_letters.dart' show alphabetical;
 import 'main.dart';
 import 'routes.dart';
 import 'save_word_button.dart';
@@ -733,6 +734,8 @@ class _WordsPageState extends State<WordsPage> {
     }
   }
 
+  static String _az(String s) => alphabetical(s.toLowerCase());
+
   /// [rows] (newest first) in the order [sort] asks; keeps them as they are
   /// when it fails.
   List<SavedWord> _sortSaved(List<SavedWord> rows, _Sort sort) {
@@ -742,10 +745,10 @@ class _WordsPageState extends State<WordsPage> {
         _Sort.oldest => rows.reversed.toList(),
         _Sort.az => List.of(
           rows,
-        )..sort((a, b) => a.word.toLowerCase().compareTo(b.word.toLowerCase())),
+        )..sort((a, b) => _az(a.word).compareTo(_az(b.word))),
         _Sort.za => List.of(
           rows,
-        )..sort((a, b) => b.word.toLowerCase().compareTo(a.word.toLowerCase())),
+        )..sort((a, b) => _az(b.word).compareTo(_az(a.word))),
       };
     } catch (e) {
       appLog.w('words', 'could not sort the saved words: ${e.runtimeType}');
@@ -758,7 +761,7 @@ class _WordsPageState extends State<WordsPage> {
   List<String> _sortKeys(List<String> keys, _Sort sort, bool places) {
     try {
       String name(String k) =>
-          (places ? (_placeOf(k)?.name ?? k) : _wordOf(k)).toLowerCase();
+          _az(places ? (_placeOf(k)?.name ?? k) : _wordOf(k));
       return switch (sort) {
         _Sort.newest => keys,
         _Sort.oldest => keys.reversed.toList(),

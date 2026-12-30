@@ -11,6 +11,13 @@ import 'l10n/tr.dart';
 /// past of run"): the word at the end. English wording only; a sense that is
 /// not a form of a word, or the form of the word itself, gives null.
 String? rootOfSense(String sense, String word) {
+  final cyrillic = _formOfCyrillic.firstMatch(sense.trim());
+  if (cyrillic != null) {
+    // the entry marks the stress, which no title has
+    final root = cyrillic[1]!.replaceAll('\u0301', '');
+    String plain(String w) => w.toLowerCase().replaceAll('ё', 'е');
+    return plain(root) == plain(word) ? null : root;
+  }
   final m = _formOf.firstMatch(sense.trim());
   if (m == null) return null;
   final root = m[1]!.replaceAll(RegExp(r'^[("“]+|[)"”.,;:]+$'), '');
@@ -22,6 +29,14 @@ final _formOf = RegExp(
   r'past|present participle|past participle|comparative|superlative|gerund|'
   r'alternative|obsolete|archaic|dated|nonstandard|informal|misspelling|'
   r'diminutive|augmentative)\b.*?\s+of\s+(\S+?)\.?$',
+  caseSensitive: false,
+);
+
+/// The same for a word in Cyrillic, whose forms have more names than can be
+/// listed ("genitive/accusative singular of дру́г (drúg)"): the word after the
+/// last "of", before its spelling in Latin letters.
+final _formOfCyrillic = RegExp(
+  r'^[a-z][^а-яёґєії]*\bof\s+([а-яёґєії\u0301-]+)(?:\s*\([^)]*\))?[.:]?$',
   caseSensitive: false,
 );
 

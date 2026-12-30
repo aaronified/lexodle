@@ -50,6 +50,12 @@ class WordBank {
   }) : _full = full,
        _pools = pools;
 
+  /// How [word] of the language [code] is spelled when its list, if it has been
+  /// loaded, writes it without a letter its spelling has (Russian ё, written е:
+  /// ещё for еще); null when it does not.
+  static String? spellingOf(String code, String word) =>
+      _cache[code]?.spellings[word];
+
   /// The bank before the words that are no words (the abbreviations, the
   /// respellings) were taken out, or null when none were. The dailies are drawn
   /// from it, so the draw of a day does not move when the list does; everything
@@ -340,15 +346,21 @@ class WordBank {
     final raw = await rootBundle.loadString('assets/words/${lang.code}.txt');
     final words = <int, List<String>>{};
     final weights = <int, List<int>>{};
+    final spellings = <String, String>{};
     for (final line in const LineSplitter().convert(raw)) {
       final tab = line.indexOf('\t');
       if (tab < 0) continue;
       final w = line.substring(0, tab);
+      // the weight, then for some words how it is spelled (see [spellings])
+      final next = line.indexOf('\t', tab + 1);
+      if (next > 0) spellings[w] = line.substring(next + 1);
       (words[w.length] ??= []).add(w);
-      (weights[w.length] ??= []).add(int.parse(line.substring(tab + 1)));
+      (weights[w.length] ??= []).add(
+        int.parse(line.substring(tab + 1, next < 0 ? null : next)),
+      );
     }
     // (two loads at once must end with the same banks)
-    final pools = _cache[lang.code] ??= _Pools(lang, words, weights);
+    final pools = _cache[lang.code] ??= _Pools(lang, words, weights, spellings);
     return pools.on(dailyDate());
   }
 
@@ -392,10 +404,14 @@ class WordBank {
 /// place (see [plainSpellings]) from that day. The order and the weights are the
 /// same in both. Each is made when it is first asked for.
 class _Pools {
-  _Pools(this.language, this.words, this.weights);
+  _Pools(this.language, this.words, this.weights, this.spellings);
   final Language language;
   final Map<int, List<String>> words;
   final Map<int, List<int>> weights;
+
+  /// The words the list writes without a letter their spelling has, with that
+  /// spelling (see [WordBank.spellingOf]).
+  final Map<String, String> spellings;
 
   WordBank _bank(Map<int, List<String>> words) => WordBank._(
     language,

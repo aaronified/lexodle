@@ -21,6 +21,7 @@ import 'reminders.dart';
 import 'shortcuts_overlay.dart';
 import 'store.dart';
 import 'tiles/ids.dart';
+import 'tiles/look.dart';
 import 'update_check.dart';
 import 'update_section.dart';
 import 'app_log.dart';
@@ -76,7 +77,11 @@ ThemeData buildTheme(
   String? font,
 }) {
   final family = font ?? tileFonts[defaultTileFont]!.family;
-  final fallback = family == monoFont ? null : const [monoFont];
+  // Fira Sans first: it has the Cyrillic letters (a language's name in a list)
+  // that the Latin fonts lack, and JetBrains Mono the signs
+  final fallback = family == monoFont
+      ? null
+      : const [cyrillicFallback, monoFont];
   final ground = b == Brightness.light
       ? Ground.cream
       : (black ? Ground.black : Ground.night);
@@ -404,8 +409,7 @@ class _LexodleAppState extends State<LexodleApp> with WidgetsBindingObserver {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) {
-        final font =
-            tileFonts[appState.tileFont] ?? tileFonts[defaultTileFont]!;
+        final font = tileFonts[fontInUse]!;
         // the size a font is drawn at, on top of the one chosen in settings
         final textScale = appState.textScale * font.scale;
         return MaterialApp(

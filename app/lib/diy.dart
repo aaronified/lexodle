@@ -14,6 +14,7 @@ import 'keyboard.dart';
 import 'main.dart';
 import 'modes.dart';
 import 'multi_game.dart';
+import 'own_letters.dart' show alphabetOf, typedLetter;
 import 'puzzle.dart';
 import 'link_gate.dart' show keepSender, linkGamePage;
 import 'share_link.dart';
@@ -301,7 +302,7 @@ class _DiyPageState extends State<DiyPage> {
     // keyboard of a game), from the bank when it has been read
     final bank = _bank;
     return bank == null
-        ? {for (final c in 'abcdefghijklmnopqrstuvwxyz'.split('')) c}
+        ? alphabetOf(lang.code)
         : {for (final n in diyLengths) ...bank.letters(n)};
   }
 
@@ -463,7 +464,7 @@ class _DiyPageState extends State<DiyPage> {
     final w = _words[_active];
     if (w.length >= _maxLength) return;
     setState(() {
-      _words[_active] = w + ch;
+      _words[_active] = w + typedLetter(ch, _letters);
     });
     _showActive();
   }

@@ -37,7 +37,10 @@ void main() {
             );
           }
           expect(t.textTheme.bodyMedium!.fontFamily, 'TileLibron');
-          expect(t.textTheme.bodyMedium!.fontFamilyFallback, ['JetBrainsMono']);
+          expect(t.textTheme.bodyMedium!.fontFamilyFallback, [
+            'TileFira',
+            'JetBrainsMono',
+          ]);
           expect(t.textTheme.bodyMedium!.fontFeatures, const [
             FontFeature.tabularFigures(),
           ]);

@@ -7,7 +7,7 @@ import 'logic.dart';
 import 'review_text.dart';
 import 'ui.dart';
 import 'wiki_links.dart';
-import 'tiles/ids.dart' show monoFont;
+import 'tiles/ids.dart' show cyrillicFallback, monoFont;
 
 String _n(int v) => v.toString().replaceAllMapped(
   RegExp(r'(\d)(?=(\d{3})+$)'),
@@ -156,7 +156,7 @@ class GainPainter extends CustomPainter {
           fontSize: fontSize,
           color: color ?? label,
           fontFamily: font,
-          fontFamilyFallback: const [monoFont],
+          fontFamilyFallback: const [cyrillicFallback, monoFont],
           fontFeatures: tabularFigures,
         ),
       ),
@@ -555,7 +555,7 @@ class WaterfallPainter extends CustomPainter {
           fontSize: captionSize,
           color: color ?? label,
           fontFamily: font,
-          fontFamilyFallback: const [monoFont],
+          fontFamilyFallback: const [cyrillicFallback, monoFont],
           fontFeatures: tabularFigures,
           fontWeight: bold ? FontWeight.bold : FontWeight.normal,
         ),
