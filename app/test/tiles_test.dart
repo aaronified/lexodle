@@ -111,10 +111,10 @@ void main() {
     expect(b.settings.containsKey('supporter'), isFalse);
   });
 
-  test('a chosen font is the whole theme\'s, JetBrains Mono behind it', () {
+  test('a chosen font is the whole theme\'s, Fira Sans and JetBrains Mono behind it', () {
     final libron = buildTheme(Brightness.dark).textTheme.bodyMedium!;
     expect(libron.fontFamily, 'TileLibron');
-    expect(libron.fontFamilyFallback, ['JetBrainsMono']);
+    expect(libron.fontFamilyFallback, ['TileFira', 'JetBrainsMono']);
     final own = buildTheme(
       Brightness.dark,
       font: 'JetBrainsMono',
@@ -127,7 +127,7 @@ void main() {
       t.appBarTheme.titleTextStyle!,
     ]) {
       expect(style.fontFamily, 'TileNunito');
-      expect(style.fontFamilyFallback, ['JetBrainsMono']);
+      expect(style.fontFamilyFallback, ['TileFira', 'JetBrainsMono']);
     }
   });
 
