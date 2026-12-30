@@ -33,6 +33,7 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/opening.dart';
 import 'package:lexodle/opening_disk.dart';
 import 'package:lexodle/opening_parallel.dart';
+import 'package:lexodle/plain_spellings.dart';
 import 'package:lexodle/words.dart';
 
 String _name(String key) => key.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
@@ -127,12 +128,15 @@ void main() {
     final en = langs.firstWhere((l) => l.code == 'en');
     for (final lang in langs) {
       if (only.isNotEmpty && !only.contains(lang.code)) continue;
-      final bank = await WordBank.load(lang);
-      for (final n in lang.lengths) {
-        if (lengths.isNotEmpty && !lengths.contains(n)) continue;
-        for (final draw in Draw.values) {
-          for (final blind in [false, true]) {
-            await one(lang.code, bank, n, draw, blind);
+      // the pool of today and, until dailyPlainFrom, the one of that day too
+      final today = await WordBank.load(lang);
+      for (final bank in {today, today.on(dailyPlainFrom)}) {
+        for (final n in lang.lengths) {
+          if (lengths.isNotEmpty && !lengths.contains(n)) continue;
+          for (final draw in Draw.values) {
+            for (final blind in [false, true]) {
+              await one(lang.code, bank, n, draw, blind);
+            }
           }
         }
       }
