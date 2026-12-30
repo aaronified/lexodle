@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.19.0
+
 - sign in with google to keep your games on every device
   A button on the you tab, in the profile card. Your games, dailies, streaks, achievements,
   playstyles, learn log, collected words and lex are then the same on every device: each
