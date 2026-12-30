@@ -12,6 +12,12 @@ it to the version.
   and each takes its own cut of its texture. A tile keeps its look when a game is
   reopened. The split flap draws the same parts on every tile.
 
+- a font without all of a language's letters is no longer offered for it
+  Libron is used there instead, and your choice stays for other languages. The
+  font setting says which languages a font lacks. Atkinson Hyperlegible Next is
+  off for English, French, Polish and Catalan. Fira Sans and Nunito now carry
+  Cyrillic, and Fira Sans Greek.
+
 ## 0.18.8
 
 - tile styles, textures and letter fonts, unlocked by achievements

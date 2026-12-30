@@ -18,6 +18,7 @@ import 'precomputed_local.dart';
 import 'precomputed_section.dart';
 import 'reminders.dart' show Reminders;
 import 'routes.dart';
+import 'tiles/font_support.dart';
 import 'tiles/ids.dart';
 import 'tiles/look.dart';
 import 'tiles/reveal.dart';
@@ -293,9 +294,10 @@ class _SettingsPageState extends State<SettingsPage> {
                       alignment: Alignment.center,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    OneLine(
+                    // a list of languages wraps rather than shrinks
+                    Text(
                       sub,
-                      alignment: Alignment.center,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: captionSize,
                         color: c.onSurfaceVariant,
@@ -333,19 +335,31 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  /// The app's font: free, and the whole app's.
+  /// The languages [font] draws, or those it does not, whichever is shorter.
+  String _fontLanguages(String font) {
+    final yes = <String>[], no = <String>[];
+    for (final l in _langs.values) {
+      (fontSupports(font, l.code) ? yes : no).add(l.name.toLowerCase());
+    }
+    if (no.isEmpty) return tr.settingsTilesFontAll;
+    return yes.length < no.length
+        ? tr.settingsTilesFontOnly(yes.join(', '))
+        : tr.settingsTilesFontNot(no.join(', '));
+  }
+
+  /// The app's font: the whole app's. A font without the letters of the
+  /// language of the words is left out.
   Widget _font(ColorScheme c) {
-    final ids = tileFonts.keys.toList();
-    final at = ids.indexOf(
-      tileFonts.containsKey(appState.tileFont)
-          ? appState.tileFont
-          : defaultTileFont,
-    );
+    final ids = [
+      for (final id in tileFonts.keys)
+        if (fontSupports(id, appState.lang)) id,
+    ];
+    final at = ids.indexOf(fontInUse);
     return _swiper(
       c,
       id: 'font',
       name: tileFonts[ids[at]]!.name,
-      sub: tr.settingsTilesFontFree,
+      sub: _fontLanguages(ids[at]),
       previous: tr.settingsTilesFontPrevious,
       next: tr.settingsTilesFontNext,
       step: (by) => appState.setTileFont(ids[(at + by) % ids.length]),

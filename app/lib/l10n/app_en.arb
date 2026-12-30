@@ -8535,7 +8535,23 @@
       }
     }
   },
-  "settingsTilesFontFree": "free",
+  "settingsTilesFontAll": "all languages",
+  "settingsTilesFontNot": "not: {languages}",
+  "settingsTilesFontOnly": "only: {languages}",
+  "@settingsTilesFontNot": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "@settingsTilesFontOnly": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
   "settingsTilesFontPrevious": "previous font",
   "settingsTilesFontNext": "next font",
   "settingsTilesUnlock": "unlock tile styles",
