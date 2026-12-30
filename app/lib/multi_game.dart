@@ -1628,6 +1628,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                 active: typing,
                 cursor: typing && k == input.cursor,
                 locked: typing && input.isLocked(k),
+                seed: tileSeed(b.answer, r, k),
                 onTap: typing ? () => _select(k) : null,
                 squished: squished,
                 hint: r == b.solvedAt ? bulbs[k] : null,
@@ -1750,12 +1751,14 @@ class _MultiGamePageState extends State<MultiGamePage>
     HintKind? hint,
     bool bad = false,
     bool sounding = false,
+    int? seed,
     VoidCallback? onTap,
     Duration flipDelay = Duration.zero,
     Duration flipDuration = Flips.tile,
   }) {
     Widget face(Mark? mark) => MarkTile(
       ch,
+      seed: seed,
       mark: mark,
       size: size,
       onTap: onTap,

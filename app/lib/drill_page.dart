@@ -250,6 +250,7 @@ class _DrillPageState extends State<DrillPage> {
                         if (i > 0) const SizedBox(width: gap),
                         MarkTile(
                           q.guesses[g][i],
+                          seed: tileSeed(g, i),
                           // blind shows the counts, not the tile colours
                           mark: blind ? null : q.marks[g][i],
                           size: size,
@@ -397,7 +398,12 @@ class _DrillPageState extends State<DrillPage> {
               for (var i = 0; i < guess.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(right: 2),
-                  child: MarkTile(guess[i], mark: g.marks[i], size: 16),
+                  child: MarkTile(
+                    guess[i],
+                    seed: tileSeed(guess, i),
+                    mark: g.marks[i],
+                    size: 16,
+                  ),
                 ),
             ],
           ),

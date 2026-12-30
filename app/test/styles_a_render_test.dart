@@ -45,8 +45,8 @@ void main() {
                       to: off ? null : m,
                       t: at,
                       quick: false,
-                      seed: j,
                       child: StyledTile(
+                        seed: j,
                         look: look(n),
                         mark: off ? null : m,
                         letter: 'tile'[j],
@@ -111,8 +111,8 @@ void main() {
       if (_out.isNotEmpty) await font.load();
       for (final s in stylesA) {
         for (final m in [s.material!, 'glass']) {
-          TileImages.instance.shader(m, 0);
-          TileImages.instance.shader(m, 1);
+          TileImages.instance.shader(m, 0, 7);
+          TileImages.instance.shader(m, 1, 7);
         }
       }
       await Future<void>.delayed(const Duration(seconds: 1));

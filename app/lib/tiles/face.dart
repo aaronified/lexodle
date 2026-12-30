@@ -234,7 +234,7 @@ class TileCanvas {
   /// Lays side [side] (0 light, 1 dark) of material [m] over [path].
   void over(Path path, String m, int side, double opacity) {
     if (opacity < .01) return;
-    final shader = TileImages.instance.shader(m, side);
+    final shader = TileImages.instance.shader(m, side, face.seed);
     if (shader == null) return;
     canvas.drawPath(
       path,

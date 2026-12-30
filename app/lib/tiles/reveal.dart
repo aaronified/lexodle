@@ -103,6 +103,7 @@ class _PlayRowState extends State<PlayRow> {
               builder: (context, mark) => IgnorePointer(
                 child: MarkTile(
                   'ftae'[i],
+                  seed: tileSeed('play', i),
                   mark: mark as Mark?,
                   size: widget.size,
                   look: widget.look,

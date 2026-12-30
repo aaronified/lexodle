@@ -624,6 +624,7 @@ class _OpeningPageState extends State<OpeningPage> {
                     MarkTile(
                       '',
                       key: ValueKey('opening-tile-$k-$i'),
+                      seed: tileSeed(k, i),
                       mark: _editMarks[i],
                       size: 36,
                       onTap: () => _cycle(i),

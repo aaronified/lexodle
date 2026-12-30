@@ -7,6 +7,11 @@ it to the version.
 
 ## Unreleased
 
+- no two tiles look quite alike
+  Stitches, dots, ink, seals, folds and grain fall a little differently on each tile,
+  and each takes its own cut of its texture. A tile keeps its look when a game is
+  reopened. The split flap draws the same parts on every tile.
+
 ## 0.18.8
 
 - tile styles, textures and letter fonts, unlocked by achievements

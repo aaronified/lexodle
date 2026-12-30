@@ -83,7 +83,12 @@ class HowToPage extends StatelessWidget {
                 for (var i = 0; i < guess.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(right: 4),
-                    child: MarkTile(guess[i], size: 44, mark: marks[i]),
+                    child: MarkTile(
+                      guess[i],
+                      seed: tileSeed(guess, i),
+                      size: 44,
+                      mark: marks[i],
+                    ),
                   ),
               ],
             ),
@@ -258,6 +263,7 @@ class _HowToTryState extends State<HowToTry> {
                   child: MarkTile(
                     _input.slot(i),
                     key: ValueKey('try-$i'),
+                    seed: tileSeed('try', i),
                     size: 44,
                     cursor: i == at,
                     locked: _input.isLocked(i),

@@ -13,7 +13,7 @@ import 'style.dart';
 import 'textures.dart';
 
 /// Told by a `FlipReveal` to the tile under it: the colour it had and takes,
-/// how far the change is, and a seed that stays with this place on the screen.
+/// and how far the change is.
 class TileScope extends InheritedWidget {
   const TileScope({
     super.key,
@@ -21,7 +21,6 @@ class TileScope extends InheritedWidget {
     required this.to,
     required this.t,
     required this.quick,
-    required this.seed,
     required super.child,
   });
 
@@ -30,14 +29,13 @@ class TileScope extends InheritedWidget {
   /// 0 to 1 while changing, 1 at rest.
   final double t;
   final bool quick;
-  final int seed;
 
   static TileScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<TileScope>();
 
   @override
   bool updateShouldNotify(TileScope old) =>
-      old.from != from || old.to != to || old.t != t || old.seed != seed;
+      old.from != from || old.to != to || old.t != t;
 }
 
 /// The body and letter of a tile whose look is not bare: it fills the tile,
@@ -51,7 +49,11 @@ class StyledTile extends StatelessWidget {
     required this.letter,
     required this.size,
     this.ink,
+    this.seed,
   });
+
+  /// The tile's own place (see [tileSeed]); the letter stands in without it.
+  final int? seed;
 
   final TileLook look;
   final Mark? mark;
@@ -63,7 +65,7 @@ class StyledTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = TilePalette.of(context);
     final scope = TileScope.maybeOf(context);
-    final base = scope?.seed ?? letter.hashCode;
+    final base = seed ?? tileSeed(letter);
     TileFace faceOf_(Mark? m, {double after = 1}) => TileFace(
       palette: palette,
       mark: m,

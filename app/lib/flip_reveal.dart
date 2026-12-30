@@ -170,8 +170,6 @@ class _FlipRevealState extends State<FlipReveal>
   var _delay = Duration.zero;
   var _duration = Flips.tile;
 
-  /// For what is random on a tile: it stays with this place.
-  final _seed = Random().nextInt(1 << 30);
   Timer? _sound;
 
   /// The sound of the change from [old] to the new value, as the tile starts to
@@ -260,7 +258,6 @@ class _FlipRevealState extends State<FlipReveal>
       to: markOf(_to),
       t: _running ? t : 1,
       quick: _duration <= Flips.quick,
-      seed: _seed,
       child: child,
     );
   }

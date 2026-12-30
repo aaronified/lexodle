@@ -471,6 +471,10 @@ class _LearnPageState extends State<LearnPage> {
                                     if (i > 0) const SizedBox(width: gap),
                                     MarkTile(
                                       chars[i],
+                                      seed: tileSeed(
+                                        typing ? '' : chars.join(),
+                                        i,
+                                      ),
                                       mark: ms == null || chars[i].isEmpty
                                           ? null
                                           : ms[i],

@@ -495,6 +495,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
                 height: tile,
                 child: MarkTile(
                   _guesses[r][i],
+                  seed: tileSeed(r, i),
                   mark: _marks[r][i],
                   size: tile,
                   key: ValueKey('tile-$r-$i'),
@@ -523,6 +524,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
                       height: tile,
                       child: MarkTile(
                         _input.slot(i),
+                        seed: tileSeed(_guesses.length, i),
                         size: tile,
                         key: ValueKey('tile-${_guesses.length}-$i'),
                         cursor: i == _input.cursor,
@@ -587,7 +589,12 @@ class _FirstGamePageState extends State<FirstGamePage> {
           SizedBox(
             width: 26,
             height: 26,
-            child: MarkTile(letters[i], mark: m, size: 26),
+            child: MarkTile(
+              letters[i],
+              seed: tileSeed(letters[i], m.name, i),
+              mark: m,
+              size: 26,
+            ),
           ),
         ],
         const SizedBox(width: 6),

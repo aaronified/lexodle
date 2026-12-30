@@ -470,6 +470,7 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
           if (i > 0) SizedBox(width: gap),
           MarkTile(
             chars[i],
+            seed: tileSeed(cursor == null ? chars.join() : '', i),
             mark: chars[i].isEmpty || chars[i] == GuessInput.blank
                 ? null
                 : marks[i],

@@ -31,9 +31,11 @@ class LessonTile extends StatelessWidget {
     this.wrong = false,
     this.seen,
     this.onTap,
+    this.seed,
   });
 
   final String ch;
+  final int? seed;
   final Mark? mark;
   final double size;
   final bool active, cursor, locked, fixed;
@@ -55,6 +57,7 @@ class LessonTile extends StatelessWidget {
     sounding: true,
     builder: (context, v) => MarkTile(
       ch,
+      seed: seed,
       mark: v as Mark?,
       size: size,
       onTap: onTap,
@@ -130,6 +133,7 @@ class LessonBoard extends StatelessWidget {
                 if (i > 0) const SizedBox(width: gap),
                 LessonTile(
                   row.word[i],
+                  seed: tileSeed(r, i),
                   mark: blind
                       ? game.pencil.shown(
                           facts ?? BlindFacts.none,
@@ -212,6 +216,7 @@ class LessonBoard extends StatelessWidget {
                   children: [
                     LessonTile(
                       input.slot(i),
+                      seed: tileSeed(rows.length, i),
                       size: tile,
                       active: true,
                       key: ValueKey('tile-${rows.length}-$i'),
@@ -367,6 +372,7 @@ class LessonMultiBoard extends StatelessWidget {
             if (k > 0) SizedBox(width: gap),
             LessonTile(
               ch(k),
+              seed: tileSeed(i, r, k),
               mark: mark(k),
               size: tile,
               active: typing,

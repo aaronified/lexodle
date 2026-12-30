@@ -30,8 +30,8 @@ void main() {
           .load();
       for (final s in stylesB) {
         for (var side = 0; side < 2; side++) {
-          TileImages.instance.shader(s.material!, side);
-          TileImages.instance.shader('brushed', side);
+          TileImages.instance.shader(s.material!, side, 7);
+          TileImages.instance.shader('brushed', side, 7);
         }
       }
       await Future<void>.delayed(const Duration(seconds: 1));
@@ -117,7 +117,6 @@ void main() {
                     to: to,
                     t: t,
                     quick: quick,
-                    seed: 7,
                     child: tile(k, to),
                   ),
               ],

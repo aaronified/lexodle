@@ -117,7 +117,15 @@ class HelpCrop extends StatelessWidget {
     Mark? mark,
     bool cursor = false,
     bool locked = false,
-  }) => MarkTile(ch, size: _size, mark: mark, cursor: cursor, locked: locked);
+    int? seed,
+  }) => MarkTile(
+    ch,
+    seed: seed,
+    size: _size,
+    mark: mark,
+    cursor: cursor,
+    locked: locked,
+  );
 
   static Widget _row(List<Widget> tiles) => Row(
     mainAxisSize: MainAxisSize.min,
@@ -131,7 +139,7 @@ class HelpCrop extends StatelessWidget {
 
   static Widget _word(String w, [List<Mark?>? marks]) => _row([
     for (var i = 0; i < w.length; i++)
-      _tile(w[i], mark: marks == null ? null : marks[i]),
+      _tile(w[i], mark: marks == null ? null : marks[i], seed: tileSeed(w, i)),
   ]);
 
   Widget _arrow(BuildContext context) => Padding(

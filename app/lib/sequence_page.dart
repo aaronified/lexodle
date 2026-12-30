@@ -311,6 +311,7 @@ class _SequencePageState extends State<SequencePage> {
                 if (i > 0) const SizedBox(width: gap),
                 MarkTile(
                   chars[i],
+                  seed: tileSeed(cursor == null ? chars.join() : '', i),
                   size: size,
                   cursor: i == cursor,
                   // a tap on a tile of the row being typed moves the cursor
