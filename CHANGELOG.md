@@ -7,18 +7,6 @@ it to the version.
 
 ## Unreleased
 
-- sign in with google to keep your games on every device
-  A button on the you tab, in the profile card. Your games, dailies, streaks, achievements,
-  playstyles, learn log, collected words and lex are then the same on every device: each
-  game goes up as it ends, and comes down when you open the app elsewhere. A daily finished
-  on two devices counts once, by the first finish, and one solved on another device opens
-  here as it ended. Games already on both are joined, none counted twice. It is a choice:
-  without it the app works as before and sends nothing. The server keeps your games and a
-  number from Google to recognise you, never your email address, name or photo. Settings and
-  saved words stay on the device. You can sign out, clear a shared phone, or delete the
-  account and all it holds. When a version gets too old for the server, the app says so once
-  a day and offers the update; you can still play.
-
 - russian and ukrainian, words and interface, in cyrillic
   107,600 Russian and 99,364 Ukrainian words of 4 to 8 letters, each language with its own
   ЙЦУКЕН keyboard, dailies, streaks and achievements. In Russian ё counts as е: type
