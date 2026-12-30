@@ -429,7 +429,8 @@ class Daily {
         tries: equationDailyTries,
       );
     }
-    final all = bank.daily.answers(dailyLength);
+    bank = bank.dailyOn(d);
+    final all = bank.answers(dailyLength);
     if (all.isEmpty) return null;
     // the mastermind's word is not chosen: what it says to each guess is drawn
     // from the date (see [mastermindDailyReply]), with [mastermindDailyTries] guesses
@@ -439,23 +440,25 @@ class Daily {
     final code = bank.language.code;
     final key = mode == GameMode.classic ? code : '$code|${mode.name}';
     if (dailyUsesCurve(d)) {
-      final w = bank.daily.curveWeights(dailyLength);
+      final w = bank.curveWeights(dailyLength);
       // the days before [dailyKnownFrom] are replayed with the weights they
       // were drawn by, so they keep their words
-      final favoured = dailyBankOf(bank.daily, mode, d);
+      final favoured = dailyBankOf(bank, mode, d);
       return Daily(
         d,
         all[dailyCurveIndex(
           key,
           d,
           w,
-          later: identical(favoured, bank.daily)
+          later: identical(favoured, bank)
               ? null
               : (
                   from: dailyKnownFrom,
                   weights: favoured.curveWeights(dailyLength),
                 ),
-          retired: (i, ds) => retiredAnswer(code, all[i], ds),
+          // (an earlier day is replayed with the spelling it had)
+          retired: (i, ds) =>
+              retiredAnswer(code, bank.dailyOn(ds).answers(dailyLength)[i], ds),
         )],
         tries: mode == GameMode.lockdown ? lockdownTries : dailyTriesOf(mode),
       );
@@ -500,7 +503,8 @@ class DailyMulti {
   /// null when the language has too few words of the daily's length.
   static DailyMulti? of(WordBank bank, GameMode mode, [String? date]) {
     final d = date ?? dailyDate();
-    final all = bank.daily.answers(dailyLength);
+    bank = bank.dailyOn(d);
+    final all = bank.answers(dailyLength);
     final curve = dailyUsesCurve(d);
     final pool = curve || all.length <= dailyAnswers
         ? all
@@ -508,7 +512,7 @@ class DailyMulti {
     if (pool.length < mode.boards) return null;
     final code = bank.language.code;
     final totals = curve
-        ? _totalsOf(code, bank.daily.curveWeights(dailyLength))
+        ? _totalsOf(code, bank.curveWeights(dailyLength))
         : null;
     String word(int k, int j, int t) {
       final h = dailyHash('lexodle-daily|$code|$d|${mode.name}|$k|$j|$t');

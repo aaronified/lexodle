@@ -55,6 +55,17 @@ earlier keeps its word. English has the largest share (287 words of 4 to 8 lette
 *naïve*); the other languages lose between none and 46 (German). The one English word whose plain spelling
 is a word too, *naïve*, is accepted when typed as *naive*, and its earlier guesses are marked as if it were plain.
 
+From **4 January 2027** a borrowed word like that is played by its plain spelling: *shonen* and *shojo*
+in French, *cafe* in German, *jalapeno* in Polish. Most lists had the plain spelling already; the 141 that
+were missing are in `app/lib/plain_spellings.dart`, and each takes the place and the weight of the accented
+word in the pools (English 41, German 32, Dutch 15, French 13, Polish and Swedish 11 each, Catalan 7,
+Italian 3, Spanish, Portuguese and Norwegian 2 each, Romanian and Czech 1 each). The letters a language
+has itself stay as they are. The files in `app/assets/words` keep the accented spelling, so the days before
+draw, review and replay from the pools they had, and building the lists again undoes nothing. 22 words get
+no plain spelling, as it would be a name (*Canada* from *cañada*), another word (*lander* from *länder*) or
+longer than eight letters (*mediaeval*); `app/test/plain_spellings_test.dart` lists them, and fails when a
+new list brings a borrowed word that is in neither place.
+
 ## The pool
 
 The difficulty grid has no word pool: the answer can be any word of the chosen length, drawn by

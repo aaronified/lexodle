@@ -60,10 +60,10 @@ import 'words.dart';
   );
 }
 
-/// [bank], or for an equations game the pool of its day.
+/// The pool of the day of [g]: of the equations, or of [bank]'s language.
 WordBank _poolOf(WordBank bank, GameRow g) => g.mode == GameMode.equations
     ? Equations.bankOfGame(bank, g.daily, g.at)
-    : bank;
+    : bank.onDayOf(g.daily, g.at);
 
 /// The record a [ReviewPage] shows for the classic game [g] and its guess rows.
 /// The scores in it are provisional until the review has analysed each step,
@@ -146,6 +146,7 @@ GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
 
 /// The record a [MultiReviewPage] shows for the quartet or relay race [g].
 MultiRecord replayMulti(WordBank bank, GameRow g, List<GuessRow> rows) {
+  bank = _poolOf(bank, g);
   final game = MultiGame(
     plain: bank.language.code == 'en',
     g.mode,
@@ -207,7 +208,8 @@ Future<List<GuessRow>> rescoreClassic(
     final key = i == 0
         ? '${bank.language.code}:${g.length}:${lawOfGame(bank, g).key}'
               '${g.mode == GameMode.blind ? 'b' : ''}${g.mode == GameMode.themed ? 't' : ''}'
-              '${g.mode == GameMode.equations ? 'e${_poolOf(bank, g).answers(g.length).length}' : ''}'
+              // (the pools of two days have as many words only when they are one)
+              '${g.mode == GameMode.equations ? 'e' : ''}${guessable.length}'
         : null;
     var land = key == null ? null : opening?[key];
     land ??= await analyseOffThread(
@@ -241,6 +243,7 @@ Future<List<GuessRow>> rescoreMulti(
   GameRow g,
   List<GuessRow> rows,
 ) async {
+  bank = _poolOf(bank, g);
   final rec = replayMulti(bank, g, rows);
   final guessable = bank.guessable(g.length);
   final out = <GuessRow>[];
