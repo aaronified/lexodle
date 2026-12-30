@@ -46,13 +46,13 @@ function signedIn(account) {
 
 /** One who has a profile, with the name shown or not. */
 async function someone(name, named = true) {
-  const p = signedIn(name);
-  const { id, code } = await p.put('player', { name, icon: 'cat', colour: 2, named });
-  return { ...p, name, id, code };
+  const p = signedIn(name.replace(/\W/g, 'a'));
+  const { id } = await p.put('player', { name, icon: 'cat', colour: 2, named });
+  return { ...p, name, id };
 }
 
 async function befriend(a, b) {
-  await a.post('friends', { code: b.code });
+  await a.post('friends', { id: b.id });
   assert.equal((await b.post('friends/accept', { id: a.id })).state, 'friend');
 }
 
@@ -69,14 +69,31 @@ const went = (score, extra = {}) => ({
 });
 
 describe('the profile', () => {
-  test('has the same ID and code every time, and hides the name at first', async () => {
+  test('has the same ID every time, and hides the name at first', async () => {
     const p = signedIn('ana');
     const first = await p.get('player');
-    assert.match(first.id, /^[a-z2-9]{12}$/);
-    assert.match(first.code, /^[a-z2-9]{8}$/);
+    assert.match(first.id, /^[a-z2-9]{8}$/);
     assert.equal(first.named, false);
     const now = await p.put('player', { name: 'Ana', icon: 'cat', colour: 1, named: true });
     assert.deepEqual(now, { ...first, name: 'Ana', icon: 'cat', colour: 1, named: true });
+  });
+
+  test('gets an ID that nobody else has', async (t) => {
+    const [ana, bo] = [signedIn('ana'), signedIn('bo')];
+    const { id } = await ana.get('player');
+    // the first eight random numbers give ana's ID again
+    const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+    const again = [...id].map((c) => abc.indexOf(c));
+    const real = crypto.getRandomValues.bind(crypto);
+    t.mock.method(crypto, 'getRandomValues', (to) => {
+      if (to.length !== 1 || again.length === 0) return real(to);
+      to[0] = again.shift();
+      return to;
+    });
+    const other = await bo.get('player');
+    assert.equal(again.length, 0);
+    assert.notEqual(other.id, id);
+    assert.equal((await ana.get('player')).id, id);
   });
 
   test('keeps a name others can read', async () => {
@@ -96,6 +113,52 @@ describe('the profile', () => {
       const body = { name: 'a', icon: 'cat', colour: 1, named: true, ...bad };
       assert.equal((await p.put('player', body)).status, 400);
     }
+  });
+});
+
+describe('the search', () => {
+  const find = async (p, q) =>
+    (await p.get('players', { q })).players.map((f) => [f.id, f.name, f.friend]);
+
+  test('finds a shown name by its start, whatever its letters, friends first', async () => {
+    const [ana, ash, zoe] = [await someone('ana'), await someone('Ash'), await someone('Ásha')];
+    const other = await someone('Ashar');
+    await someone('Natasha');
+    await befriend(ana, other);
+    assert.deepEqual(await find(ana, 'ash'), [
+      [other.id, 'Ashar', true],
+      [ash.id, 'Ash', undefined],
+      [zoe.id, 'Ásha', undefined],
+    ]);
+    assert.deepEqual(await find(ana, ' ÁSHA '), [
+      [other.id, 'Ashar', true],
+      [zoe.id, 'Ásha', undefined],
+    ]);
+    assert.deepEqual(await find(ana, '%%'), []);
+    assert.deepEqual(await find(ana, 'ana'), []); // (not yourself)
+    assert.equal((await ana.get('players', { q: 'a' })).error, 'too_short');
+    assert.equal((await ana.get('players')).error, 'too_short');
+  });
+
+  test('finds one who hides the name by the ID only, and keeps the name', async () => {
+    const [ana, bo] = [await someone('ana'), await someone('bobby', false)];
+    assert.deepEqual(await find(ana, 'bobby'), []);
+    const typed = ` #${bo.id.slice(0, 4).toUpperCase()}-${bo.id.slice(4)}`;
+    assert.deepEqual(await find(ana, typed), [[bo.id, undefined, undefined]]);
+    assert.deepEqual(await find(ana, bo.id.slice(0, 7)), []);
+    await befriend(ana, bo);
+    assert.deepEqual(await find(ana, 'bob'), [[bo.id, 'bobby', true]]);
+    // a name taken down by hand is found by nobody but friends
+    const cy = await someone('cy');
+    run('UPDATE players SET named = 1, hidden = 1 WHERE id = ?', bo.id);
+    assert.deepEqual(await find(cy, 'bobby'), []);
+  });
+
+  test('never finds a player when one of the two blocked the other', async () => {
+    const [ana, bo] = [await someone('ana'), await someone('bo')];
+    await ana.post('friends/block', { id: bo.id });
+    for (const q of ['ana', ana.id]) assert.deepEqual(await find(bo, q), []);
+    for (const q of ['bo', bo.id]) assert.deepEqual(await find(ana, q), []);
   });
 });
 
@@ -289,35 +352,35 @@ describe('friends', () => {
   };
   const none = { friends: [], requests: [], asked: [], blocked: [] };
 
-  test('are made by a code and a yes', async () => {
-    const [ana, bo] = [await someone('ana'), await someone('bo')];
-    const code = ` ${bo.code.slice(0, 4).toUpperCase()}-${bo.code.slice(4)}`;
-    assert.equal((await ana.post('friends', { code })).state, 'asked');
+  test('are made by an ID and a yes', async () => {
+    const [ana, bo] = [await someone('ana'), await someone('bo', false)];
+    const id = `#${bo.id.toUpperCase()}`;
+    assert.equal((await ana.post('friends', { id })).state, 'asked');
     assert.deepEqual(await list(ana), { ...none, asked: [bo.id] });
     assert.deepEqual(await list(bo), { ...none, requests: [ana.id] });
-    // (nothing is given away before the yes)
+    // (a hidden name is not given away before the yes)
     assert.ok(!JSON.stringify(await ana.get('friends', { day: today })).includes('"bo"'));
     // asking again does not make it a yes
-    assert.equal((await ana.post('friends', { code })).state, 'asked');
+    assert.equal((await ana.post('friends', { id })).state, 'asked');
     assert.equal((await ana.post('friends/accept', { id: bo.id })).status, 404);
     assert.equal((await bo.post('friends/accept', { id: ana.id })).state, 'friend');
     assert.deepEqual(await list(ana), { ...none, friends: [bo.id] });
     assert.deepEqual(await list(bo), { ...none, friends: [ana.id] });
-    assert.equal((await ana.post('friends', { code })).state, 'friend');
+    assert.equal((await ana.post('friends', { id })).state, 'friend');
   });
 
   test('are made too when both ask', async () => {
     const [ana, bo] = [await someone('ana'), await someone('bo')];
-    await ana.post('friends', { code: bo.code });
-    assert.equal((await bo.post('friends', { code: ana.code })).state, 'friend');
+    await ana.post('friends', { id: bo.id });
+    assert.equal((await bo.post('friends', { id: ana.id })).state, 'friend');
     assert.deepEqual(await list(ana), { ...none, friends: [bo.id] });
   });
 
-  test('need a real code, of someone else', async () => {
+  test('need a real ID, of someone else', async () => {
     const ana = await someone('ana');
-    assert.equal((await ana.post('friends', { code: 'nope' })).error, 'no_player');
+    assert.equal((await ana.post('friends', { id: 'nope' })).error, 'no_player');
     assert.equal((await ana.post('friends', {})).error, 'no_player');
-    assert.equal((await ana.post('friends', { code: ana.code })).error, 'yourself');
+    assert.equal((await ana.post('friends', { id: ana.id })).error, 'yourself');
     assert.equal((await ana.post('friends/block', { id: ana.id })).error, 'yourself');
     assert.equal((await ana.delete('friends', { id: 'nope' })).error, 'no_player');
   });
@@ -327,7 +390,7 @@ describe('friends', () => {
     await befriend(ana, bo);
     await ana.delete('friends', { id: bo.id });
     assert.deepEqual([await list(ana), await list(bo)], [none, none]);
-    await ana.post('friends', { code: bo.code });
+    await ana.post('friends', { id: bo.id });
     await bo.delete('friends', { id: ana.id });
     assert.deepEqual([await list(ana), await list(bo)], [none, none]);
   });
@@ -337,14 +400,14 @@ describe('friends', () => {
     await befriend(ana, bo);
     await ana.post('friends/block', { id: bo.id });
     assert.deepEqual(await list(bo), none);
-    assert.equal((await bo.post('friends', { code: ana.code })).state, 'asked');
+    assert.equal((await bo.post('friends', { id: ana.id })).state, 'asked');
     await bo.delete('friends', { id: ana.id });
-    await bo.post('friends', { code: ana.code });
+    await bo.post('friends', { id: ana.id });
     assert.deepEqual(await list(ana), { ...none, blocked: [bo.id] });
     // taken off again, the request waits as any other
     await ana.delete('friends', { id: bo.id });
     assert.deepEqual(await list(ana), none);
-    await bo.post('friends', { code: ana.code });
+    await bo.post('friends', { id: ana.id });
     assert.deepEqual(await list(ana), { ...none, requests: [bo.id] });
   });
 
@@ -354,8 +417,8 @@ describe('friends', () => {
     try {
       const [ana, bo, cy] = [await someone('ana'), await someone('bo'), await someone('cy')];
       await befriend(ana, bo);
-      assert.equal((await ana.post('friends', { code: cy.code })).error, 'too_many');
-      assert.equal((await ana.post('friends', { code: bo.code })).state, 'friend');
+      assert.equal((await ana.post('friends', { id: cy.id })).error, 'too_many');
+      assert.equal((await ana.post('friends', { id: bo.id })).state, 'friend');
     } finally {
       SHARED.friends = friends;
     }
@@ -415,6 +478,14 @@ describe('a versus', () => {
       game: { g: ['crane', 'slate'] },
     });
     assert.equal((await ana.get('versus')).versus[0].players[1].score, 3);
+  });
+
+  test('can be with a player who is no friend, who may turn it down', async () => {
+    const [ana, bo] = [await someone('ana'), await someone('bo')];
+    const { id } = await ana.post('versus', { ...word, with: [`#${bo.id}`] });
+    assert.equal((await bo.get('versus')).versus.length, 1);
+    await bo.delete('versus', { id });
+    assert.equal((await bo.get('versus')).versus.length, 0);
   });
 
   test('is joined by its link, and looked at before', async () => {
@@ -492,10 +563,15 @@ describe('a versus', () => {
     assert.equal((await ana.get('versus')).versus.length, 1);
   });
 
-  test('that is not one, or with someone who is no friend, is refused', async () => {
+  test('that is not one, or with someone who blocked you, is refused', async () => {
     const [ana, bo] = [await someone('ana'), await someone('bo')];
     const start = async (extra) => (await ana.post('versus', { ...word, ...extra })).status;
-    assert.equal(await start({ with: [bo.id] }), 400);
+    await bo.post('friends/block', { id: ana.id });
+    assert.equal(await start({ with: [bo.id] }), 404);
+    assert.equal(await start({ with: ['nope'] }), 404);
+    assert.equal(await start({ with: [ana.id] }), 404);
+    assert.equal(await start({ live: 1 }), 400);
+    assert.equal(await start({ live: true, with: [bo.id, ana.id] }), 400);
     assert.equal(await start({ with: 'x' }), 400);
     assert.equal(await start({ with: [7] }), 400);
     assert.equal(await start({ puzzle: '' }), 400);

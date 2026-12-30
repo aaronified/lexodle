@@ -2,7 +2,10 @@
 // See ../README.md for what each address does and what is kept.
 
 import { googleId } from './google.js';
+import { openLive } from './live.js';
 import { played } from './players.js';
+
+export { LiveVersus } from './live.js';
 
 const DAY = 86_400_000;
 
@@ -72,21 +75,25 @@ async function answer(request, env) {
       return putProgress(await session(request, env), env, request, searchParams);
   }
   // what players share with each other
+  const refuse = (status, code) => {
+    throw new Refused(status, code);
+  };
   const answerTo = played[`${method} ${pathname}`];
   if (answerTo) {
     checkVersion(request, env);
     const { account } = await session(request, env);
     const body = method === 'GET' ? Object.fromEntries(searchParams) : parse(await readText(request));
-    return reply(
-      await answerTo({
-        account,
-        body,
-        env,
-        refuse: (status, code) => {
-          throw new Refused(status, code);
-        },
-      }),
-    );
+    return reply(await answerTo({ account, body, env, refuse }));
+  }
+  if (`${method} ${pathname}` === 'GET /v1/versus/live') {
+    const [, token] = (request.headers.get('sec-websocket-protocol') ?? '').split(/,\s*/);
+    const headers = new Headers({
+      authorization: `Bearer ${token}`,
+      'lexodle-version': searchParams.get('version') ?? '',
+    });
+    checkVersion({ headers }, env);
+    const { account } = await session({ headers }, env);
+    return openLive({ account, id: searchParams.get('id') ?? '', request, env, refuse });
   }
   throw new Refused(404, 'not_found');
 }
@@ -327,6 +334,7 @@ const replyText = (text, status = 200) =>
 
 /** Lets Lexodle's own web page read the answer, and no other site's. */
 function withCors(request, env, response) {
+  if (response.webSocket) return response; // (it has no origin rules, and its headers are fixed)
   response.headers.append('vary', 'origin');
   if (request.headers.get('origin') === env.WEB_ORIGIN) {
     response.headers.set('access-control-allow-origin', env.WEB_ORIGIN);

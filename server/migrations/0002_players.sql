@@ -6,9 +6,9 @@
 -- wins over it.
 CREATE TABLE players (
   account TEXT PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
-  id TEXT NOT NULL UNIQUE, -- what other players' apps call this player
-  code TEXT NOT NULL UNIQUE, -- the friend code, shown to its owner only
+  id TEXT NOT NULL UNIQUE, -- found by search, and shown to other players
   name TEXT NOT NULL DEFAULT '',
+  search TEXT NOT NULL DEFAULT '', -- the name in small letters with no accents
   icon TEXT NOT NULL DEFAULT 'ghost',
   colour INTEGER NOT NULL DEFAULT 0,
   named INTEGER NOT NULL DEFAULT 0,
@@ -17,6 +17,7 @@ CREATE TABLE players (
   streak INTEGER NOT NULL DEFAULT 0,
   last TEXT NOT NULL DEFAULT ''
 ) WITHOUT ROWID;
+CREATE INDEX players_search ON players (search);
 
 -- How a daily went, once for each player.
 CREATE TABLE results (
@@ -44,12 +45,16 @@ CREATE TABLE friends (
 ) WITHOUT ROWID;
 CREATE INDEX friends_other ON friends (other, account);
 
--- A versus game: one puzzle, the same for everyone in it, until `ends`.
+-- A versus game: one puzzle, the same for everyone in it, until `ends`. A live
+-- one is played by two at once: `starts` is set when both are there, and until
+-- then `ends` is how long it waits for them.
 CREATE TABLE matches (
   id TEXT PRIMARY KEY, -- in its link: who has it can join
   lang TEXT NOT NULL,
   mode TEXT NOT NULL,
   puzzle TEXT NOT NULL,
+  live INTEGER NOT NULL DEFAULT 0,
+  starts INTEGER,
   ends INTEGER NOT NULL
 ) WITHOUT ROWID;
 

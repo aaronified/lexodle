@@ -6,15 +6,19 @@
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
+const MINUTE = 60_000;
 
 export const SHARED = {
   name: 16, // characters, as in the app (profileNameMax)
   lateDays: 2, // a daily played with no connection can still be sent
+  found: 20, // players a search gives
   crowd: 200, // players whose numbers go with a result
   board: 100, // lines of a leaderboard, besides yours and your friends'
   friends: 100, // friends and people asked, together
   versusDays: 7,
   versusPlayers: 10,
+  liveMinutes: 5,
+  liveWaits: 60, // minutes for both to come
   versusOpen: 50, // versus games a player can be in and still start one
   versusListed: 50,
   puzzle: 1000, // characters
@@ -24,6 +28,7 @@ export const SHARED = {
 export const played = {
   'GET /v1/player': ({ account, env }) => player(account, env),
   'PUT /v1/player': putPlayer,
+  'GET /v1/players': findPlayers,
   'GET /v1/results': getResult,
   'POST /v1/results': putResult,
   'GET /v1/board': board,
@@ -41,17 +46,16 @@ export const played = {
 
 // ---- the profile others see
 
-/** The player's own profile, made with its codes the first time. */
+/** The player's own profile, made with an ID of its own the first time. */
 async function player(account, env) {
   const get = env.DB.prepare(
-    'SELECT id, code, name, icon, colour, named FROM players WHERE account = ?',
+    'SELECT id, name, icon, colour, named FROM players WHERE account = ?',
   ).bind(account);
   let row = await get.first();
-  if (!row) {
-    await env.DB.prepare(
-      'INSERT INTO players (account, id, code) VALUES (?, ?, ?) ON CONFLICT (account) DO NOTHING',
-    )
-      .bind(account, code(12), code(8))
+  while (!row) {
+    // (nothing is made when the ID is someone's already: then it tries another)
+    await env.DB.prepare('INSERT INTO players (account, id) VALUES (?, ?) ON CONFLICT DO NOTHING')
+      .bind(account, code(8))
       .run();
     row = await get.first();
   }
@@ -70,9 +74,9 @@ async function putPlayer({ account, body, env, refuse }) {
   if (!good) refuse(400, 'bad_player');
   await player(account, env);
   await env.DB.prepare(
-    'UPDATE players SET name = ?, icon = ?, colour = ?, named = ? WHERE account = ?',
+    'UPDATE players SET name = ?, search = ?, icon = ?, colour = ?, named = ? WHERE account = ?',
   )
-    .bind(clean(name), icon, colour, +named, account)
+    .bind(clean(name), simple(clean(name)), icon, colour, +named, account)
     .run();
   return player(account, env);
 }
@@ -83,6 +87,35 @@ const clean = (name) =>
     .slice(0, SHARED.name)
     .join('')
     .trim();
+
+/** A name as it is searched: small letters, with no accents. */
+const simple = (name) => name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** An ID as it is kept, from one typed or pasted (`#7KQ4-M2XD`). */
+const plainId = (id) => String(id ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * Players by the start of their name, or by their whole ID. A name is found
+ * when its player shows it, or is a friend; an ID always, though it does not
+ * give the name of one who hides it. Neither finds a player when one of the two
+ * blocked the other.
+ */
+async function findPlayers({ account, body, env, refuse }) {
+  const text = simple(clean(String(body.q ?? '')));
+  if ([...text].length < 2) refuse(400, 'too_short');
+  const { results } = await env.DB.prepare(
+    `SELECT p.account, ${FACE} FROM players p
+     LEFT JOIN friends mine ON mine.account = ?1 AND mine.other = p.account
+     LEFT JOIN friends theirs ON theirs.account = p.account AND theirs.other = ?1
+     WHERE p.account <> ?1 AND mine.state IS NOT 'blocked' AND theirs.state IS NOT 'blocked'
+       AND (p.id = ?2 OR (p.search >= ?3 AND p.search < ?3 || char(0x10FFFF)
+         AND ((p.named AND NOT p.hidden) OR mine.state = 'friend')))
+     ORDER BY p.id <> ?2, mine.state IS NOT 'friend', p.search, p.id LIMIT ?4`,
+  )
+    .bind(account, plainId(body.q), text, SHARED.found)
+    .all();
+  return { players: results.map((r) => ({ id: r.id, ...face(r, account) })) };
+}
 
 /**
  * The columns of [face], for the player `account` as player ?1 sees them:
@@ -254,16 +287,18 @@ async function getFriends({ account, body, env, refuse }) {
          SELECT 1 FROM friends b WHERE b.account = ?1 AND b.other = f.account AND b.state = 'blocked')
        ORDER BY name, id`,
     ).bind(account, body.day, date(Date.parse(body.day) - 6 * DAY)),
-    // (a versus counts between two players who both finished it)
+    // (a versus counts between two who both finished it, and a live one also
+    // when the time was up before they did)
     env.DB.prepare(
       `SELECT them.account,
          ${versusOrder('me')} AS mine, ${versusOrder('them')} AS theirs
        FROM match_players me
        JOIN matches m ON m.id = me.match
-       JOIN match_players them ON them.match = me.match AND them.done IS NOT NULL
+       JOIN match_players them ON them.match = me.match
        JOIN friends f ON f.account = ?1 AND f.other = them.account AND f.state = 'friend'
-       WHERE me.account = ?1 AND me.done IS NOT NULL`,
-    ).bind(account),
+       WHERE me.account = ?1 AND ((me.done IS NOT NULL AND them.done IS NOT NULL)
+         OR (m.live AND m.starts IS NOT NULL AND m.ends <= ?2))`,
+    ).bind(account, Date.now()),
   ]);
   const yesterday = date(Date.parse(body.day) - DAY);
   const answer = { friends: [], requests: [], asked: [], blocked: [] };
@@ -283,9 +318,9 @@ async function getFriends({ account, body, env, refuse }) {
         losses: against.filter((v) => v.mine > v.theirs).length,
       });
     } else {
-      // (someone asked has not said yet that their profile may be seen)
-      const { name } = p;
-      answer[p.state].push({ id: p.id, ...(p.state === 'blocked' && { name }) });
+      // (someone asked has not said yet that a hidden name may be seen)
+      const seen = p.state === 'blocked' || (p.named && !p.hidden);
+      answer[p.state].push(seen ? known(p) : { id: p.id });
     }
   }
   return answer;
@@ -294,16 +329,12 @@ async function getFriends({ account, body, env, refuse }) {
 const versusOrder = (who) =>
   `ifnull(CASE m.mode WHEN 'blitz' THEN -${who}.score ELSE ${who}.score END, 1000)`;
 
-/** Asks the player with this friend code, or agrees if they asked first. */
+/** Asks the player with this ID, or agrees if they asked first. */
 async function askFriend({ account, body, env, refuse }) {
-  const wanted = String(body.code ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const other = await env.DB.prepare('SELECT account FROM players WHERE code = ?')
-    .bind(wanted)
-    .first();
-  if (!other) refuse(404, 'no_player');
-  if (other.account === account) refuse(400, 'yourself');
+  const other = await byId(body.id, env, refuse);
+  if (other === account) refuse(400, 'yourself');
   await player(account, env);
-  return befriend(account, other.account, env, refuse);
+  return befriend(account, other, env, refuse);
 }
 
 async function acceptFriend({ account, body, env, refuse }) {
@@ -374,7 +405,7 @@ async function blockFriend({ account, body, env, refuse }) {
 
 async function byId(id, env, refuse) {
   const row = await env.DB.prepare('SELECT account FROM players WHERE id = ?')
-    .bind(String(id ?? ''))
+    .bind(plainId(id))
     .first();
   if (!row) refuse(404, 'no_player');
   return row.account;
@@ -382,9 +413,12 @@ async function byId(id, env, refuse) {
 
 // ---- versus
 
-/** Starts a versus with the friends whose IDs are in `with`; others join by link. */
+/**
+ * Starts a versus with the players whose IDs are in `with`; others join by link.
+ * A live one is for two.
+ */
 async function startVersus({ account, body, env, refuse }) {
-  const { lang, mode } = body;
+  const { lang, mode, live = false } = body;
   const ids = body.with ?? [];
   const good =
     isLang(lang) &&
@@ -393,33 +427,39 @@ async function startVersus({ account, body, env, refuse }) {
     body.puzzle.length > 0 &&
     body.puzzle.length <= SHARED.puzzle &&
     Array.isArray(ids) &&
-    ids.length < SHARED.versusPlayers &&
+    typeof live === 'boolean' &&
+    ids.length < (live ? 2 : SHARED.versusPlayers) &&
     ids.every((id) => typeof id === 'string') &&
     new Set(ids).size === ids.length;
   if (!good) refuse(400, 'bad_versus');
   const now = Date.now();
   await player(account, env);
-  const [friends, open] = await env.DB.batch([
+  const [others, open] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT p.account FROM players p JOIN friends f ON f.other = p.account
-       WHERE f.account = ? AND f.state = 'friend' AND p.id IN (SELECT value FROM json_each(?))`,
-    ).bind(account, JSON.stringify(ids)),
+      `SELECT p.account FROM players p
+       WHERE p.id IN (SELECT value FROM json_each(?2)) AND p.account <> ?1 AND NOT EXISTS (
+         SELECT 1 FROM friends f WHERE f.state = 'blocked'
+           AND ((f.account = ?1 AND f.other = p.account) OR (f.account = p.account AND f.other = ?1)))`,
+    ).bind(account, JSON.stringify(ids.map(plainId))),
     env.DB.prepare(
       `SELECT count(*) AS n FROM match_players mp JOIN matches m ON m.id = mp.match
        WHERE mp.account = ? AND m.ends > ?`,
     ).bind(account, now),
   ]);
-  if (friends.results.length !== ids.length) refuse(400, 'not_friends');
+  if (others.results.length !== ids.length) refuse(404, 'no_player');
   if (open.results[0].n >= SHARED.versusOpen) refuse(409, 'too_many');
   const id = code(12);
-  const everyone = [account, ...friends.results.map((f) => f.account)];
+  const everyone = [account, ...others.results.map((p) => p.account)];
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO matches (id, lang, mode, puzzle, ends) VALUES (?, ?, ?, ?, ?)').bind(
+    env.DB.prepare(
+      'INSERT INTO matches (id, lang, mode, puzzle, live, ends) VALUES (?, ?, ?, ?, ?, ?)',
+    ).bind(
       id,
       lang,
       mode,
       body.puzzle,
-      now + SHARED.versusDays * DAY,
+      +live,
+      now + (live ? SHARED.liveWaits * MINUTE : SHARED.versusDays * DAY),
     ),
     env.DB.prepare(
       'INSERT INTO match_players (match, account, joined) SELECT ?, value, ? + key FROM json_each(?)',
@@ -436,7 +476,7 @@ async function joinVersus({ account, body, env, refuse }) {
     env.DB.prepare(
       `INSERT INTO match_players (match, account, joined)
        SELECT id, ?2, ?3 FROM matches WHERE id = ?1 AND ends > ?3
-         AND (SELECT count(*) FROM match_players WHERE match = ?1) < ?4
+         AND (SELECT count(*) FROM match_players WHERE match = ?1) < iif(live, 2, ?4)
        ON CONFLICT DO NOTHING`,
     ).bind(id, account, now, SHARED.versusPlayers),
     env.DB.prepare(
@@ -460,12 +500,13 @@ async function finishVersus({ account, body, env, refuse }) {
        luck = iif(done IS NULL, ?, luck), risk = iif(done IS NULL, ?, risk),
        game = iif(done IS NULL, ?, game)
      WHERE match = ? AND account = ? AND (done IS NOT NULL
-       OR (SELECT ends FROM matches WHERE id = match) > ?) RETURNING 1`,
+       OR EXISTS (SELECT 1 FROM matches WHERE id = match AND ends > ? AND (starts <= ? OR NOT live)))
+     RETURNING 1`,
   )
-    .bind(now, ...outcome(body, refuse), id, account, now)
+    .bind(now, ...outcome(body, refuse), id, account, now, now)
     .first();
   const versus = await versusOf(account, id, env, refuse);
-  if (!kept) refuse(409, versus.puzzle === undefined ? 'not_in_it' : 'over');
+  if (!kept) refuse(409, versus.puzzle === undefined ? 'not_in_it' : versus.over ? 'over' : 'not_started');
   return versus;
 }
 
@@ -483,7 +524,7 @@ async function getVersus({ account, body, env, refuse }) {
   return { versus: await versusList(account, null, env) };
 }
 
-async function versusOf(account, id, env, refuse) {
+export async function versusOf(account, id, env, refuse) {
   const [versus] = await versusList(account, id, env);
   if (!versus) refuse(404, 'no_versus');
   return versus;
@@ -494,8 +535,9 @@ async function versusOf(account, id, env, refuse) {
  * over, the puzzle from who has not joined, and the guesses from the list.
  */
 async function versusList(account, id, env) {
+  const now = Date.now();
   const { results } = await env.DB.prepare(
-    `SELECT m.id AS match, m.lang, m.mode, m.puzzle, m.ends, mp.account, mp.done, mp.score,
+    `SELECT m.id AS match, m.lang, m.mode, m.puzzle, m.live, m.starts, m.ends, mp.account, mp.done, mp.score,
        mp.skill, mp.luck, mp.risk, mp.game, ${FACE}
      FROM matches m JOIN match_players mp ON mp.match = m.id ${faceOf('mp.account')}
      WHERE ${
@@ -503,25 +545,26 @@ async function versusList(account, id, env) {
          ? `m.id IN (SELECT i.match FROM match_players i JOIN matches n ON n.id = i.match
               WHERE i.account = ?1 ORDER BY n.ends DESC LIMIT ?2)`
          : 'm.id = ?2'
-     }
+     } AND NOT (m.live AND m.starts IS NULL AND m.ends <= ?3) -- (they never both came)
      ORDER BY m.ends DESC, m.id, mp.account <> ?1, mp.joined`,
   )
-    .bind(account, id ?? SHARED.versusListed)
+    .bind(account, id ?? SHARED.versusListed, now)
     .all();
-  const now = Date.now();
   const all = new Map();
   for (const r of results) {
     if (!all.has(r.match)) all.set(r.match, []);
     all.get(r.match).push(r);
   }
   return [...all.values()].map((rows) => {
-    const { match, lang, mode, puzzle, ends } = rows[0];
+    const { match, lang, mode, puzzle, starts, ends } = rows[0];
+    const live = rows[0].live === 1;
     const me = rows.find((r) => r.account === account);
     const over = ends <= now || (rows.length > 1 && rows.every((r) => r.done !== null));
     return {
       id: match,
       lang,
       mode,
+      ...(live && { live, starts }),
       ends,
       over,
       ...(me && { puzzle }),
