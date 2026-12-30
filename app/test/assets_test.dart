@@ -200,6 +200,36 @@ void main() {
       );
     });
 
+    test('the plain pages load nothing from another site, and no script', () {
+      final css = File('web/pages.css').readAsStringSync();
+      expect(css, isNot(contains('http')));
+      expect(css, isNot(contains('@import')));
+      // (a build keeps the app's own assets under assets/)
+      for (final m in RegExp(r'url\("assets/([^"]+)"\)').allMatches(css)) {
+        expect(File(m.group(1)!).existsSync(), isTrue, reason: m.group(1));
+      }
+      for (final page in ['about', 'privacy']) {
+        final html = File('web/$page.html').readAsStringSync();
+        expect(html, isNot(contains('<script')), reason: page);
+        expect(html, isNot(contains('src="http')), reason: page);
+        // the files it uses and the pages it leads to are there
+        for (final m in RegExp(
+          r'(?:src|href)="(?!https:|#|\./")([^"#]+)',
+        ).allMatches(html)) {
+          expect(
+            File('web/${m.group(1)}').existsSync(),
+            isTrue,
+            reason: '$page: ${m.group(1)}',
+          );
+        }
+      }
+      // Google asks for this one on the page about the app
+      expect(
+        File('web/about.html').readAsStringSync(),
+        contains('href="privacy.html"'),
+      );
+    });
+
     test('the deploy builds with CanvasKit served from the app, not a CDN', () {
       final yml = File('../.github/workflows/pages.yml').readAsStringSync();
       expect(yml, contains('flutter build web'));

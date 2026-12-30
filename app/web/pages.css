@@ -1,0 +1,45 @@
+/* The site's plain pages (about.html, privacy.html): no script, no Flutter. */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("assets/assets/fonts/JetBrainsMono-Regular.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("assets/assets/fonts/JetBrainsMono-Bold.ttf");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --page: #fdf9ec; --card: #f2eedb; --text: #1c1c11; --dim: #535245; --link: #55601c;
+  --on-link: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #141409; --card: #20201a; --text: #e6e3d1; --dim: #bdbba9; --link: #c7cb82;
+    --on-link: #2c3100;
+  }
+}
+body {
+  max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem;
+  background: var(--page); color: var(--text);
+  font: 1rem/1.6 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  overflow-wrap: break-word;
+}
+header { display: flex; align-items: center; gap: .9rem; }
+header img { width: 3.5rem; height: 3.5rem; border-radius: .7rem; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 0; }
+h2 { font-size: 1.15rem; line-height: 1.35; margin: 2.2rem 0 .5rem; }
+p, ul, ol { margin: .7rem 0; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: .35rem 0; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+blockquote { margin: 1.2rem 0; padding: 1rem 1.1rem; border-radius: .7rem; background: var(--card); }
+.dim, footer { color: var(--dim); font-size: .9rem; }
+.play {
+  display: inline-block; margin: .6rem 0; padding: .75rem 1.3rem; border-radius: .7rem;
+  background: var(--link); color: var(--on-link); font-weight: 700; text-decoration: none;
+}
+footer { margin-top: 3rem; }
