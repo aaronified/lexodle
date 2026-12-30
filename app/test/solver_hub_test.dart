@@ -85,7 +85,11 @@ void main() {
     expect(find.byType(SolverPage), findsOneWidget);
     await openSheet(tester);
     expect(find.byType(ModeFilter), findsOneWidget);
-    expect(modesOf(tester), [for (final m in GameMode.loopFor('en')) m]);
+    // (duo, liar and blitz have no solver)
+    expect(modesOf(tester), [
+      for (final m in GameMode.loopFor('en'))
+        if (!m.added) m,
+    ]);
     await done(tester);
   });
 

@@ -346,7 +346,7 @@ void main() {
       game(j)[7] = ['abc'];
       refuses(j, 'an answer of the wrong length');
       j = good();
-      game(j)[3] = 9;
+      game(j)[3] = GameMode.values.length;
       refuses(j, 'a mode that is not one');
       j = good();
       game(j)[8] = 2;
@@ -397,7 +397,7 @@ void main() {
       refuses(j, 'an answer of the wrong length');
 
       j = good();
-      ((j['games'] as List)[0] as Map)['mode'] = 9;
+      ((j['games'] as List)[0] as Map)['mode'] = GameMode.values.length;
       refuses(j, 'a mode that is not one');
 
       j = good();

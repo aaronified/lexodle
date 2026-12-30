@@ -7268,7 +7268,7 @@
       }
     }
   },
-  "achModeLastDesc": "{n, plural, =1{win {mode} on your very last try} other{win {mode} on your very last try {n} times}}",
+  "achModeLastDesc": "{n, plural, =1{win a game of {mode} on your very last try} other{win {n} games of {mode} on your very last try}}",
   "@achModeLastDesc": {
     "placeholders": {
       "mode": {
@@ -7356,7 +7356,7 @@
       }
     }
   },
-  "achDuoTwinDesc": "{n, plural, =1{solve both boards within 4 guesses} other{solve both boards within 4 guesses {n} times}}",
+  "achDuoTwinDesc": "{n, plural, =1{solve both boards within 4 guesses} other{solve both boards within 4 guesses in {n} games}}",
   "@achDuoTwinDesc": {
     "placeholders": {
       "n": {
@@ -7364,7 +7364,7 @@
       }
     }
   },
-  "achLiarQuickDesc": "{n, plural, =1{win {mode} within 6 guesses} other{win {mode} within 6 guesses {n} times}}",
+  "achLiarQuickDesc": "{n, plural, =1{win a game of {mode} within 6 guesses} other{win {n} games of {mode} within 6 guesses}}",
   "@achLiarQuickDesc": {
     "placeholders": {
       "mode": {

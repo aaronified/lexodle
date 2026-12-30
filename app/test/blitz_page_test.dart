@@ -119,8 +119,7 @@ void main() {
     expect(pills(t).solved, 1);
     await t.pump(const Duration(seconds: 1));
 
-    final left =
-        pills(t).limit.inMilliseconds - pills(t).timer.elapsedMs;
+    final left = pills(t).limit.inMilliseconds - pills(t).timer.elapsedMs;
     await pass(t, left ~/ 1000 + 2);
     await t.pumpAndSettle(const Duration(seconds: 3));
     expect(find.byKey(const ValueKey('blitz-stats')), findsOneWidget);
@@ -137,6 +136,36 @@ void main() {
     await t.pumpAndSettle(const Duration(seconds: 3));
     expect(find.byKey(const ValueKey('blitz-stats')), findsOneWidget);
     expect(appState.history.games.length, games);
+  });
+
+  testWidgets('the daily of an earlier day counts, and is not that daily', (
+    t,
+  ) async {
+    await start(t);
+    const date = '2026-10-24';
+    final streak = appState.dailyStreakFor('en', GameMode.blitz);
+    Widget page() => BlitzPage(
+      bank: bank,
+      date: date,
+      daily: DailyBlitz.of(bank, date),
+      past: true,
+      clock: () => now,
+    );
+    await open(t, page());
+    await play(t, DailyBlitz.of(bank, date)!.words(1).single);
+    await t.pump(const Duration(seconds: 1));
+    await pass(t, 120);
+    await t.pumpAndSettle(const Duration(seconds: 3));
+    final g = appState.history.scoredGames.last;
+    expect((g.daily, g.past, g.mode), (date, true, GameMode.blitz));
+    expect(appState.dailyFor('en', date, GameMode.blitz), isNull);
+    expect(appState.dailyStreakFor('en', GameMode.blitz), streak);
+    final games = appState.history.games.length;
+    await open(t, page());
+    await play(t, 'moist');
+    await pass(t, 100);
+    await t.pumpAndSettle(const Duration(seconds: 3));
+    expect(appState.history.games.length, games, reason: 'it counts once');
   });
 
   testWidgets('leaving stops the clock, and the board is covered', (t) async {
@@ -178,8 +207,7 @@ void main() {
 
   testWidgets('a free run goes on where it was, and starts anew', (t) async {
     await start(t);
-    Widget page() =>
-        BlitzPage(bank: bank, random: Random(4), clock: () => now);
+    Widget page() => BlitzPage(bank: bank, random: Random(4), clock: () => now);
     await open(t, page());
     await play(t, 'moist');
     final first = mark(t, 0, 0);

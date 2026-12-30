@@ -9,6 +9,7 @@ import 'package:lexodle/equations.dart';
 import 'package:lexodle/geography.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/lex.dart';
+import 'package:lexodle/liar_page.dart';
 import 'package:lexodle/link_gate.dart';
 import 'package:lexodle/logic.dart' show evaluate;
 import 'package:lexodle/main.dart';
@@ -314,7 +315,8 @@ void main() {
       expect(appState.dailyBestOf('en', mode), 0);
     }
 
-    for (final mode in GameMode.values) {
+    // (a blitz run ends with its clock: see blitz_page_test.dart)
+    for (final mode in GameMode.values.where((m) => m != GameMode.blitz)) {
       testWidgets('a ${mode.name} daily opened after its day is an ordinary '
           'scored game, once', (tester) async {
         await tester.runAsync(WordBank.languages);
@@ -333,6 +335,11 @@ void main() {
           expect((page.practice, page.past), (false, true));
           expect(page.daily!.date, date);
           words = page.daily!.answers;
+        } else if (mode == GameMode.liar) {
+          final page = tester.widget<LiarPage>(find.byType(LiarPage));
+          expect((page.practice, page.past), (false, true));
+          expect(page.date, date);
+          words = [page.answer!];
         } else {
           final page = tester.widget<GamePage>(find.byType(GamePage));
           expect((page.practice, page.past), (false, true));
@@ -375,6 +382,8 @@ void main() {
           expect(find.text('daily ${dailyDateLabel(date)}'), findsOneWidget);
           final replay = mode.multi
               ? tester.widget<MultiGamePage>(find.byType(MultiGamePage)).replay
+              : mode == GameMode.liar
+              ? tester.widget<LiarPage>(find.byType(LiarPage)).replay
               : tester.widget<GamePage>(find.byType(GamePage)).replay;
           expect(replay, isNotEmpty);
           expect(appState.history.games, hasLength(1));
@@ -503,11 +512,18 @@ void main() {
       return (routeOf(link), answers);
     }
 
-    Finder gamePage(GameMode mode) =>
-        find.byType(mode.multi ? MultiGamePage : GamePage);
+    Finder gamePage(GameMode mode) => find.byType(
+      mode.multi
+          ? MultiGamePage
+          : mode == GameMode.liar
+          ? LiarPage
+          : GamePage,
+    );
 
     for (final made in [false, true]) {
       for (final mode in GameMode.values) {
+        // (a link to a blitz run opens the app: it has no word to name)
+        if (mode == GameMode.blitz) continue;
         if (made && !diyApplies(mode)) continue;
         final what = made ? 'made puzzle' : 'random game';
         testWidgets('a shared ${mode.name} $what resumes, counts once', (

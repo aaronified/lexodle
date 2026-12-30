@@ -125,7 +125,8 @@ class Puzzle {
         w.any((h) => !RegExp(r'^[0-9a-f]{16}$').hasMatch(h))) {
       return null;
     }
-    if (!_guessesOk(guesses, n, t)) return null;
+    // (liar has no limit: its links carry forty guesses at most)
+    if (!_guessesOk(guesses, n, m == GameMode.liar ? 40 : t)) return null;
     return Puzzle(
       lang,
       m,

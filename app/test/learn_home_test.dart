@@ -222,11 +222,9 @@ void main() {
       expect(appState.learnMode, m);
       final row = find.byKey(const ValueKey('learn-card-solver'));
       expect(row, findsOneWidget, reason: '$m');
-      final off = {
-        GameMode.blind,
-        GameMode.equations,
-        GameMode.themed,
-      }.contains(m);
+      final off =
+          m.added ||
+          {GameMode.blind, GameMode.equations, GameMode.themed}.contains(m);
       expect(solverIn(m), !off, reason: '$m');
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();

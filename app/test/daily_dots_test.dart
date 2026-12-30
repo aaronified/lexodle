@@ -11,8 +11,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  // the loop in English: classic quartet relay lockdown blind equations
-  // mastermind themed
+  // the loop in English: classic duo quartet relay lockdown liar blind
+  // equations mastermind blitz themed
   group('which chevrons get a dot', () {
     ({bool prev, bool next}) dots(GameMode from, Set<GameMode> p) =>
         ModeSwitch.dotsFor(from, p);
@@ -40,7 +40,7 @@ void main() {
       expect(dots(GameMode.classic, {GameMode.equations}), (
         prev: true,
         next: false,
-      ), reason: 'equations is 3 back, 5 on');
+      ), reason: 'equations is 4 back, 7 on');
     });
 
     test('many pending give two dots at most, one a side', () {
@@ -56,11 +56,11 @@ void main() {
     });
 
     test('as far both ways counts as the next side', () {
-      // classic and blind are 4 apart in a loop of eight
-      expect(dots(GameMode.classic, {GameMode.blind}), (
-        prev: false,
-        next: true,
-      ));
+      // classic and liar are 5 apart in the loop of ten there is in french
+      expect(
+        ModeSwitch.dotsFor(GameMode.classic, {GameMode.liar}, lang: 'fr'),
+        (prev: false, next: true),
+      );
     });
   });
 
