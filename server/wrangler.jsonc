@@ -14,6 +14,9 @@
       "migrations_dir": "migrations"
     }
   ],
+  // each live versus runs in an object of its own (src/live.js)
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveVersus" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveVersus"] }],
   "vars": {
     // Google's ID for Lexodle's web sign-in; it is not a secret. Until it is
     // filled in, nobody can sign in.
