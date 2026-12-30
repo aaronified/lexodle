@@ -333,7 +333,7 @@
     <td width="40%"><img src="docs/screenshots/features/achievements.png" width="100%" alt="Achievements in English with the lex chip: tiered medals, each with its flag and a bar to the next level"></td>
     <td width="60%">
       <h3>🏅 Achievements, by language</h3>
-      206 achievements (809 levels; the one-time ones have a single level) (bronze to platinum), each earned in a language and wearing its flag, with an all-languages
+      230 achievements (905 levels; the one-time ones have a single level) (bronze to platinum), each earned in a language and wearing its flag, with an all-languages
       view and a tower of babel for completing every language; the ones that count
       languages wear theirs. Playstyle, streak and history are kept per language too.
       <a href="https://github.com/aaronified/lexodle/wiki/Languages">Languages</a> ·

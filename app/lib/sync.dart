@@ -133,6 +133,9 @@ class Sync extends ChangeNotifier {
   /// was lost, this tells our own text from another device's.
   (String, int)? _tried;
 
+  /// The day the player was last told to update.
+  String _said = '';
+
   // ---- what is not
 
   _Account? _picked;
@@ -189,6 +192,7 @@ class Sync extends ChangeNotifier {
     _after = j['after'] as int? ?? 0;
     _rev = j['rev'] as int? ?? 0;
     _lexBase = j['lex'] as int?;
+    _said = j['said'] as String? ?? '';
     _tried = switch (j['tried']) {
       [final String save, final int lex] => (save, lex),
       _ => null,
@@ -210,6 +214,7 @@ class Sync extends ChangeNotifier {
               'after': _after,
               'rev': _rev,
               'lex': ?_lexBase,
+              if (_said.isNotEmpty) 'said': _said,
               if (tried != null) 'tried': [tried.$1, tried.$2],
             }),
           )
@@ -247,9 +252,9 @@ class Sync extends ChangeNotifier {
   // ---- the account
 
   /// Signs in with [idToken], what Google gave for the account picked.
-  Future<SignInResult> signIn(String idToken, {String email = ''}) async {
+  Future<SignInResult> signIn(String idToken) async {
     try {
-      final who = _subjectOf(idToken);
+      final (who, email) = _accountOf(idToken);
       final a = await _send(
         'POST',
         'signin',
@@ -258,8 +263,7 @@ class Sync extends ChangeNotifier {
       final picked = _picked = (
         token: a['token'] as String,
         who: who,
-        // (an account with no email shown is still told from signed out)
-        email: email.isEmpty ? 'google' : email,
+        email: email,
         created: a['created'] == true,
       );
       appLog.i('sync', 'signed in');
@@ -380,12 +384,13 @@ class Sync extends ChangeNotifier {
     return false;
   }
 
-  /// The number Google has for the account, read from the middle part of its
-  /// token. Whether the token is good is for the server to say.
-  static String _subjectOf(String idToken) {
+  /// The number Google has for the account and its address, read from the middle
+  /// part of its token. Whether the token is good is for the server to say.
+  static (String, String) _accountOf(String idToken) {
     final part = base64Url.normalize(idToken.split('.')[1]);
     final j = jsonDecode(utf8.decode(base64Url.decode(part))) as Map;
-    return j['sub'] as String;
+    // (one with no address is still told from signed out)
+    return (j['sub'] as String, j['email'] as String? ?? 'google');
   }
 
   // ---- when
@@ -404,6 +409,15 @@ class Sync extends ChangeNotifier {
     _timer?.cancel();
     _timer = Timer(wait, () => sync(full: false));
     notifyListeners();
+  }
+
+  /// Whether to say now that the app must be updated: once a day.
+  bool sayMustUpdate() {
+    final today = dailyDate();
+    if (status != SyncStatus.mustUpdate || _said == today) return false;
+    _said = today;
+    _save();
+    return true;
   }
 
   /// The pages over the tabs were closed: what waited for that is joined now.

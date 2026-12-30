@@ -1,6 +1,6 @@
 # Achievements
 
-206 achievements with 809 levels in all, saved on your device (nothing is sent anywhere). Open them from **you**; they open at game 3. Every one has a medal:
+230 achievements with 905 levels in all, saved on your device (and on Lexodle's server if you [sign in](Offline-and-privacy#signing-in)). Open them from **you**; they open at game 3. Every one has a medal:
 **bronze**, **silver**, **gold** or **platinum**, and a family of them climbs in difficulty, from
 the easy version to the platinum one.
 

@@ -37,3 +37,11 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build apk --debug --dart-define=DAILY_SALT=${{ secrets.DAILY_SALT }}
+      # TEMPORARY, taken out before the merge: what signing in adds to the app
+      - run: |
+          ls -l build/app/outputs/flutter-apk/app-debug.apk
+          unzip -l build/app/outputs/flutter-apk/app-debug.apk > new.txt
+          grep -ci googleg new.txt; grep -i googleg new.txt | head
+          git fetch -q --depth 1 origin 9cb5f7d && git checkout -qf 9cb5f7d && flutter pub get > /dev/null
+          flutter build apk --debug | tail -1
+          ls -l build/app/outputs/flutter-apk/app-debug.apk

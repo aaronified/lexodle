@@ -242,7 +242,9 @@ void main() {
       // dot of a place: a link the browser opens, see place_info.dart;
       // raw.githubusercontent.com is the precomputed openings, fetched by the
       // web app and, when the player asks, by the phone: precomputed.dart;
-      // upload.wikimedia.org is where an entry's pronunciation audio lives)
+      // upload.wikimedia.org is where an entry's pronunciation audio lives;
+      // lexodle.aaronified.workers.dev is the app's own server, asked only for
+      // a player who signs in: sync.dart)
       final fetched = hosts.where(
         (h) =>
             !h.endsWith('wiktionary.org') &&
@@ -250,6 +252,7 @@ void main() {
             h != 'github.com' &&
             h != 'en.wikipedia.org' &&
             h != 'raw.githubusercontent.com' &&
+            h != 'lexodle.aaronified.workers.dev' &&
             // the pronunciation audio the entries of the Wiktionaries name
             h != 'upload.wikimedia.org' &&
             // the photo of a place, from its Wikipedia summary

@@ -1,9 +1,5 @@
-import 'dart:async';
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:lexodle/clock.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/history.dart';
@@ -13,95 +9,7 @@ import 'package:lexodle/store.dart';
 import 'package:lexodle/sync.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// What the server keeps for one account.
-class Kept {
-  int seq = 0, rev = 0;
-  final games = <String, (int, Object)>{};
-  Object? progress;
-}
-
-/// Lexodle's server in memory, with the answers of server/src/index.js.
-class FakeServer {
-  final accounts = <String, Kept>{};
-  final sessions = <String, String>{};
-  final asked = <String>[];
-  String oldest = '0.0.0';
-  bool offline = false, tooOld = false;
-
-  /// Takes the next progress but loses the answer to it.
-  bool losesAnswer = false;
-
-  http.Client client() => MockClient((q) async {
-    if (offline) throw http.ClientException('no connection');
-    if (q.url.path.endsWith('server.json')) {
-      return _reply({'server': 'https://sync.example', 'oldest': oldest});
-    }
-    asked.add('${q.method} ${q.url.path}');
-    if (q.url.path == '/v1/signin') {
-      final token = jsonDecode(q.body)['idToken'] as String;
-      final who =
-          jsonDecode(utf8.decode(base64Url.decode(token.split('.')[1])))['sub']
-              as String;
-      final created = !accounts.containsKey(who);
-      accounts.putIfAbsent(who, Kept.new);
-      final t = 'session${sessions.length}';
-      sessions[t] = who;
-      return _reply({'token': t, 'created': created});
-    }
-    final bearer = q.headers['authorization']?.substring(7);
-    final a = accounts[sessions[bearer]];
-    if (a == null) return _reply({'error': 'signed_out'}, 401);
-    if (tooOld) return _reply({'error': 'update_needed'}, 426);
-    switch ('${q.method} ${q.url.path}') {
-      case 'POST /v1/signout':
-        sessions.remove(bearer);
-        return _reply({});
-      case 'DELETE /v1/account':
-        accounts.remove(sessions[bearer]);
-        return _reply({});
-      case 'GET /v1/games':
-        final after = int.parse(q.url.queryParameters['after']!);
-        final all = [
-          for (final g in a.games.entries)
-            if (g.value.$1 > after) g,
-        ]..sort((x, y) => x.value.$1.compareTo(y.value.$1));
-        final page = all.take(2).toList(); // (small, so that there are more)
-        return _reply({
-          'games': [
-            for (final g in page) {'id': g.key, 'body': g.value.$2},
-          ],
-          'next': page.isEmpty ? after : page.last.value.$1,
-          'more': all.length > page.length,
-        });
-      case 'POST /v1/games':
-        for (final g in jsonDecode(q.body)['games'] as List) {
-          a.games[g['id'] as String] = (++a.seq, g['body'] as Object);
-        }
-        return _reply({});
-      case 'GET /v1/progress':
-        return _reply({'rev': a.rev, 'progress': a.progress});
-      case 'PUT /v1/progress':
-        if (int.parse(q.url.queryParameters['rev']!) != a.rev) {
-          return _reply({'error': 'changed'}, 409);
-        }
-        a
-          ..rev += 1
-          ..progress = jsonDecode(q.body);
-        if (losesAnswer) {
-          losesAnswer = false;
-          throw http.ClientException('gone');
-        }
-        return _reply({'rev': a.rev});
-    }
-    return _reply({'error': 'not_found'}, 404);
-  });
-
-  http.Response _reply(Object j, [int status = 200]) =>
-      http.Response.bytes(utf8.encode(jsonEncode(j)), status);
-}
-
-String idToken(String who) =>
-    'a.${base64Url.encode(utf8.encode(jsonEncode({'sub': who})))}.c';
+import 'support/fake_sync_server.dart';
 
 /// A phone: what it holds, and its sync.
 class Device {
@@ -118,7 +26,7 @@ class Device {
     // (the storage of the tests is one for all: this phone starts with its own)
     SharedPreferences.setMockInitialValues({});
     await sync.start();
-    final r = await sync.signIn(idToken(who), email: '$who@example.com');
+    final r = await sync.signIn(idToken(who));
     if (r == SignInResult.askGames) sync.addGames();
     await settle();
   }
@@ -391,6 +299,8 @@ void main() {
     addTearDown(again.dispose);
     await again.start();
     expect(again.status, SyncStatus.mustUpdate);
+    expect(again.sayMustUpdate(), isTrue);
+    expect(again.sayMustUpdate(), isFalse, reason: 'once a day');
   });
 
   test(

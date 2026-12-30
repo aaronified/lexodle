@@ -1,5 +1,9 @@
 # Offline and privacy
 
+Lexodle keeps what you play on your device. If you sign in, your games go to Lexodle's own server too,
+so that you have them on every device you play on. Only gameplay is collected. Nothing is ever sold,
+or shared with anyone. See [Signing in](#signing-in).
+
 Everything the app draws with is in the app, so a page or a phone asks no other site for a font, an
 emoji, an icon or a flag:
 
@@ -39,6 +43,9 @@ What the app does ask for:
   API (api.github.com, no account) for the newest version each time it opens. Updating downloads the
   APK from the GitHub release. See [Updates and support](Updates-and-support).
 
+- **Lexodle's server** (lexodle.aaronified.workers.dev), only if you sign in. See
+  [Signing in](#signing-in).
+
 If any of these cannot be reached the game carries on, quietly.
 
 The opening of a word list (the best first guess, scored ahead) is the one other thing it asks for:
@@ -50,7 +57,32 @@ Without them the app works the opening out itself, slower.
 Links (learn more, the entry on Wiktionary, a place on Wikipedia, the UPI button) are opened by your
 browser or UPI app only when you tap them. A shared game's text and link (with the name you give, if
 any) go to the clipboard or Android's share menu only when you tap copy or share, and to the app you
-pick there. Nothing else leaves the device.
+pick there. Nothing else leaves the device, unless you sign in.
+
+## Signing in
+
+Signing in is a choice, and the app is the same without it. The button on the **you** tab opens Google's
+account picker, and Google tells Lexodle's server which account it is.
+
+What the server keeps for you:
+
+- your finished games with their guesses, and what comes of them: dailies, streaks, achievements,
+  playstyles, the lex balance, what you did in learn, and the words you collected;
+- a number that Google gives to your account, so that you are recognised on the next device;
+- the devices signed in, each as a code that means nothing elsewhere, and the day it was last used.
+
+It does not keep your email address, name or photo. Google's answer has the address in it, which the app
+shows you on the device so you know the account. Your settings and your saved words stay on the device.
+
+Each game is sent a few seconds after it ends. With no connection the games wait on the device. Both the
+app and the server log only that something went wrong and of what kind, never a word or a guess.
+
+**Signing out** leaves the games on the device, or clears them there if you ask for that (on a shared
+phone, say). **Delete account** erases everything on the server at once, for all your devices, and leaves
+the games on the device you hold.
+
+On the web, Google's button is drawn by Google's own script, as Google asks. The page loads it only when
+you open the **you** tab without being signed in.
 
 ## Permissions (Android)
 

@@ -36,6 +36,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/store.dart`, `backup.dart` | Settings, the per-language state, the achievement definitions; the backup file |
 | `app/lib/merge.dart` | The rules for joining what two devices of one player hold, for sync: one fixed ID per finished game, and the joined history, dailies, counts and lex |
 | `app/lib/sync.dart`, `app/web/server.json` | Sync for players who sign in: when games and progress are sent and fetched, and the page on the site that says where the server is |
+| `app/lib/account.dart`, `google_account.dart`, `web_account_web.dart` | Signing in with Google: the foot of the profile card and its popups, the account picker on Android, and Google's own button on the web |
 | `server/` | The server for accounts and sync, a Cloudflare Worker with a D1 database, and its own README |
 | `app/lib/achievements_page.dart`, `language_picker.dart` | The achievements page and the flag picker |
 | `app/assets/words/` | Generated word lists, one file per language |

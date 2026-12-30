@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'account.dart' show offerServerUpdate;
 import 'arrow_scroll.dart';
 import 'auto_backup.dart';
 import 'clock.dart';
@@ -277,6 +278,7 @@ class SyncGate extends NavigatorObserver {
   void _closed() {
     if (navigator?.canPop() ?? true) return;
     appSync.pagesClosed();
+    offerServerUpdate();
   }
 
   @override
@@ -308,6 +310,7 @@ void main() {
           appNavigatorKey.currentState?.pushNamed(Routes.daily);
         };
         Reminders.start();
+        appSync.addListener(offerServerUpdate);
         unawaited(appSync.start());
         return checkForUpdateAtLaunch();
       })

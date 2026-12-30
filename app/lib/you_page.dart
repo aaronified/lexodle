@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'account.dart' show AccountLine;
 import 'achievements_page.dart' show achievementCount;
 import 'app_log.dart';
 import 'language_picker.dart' show LanguageBar;
@@ -274,46 +275,49 @@ class _YouPageState extends State<YouPage> {
       color: tonesOf(context).s1,
       borderRadius: BorderRadius.circular(radiusContainer),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey('you-chip'),
-        onTap: () => showProfileSheet(context),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              ProfileAvatar(appState.profile, size: 64),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      // the name nobody changed, in the app's language
-                      appState.profile.name == 'player'
-                          ? tr.restPlayer
-                          : appState.profile.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                      ),
+      child: Column(
+        children: [_player(context, c, since), const AccountLine()],
+      ),
+    );
+  }
+
+  Widget _player(BuildContext context, ColorScheme c, String? since) {
+    return InkWell(
+      key: const ValueKey('you-chip'),
+      onTap: () => showProfileSheet(context),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            ProfileAvatar(appState.profile, size: 64),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    // the name nobody changed, in the app's language
+                    appState.profile.name == 'player'
+                        ? tr.restPlayer
+                        : appState.profile.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
                     ),
-                    if (since != null)
-                      Text(
-                        since,
-                        key: const ValueKey('you-since'),
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: c.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
+                  ),
+                  if (since != null)
+                    Text(
+                      since,
+                      key: const ValueKey('you-since'),
+                      style: TextStyle(fontSize: 13, color: c.onSurfaceVariant),
+                    ),
+                ],
               ),
-              Icon(Icons.chevron_right, size: 22, color: c.onSurfaceVariant),
-            ],
-          ),
+            ),
+            Icon(Icons.chevron_right, size: 22, color: c.onSurfaceVariant),
+          ],
         ),
       ),
     );
