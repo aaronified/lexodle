@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.177.0/config-schema.json",
+  "name": "lexodle",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lexodle",
+      // filled in when the database is made; it is not a secret
+      "database_id": "",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Google's ID for Lexodle's web sign-in; it is not a secret. Until it is
+    // filled in, nobody can sign in.
+    "GOOGLE_CLIENT_ID": "",
+    // the only site whose pages may call the server
+    "WEB_ORIGIN": "https://aaronified.github.io",
+    // an app older than this is told to update before it can sync
+    "MIN_VERSION": "0.0.0"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      // errors only: the log of each request would hold players' IP addresses
+      "invocation_logs": false
+    }
+  }
+}

@@ -1,0 +1,54 @@
+name: Server
+
+# Lexodle's server (server/README.md). Its tests run on every change to it. It is
+# put online only by hand: run this workflow from main, in the Actions tab.
+#
+# That needs two repository secrets:
+#   CLOUDFLARE_API_TOKEN    a token that may edit Workers and D1, and nothing else
+#   CLOUDFLARE_ACCOUNT_ID   the account they are in
+
+on:
+  pull_request:
+    paths: ['server/**', '.github/workflows/server.yml']
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: server
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    # one at a time, and never stopped halfway
+    concurrency:
+      group: server-deploy
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # the tables first, so the new code never meets the old ones
+      - run: npx --yes wrangler@4.177.0 d1 migrations apply lexodle --remote
+      - run: npx --yes wrangler@4.177.0 deploy
