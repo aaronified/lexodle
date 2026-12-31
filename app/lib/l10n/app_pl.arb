@@ -1995,6 +1995,7 @@
   "playersVersus": "pojedynek",
   "playersWithOthers": "z innymi",
   "playersAPlayer": "gracz",
+  "playersAll": "wszyscy ({n})",
   "playersVersusLine": "to samo słowo, przeciwko znajomym",
   "playersWaiting": "{count, plural, one{{count} gra czeka na ciebie} few{{count} gry czekają na ciebie} many{{count} gier czeka na ciebie} other{{count} gry czeka na ciebie}}",
   "playersBoardLine": "wszyscy, wg języka i trybu",

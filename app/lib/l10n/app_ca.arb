@@ -1995,6 +1995,7 @@
   "playersVersus": "duel",
   "playersWithOthers": "amb altres",
   "playersAPlayer": "algú",
+  "playersAll": "tots {n}",
   "playersVersusLine": "la mateixa paraula, contra amistats",
   "playersWaiting": "{count, plural, one{{count} partida t’espera} other{{count} partides t’esperen}}",
   "playersBoardLine": "tothom, per idioma i mode",

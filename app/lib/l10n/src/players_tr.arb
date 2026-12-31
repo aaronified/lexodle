@@ -4,6 +4,7 @@
   "playersVersus": "kapışma",
   "playersWithOthers": "başkalarıyla",
   "playersAPlayer": "bir oyuncu",
+  "playersAll": "{n} oyuncunun tümü",
   "playersVersusLine": "aynı kelime, arkadaşlara karşı",
   "playersWaiting": "{count, plural, one{{count} oyun seni bekliyor} other{{count} oyun seni bekliyor}}",
   "playersBoardLine": "herkes, dile ve moda göre",

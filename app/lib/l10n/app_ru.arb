@@ -1995,6 +1995,7 @@
   "playersVersus": "поединок",
   "playersWithOthers": "с другими",
   "playersAPlayer": "игрок",
+  "playersAll": "все {n}",
   "playersVersusLine": "одно слово, против друзей",
   "playersWaiting": "{count, plural, one{{count} игра ждёт тебя} few{{count} игры ждут тебя} many{{count} игр ждут тебя} other{{count} игры ждут тебя}}",
   "playersBoardLine": "все, по языкам и режимам",

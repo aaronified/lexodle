@@ -1995,6 +1995,7 @@
   "playersVersus": "versus",
   "playersWithOthers": "mit anderen",
   "playersAPlayer": "jemand",
+  "playersAll": "alle {n}",
   "playersVersusLine": "dasselbe wort, gegen freunde",
   "playersWaiting": "{count, plural, one{{count} spiel wartet auf dich} other{{count} spiele warten auf dich}}",
   "playersBoardLine": "alle, nach sprache und modus",
