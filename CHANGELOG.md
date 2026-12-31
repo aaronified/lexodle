@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.20.0
+
 - a new learn tab, with the maths behind the game and spot the lie
   Learn shows how to play for every open mode, one screen on bits, skill, luck and risk worked out
   on a real position of your language, and material for classic, blind and liar. Spot the lie is new:
