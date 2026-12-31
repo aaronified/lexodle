@@ -51,7 +51,12 @@ class DifficultyMatrix extends StatelessWidget {
     this.lengthUnit = 'letters',
     this.compact = false,
     this.cellHeight,
+    this.blocked = const {},
   });
+
+  /// The lengths that cannot be played: their rows are faint, and can still be
+  /// chosen, to read why.
+  final Set<int> blocked;
 
   /// The height of a cell, when not the usual (46, or 26 when [compact]): the
   /// game modes sheet takes 22, so it fits one screen in every mode (#379).
@@ -213,32 +218,35 @@ class DifficultyMatrix extends StatelessWidget {
         ],
         SizedBox(height: compact ? 2 : 6),
         for (var r = 0; r < rows.length; r++)
-          Row(
-            children: [
-              SizedBox(
-                width: labelWidth,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text(
-                    sized(rows[r]),
-                    style: const TextStyle(
-                      fontSize: captionSize,
-                      fontWeight: FontWeight.bold,
+          Opacity(
+            opacity: blocked.contains(rows[r]) ? .35 : 1,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: labelWidth,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Text(
+                      sized(rows[r]),
+                      style: const TextStyle(
+                        fontSize: captionSize,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              for (var col = 0; col < cols; col++)
-                Expanded(
-                  child: _Cell(
-                    color: colorAt(r, col),
-                    height: cellHeight ?? (compact ? 26 : 46),
-                    selected: r == selRow && col == selCol,
-                    label: '${counted(levels[col].$2)}, ${sized(rows[r])}',
-                    onTap: () => onChanged(levels[col].$2, rows[r]),
+                for (var col = 0; col < cols; col++)
+                  Expanded(
+                    child: _Cell(
+                      color: colorAt(r, col),
+                      height: cellHeight ?? (compact ? 26 : 46),
+                      selected: r == selRow && col == selCol,
+                      label: '${counted(levels[col].$2)}, ${sized(rows[r])}',
+                      onTap: () => onChanged(levels[col].$2, rows[r]),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         SizedBox(height: compact ? 4 : 12),
         Row(

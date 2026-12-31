@@ -6,8 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_log.dart';
 import 'compare_section.dart' show CompareNumbers;
+import 'custom_game.dart';
 import 'daily.dart';
 import 'history.dart';
+import 'l10n/tr.dart';
 import 'modes.dart';
 import 'profile.dart';
 import 'puzzle.dart' show puzzleBase;
@@ -254,9 +256,32 @@ class Versus {
     this.live = false,
     this.over = false,
     this.puzzle,
+    this.isCustom = false,
+    this.custom,
   });
   final String id, lang;
+
+  /// Of a custom mode, the one whose boards it has.
   final GameMode mode;
+
+  /// Whether it is of a mode a player made, which is in its [puzzle]: [custom],
+  /// null for one you are not in yet.
+  final bool isCustom;
+  final CustomPuzzle? custom;
+
+  /// The name the server knows a versus of a custom mode by.
+  static const customName = 'custom';
+
+  /// What its mode is called.
+  String get label =>
+      isCustom ? custom?.mode.name ?? tr.customTitle : mode.label;
+
+  /// Whether it is a run of words, whose score is what the solved ones leave
+  /// (see [CustomGame.score]).
+  bool get run => custom?.mode.run ?? false;
+
+  /// A score as it is shown: the guesses, or the words solved in a run.
+  int shown(int score) => run ? CustomGame.runTop - score : score;
 
   /// You first, when you are in it.
   final List<VersusPlayer> players;
@@ -284,7 +309,12 @@ class Versus {
 
   /// Null for one this version cannot play (a mode it does not know).
   static Versus? read(Map j) {
-    final mode = GameMode.values.where((m) => m.name == j['mode']);
+    final isCustom = j['mode'] == customName;
+    final custom = isCustom ? CustomPuzzle.parse(j['puzzle'] as String?) : null;
+    if (isCustom && custom == null && j['puzzle'] != null) return null;
+    final mode = isCustom
+        ? [custom?.mode.boardMode ?? GameMode.classic]
+        : GameMode.values.where((m) => m.name == j['mode']);
     if (mode.isEmpty) return null;
     DateTime at(Object? ms) => DateTime.fromMillisecondsSinceEpoch(ms as int);
     return Versus(
@@ -296,6 +326,8 @@ class Versus {
       live: j['live'] == true,
       over: j['over'] == true,
       puzzle: j['puzzle'] as String?,
+      isCustom: isCustom,
+      custom: custom,
       players: [
         for (final (no, p) in (j['players'] as List).cast<Map>().indexed)
           () {
@@ -908,7 +940,7 @@ class Players extends ChangeNotifier {
 
   Future<(Asked, Versus?)> newVersus({
     required String lang,
-    required GameMode mode,
+    required String mode,
     required String puzzle,
     required List<String> with_,
     required bool live,
@@ -919,7 +951,7 @@ class Players extends ChangeNotifier {
       'versus',
       body: {
         'lang': lang,
-        'mode': mode.name,
+        'mode': mode,
         'puzzle': puzzle,
         'with': with_,
         'live': live,

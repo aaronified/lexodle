@@ -49,6 +49,7 @@ import 'geography.dart';
 import 'modes.dart';
 import 'collected_word_page.dart';
 import 'collection.dart';
+import 'custom_page.dart';
 import 'saved_words.dart';
 import 'word_page.dart';
 import 'words.dart';
@@ -91,6 +92,7 @@ class Routes {
   static const settings = '/settings';
   static const gameModes = '/game-modes';
   static const modeSettings = '/mode-settings';
+  static const customModes = '/custom';
   static const diy = '/diy';
   static const playstyle = '/playstyle';
   static const about = '/about';
@@ -392,6 +394,8 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return sheet(const SettingsPage());
     case Routes.modeSettings:
       return sheet(const ModeSettingsPage());
+    case Routes.customModes:
+      return sheet(const CustomModesPage());
     case Routes.gameModes:
       return sheet(const GameModesDialog());
     case Routes.playstyle:
@@ -476,6 +480,7 @@ const _known = {
   Routes.settings,
   Routes.gameModes,
   Routes.modeSettings,
+  Routes.customModes,
   Routes.playstyle,
   Routes.about,
   Routes.versus,

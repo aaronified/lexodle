@@ -48,6 +48,16 @@ mixin RowGame<T extends StatefulWidget>
   /// The word being guessed: a guess typed without its accents is given them.
   String get hiddenWord;
 
+  /// Every word being guessed, where there are several at once.
+  Iterable<String> get hiddenWords => [hiddenWord];
+
+  /// A word that is not in the list was entered: true when the page has dealt
+  /// with it (a lockdown takes a heart), and it is refused with no more said.
+  bool refuseUnknown(String word) => false;
+
+  /// Whether a typed word that is not in the list goes red before it is entered.
+  bool get tellsUnknown => true;
+
   /// Plays [word], a word of the list, whole and not spent.
   void playWord(String word);
 
@@ -141,13 +151,13 @@ mixin RowGame<T extends StatefulWidget>
     saveGame();
   }
 
-  String get _typedWord => bank.resolve(input.word, answers: [hiddenWord]);
+  String get _typedWord => bank.resolve(input.word, answers: hiddenWords);
 
   /// Whether the word typed is not in the list: its tiles go red, as the enter
   /// that follows will refuse it.
   bool get _typedUnknown {
     try {
-      if (!canType || !input.complete) return false;
+      if (!canType || !tellsUnknown || !input.complete) return false;
       final word = _typedWord;
       return !spentWords.contains(word) &&
           (!bank.valid.contains(word) || bank.added.contains(word));
@@ -179,6 +189,10 @@ mixin RowGame<T extends StatefulWidget>
     if (spentWords.contains(word)) {
       _refuse(() => tr.gameAlreadyGuessed);
     } else if (!bank.valid.contains(word)) {
+      if (refuseUnknown(word)) {
+        if (!Motion.off(context)) _nudge.forward(from: 0);
+        return;
+      }
       _refuse(() => tr.gameNotInWordList);
     } else {
       message = null;
@@ -239,9 +253,12 @@ mixin RowGame<T extends StatefulWidget>
 
   /// Row [r] of the board, its tiles [tile] wide and [gap] apart.
   /// [seed] and [over] are asked for each tile; [actions] are what a screen
-  /// reader can do to the row.
+  /// reader can do to the row. Where there are several boards [board] says which
+  /// one's row it is (its key is [rowKey]).
   Widget gameRow(
     int r, {
+    int board = 0,
+    bool squished = false,
     required double tile,
     required double gap,
     required String Function(int i) letter,
@@ -270,13 +287,15 @@ mixin RowGame<T extends StatefulWidget>
           sounding: turning || sounding,
           builder: (context, v) => MarkTile(
             letter(i),
-            key: ValueKey('tile-$r-$i'),
+            key: ValueKey(board == 0 ? 'tile-$r-$i' : 'tile-$board-$r-$i'),
             seed: seed(i),
             mark: v as Mark?,
             size: tile,
             bad: bad,
             cursor: typing && i == input.cursor,
             locked: typing && input.isLocked(i),
+            fixed: typing && input.isFixed(i),
+            squished: squished && !typing,
             onTap: typing
                 ? () => selectTile(i)
                 : onTap == null
@@ -294,7 +313,7 @@ mixin RowGame<T extends StatefulWidget>
     }
 
     return Padding(
-      key: rowKeys.putIfAbsent(r, GlobalKey.new),
+      key: rowKeys.putIfAbsent(rowKey(board, r), GlobalKey.new),
       padding: EdgeInsets.only(bottom: gap),
       // one stop of a screen reader, as a SpokenRow, with its actions
       child: Semantics(
@@ -333,19 +352,27 @@ mixin RowGame<T extends StatefulWidget>
     );
   }
 
+  /// The key in [rowKeys] of row [r] of a board.
+  static int rowKey(int board, int r) => board * 1000 + r;
+
   /// The board: [children] in a column that scrolls, the row being typed
-  /// ([row]) kept in view above what floats over its foot. [foot] is the room
+  /// ([row], or [rows] of several boards by their [rowKey]) kept in view above
+  /// what floats over its foot. [foot] is the room
   /// left under the last row.
   Widget rowBoard({
     required List<Widget> children,
     required int row,
     required double foot,
     required double cover,
+    List<int>? rows,
   }) => LayoutBuilder(
     builder: (context, box) {
       follower.follow(
         (row, input.slots.join(','), cover, box.maxHeight, canType),
-        rows: () => [if (canType) rowKeys[row]],
+        rows: () => [
+          if (canType)
+            for (final r in rows ?? [row]) rowKeys[r],
+        ],
         cover: cover,
         animate: !Motion.off(context),
       );
@@ -362,11 +389,15 @@ mixin RowGame<T extends StatefulWidget>
 
   Widget rowKeyboard({
     required Map<String, Mark> marks,
+    Map<String, List<Mark?>> split = const {},
+    bool halves = false,
     void Function(String ch)? onInfo,
   }) => LetterKeyboard(
     letters: letters,
     popups: canType,
     marks: marks,
+    quadMarks: split,
+    halves: halves,
     onInfo: onInfo,
     onLetter: typeLetter,
     onBlank: () => typeLetter(GuessInput.blank),
@@ -387,6 +418,7 @@ mixin RowGame<T extends StatefulWidget>
     required Widget? keyboard,
     required Widget? panel,
     VoidCallback? onTouch,
+    double maxWidth = 480,
   }) => Focus(
     focusNode: focus,
     autofocus: true,
@@ -399,7 +431,7 @@ mixin RowGame<T extends StatefulWidget>
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
+              constraints: BoxConstraints(maxWidth: maxWidth),
               child: Stack(
                 children: [
                   Column(

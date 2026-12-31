@@ -31,6 +31,12 @@ bool versusMode(GameMode mode, {required bool live}) =>
   tries: mode == GameMode.lockdown ? lockdownTries : dailyTriesOf(mode),
 );
 
+/// The shape of [v], whose custom mode has one of its own; tries 0: no limit.
+({int length, int tries}) versusShapeOf(Versus v) => switch (v.custom?.mode) {
+  final m? => (length: m.length, tries: m.tries),
+  _ => versusShape(v.mode),
+};
+
 /// The puzzle of a versus, as the server keeps it: the words are hidden as a
 /// link hides guesses, so that the server's list shows none at a glance.
 class VersusPuzzle {

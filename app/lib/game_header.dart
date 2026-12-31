@@ -20,6 +20,9 @@ Widget gameTitle(
   required GameMode mode,
   required String text,
   bool daily = false,
+  // of a mode the player made: its own icon and name, in the place of [mode]'s
+  String? icon,
+  String? name,
 }) {
   final c = Theme.of(context).colorScheme;
   final row = Row(
@@ -31,7 +34,11 @@ Widget gameTitle(
         FlagBadge(language.flag, size: 16),
         const SizedBox(width: 10),
       ],
-      TablerIcon(modeIconName(mode), size: headerIconSize, color: c.primary),
+      TablerIcon(
+        icon ?? modeIconName(mode),
+        size: headerIconSize,
+        color: c.primary,
+      ),
       const SizedBox(width: 10),
       Flexible(
         child: Text(
@@ -49,7 +56,7 @@ Widget gameTitle(
   );
   // (the bar makes it the heading of the page)
   return Semantics(
-    label: spokenTitle(language, mode, text, daily: daily),
+    label: spokenTitle(language, mode, text, daily: daily, name: name),
     excludeSemantics: true,
     // no wider than the room that keeps it in the middle of the bar (a back
     // button and the title's spacing on each side)
@@ -69,9 +76,10 @@ String spokenTitle(
   GameMode mode,
   String text, {
   bool daily = false,
+  String? name,
 }) => [
   if (mode != GameMode.equations) language.name.toLowerCase(),
-  mode.label,
+  name ?? mode.label,
   daily ? tr.gameDailyOf(text) : text.replaceFirst(' · ', ', '),
 ].join(', ');
 
