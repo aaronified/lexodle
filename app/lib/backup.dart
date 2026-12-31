@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'colour_vision.dart';
+import 'custom_mode.dart' show customSlots;
 
 import 'dart:typed_data';
 
@@ -459,6 +460,17 @@ Map<String, Object> _settings(Object? raw) {
     out['seenHowTo'] = seen;
   }
   // the modes whose lesson was finished: a list of mode names
+  // the slots of the custom modes; one this version cannot read stays in its
+  // place, and shows as it shipped
+  final custom = raw['customModes'];
+  if (custom != null) {
+    if (custom is! List ||
+        custom.length > customSlots ||
+        custom.any((c) => c is! String || c.length > 1000)) {
+      _bad('customModes');
+    }
+    out['customModes'] = [for (final c in custom) c as String];
+  }
   final taught = raw['modesTaught'];
   if (taught != null) {
     final known = {for (final m in GameMode.values) m.name};

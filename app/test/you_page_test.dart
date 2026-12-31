@@ -18,7 +18,7 @@ void main() {
   });
 
   Future<void> show(WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 1700));
+    await tester.binding.setSurfaceSize(const Size(420, 1900));
     // a fresh tree each time: the page is const, so it would not rebuild
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(MaterialApp(home: const Scaffold(body: YouPage())));
@@ -196,7 +196,7 @@ void main() {
   ) async {
     player(played: 0, veteran: false);
     final pushed = <String?>[];
-    await tester.binding.setSurfaceSize(const Size(420, 1700));
+    await tester.binding.setSurfaceSize(const Size(420, 1900));
     await tester.pumpWidget(
       MaterialApp(
         onGenerateRoute: (s) {

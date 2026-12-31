@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/backup.dart';
 import 'package:lexodle/custom_game.dart';
 import 'package:lexodle/custom_game_page.dart';
 import 'package:lexodle/custom_mode.dart';
@@ -489,6 +490,29 @@ void main() {
     expect(find.textContaining('solved in 2'), findsWidgets);
     expect(appState.history.games, isEmpty);
     await rest(t);
+  });
+
+  testWidgets('the new versus sheet leads to the custom modes', (t) async {
+    await show(t, Routes.versus, signedIn: true);
+    await tap(t, 'versus-new');
+    await tap(t, 'versus-to-custom');
+    await until(t, () => key('custom-duel').evaluate().isNotEmpty);
+    expect(key('versus-to-custom'), findsNothing);
+    await rest(t);
+  });
+
+  test('the slots go into a backup and come back', () {
+    const m = CustomMode(length: 7, rules: {CustomRule.liar});
+    appState.setCustomMode(2, m);
+    final text = backupToText(appState);
+    appState.setCustomMode(2, const CustomMode());
+    final back = parseBackup(text);
+    appState.restore(
+      settings: back.settings,
+      stats: back.stats,
+      ach: back.achievements,
+    );
+    expect(appState.customMode(2).code, m.code);
   });
 
   testWidgets('ten in a rescue quartet, over: each one\'s boards', (t) async {

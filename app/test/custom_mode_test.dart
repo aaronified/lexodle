@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/blitz.dart';
 import 'package:lexodle/custom_game.dart';
 import 'package:lexodle/custom_mode.dart';
 import 'package:lexodle/custom_words.dart';
@@ -335,5 +336,29 @@ void main() {
     final a = g.rowOf('crane', 'caner'), b = g.rowOf('crane', 'acern');
     expect(a.count(Mark.correct), 1);
     expect(g.alike(a, b), a.count(Mark.correct) == b.count(Mark.correct));
+  });
+
+  test('a blitz keeps the rules of the chain, a time trial its own', () {
+    const m = CustomMode(level: 3, rules: {CustomRule.blitz});
+    // no choice of tries: the word before and five guesses after it
+    expect(m.tries, blitzMisses);
+    expect(m.tries - 1, blitzChainTries);
+    final p = CustomPuzzle.draw(m, words, Random(5))!;
+    for (var i = 1; i < p.answers.length; i++) {
+      expect(CustomPuzzle.linked(p.answers[i - 1], p.answers[i]), isTrue);
+    }
+    final g = gameOf(p);
+    expect(g.guess(p.answers.first).gain, blitzSolveGain(0));
+    const t = CustomMode(rules: {CustomRule.trial});
+    final q = CustomPuzzle.draw(t, words, Random(5))!;
+    expect(
+      gameOf(q).guess(q.answers.first).gain,
+      blitzSolveGain(0, chained: false),
+    );
+  });
+
+  test('a rescue is named as the mode of the app is', () {
+    expect(CustomRule.rescue.label, GameMode.rescue.label);
+    expect(CustomRule.rescue.sub, GameMode.rescue.sub);
   });
 }

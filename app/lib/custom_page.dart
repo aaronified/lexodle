@@ -13,6 +13,7 @@ import 'modes.dart';
 import 'motion.dart';
 import 'packs.dart';
 import 'page_sheet.dart';
+import 'players.dart';
 import 'players_ui.dart' show askSignIn, showNewVersusSheet;
 import 'stepper_choice.dart';
 import 'tonal.dart';
@@ -36,7 +37,10 @@ String packIcon(WordPack p) => switch (p.id) {
 /// Where the player puts custom modes together: three of them, each changed in
 /// its place and kept as it is changed, to be played alone or in a duel.
 class CustomModesPage extends StatefulWidget {
-  const CustomModesPage({super.key});
+  const CustomModesPage({super.key, this.with_});
+
+  /// The player a versus sent from here is to be with, when one was named.
+  final PlayerFace? with_;
 
   @override
   State<CustomModesPage> createState() => _CustomModesPageState();
@@ -512,6 +516,11 @@ class _CustomModesPageState extends State<CustomModesPage> {
 
   Future<void> _duel(CustomMode m, CustomWords words) async {
     if (!await askSignIn(context) || !mounted) return;
-    await showNewVersusSheet(context, custom: m, words: words);
+    await showNewVersusSheet(
+      context,
+      with_: widget.with_,
+      custom: m,
+      words: words,
+    );
   }
 }

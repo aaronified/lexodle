@@ -1421,6 +1421,20 @@ class _NewVersusState extends State<_NewVersus> {
     if (_picked.length < 9) _picked[f.id] = f;
   });
 
+  /// Leaves for the custom modes, keeping the player this versus was to be
+  /// with.
+  void _toCustom() {
+    try {
+      final navigator = Navigator.of(context);
+      navigator.pop();
+      unawaited(
+        navigator.pushNamed(Routes.customModes, arguments: widget.with_),
+      );
+    } catch (e) {
+      appLog.w('versus', 'could not open the custom modes: ${e.runtimeType}');
+    }
+  }
+
   void _kind({required bool live}) => setState(() {
     _live = live;
     if (live && _picked.length > 1) _picked.clear();
@@ -1548,6 +1562,22 @@ class _NewVersusState extends State<_NewVersus> {
                   ],
                   onSelect: (m) => setState(() => _mode = m!),
                 ),
+              // (a mode you make yourself is put together on its own page,
+              // which sends the versus from there)
+              if (custom == null && appState.stepOpen('mode settings')) ...[
+                const SizedBox(height: 8),
+                GroupedList(
+                  rows: [
+                    GroupRow(
+                      key: const ValueKey('versus-to-custom'),
+                      leading: const TonalTile('adjustments-horizontal'),
+                      title: Text(tr.customTitle),
+                      subtitle: Text(tr.customRowSub),
+                      onTap: _toCustom,
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 10),
               Text(
                 '${tr.playersWordsIn(custom?.boards ?? _mode.boards, _languageName(_lang))} · '

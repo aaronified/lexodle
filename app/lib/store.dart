@@ -6126,6 +6126,8 @@ class AppState extends ChangeNotifier {
     'skippedFirstRun': skippedFirstRun,
     'firstRunToured': firstRunToured,
     'showEverything': showEverything,
+    // (only when a slot was changed: the others are as they ship)
+    if (_customModes.isNotEmpty) 'customModes': [..._customModes],
   };
 
   /// Replaces what is kept with a checked backup (see backup.dart): the
@@ -6277,6 +6279,16 @@ class AppState extends ChangeNotifier {
       applyUiLang(uiLang);
     }
     seenHowTo = settings['seenHowTo'] as bool? ?? seenHowTo;
+    if (settings['customModes'] case final List l) {
+      final codes = [...l.whereType<String>().take(customSlots)];
+      _customModes
+        ..clear()
+        ..addAll(codes);
+      _saveSetting(
+        'customModes',
+        () => _prefs?.setStringList('customModes', codes),
+      );
+    }
     if (settings['modesTaught'] case final List l) {
       _setTaught(l);
       _saveTaught();

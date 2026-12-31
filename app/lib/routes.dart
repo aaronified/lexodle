@@ -50,6 +50,7 @@ import 'modes.dart';
 import 'collected_word_page.dart';
 import 'collection.dart';
 import 'custom_page.dart';
+import 'players.dart';
 import 'saved_words.dart';
 import 'word_page.dart';
 import 'words.dart';
@@ -405,7 +406,11 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
     case Routes.modeSettings:
       return sheet(const ModeSettingsPage());
     case Routes.customModes:
-      return sheet(const CustomModesPage());
+      // (from the new versus sheet of a player, who is kept for the versus)
+      final player = settings.arguments;
+      return sheet(
+        CustomModesPage(with_: player is PlayerFace ? player : null),
+      );
     case Routes.gameModes:
       return sheet(const GameModesDialog());
     case Routes.playstyle:
