@@ -7,6 +7,7 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/saved_words.dart';
 import 'package:lexodle/shelf.dart';
+import 'package:lexodle/shelf_view.dart';
 import 'package:lexodle/today_page.dart';
 import 'package:lexodle/wiktionary.dart';
 import 'package:lexodle/word_page.dart';
@@ -208,6 +209,34 @@ void main() {
     expect(find.byKey(const ValueKey('shelf-opened')), findsOneWidget);
     expect(find.text('open the entry ›'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a screen reader can pull a word out of its shelf', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              ShelfSliver(
+                shelves: const [
+                  (null, ['light']),
+                ],
+                monthName: (_) => 'date not kept',
+                langOf: (_) => 'en',
+                wordOf: (key) => key,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    tester.semantics.tap(find.semantics.byLabel('light'));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('shelf-opened')), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('the shelves fit a small screen with huge text', (tester) async {

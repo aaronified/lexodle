@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- screen readers can open the words on the shelves
+  A word on a shelf, collected or saved, was read out as a button but a screen reader could not
+  press it. Now it pulls the word out, as a tap does.
+
 ## 0.19.1
 
 - once your versus is over, look through everyone's boards
