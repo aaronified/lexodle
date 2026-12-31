@@ -11,10 +11,5 @@
   "duoLessonKeys": "jede taste ist geteilt: die linke hälfte ist feld 1, die rechte feld 2.",
   "duoLessonLater": "löse ein feld und es wird gesperrt.",
   "duoLessonLocked": "dieses feld ist gesperrt. deine versuche gehen jetzt an das andere.",
-  "duoLessonDone": "beide gelöst. das ist duo.",
-  "duoGuideBoth": "ein versuch, zwei felder",
-  "duoGuideFirst": "nutze die ersten versuche für buchstaben, die auf beiden feldern neu sind.",
-  "duoGuideKeys": "eine taste, die auf einer hälfte grau ist, kann auf der anderen noch stimmen.",
-  "duoGuideClear": "löse zuerst das klarere feld: seine buchstaben können beim anderen helfen.",
-  "duoGuideTries": "du hast einen versuch mehr als im klassischen spiel: eine wiederholung verschenkt ihn."
+  "duoLessonDone": "beide gelöst. das ist duo."
 }

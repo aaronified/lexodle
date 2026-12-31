@@ -11,10 +11,5 @@
   "duoLessonKeys": "cada tecla está dividida: la mitad izquierda es el tablero 1, la derecha el tablero 2.",
   "duoLessonLater": "resuelve un tablero y se bloquea.",
   "duoLessonLocked": "ese tablero está bloqueado. ahora tus intentos van al otro.",
-  "duoLessonDone": "los dos resueltos. eso es dúo.",
-  "duoGuideBoth": "un intento, dos tableros",
-  "duoGuideFirst": "usa los primeros intentos en letras nuevas para los dos tableros.",
-  "duoGuideKeys": "una tecla gris en una mitad aún puede valer en la otra.",
-  "duoGuideClear": "resuelve primero el tablero más claro: sus letras pueden ayudar al otro.",
-  "duoGuideTries": "tienes un intento más que en el clásico: repetir lo desperdicia."
+  "duoLessonDone": "los dos resueltos. eso es dúo."
 }

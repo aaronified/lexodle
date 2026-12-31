@@ -39,11 +39,5 @@
   "blitzLessonNothing": "ingenting nytt der, så ingen tid. prøv bokstaver du ikke har brukt.",
   "blitzLessonSolved": "løst: {n} sekunder til. det neste ordet starter med den siste bokstaven i {word}.",
   "blitzLessonMissed": "seks forsøk, så neste ord kommer, uten ekstra tid. det starter med den siste bokstaven i {word}.",
-  "blitzLessonDone": "det er blitz: løs så mange ord du kan før tiden er ute.",
-  "blitzGuideTime": "tid",
-  "blitzGuideNew": "et forsøk uten noe nytt gir ingenting: ikke bruk en grå bokstav igjen.",
-  "blitzGuideQuick": "et raskt forsøk med nye bokstaver slår lang tenketid.",
-  "blitzGuideEarly": "de første ordene gir mest tid.",
-  "blitzGuideChain": "kjeden",
-  "blitzGuideShares": "det forrige ordet åpner brettet: bruk fargene, og start med den siste bokstaven."
+  "blitzLessonDone": "det er blitz: løs så mange ord du kan før tiden er ute."
 }

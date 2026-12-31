@@ -156,11 +156,5 @@
       }
     }
   },
-  "blitzLessonDone": "that is blitz: solve as many words as you can before the clock runs out.",
-  "blitzGuideTime": "time",
-  "blitzGuideNew": "a guess with nothing new adds nothing: no grey letters again.",
-  "blitzGuideQuick": "a quick guess with new letters beats a long think.",
-  "blitzGuideEarly": "the first words add the most time.",
-  "blitzGuideChain": "the chain",
-  "blitzGuideShares": "the last word opens the board. start with its last letter."
+  "blitzLessonDone": "that is blitz: solve as many words as you can before the clock runs out."
 }

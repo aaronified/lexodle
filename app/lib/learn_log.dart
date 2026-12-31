@@ -1,7 +1,6 @@
-/// What learn mode keeps: one event for each word solved in free practice and
-/// each finished round of a drill, newest last. It is the whole record: the
-/// progress shown on the learn home and the learn achievements are worked out
-/// from it, so a backup of the log restores both.
+/// What learn mode keeps: one event for each word solved in a lesson and each
+/// finished round of questions, newest last. It is the whole record: the learn
+/// achievements are worked out from it, so a backup of the log restores both.
 library;
 
 import 'modes.dart' show GameMode;
@@ -12,7 +11,7 @@ enum LearnKind {
   /// A word solved with the answer shown, every guess graded.
   free,
 
-  /// A round of "choose the best": ten positions, four words each.
+  /// Ten questions answered in "guess the best".
   choose,
 
   /// Three words picked to be played first, whatever the answer, scored by what
@@ -29,6 +28,9 @@ enum LearnKind {
 
 /// How many questions a round of a drill has.
 const drillRoundLength = 10;
+
+/// How many questions a round of read the clue had.
+const clueRoundLength = 10;
 
 /// One finished piece of learning.
 class LearnEvent {
@@ -115,8 +117,7 @@ class LearnEvent {
 /// this is a few hundred kilobytes at the most.
 const learnLogLimit = 3000;
 
-/// The events of learn mode, oldest first, with the numbers the learn home
-/// shows.
+/// The events of learn mode, oldest first.
 class LearnLog {
   LearnLog([Iterable<LearnEvent> events = const []]) : events = List.of(events);
 
@@ -147,55 +148,10 @@ class LearnLog {
         e,
   ];
 
-  /// The mean skill of the last [n] events matching, oldest first, one number
-  /// each: the trend shown on the learn home.
-  List<double> recentSkill(
-    int n, {
-    LearnKind? kind,
-    String? language,
-    int? length,
-    GameMode? mode,
-  }) {
-    final all = where(
-      kind: kind,
-      language: language,
-      length: length,
-      mode: mode,
-    );
-    return [
-      for (final e in all.skip(all.length > n ? all.length - n : 0)) e.avgSkill,
-    ];
-  }
-
-  /// How many days in a row, up to and including [today] (or yesterday, when
-  /// nothing was done yet today), something was learned.
-  int streak(String today) {
-    final days = {for (final e in events) e.date};
-    var day = DateTime.parse(today);
-    String text(DateTime d) => d.toIso8601String().substring(0, 10);
-    if (!days.contains(text(day))) {
-      day = DateTime(day.year, day.month, day.day - 1);
-    }
-    var n = 0;
-    while (days.contains(text(day))) {
-      n++;
-      day = DateTime(day.year, day.month, day.day - 1);
-    }
-    return n;
-  }
-
   List<Map<String, dynamic>> toJson() => [for (final e in events) e.toJson()];
 
   static LearnLog fromJson(Object? j) {
     if (j is! List) return LearnLog();
     return LearnLog([for (final e in j) ?LearnEvent.fromJson(e)]);
   }
-}
-
-/// A trend as a row of eight-step blocks, one per number (0 to 100): ▁ low, █
-/// high. Empty for no numbers.
-String sparkline(Iterable<double> values) {
-  const blocks = '▁▂▃▄▅▆▇█';
-  return [for (final v in values) blocks[(v.clamp(0, 100) / 100 * 7).round()]]
-      .join();
 }

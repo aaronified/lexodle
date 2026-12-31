@@ -5,24 +5,21 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexodle/clue_page.dart';
-import 'package:lexodle/drill_page.dart';
 import 'package:lexodle/l10n/tr.dart';
-import 'package:lexodle/learn.dart';
 import 'package:lexodle/learn_guide.dart';
 import 'package:lexodle/learn_home.dart';
 import 'package:lexodle/learn_log.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/master_game.dart';
 import 'package:lexodle/master_page.dart';
+import 'package:lexodle/maths_page.dart';
+import 'package:lexodle/spot_lie.dart';
+import 'package:lexodle/spot_page.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/opening_page.dart';
 import 'package:lexodle/routes.dart';
-import 'package:lexodle/sequence.dart';
-import 'package:lexodle/sequence_page.dart';
 import 'package:lexodle/share_link.dart';
 import 'package:lexodle/share_sheet.dart';
-import 'package:lexodle/styles_page.dart';
 import 'package:lexodle/words.dart';
 import 'package:lexodle/words_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -131,73 +128,35 @@ void main() {
 
   for (final code in uiLangNames.keys) {
     testWidgets('the learn tab fits in $code', (tester) async {
-      for (final mode in [GameMode.classic, GameMode.quartet]) {
-        await ready(code, mode: mode);
-        await open(tester, LearnHomePage(bank: bank));
-        await scroll(tester, times: 3);
+      await ready(code);
+      await open(tester, LearnHomePage(bank: bank));
+      for (final m in learnPills) {
+        await tap(tester, 'learn-pill-${m.name}');
       }
+      await scroll(tester, times: 3);
     });
 
     testWidgets('the guides fit in $code', (tester) async {
       await ready(code);
-      for (final mode in GameMode.values) {
+      for (final mode in [GameMode.blind, GameMode.liar]) {
         await open(tester, ModeGuidePage(mode: mode));
         await scroll(tester, times: 3);
       }
     });
 
-    testWidgets('practice fits in $code', (tester) async {
+    testWidgets('spot the lie and the maths fit in $code', (tester) async {
       await ready(code);
-      await open(tester, LearnPage(bank: bank, seed: 3));
-      await type(tester, 'ab');
-      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
-      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
-      await type(tester, bank.guessable(5).first);
-      await waitFor(tester, 'learn-feedback-tap-0');
-      await tap(tester, 'learn-hint');
-      await scroll(tester, times: 3);
-    });
-
-    testWidgets('choose the best and closing fit in $code', (tester) async {
-      for (final kind in [LearnKind.choose, LearnKind.closing]) {
-        await ready(code);
-        await open(tester, DrillPage(bank: bank, kind: kind, seed: 7));
-        await waitFor(tester, 'drill-option-0');
-        await tap(tester, 'drill-option-0');
-        if (kind == LearnKind.choose) await tap(tester, 'drill-calc');
-        await scroll(tester);
-        await tester.pumpWidget(const SizedBox());
-        await tester.pump(const Duration(seconds: 30));
+      SpotPage.size = spotMaxRows;
+      addTearDown(() => SpotPage.size = spotMinRows);
+      await open(tester, SpotPage(bank: bank, seed: 2));
+      await waitFor(tester, 'spot-say');
+      await scroll(tester, times: 2);
+      await open(tester, MathsPage(bank: bank));
+      await waitFor(tester, 'maths-slider');
+      for (final tab in MathsTab.values) {
+        await tap(tester, 'maths-tab-${tab.name}');
+        await scroll(tester, times: 5);
       }
-    });
-
-    testWidgets('read the clue fits in $code', (tester) async {
-      await ready(code);
-      await open(tester, CluePage(bank: bank, seed: 5));
-      await tap(tester, 'clue-option-0');
-      await scroll(tester, times: 3);
-    });
-
-    testWidgets('three words fit in $code', (tester) async {
-      await ready(code);
-      final all = bank.guessable(5);
-      final set = all.take(3).toList();
-      await open(
-        tester,
-        SequencePage(
-          bank: bank,
-          findBenchmark: (b) async => scoreSequence(all, set, null),
-        ),
-      );
-      for (final w in set) {
-        await type(tester, w);
-      }
-      // the result is under the fold, and built once it is scrolled to
-      await scroll(tester, times: 3);
-      await waitFor(tester, 'sequence-result');
-      await scroll(tester, times: 3);
-      await tap(tester, 'sequence-show');
-      await scroll(tester, times: 3);
     });
 
     testWidgets('the opening fits in $code', (tester) async {
@@ -210,17 +169,6 @@ void main() {
       await settle(tester);
       await tap(tester, 'opening-reply-0-0');
       await scroll(tester);
-    });
-
-    testWidgets('the styles fit in $code', (tester) async {
-      await ready(code, mode: GameMode.quartet);
-      await open(tester, StylesPage(bank: bank));
-      for (var i = 0; i < 100; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await scroll(tester, times: 16);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 30));
     });
 
     testWidgets('how to master fits in $code', (tester) async {

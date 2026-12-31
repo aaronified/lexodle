@@ -11,10 +11,5 @@
   "duoLessonKeys": "chaque touche est divisée : la moitié gauche est la grille 1, la droite la grille 2.",
   "duoLessonLater": "résous une grille et elle se verrouille.",
   "duoLessonLocked": "cette grille est verrouillée. tes essais vont maintenant sur l’autre.",
-  "duoLessonDone": "les deux sont résolues. c’est ça, le duo.",
-  "duoGuideBoth": "un essai, deux grilles",
-  "duoGuideFirst": "consacre les premiers essais à des lettres neuves pour les deux grilles.",
-  "duoGuideKeys": "une touche grise d’un côté peut encore être bonne de l’autre.",
-  "duoGuideClear": "résous d’abord la grille la plus claire : ses lettres peuvent aider l’autre.",
-  "duoGuideTries": "tu as un essai de plus qu’en classique : une répétition le gaspille."
+  "duoLessonDone": "les deux sont résolues. c’est ça, le duo."
 }

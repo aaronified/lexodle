@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/behaviour_popup.dart';
 import 'package:lexodle/blind_logic.dart';
-import 'package:lexodle/drill_page.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/l10n/tr.dart';
 import 'package:lexodle/learn_log.dart';
@@ -187,7 +186,7 @@ void checkReviews(int part) {
           bank: en,
           kind: kind,
           length: 5,
-          answer: kind == MasterKind.mastermind ? null : 'prism',
+          answer: 'prism',
           analyse: true,
         );
         await push(tester, MasterPage(bank: en, kind: kind, game: game));
@@ -214,27 +213,6 @@ void checkReviews(int part) {
             await tap(tester, key('info-0-0'));
             await back(tester);
           }
-        }
-        await back(tester);
-      }
-    });
-
-    testWidgets('the drills fit in $code', (tester) async {
-      await start(tester, code);
-      for (final (kind, mode) in [
-        (LearnKind.choose, GameMode.classic),
-        (LearnKind.closing, GameMode.classic),
-        (LearnKind.choose, GameMode.mastermind),
-      ]) {
-        appState.setup(lang: 'fr', length: 4, mode: mode);
-        await push(
-          tester,
-          DrillPage(bank: fr, kind: kind, seed: 7),
-          key('drill-option-0'),
-        );
-        await tap(tester, key('drill-option-0'));
-        if (key('drill-calc').evaluate().isNotEmpty) {
-          await tap(tester, key('drill-calc'));
         }
         await back(tester);
       }

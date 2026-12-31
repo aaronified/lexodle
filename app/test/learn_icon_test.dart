@@ -44,7 +44,7 @@ void main() {
       expect(find.byType(TopBar), findsOneWidget);
       expect(find.byType(PageHeader), findsNothing);
       await tester.pumpWidget(
-        const MaterialApp(home: ModeGuidePage(mode: GameMode.equations)),
+        const MaterialApp(home: ModeGuidePage(mode: GameMode.liar)),
       );
       await tester.pump();
       expect(

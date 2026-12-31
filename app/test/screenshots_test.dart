@@ -38,9 +38,10 @@ import 'package:lexodle/game.dart';
 import 'package:lexodle/language_sheet.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/history_page.dart';
-import 'package:lexodle/learn.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
+import 'package:lexodle/maths_page.dart';
+import 'package:lexodle/spot_page.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
 import 'package:lexodle/playstyle_card.dart';
@@ -601,21 +602,28 @@ void main() {
     await shot(t, key, 'settings');
   }, skip: skip != null);
 
-  testWidgets('learn mode', (t) async {
+  testWidgets('the maths behind it', (t) async {
     final bank = await prepare(t);
-    analyseWhilePlaying = false;
     final key = GlobalKey();
     t.view.physicalSize = phone * 2;
-    await t.pumpWidget(framed(key, LearnPage(bank: bank, seed: 4)));
-    await t.pump();
-    for (final w in plain(bank.answers(5)).skip(7).take(1)) {
-      await type(t, w);
-      await t.sendKeyEvent(LogicalKeyboardKey.enter);
-      await t.pump();
+    await t.pumpWidget(framed(key, MathsPage(bank: bank)));
+    final slider = find.byKey(const ValueKey('maths-slider'));
+    for (var i = 0; i < 3000 && slider.evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 10));
     }
-    await t.pump(const Duration(seconds: 20));
-    await shot(t, key, 'learn');
-    await shot(t, key, 'features/learn');
+    await shot(t, key, 'learn-maths');
+  }, skip: skip != null);
+
+  testWidgets('spot the lie', (t) async {
+    final bank = await prepare(t);
+    final key = GlobalKey();
+    t.view.physicalSize = phone * 2;
+    await t.pumpWidget(framed(key, SpotPage(bank: bank, seed: 2)));
+    final first = find.byKey(const ValueKey('spot-tile-0-0'));
+    for (var i = 0; i < 3000 && first.evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 10));
+    }
+    await shot(t, key, 'learn-spot');
   }, skip: skip != null);
 
   testWidgets('the solver', (t) async {
@@ -748,15 +756,18 @@ void main() {
     t.view.physicalSize = phone * 2;
     final key = await shell(t, 'learn');
     await shot(t, key, 'learn-tab');
+    for (final m in ['blind', 'liar']) {
+      await t.tap(find.byKey(ValueKey('learn-pill-$m')));
+      await t.pumpAndSettle();
+      await shot(t, key, 'learn-tab-$m');
+    }
   }, skip: skip != null);
 
   testWidgets('how to play it well, the guide of learn', (t) async {
     await prepare(t);
     t.view.physicalSize = phone * 2;
     final key = GlobalKey();
-    await t.pumpWidget(
-      framed(key, const ModeGuidePage(mode: GameMode.classic)),
-    );
+    await t.pumpWidget(framed(key, const ModeGuidePage(mode: GameMode.blind)));
     await t.pump();
     await shot(t, key, 'learn-guide');
   }, skip: skip != null);

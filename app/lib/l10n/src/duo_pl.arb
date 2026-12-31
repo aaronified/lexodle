@@ -11,10 +11,5 @@
   "duoLessonKeys": "każdy klawisz jest podzielony: lewa połowa to plansza 1, prawa to plansza 2.",
   "duoLessonLater": "rozwiąż planszę, a się zablokuje.",
   "duoLessonLocked": "ta plansza jest zablokowana. twoje próby trafiają teraz na drugą.",
-  "duoLessonDone": "obie rozwiązane. to jest duet.",
-  "duoGuideBoth": "jedna próba, dwie plansze",
-  "duoGuideFirst": "na pierwsze próby daj litery nowe dla obu plansz.",
-  "duoGuideKeys": "klawisz szary na jednej połowie może wciąż pasować na drugiej.",
-  "duoGuideClear": "najpierw rozwiąż jaśniejszą planszę: jej litery mogą pomóc na drugiej.",
-  "duoGuideTries": "masz o jedną próbę więcej niż w trybie klasycznym: powtórka ją marnuje."
+  "duoLessonDone": "obie rozwiązane. to jest duet."
 }

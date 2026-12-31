@@ -10,10 +10,5 @@
   "rescueWhyGuess": "{n}. megadott szó",
   "rescueLessonStart": "ez a 3 szó adott volt, és a billentyűk mutatják, mit mondanak. most találd ki a szót.",
   "rescueLessonLater": "a tippjeid hozzáadódnak ahhoz, amit a megadott szavak mondanak. használj annyit, amennyi kell.",
-  "rescueGuideRead": "a megadott szavak olvasása",
-  "rescueGuideGrey": "kezdd a szürkékkel: 3 szó tíz vagy több betűt is kizárhat.",
-  "rescueGuideFew": "legfeljebb 3 betűnek van színe, így szinte az egész szót még meg kell találni.",
-  "rescueGuideFind": "a szó megtalálása",
-  "rescueGuideSplit": "ha még sok szó illik, játssz olyat, amely szétválasztja őket, akkor is, ha nem lehet a megoldás.",
   "firstrunNumber12": "tizenkettő"
 }

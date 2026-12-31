@@ -11,10 +11,5 @@
   "duoLessonKeys": "cada tecla està dividida: la meitat esquerra és el tauler 1, la dreta el tauler 2.",
   "duoLessonLater": "resol un tauler i es bloqueja.",
   "duoLessonLocked": "aquest tauler està bloquejat. ara els teus intents van a l’altre.",
-  "duoLessonDone": "tots dos resolts. això és el duo.",
-  "duoGuideBoth": "un intent, dos taulers",
-  "duoGuideFirst": "gasta els primers intents en lletres noves per als dos taulers.",
-  "duoGuideKeys": "una tecla grisa en una meitat encara pot ser bona a l’altra.",
-  "duoGuideClear": "resol primer el tauler més clar: les seves lletres poden ajudar l’altre.",
-  "duoGuideTries": "tens un intent més que al clàssic: repetir el malgasta."
+  "duoLessonDone": "tots dos resolts. això és el duo."
 }

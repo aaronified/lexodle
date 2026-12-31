@@ -10,10 +10,5 @@
   "rescueWhyGuess": "dané slovo {n}",
   "rescueLessonStart": "tahle 3 slova byla daná a klávesy ukazují, co říkají. teď uhodni slovo.",
   "rescueLessonLater": "tvoje pokusy se přidávají k tomu, co říkají daná slova. vezmi si jich, kolik potřebuješ.",
-  "rescueGuideRead": "čtení daných slov",
-  "rescueGuideGrey": "začni šedými: 3 slova můžou vyloučit deset písmen nebo víc.",
-  "rescueGuideFew": "barvu mají nejvýš 3 písmena, takže skoro celé slovo zbývá najít.",
-  "rescueGuideFind": "hledání slova",
-  "rescueGuideSplit": "když se hodí ještě hodně slov, zahraj takové, které je odliší, i když nemůže být odpovědí.",
   "firstrunNumber12": "dvanáct"
 }

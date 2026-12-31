@@ -39,11 +39,5 @@
   "blitzLessonNothing": "res de nou en aquest, així que no hi ha temps. prova lletres que no hagis fet servir.",
   "blitzLessonSolved": "resolta: {n} segons més. la paraula següent comença amb l’última lletra de {word}.",
   "blitzLessonMissed": "sis intents, així que arriba la paraula següent, sense temps extra. comença amb l’última lletra de {word}.",
-  "blitzLessonDone": "això és el blitz: resol tantes paraules com puguis abans que s’acabi el temps.",
-  "blitzGuideTime": "el temps",
-  "blitzGuideNew": "un intent sense res de nou no suma res: no repeteixis una lletra grisa.",
-  "blitzGuideQuick": "un intent ràpid amb lletres noves val més que pensar molta estona.",
-  "blitzGuideEarly": "les primeres paraules sumen més temps.",
-  "blitzGuideChain": "la cadena",
-  "blitzGuideShares": "l’última paraula obre el tauler: fes servir els seus colors i comença amb la seva última lletra."
+  "blitzLessonDone": "això és el blitz: resol tantes paraules com puguis abans que s’acabi el temps."
 }

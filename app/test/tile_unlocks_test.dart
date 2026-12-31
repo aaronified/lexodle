@@ -89,17 +89,13 @@ void main() {
     }
   });
 
-  test('the 63 learn achievements of the removed drills are retired', () {
-    // (and the lengths learnt, retired before)
-    expect(retiredAchievements.length, 64);
+  test('the learn achievements of the removed lessons are retired', () {
+    // 63 with the drills, 12 of the mastermind, and the lengths learnt
+    expect(retiredAchievements.length, 76);
     for (final id in retiredAchievements) {
       expect(achievementById(id), isNull, reason: id);
     }
-    for (final id in [
-      'learn_words',
-      'learn_words_blind',
-      'learn_sequence_best_mastermind',
-    ]) {
+    for (final id in ['learn_words', 'learn_words_blind']) {
       expect(achievementById(id), isNotNull, reason: id);
     }
   });

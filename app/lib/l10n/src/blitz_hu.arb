@@ -39,11 +39,5 @@
   "blitzLessonNothing": "ebben semmi új, így nincs plusz idő. próbálj olyan betűket, amiket még nem használtál.",
   "blitzLessonSolved": "megfejtve: még {n} másodperc. a következő szó ennek az utolsó betűjével kezdődik: {word}.",
   "blitzLessonMissed": "hat tipp elfogyott, így jön a következő szó, plusz idő nélkül. ennek az utolsó betűjével kezdődik: {word}.",
-  "blitzLessonDone": "ez a villám: fejts meg minél több szót, mielőtt lejár az idő.",
-  "blitzGuideTime": "idő",
-  "blitzGuideNew": "az újat nem mutató tipp semmit sem ad: szürke betűt ne használj újra.",
-  "blitzGuideQuick": "egy gyors tipp új betűkkel jobb, mint a hosszú gondolkodás.",
-  "blitzGuideEarly": "az első szavak adják a legtöbb időt.",
-  "blitzGuideChain": "a lánc",
-  "blitzGuideShares": "az utolsó szó nyitja a táblát: használd a színeit, és kezdj az utolsó betűjével."
+  "blitzLessonDone": "ez a villám: fejts meg minél több szót, mielőtt lejár az idő."
 }

@@ -10,10 +10,5 @@
   "rescueWhyGuess": "parola data {n}",
   "rescueLessonStart": "queste 3 parole erano già date, e i tasti mostrano cosa dicono. ora indovina la parola.",
   "rescueLessonLater": "i tuoi tentativi si aggiungono a quello che dicono le parole date. usane quanti ne servono.",
-  "rescueGuideRead": "leggere le parole date",
-  "rescueGuideGrey": "comincia dai grigi: 3 parole possono escludere dieci lettere o più.",
-  "rescueGuideFew": "al massimo 3 lettere hanno un colore, quindi manca ancora quasi tutta la parola.",
-  "rescueGuideFind": "trovare la parola",
-  "rescueGuideSplit": "quando vanno bene ancora molte parole, giocane una che le distingua, anche se non può essere la risposta.",
   "firstrunNumber12": "dodici"
 }

@@ -27,67 +27,23 @@ in the colours that board showed for each of them; any row can be corrected by t
 
 ## Learn mode
 
-**Learn** is a tab (from game 4; until game 24 it holds only a how to play for each open mode, a short lesson of the rules and the screen; from the second guess, **got it** hides the tip shown and the lesson goes on). From game 24 the learn home holds a strategy
-guide for the mode, the how-to-play lesson, the opening and the styles lessons (for classic, blind and mastermind also how to master and guess the best, a quiz of four guesses), five drills
-(read the clue, practise a word, choose the best, closing, three words) and *my words*. Each drill
-shows how it has been going in the language you chose (a row of blocks for the skill of
-the last twelve, and the last result), and the home shows the days in a row you have learned something.
-Learn always works at one length, whatever free play is set to: 5 letters in every word mode, 8 tiles
-for the equations. The line under the mode slider says so for every mode, and keeps the same room
-whichever mode is chosen, so the slider stays where it is.
-The mode pills at the top of learn browse a mode for learn alone: the free play mode, the streak
-card, the playstyle and the solver stay on the mode you play. Learn starts on your free play mode,
-and goes back to it whenever you choose another free play mode. What
-you do there is kept on the phone, in backups, apart from the game history.
+**Learn** is a tab (from game 4; until game 24 it holds only a how to play for each open mode, a short lesson of the rules and the screen; from the second guess, **got it** hides the tip shown and the lesson goes on). From game 24 it shows, top to bottom:
 
-**Practise a word** shows you the answer and asks you to find the best
-guess at each step. Guess as usual; after each guess it gives the skill of the guess and the best
-guesses there were, and the words that still fit the clues are listed at the bottom (the 120 most
-common; tap one to use it). It uses the language and pool you set, at the length of learn, has no tries, is not
-scored and is not kept in the history. Solve the word and start another. In mastermind it shows no answer: the opponent replies as in the game, and each guess is judged by its split.
+- **how to play**: the same bar as free play on today. Turn it to a mode and press **learn** for that mode's lesson.
+- **the maths behind it**: one real position of your language, in four tabs.
+  - **bits**: the words a clue leaves; try the answers, and see what halving them is worth.
+  - **skill**: four guesses, how each splits the words left, its expected gain and its skill.
+  - **luck**: where the answer can be for each guess, and what that answer is worth.
+  - **risk**: the chance of gaining less, or more, than a guess's average.
+- **classic / blind / liar**: the pills switch the material below.
+  - classic: **how to master**, **the opening** and **guess the best**.
+  - blind: **how to master**, **what a count says**, **comparing guesses** and **pencil**.
+  - liar: **how to master** and **spot the lie**.
+- **solver**, opening on classic (from game 6).
 
-**Why a guess scored as it did.** Tap the line under a guess. It says how the guess split the
-words that fitted (the groups, the biggest group, the words expected to be left and the bits),
-how the best guess split them, and what the difference was: more groups, a smaller worst case, or
-that the best guess could itself have been the answer.
+Learn always works at one length, whatever free play is set to: 5 letters. It browses its own mode and leaves the free play mode as it is.
 
-**Hint.** Before you guess, the hint button gives the best guess in three steps: its first letter,
-then the word (tap it to use it), then why it is the best. Each press is one step.
-
-**How to master** (classic, blind and mastermind) is a game with a hidden word, with every number to hand. In blind, every coloured tile has an *i* that says why, and the red dots are exact (see [Blind auto-colouring](Blind-colouring)); a long press on a key explains it: how many of the words that fit have the letter in place, elsewhere, or not at all, and why the fill is a chance, not a count. A letter that is not certain never fills its key, so a likely word does not look like a sure one. A swipe left along a row clears its colours.
-
-**Undo** takes the last guess back, with the words that fitted before it, so you can try another.
-
-**Styles.** A playstyle is two habits: three in the opening (a gambler, a maximiser, an eliminator)
-and two at the end (a closer, a prober); see [History and playstyles](History-and-playstyles). Every
-guess learn mode grades says which habit it counts as and the numbers behind it (its risk, its rank
-among the guesses, the fresh letters, whether it fits the clues), by the same rule the playstyle
-uses, or why it counts as none; and what the best guess counts as. **The styles** lesson teaches
-the five: the rule, when each is the right guess to play, and a real example worked out for your
-language (an opening position for the three, an endgame for each of the two).
-
-**Luck** cannot be taught: you pick the guess, never the answer. Learn mode explains it instead. Each
-graded guess says what its luck was and that it was the answer's doing, and the styles lesson shows
-one guess by where the answer is: a big group leaves many words (unlucky), a small one few (lucky),
-and weighted by their chances the luck over all answers is exactly 0.
-
-**Choose the best** shows a position, the guesses made so far with their colours and how many
-words still fit, and four words. Pick the one that tells the words that fit apart best. It says
-whether you were right (nothing offered did better), the skill of every option, and why, in the
-same words as learn mode. **Show the groups** lays out every option step by step: the colours each
-group of words would show, how many words are in it, the chance the answer is there, the bits that
-gains, and what it adds to the words left on average (the sum is the number shown), with the group
-the answer was in marked. A round is ten positions, with how many you got right and the average
-skill at the end. The positions come from a random word of your language that one or two
-common guesses have been played against. Words already played, or that tell nothing, are not
-offered. It is not scored and not kept in the history.
-
-**Closing** is the endgame: three to ten words fit and two or three tries are left. Four guesses are
-offered and the right one is the guess most likely to win in time. Each is graded by the exact
-chance, worked out over what could follow, so a word that cannot be the answer but splits the rest
-(so that the next guess is nearly sure) can beat a word that fits. It says for each: whether it can
-be right now, how it splits the rest, and the chance it wins within the tries. In mastermind, which has no fixed word and no tries, closing asks which guess splits the last words best instead, with no win chances. Ten positions make a
-round.
+**How to master** (classic and blind) is a game with a hidden word, with every number to hand. In blind, every coloured tile has an *i* that says why, and the red dots are exact (see [Blind auto-colouring](Blind-colouring)); a long press on a key explains it: how many of the words that fit have the letter in place, elsewhere, or not at all, and why the fill is a chance, not a count. A letter that is not certain never fills its key, so a likely word does not look like a sure one. A swipe left along a row clears its colours. **Undo** takes the last guess back, with the words that fitted before it, so you can try another. In liar, how to master is the guide to reading lies.
 
 **The opening** is a lesson, not a quiz: the best first guess for your language, how it
 splits the words, and the first guesses nearly as good (tap one to compare). Below it, the five
@@ -95,24 +51,14 @@ likeliest replies to the first guess, with how much of the words each covers; fo
 are left after it, and the best third guess after that. Tap an outcome for the other good second guesses and the words that fit it, or any other colours you set or draw by chance. The
 second guesses are worked out one outcome at a time, so the list fills in.
 
-**Three words** asks for three words to play first, whatever the answer. The better the colours of
-the three tell the words apart together, the surer the fourth or fifth guess. Each set is scored on
-every word of the list: the bits after each word, the groups the answers fall into, the words left
-on average, and the chance of winning by the fourth guess (the best word of each group) and by the
-fifth (the best word, then the best of what its colours leave; a lower bound for very large
-groups). Skill is its bits against the best sequence the app found: a search that takes the best
-opening guesses and adds, one at a time, the word that tells the most, so there may be a better set.
-The three need not start with the best opener, and the order does not change what they tell.
+**Guess the best** shows a position and four guesses: which splits the words left best, or got the
+luckiest reply. The keys 1 to 4 choose, and enter goes on. Ten answers make a round.
 
-**Read the clue** shows a guess with its clues (the counts, in blind) and four words; pick the one
-that fits every clue. A wrong pick shows the colours it would have given. Ten to a round. In
-choose the best, closing and read the clue the keys 1 to 4 choose, and enter goes on.
+**Spot the lie** shows a few rows of a game of liar against a hidden word, one tile of each lying.
+Tap the lie of every row. Boards are made so that only one set of lies fits the words the game
+accepts, so each can be reasoned out. They start at 3 rows and grow to 6 as you solve them. It
+is not scored.
 
-Every learn page works in every mode, on the words of the mode in view (the equations, the places,
-or the words of the language), and its address names the mode (`#/equations/learn/free`). A learn page keeps its game when a popup opens over it.
-
-**Achievements.** Learning earns [achievements](Achievements): words practised well, flawless
-words, rounds and perfect rounds of the drills and of read the clue, sets of three words, words found with no hint, learning in several languages, a streak of days, and a full
-lesson (practice, choose the best, three words and closing in one day). Each mode counts its own. A word typed straight in, with the answer in front of you, does not count; what counts
-is the quality of the guesses. They show at the end of a word or a round, and are kept once for
-you, not per language.
+**Achievements.** Classic and blind learning earns [achievements](Achievements): words solved well in
+how to master, flawless words, words solved without looking at the words or the best guess, and (classic) rounds of guess the best.
+They are kept once for you, not per language.

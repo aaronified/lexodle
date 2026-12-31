@@ -1,138 +1,154 @@
 import 'package:flutter/material.dart';
 
-import 'motion.dart';
-
 import 'app_log.dart';
 import 'first_run/mode_lesson_page.dart';
+import 'l10n/tr.dart';
 import 'ladder.dart';
-import 'learn_log.dart';
-import 'mode_filter.dart';
-import 'mode_wheel.dart' show modeIconName;
-import 'modes.dart';
-import 'main.dart';
-import 'routes.dart';
-import 'store.dart' show AppState;
 import 'language_picker.dart';
+import 'main.dart';
+import 'mode_wheel.dart' show modeIconName;
+import 'motion.dart';
+import 'modes.dart';
+import 'routes.dart';
+import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'words.dart';
-import 'l10n/tr.dart';
-import 'learn_text.dart' show thingKey;
 
-/// What the learn tab has for a mode, in the order it lists them. The tab and
-/// the about page both build from [learnItemsOf], so neither lists what the
-/// other does not have.
+/// What the learn tab has, as the tab and the about page name it (both build
+/// from [learnItemsOf], so neither lists what the other does not have).
 enum LearnItem {
   howToPlay,
   master,
-  guide,
   opening,
   guessBest,
-  styles,
-  clue,
-  practise,
-  choose,
-  closing,
-  sequence,
+  counts,
+  comparing,
+  pencil,
+  spot,
+  maths,
   solver;
 
   /// Its name in the learn tab, for [mode].
   String title(GameMode mode) => switch (this) {
     howToPlay => tr.learnHowToPlay(mode.label),
-    master || guide => tr.learnHowToMaster(mode.label),
+    master => tr.learnHowToMaster(mode.label),
     opening => tr.learnOpeningTitle,
     guessBest => tr.learnGuessBest,
-    styles => tr.learnStylesTitle,
-    clue => tr.learnClueTitle,
-    practise => tr.learnPractise(thingKey(mode)),
-    choose => tr.learnChooseTitle,
-    closing => tr.learnClosingTitle,
-    sequence => tr.learnThree(thingKey(mode)),
+    counts => tr.learnGuideCounts,
+    comparing => tr.learnGuideComparing,
+    pencil => tr.learnGuidePencil,
+    spot => tr.learnSpotTitle,
+    maths => tr.learnMathsTitle,
     solver => tr.learnSolver,
+  };
+
+  /// What it is, the line under its name.
+  String about(GameMode mode) => switch (this) {
+    howToPlay => tr.learnHowToPlaySub,
+    master => mode == GameMode.liar ? tr.learnGuideAbout : tr.learnMasterAbout,
+    opening => tr.learnOpeningAboutFour,
+    guessBest => tr.learnGuessBestAbout,
+    counts => tr.learnGuideBothCounts,
+    comparing => tr.learnGuideChangeOne,
+    pencil => tr.learnGuidePencilWorked,
+    spot => tr.learnSpotAbout,
+    maths => tr.helpMathsLine,
+    solver => tr.learnSolverAbout,
   };
 
   /// Its icon in the learn tab, a Tabler name.
   String icon(GameMode mode) => switch (this) {
     howToPlay => modeIconName(mode),
-    master || guide => 'school',
+    master => 'school',
     opening => 'bolt',
     guessBest => 'bulb',
-    styles => 'sparkles',
-    clue => 'zoom-question',
-    practise => 'dice-5',
-    choose => 'scale',
-    closing => 'shield-check',
-    sequence => 'square-number-3',
+    counts => 'square-number-3',
+    comparing => 'scale',
+    pencil => 'feather',
+    spot => 'zoom-question',
+    maths => 'microscope',
     solver => 'calculator',
   };
 }
 
-/// The modes with a board of one word to find that learn teaches as four
-/// things: the opening, how to play, how to master and a quiz.
-bool _four(GameMode mode) => const {
-  GameMode.classic,
-  GameMode.blind,
-  GameMode.mastermind,
-}.contains(mode);
+/// The modes learn has material for, one pill each.
+const learnPills = [GameMode.classic, GameMode.blind, GameMode.liar];
 
-/// The lessons, drills and tools the learn tab has for [mode], in its order.
-List<LearnItem> learnItemsOf(GameMode mode) => [
-  LearnItem.howToPlay,
-  // the added modes have their lesson and their guide
-  if (mode.added)
-    LearnItem.guide
-  else if (_four(mode)) ...[
+/// The lessons and drills of [mode] under its pill; none for the other modes,
+/// which have only how to play.
+List<LearnItem> learnMaterialOf(GameMode mode) => switch (mode) {
+  GameMode.classic => const [
     LearnItem.master,
     LearnItem.opening,
     LearnItem.guessBest,
-  ] else ...[
-    LearnItem.guide,
-    LearnItem.opening,
-    LearnItem.styles,
-    LearnItem.clue,
-    LearnItem.practise,
-    LearnItem.choose,
-    LearnItem.closing,
-    LearnItem.sequence,
   ],
-  if (solverIn(mode)) LearnItem.solver,
+  GameMode.blind => const [
+    LearnItem.master,
+    LearnItem.counts,
+    LearnItem.comparing,
+    LearnItem.pencil,
+  ],
+  GameMode.liar => const [LearnItem.master, LearnItem.spot],
+  _ => const [],
+};
+
+/// Everything the learn tab has for [mode], in its order.
+List<LearnItem> learnItemsOf(GameMode mode) => [
+  LearnItem.howToPlay,
+  LearnItem.maths,
+  ...learnMaterialOf(mode),
+  LearnItem.solver,
 ];
 
-/// The start of learn mode: the things to do, in two labelled groups (start
-/// here, and train), each with how it has been going in the language chosen
-/// (at the one length learn works at, see [AppState.learnLength]), and the
-/// days in a row something was learned. Free practice shows you the answer;
-/// the two drills hide it. Before step 'learn' (game 24) it lists
-/// how to play each open mode, and the drills still to come.
-class LearnHomePage extends StatelessWidget {
+/// The learn tab. From step 'learn' (game 24): how to play any mode (a mode
+/// swiper and its button), the maths behind the numbers, the material of
+/// classic, blind or liar, and the solver. Before it: how to play each open
+/// mode, and the drills still to come.
+class LearnHomePage extends StatefulWidget {
   const LearnHomePage({super.key, required this.bank});
   final WordBank bank;
+
+  @override
+  State<LearnHomePage> createState() => _LearnHomePageState();
+}
+
+class _LearnHomePageState extends State<LearnHomePage> {
+  GameMode _pill = GameMode.classic;
+
+  List<GameMode> get _modes {
+    final loop = GameMode.loopFor(appState.lang);
+    final open = [
+      for (final m in openModes(appState.level))
+        if (loop.contains(m)) m,
+    ];
+    return open.isEmpty ? [GameMode.classic] : open;
+  }
+
+  /// Opens [route] with learn on [mode], as the lessons read it.
+  void _open(String route, GameMode mode, {Object? arguments}) {
+    try {
+      appState.setLearnMode(mode);
+      Navigator.pushNamed(context, route, arguments: arguments);
+    } catch (e) {
+      appLog.w('learn', 'could not open a lesson: ${e.runtimeType}');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) {
-        final c = Theme.of(context).colorScheme;
-        final mode = appState.learnMode;
-        final log = appState.learnLog;
-        final today = DateTime.now().toIso8601String().substring(0, 10);
-        final streak = log.streak(today);
         // before step 'learn' the page holds only how to play each open mode
         final full = appState.stepOpen('learn');
-        final four = _four(mode);
-        final modes = [
-          for (final m in openModes(appState.level))
-            if (GameMode.loopFor(appState.lang).contains(m)) m,
-        ];
+        final modes = _modes;
         return Scaffold(
           body: SafeArea(
             bottom: false,
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
-                // the language slider is the top bar; the mode slider comes
-                // first under it, then the line with the length learnt at
                 child: UnderTopBar(
                   bar: const TopBar(slider: LanguageBar(pill: true)),
                   child: ListView(
@@ -142,96 +158,9 @@ class LearnHomePage extends StatelessWidget {
                       pageMargin,
                       tabEndGap + MediaQuery.paddingOf(context).bottom,
                     ),
-                    children: [
-                      // before step 'learn': how to play each open mode,
-                      // then the drills still to come; no slider, no caption
-                      if (!full) ...[
-                        // the first thing under the top bar, as on every tab
-                        SectionLabel(tr.learnStartHere, top: 0),
-                        GroupedList(
-                          rows: [
-                            for (final m in modes)
-                              howToPlayRow(
-                                context,
-                                m,
-                                key: ValueKey(
-                                  'learn-card-how-to-play-${m.name}',
-                                ),
-                              ),
-                          ],
-                        ),
-                        SectionLabel(tr.learnTrain),
-                        GroupedList(
-                          rows: [
-                            _drillsAhead(context),
-                            if (appState.stepOpen('solver'))
-                              _solver(context, null),
-                          ],
-                        ),
-                      ],
-                      if (full) ...[
-                        if (modes.length > 1)
-                          ModeFilter(
-                            key: const ValueKey('learn-modes'),
-                            showAll: false,
-                            selected: mode,
-                            modes: modes,
-                            onSelect: (m) {
-                              if (m == null) return;
-                              try {
-                                appState.setLearnMode(m);
-                              } catch (e) {
-                                appLog.w(
-                                  'learn',
-                                  'could not switch mode: ${e.runtimeType}',
-                                );
-                              }
-                            },
-                          ),
-                        if (modes.length > 1) const SizedBox(height: 12),
-                        LearnCaptionSlot(
-                          key: const ValueKey('learn-caption'),
-                          modes: modes.isEmpty ? [mode] : modes,
-                          selected: mode,
-                        ),
-                        SectionLabel(tr.learnStartHere, first: true),
-                        GroupedList(
-                          rows: [
-                            howToPlayRow(
-                              context,
-                              mode,
-                              key: const ValueKey('learn-card-how-to-play'),
-                            ),
-                          ],
-                        ),
-                        SectionLabel(tr.learnTrain),
-                        GroupedList(
-                          rows: [
-                            for (final item in learnItemsOf(mode))
-                              // how to play is above; the solver is below, as
-                              // it is shown dimmed where it cannot help
-                              if (item != LearnItem.howToPlay &&
-                                  item != LearnItem.solver)
-                                _row(context, item, mode, four, log),
-                            if (appState.stepOpen('solver'))
-                              _solver(context, mode),
-                          ],
-                        ),
-                      ],
-                      if (full && streak > 0) ...[
-                        const SizedBox(height: 12),
-                        TonalCard(
-                          child: Text(
-                            tr.learnDaysInRow(streak),
-                            key: const ValueKey('learn-streak'),
-                            style: TextStyle(
-                              color: c.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                    children: full
+                        ? _full(context, modes)
+                        : _early(context, modes),
                   ),
                 ),
               ),
@@ -242,92 +171,193 @@ class LearnHomePage extends StatelessWidget {
     );
   }
 
-  /// The row of a lesson or a drill of [mode] ([four]: see [_four]).
-  GroupRow _row(
-    BuildContext context,
-    LearnItem item,
-    GameMode mode,
-    bool four,
-    LearnLog log,
-  ) {
-    GroupRow lesson(String about, String route, String key) => _lesson(
-      context,
-      title: item.title(mode),
-      about: about,
-      route: route,
-      key: key,
-      icon: item.icon(mode),
-    );
-    GroupRow drill(LearnKind kind, String about, String route) => _card(
-      context,
-      kind,
-      item.title(mode),
-      about,
-      route,
-      log,
-      item.icon(mode),
-    );
-    return switch (item) {
-      // the master page for the modes with a board of one word, else the
-      // strategy guide
-      LearnItem.master => lesson(
-        tr.learnMasterAbout,
-        Routes.learnMaster,
-        'learn-card-master',
+  /// The page before step 'learn': how to play each open mode, then the drills
+  /// still to come.
+  List<Widget> _early(BuildContext context, List<GameMode> modes) => [
+    SectionLabel(tr.learnStartHere, top: 0),
+    GroupedList(
+      rows: [
+        for (final m in modes)
+          howToPlayRow(
+            context,
+            m,
+            key: ValueKey('learn-card-how-to-play-${m.name}'),
+          ),
+      ],
+    ),
+    SectionLabel(tr.learnTrain),
+    GroupedList(
+      rows: [
+        _drillsAhead(context),
+        if (appState.stepOpen('solver')) _solver(context, null),
+      ],
+    ),
+  ];
+
+  List<Widget> _full(BuildContext context, List<GameMode> modes) {
+    final bar = appState.learnBarMode;
+    final shown = modes.contains(bar) ? bar : modes.first;
+    return [
+      _howToPlayBar(context, modes, shown),
+      const SizedBox(height: 16),
+      GroupedList(
+        rows: [
+          _row(
+            LearnItem.maths,
+            _pill,
+            'learn-card-maths',
+            () => _open(Routes.learnMaths, GameMode.classic),
+          ),
+        ],
       ),
-      LearnItem.guide => lesson(
-        tr.learnGuideAbout,
-        Routes.learnGuide,
-        'learn-card-guide',
+      const SizedBox(height: 24),
+      Wrap(
+        key: const ValueKey('learn-pills'),
+        spacing: 6,
+        children: [
+          for (final m in learnPills)
+            if (modes.contains(m)) _pillChip(context, m),
+        ],
       ),
-      LearnItem.opening => lesson(
-        four ? tr.learnOpeningAboutFour : tr.learnOpeningAbout,
-        Routes.learnOpening,
-        'learn-card-opening',
-      ),
-      LearnItem.guessBest => lesson(
-        tr.learnGuessBestAbout,
-        Routes.learnGuess,
-        'learn-card-guess',
-      ),
-      LearnItem.styles => lesson(
-        tr.learnStylesAbout,
-        Routes.learnStyles,
-        'learn-card-styles',
-      ),
-      LearnItem.clue => drill(
-        LearnKind.clue,
-        tr.learnClueAbout(thingKey(mode)),
-        Routes.learnClue,
-      ),
-      LearnItem.practise => drill(
-        LearnKind.free,
-        mode == GameMode.mastermind
-            ? tr.learnPractiseMastermind
-            : tr.learnPractiseAbout,
-        Routes.learnFree,
-      ),
-      LearnItem.choose => drill(
-        LearnKind.choose,
-        tr.learnChooseAbout(thingKey(mode)),
-        Routes.learnChoose,
-      ),
-      LearnItem.closing => drill(
-        LearnKind.closing,
-        mode == GameMode.mastermind
-            ? tr.learnClosingMastermind
-            : tr.learnClosingAbout(thingKey(mode)),
-        Routes.learnClosing,
-      ),
-      LearnItem.sequence => drill(
-        LearnKind.sequence,
-        tr.learnThreeAbout(thingKey(mode)),
-        Routes.learnSequence,
-      ),
-      // (built by the page itself)
-      LearnItem.howToPlay || LearnItem.solver => throw StateError(item.name),
-    };
+      const SizedBox(height: 4),
+      GroupedList(rows: _material(_pill)),
+      const SizedBox(height: 28),
+      if (appState.stepOpen('solver'))
+        GroupedList(rows: [_solver(context, GameMode.classic)]),
+    ];
   }
+
+  /// The Today tab's free play bar, for how to play: a mode swiper with arrows
+  /// and dots, and a button that opens the lesson of the mode it shows.
+  Widget _howToPlayBar(
+    BuildContext context,
+    List<GameMode> modes,
+    GameMode shown,
+  ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: ChoiceSlider<GameMode>(
+            id: 'learn-bar',
+            title: tr.helpHowToPlay,
+            caption: tr.helpHowToPlay,
+            float: false,
+            compact: true,
+            items: [
+              for (final m in modes)
+                ChoiceItem<GameMode>(
+                  value: m,
+                  label: m.label,
+                  icon: modeIconName(m),
+                ),
+            ],
+            selected: shown,
+            onChanged: (m) {
+              try {
+                appState.setLearnBarMode(m);
+              } catch (e) {
+                appLog.w('learn', 'could not switch mode: ${e.runtimeType}');
+              }
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          height: 48,
+          child: FilledButton(
+            key: const ValueKey('learn-play'),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              minimumSize: const Size(80, 48),
+            ),
+            onPressed: () => openLesson(context, shown),
+            child: Text(tr.homeSectionLearn),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// One of the pills that switch the material below them.
+  Widget _pillChip(BuildContext context, GameMode m) {
+    final c = Theme.of(context).colorScheme;
+    final on = m == _pill;
+    final ink = on ? c.onSecondaryContainer : c.onSurface;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: InkWell(
+        key: ValueKey('learn-pill-${m.name}'),
+        borderRadius: BorderRadius.circular(24),
+        onTap: () => setState(() => _pill = m),
+        // 48 to touch, 36 to see
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 36),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: on ? c.secondaryContainer : tonesOf(context).s1,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TablerIcon(modeIconName(m), size: 14, color: ink),
+                  const SizedBox(width: 6),
+                  Text(
+                    m.label,
+                    style: TextStyle(
+                      fontSize: captionSize,
+                      color: ink,
+                      fontWeight: on ? FontWeight.bold : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<GroupRow> _material(GameMode m) => [
+    for (final (i, item) in learnMaterialOf(m).indexed)
+      _row(
+        item,
+        m,
+        'learn-card-${item.name}',
+        () => switch (item) {
+          // liar's master is its strategy guide
+          LearnItem.master => _open(
+            m == GameMode.liar ? Routes.learnGuide : Routes.learnMaster,
+            m,
+          ),
+          LearnItem.opening => _open(Routes.learnOpening, m),
+          LearnItem.guessBest => _open(Routes.learnGuess, m),
+          LearnItem.spot => _open(Routes.learnSpot, m),
+          // blind's sections, each a page of its own (after master)
+          _ => _open(Routes.learnGuide, m, arguments: i - 1),
+        },
+      ),
+  ];
+
+  GroupRow _row(LearnItem item, GameMode mode, String key, VoidCallback tap) =>
+      GroupRow(
+        key: ValueKey(key),
+        leading: TonalTile(item.icon(mode)),
+        title: Text(item.title(mode)),
+        subtitle: Text(item.about(mode)),
+        // the drill is new: it says so until it is first opened
+        trailing: item == LearnItem.spot && !appState.spotSeen
+            ? Text(tr.learnNew, key: const ValueKey('learn-spot-new'))
+            : null,
+        onTap: tap,
+      );
 
   /// The drills before step 'learn': a dim row, no tap, with the games still
   /// to go.
@@ -344,21 +374,9 @@ class LearnHomePage extends StatelessWidget {
     );
   }
 
-  /// The solver, last in train. It has no answer for blind, the equations
-  /// and geography ([solverIn]): there it is dimmed with no tap, as the drills
-  /// still to come are, and says why. Before step 'learn' ([mode] null) no
-  /// mode is in view, so it is always there.
+  /// The solver, last on the page. From the full page it opens on classic; before
+  /// step 'learn' ([mode] null) on free play's mode.
   GroupRow _solver(BuildContext context, GameMode? mode) {
-    if (mode != null && !solverIn(mode)) {
-      Widget dim(Widget w) => Opacity(opacity: .55, child: w);
-      return GroupRow(
-        key: const ValueKey('learn-card-solver'),
-        leading: dim(const TonalTile('calculator')),
-        title: dim(Text(tr.learnSolver)),
-        subtitle: dim(Text(tr.learnSolverNot(mode.label))),
-        chevron: false,
-      );
-    }
     return GroupRow(
       key: const ValueKey('learn-card-solver'),
       leading: const TonalTile('calculator'),
@@ -366,7 +384,6 @@ class LearnHomePage extends StatelessWidget {
       subtitle: Text(tr.learnSolverAbout),
       onTap: () {
         try {
-          // on the mode learn shows; with none, on the free play mode
           Navigator.pushNamed(context, Routes.solver, arguments: mode);
         } catch (e) {
           appLog.w('learn', 'could not open the solver: ${e.runtimeType}');
@@ -374,194 +391,38 @@ class LearnHomePage extends StatelessWidget {
       },
     );
   }
+}
 
-  /// A lesson: something to read, so there is no progress to show.
-  GroupRow _lesson(
-    BuildContext context, {
-    required String title,
-    required String about,
-    required String route,
-    required String key,
-    required String icon,
-  }) {
-    return GroupRow(
-      key: ValueKey(key),
-      leading: TonalTile(icon),
-      title: Text(title),
-      subtitle: Text(about),
-      onTap: () => Navigator.pushNamed(context, route),
-    );
-  }
-
-  /// One activity: its name, what it is, and how it has been going (or 'new')
-  /// at the trailing edge, with a tap to start.
-  GroupRow _card(
-    BuildContext context,
-    LearnKind kind,
-    String title,
-    String about,
-    String route,
-    LearnLog log,
-    String icon,
-  ) {
-    final c = Theme.of(context).colorScheme;
-    final mine = log.where(
-      kind: kind,
-      language: bank.language.code,
-      length: appState.learnLength,
-      mode: appState.learnMode,
-    );
-    final trend = log.recentSkill(
-      12,
-      kind: kind,
-      language: bank.language.code,
-      length: appState.learnLength,
-      mode: appState.learnMode,
-    );
-    final String progress;
-    if (mine.isEmpty) {
-      progress = tr.learnNew;
-    } else {
-      final last = mine.last;
-      final what = switch (kind) {
-        LearnKind.free => tr.learnLastFree(
-          thingKey(appState.learnMode),
-          last.right,
-          last.questions,
-        ),
-        LearnKind.sequence => tr.learnLastSet,
-        _ => tr.learnLastRound(last.right, last.questions),
-      };
-      progress = tr.learnProgress(what, last.avgSkill.round());
-    }
-    return GroupRow(
-      key: ValueKey('learn-card-${kind.name}'),
-      leading: TonalTile(icon),
-      title: Text(title),
-      subtitle: Text(about),
-      trailing: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 120),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (trend.isNotEmpty)
-              Text(
-                sparkline(trend),
-                key: ValueKey('learn-trend-${kind.name}'),
-                style: TextStyle(color: c.primary, letterSpacing: 1),
-              ),
-            Text(
-              progress,
-              key: ValueKey('learn-progress-${kind.name}'),
-              textAlign: TextAlign.end,
-            ),
-          ],
+/// Opens the lesson of [mode]: its rules and its screen, as a short game.
+void openLesson(BuildContext context, GameMode mode) {
+  try {
+    Navigator.of(context).push(
+      AppPageRoute<void>(
+        builder: (ctx) => ModeLessonPage(
+          mode: mode,
+          onDone: () {
+            try {
+              Navigator.of(ctx).pop();
+            } catch (e) {
+              appLog.w('learn', 'could not leave the lesson: ${e.runtimeType}');
+            }
+          },
         ),
       ),
-      onTap: () => Navigator.pushNamed(context, route),
     );
+  } catch (e) {
+    appLog.w('learn', 'could not open the lesson: ${e.runtimeType}');
   }
 }
 
-/// Whether the learn tab offers the solver for [mode]: not for blind, the
-/// equations or geography, as the game modes popup did before it moved here.
-bool solverIn(GameMode mode) =>
-    !mode.added &&
-    mode != GameMode.blind &&
-    mode != GameMode.equations &&
-    mode != GameMode.themed;
-
-/// The row that opens the lesson of [mode]: its rules and its screen, as a
-/// short game. In learn, and at the end of you before the learn tab shows.
+/// The row that opens the lesson of [mode]. In learn before step 'learn', and
+/// at the end of you before the learn tab shows.
 GroupRow howToPlayRow(BuildContext context, GameMode mode, {Key? key}) {
   return GroupRow(
     key: key,
     leading: TonalTile(modeIconName(mode)),
     title: Text(tr.learnHowToPlay(mode.label)),
     subtitle: Text(tr.learnHowToPlaySub),
-    onTap: () {
-      try {
-        Navigator.of(context).push(
-          AppPageRoute<void>(
-            builder: (ctx) => ModeLessonPage(
-              mode: mode,
-              onDone: () {
-                try {
-                  Navigator.of(ctx).pop();
-                } catch (e) {
-                  appLog.w(
-                    'learn',
-                    'could not leave the lesson: ${e.runtimeType}',
-                  );
-                }
-              },
-            ),
-          ),
-        );
-      } catch (e) {
-        appLog.w('learn', 'could not open the lesson: ${e.runtimeType}');
-      }
-    },
+    onTap: () => openLesson(context, mode),
   );
-}
-
-/// The line under the learn tab's mode slider: what learn trains, and the one
-/// length it works at (5 letters, or 8 tiles for the equations, #261). It
-/// keeps the room of its tallest version among [modes], so the slider and the
-/// rows under it stay put when the mode changes.
-class LearnCaptionSlot extends StatelessWidget {
-  const LearnCaptionSlot({
-    super.key,
-    required this.modes,
-    required this.selected,
-  });
-
-  /// The modes the slider offers: each one's line is laid out, not shown.
-  final List<GameMode> modes;
-  final GameMode selected;
-
-  /// The line for [m].
-  static String textOf(GameMode m) {
-    final n = AppState.learnLengthOf(m);
-    return m == GameMode.equations
-        ? tr.learnCaptionTiles(n)
-        : tr.learnCaptionLetters(thingKey(m), n);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final all = [...modes, if (!modes.contains(selected)) selected];
-    // the caption's own style, on the text style around it, as Text lays it
-    final base = DefaultTextStyle.of(context);
-    final style = base.style.merge(
-      const TextStyle(fontSize: captionSize, letterSpacing: 2),
-    );
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        // the room of the tallest line, laid out at this width and not shown
-        var tallest = 0.0;
-        for (final m in all) {
-          final p = TextPainter(
-            text: TextSpan(text: textOf(m), style: style),
-            textDirection: direction,
-            textScaler: scaler,
-            textHeightBehavior: base.textHeightBehavior,
-          )..layout(maxWidth: box.maxWidth);
-          if (p.height > tallest) tallest = p.height;
-          p.dispose();
-        }
-        return ConstrainedBox(
-          constraints: BoxConstraints(minHeight: tallest),
-          child: Align(
-            alignment: Alignment.topLeft,
-            heightFactor: 1,
-            child: Caption(textOf(selected)),
-          ),
-        );
-      },
-    );
-  }
 }

@@ -312,28 +312,6 @@ class HelpCrop extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     const g = Mark.correct, y = Mark.present, a = Mark.absent;
     switch (kind) {
-      case 'opening':
-        return _frame(context, [
-          _word('crane', [a, y, g, a, y]),
-          const SizedBox(width: 12),
-          _label(context, tr.helpCropNewLetters),
-          const SizedBox(width: 12),
-          _word('eerie', [a, a, a, a, a]),
-          const SizedBox(width: 12),
-          _label(context, tr.helpCropRepeats),
-        ]);
-      case 'groups':
-        return _frame(context, [
-          _word('batch'),
-          _label(context, '  '),
-          _word('catch'),
-          _label(context, '  '),
-          _word('match'),
-          _label(context, '  '),
-          _word('patch'),
-          const SizedBox(width: 12),
-          _label(context, tr.helpCropGroups),
-        ]);
       case 'compare':
         return _frame(context, [
           _word('crane'),
@@ -341,12 +319,6 @@ class HelpCrop extends StatelessWidget {
           const SizedBox(width: 14),
           _word('crate'),
           _row([_tile('1', mark: g), _tile('1', mark: y)]),
-        ]);
-      case 'signs':
-        return _frame(context, [
-          _word('4+5×7', [g, y, a, a, a]),
-          const SizedBox(width: 12),
-          _label(context, tr.helpCropSigns),
         ]);
       case 'colours':
         return Column(

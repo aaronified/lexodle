@@ -39,11 +39,5 @@
   "blitzLessonNothing": "intet nyt i det gæt, så ingen tid. prøv bogstaver, du ikke har brugt.",
   "blitzLessonSolved": "løst: {n} sekunder mere. det næste ord starter med det sidste bogstav i {word}.",
   "blitzLessonMissed": "seks gæt, så det næste ord kommer, uden ekstra tid. det starter med det sidste bogstav i {word}.",
-  "blitzLessonDone": "det er blitz: løs så mange ord, du kan, før tiden er gået.",
-  "blitzGuideTime": "tid",
-  "blitzGuideNew": "et gæt uden noget nyt giver ingenting: brug ikke et gråt bogstav igen.",
-  "blitzGuideQuick": "et hurtigt gæt med nye bogstaver slår lang tids tænkning.",
-  "blitzGuideEarly": "de første ord giver mest tid.",
-  "blitzGuideChain": "kæden",
-  "blitzGuideShares": "det sidste ord åbner brættet: brug dets farver, og start med dets sidste bogstav."
+  "blitzLessonDone": "det er blitz: løs så mange ord, du kan, før tiden er gået."
 }

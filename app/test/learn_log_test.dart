@@ -87,39 +87,4 @@ void main() {
     expect(log.where(language: 'fr'), hasLength(3));
     expect(log.where(language: 'fr', length: 5), hasLength(2));
   });
-
-  test('the trend is the last few skills, oldest first', () {
-    final log = LearnLog([
-      for (var i = 1; i <= 6; i++) event(skill: i * 10),
-      event(language: 'de', skill: 99),
-    ]);
-    expect(log.recentSkill(4, language: 'fr'), [30, 40, 50, 60]);
-    expect(log.recentSkill(10, language: 'fr'), hasLength(6));
-    expect(log.recentSkill(3), [50, 60, 99]);
-  });
-
-  test('the streak counts days in a row, and survives a day not yet done', () {
-    final log = LearnLog([
-      event(date: '2026-10-28'),
-      event(date: '2026-10-30'),
-      event(date: '2026-10-31'),
-      event(date: '2026-10-31'),
-    ]);
-    expect(log.streak('2026-10-31'), 2);
-    // nothing yet today: yesterday's run still stands
-    expect(log.streak('2026-11-01'), 2);
-    // a missed day ends it
-    expect(log.streak('2026-11-02'), 0);
-    expect(LearnLog().streak('2026-11-01'), 0);
-    // across a month end
-    final m = LearnLog([event(date: '2026-10-31'), event(date: '2026-11-01')]);
-    expect(m.streak('2026-11-01'), 2);
-  });
-
-  test('the sparkline has one block per number, low to high', () {
-    expect(sparkline(const []), '');
-    expect(sparkline(const [0, 100]), '▁█');
-    expect(sparkline(const [50]), '▅');
-    expect(sparkline(const [-5, 300]), '▁█');
-  });
 }

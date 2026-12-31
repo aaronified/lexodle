@@ -10,10 +10,5 @@
   "rescueWhyGuess": "vorgegebenes wort {n}",
   "rescueLessonStart": "diese 3 wörter waren vorgegeben, und die tasten zeigen, was sie sagen. jetzt errate das wort.",
   "rescueLessonLater": "deine versuche ergänzen, was die vorgegebenen wörter sagen. nimm so viele, wie du brauchst.",
-  "rescueGuideRead": "die vorgegebenen wörter lesen",
-  "rescueGuideGrey": "fang mit den grauen an: 3 wörter können zehn buchstaben oder mehr ausschließen.",
-  "rescueGuideFew": "höchstens 3 buchstaben haben eine farbe, also fehlt noch fast das ganze wort.",
-  "rescueGuideFind": "das wort finden",
-  "rescueGuideSplit": "wenn noch viele wörter passen, spiel eins, das sie unterscheidet, auch wenn es nicht die lösung sein kann.",
   "firstrunNumber12": "zwölf"
 }

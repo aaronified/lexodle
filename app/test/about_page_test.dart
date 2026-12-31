@@ -100,33 +100,35 @@ void main() {
   test('no mode is offered a lesson it does not have', () {
     for (final m in GameMode.values) {
       final items = learnItemsOf(m);
-      final four = const {
-        GameMode.classic,
-        GameMode.blind,
-        GameMode.mastermind,
-      }.contains(m);
-      expect(items.contains(LearnItem.guessBest), four, reason: m.name);
-      // (duo, liar and blitz have their guide and their lesson alone)
-      expect(items.contains(LearnItem.clue), !four && !m.added, reason: m.name);
-      expect(items.contains(LearnItem.solver), solverIn(m), reason: m.name);
+      expect(
+        items.contains(LearnItem.guessBest),
+        m == GameMode.classic,
+        reason: m.name,
+      );
+      expect(
+        items.contains(LearnItem.spot),
+        m == GameMode.liar,
+        reason: m.name,
+      );
+      expect(
+        items.contains(LearnItem.master),
+        learnPills.contains(m),
+        reason: m.name,
+      );
     }
   });
 
-  testWidgets('every lesson of the list is on the learn tab of its mode', (
-    tester,
-  ) async {
+  testWidgets('every lesson of the list is on the learn tab', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    for (final m in GameMode.loopFor('en')) {
-      appState.setLearnMode(m);
-      await tester.pumpWidget(
-        MaterialApp(
-          key: UniqueKey(),
-          home: LearnHomePage(bank: bank),
-        ),
-      );
+    await tester.pumpWidget(MaterialApp(home: LearnHomePage(bank: bank)));
+    await tester.pumpAndSettle();
+    for (final m in learnPills) {
+      await tester.tap(find.byKey(ValueKey('learn-pill-${m.name}')));
       await tester.pumpAndSettle();
+      // how to play is the bar's button, not a row
       for (final item in learnItemsOf(m)) {
+        if (item == LearnItem.howToPlay) continue;
         expect(
           find.text(item.title(m)),
           findsOneWidget,
@@ -134,7 +136,6 @@ void main() {
         );
       }
     }
-    appState.setLearnMode(GameMode.classic);
   });
 
   testWidgets('before the learn tab opens it says when, with no link', (

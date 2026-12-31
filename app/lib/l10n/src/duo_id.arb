@@ -11,10 +11,5 @@
   "duoLessonKeys": "tiap tombol terbagi: paruh kiri papan 1, paruh kanan papan 2.",
   "duoLessonLater": "pecahkan satu papan dan ia terkunci.",
   "duoLessonLocked": "papan itu terkunci. tebakanmu sekarang masuk ke papan yang lain.",
-  "duoLessonDone": "keduanya terpecahkan. itulah duo.",
-  "duoGuideBoth": "satu tebakan, dua papan",
-  "duoGuideFirst": "pakai tebakan pertama untuk huruf yang baru bagi kedua papan.",
-  "duoGuideKeys": "tombol yang abu-abu di satu paruh masih bisa benar di paruh lainnya.",
-  "duoGuideClear": "pecahkan papan yang lebih jelas dulu: hurufnya bisa membantu papan lain.",
-  "duoGuideTries": "kamu punya satu tebakan lebih banyak daripada klasik: mengulang akan menyia-nyiakannya."
+  "duoLessonDone": "keduanya terpecahkan. itulah duo."
 }

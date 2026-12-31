@@ -11,10 +11,5 @@
   "duoLessonKeys": "varje tangent är delad: vänstra halvan är bräde 1, högra halvan bräde 2.",
   "duoLessonLater": "lös ett bräde så låses det.",
   "duoLessonLocked": "det brädet är låst. dina gissningar går nu till det andra.",
-  "duoLessonDone": "båda lösta. det är duo.",
-  "duoGuideBoth": "en gissning, två bräden",
-  "duoGuideFirst": "lägg de första gissningarna på bokstäver som är nya för båda brädena.",
-  "duoGuideKeys": "en tangent som är grå på ena halvan kan ändå vara rätt på den andra.",
-  "duoGuideClear": "lös det klarare brädet först: dess bokstäver kan hjälpa det andra.",
-  "duoGuideTries": "du har ett försök mer än i klassisk: en upprepning slösar bort det."
+  "duoLessonDone": "båda lösta. det är duo."
 }
