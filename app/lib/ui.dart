@@ -1095,9 +1095,8 @@ class MarkTile extends StatelessWidget {
   Widget _tile(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
-    // a squished strip is always the flat one
     final look = this.look ?? tileLook;
-    final styled = !look.bare && squished != true;
+    final styled = !look.bare;
     Color? fill;
     Color fg = c.onSurface;
     Color? border = ch.isEmpty ? tones.line : tones.faint;
@@ -1195,7 +1194,25 @@ class MarkTile extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                if (styled)
+                if (styled && squished == true) ...[
+                  Positioned.fill(
+                    child: StyledStrip(
+                      look: look,
+                      mark: mark,
+                      letter: ch,
+                      size: size,
+                      seed: seed,
+                      hinted: hint != null && hint != HintKind.grey,
+                    ),
+                  ),
+                  lift == 0
+                      ? letter
+                      : Transform.translate(
+                          offset: Offset(0, -lift),
+                          child: letter,
+                        ),
+                  ?sign,
+                ] else if (styled)
                   StyledTile(
                     look: look,
                     mark: mark,
