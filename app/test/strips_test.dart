@@ -9,6 +9,7 @@ import 'package:lexodle/main.dart';
 import 'package:lexodle/tiles/ids.dart';
 import 'package:lexodle/tiles/look.dart';
 import 'package:lexodle/tiles/registry.dart';
+import 'package:lexodle/tiles/still.dart';
 import 'package:lexodle/tiles/strips.dart';
 import 'package:lexodle/tiles/style.dart';
 import 'package:lexodle/tiles/textures.dart';
@@ -151,13 +152,13 @@ void main() {
 
     StripPainter painter() =>
         tester
-                .widget<CustomPaint>(
+                .widget<StillBox>(
                   find.descendant(
                     of: find.byType(StyledStrip),
-                    matching: find.byType(CustomPaint),
+                    matching: find.byType(StillBox),
                   ),
                 )
-                .painter!
+                .painter
             as StripPainter;
 
     for (final look in looks.values) {
@@ -172,10 +173,10 @@ void main() {
     await tester.runAsync(() => TileImages.instance.settled);
     await show(looks['diya']!);
     await show(looks['heart']!);
-    final kept = StripPainter.kept;
+    final kept = StillTiles.instance.length;
     await show(looks['diya']!);
     await show(looks['heart']!);
-    expect(StripPainter.kept, kept);
+    expect(StillTiles.instance.length, kept);
     // the colour vision mark has the left end to itself
     await show(looks['diya']!, vision: ColourVision.deuteranopia);
     await tester.pumpAndSettle();

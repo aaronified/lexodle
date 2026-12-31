@@ -11,6 +11,7 @@ import 'package:lexodle/precomputed.dart';
 import 'package:lexodle/screen_awake.dart';
 import 'package:lexodle/sounds.dart';
 import 'package:lexodle/store.dart';
+import 'package:lexodle/tiles/still.dart';
 import 'package:lexodle/wiktionary.dart';
 
 /// Runs before every test file. The game screens look their answers up and
@@ -38,6 +39,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   Sounds.enabled = false;
   // the boards' flips are over at once, unless a test turns them on
   Flips.instant = true;
+  // a finished tile stays a picture of its strokes: an image comes in real time
+  StillTiles.images = false;
   // a player who never chose gets the new look; the tests drive the old home
   // unless one turns the new look on itself
   AppState.newUiDefault = false;
