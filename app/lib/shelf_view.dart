@@ -163,14 +163,17 @@ class _ShelfSliverState extends State<ShelfSliver> {
       96.0 + (word.codeUnitAt(word.length > 1 ? 1 : 0) * 7) % 22,
       lineWidth(context, word, _letters) + 2.0 * word.length + 34,
     );
+    void toggle() => setState(() => _open = on ? null : key);
     return Semantics(
       button: true,
       selected: on,
       label: word,
       excludeSemantics: true,
+      // the semantics of the detector are left out, its tap among them
+      onTap: toggle,
       child: GestureDetector(
         key: ValueKey('shelf-spine-$key'),
-        onTap: () => setState(() => _open = on ? null : key),
+        onTap: toggle,
         child: Transform.translate(
           offset: Offset(0, on ? -6 : 0),
           child: Container(
