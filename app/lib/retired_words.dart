@@ -54,7 +54,9 @@ bool ownLettersOnly() => dailyDate().compareTo(dailyRetireFromAccented) >= 0;
 /// slur, vulgar or sexual word (see [swearWords]): no guess, no answer, no word
 /// still possible. It is the day the change ships and not the one after, at the
 /// owner's word: they went with immediate effect. The days before keep the
-/// pools they had, so their reviews and replays do not change.
+/// pools they had, so their reviews and replays do not change. The forms found
+/// later that day (crappy, schlongs) have the same dates: no release had the
+/// first ones yet, and the daily of 1 January had not begun.
 const swearsOutFrom = '2026-12-31';
 
 /// The first daily that never has one of them as its answer: a word that would

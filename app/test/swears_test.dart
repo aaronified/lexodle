@@ -44,6 +44,55 @@ void main() {
     }
   });
 
+  // the forms the first pass let through (30 December 2026): a doubled letter
+  // (crap, crappy), a plural (schlong, schlongs), a compound (seks, seksshop),
+  // a verb form, and every Polish word with an ł, which no root matched
+  test('the plurals, verb forms and compounds are out too', () async {
+    const forms = {
+      'en':
+          'crappy crapola schlongs chodes tittie sexyness rapee rapers pisstake'
+          ' clitoral rectal donger panties fetish topless busty fcuk fecking'
+          ' cockup bigass libtard',
+      'es': 'joputa capullos huevear zorrón pinches',
+      'pt': 'broxou enrabar saporra',
+      'fr': 'conard chieront étrons coïts',
+      'de': 'verkackt inzest pädophil nuttige vögelst',
+      'it': 'pornazzo spompina vaffa',
+      'nl': 'seksshop kontgat gelul verdomde sloerie pispot',
+      'sv': 'bögjävel gruppsex slampig subbar pissöl',
+      'da': 'spasser pædofile gokke',
+      'nb': 'drittvær horebukk sugejobb kukken',
+      'pl': 'srał szczał gwałt pieprzył ruchał zesrałem dupków cwel',
+      'cs': 'úchyl nasrat dildem oplzlý',
+      'hu': 'leszarja szopni perverz',
+      'tr': 'yavşak sakso',
+      'id': 'seksi',
+      'ca': 'punyeta',
+      'ru': 'отсос',
+      'uk': 'збочений',
+    };
+    for (final e in forms.entries) {
+      final bank = await load(e.key);
+      for (final w in e.value.split(' ')) {
+        expect(isSwear(e.key, w), isTrue, reason: '${e.key} $w');
+        expect(bank.valid, isNot(contains(w)), reason: '${e.key} $w');
+        // (a word of the list, so it was in play before)
+        expect(bank.had(w), isTrue, reason: '${e.key} $w');
+      }
+    }
+  });
+
+  // what the owner said to keep, with the forms (31 December 2026)
+  test('nazi, nude, slag, muff and knob stay', () async {
+    final bank = await load('en');
+    for (final w
+        in 'nazi neonazi nude nudes nudity slag slags slagged knob knobs muff'
+            .split(' ')) {
+      expect(isSwear('en', w), isFalse, reason: w);
+      if (bank.had(w)) expect(bank.valid, contains(w));
+    }
+  });
+
   // what no word of a list may hold, so that a form nobody wrote down (a
   // plural, a verb form, a compound) cannot come in with a new list
   const roots = {
@@ -97,16 +146,17 @@ void main() {
     const good = {
       'en':
           'butt nude scrap cocktail peacock therapist grape shitake assess'
-          ' analyst dickens hello breast lesbian cockpit sextet pushy',
+          ' analyst dickens hello breast lesbian cockpit sextet pushy'
+          ' crape crappie direct pickle spice cocky',
       'es': 'pollo pecho computar conejo años polvo',
       'pt': 'comer veados cágado galinha coco',
       'fr': 'chatte baiser retard douche queue champ',
       'de': 'vögel schwanz marsch thüren',
       'it': 'scopo penisola cazzuola pesce inculca',
-      'nl': 'discreet kreet hoera huren piste',
+      'nl': 'discreet kreet hoera huren piste drukken seksisme',
       'sv': 'hård fart slut höra sporre sextio',
       'nb': 'fart sofaen spikker rasse',
-      'pl': 'odporna zaszczyt suknia ciotka',
+      'pl': 'odporna zaszczyt suknia ciotka łódzki szczęka pieprz młodzik',
       'cs': 'knihovna duchovno smrdět výchovný',
       'hu': 'kolbász szarvas falusi',
       'tr': 'götürmek sıçan seksen boks',
@@ -124,6 +174,8 @@ void main() {
     }
   });
 
+  // it also stops at a word in play that looks like a form of one that is out and
+  // that nobody has looked at (tools/swears_looked_at.txt)
   test('the generated list is what tools/swears.py writes', () {
     final r = Process.runSync('python3', ['tools/swears.py', '--check']);
     expect(r.exitCode, 0, reason: '${r.stderr}');
