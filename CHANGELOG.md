@@ -7,6 +7,13 @@ it to the version.
 
 ## Unreleased
 
+- in blitz, each word starts with the last letter of the one before
+  The last word also opens the board as its first row, coloured as a guess would be, and you
+  have five guesses after it (six at the first word of a run). It adds no time and is no guess
+  of yours. A solved word now adds 18 seconds, down to 4 (it was 25, down to 5), as a word takes
+  fewer guesses to find. Free play has it at once, the daily from 5 January. A run you left half
+  played, and the runs in your history, stay as they were.
+
 - screen readers can open the words on the shelves
   A word on a shelf, collected or saved, was read out as a button but a screen reader could not
   press it. Now it pulls the word out, as a tap does.
