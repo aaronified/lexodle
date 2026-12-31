@@ -57,10 +57,9 @@ void main() {
   group('what is a learn achievement', () {
     test('they are global, and not cut down to the number of languages', () {
       final learn = achievements.where((a) => a.learn).toList();
-      // twelve for each mode learn has word pages for, counted on its own, and three for every mode
-      // together (the lengths learnt went when learn was fixed at one, #261)
-      final modes = GameMode.values.where((m) => !m.added);
-      expect(learn, hasLength(12 * modes.length + 3));
+      // twelve for each of classic, blind and mastermind, counted on its own
+      // (the other modes' went with their drills)
+      expect(learn, hasLength(12 * 3));
       for (final a in learn) {
         expect(a.global, isTrue, reason: a.id);
         expect(a.count, 4, reason: a.id);
@@ -182,42 +181,7 @@ void main() {
     });
   });
 
-  group('days, languages and lengths', () {
-    test('the streak counts days in a row, and starts again after a gap', () {
-      final (s, earned) = play([
-        event(LearnKind.free, date: '2026-10-30'),
-        event(LearnKind.choose, date: '2026-10-31'),
-        event(LearnKind.closing, date: '2026-10-31'),
-        event(LearnKind.free, date: '2026-11-01'),
-        event(LearnKind.free, date: '2026-11-04'),
-      ]);
-      expect(s['learn_streak']!.value, 3, reason: 'the best run is kept');
-      expect(s['learn_streak']!.progress, 1);
-      expect(earned, contains('learn_streak:0'));
-    });
-
-    test('the streak crosses a month end', () {
-      final (s, _) = play([
-        event(LearnKind.free, date: '2026-10-30'),
-        event(LearnKind.free, date: '2026-10-31'),
-        event(LearnKind.free, date: '2026-11-01'),
-      ]);
-      expect(s['learn_streak']!.value, 3);
-    });
-
-    test('languages count the different ones; lengths are not counted', () {
-      final (s, earned) = play([
-        event(LearnKind.free, language: 'fr', length: 5),
-        event(LearnKind.free, language: 'fr', length: 4),
-        event(LearnKind.free, language: 'de', length: 5),
-        event(LearnKind.free, language: 'de', length: 5),
-      ]);
-      expect(s['learn_languages']!.value, 2);
-      expect(s.containsKey('learn_lengths'), isFalse);
-      expect(earned, contains('learn_languages:0'));
-      expect(earned.where((e) => e.startsWith('learn_lengths')), isEmpty);
-    });
-
+  group('lengths', () {
     group('the lengths learnt are gone (#261)', () {
       test('the achievement is not in the list', () {
         expect(achievementById('learn_lengths'), isNull);
@@ -270,7 +234,7 @@ void main() {
         for (final l in ['', 'fr', 'en']) {
           expect(s.achOf(l)['learn_lengths'], isNull, reason: l);
         }
-        expect(s.achOf('fr')['learn_languages']!.value, 1);
+        expect(s.achOf('')['learn_languages'], isNull);
         expect(s.learnLog.events, hasLength(2));
         expect(s.lex.balance, 42);
         expect(
@@ -305,28 +269,6 @@ void main() {
       });
     });
 
-    test('a full lesson is every mode in one day, counted once a day', () {
-      final (s, earned) = play([
-        event(LearnKind.free, date: '2026-11-01'),
-        event(LearnKind.choose, date: '2026-11-01'),
-        event(LearnKind.sequence, date: '2026-11-01'),
-        event(LearnKind.free, date: '2026-11-02'),
-        event(LearnKind.closing, date: '2026-11-02'),
-        event(LearnKind.choose, date: '2026-11-02'),
-        event(LearnKind.sequence, date: '2026-11-02'),
-        event(LearnKind.free, date: '2026-11-02'),
-      ]);
-      expect(s['learn_all_three']!.value, 1, reason: 'only the second day');
-      expect(
-        earned.where((e) => e.startsWith('learn_all_three')),
-        hasLength(1),
-      );
-      final (t, _) = play([
-        for (final d in ['2026-11-01', '2026-11-02'])
-          for (final k in LearnKind.values) event(k, date: d),
-      ]);
-      expect(t['learn_all_three']!.value, 2);
-    });
   });
 
   group('levels', () {
@@ -439,14 +381,14 @@ void main() {
 
     test('a round counts for its mode and for no other', () {
       final states = <String, AchState>{};
-      advanceLearnAchievements(states, round(GameMode.equations));
-      expect(states['learn_rounds_equations']!.value, 1);
-      expect(states['learn_perfect_equations']!.value, 1);
+      advanceLearnAchievements(states, round(GameMode.blind));
+      expect(states['learn_rounds_blind']!.value, 1);
+      expect(states['learn_perfect_blind']!.value, 1);
       expect(states['learn_rounds']!.value, 0, reason: 'classic');
-      expect(states['learn_rounds_blind']!.value, 0);
+      expect(states['learn_rounds_mastermind']!.value, 0);
       advanceLearnAchievements(states, round(GameMode.classic));
       expect(states['learn_rounds']!.value, 1);
-      expect(states['learn_rounds_equations']!.value, 1);
+      expect(states['learn_rounds_blind']!.value, 1);
     });
 
     test('a round of read the clue counts for its mode', () {
@@ -465,34 +407,6 @@ void main() {
       expect(states['learn_clue_blind']!.value, 1);
       expect(states['learn_clue_sharp_blind']!.value, 1);
       expect(states['learn_clue']!.value, 0, reason: 'classic');
-    });
-
-    test('a full lesson is still the four it was made of', () {
-      final states = <String, AchState>{};
-      LearnEvent of(LearnKind k) => LearnEvent(
-        kind: k,
-        language: 'en',
-        length: 5,
-        date: '2026-11-04',
-        questions: 10,
-        right: 10,
-        avgSkill: 100,
-      );
-      for (final k in [
-        LearnKind.free,
-        LearnKind.choose,
-        LearnKind.sequence,
-        LearnKind.closing,
-      ]) {
-        advanceLearnAchievements(states, of(k));
-      }
-      expect(states['learn_all_three']!.value, 1);
-    });
-
-    test('the days count whatever the mode', () {
-      final states = <String, AchState>{};
-      advanceLearnAchievements(states, round(GameMode.blind));
-      expect(states['learn_streak']!.value, 1);
     });
 
     test('the mode is kept, and an old event is classic', () {

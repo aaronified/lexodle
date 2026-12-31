@@ -31,6 +31,7 @@ void main() {
       ..tileTexture = noTexture
       ..tileFont = defaultTileFont
       ..supporter = false
+      ..tilesOwned = {}
       ..ach = {};
   });
 
@@ -51,9 +52,9 @@ void main() {
     int target(TileUnlock u) => unlockAchievement(u)!.target;
     expect(target(styleUnlocks[7]!), 3);
     expect(target(styleUnlocks[5]!), 2);
-    expect(target(styleUnlocks[16]!), 10);
+    expect(target(styleUnlocks[14]!), 10);
     expect(target(styleUnlocks[6]!), 5);
-    expect(target(textureUnlocks['granite']!), 60);
+    expect(target(textureUnlocks['brushed metal']!), 10);
   });
 
   test('earned in any language opens it, a level below does not', () {

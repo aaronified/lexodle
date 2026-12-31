@@ -46,6 +46,7 @@ Backup mergeBackups(Backup here, Backup there, {int? lexBase}) {
         ? here.exported
         : there.exported,
     settings: here.settings,
+    tiles: {...here.tiles, ...there.tiles},
     words: here.words,
     stats: _mergeStats(here.stats, a, there.stats, b, joined.history),
     achievements: keepHigher(here.achievements, there.achievements),

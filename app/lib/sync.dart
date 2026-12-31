@@ -753,6 +753,7 @@ class Sync extends ChangeNotifier {
         collected: joined.collected,
         lex: joined.lex,
         linkGames: joined.linkGames,
+        tiles: joined.tiles,
       );
       // (an account nothing was played with is no reason to skip the first run)
       if (state.history.games.isEmpty) state.setFirstRunStage(stage);
@@ -779,6 +780,7 @@ class Sync extends ChangeNotifier {
       Backup(
         exported: b.exported,
         settings: b.settings,
+        tiles: b.tiles,
         stats: b.stats,
         achievements: b.achievements,
         languages: b.languages,

@@ -22,6 +22,7 @@ void main() {
       ..supporter = false
       ..tilesSeen = {}
       ..tilesAnnounced = {}
+      ..tilesOwned = {}
       ..ach = {};
   });
 
@@ -59,7 +60,7 @@ void main() {
   testWidgets('a locked one says how it opens, an open one is chosen', (
     tester,
   ) async {
-    appState.achOf('en')['played'] = AchState(times: 1);
+    appState.achOf('en')['quartet_wins'] = AchState(times: 1);
     await open(tester);
     await tap(tester, 'tiles-style-7');
     expect(appState.tileStyle, 0);
@@ -89,8 +90,8 @@ void main() {
   testWidgets('the card raises the panel, and later collapses it for good', (
     tester,
   ) async {
-    appState.achOf('en')['played'] = AchState(times: 1);
-    final earned = [achievementById('played')!.atLevel(0)];
+    appState.achOf('en')['quartet_wins'] = AchState(times: 1);
+    final earned = [achievementById('quartet_wins')!.atLevel(0)];
     Widget panel() => MaterialApp(
       home: Scaffold(
         body: ResizablePanel(
@@ -121,7 +122,7 @@ void main() {
     final state = AppState();
     await state.load();
     expect(state.tilesAnnounced, isEmpty);
-    state.achOf('en')['played'] = AchState(times: 1);
+    state.achOf('en')['quartet_wins'] = AchState(times: 1);
     state.restore(settings: {}, stats: Stats(), ach: {}, languages: null);
     expect(state.tilesAnnounced, contains('s21'));
     expect(state.tilesSeen, isEmpty);
@@ -140,7 +141,7 @@ void main() {
   ) async {
     appState
       ..supporter = true
-      ..achOf('en')['played'] = AchState(times: 1);
+      ..achOf('en')['quartet_wins'] = AchState(times: 1);
     await tester.pumpWidget(const MaterialApp(home: Scaffold()));
     showTileReveal(tester.element(find.byType(Scaffold)));
     await tester.pumpAndSettle();
@@ -155,8 +156,8 @@ void main() {
   testWidgets('a game that opens a tile offers it on the end panel', (
     tester,
   ) async {
-    appState.achOf('en')['played'] = AchState(times: 1);
-    final earned = [achievementById('played')!.atLevel(0)];
+    appState.achOf('en')['quartet_wins'] = AchState(times: 1);
+    final earned = [achievementById('quartet_wins')!.atLevel(0)];
     await tester.pumpWidget(
       MaterialApp(home: Scaffold(body: tileUnlockSection(earned, play: false))),
     );
@@ -173,7 +174,7 @@ void main() {
     tester,
   ) async {
     // a tile is under way, so the panel has a line before the record
-    appState.achOf('en')['played'] = AchState(times: 1);
+    appState.achOf('en')['quartet_wins'] = AchState(times: 1);
     var earned = <Achievement>[];
     late StateSetter rebuild;
     await tester.pumpWidget(
@@ -190,7 +191,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(tr.settingsTilesNewStyle), findsNothing);
-    rebuild(() => earned = [achievementById('played')!.atLevel(0)]);
+    rebuild(() => earned = [achievementById('quartet_wins')!.atLevel(0)]);
     await tester.pumpAndSettle();
     expect(find.text(tr.settingsTilesNewStyle), findsOneWidget);
   });

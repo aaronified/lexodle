@@ -1098,33 +1098,6 @@
   "achOnceFourDesc": "win a quartet in 6 guesses or fewer",
   "achOnceBatonName": "home stretch",
   "achOnceBatonDesc": "win a relay race in 6 guesses or fewer",
-  "achLearnStreakName": "learning streak",
-  "achLearnStreakDesc": "learn something {n} days in a row",
-  "@achLearnStreakDesc": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "achLearnLanguagesName": "learning languages",
-  "achLearnLanguagesDesc": "learn in {n} languages",
-  "@achLearnLanguagesDesc": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "achLearnAllThreeName": "a full lesson",
-  "achLearnAllThreeDesc": "{n, plural, =1{do every learn mode in one day: practice, choose the best, three words and closing} other{do every learn mode on {n} different days}}",
-  "@achLearnAllThreeDesc": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "achLearnWordsName": "practice",
   "achLearnWordsDesc": "{n, plural, =1{practise {thing, select, equations{an equation} places{a place} other{a word}}, with an average skill of 80 or more} other{practise {thing, select, equations{{n} equations} places{{n} places} other{{n} words}}, each with an average skill of 80 or more}}",
   "@achLearnWordsDesc": {
