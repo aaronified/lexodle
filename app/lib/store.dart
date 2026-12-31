@@ -5260,7 +5260,7 @@ class AppState extends ChangeNotifier {
     saveHistory();
     // a won game's words are collected like trophies
     final found = mode == GameMode.blitz
-        ? blitzSolvedWords(answers, [for (final g in guesses) g.word])
+        ? blitzSolvedWords(answers, [for (final g in guesses) g.word], tries)
         : answers;
     if (won && !unscored && _collect(lang, mode, found)) _saveCollection();
     onProgress?.call(row.at);

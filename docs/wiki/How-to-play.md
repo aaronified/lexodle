@@ -158,11 +158,15 @@ says how many you caught. A liar game has no hints, skill or luck.
 
 **Blitz** is a run against a clock of 90 seconds, which starts at the first letter. A guess that shows
 something new (a letter in its place, one more copy of a letter, a letter that is out, or a place a letter
-is not in) adds 6 seconds, and a solved word 25. Each word solved takes 1 second off the first and 2 off
-the second, down to 1 and 5. Every word shares a letter with the one before it, which stays named over
-the board. A word has six guesses; missed, it is shown and the next one comes, with no time added. The
+is not in) adds 6 seconds, and a solved word 18. Each word solved takes 1 second off the first and 2 off
+the second, down to 1 and 4. Every word starts with the last letter of the one before it, which opens the
+board as its first row, on a panel of its own, coloured as a guess at the new word would be. It is no guess
+of yours: it adds no time, and what it shows is no new clue. The first word has six guesses and each one
+after it five; missed, a word is shown and the next one comes, with no time added. Words whose last letter
+starts few words come up less often, and those whose last letter starts none (the Russian ь) never. The
 clock waits while a row turns and while the app is out of sight: the board is then covered until you tap
-it. The score is the words solved.
+it. The score is the words solved. The blitz daily follows this from 5 January 2027; before, its words shared
+any letter, each had six guesses and a solved one added 25 seconds, down to 5.
 
 Every mode is one stop on the mode switch of today's free play button and of mode settings: classic, duo, quartet, relay race, lockdown, rescue, liar, blind, equations, mastermind, blitz and (English only) geography. **Geography** is a classic game whose words are place names, in English only: countries, cities, rivers, mountains,
 lakes, bays and the like, with spaces left out (`riodejaneiro`). Only place names are valid guesses,

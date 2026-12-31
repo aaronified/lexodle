@@ -27,14 +27,11 @@ String guessRowLabel(
   String board = '',
   (int right, int wrong)? counts,
 }) {
-  final tiles = [
-    for (var i = 0; i < word.length; i++)
-      [
-        faceOf(word[i]),
-        if (i < marks.length && marks[i] != null) markWords(marks[i]!),
-      ].join(' '),
-  ].join(', ');
-  var row = tr.sharedSpokenGuess(n, word.split('').map(faceOf).join(), tiles);
+  var row = tr.sharedSpokenGuess(
+    n,
+    word.split('').map(faceOf).join(),
+    tilesLabel(word, marks),
+  );
   if (counts != null) {
     row = tr.sharedSpokenCounts(row, counts.$1, counts.$2);
   }
@@ -50,6 +47,15 @@ String givenRowLabel(int n, String word, List<Mark> marks) =>
       [for (final (i, m) in marks.indexed) '${word[i]} ${markWords(m)}']
           .join(', '),
     );
+
+/// The tiles of [word], one after the other: "c grey, r in the word".
+String tilesLabel(String word, List<Mark?> marks) => [
+  for (var i = 0; i < word.length; i++)
+    [
+      faceOf(word[i]),
+      if (i < marks.length && marks[i] != null) markWords(marks[i]!),
+    ].join(' '),
+].join(', ');
 
 /// The row being typed: "typing: a, b, blank, u, t; cursor on 3". A slot not
 /// reached yet is "empty"; the cursor is left out when the row is full.

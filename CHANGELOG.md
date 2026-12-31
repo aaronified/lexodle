@@ -12,6 +12,12 @@ it to the version.
   3 different letters at most. The given words are not your guesses. It opens at game 10, has a
   lesson, achievements and duels, and a daily from 5 January 2027.
 
+- in blitz, each word starts with the last letter of the one before
+  The last word also opens the board as its first row, coloured as a guess would be, and you
+  have five guesses after it (six at the first word of a run). It adds no time and is no guess
+  of yours. A solved word now adds 18 seconds, down to 4 (it was 25, down to 5), as a word takes
+  fewer guesses to find. Free play has it at once, the daily from 5 January. A run you left half
+  played, and the runs in your history, stay as they were.
 - smoother tile reveals, in every style and texture
   A turning tile now draws most of its new face ahead of time, the analysis of a guess and the
   look-ups wait until the row has turned, the app asks an Android screen for its highest refresh

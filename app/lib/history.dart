@@ -728,7 +728,9 @@ class History {
   /// The words [g] found, for the ones that collect won words: every answer,
   /// but of a blitz run only those it solved.
   List<String> foundAnswers(GameRow g) => g.mode == GameMode.blitz
-      ? blitzSolvedWords(g.answers, [for (final r in guessesOf(g.id)) r.word])
+      ? blitzSolvedWords(g.answers, [
+          for (final r in guessesOf(g.id)) r.word,
+        ], g.tries)
       : g.answers;
 
   /// What the blitz run [g] came to; null for a game of another mode.
@@ -739,6 +741,7 @@ class History {
       g.answers,
       [for (final r in rows) r.word],
       [for (final r in rows) r.ms],
+      g.tries,
     );
   }
 
