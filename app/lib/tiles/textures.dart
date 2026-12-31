@@ -23,6 +23,15 @@ class TileImages extends ChangeNotifier {
 
   final _images = <String, ui.Image?>{};
   final _shaders = <(String, int), ui.Shader>{};
+  final _loading = <Future<void>>{};
+
+  /// How many images have come: a drawing kept from before the last one is out
+  /// of date.
+  int get arrived => _arrived;
+  var _arrived = 0;
+
+  /// Done when every image asked for so far has come (for tests).
+  Future<void> get settled => Future.wait(_loading.toList());
 
   /// The materials that read the same mirrored: no slant and no relief, so the
   /// light and the grain stay as they are.
@@ -45,7 +54,9 @@ class TileImages extends ChangeNotifier {
     final key = '${name}_${side == 0 ? 'light' : 'dark'}';
     if (!_images.containsKey(key)) {
       _images[key] = null;
-      unawaited(_load(key));
+      final loading = _load(key);
+      _loading.add(loading);
+      unawaited(loading.whenComplete(() => _loading.remove(loading)));
     }
     final image = _images[key];
     if (image == null) return null;
@@ -76,6 +87,7 @@ class TileImages extends ChangeNotifier {
       final data = await rootBundle.load('assets/tiles/textures/$key.png');
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       _images[key] = (await codec.getNextFrame()).image;
+      _arrived++;
       notifyListeners();
     } catch (e) {
       appLog.w('tiles', 'a texture could not be loaded: ${e.runtimeType}');
@@ -105,6 +117,32 @@ void paintTextured(TileCanvas t, String name) {
   final spec = _textures[name];
   final base = f.blank ? p.blank : f.f;
   final shape = rrect(0, 0, 100, 100, 10 * f.u);
+  t.fill(shape, base, raw: true);
+  if (f.blank) t.line(shape, p.faint, f.edgeWidth);
+  if (spec == null) return;
+  t.clip(shape, () => paintTextureOver(t, name));
+  if (spec.$2) {
+    t.line(
+      svg('M6 32V14Q6 6 14 6H42'),
+      mix(
+        base,
+        tileLight,
+        f.x && p.dark ? .14 : (p.dark && f.blank ? .16 : .6),
+      ),
+      3.2,
+      opacity: .8,
+    );
+  }
+}
+
+/// Texture [name] alone, over the whole box, at [strength] of what the letter's
+/// contrast allows.
+void paintTextureOver(TileCanvas t, String name, {double strength = 1}) {
+  final f = t.face;
+  final p = f.palette;
+  final spec = _textures[name];
+  if (spec == null) return;
+  final base = f.blank ? p.blank : f.f;
   const white = tileLight, black = tileShadow;
   final (side, a, b) = f.blank
       ? (p.dark ? (0, .085, .2) : (1, .11, .3))
@@ -114,25 +152,12 @@ void paintTextured(TileCanvas t, String name) {
     hi = mix(base, p.dark ? white : black, p.dark ? .11 : .07);
     lo = mix(base, black, p.dark ? .45 : .16);
   } else {
-    hi = mix(base, white, (side == 0 ? a : b) * .62);
-    lo = mix(base, black, (side == 0 ? b : a) * .62);
+    hi = mix(base, white, (side == 0 ? a : b) * .62 * strength);
+    lo = mix(base, black, (side == 0 ? b : a) * .62 * strength);
   }
-  t.fill(shape, base, raw: true);
-  if (f.blank) t.line(shape, p.faint, f.edgeWidth);
-  if (spec == null) return;
-  t.clip(shape, () {
-    _weave(t, name, hi, lo);
-    t.over(rrect(0, 0, 100, 100), spec.$1, side, a * .45);
-    t.over(rrect(0, 0, 100, 100), spec.$1, 1 - side, b * .45);
-  });
-  if (spec.$2) {
-    t.line(
-      svg('M6 32V14Q6 6 14 6H42'),
-      mix(base, white, f.x && p.dark ? .14 : (p.dark && f.blank ? .16 : .6)),
-      3.2,
-      opacity: .8,
-    );
-  }
+  _weave(t, name, hi, lo);
+  t.over(rrect(0, 0, 100, 100), spec.$1, side, a * .45 * strength);
+  t.over(rrect(0, 0, 100, 100), spec.$1, 1 - side, b * .45 * strength);
 }
 
 /// Each material's own build, in the two tones the letter's contrast allows.
