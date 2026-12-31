@@ -86,7 +86,7 @@ void main() {
     expect(find.text('how to play quartet'), findsOneWidget);
     expect(find.text('opens at game 24 · 20 games to go'), findsOneWidget);
     // the drills row is dim and does nothing
-    expect(find.text('drills for every mode'), findsOneWidget);
+    expect(find.text('drills'), findsOneWidget);
     // a tap on quartet's row opens its lesson
     await tester.tap(
       find.byKey(const ValueKey('learn-card-how-to-play-quartet')),

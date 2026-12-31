@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "el millor primer intent, i després el millor segon i tercer per a qualsevol color que doni",
   "learnGuessBest": "endevina el millor",
   "learnGuessBestAbout": "quatre intents: quin divideix millor la resta, o quin ha tingut la resposta amb més sort",
-  "learnDrillsAhead": "entrenaments per a cada mode",
+  "learnDrillsAhead": "entrenaments",
   "learnDrillsOpenAt": "{left, plural, one{s’obre a la partida {at} · en falta {left}} other{s’obre a la partida {at} · en falten {left}}}",
   "learnSolver": "solucionador",
   "learnSolverAbout": "posa els teus colors i veu les paraules que queden",

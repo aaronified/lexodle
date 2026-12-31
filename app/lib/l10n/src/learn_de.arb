@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "der beste erste versuch, dann zweiter und dritter für jede farbantwort",
   "learnGuessBest": "rate den besten",
   "learnGuessBestAbout": "vier versuche: welcher teilt am besten oder hatte das meiste glück",
-  "learnDrillsAhead": "übungen für jeden modus",
+  "learnDrillsAhead": "übungen",
   "learnDrillsOpenAt": "{left, plural, one{öffnet sich bei spiel {at} · noch {left} spiel} other{öffnet sich bei spiel {at} · noch {left} spiele}}",
   "learnSolver": "löser",
   "learnSolverAbout": "farben eingeben, übrige wörter sehen",

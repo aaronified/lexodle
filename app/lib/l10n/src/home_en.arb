@@ -1314,7 +1314,7 @@
   "homeStepWords": "save and collect the words you meet",
   "homeStepMastermind": "the word dodges you",
   "homeStepGeography": "place names, in english",
-  "homeStepLearn": "drills for every mode, in learn",
+  "homeStepLearn": "drills, in learn",
   "homeIntroTries": "{tries} tries.",
   "@homeIntroTries": {
     "placeholders": {

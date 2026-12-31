@@ -22,7 +22,8 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | Path | What it is |
 | ---- | ---------- |
 | `app/lib/logic.dart` | Guess scoring, eligible-word filter, skill, luck and risk in bits, the recommenders, weighted word pick |
-| `app/lib/solver.dart`, `multi_solver.dart`, `learn.dart` | The solver (one board, and the quartet / relay race) and learn mode |
+| `app/lib/solver.dart`, `multi_solver.dart` | The solver (one board, and the quartet / relay race) |
+| `app/lib/learn_home.dart`, `maths_page.dart`, `spot_lie.dart`, `master_game.dart` | The learn tab: the maths screen, spot the lie and how to master |
 | `app/lib/multi_analysis.dart`, `modes.dart` | The maths and the state of duo, the quartet and the relay race |
 | `app/lib/rescue.dart`, `given_rows.dart` | Rescue: picking the 3 given words, and drawing them on a board |
 | `app/lib/liar.dart`, `liar_page.dart`, `liar_mark.dart` | Liar: the lies, the game and the mark of a tile |

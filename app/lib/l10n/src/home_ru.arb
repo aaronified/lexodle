@@ -443,7 +443,7 @@
   "homeStepWords": "сохраняй и собирай слова из игр",
   "homeStepMastermind": "слово ускользает",
   "homeStepGeography": "названия мест, на английском",
-  "homeStepLearn": "упражнения для всех режимов, вкладка «учёба»",
+  "homeStepLearn": "упражнения, вкладка «учёба»",
   "homeIntroTries": "{tries, plural, one{{tries} попытка.} few{{tries} попытки.} many{{tries} попыток.} other{{tries} попытки.}}",
   "homeIntroTriesHearts": "{tries, plural, one{{tries} попытка} few{{tries} попытки} many{{tries} попыток} other{{tries} попытки}} и {hearts, plural, one{{hearts} сердце} few{{hearts} сердца} many{{hearts} сердец} other{{hearts} сердца}}.",
   "homeTabWords": "слова",

@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "en iyi ilk tahmin, sonra gösterebileceği her renk için en iyi ikinci ve üçüncü",
   "learnGuessBest": "en iyisini bil",
   "learnGuessBestAbout": "dört tahmin: hangisi kalanları en iyi böler ya da en şanslı cevabı alır",
-  "learnDrillsAhead": "her mod için alıştırmalar",
+  "learnDrillsAhead": "alıştırmalar",
   "learnDrillsOpenAt": "{left, plural, one{{at}. oyunda açılır · {left} oyun kaldı} other{{at}. oyunda açılır · {left} oyun kaldı}}",
   "learnSolver": "çözücü",
   "learnSolverAbout": "renklerini gir, kalan kelimeleri gör",

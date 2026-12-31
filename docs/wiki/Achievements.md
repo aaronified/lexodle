@@ -39,7 +39,7 @@ again, such as a win in one guess), the first day and the latest.
 They are earned per language ([Languages](Languages)), except the ones that count languages
 (polyglot, mastery, completionist) and the learn ones, which are kept once for you whatever the
 language ([Solver and learn mode](Solver-and-learn-mode)). Completionist does not ask for them.
-How to master words count only what was well played. A learn achievement wears the flags of the languages you learned in.
+Words in how to master count only when well played. A learn achievement wears the flags of the languages you learned in.
 
 **Full set** has four levels, one for each level of the achievements: level N is earned once level N of every other achievement has been earned, in whichever language has it furthest (the learn and language-count ones are kept once for you). It does not count itself.
 

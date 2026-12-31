@@ -4808,7 +4808,7 @@
   "homeStepWords": "save and collect the words you meet",
   "homeStepMastermind": "the word dodges you",
   "homeStepGeography": "place names, in english",
-  "homeStepLearn": "drills for every mode, in learn",
+  "homeStepLearn": "drills, in learn",
   "homeIntroTries": "{tries} tries.",
   "@homeIntroTries": {
     "placeholders": {
@@ -5082,7 +5082,7 @@
   "learnOpeningAboutFour": "the best first guess, then the best second and third for any colours it can show",
   "learnGuessBest": "guess the best",
   "learnGuessBestAbout": "four guesses: which splits the rest best, or got the luckiest reply",
-  "learnDrillsAhead": "drills for every mode",
+  "learnDrillsAhead": "drills",
   "learnDrillsOpenAt": "{left, plural, one{opens at game {at} · {left} game to go} other{opens at game {at} · {left} games to go}}",
   "@learnDrillsOpenAt": {
     "placeholders": {

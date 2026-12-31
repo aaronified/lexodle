@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "de beste eerste poging, dan de beste tweede en derde bij elke mogelijke kleuring",
   "learnGuessBest": "raad de beste",
   "learnGuessBestAbout": "vier pogingen: welke splitst de rest het best, of kreeg het gelukkigste antwoord",
-  "learnDrillsAhead": "oefeningen voor elke modus",
+  "learnDrillsAhead": "oefeningen",
   "learnDrillsOpenAt": "{left, plural, one{komt vrij bij spel {at} · nog {left} spel} other{komt vrij bij spel {at} · nog {left} spellen}}",
   "learnSolver": "oplosser",
   "learnSolverAbout": "voer je kleuren in, zie de woorden die overblijven",

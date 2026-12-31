@@ -443,7 +443,7 @@
   "homeStepWords": "zapisuj i zbieraj napotkane słowa",
   "homeStepMastermind": "słowo ci ucieka",
   "homeStepGeography": "nazwy miejsc, po angielsku",
-  "homeStepLearn": "ćwiczenia do każdego trybu, na „nauka”",
+  "homeStepLearn": "ćwiczenia, na „nauka”",
   "homeIntroTries": "{tries, plural, one{{tries} próba.} few{{tries} próby.} many{{tries} prób.} other{{tries} próby.}}",
   "homeIntroTriesHearts": "{tries, plural, one{{tries} próba} few{{tries} próby} many{{tries} prób} other{{tries} próby}} i {hearts, plural, one{{hearts} serce.} few{{hearts} serca.} many{{hearts} serc.} other{{hearts} serca.}}",
   "homeTabWords": "słowa",

@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "det bedste første gæt, derefter det bedste andet og tredje for alle farver, det kan vise",
   "learnGuessBest": "gæt det bedste",
   "learnGuessBestAbout": "fire gæt: hvilket deler resten bedst, eller fik det heldigste svar",
-  "learnDrillsAhead": "øvelser til hver spilform",
+  "learnDrillsAhead": "øvelser",
   "learnDrillsOpenAt": "{left, plural, one{åbner ved spil {at} · {left} spil tilbage} other{åbner ved spil {at} · {left} spil tilbage}}",
   "learnSolver": "løser",
   "learnSolverAbout": "indtast dine farver, se ordene tilbage",

@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "nejlepší první pokus, pak nejlepší druhý a třetí pro všechny barvy, které může ukázat",
   "learnGuessBest": "uhodni nejlepší",
   "learnGuessBestAbout": "čtyři pokusy: který zbytek rozdělí nejlíp, nebo dostal nejšťastnější odpověď",
-  "learnDrillsAhead": "cvičení pro každý režim",
+  "learnDrillsAhead": "cvičení",
   "learnDrillsOpenAt": "{left, plural, one{otevře se ve hře {at} · zbývá {left} hra} few{otevře se ve hře {at} · zbývají {left} hry} other{otevře se ve hře {at} · zbývá {left} her}}",
   "learnSolver": "řešič",
   "learnSolverAbout": "zadej barvy a uvidíš zbylá slova",

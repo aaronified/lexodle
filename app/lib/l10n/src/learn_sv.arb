@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "den bästa första gissningen, sedan den bästa andra och tredje för alla färger den kan visa",
   "learnGuessBest": "gissa bäst",
   "learnGuessBestAbout": "fyra gissningar: vilken delar upp resten bäst, eller fick den turligaste responsen",
-  "learnDrillsAhead": "övningar för alla lägen",
+  "learnDrillsAhead": "övningar",
   "learnDrillsOpenAt": "{left, plural, one{låses upp vid spel {at} · {left} spel kvar} other{låses upp vid spel {at} · {left} spel kvar}}",
   "learnSolver": "lösare",
   "learnSolverAbout": "fyll i färgerna, se orden kvar",

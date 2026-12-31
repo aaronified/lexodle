@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "det beste første forsøket, og så det beste andre og tredje for alle farger det kan vise",
   "learnGuessBest": "gjett det beste",
   "learnGuessBestAbout": "fire forsøk: hvilket deler resten best, eller fikk det heldigste svaret",
-  "learnDrillsAhead": "øvelser for hver modus",
+  "learnDrillsAhead": "øvelser",
   "learnDrillsOpenAt": "{left, plural, one{åpnes ved spill {at} · {left} spill igjen} other{åpnes ved spill {at} · {left} spill igjen}}",
   "learnSolver": "løser",
   "learnSolverAbout": "skriv inn fargene, se ordene som er igjen",

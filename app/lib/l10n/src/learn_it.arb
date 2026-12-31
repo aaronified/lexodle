@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "il miglior primo tentativo, poi i migliori secondo e terzo per ogni colorazione possibile",
   "learnGuessBest": "indovina il migliore",
   "learnGuessBestAbout": "quattro tentativi: quale divide meglio il resto, o ha avuto la risposta più fortunata",
-  "learnDrillsAhead": "esercizi per ogni modalità",
+  "learnDrillsAhead": "esercizi",
   "learnDrillsOpenAt": "{left, plural, one{si apre alla partita {at} · manca {left} partita} other{si apre alla partita {at} · mancano {left} partite}}",
   "learnSolver": "risolutore",
   "learnSolverAbout": "inserisci i colori, vedi le parole rimaste",

@@ -74,8 +74,12 @@ void main() {
     expect(f, findsWidgets);
   }
 
-  Future<void> open(WidgetTester tester, Widget page) async {
-    tester.view.physicalSize = const Size(360, 740);
+  Future<void> open(
+    WidgetTester tester,
+    Widget page, {
+    Size screen = const Size(360, 740),
+  }) async {
+    tester.view.physicalSize = screen;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -133,6 +137,13 @@ void main() {
       for (final m in learnPills) {
         await tap(tester, 'learn-pill-${m.name}');
       }
+      await scroll(tester, times: 3);
+      // the narrowest phones: no room for "learn" beside the mode's name
+      await open(
+        tester,
+        LearnHomePage(bank: bank),
+        screen: const Size(320, 640),
+      );
       await scroll(tester, times: 3);
     });
 

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
@@ -234,48 +236,69 @@ class _LearnHomePageState extends State<LearnHomePage> {
     List<GameMode> modes,
     GameMode shown,
   ) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: ChoiceSlider<GameMode>(
-            id: 'learn-bar',
-            title: tr.helpHowToPlay,
-            caption: tr.helpHowToPlay,
-            float: false,
-            compact: true,
-            items: [
-              for (final m in modes)
-                ChoiceItem<GameMode>(
-                  value: m,
-                  label: m.label,
-                  icon: modeIconName(m),
-                ),
-            ],
-            selected: shown,
-            onChanged: (m) {
-              try {
-                appState.setLearnBarMode(m);
-              } catch (e) {
-                appLog.w('learn', 'could not switch mode: ${e.runtimeType}');
-              }
-            },
-          ),
-        ),
-        const SizedBox(width: 8),
-        SizedBox(
-          height: 48,
-          child: FilledButton(
-            key: const ValueKey('learn-play'),
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              minimumSize: const Size(80, 48),
-            ),
-            onPressed: () => openLesson(context, shown),
-            child: Text(tr.homeSectionLearn),
-          ),
-        ),
+    final slider = ChoiceSlider<GameMode>(
+      id: 'learn-bar',
+      title: tr.helpHowToPlay,
+      caption: tr.helpHowToPlay,
+      float: false,
+      compact: true,
+      items: [
+        for (final m in modes)
+          ChoiceItem<GameMode>(value: m, label: m.label, icon: modeIconName(m)),
       ],
+      selected: shown,
+      onChanged: (m) {
+        try {
+          appState.setLearnBarMode(m);
+        } catch (e) {
+          appLog.w('learn', 'could not switch mode: ${e.runtimeType}');
+        }
+      },
+    );
+    final button = SizedBox(
+      height: 48,
+      child: FilledButton(
+        key: const ValueKey('learn-play'),
+        style: FilledButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          minimumSize: const Size(80, 48),
+        ),
+        onPressed: () => openLesson(context, shown),
+        child: Text(tr.homeSectionLearn),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // a narrow phone with large text or a long word for "learn" leaves no
+        // room for the mode's name beside the button: it goes below
+        final label = TextPainter(
+          text: TextSpan(
+            text: tr.homeSectionLearn,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final wide = max(80.0, label.width + 28);
+        label.dispose();
+        // the button, the gap, the bar's padding and its arrows
+        final room = box.maxWidth - wide - 8 - 8 - (modes.length > 1 ? 96 : 0);
+        final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+        if (room < 30 + 70 * scale) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [slider, const SizedBox(height: 8), button],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: slider),
+            const SizedBox(width: 8),
+            button,
+          ],
+        );
+      },
     );
   }
 

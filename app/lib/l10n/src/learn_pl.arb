@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "najlepsza pierwsza próba, potem najlepsze druga i trzecia dla każdych możliwych kolorów",
   "learnGuessBest": "zgadnij najlepsze",
   "learnGuessBestAbout": "cztery próby: która najlepiej dzieli resztę albo dostała najszczęśliwszą odpowiedź",
-  "learnDrillsAhead": "ćwiczenia do każdego trybu",
+  "learnDrillsAhead": "ćwiczenia",
   "learnDrillsOpenAt": "{left, plural, one{odblokują się w grze nr {at} · jeszcze {left} gra} few{odblokują się w grze nr {at} · jeszcze {left} gry} many{odblokują się w grze nr {at} · jeszcze {left} gier} other{odblokują się w grze nr {at} · jeszcze {left} gry}}",
   "learnSolver": "solver",
   "learnSolverAbout": "wpisz kolory, zobacz, jakie słowa zostają",

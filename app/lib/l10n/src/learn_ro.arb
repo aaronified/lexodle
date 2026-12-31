@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "cea mai bună primă încercare, apoi a doua și a treia pentru orice culori pot apărea",
   "learnGuessBest": "ghicește cea mai bună",
   "learnGuessBestAbout": "patru încercări: care împarte cel mai bine restul sau a primit cel mai norocos răspuns",
-  "learnDrillsAhead": "exerciții pentru fiecare mod",
+  "learnDrillsAhead": "exerciții",
   "learnDrillsOpenAt": "{left, plural, one{se deschid la jocul {at} · mai e {left} joc} few{se deschid la jocul {at} · mai sunt {left} jocuri} other{se deschid la jocul {at} · mai sunt {left} de jocuri}}",
   "learnSolver": "rezolvitor",
   "learnSolverAbout": "introdu culorile, vezi cuvintele rămase",

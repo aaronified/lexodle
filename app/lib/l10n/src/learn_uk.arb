@@ -11,7 +11,7 @@
   "learnOpeningAboutFour": "найкраща перша спроба, а тоді найкращі друга й третя на будь-який можливий відгук",
   "learnGuessBest": "відгадай найкраще",
   "learnGuessBestAbout": "чотири спроби: яка найкраще ділить решту або дістала найщасливіший відгук",
-  "learnDrillsAhead": "вправи для кожного режиму",
+  "learnDrillsAhead": "вправи",
   "learnDrillsOpenAt": "відкриються на грі {at} · ще {left, plural, one{{left} гра} few{{left} гри} many{{left} ігор} other{{left} гри}}",
   "learnSolver": "розв’язувач",
   "learnSolverAbout": "введи свої кольори й побач, які слова лишилися",

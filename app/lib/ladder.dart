@@ -275,7 +275,7 @@ const ladder = <LadderStep>[
     'place names, in english',
     mode: GameMode.themed,
   ),
-  LadderStep(24, StepKind.feature, 'learn', 'drills for every mode, in learn'),
+  LadderStep(24, StepKind.feature, 'learn', 'drills, in learn'),
 ];
 
 /// The game on which [m] opens: classic is open from the first.
