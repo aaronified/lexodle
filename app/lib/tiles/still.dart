@@ -52,8 +52,15 @@ class Still extends ChangeNotifier {
   bool get isImage => _image != null;
 
   /// Whether it is all there is to draw: false for the part of a moving tile
-  /// that stays put. Known once it is drawn.
-  bool whole = true;
+  /// that stays put. Told as it is drawn, and asking draws it: a face taken up
+  /// in mid-move, with nothing made ready, must not pass for one at rest.
+  bool get whole {
+    if (_whole == null) _drawn();
+    return _whole ?? true;
+  }
+
+  set whole(bool v) => _whole = v;
+  bool? _whole;
 
   /// Room around the tile, in physical pixels: some designs reach past it, and
   /// the corner is up to a pixel in.
