@@ -1,3 +1,5 @@
+import 'also_words.dart';
+
 import 'dart:convert';
 import 'dart:math' show exp, max, min;
 
@@ -522,7 +524,7 @@ class _Pools {
     language,
     words,
     weights,
-    {for (final l in words.values) ...l},
+    {for (final l in words.values) ...l, ...alsoAccepted(language.code)},
     pools: this,
   );
 

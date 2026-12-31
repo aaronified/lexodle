@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- latin, greek and words like them can be guessed
+  Words of a language, a people or a faith that are written with a capital were
+  missing from the English list. They can be guessed, and are never the answer.
 - screen readers can open the words on the shelves
   A word on a shelf, collected or saved, was read out as a button but a screen reader could not
   press it. Now it pulls the word out, as a tap does.
