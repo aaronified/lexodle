@@ -5,7 +5,8 @@ the left (two or more whole numbers joined by + - * /, no sign in front of a
 number and no leading zero) and one whole number on the right. 0 is a number like
 any other, on either side; only a leading zero (05, 00) is not allowed. The app
 drops the lines with a lone 0 for the dates before dailyEquationZeroFrom
-(lib/daily.dart), so the files hold the old list too, in the same order. The sum is read
+(lib/daily.dart), and the lines that multiply or divide with a 0 from
+dailyEquationNoTimesZeroFrom, so the files hold every list, in the same order. The sum is read
 with the usual order of operations, in exact fractions (so 6/4*2=3 holds) and
 it never divides by zero. In the files `*` and `/` stand for the times and
 divide signs, which the game draws.

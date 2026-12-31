@@ -594,7 +594,7 @@ class _BankGateState extends State<BankGate> {
             final bank = snap.data;
             return bank == null
                 ? _waiting(tr.gameLoading)
-                // (a page held across [dailyEquationZeroFrom] or
+                // (a page held across [dailyEquationNoTimesZeroFrom] or
                 // [dailyPlainFrom] gets the pool of the new day)
                 : widget.builder(
                     widget.equations

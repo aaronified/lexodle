@@ -142,6 +142,7 @@
   "reviewEqDivZero": "nie dzieli się przez 0",
   "reviewEqEqual": "obie strony muszą być równe",
   "reviewEqLoneZero": "samotne 0 jest niedozwolone",
+  "reviewEqTimesZero": "bez × i ÷ z liczbą 0",
   "reviewSolverGate": "gra w toku ma tę próbę. najpierw ją dokończ.",
   "reviewSolver": "solver",
   "reviewSolverMode": "solver · {mode}",

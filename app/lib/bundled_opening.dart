@@ -18,10 +18,11 @@ class HeldOpening implements OpeningDisk {
   void write(String k, Uint8List b) {}
 }
 
-/// Where the opening that ships with the app is: the 8-tile equations from
-/// [dailyEquationZeroFrom], too slow to score on the device (see
-/// docs/wiki/Developing.md, which says how to make it again). It is named by
-/// its content key, so a changed list finds no file and is scored.
+/// Where an opening that ships with the app is: the 8-tile equations as they
+/// are now, and as they were from 29 to 31 December 2026, slow to score on the
+/// device (see docs/wiki/Developing.md, which says how to make them again).
+/// Each is named by its content key, so a changed list finds no file and is
+/// scored.
 String bundledOpeningAsset(String key) =>
     'assets/openings/${openingFileName(key)}.bin';
 

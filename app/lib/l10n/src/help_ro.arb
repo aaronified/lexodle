@@ -30,6 +30,7 @@
   "helpEquationOrder": "× și ÷ se fac înaintea lui + și −.",
   "helpEquationZero": "fără 0 în față. fără 0 singur.",
   "helpEquationLeading": "fără 0 în față.",
+  "helpEquationUseZero": "un 0 poate sta lângă +, − sau =, niciodată lângă × sau ÷. 0+3×4=12 e bine.",
   "helpMasterNoWord": "niciun cuvânt nu e ales.",
   "helpMasterReply": "fiecare răspuns se potrivește unui cuvânt încă posibil.",
   "helpMasterLeft": "ghicește-l pe cel rămas.",

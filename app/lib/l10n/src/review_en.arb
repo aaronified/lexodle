@@ -550,6 +550,7 @@
   "reviewEqDivZero": "no dividing by 0",
   "reviewEqEqual": "both sides must be equal",
   "reviewEqLoneZero": "a lone 0 is not allowed",
+  "reviewEqTimesZero": "no × or ÷ with a 0",
   "reviewSolverGate": "a game in progress has this guess. finish it first.",
   "reviewSolver": "solver",
   "reviewSolverMode": "solver · {mode}",

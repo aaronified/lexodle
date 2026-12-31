@@ -142,12 +142,13 @@ void main() {
       }
     }
     if (only.isEmpty || only.contains('equations')) {
-      // the pool from dailyEquationZeroFrom, and until that day the old one
-      // too: a run replaces the list whole, and the old keys are still asked
-      // for (they come from the content)
+      // the pool from dailyEquationNoTimesZeroFrom, and until that day the old
+      // one too: a run replaces the list whole, and the old keys are still
+      // asked for (they come from the content)
       final dates = [
-        if (!equationsAllowZero()) dailyShift(dailyEquationZeroFrom, -1),
-        dailyEquationZeroFrom,
+        if (equationsAllowTimesZero())
+          dailyShift(dailyEquationNoTimesZeroFrom, -1),
+        dailyEquationNoTimesZeroFrom,
       ];
       for (final date in dates) {
         final bank = await Equations.load(en, date: date);
