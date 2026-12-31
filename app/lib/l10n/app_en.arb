@@ -1421,28 +1421,12 @@
   "customGuesses": "words you can guess",
   "customTargets": "words to find",
   "customGuessesNote": "a word to find can always be guessed too.",
-  "customPackNormal": "normal words",
-  "customPackEnglish": "only in english",
   "customOneWord": "one word",
   "customNoClock": "no clock",
   "customMinutes": "{n} min",
   "@customMinutes": {
     "placeholders": {
       "n": {
-        "type": "int"
-      }
-    }
-  },
-  "customTooFew": "only {count} words to find with {length} letters. it takes {least} to play.",
-  "@customTooFew": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "length": {
-        "type": "int"
-      },
-      "least": {
         "type": "int"
       }
     }
@@ -1475,7 +1459,7 @@
       }
     }
   },
-  "customWhyOneWord": "a run is one word at a time",
+  "customWhyOneWord": "a run against the clock is one word at a time",
   "customNotCounted": "a custom game is not in your statistics",
   "customTriesEach": "tries for each word: {n}.",
   "@customTriesEach": {

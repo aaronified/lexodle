@@ -130,9 +130,6 @@ CustomClash? clashOf(CustomRule a, CustomRule b) {
   return null;
 }
 
-/// The words a length must have among the answers to be played.
-const customLeast = 50;
-
 /// How many custom modes are kept.
 const customSlots = 3;
 
@@ -170,7 +167,7 @@ class CustomMode {
   /// rule is off, for when it is on again.
   final int hearts, seconds;
 
-  /// The word packs, by their ids: whose words can be guessed, and whose can be
+  /// The word packs, by the ids of [WordPack]: whose words can be guessed, and whose can be
   /// the answer. An answer can always be guessed.
   final List<String> guesses, targets;
   final Draw draw;
@@ -307,7 +304,7 @@ class CustomMode {
       }
       List<String>? packs(String? s) {
         final ids = (s ?? '').split('.');
-        return ids.length <= 40 && ids.every(RegExp(r'^[a-z]{1,20}$').hasMatch)
+        return ids.length <= 40 && ids.every(RegExp(r'^[a-z_]{1,20}$').hasMatch)
             ? ids
             : null;
       }
@@ -350,6 +347,13 @@ class CustomMode {
 
   /// As [toQuery], in one text.
   String get code => Uri(queryParameters: toQuery()).query;
-  static CustomMode? fromCode(Object? code) =>
-      code is String ? fromQuery(Uri.splitQueryString(code)) : null;
+  static CustomMode? fromCode(Object? code) {
+    if (code is! String) return null;
+    try {
+      return fromQuery(Uri.splitQueryString(code));
+    } catch (e) {
+      appLog.w('custom', 'could not read a kept mode: ${e.runtimeType}');
+      return null;
+    }
+  }
 }

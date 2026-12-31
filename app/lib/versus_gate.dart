@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'app_shell.dart' show HomeSwitch;
-import 'custom_game.dart';
 import 'custom_game_page.dart';
 import 'custom_words.dart';
 import 'daily.dart';
@@ -109,11 +108,7 @@ class _VersusGateState extends State<VersusGate> {
         !CustomWords.knows(puzzle.mode, v.lang)) {
       return _fail(tr.playersNeedsUpdate);
     }
-    var words = await CustomWords.load(
-      language,
-      guesses: puzzle.mode.guesses,
-      targets: puzzle.mode.targets,
-    );
+    var words = await CustomWords.load(language, puzzle.mode);
     if (!mounted) return;
     // (a word of a newer list still plays)
     words = words.withWords([...puzzle.answers, ...puzzle.given]);

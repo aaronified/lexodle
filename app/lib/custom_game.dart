@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'app_log.dart';
 import 'blitz.dart';
 import 'custom_mode.dart';
 import 'custom_words.dart';
@@ -7,6 +8,7 @@ import 'daily.dart' show dailyHash, dailyShare;
 import 'liar.dart';
 import 'logic.dart';
 import 'modes.dart';
+import 'packs.dart' show enoughTargets;
 import 'rescue.dart';
 import 'share_link.dart' show hideGuesses, revealGuesses;
 
@@ -38,7 +40,7 @@ class CustomPuzzle {
 
   /// A new one, or null when there are too few words.
   static CustomPuzzle? draw(CustomMode mode, CustomWords words, Random rng) {
-    if (words.count(mode.length) < customLeast) return null;
+    if (!enoughTargets(words.count(mode.length))) return null;
     final (words: pool, :weights) = words.answers(mode.length, mode.draw);
     final seed = rng.nextInt(1 << 30);
     if (mode.has(CustomRule.dodge)) {
@@ -123,7 +125,8 @@ class CustomPuzzle {
     final Map<String, String> q;
     try {
       q = Uri.splitQueryString(text);
-    } on FormatException {
+    } catch (e) {
+      appLog.w('custom', 'could not read a puzzle: ${e.runtimeType}');
       return null;
     }
     final mode = CustomMode.fromQuery(q), seed = int.tryParse(q['s'] ?? '');

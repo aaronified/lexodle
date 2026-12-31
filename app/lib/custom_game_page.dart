@@ -21,23 +21,21 @@ import 'given_rows.dart';
 import 'haptics.dart';
 import 'hearts.dart';
 import 'key_why.dart';
-import 'keyboard.dart';
 import 'l10n/tr.dart';
+import 'lex_widgets.dart' show TimerPill;
 import 'liar.dart';
 import 'liar_mark.dart';
 import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
-import 'motion.dart';
 import 'pinch_squish.dart';
-import 'players_ui.dart' show LiveStrip, VersusLine, faceName;
+import 'players_ui.dart' show LiveStrip, VersusLine;
 import 'resizable_panel.dart';
 import 'row_game.dart';
 import 'screen_awake.dart';
 import 'share_link.dart' show colourCode;
 import 'sounds.dart';
 import 'spoken.dart';
-import 'tiles/reveal.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -361,16 +359,18 @@ class _CustomGamePageState extends State<CustomGamePage>
     });
     // (a board out of play has no colours in this row)
     // (the server keeps no more rows than that)
-    if (_game.guesses.length <= 60) widget.versus?.row(
-      _game.guesses.length - 1,
-      [
-        for (final (i, b) in _game.boards.indexed)
-          on.contains(i)
-              ? _seen(b.rows[row]).map(colourCode).join()
-              : colourCode(null) * length,
-      ].join('|'),
-      word,
-    );
+    if (_game.guesses.length <= 60) {
+      widget.versus?.row(
+        _game.guesses.length - 1,
+        [
+          for (final (i, b) in _game.boards.indexed)
+            on.contains(i)
+                ? _seen(b.rows[row]).map(colourCode).join()
+                : colourCode(null) * length,
+        ].join('|'),
+        word,
+      );
+    }
     if (_over) _finish();
     saveGame();
     // with nothing turning the end follows at once
@@ -495,7 +495,8 @@ class _CustomGamePageState extends State<CustomGamePage>
 
   /// A duel is kept under its own identity, also once it is over: it is not
   /// played twice. Any other game is kept with its slot, until it is over.
-  String? get _saveKey => widget.over || widget.bare
+  /// (A game with a pack for adults leaves nothing behind.)
+  String? get _saveKey => widget.over || widget.bare || bank.adult
       ? null
       : widget.versus != null
       ? 'f|${widget.versus!.linkKey}'
@@ -575,8 +576,7 @@ class _CustomGamePageState extends State<CustomGamePage>
       for (final MapEntry(:key, :value)
           in (kept['n'] as Map? ?? const {}).entries) {
         _notes[int.parse(key as String)] = [
-          for (final m in value as List)
-            m as int < 0 ? null : Mark.values[m],
+          for (final m in value as List) m as int < 0 ? null : Mark.values[m],
         ];
       }
       for (final MapEntry(:key, :value)
@@ -601,10 +601,7 @@ class _CustomGamePageState extends State<CustomGamePage>
     if (_liar) {
       return liarKeys(
         [for (final r in rows) LiarRow(r.guess, r.real, r.lie)],
-        [
-          for (var r = 0; r < rows.length; r++)
-            _lies[RowGame.rowKey(board, r)],
-        ],
+        [for (var r = 0; r < rows.length; r++) _lies[RowGame.rowKey(board, r)]],
       );
     }
     final out = <String, Mark>{};
@@ -667,8 +664,7 @@ class _CustomGamePageState extends State<CustomGamePage>
         live: [for (var b = 0; b < n; b++) _game.isLive(b)],
         solved: [for (final b in _game.boards) b.solved],
         ruled: [
-          for (var b = 0; b < n; b++)
-            _game.isLive(b) ? _ruled(b) : <String>{},
+          for (var b = 0; b < n; b++) _game.isLive(b) ? _ruled(b) : <String>{},
         ],
       ),
     );
@@ -733,7 +729,10 @@ class _CustomGamePageState extends State<CustomGamePage>
         foot: _over ? ResizablePanel.restHeight(context) : floatHeight,
         cover: canType ? floatHeight : 0,
         children: [
-          if (mode.run && _game.boards.length > 1)
+          // (without a rescue the word before is on the board, as its first row)
+          if (mode.has(CustomRule.blitz) &&
+              mode.has(CustomRule.rescue) &&
+              _game.boards.length > 1)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Caption(
@@ -853,10 +852,10 @@ class _CustomGamePageState extends State<CustomGamePage>
     final open = _told || (b.solved && _blind);
     Mark? mark(int i) => made == null
         ? null
-        : open || made.won
+        : (open || made.won)
         ? made.real[i]
         : _blind
-        ? _notes[at]?[i]
+        ? _notes[at]?.elementAt(i)
         : lie?.at == i
         ? lie!.mark
         : made.shown[i];
@@ -876,7 +875,7 @@ class _CustomGamePageState extends State<CustomGamePage>
       typing: typing,
       letter: (i) => made?.guess[i] ?? (typing ? input.slot(i) : ''),
       mark: mark,
-      seed: (i) => tileSeed(_game.puzzle.seed, b.word, r, i),
+      seed: (i) => tileSeed(_game.puzzle.seed, _game.boards.indexOf(b), r, i),
       hop: _over && _game.won && made != null && r == b.rows.length - 1
           ? _end.hop
           : null,
@@ -891,7 +890,7 @@ class _CustomGamePageState extends State<CustomGamePage>
               r + 1,
               made.guess,
               [for (var i = 0; i < length; i++) mark(i)],
-              board: mode.multi ? tr.gameBoardNumber(board + 1) : null,
+              board: mode.multi ? tr.gameBoardNumber(board + 1) : '',
               counts: _blind
                   ? (made.count(Mark.correct), made.count(Mark.present))
                   : null,
@@ -899,7 +898,7 @@ class _CustomGamePageState extends State<CustomGamePage>
           : typing
           ? typedRowLabel(
               input,
-              board: mode.multi ? tr.gameBoardNumber(board + 1) : null,
+              board: mode.multi ? tr.gameBoardNumber(board + 1) : '',
             )
           : null,
       actions: !taps
@@ -962,7 +961,8 @@ class _CustomGamePageState extends State<CustomGamePage>
   static List<BoardColours> _coloursIn(CustomGame g) => g.mode.run
       ? const []
       : [
-          for (final b in g.boards) [for (final r in b.rows.skip(b.given)) r.real],
+          for (final b in g.boards)
+            [for (final r in b.rows.skip(b.given)) r.real],
         ];
 
   /// What the [guesses] of another player looked like.
@@ -1193,7 +1193,7 @@ class _CustomGamePageState extends State<CustomGamePage>
                         ? '${tr.gameBoardNumber(i + 1)} · '
                         : '',
                     solved: b.solved,
-                    saveable: appState.stepOpen('my words'),
+                    saveable: appState.stepOpen('my words') && !bank.adult,
                   ),
               ],
             ),
@@ -1205,41 +1205,41 @@ class _CustomGamePageState extends State<CustomGamePage>
 }
 
 /// What the rules of [mode] do, in a sheet.
-Future<void> showCustomRules(BuildContext context, CustomMode mode) =>
-    showAppSheet<void>(
-      context,
-      builder: (_) => SheetFrame(
-        title: mode.name,
-        child: GroupedList(
-          rows: [
-            if (mode.rules.isEmpty)
-              GroupRow(
-                leading: TonalTile(mode.icon),
-                title: Text(GameMode.classic.label),
-                subtitle: Text(GameMode.classic.sub),
-              ),
-            for (final r in mode.ordered)
-              GroupRow(
-                key: ValueKey('rule-${r.name}'),
-                leading: TonalTile(r.icon),
-                title: Text(r.label),
-                subtitle: Text(
-                  r == CustomRule.blitz || r == CustomRule.trial
-                      ? '${r.sub} ${mode.unlimited ? '' : tr.customTriesEach(mode.tries)}'
-                      : r.sub,
-                ),
-              ),
-            if (mode.pencilled)
-              GroupRow(
-                leading: const TonalTile('contrast'),
-                title: Text(tr.customPencil),
-                subtitle: Text(
-                  mode.has(CustomRule.liar)
-                      ? tr.liarHelpMark
-                      : tr.customPencilSub,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
+Future<void> showCustomRules(
+  BuildContext context,
+  CustomMode mode,
+) => showAppSheet<void>(
+  context,
+  builder: (_) => SheetFrame(
+    title: mode.name,
+    child: GroupedList(
+      rows: [
+        if (mode.rules.isEmpty)
+          GroupRow(
+            leading: TonalTile(mode.icon),
+            title: Text(GameMode.classic.label),
+            subtitle: Text(GameMode.classic.sub),
+          ),
+        for (final r in mode.ordered)
+          GroupRow(
+            key: ValueKey('rule-${r.name}'),
+            leading: TonalTile(r.icon),
+            title: Text(r.label),
+            subtitle: Text(
+              r == CustomRule.blitz || r == CustomRule.trial
+                  ? '${r.sub} ${mode.unlimited ? '' : tr.customTriesEach(mode.tries)}'
+                  : r.sub,
+            ),
+          ),
+        if (mode.pencilled)
+          GroupRow(
+            leading: const TonalTile('contrast'),
+            title: Text(tr.customPencil),
+            subtitle: Text(
+              mode.has(CustomRule.liar) ? tr.liarHelpMark : tr.customPencilSub,
+            ),
+          ),
+      ],
+    ),
+  ),
+);

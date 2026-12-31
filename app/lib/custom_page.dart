@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
-import 'custom_game.dart';
 import 'custom_game_page.dart';
 import 'custom_mode.dart';
 import 'custom_words.dart';
@@ -12,14 +11,27 @@ import 'l10n/tr.dart';
 import 'main.dart';
 import 'modes.dart';
 import 'motion.dart';
+import 'packs.dart';
 import 'page_sheet.dart';
-import 'players.dart';
 import 'players_ui.dart' show askSignIn, showNewVersusSheet;
 import 'stepper_choice.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'words.dart';
+
+/// The icon of a pack.
+String packIcon(WordPack p) => switch (p.id) {
+  'geography' => 'world',
+  'romance' => 'heart',
+  'living' => 'butterfly',
+  'food' => 'chef-hat',
+  'anatomy' => 'lungs',
+  'math' => 'calculator',
+  'minerals' => 'diamond',
+  'after_dark' => 'flame',
+  _ => 'target',
+};
 
 /// Where the player puts custom modes together: three of them, each changed in
 /// its place and kept as it is changed, to be played alone or in a duel.
@@ -37,7 +49,15 @@ class _CustomModesPageState extends State<CustomModesPage> {
   String? _loaded;
   bool _failed = false;
 
-  CustomMode get _mode => appState.customMode(_slot);
+  /// The mode of the slot, with the packs that the language has.
+  CustomMode get _mode {
+    final m = appState.customMode(_slot);
+    return m.copyWith(
+      guesses: packsIn(appState.lang, m.guesses),
+      targets: packsIn(appState.lang, m.targets),
+    );
+  }
+
   String get _saveKey => 'c|$_slot';
 
   void _set(CustomMode m) => appState.setCustomMode(_slot, m);
@@ -54,11 +74,7 @@ class _CustomModesPageState extends State<CustomModesPage> {
         final lang = (await WordBank.languages()).firstWhere(
           (l) => l.code == appState.lang,
         );
-        final words = await CustomWords.load(
-          lang,
-          guesses: m.guesses,
-          targets: m.targets,
-        );
+        final words = await CustomWords.load(lang, m);
         if (mounted && key == _loaded) {
           setState(() {
             _words = words;
@@ -98,8 +114,11 @@ class _CustomModesPageState extends State<CustomModesPage> {
                   const SizedBox(height: 12),
                   _difficulty(m),
                   const SizedBox(height: 12),
-                  _packs(m),
-                  const SizedBox(height: 8),
+                  // (one pack is no choice)
+                  if (WordPack.offered(appState.lang).length > 1) ...[
+                    _packs(m),
+                    const SizedBox(height: 8),
+                  ],
                   _draw(m),
                   SectionLabel(tr.customRules),
                   _boards(m),
@@ -117,16 +136,29 @@ class _CustomModesPageState extends State<CustomModesPage> {
     ),
   );
 
-  Widget _slots() => SegmentTrack(
-    items: [
-      for (var i = 0; i < customSlots; i++)
-        (
-          '${i + 1}',
-          i == _slot,
-          () => setState(() => _last = _slot = i),
-          ValueKey('custom-slot-$i'),
+  /// A [SegmentTrack] is made to lie on a card; here it is on the page.
+  static Widget _track(BuildContext context, SegmentTrack track) =>
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: tonesOf(context).s1,
+          borderRadius: BorderRadius.circular(radiusContainer),
         ),
-    ],
+        child: Padding(padding: const EdgeInsets.all(3), child: track),
+      );
+
+  Widget _slots() => _track(
+    context,
+    SegmentTrack(
+      items: [
+        for (var i = 0; i < customSlots; i++)
+          (
+            '${i + 1}',
+            i == _slot,
+            () => setState(() => _last = _slot = i),
+            ValueKey('custom-slot-$i'),
+          ),
+      ],
+    ),
   );
 
   /// What it comes to: its rules are its name.
@@ -149,7 +181,7 @@ class _CustomModesPageState extends State<CustomModesPage> {
   Set<int> get _short => {
     if (_words case final w?)
       for (final n in _lengths)
-        if (w.count(n) < customLeast) n,
+        if (!enoughTargets(w.count(n))) n,
   };
 
   Widget _difficulty(CustomMode m) {
@@ -174,8 +206,8 @@ class _CustomModesPageState extends State<CustomModesPage> {
   // --- the words ---
 
   String _named(Iterable<String> ids) => [
-    for (final p in customPacks)
-      if (ids.contains(p.id)) p.label(),
+    for (final p in WordPack.offered(appState.lang))
+      if (ids.contains(p.id)) p.label,
   ].join(', ');
 
   Widget _packs(CustomMode m) => GroupedList(
@@ -204,30 +236,29 @@ class _CustomModesPageState extends State<CustomModesPage> {
       builder: (context, _) {
         final m = _mode;
         final on = targets ? m.targets : m.guesses;
+        final packs = WordPack.offered(appState.lang);
         return SheetFrame(
           title: targets ? tr.customTargets : tr.customGuesses,
           note: targets ? null : tr.customGuessesNote,
           child: GroupedList(
             rows: [
-              for (final p in customPacks)
+              for (final p in packs)
                 () {
-                  final offered = p.offered(appState.lang);
                   // (an answer can always be guessed)
                   final fixed = !targets && m.targets.contains(p.id);
                   final ticked = on.contains(p.id) || fixed;
-                  final can = offered && !fixed && !(ticked && on.length == 1);
+                  final can = !fixed && !(ticked && on.length == 1);
                   return GroupRow(
                     key: ValueKey('pack-${p.id}'),
-                    leading: _dimmed(!offered, TonalTile(p.icon)),
-                    title: _dimmed(!offered, Text(p.label())),
-                    subtitle: offered ? null : Text(tr.customPackEnglish),
+                    leading: TonalTile(packIcon(p)),
+                    title: Text(p.label),
                     trailing: _dimmed(!can, TickBox(ticked)),
                     chevron: false,
                     onTap: !can
                         ? null
                         : () {
                             final now = [
-                              for (final q in customPacks)
+                              for (final q in packs)
                                 if (q.id == p.id ? !ticked : on.contains(q.id))
                                   q.id,
                             ];
@@ -280,27 +311,30 @@ class _CustomModesPageState extends State<CustomModesPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SegmentTrack(
-          wrap: true,
-          dimmed: off,
-          items: [
-            (
-              none,
-              !rules.any(m.has),
-              () {
-                final on = rules.where(m.has).firstOrNull;
-                if (on != null) _set(m.turn(on, false));
-              },
-              ValueKey('custom-no-${rules.first.name}'),
-            ),
-            for (final r in rules)
+        _track(
+          context,
+          SegmentTrack(
+            wrap: true,
+            dimmed: off,
+            items: [
               (
-                r.label,
-                m.has(r),
-                () => m.clash(r) == null ? _set(m.turn(r, true)) : null,
-                ValueKey('custom-${r.name}'),
+                none,
+                !rules.any(m.has),
+                () {
+                  final on = rules.where(m.has).firstOrNull;
+                  if (on != null) _set(m.turn(on, false));
+                },
+                ValueKey('custom-no-${rules.first.name}'),
               ),
-          ],
+              for (final r in rules)
+                (
+                  r.label,
+                  m.has(r),
+                  () => m.clash(r) == null ? _set(m.turn(r, true)) : null,
+                  ValueKey('custom-${r.name}'),
+                ),
+            ],
+          ),
         ),
         for (final MapEntry(:key, :value) in why.entries)
           Padding(
@@ -389,7 +423,7 @@ class _CustomModesPageState extends State<CustomModesPage> {
   Widget _foot(CustomMode m) {
     final words = _words;
     final count = words?.count(m.length);
-    final short = count != null && count < customLeast;
+    final short = count != null && !enoughTargets(count);
     final can = words != null && !short;
     return SafeArea(
       top: false,
@@ -403,9 +437,7 @@ class _CustomModesPageState extends State<CustomModesPage> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  _failed
-                      ? tr.homeCouldNotLoadWords
-                      : tr.customTooFew(count!, m.length, customLeast),
+                  _failed ? tr.homeCouldNotLoadWords : tooFewAnswers(count),
                   key: const ValueKey('custom-why'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -419,7 +451,10 @@ class _CustomModesPageState extends State<CustomModesPage> {
                 Expanded(
                   child: OutlinedButton(
                     key: const ValueKey('custom-duel'),
-                    onPressed: can ? () => _duel(m, words) : null,
+                    // (the server cannot be told yet that it is for adults)
+                    onPressed: can && !words.bank.adult
+                        ? () => _duel(m, words)
+                        : null,
                     child: OneLine(
                       tr.playersVersus,
                       alignment: Alignment.center,
