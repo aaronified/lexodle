@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- no two tiles of one colour are made quite alike
+  Every tile style but split flap and scratch card now differs visibly from tile to tile, in the
+  finished face and in the way it arrives: origami has four folds, lamps burn and jars fill in
+  their own ways, stars sparkle differently, and so on. Colours, letters and marks are as before.
 - in blitz, each word starts with the last letter of the one before
   The last word also opens the board as its first row, coloured as a guess would be, and you
   have five guesses after it (six at the first word of a run). It adds no time and is no guess
