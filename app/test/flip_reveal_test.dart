@@ -21,6 +21,46 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => Flips.instant = true);
 
+  testWidgets('a row at rest is waited for, however its flip ends', (
+    tester,
+  ) async {
+    final flip = RowFlip();
+    var rested = 0, told = 0;
+    void wait() => flip.rest().then((_) => rested++);
+    flip.addListener(() => told++);
+
+    // with no row turning, at once
+    wait();
+    await tester.pump();
+    expect(rested, 1);
+
+    // when the row is done, and not before; told at each tile and at the end
+    flip.start(0, 5, onChange: () {});
+    wait();
+    await tester.pump(Flips.rowTime(5) - const Duration(milliseconds: 1));
+    expect(rested, 1);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(rested, 2);
+    expect(told, 6);
+
+    // cut short
+    flip.start(1, 5, onChange: () {});
+    wait();
+    flip.stop();
+    await tester.pump();
+    expect(rested, 3);
+
+    // cut short by the next guess: its row is waited for too
+    flip.start(1, 5, onChange: () {});
+    wait();
+    await tester.pump(const Duration(milliseconds: 100));
+    flip.start(2, 5, onChange: () {});
+    await tester.pump();
+    expect(rested, 3);
+    await tester.pump(Flips.rowTime(5));
+    expect(rested, 4);
+  });
+
   Widget app(ValueNotifier<List<String>> v, List<int> delays) => MaterialApp(
     home: Scaffold(
       body: ValueListenableBuilder<List<String>>(
@@ -408,7 +448,11 @@ void main() {
     ))!;
     await tester.pumpWidget(
       MaterialApp(
-        home: MultiGamePage(bank: bank, random: Random(7)),
+        home: MultiGamePage(
+          bank: bank,
+          // (draws none of the words played here, before 2027-01-05 or after)
+          random: Random(3),
+        ),
         onGenerateRoute: onGenerateRoute,
       ),
     );

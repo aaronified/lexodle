@@ -42,9 +42,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/words/
+    - assets/words/undrawn/
     - assets/equations/
     - assets/openings/
     - assets/geography/
+    - assets/themes/
     - assets/wiktionary/
     - assets/icons/
     - assets/sounds/

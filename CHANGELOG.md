@@ -7,6 +7,32 @@ it to the version.
 
 ## Unreleased
 
+- in blitz, each word starts with the last letter of the one before
+  The last word also opens the board as its first row, coloured as a guess would be, and you
+  have five guesses after it (six at the first word of a run). It adds no time and is no guess
+  of yours. A solved word now adds 18 seconds, down to 4 (it was 25, down to 5), as a word takes
+  fewer guesses to find. Free play has it at once, the daily from 5 January. A run you left half
+  played, and the runs in your history, stay as they were.
+- smoother tile reveals, in every style and texture
+  A turning tile now draws most of its new face ahead of time, the analysis of a guess and the
+  look-ups wait until the row has turned, the app asks an Android screen for its highest refresh
+  rate, and on Android the sounds are held in memory. A game left, or started again, before its
+  guesses are analysed is now kept in the history and the statistics; before, it could be lost.
+- latin, greek and words like them can be guessed
+  Words of a language, a people or a faith that are written with a capital were
+  missing from the English list. They can be guessed, and are never the answer.
+- every answer is now a word a dictionary has
+  From 5 January 2027 misspellings (untill), chat (bruh, sheesh) and words of other languages are
+  never the word to find: not in a daily, free play, a versus, a blitz, a mastermind, the learn
+  modes, the first game or the lessons. You can still guess them. An answer has to be in a spelling
+  dictionary of its language, or be one of about 1,650 words kept by hand that everyone knows and
+  the dictionaries miss (gameplay, podcast, pingüino). English loses the most, Russian and
+  Ukrainian nothing. A daily changes only on a day that would have had one, but the mastermind
+  daily gives other answers in the languages that lose many. Names are out of the first game and
+  the lessons too.
+- a word you have guessed is refused in liar and learn too
+  Liar, its lesson and the games of learn took the same guess again. Now they say "already
+  guessed", and it costs nothing, as everywhere else.
 - screen readers can open the words on the shelves
   A word on a shelf, collected or saved, was read out as a button but a screen reader could not
   press it. Now it pulls the word out, as a tap does.

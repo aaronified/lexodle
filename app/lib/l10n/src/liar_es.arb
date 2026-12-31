@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} mintió: en realidad, {colour}",
   "liarSpokenAction": "marcar la letra {n}, {letter}",
   "liarHelpMark": "toca una casilla para marcarla como la mentira. toca otra vez para el otro color, y una más para quitar la marca.",
-  "liarHelpSame": "el mismo intento siempre dice la misma mentira.",
   "liarHelpKeys": "las teclas toman sus colores solo de las filas que marcaste.",
   "liarCropLie": "marcada: decía gris",
   "liarLessonStart": "escribe una palabra. una casilla de su fila mentirá.",

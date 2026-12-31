@@ -102,20 +102,33 @@ enum GameMode {
   bool get multi => boards > 1;
 }
 
-/// The guesses a blitz run gives each word before it is missed.
+/// The rows of a word in blitz: the guesses it gets before it is missed.
 const blitzMisses = 6;
+
+/// The guesses a word gets in a run whose words are a chain (see
+/// [BlitzRun.chained]): the word before is its first row. A run keeps this as
+/// its tries in the history, and one of before that rule [blitzMisses].
+const blitzChainTries = 5;
+
+/// The guesses the [word]th word of a run (from 0) gets, by the [tries] the run
+/// is kept with. The first word has none before it, so all the rows are free.
+int blitzTriesAt(int word, int tries) => word == 0 ? blitzMisses : tries;
 
 /// The words of a blitz run that were solved: [answers] in the order they were
 /// hidden, [guesses] every guess of the run in order. A word ends when it is
-/// guessed, or after [blitzMisses] guesses.
-List<String> blitzSolvedWords(List<String> answers, List<String> guesses) {
+/// guessed, or when its guesses are used up (see [blitzTriesAt]).
+List<String> blitzSolvedWords(
+  List<String> answers,
+  List<String> guesses,
+  int tries,
+) {
   final out = <String>[];
   var word = 0, tried = 0;
   for (final g in guesses) {
     if (word >= answers.length) break;
     tried++;
     if (g == answers[word]) out.add(g);
-    if (g == answers[word] || tried >= blitzMisses) {
+    if (g == answers[word] || tried >= blitzTriesAt(word, tries)) {
       word++;
       tried = 0;
     }
@@ -506,6 +519,8 @@ class MultiGame {
         );
       }
     }
+    // boards with the very same list share what is made of it
+    final contexts = Map<List<String>, SplitContext>.identity();
     final stepBoards = [
       if (words != null)
         for (var k = 0; k < live.length; k++)
@@ -521,6 +536,7 @@ class MultiGame {
               provisional: provisional,
               weights: weights,
               afterWords: eligible[live[k]],
+              context: contexts[before[k]] ??= SplitContext(before[k], weights),
             ),
             boards[live[k]].solved,
           ),

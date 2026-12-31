@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/analysis_worker.dart';
 import 'package:lexodle/logic.dart';
+import 'package:lexodle/multi_analysis.dart';
 
 void main() {
   setUp(() => analyseOffMainThread = true);
@@ -54,5 +55,20 @@ void main() {
     }
     expect(land.luckiest.first.word, w[5]);
     expect(land.gains.length, w.length);
+  });
+
+  test('a quartet analysed on a thread of its own gives the same', () async {
+    final w = words(300, 5);
+    final law = {for (final x in w) x: 1 + x.codeUnitAt(0)};
+    final live = [w, w, w.sublist(0, 40), <String>[]];
+    analyseOffMainThread = false;
+    final here = await analyseMulti(live, w, weights: law);
+    analyseOffMainThread = true;
+    final there = await analyseMulti(live, w, weights: law);
+    expect(there.bests, here.bests);
+    expect(
+      there.picks.map((p) => (p.word, p.skill, p.possibleOn)),
+      here.picks.map((p) => (p.word, p.skill, p.possibleOn)),
+    );
   });
 }

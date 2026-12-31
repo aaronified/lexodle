@@ -10,8 +10,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Log
+import android.view.Surface
+import android.view.SurfaceHolder
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterSurfaceView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import androidx.core.content.FileProvider
@@ -24,6 +28,40 @@ import java.security.MessageDigest
 /// survives anything, even uninstalling). No plugin and no permission: the
 /// Downloads copy goes through MediaStore, which needs none from Android 10 on.
 class MainActivity : FlutterActivity() {
+    /// Asks for the screen's highest refresh rate. Flutter draws as often as the
+    /// screen refreshes and asks for nothing, so some phones hold it at 60 a
+    /// second. It is a wish: Android weighs it against the battery and the
+    /// player's own setting.
+    override fun onFlutterSurfaceViewCreated(flutterSurfaceView: FlutterSurfaceView) {
+        super.onFlutterSurfaceViewCreated(flutterSurfaceView)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        flutterSurfaceView.holder.addCallback(object : SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: SurfaceHolder) {
+                try {
+                    val screen = display ?: return
+                    val now = screen.mode
+                    val best = screen.supportedModes
+                        .filter {
+                            it.physicalWidth == now.physicalWidth &&
+                                it.physicalHeight == now.physicalHeight
+                        }
+                        .maxOfOrNull { it.refreshRate } ?: return
+                    holder.surface.setFrameRate(
+                        best,
+                        Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,
+                    )
+                } catch (e: Exception) {
+                    // the screen keeps the rate the system gives it
+                    Log.w("lexodle", "no refresh rate asked for: ${e.javaClass.simpleName}")
+                }
+            }
+
+            override fun surfaceChanged(h: SurfaceHolder, format: Int, w: Int, height: Int) {}
+
+            override fun surfaceDestroyed(holder: SurfaceHolder) {}
+        })
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // the service that keeps a download going when the app is left

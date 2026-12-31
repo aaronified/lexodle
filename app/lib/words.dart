@@ -1,5 +1,7 @@
+import 'also_words.dart';
+
 import 'dart:convert';
-import 'dart:math' show exp, max;
+import 'dart:math' show exp, max, min;
 
 import 'package:flutter/services.dart';
 
@@ -9,7 +11,12 @@ import 'name_words.dart';
 import 'own_letters.dart';
 import 'plain_spellings.dart';
 import 'retired_words.dart'
-    show nameAnswer, ownLettersOnly, removedWords, swearsOutFrom;
+    show
+        dictionaryAnswersFrom,
+        nameAnswer,
+        ownLettersOnly,
+        removedWords,
+        swearsOutFrom;
 import 'swear_words.dart';
 
 class Language {
@@ -51,7 +58,12 @@ class WordBank {
     this.added = const {},
     this.wellKnown = const {},
     this.wellKnownTimes = 1,
-  }) : _full = full,
+    Map<int, List<String>>? targets,
+    Map<int, List<int>>? targetWeights,
+    this.adult = false,
+  }) : _targets = targets,
+       _targetWeights = targetWeights,
+       _full = full,
        _drawn = drawn,
        _pools = pools;
 
@@ -139,6 +151,38 @@ class WordBank {
          drawn: drawn,
        );
 
+  /// A bank for the packs (packs.dart): [words] by length are the guesses, and
+  /// only the [targets], some of them, can be the answer; both most common first
+  /// with their weights. A length may have none of either.
+  WordBank.packed(
+    Language language,
+    Map<int, List<String>> words,
+    Map<int, List<int>> weights, {
+    required Map<int, List<String>> targets,
+    required Map<int, List<int>> targetWeights,
+    bool adult = false,
+  }) : this._(
+         language,
+         words,
+         weights,
+         {for (final l in words.values) ...l, ...alsoAccepted(language.code)},
+         targets: targets,
+         targetWeights: targetWeights,
+         adult: adult,
+       );
+
+  /// The words that can be the answer, when they are not every word (a bank of
+  /// packs), and how common each is.
+  final Map<int, List<String>>? _targets;
+  final Map<int, List<int>>? _targetWeights;
+
+  /// Whether only some of the words can be the answer.
+  bool get narrowed => _targets != null;
+
+  /// Whether adults alone may see its words. A game of it leaves nothing behind:
+  /// it is in no history, count, collection, saved word or shared link.
+  final bool adult;
+
   /// The words of a custom bank that more people know (the "well known" tier
   /// of the places), and how many times their chance on the curve counts.
   final Set<String> wellKnown;
@@ -173,9 +217,10 @@ class WordBank {
   final Map<int, List<int>> _weights;
   final Set<String> valid;
 
-  /// The words an answer can be at [length]: every word of that length, most
-  /// frequent first. How likely each is to be drawn is [answerWeights].
-  List<String> answers(int length) => _words[length] ?? const [];
+  /// The words an answer can be at [length]: every word of that length (of a
+  /// bank of packs, its targets), most frequent first. How likely each is to be
+  /// drawn is [answerWeights].
+  List<String> answers(int length) => (_targets ?? _words)[length] ?? const [];
 
   /// Every word accepted as a guess at [length], most frequent first.
   List<String> guessable(int length) => _words[length] ?? const [];
@@ -192,11 +237,18 @@ class WordBank {
   /// answer, when the list does not have it (a word a friend made up). It is
   /// last in the order, with the least weight, and kept in [added].
   WordBank withWord(String word) {
-    if (valid.contains(word)) return this;
-    final words = {for (final e in _words.entries) e.key: e.value};
-    final weights = {for (final e in _weights.entries) e.key: e.value};
-    words[word.length] = [...?words[word.length], word];
-    weights[word.length] = [...?weights[word.length], 1];
+    final n = word.length;
+    Map<int, List<T>> plus<T>(Map<int, List<T>> all, T one) => {
+      ...all,
+      n: [...?all[n], one],
+    };
+    final targets = _targets;
+    if (valid.contains(word)) {
+      if (targets == null || answers(n).contains(word)) return this;
+    }
+    final known = valid.contains(word);
+    final words = known ? _words : plus(_words, word);
+    final weights = known ? _weights : plus(_weights, 1);
     return WordBank._(
       language,
       words,
@@ -209,9 +261,12 @@ class WordBank {
       curveWidth: curveWidth,
       curveFloor: curveFloor,
       anyChar: anyChar,
-      added: {...added, word},
+      added: known ? added : {...added, word},
       wellKnown: wellKnown,
       wellKnownTimes: wellKnownTimes,
+      targets: targets == null ? null : plus(targets, word),
+      targetWeights: targets == null ? null : plus(_targetWeights!, 1),
+      adult: adult,
     );
   }
 
@@ -230,7 +285,7 @@ class WordBank {
   List<int> answerWeights(int length, {bool frequency = true}) {
     final n = answers(length).length;
     if (!frequency) return List.filled(n, 1);
-    final w = _weights[length] ?? const [];
+    final w = (_targetWeights ?? _weights)[length] ?? const [];
     return w.length >= n
         ? w.sublist(0, n)
         : [...w, ...List.filled(n - w.length, 1)];
@@ -258,23 +313,31 @@ class WordBank {
   /// 500 words past it. Whole numbers, so that every device draws the same word.
   List<int> curveWeights(int length) => _curves[length] ??= () {
     final n = answers(length).length;
+    // (the packs are of every size, so theirs falls at a part of the words: half
+    // at two thirds of them, and almost none for the last few)
+    final (origin, width) = _targets == null
+        ? (curveOrigin, curveWidth)
+        : (min(curveOrigin, n * 2 / 3), min(curveWidth, max(1, n / 15)));
     return [
       for (var i = 0; i < n; i++)
-        max(
-              curveFloor,
-              (1000 / (1 + exp((i + 1 - curveOrigin) / curveWidth))).round(),
-            ) *
+        max(curveFloor, (1000 / (1 + exp((i + 1 - origin) / width))).round()) *
             (wellKnown.contains(answers(length)[i]) ? wellKnownTimes : 1),
     ];
   }();
 
   /// Whether [word] can be the answer of a new game: a word of a language that
-  /// is only a name (see [nameAnswer]) is a guess, and never drawn. Of a game of
-  /// another day, that day's [date] counts.
-  bool canAnswer(String word, [String? date]) =>
-      _pools == null ||
-      !isName(language.code, word) ||
-      !nameAnswer(language.code, word, date ?? dailyDate());
+  /// is only a name (see [nameAnswer]), or that no dictionary has (see
+  /// [dictionaryAnswersFrom]), is a guess, and never drawn. Of a game of another
+  /// day, that day's [date] counts.
+  bool canAnswer(String word, [String? date]) {
+    final pools = _pools;
+    if (pools == null) return true;
+    final odd = pools.undrawn.contains(word);
+    if (!odd && !isName(language.code, word)) return true;
+    final day = date ?? dailyDate();
+    return !(odd && day.compareTo(dictionaryAnswersFrom) >= 0) &&
+        !nameAnswer(language.code, word, day);
+  }
 
   /// How likely each word of [answers] is to be drawn under [draw]: 0 for one
   /// that never is (see [canAnswer]).
@@ -284,9 +347,10 @@ class WordBank {
       Draw.equal => List.filled(answers(length).length, 1),
       Draw.frequency => answerWeights(length),
     };
+    final day = dailyDate();
     return [
       for (final (i, w) in answers(length).indexed)
-        canAnswer(w) ? weights[i] : 0,
+        canAnswer(w, day) ? weights[i] : 0,
     ];
   }
 
@@ -379,7 +443,11 @@ class WordBank {
   static Future<WordBank> load(Language lang) async {
     final hit = _cache[lang.code];
     if (hit != null) return hit.on(dailyDate());
-    final raw = await rootBundle.loadString('assets/words/${lang.code}.txt');
+    // (both at once: one after the other would be twice the wait)
+    final [raw, undrawn] = await Future.wait([
+      rootBundle.loadString('assets/words/${lang.code}.txt'),
+      rootBundle.loadString('assets/words/undrawn/${lang.code}.txt'),
+    ]);
     final words = <int, List<String>>{};
     final weights = <int, List<int>>{};
     final spellings = <String, String>{};
@@ -396,7 +464,13 @@ class WordBank {
       );
     }
     // (two loads at once must end with the same banks)
-    final pools = _cache[lang.code] ??= _Pools(lang, words, weights, spellings);
+    final pools = _cache[lang.code] ??= _Pools(
+      lang,
+      words,
+      weights,
+      spellings,
+      {...undrawn.split(RegExp(r'\s+'))},
+    );
     return pools.on(dailyDate());
   }
 
@@ -459,7 +533,7 @@ class WordBank {
 /// and is drawn from with them (see [WordBank.dailyOn]). Each is made when it is
 /// first asked for.
 class _Pools {
-  _Pools(this.language, this.words, this.weights, this.spellings);
+  _Pools(this.language, this.words, this.weights, this.spellings, this.undrawn);
   final Language language;
   final Map<int, List<String>> words;
   final Map<int, List<int>> weights;
@@ -468,11 +542,15 @@ class _Pools {
   /// spelling (see [WordBank.spellingOf]).
   final Map<String, String> spellings;
 
+  /// The words that are guesses and never the answer from
+  /// [dictionaryAnswersFrom] (see [WordBank.canAnswer]).
+  final Set<String> undrawn;
+
   WordBank _bank(Map<int, List<String>> words) => WordBank._(
     language,
     words,
     weights,
-    {for (final l in words.values) ...l},
+    {for (final l in words.values) ...l, ...alsoAccepted(language.code)},
     pools: this,
   );
 

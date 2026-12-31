@@ -1,0 +1,10 @@
+{
+  "packNormal": "almindelige ord",
+  "packRomance": "romantik",
+  "packLiving": "levende verden",
+  "packFood": "mad",
+  "packAnatomy": "anatomi",
+  "packMath": "matematik",
+  "packMinerals": "mineraler & grundstoffer",
+  "packTooFew": "{n, plural, =0{ingen svar} one{kun {n} svar} other{kun {n} svar}} med denne længde. et spil kræver mindst {least}."
+}
