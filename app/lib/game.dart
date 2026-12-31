@@ -423,6 +423,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    unawaited(Sounds.hold(tileLook.reveals));
     length =
         _daily?.length ?? (equations ? appState.eqLength : appState.length);
     tries =
@@ -1306,10 +1307,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         // (a tile has just shown its colour)
         // (a styled tile sounds for itself, see FlipReveal)
         if (_flip.running && (tileLook.bare || (blind && !won))) Sounds.tile();
-        setState(() {
-          if (!_flip.running) _keysBefore = null;
-        });
-        if (!_flip.running) _end.play();
+        // (while it turns only the keys change, and they listen to it)
+        if (_flip.running) return;
+        setState(() => _keysBefore = null);
+        _end.play();
       },
     );
   }
@@ -1445,17 +1446,19 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     metrics.add(largest ? measured.withoutLuck() : measured);
     befores.add(eligible);
     eligible = after;
-    _lookAhead();
+    _lookAheadSoon();
     // work the guess out now, in the background, one at a time: the best
     // real split (for its skill) and the picks and plots of the review
     final before = befores.last;
     final index = guesses.length - 1;
     final epoch = _epoch;
     if (analyseWhilePlaying && !widget.bare) {
-      final job = _jobs.add(
-        () => analyseOffThread(
+      final job = _jobs.add(() async {
+        await _flip.rest();
+        return analyseOffThread(
           before,
-          // in lockdown skill is measured against the guesses that were allowed
+          // in lockdown skill is measured against the guesses that were
+          // allowed
           lockdown
               ? lockedGuesses(
                   widget.bank.guessable(length),
@@ -1467,8 +1470,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           // (the mastermind's word is not settled until the end)
           answer: mastermind ? null : answer,
           blind: blind,
-        ),
-      );
+        );
+      });
       _analysis.add(job);
       job.then<void>(
         (land) {
@@ -1584,6 +1587,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// Starts the look-ahead of the answer's entry once the clues leave only a
   /// few words that can be it.
+  /// The look-ahead once the row has turned: nothing but the tiles is worked
+  /// on while they move.
+  void _lookAheadSoon() {
+    if (!_flip.running) return _lookAhead();
+    final epoch = _epoch;
+    _flip.rest().then<void>((_) {
+      if (mounted && epoch == _epoch) _lookAhead();
+    });
+  }
+
   void _lookAhead() {
     if (_noDictionary || over || !prefetchDefinitions) return;
     if (widget.theirs != null) return;
@@ -1860,7 +1873,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                           _trayView(c),
                         ],
                         if (!over && !(_hintable && _tray))
-                          RepaintBoundary(child: _keyboard(c)),
+                          RepaintBoundary(
+                            child: ListenableBuilder(
+                              listenable: _flip,
+                              builder: (_, _) => _keyboard(c),
+                            ),
+                          ),
                         const SizedBox(height: 12),
                       ],
                     ),

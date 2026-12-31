@@ -231,8 +231,9 @@ mixin RowGame<T extends StatefulWidget>
         if (!mounted) return;
         // (a styled tile sounds for itself, see FlipReveal)
         if (flip.running && tileLook.bare) Sounds.tile();
+        if (flip.running) return;
         setState(() {});
-        if (!flip.running) done();
+        done();
       },
     );
   }

@@ -506,6 +506,8 @@ class MultiGame {
         );
       }
     }
+    // boards with the very same list share what is made of it
+    final contexts = Map<List<String>, SplitContext>.identity();
     final stepBoards = [
       if (words != null)
         for (var k = 0; k < live.length; k++)
@@ -521,6 +523,7 @@ class MultiGame {
               provisional: provisional,
               weights: weights,
               afterWords: eligible[live[k]],
+              context: contexts[before[k]] ??= SplitContext(before[k], weights),
             ),
             boards[live[k]].solved,
           ),

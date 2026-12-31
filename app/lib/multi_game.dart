@@ -324,6 +324,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   @override
   void initState() {
     super.initState();
+    unawaited(Sounds.hold(tileLook.reveals));
     length = _daily?.length ?? appState.length;
     tries = _daily?.tries ?? triesFor(mode, appState.tries);
     _pool = widget.bank.answers(length);
@@ -708,13 +709,13 @@ class _MultiGamePageState extends State<MultiGamePage>
         // (a tile has just shown its colour)
         // (a styled tile sounds for itself, see FlipReveal)
         if (_flip.running && tileLook.bare) Sounds.tile();
+        // (while it turns only the keys change, and they listen to it)
+        if (_flip.running) return;
         setState(() {
-          if (!_flip.running) {
-            _quadBefore = null;
-            _marksBefore = null;
-          }
+          _quadBefore = null;
+          _marksBefore = null;
         });
-        if (!_flip.running) _flipOver();
+        _flipOver();
       },
     );
   }
@@ -1052,7 +1053,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       ];
     }
     _stepEnds.add(restoring ? null : _timer.elapsedMs);
-    _lookAhead();
+    _lookAheadSoon();
     // nothing is kept once the game is over: no letter stays locked. Nor in a
     // relay race when a target is solved: the next one is a new word, and the
     // locks were for the last. In a quartet the same, when a board is solved
@@ -1069,13 +1070,14 @@ class _MultiGamePageState extends State<MultiGamePage>
     final epoch = _epoch;
     // (nothing is said of the scores of a game whose boards alone show)
     if (analyseWhilePlaying && !widget.bare) {
-      final job = _jobs.add(
-        () => analyseMulti(
+      final job = _jobs.add(() async {
+        await _flip.rest();
+        return analyseMulti(
           step.liveBefore,
           widget.bank.guessable(length),
           weights: _law,
-        ),
-      );
+        );
+      });
       _analysis.add(job);
       job.then<void>(
         (land) {
@@ -1205,6 +1207,16 @@ class _MultiGamePageState extends State<MultiGamePage>
         if (!b.solved) b.answer.toLowerCase(),
     };
     _looks[i].finish(game.boards[i].answer, without: hidden);
+  }
+
+  /// The look-ahead once the row has turned: nothing but the tiles is worked
+  /// on while they move.
+  void _lookAheadSoon() {
+    if (!_flip.running) return _lookAhead();
+    final epoch = _epoch;
+    _flip.rest().then<void>((_) {
+      if (mounted && epoch == _epoch) _lookAhead();
+    });
   }
 
   void _lookAhead() {
@@ -1511,7 +1523,12 @@ class _MultiGamePageState extends State<MultiGamePage>
                           _trayView(c),
                         ],
                         if (!_over && !_trayOpen)
-                          RepaintBoundary(child: _keyboard()),
+                          RepaintBoundary(
+                            child: ListenableBuilder(
+                              listenable: _flip,
+                              builder: (_, _) => _keyboard(),
+                            ),
+                          ),
                         const SizedBox(height: 12),
                       ],
                     ),

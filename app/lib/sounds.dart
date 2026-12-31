@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
+import 'app_log.dart';
 import 'main.dart';
 
 /// The sounds of the app: tiles turning, a word refused, a hint, a game won or
@@ -29,7 +30,7 @@ class Sounds {
   static var _tile = 0;
 
   /// A tile turning over; the three recordings are taken in turn.
-  static void tile() => _play('tile${_tile++ % 3 + 1}', .8);
+  static void tile() => _play('tile${_tile++ % 3 + 1}');
 
   static String? _last;
   static final _since = Stopwatch()..start();
@@ -51,7 +52,7 @@ class Sounds {
 
   static void won() => _play('won');
 
-  static void lost() => _play('lost', .6);
+  static void lost() => _play('lost');
 
   /// An achievement earned.
   static void earned() => _play('earned');
@@ -59,17 +60,31 @@ class Sounds {
   /// A heart breaking.
   static void crack() => _play('crack');
 
-  static void _play(String name, [double volume = 1]) {
+  /// How loud a sound is played: the plain tile and a loss a little softer.
+  static double _volumeOf(String name) => switch (name) {
+    'tile1' || 'tile2' || 'tile3' => .8,
+    'lost' => .6,
+    _ => 1,
+  };
+
+  static void _play(String name) {
     if (!appState.sound) return;
     onPlay?.call(name);
     if (!enabled) return;
+    if (_pooled) {
+      _playHeld(name);
+      return;
+    }
     try {
       final (p, ready) = _voice();
       unawaited(
         ready
             .then<void>((_) => p.stop())
             .then<void>(
-              (_) => p.play(AssetSource('sounds/$name.wav'), volume: volume),
+              (_) => p.play(
+                AssetSource('sounds/$name.wav'),
+                volume: _volumeOf(name),
+              ),
             )
             // silent on purpose: a sound failing must never bother play, and this runs on every tap
             .catchError((_) {}),
@@ -79,19 +94,99 @@ class Sounds {
     }
   }
 
+  /// A player that does not ask where it is in its sound: by itself one asks
+  /// at every frame while it plays, on the thread that draws the tiles.
+  static AudioPlayer _player() => AudioPlayer()..positionUpdater = null;
+
+  static AudioContext get _mix =>
+      AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build();
+
+  /// On Android a sound is loaded once and kept in memory, on players of its
+  /// own (the platform's SoundPool), so playing it is a word to the system.
+  /// Handing a player another file means a new media player each time, and that
+  /// work is done on the thread that draws: a frame lost with every tile.
+  static bool get _pooled =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// The players of the sounds held, the one longest unused first.
+  static final _held = <String, List<(AudioPlayer, Future<void>)>>{};
+
+  /// How many sounds are held at most, and on how many players each: a sound
+  /// may begin again while it is still heard.
+  static const _heldMost = 16;
+  static const _each = 3;
+
+  /// Loads the sounds of a game ahead of their first use, [tiles] of its rows
+  /// first, one after the other once the game's screen has come in.
+  static Future<void> hold(List<String> tiles) async {
+    if (!enabled || !_pooled || !appState.sound) return;
+    try {
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      for (final name in [...tiles, 'reject', 'hint', 'won', 'lost']) {
+        for (final (_, ready) in _playersOf(name)) {
+          await ready;
+        }
+      }
+    } catch (e) {
+      appLog.w('sounds', 'could not load a sound: ${e.runtimeType}');
+    }
+  }
+
+  static List<(AudioPlayer, Future<void>)> _playersOf(String name) {
+    final had = _held.remove(name);
+    if (had != null) return _held[name] = had;
+    while (_held.length >= _heldMost) {
+      for (final (p, _) in _held.remove(_held.keys.first)!) {
+        unawaited(p.dispose().catchError((_) {}));
+      }
+    }
+    return _held[name] = [for (var i = 0; i < _each; i++) _load(name)];
+  }
+
+  static (AudioPlayer, Future<void>) _load(String name) {
+    final p = _player();
+    Future<void> ready() async {
+      try {
+        await p.setReleaseMode(ReleaseMode.stop);
+        await p.setPlayerMode(PlayerMode.lowLatency);
+        await p.setAudioContext(_mix);
+        await p.setVolume(_volumeOf(name));
+        await p.setSource(AssetSource('sounds/$name.wav'));
+      } catch (e) {
+        // (loaded again the next time it is asked for)
+        _held.remove(name);
+        appLog.w('sounds', 'could not load a sound: ${e.runtimeType}');
+      }
+    }
+
+    return (p, ready());
+  }
+
+  static void _playHeld(String name) {
+    try {
+      final all = _playersOf(name);
+      final (p, ready) = all.removeAt(0);
+      all.add((p, ready));
+      unawaited(
+        ready
+            .then<void>((_) => p.stop())
+            .then<void>((_) => p.resume())
+            // silent on purpose: a sound failing must never bother play
+            .catchError((_) {}),
+      );
+    } catch (_) {
+      // silent on purpose: a sound failing must never bother play
+    }
+  }
+
   /// The next player, made when first needed. It mixes with what else is
   /// playing: a tile must not stop the player's music.
   static (AudioPlayer, Future<void>) _voice() {
     if (_players.length < _voices) {
-      final p = AudioPlayer();
+      final p = _player();
       final ready = p
           .setReleaseMode(ReleaseMode.stop)
-          .then<void>(
-            (_) => p.setAudioContext(
-              AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers)
-                  .build(),
-            ),
-          )
+          .then<void>((_) => p.setAudioContext(_mix))
           // (a platform with no audio context to set plays all the same)
           .catchError((_) {});
       _players.add((p, ready));

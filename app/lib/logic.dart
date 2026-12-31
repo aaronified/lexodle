@@ -107,17 +107,30 @@ List<String> filterEligible(
   bool blind = false,
   bool plain = false,
 }) {
+  // (compared as codes: this goes over the whole list as a guess is made, with
+  // the row about to turn)
+  final g = plain ? plainSpelling(guess) : guess;
+  final seen = markCode(marks);
+  final shown = blind ? _tally(seen) : seen;
+  int codeOf(String w) => patternCode(plain ? plainSpelling(w) : w, g);
   return [
     for (final w in words)
-      if (_same(evaluate(w, guess, blind: blind, plain: plain), marks)) w,
+      if ((blind ? _tally(codeOf(w)) : codeOf(w)) == shown) w,
   ];
 }
 
-bool _same(List<Mark> a, List<Mark> b) {
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
+/// How many of each mark a [patternCode] holds, as one number: what a blind
+/// guess tells.
+int _tally(int code) {
+  var out = 0;
+  for (var c = code; c > 0; c ~/= 3) {
+    out += switch (c % 3) {
+      0 => 0,
+      1 => 1,
+      _ => 64,
+    };
   }
-  return true;
+  return out;
 }
 
 /// Gains this close to the expected gain H, in bits, are neither less nor more
@@ -429,6 +442,7 @@ class SplitContext {
     this.blind = false,
   }) : n = eligible.length,
        len = eligible.isEmpty ? 0 : eligible.first.length,
+       _even = weights == null,
        _alpha = {} {
     _t = Uint8List(n * len);
     _x = Float64List(n);
@@ -451,6 +465,21 @@ class SplitContext {
 
   final int n;
   final int len;
+
+  /// Whether every word is as likely as the next.
+  final bool _even;
+
+  /// [finestGain] of the words, from the weights read once.
+  late final double finest = () {
+    if (n <= 1) return 0.0;
+    if (_even) return log(n) / ln2;
+    var h = 0.0;
+    for (final x in _x) {
+      final q = x / total;
+      h -= q * log(q) / ln2;
+    }
+    return h;
+  }();
 
   /// Whether a guess tells only how many letters are right and in place and
   /// how many right elsewhere (a blind game): groups are those counts.
@@ -610,6 +639,8 @@ int Function(String) lastTryWeights(
 /// every possible word is as likely as the next. A word with no weight counts
 /// as 1. [afterWords] are the words left after the guess, so the group landed
 /// in can be weighed; without them it is taken as [after] words of weight 1.
+/// [context] is [eligibleBefore] prepared with those same [weights], for the
+/// boards that share one list (all four of a quartet's at the start).
 GuessMetrics scoreGuess(
   List<String> eligibleBefore,
   String guess,
@@ -624,11 +655,13 @@ GuessMetrics scoreGuess(
   int fresh = 0,
   int greens = 0,
   bool blind = false,
+  SplitContext? context,
 }) {
   final n = eligibleBefore.length;
   final possible = eligibleBefore.contains(guess);
   int weightOf(String w) => weights == null ? 1 : max(weights[w] ?? 1, 1);
-  final st = splitStats(eligibleBefore, guess, weights, blind: blind);
+  final split = context ?? SplitContext(eligibleBefore, weights, blind: blind);
+  final st = split.stats(guess);
   // An equation that could be the answer also wins when the answer is one of its
   // reorderings, so on the last try those count towards its chance.
   final winWeight = finalTry
@@ -649,7 +682,7 @@ GuessMetrics scoreGuess(
   if (weights != null && afterWords != null) {
     landedMass = afterWords.fold<int>(0, (a, w) => a + weightOf(w)).toDouble();
   }
-  final hstar = best ?? finestGain(eligibleBefore, weights);
+  final hstar = best ?? split.finest;
   // On the last try nothing is learned that can be used: skill is the chance
   // the guess wins as a share of the best chance any guess has.
   final skill = n == 0

@@ -4,9 +4,9 @@
 /// what it drew is drawn again by the graphics chip at every frame that moves
 /// it: a quartet scrolling is up to 180 tiles of it, sixty times a second or
 /// more. So a tile at rest is drawn once into an image of its own, at the
-/// screen's own resolution, and from then on it is one image to copy. A tile
-/// that is changing colour is drawn as it always was, and kept again once it
-/// has arrived.
+/// screen's own resolution, and from then on it is one image to copy. Of a tile
+/// that is changing colour, what stays put is such an image too, made ready as
+/// the guess is made; only what moves is drawn at each frame.
 library;
 
 import 'dart:async';
@@ -50,6 +50,10 @@ class Still extends ChangeNotifier {
 
   /// Whether it is an image by now.
   bool get isImage => _image != null;
+
+  /// Whether it is all there is to draw: false for the part of a moving tile
+  /// that stays put. Known once it is drawn.
+  bool whole = true;
 
   /// Room around the tile, in physical pixels: some designs reach past it, and
   /// the corner is up to a pixel in.
@@ -177,6 +181,9 @@ class StillTiles with WidgetsBindingObserver {
   /// How many tiles become images between two frames.
   static const _batch = kIsWeb ? 3 : 8;
 
+  /// And how many while tiles are turning (see [soon]).
+  static const _atOnce = kIsWeb ? 2 : 4;
+
   final _kept = <Object, Still>{};
   final _asked = <Still>{};
   var _busy = false, _trims = false, _observes = false;
@@ -202,6 +209,39 @@ class StillTiles with WidgetsBindingObserver {
   void _used(Still s) {
     _kept.remove(s._key);
     _kept[s._key] = s;
+  }
+
+  final _soon = <Still>{};
+  var _hurries = false;
+
+  /// Draws [s] now and makes it an image as soon as can be, whoever shows it
+  /// and however it will lie: a few at each frame, so that they do not cost
+  /// the frames they are to save.
+  void soon(Still s) {
+    _used(s);
+    s._drawn();
+    if (!images || s.isImage || s._failed || !_soon.add(s) || _hurries) return;
+    _hurries = true;
+    unawaited(_hurry());
+  }
+
+  Future<void> _hurry() async {
+    try {
+      while (_soon.isNotEmpty) {
+        final few = _soon.take(_atOnce).toList();
+        _soon.removeAll(few);
+        await Future.wait([
+          for (final s in few)
+            if (bytes + s._bytes <= most) s._toImage(),
+        ]);
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      _trim();
+    } catch (e) {
+      appLog.w('tiles', 'the tiles could not be made ready: ${e.runtimeType}');
+    } finally {
+      _hurries = false;
+    }
   }
 
   void _ask(Still s) {
@@ -268,6 +308,7 @@ class StillTiles with WidgetsBindingObserver {
   void _drop(Still s) {
     _kept.remove(s._key);
     _asked.remove(s);
+    _soon.remove(s);
     s._release();
   }
 
@@ -286,7 +327,8 @@ class StillTiles with WidgetsBindingObserver {
       _drop(s);
     }
     _asked.clear();
-    _busy = _trims = false;
+    _soon.clear();
+    _busy = _trims = _hurries = false;
   }
 }
 
@@ -299,31 +341,34 @@ bool _isShift(List<double> m) =>
     m[3] == 0 &&
     m[7] == 0;
 
-/// What [painter] draws, kept as [still] once there is one to keep: null while
-/// the tile is changing.
+/// What [painter] draws, kept as [still]; or while the tile is changing, with
+/// no [still], what [painter] draws of it over [under].
 class StillBox extends LeafRenderObjectWidget {
-  const StillBox({super.key, required this.painter, this.still});
+  const StillBox({super.key, required this.painter, this.still, this.under});
   final CustomPainter painter;
-  final Still? still;
+  final Still? still, under;
 
   @override
   RenderStill createRenderObject(BuildContext context) =>
-      RenderStill(painter, still);
+      RenderStill(painter, still, under);
 
   @override
   void updateRenderObject(BuildContext context, RenderStill renderObject) =>
-      renderObject.show(painter, still);
+      renderObject.show(painter, still, under);
 }
 
 class RenderStill extends RenderBox {
-  RenderStill(this._painter, this._still);
+  RenderStill(this._painter, this._still, this._under);
   CustomPainter _painter;
-  Still? _still;
+  Still? _still, _under;
 
-  void show(CustomPainter painter, Still? still) {
+  void show(CustomPainter painter, Still? still, Still? under) {
     final again = still == null
-        ? _still != null || painter.shouldRepaint(_painter)
+        ? _still != null ||
+              !identical(under, _under) ||
+              painter.shouldRepaint(_painter)
         : !identical(still, _still);
+    _under = under;
     if (!identical(still, _still)) {
       if (attached) _leave();
       _still = still;
@@ -398,6 +443,7 @@ class RenderStill extends RenderBox {
     final still = _still;
     // (a strip that is opening or closing is another height at each frame)
     if (still == null || still.size != size) {
+      _under?.paint(canvas, null);
       _painter.paint(canvas, size);
     } else {
       still.paint(canvas, phase);
