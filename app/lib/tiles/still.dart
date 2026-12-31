@@ -1,0 +1,461 @@
+/// Finished tiles kept as images.
+///
+/// A tile is a few dozen paths, clips and materials. Its painter runs once, but
+/// what it drew is drawn again by the graphics chip at every frame that moves
+/// it: a quartet scrolling is up to 180 tiles of it, sixty times a second or
+/// more. So a tile at rest is drawn once into an image of its own, at the
+/// screen's own resolution, and from then on it is one image to copy. A tile
+/// that is changing colour is drawn as it always was, and kept again once it
+/// has arrived.
+library;
+
+import 'dart:async';
+import 'dart:math';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+import '../app_log.dart';
+import 'textures.dart';
+
+/// One finished drawing of [size], the same for as long as its key is: first as
+/// the picture of its strokes, then as an image. It tells its listeners when
+/// the image has come.
+class Still extends ChangeNotifier {
+  Still._(this._key, this.size, this.scale, this._draw);
+
+  final Object _key;
+  final Size size;
+
+  /// Physical pixels to a logical one.
+  final double scale;
+  final void Function(Canvas canvas) _draw;
+
+  ui.Picture? _picture;
+  ui.Image? _image;
+
+  /// Where between two physical pixels the image has the tile's corner.
+  Offset _phase = Offset.zero;
+
+  /// How many materials had come when it was drawn without one it needs; null
+  /// when it lacks none.
+  int? _lacksAt;
+  var _failed = false;
+
+  /// Who shows it, and how it lay on the screen when it was last looked at.
+  RenderStill? _shown;
+  Object? _lay;
+
+  /// Whether it is an image by now.
+  bool get isImage => _image != null;
+
+  /// Room around the tile, in physical pixels: some designs reach past it, and
+  /// the corner is up to a pixel in.
+  int get _room => (max(size.shortestSide * .16, 4) * scale).ceil() + 1;
+
+  (int, int) get _pixels => (
+    (size.width * scale).ceil() + 2 * _room,
+    (size.height * scale).ceil() + 2 * _room,
+  );
+
+  int get _bytes => _pixels.$1 * _pixels.$2 * 4;
+
+  static final _paint = Paint()..filterQuality = FilterQuality.low;
+
+  /// Draws it with its corner at the origin. [phase] is where between two
+  /// pixels that is, null when the tile is turned or scaled just now.
+  void paint(Canvas canvas, [Offset? phase = Offset.zero]) {
+    final tiles = StillTiles.instance.._used(this);
+    if (_image case final image?) {
+      final (w, h) = _pixels;
+      final from = Offset(_room + _phase.dx, _room + _phase.dy) / scale;
+      canvas.drawImageRect(
+        image,
+        Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+        // one pixel of it is one pixel of the screen
+        Rect.fromLTWH(-from.dx, -from.dy, w / scale, h / scale),
+        _paint,
+      );
+      if (phase != null && !_near(phase, _phase)) tiles._ask(this);
+      return;
+    }
+    final picture = _drawn();
+    canvas.drawPicture(picture);
+    if (_lacksAt == null && !_failed) tiles._ask(this);
+  }
+
+  /// Less than a tenth of a pixel apart, the last and the first being so too.
+  static bool _near(Offset a, Offset b) {
+    double d(double x) => (x - x.roundToDouble()).abs();
+    return d(a.dx - b.dx) < .1 && d(a.dy - b.dy) < .1;
+  }
+
+  /// The picture of its strokes.
+  ui.Picture _drawn() {
+    final images = TileImages.instance;
+    if (_lacksAt != null && _lacksAt != images.arrived) {
+      _picture?.dispose();
+      _picture = null;
+    }
+    if (_picture case final picture?) return picture;
+    final lacked = images.lacked, arrived = images.arrived;
+    final recorder = ui.PictureRecorder();
+    _draw(Canvas(recorder));
+    _lacksAt = images.lacked == lacked ? null : arrived;
+    return _picture = recorder.endRecording();
+  }
+
+  /// Whether it lies as it did when last asked, so that it can be kept.
+  bool _lies() {
+    final lay = _shown?.lay;
+    if (lay == null) return false;
+    final same = lay == _lay;
+    _lay = lay;
+    return same;
+  }
+
+  Future<void> _toImage() async {
+    final phase = _shown?.phase ?? Offset.zero;
+    if (_image != null && _near(phase, _phase)) return;
+    ui.Picture? placed;
+    try {
+      final picture = _drawn();
+      if (_lacksAt != null) return;
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder)
+        ..translate(_room + phase.dx, _room + phase.dy)
+        ..scale(scale)
+        ..drawPicture(picture);
+      placed = recorder.endRecording();
+      final (w, h) = _pixels;
+      final image = await placed.toImage(w, h);
+      // (let go meanwhile)
+      if (!identical(picture, _picture)) return image.dispose();
+      _release();
+      _image = image;
+      _phase = phase;
+    } catch (e) {
+      _failed = true;
+      appLog.w('tiles', 'a tile could not be kept: ${e.runtimeType}');
+    } finally {
+      placed?.dispose();
+    }
+  }
+
+  /// Lets go of what it holds; the next [paint] draws it again. (What is on
+  /// screen already keeps its own hold of the pixels.)
+  void _release() {
+    _picture?.dispose();
+    _image?.dispose();
+    _picture = _image = null;
+    _lacksAt = null;
+  }
+
+  void _tell() => notifyListeners();
+}
+
+/// The finished tiles of the app: those on screen, and the latest of the others
+/// up to [spare].
+class StillTiles with WidgetsBindingObserver {
+  StillTiles._();
+  static final instance = StillTiles._();
+
+  /// Whether they become images; a test turns it off for the whole run, as an
+  /// image comes only in real time (test/flutter_test_config.dart).
+  static bool images = true;
+
+  /// The most all the images may take: a quartet with every row open is 14 MB
+  /// on a usual phone and 25 on the sharpest. What does not fit is drawn stroke
+  /// by stroke.
+  static int most = 40 << 20;
+
+  /// The most the images of tiles that are not on screen may take.
+  static int spare = 6 << 20;
+
+  /// How many tiles become images between two frames.
+  static const _batch = kIsWeb ? 3 : 8;
+
+  final _kept = <Object, Still>{};
+  final _asked = <Still>{};
+  var _busy = false, _trims = false, _observes = false;
+
+  /// What the images take now, and how many tiles are kept.
+  int get bytes =>
+      _kept.values.fold(0, (n, s) => n + (s.isImage ? s._bytes : 0));
+  int get length => _kept.length;
+
+  /// The drawing [key] names: all that it depends on. [draw] makes it, in a box
+  /// of [size].
+  Still of(
+    Object key,
+    Size size,
+    double scale,
+    void Function(Canvas canvas) draw,
+  ) {
+    final whole = (key, size, scale);
+    return _kept[whole] ??= Still._(whole, size, scale, draw);
+  }
+
+  /// Puts [s] last in line to be let go.
+  void _used(Still s) {
+    _kept.remove(s._key);
+    _kept[s._key] = s;
+  }
+
+  void _ask(Still s) {
+    if (!images || s._shown == null || !_asked.add(s)) return;
+    s._lay = null;
+    if (_busy) return;
+    _busy = true;
+    unawaited(_work());
+  }
+
+  Future<void> _work() async {
+    try {
+      while (_asked.isNotEmpty) {
+        await WidgetsBinding.instance.endOfFrame;
+        _asked.removeWhere((s) => s._shown == null);
+        // one that is still moving waits until it has come to rest
+        final fit = <Still>[];
+        var room = most - bytes;
+        for (final s in _asked.where((s) => s._lies()).toList()) {
+          if (fit.length == _batch) break;
+          _asked.remove(s);
+          // (one that does not fit stays strokes, and is asked for again when
+          // it is painted next)
+          if (s.isImage || (room -= s._bytes) >= 0) fit.add(s);
+        }
+        await Future.wait([for (final s in fit) s._toImage()]);
+        for (final s in fit) {
+          if (s.isImage) s._tell();
+        }
+      }
+      _trim();
+    } catch (e) {
+      appLog.w('tiles', 'the tiles could not be kept: ${e.runtimeType}');
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// A tile has left the screen: see, once the frame is over, what to let go.
+  void _left() {
+    if (_trims) return;
+    _trims = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _trims = false;
+      _trim();
+    });
+  }
+
+  void _trim() {
+    if (!_observes) {
+      _observes = true;
+      WidgetsBinding.instance.addObserver(this);
+    }
+    // from the one used last to the one used first
+    var free = 0, others = 0;
+    for (final s in _kept.values.toList().reversed) {
+      if (s._shown != null) continue;
+      free += s.isImage ? s._bytes : 0;
+      others++;
+      if (free > spare || others > 400) _drop(s);
+    }
+  }
+
+  void _drop(Still s) {
+    _kept.remove(s._key);
+    _asked.remove(s);
+    s._release();
+  }
+
+  /// Lets go of all that is not on screen.
+  @override
+  void didHaveMemoryPressure() {
+    for (final s in _kept.values.toList()) {
+      if (s._shown == null) _drop(s);
+    }
+  }
+
+  /// Forgets everything (for tests).
+  @visibleForTesting
+  void reset() {
+    for (final s in _kept.values.toList()) {
+      _drop(s);
+    }
+    _asked.clear();
+    _busy = _trims = false;
+  }
+}
+
+/// Whether [m] moves what it is given, and does nothing else to it.
+bool _isShift(List<double> m) =>
+    (m[0] - 1).abs() < 1e-6 &&
+    (m[5] - 1).abs() < 1e-6 &&
+    m[1] == 0 &&
+    m[4] == 0 &&
+    m[3] == 0 &&
+    m[7] == 0;
+
+/// What [painter] draws, kept as [still] once there is one to keep: null while
+/// the tile is changing.
+class StillBox extends LeafRenderObjectWidget {
+  const StillBox({super.key, required this.painter, this.still});
+  final CustomPainter painter;
+  final Still? still;
+
+  @override
+  RenderStill createRenderObject(BuildContext context) =>
+      RenderStill(painter, still);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderStill renderObject) =>
+      renderObject.show(painter, still);
+}
+
+class RenderStill extends RenderBox {
+  RenderStill(this._painter, this._still);
+  CustomPainter _painter;
+  Still? _still;
+
+  void show(CustomPainter painter, Still? still) {
+    final again = still == null
+        ? _still != null || painter.shouldRepaint(_painter)
+        : !identical(still, _still);
+    if (!identical(still, _still)) {
+      if (attached) _leave();
+      _still = still;
+      if (attached) _come();
+    }
+    _painter = painter;
+    if (again) markNeedsPaint();
+  }
+
+  void _come() {
+    _still?.addListener(markNeedsPaint);
+    _still?._shown = this;
+  }
+
+  void _leave() {
+    final still = _still;
+    if (still == null) return;
+    still.removeListener(markNeedsPaint);
+    if (!identical(still._shown, this)) return;
+    still._shown = null;
+    StillTiles.instance._left();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    // (a design is drawn without a material that is still loading)
+    TileImages.instance.addListener(markNeedsPaint);
+    _come();
+  }
+
+  @override
+  void detach() {
+    TileImages.instance.removeListener(markNeedsPaint);
+    _leave();
+    super.detach();
+  }
+
+  @override
+  bool hitTestSelf(Offset position) => true;
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  /// Where its corner is between two physical pixels; null when it is turned or
+  /// scaled.
+  Offset? get phase {
+    final m = getTransformTo(null).storage;
+    if (!_isShift(m)) return null;
+    final scale = _still?.scale ?? 1;
+    final x = m[12] * scale, y = m[13] * scale;
+    return Offset(x - x.floorToDouble(), y - y.floorToDouble());
+  }
+
+  /// How it lies on the screen, to see whether it moves.
+  Object? get lay {
+    if (!attached || !hasSize) return null;
+    int q(double v) => (v * 32).round();
+    if (phase case final p?) return (q(p.dx), q(p.dy));
+    final m = getTransformTo(null).storage;
+    return (q(m[0]), q(m[1]), q(m[4]), q(m[5]), q(m[12]), q(m[13]));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final canvas = context.canvas;
+    canvas.save();
+    canvas.translate(offset.dx, offset.dy);
+    final still = _still;
+    // (a strip that is opening or closing is another height at each frame)
+    if (still == null || still.size != size) {
+      _painter.paint(canvas, size);
+    } else {
+      still.paint(canvas, phase);
+    }
+    canvas.restore();
+  }
+}
+
+/// Puts [child] on a whole physical pixel, however far what holds it has been
+/// scrolled, so that the tiles in it lie between the pixels as they did when
+/// they were kept, and stay sharp.
+class OnPixel extends SingleChildRenderObjectWidget {
+  const OnPixel({super.key, required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderOnPixel(MediaQuery.devicePixelRatioOf(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderOnPixel renderObject) =>
+      renderObject.scale = MediaQuery.devicePixelRatioOf(context);
+}
+
+/// The boards a scroll view holds: a scroll moves them as they are, and paints
+/// none of them again.
+class StillBoards extends StatelessWidget {
+  const StillBoards({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      OnPixel(child: RepaintBoundary(child: child));
+}
+
+class RenderOnPixel extends RenderProxyBox {
+  RenderOnPixel(this._scale);
+  double _scale;
+  set scale(double v) {
+    if (v == _scale) return;
+    _scale = v;
+    markNeedsPaint();
+  }
+
+  /// From where it was put to the nearest pixel.
+  Offset _shift = Offset.zero;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    double off(double v) => (v * _scale).roundToDouble() / _scale - v;
+    final m = getTransformTo(null).storage;
+    // (nothing to gain while it is turned or scaled)
+    _shift = _isShift(m) ? Offset(off(m[12]), off(m[13])) : Offset.zero;
+    super.paint(context, offset + _shift);
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    super.applyPaintTransform(child, transform);
+    transform.translateByDouble(_shift.dx, _shift.dy, 0, 1);
+  }
+}

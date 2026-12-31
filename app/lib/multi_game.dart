@@ -61,6 +61,7 @@ import 'today_page.dart' show nextDailyOf, openNextDaily;
 import 'store.dart';
 import 'tiles/look.dart';
 import 'tiles/reveal.dart';
+import 'tiles/still.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
@@ -661,6 +662,10 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// One key for each row of each board, so a row keeps its tiles (and their
   /// flips) when it moves into the area of the guesses made.
   final _rowKeys = <(int, int), GlobalKey>{};
+
+  /// The rows at rest as they were last built, each with all that it was built
+  /// from (see [_board]).
+  final _stillRows = <(int, int), (Object, Widget)>{};
   final _scroll = ScrollController();
 
   /// Keeps the rows being typed in view above what floats over the boards.
@@ -1495,7 +1500,8 @@ class _MultiGamePageState extends State<MultiGamePage>
                                   left: 0,
                                   right: 0,
                                   bottom: 0,
-                                  child: _floating(c),
+                                  // (its clock ticks each second)
+                                  child: RepaintBoundary(child: _floating(c)),
                                 ),
                             ],
                           ),
@@ -1504,7 +1510,8 @@ class _MultiGamePageState extends State<MultiGamePage>
                           Center(child: _status(c)),
                           _trayView(c),
                         ],
-                        if (!_over && !_trayOpen) _keyboard(),
+                        if (!_over && !_trayOpen)
+                          RepaintBoundary(child: _keyboard()),
                         const SizedBox(height: 12),
                       ],
                     ),
@@ -1599,21 +1606,23 @@ class _MultiGamePageState extends State<MultiGamePage>
           ),
           child: PinchWheel(
             mode: mode,
-            child: Column(
-              children: [
-                for (var row = 0; row < mode.boards; row += 2)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        board(row),
-                        if (row + 1 < mode.boards) board(row + 1),
-                      ],
+            child: StillBoards(
+              child: Column(
+                children: [
+                  for (var row = 0; row < mode.boards; row += 2)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          board(row),
+                          if (row + 1 < mode.boards) board(row + 1),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -1638,12 +1647,14 @@ class _MultiGamePageState extends State<MultiGamePage>
               if (h.board == i) h,
           ])
         : const <int, HintKind>{};
-    // a board that waits fades its rows one by one, not the marks beside them;
-    // its caption takes a grey that still reads in place of fading (#307)
+    // a board that waits fades its rows, all as one, but one by one where there
+    // are marks beside them, which do not fade; its caption takes a grey that
+    // still reads in place of fading (#307). Each row is a layer of its own, so
+    // that one can change without the others being painted
     Widget dim(Widget child) =>
         Opacity(opacity: locked ? .35 : 1, child: child);
     Widget marked(int r, Widget row) => markGap == null
-        ? dim(row)
+        ? RepaintBoundary(child: row)
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1658,6 +1669,13 @@ class _MultiGamePageState extends State<MultiGamePage>
               ),
             ],
           );
+    // all that a row at rest shows, but its own guess
+    final look = tileLook;
+    final shared = (
+      (game, tile, gap, locked, markGap, tries),
+      (look.slug, look.font.family, uiLocale.value),
+      _marks,
+    );
     Widget rowAt(int r) {
       final typing = live && r == game.guesses.length;
       // only the row being typed is full size: the others are thin strips, so
@@ -1665,20 +1683,31 @@ class _MultiGamePageState extends State<MultiGamePage>
       // waiting board is open too (blank), so the boards line up
       final squished = appState.squishIn(mode) && r != game.guesses.length;
       final mine = r == _flip.row;
+      // the row that solved the last of the boards
+      final hops =
+          _over && game.won && r == b.solvedAt && r == game.guesses.length - 1;
+      // a row that is neither typed in nor moving is the very same widget as
+      // the last time, so that a letter typed or a tile turned over builds the
+      // rows it changes and no other
+      final still = typing || mine || hops
+          ? null
+          : (
+              shared,
+              r < b.marks.length ? b.marks[r] : null,
+              squished,
+              r == b.solvedAt ? bulbs.toString() : '',
+            );
+      if (_stillRows[(i, r)] case (final key, final row)?
+          when still != null && key == still) {
+        return row;
+      }
       Widget row = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var k = 0; k < length; k++) ...[
             if (k > 0) SizedBox(width: gap),
             HopTile(
-              // the row that solved the last of the boards
-              hop:
-                  _over &&
-                      game.won &&
-                      r == b.solvedAt &&
-                      r == game.guesses.length - 1
-                  ? _end.hop
-                  : null,
+              hop: hops ? _end.hop : null,
               index: k,
               count: length,
               child: _tile(
@@ -1718,26 +1747,34 @@ class _MultiGamePageState extends State<MultiGamePage>
           );
         },
       );
-      return Padding(
+      final whole = Padding(
         key: _rowKeys.putIfAbsent((i, r), GlobalKey.new),
         padding: EdgeInsets.only(bottom: gap),
-        child: marked(
-          r,
-          SpokenRow(
-            label: r < b.marks.length
-                ? guessRowLabel(
-                    r + 1,
-                    game.guesses[r],
-                    b.marks[r],
-                    board: _boardName(i),
-                  )
-                : typing
-                ? typedRowLabel(input, board: _boardName(i))
-                : null,
-            child: _swipeClear(typing, row),
+        child: OnPixel(
+          child: marked(
+            r,
+            SpokenRow(
+              label: r < b.marks.length
+                  ? guessRowLabel(
+                      r + 1,
+                      game.guesses[r],
+                      b.marks[r],
+                      board: _boardName(i),
+                    )
+                  : typing
+                  ? typedRowLabel(input, board: _boardName(i))
+                  : null,
+              child: _swipeClear(typing, row),
+            ),
           ),
         ),
       );
+      if (still == null) {
+        _stillRows.remove((i, r));
+      } else {
+        _stillRows[(i, r)] = (still, whole);
+      }
+      return whole;
     }
 
     return Column(
@@ -1769,23 +1806,33 @@ class _MultiGamePageState extends State<MultiGamePage>
             ),
           ),
         ),
-        // the board's submitted guesses, the gaps between the rows included,
-        // are one place to double tap for its greens
-        if (live && b.marks.isNotEmpty)
-          GestureDetector(
-            key: ValueKey('greens-area-$i'),
-            behavior: HitTestBehavior.opaque,
-            onDoubleTap: () => _lockGreens(i),
-            child: Column(
-              children: [for (var r = 0; r < b.marks.length; r++) rowAt(r)],
-            ),
+        Opacity(
+          opacity: locked && markGap == null ? .35 : 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // the board's submitted guesses, the gaps between the rows
+              // included, are one place to double tap for its greens
+              if (live && b.marks.isNotEmpty)
+                GestureDetector(
+                  key: ValueKey('greens-area-$i'),
+                  behavior: HitTestBehavior.opaque,
+                  onDoubleTap: () => _lockGreens(i),
+                  child: Column(
+                    children: [
+                      for (var r = 0; r < b.marks.length; r++) rowAt(r),
+                    ],
+                  ),
+                ),
+              for (
+                var r = live && b.marks.isNotEmpty ? b.marks.length : 0;
+                r < tries;
+                r++
+              )
+                rowAt(r),
+            ],
           ),
-        for (
-          var r = live && b.marks.isNotEmpty ? b.marks.length : 0;
-          r < tries;
-          r++
-        )
-          rowAt(r),
+        ),
       ],
     );
   }

@@ -24,6 +24,7 @@ import 'screen_awake.dart';
 import 'sounds.dart';
 import 'swipe_clear.dart';
 import 'tiles/look.dart';
+import 'tiles/still.dart';
 import 'today_page.dart' show nextDailyOf, openNextDaily;
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
@@ -352,7 +353,9 @@ mixin RowGame<T extends StatefulWidget>
         key: const ValueKey('boards-scroll'),
         controller: boardScroll,
         padding: EdgeInsets.fromLTRB(11, 8, 11, 8 + foot),
-        child: Center(child: Column(children: children)),
+        child: StillBoards(
+          child: Center(child: Column(children: children)),
+        ),
       );
     },
   );
@@ -411,7 +414,7 @@ mixin RowGame<T extends StatefulWidget>
                                 left: 0,
                                 right: 0,
                                 bottom: 0,
-                                child: floating,
+                                child: RepaintBoundary(child: floating),
                               ),
                           ],
                         ),

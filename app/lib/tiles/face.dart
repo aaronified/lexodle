@@ -54,7 +54,7 @@ class TilePalette {
 /// One face of one tile: coloured by [mark], or unassigned (null).
 @immutable
 class TileFace {
-  const TileFace({
+  TileFace({
     required this.palette,
     required this.mark,
     required this.size,
@@ -91,8 +91,25 @@ class TileFace {
   bool get marked => palette.cb && (g || y);
 
   /// The tile's colour (the page when unassigned) and the letter's on it.
-  Color get f => blank ? palette.bg : markColors(palette.scheme, mark!).$1;
-  Color get i => blank ? palette.tx : markColors(palette.scheme, mark!).$2;
+  Color get f => _colours.$1;
+  Color get i => _colours.$2;
+  late final _colours = blank
+      ? (palette.bg, palette.tx)
+      : markColors(palette.scheme, mark!);
+
+  /// All that the drawing of a face at rest depends on, but its size and its
+  /// design.
+  Object get key => (
+    mark,
+    seed,
+    busy,
+    (f, i, palette.bg, palette.tx, palette.faint, palette.pk),
+    (palette.dark, palette.cb, palette.hc, _mono),
+  );
+
+  /// Whether the theme has no colour to tell green from yellow.
+  bool get _mono =>
+      palette.cb && palette.scheme.secondaryFixed == tileContrastGrey;
 
   /// The construction tone of an unassigned face.
   Color get ink => mix(palette.blank, palette.faint, busy ? .48 : .72);
@@ -145,7 +162,17 @@ const _rough = {
 /// How far a colour can be taken towards white or black before the letter on it
 /// falls under 4.5:1, or the colour fades into the page: which side of the
 /// material is stronger (0 light, 1 dark), its strength, the other's.
+///
+/// It takes a hundred measures of contrast and every fill of a tile asks for
+/// it, so what was worked out for a colour is kept.
 (int, double, double) grain(TileFace f) {
+  if (_grains.length > 60) _grains.clear();
+  return _grains[(f.f, f.i, f.palette.bg, f.x, f._mono)] ??= _grain(f);
+}
+
+final _grains = <Object, (int, double, double)>{};
+
+(int, double, double) _grain(TileFace f) {
   bool ok(Color c) =>
       contrast(c, f.i) >= 4.66 &&
       contrast(c, f.palette.bg) >= (f.x ? 1.28 : 3.04);
@@ -159,9 +186,7 @@ const _rough = {
 
   // with no colour to tell green from yellow, the grain must not bring their
   // greys together
-  final mono =
-      f.palette.cb && f.palette.scheme.secondaryFixed == tileContrastGrey;
-  final top = mono ? .18 : .34;
+  final top = f._mono ? .18 : .34;
   final w = room(tileLight, top);
   final b = room(tileShadow, top);
   return w >= b ? (0, max(.06, w), min(.14, b)) : (1, max(.06, b), min(.14, w));
@@ -176,10 +201,16 @@ class TileCanvas {
   final TileFace face;
   final String? material;
 
+  static final _quieted = <(Color, Color, double), Color>{};
+
   Color _quiet(Color c) {
     if (!face.busy || face.blank) return c;
-    final f = face.f;
     final cap = face.x ? 1.45 : (face.palette.hc ? 2.1 : 1.75);
+    if (_quieted.length > 400) _quieted.clear();
+    return _quieted[(c, face.f, cap)] ??= _quieter(c, face.f, cap);
+  }
+
+  static Color _quieter(Color c, Color f, double cap) {
     var v = c.withValues(alpha: 1);
     for (var t = .04; contrast(v, f) > cap && t <= 1; t += .04) {
       v = mix(c.withValues(alpha: 1), f, t);

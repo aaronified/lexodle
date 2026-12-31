@@ -14,7 +14,6 @@
 library;
 
 import 'dart:math';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -1116,50 +1115,16 @@ class StripPainter extends CustomPainter {
 
   static var _failed = false;
 
-  /// The strips drawn so far. A board has over a hundred of them, and all are
-  /// painted again at each frame of a row that turns over.
-  static final _drawn = <Object, ui.Picture>{};
-  static var _drawnAt = 0;
-
-  /// The strips kept (for tests).
-  static int get kept => _drawn.length;
-
-  /// All that a strip's drawing depends on.
-  Object _keyOf(Size size) => (
+  /// All that a strip's drawing depends on, but its size.
+  Object get key => (
+    'strip',
     look.style?.number ?? look.texture,
-    (face.mark, face.seed, left, right, empty),
-    size,
-    (
-      face.f,
-      face.i,
-      face.palette.bg,
-      face.palette.faint,
-      face.palette.pk,
-      face.palette.dark,
-    ),
+    face.key,
+    (left, right, empty),
   );
 
   @override
   void paint(Canvas canvas, Size size) {
-    // one that is opening or closing is another height at each frame
-    if (size.height != MarkTile.squishedHeight) return _draw(canvas, size);
-    final arrived = TileImages.instance.arrived;
-    if (_drawnAt != arrived || _drawn.length > 1200) {
-      for (final p in _drawn.values) {
-        p.dispose();
-      }
-      _drawn.clear();
-      _drawnAt = arrived;
-    }
-    final picture = _drawn[_keyOf(size)] ??= () {
-      final recorder = ui.PictureRecorder();
-      _draw(Canvas(recorder), size);
-      return recorder.endRecording();
-    }();
-    canvas.drawPicture(picture);
-  }
-
-  void _draw(Canvas canvas, Size size) {
     final style = look.style;
     final t = StripCanvas(
       canvas,
@@ -1232,15 +1197,7 @@ class StripPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(StripPainter old) =>
-      old.look.style != look.style ||
-      old.look.texture != look.texture ||
-      old.face.mark != face.mark ||
-      old.face.size != face.size ||
-      old.face.seed != face.seed ||
-      old.face.palette.scheme != face.palette.scheme ||
-      old.left != left ||
-      old.right != right ||
-      old.empty != empty;
+      old.face.size != face.size || old.key != key;
 }
 
 /// The plain tile's strip in texture [name]: a slice of the tile itself.

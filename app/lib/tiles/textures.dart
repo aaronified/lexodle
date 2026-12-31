@@ -30,6 +30,10 @@ class TileImages extends ChangeNotifier {
   int get arrived => _arrived;
   var _arrived = 0;
 
+  /// How often a drawing went without an image that had not come.
+  int get lacked => _lacked;
+  var _lacked = 0;
+
   /// Done when every image asked for so far has come (for tests).
   Future<void> get settled => Future.wait(_loading.toList());
 
@@ -59,7 +63,10 @@ class TileImages extends ChangeNotifier {
       unawaited(loading.whenComplete(() => _loading.remove(loading)));
     }
     final image = _images[key];
-    if (image == null) return null;
+    if (image == null) {
+      _lacked++;
+      return null;
+    }
     final r = rnd(seed % 1000003 * 48271 + name.length);
     r();
     r();

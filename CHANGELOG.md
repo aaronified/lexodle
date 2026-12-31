@@ -79,6 +79,15 @@ it to the version.
   with all the list shows: its meaning, pronunciation, your note, the language and the day.
   The list itself is as it was; its count now follows the language you pick.
 
+- the boards scroll and turn over smoothly in every tile style
+  A tile in a style or texture was drawn stroke by stroke again at every frame that moved it,
+  so a quartet scrolled with up to 240 of them being redrawn. Now a finished tile is drawn
+  once and kept as a picture, and nothing about it is worked out again until its letter,
+  colour, size or style changes. A letter you type or a row that turns over no longer sets up
+  the rest of the boards again either. It helps most in quartet, relay and duo, and every
+  other board uses it too. The pictures have a limit, and all but the latest few are let go
+  when you leave the boards. Every style and texture looks and moves as it did.
+
 ## 0.19.0
 
 - sign in with google to keep your games on every device

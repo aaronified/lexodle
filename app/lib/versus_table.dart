@@ -19,6 +19,7 @@ import 'resizable_panel.dart';
 import 'share_link.dart' show colourOf;
 import 'spoken.dart';
 import 'tonal.dart';
+import 'tiles/still.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'versus_game.dart';
@@ -539,23 +540,25 @@ class _LiveBoards extends StatelessWidget {
           11,
           8 + ResizablePanel.restHeight(context),
         ),
-        child: multi
-            ? Column(
-                children: [
-                  for (var b = 0; b < table.mode.boards; b += 2)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          board(b),
-                          if (b + 1 < table.mode.boards) board(b + 1),
-                        ],
+        child: StillBoards(
+          child: multi
+              ? Column(
+                  children: [
+                    for (var b = 0; b < table.mode.boards; b += 2)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            board(b),
+                            if (b + 1 < table.mode.boards) board(b + 1),
+                          ],
+                        ),
                       ),
-                    ),
-                ],
-              )
-            : Center(child: board(0)),
+                  ],
+                )
+              : Center(child: board(0)),
+        ),
       );
     },
   );

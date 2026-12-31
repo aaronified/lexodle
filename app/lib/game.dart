@@ -65,6 +65,7 @@ import 'sounds.dart';
 import 'spoken.dart';
 import 'swipe_clear.dart';
 import 'tiles/look.dart';
+import 'tiles/still.dart';
 import 'tiles/reveal.dart';
 import 'tonal.dart';
 import 'store.dart';
@@ -1848,7 +1849,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                                   left: 0,
                                   right: 0,
                                   bottom: 0,
-                                  child: _floating(c),
+                                  // (its clock ticks each second)
+                                  child: RepaintBoundary(child: _floating(c)),
                                 ),
                             ],
                           ),
@@ -1857,7 +1859,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                           Center(child: _shake(_statusBlock(c))),
                           _trayView(c),
                         ],
-                        if (!over && !(_hintable && _tray)) _keyboard(c),
+                        if (!over && !(_hintable && _tray))
+                          RepaintBoundary(child: _keyboard(c)),
                         const SizedBox(height: 12),
                       ],
                     ),
@@ -2067,29 +2070,31 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           ),
           child: PinchWheel(
             mode: mode,
-            child: Center(
-              child: Column(
-                children: [
-                  // the submitted guesses, gaps between the rows included, are
-                  // one place to double tap for the greens
-                  if (!blind && !over && guesses.isNotEmpty)
-                    GestureDetector(
-                      key: const ValueKey('greens-area'),
-                      behavior: HitTestBehavior.opaque,
-                      onDoubleTap: _lockGreens,
-                      child: Column(
-                        children: [
-                          for (var r = 0; r < guesses.length; r++) rowAt(r),
-                        ],
+            child: StillBoards(
+              child: Center(
+                child: Column(
+                  children: [
+                    // the submitted guesses, gaps between the rows included, are
+                    // one place to double tap for the greens
+                    if (!blind && !over && guesses.isNotEmpty)
+                      GestureDetector(
+                        key: const ValueKey('greens-area'),
+                        behavior: HitTestBehavior.opaque,
+                        onDoubleTap: _lockGreens,
+                        child: Column(
+                          children: [
+                            for (var r = 0; r < guesses.length; r++) rowAt(r),
+                          ],
+                        ),
                       ),
-                    ),
-                  for (
-                    var r = !blind && !over ? guesses.length : 0;
-                    r < _boardRows;
-                    r++
-                  )
-                    rowAt(r),
-                ],
+                    for (
+                      var r = !blind && !over ? guesses.length : 0;
+                      r < _boardRows;
+                      r++
+                    )
+                      rowAt(r),
+                  ],
+                ),
               ),
             ),
           ),

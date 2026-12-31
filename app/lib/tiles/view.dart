@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../app_log.dart';
 import '../ui.dart';
 import 'look.dart';
+import 'still.dart';
 import 'strips.dart';
 import 'style.dart';
 import 'textures.dart';
@@ -111,6 +112,28 @@ class StyledTile extends StatelessWidget {
     return child;
   }
 
+  /// [part] of [f], as [painter] draws it: at each frame while the face is
+  /// still moving, and once it is at rest one time only (see [StillTiles]).
+  Widget _resting(
+    BuildContext context,
+    TileFace f,
+    String part,
+    CustomPainter painter,
+  ) {
+    final box = Size.square(size);
+    return StillBox(
+      painter: painter,
+      still: f.after < 1 && !f.blank
+          ? null
+          : StillTiles.instance.of(
+              (part, look.style?.number ?? look.texture, f.key),
+              box,
+              MediaQuery.devicePixelRatioOf(context),
+              (canvas) => painter.paint(canvas, box),
+            ),
+    );
+  }
+
   Widget _face(
     BuildContext context,
     TileFace f, {
@@ -136,7 +159,7 @@ class StyledTile extends StatelessWidget {
         children: [
           if (body)
             Positioned.fill(
-              child: CustomPaint(painter: TileBodyPainter(look, f)),
+              child: _resting(context, f, 'body', TileBodyPainter(look, f)),
             ),
           if (withLetter) ...[
             Positioned.fill(
@@ -162,8 +185,11 @@ class StyledTile extends StatelessWidget {
               ?TileMark.onTile(c, f.mark, size)
             else if (f.marked)
               Positioned.fill(
-                child: CustomPaint(
-                  painter: _MarkPainter(f, spec, style.material),
+                child: _resting(
+                  context,
+                  f,
+                  'mark',
+                  _MarkPainter(f, spec, style.material),
                 ),
               ),
           ],
@@ -206,13 +232,21 @@ class StyledStrip extends StatelessWidget {
           ((seed ?? tileSeed(letter)) ^ ((mark?.index ?? 3) * 7919 + 1)) &
           0x3fffffff,
     );
-    return CustomPaint(
-      painter: StripPainter(
-        look,
-        face,
-        left: !face.marked,
-        right: !hinted,
-        empty: letter.isEmpty,
+    final painter = StripPainter(
+      look,
+      face,
+      left: !face.marked,
+      right: !hinted,
+      empty: letter.isEmpty,
+    );
+    final box = Size(size, MarkTile.squishedHeight);
+    return StillBox(
+      painter: painter,
+      still: StillTiles.instance.of(
+        painter.key,
+        box,
+        MediaQuery.devicePixelRatioOf(context),
+        (canvas) => painter.paint(canvas, box),
       ),
     );
   }
@@ -257,7 +291,13 @@ class TileBodyPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(TileBodyPainter old) => true;
+  bool shouldRepaint(TileBodyPainter old) =>
+      old.look.style != look.style ||
+      old.look.texture != look.texture ||
+      old.face.after != face.after ||
+      old.face.quick != face.quick ||
+      old.face.size != face.size ||
+      old.face.key != face.key;
 }
 
 /// The colour-blind bar (right place) or ring (wrong place) of a design.
@@ -304,5 +344,9 @@ class _MarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MarkPainter old) =>
-      old.face.mark != face.mark || old.face.size != face.size;
+      old.face.size != face.size ||
+      old.face.key != face.key ||
+      old.material != material ||
+      old.spec.markY != spec.markY ||
+      old.spec.patch != spec.patch;
 }
