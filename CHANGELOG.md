@@ -7,31 +7,6 @@ it to the version.
 
 ## Unreleased
 
-- duo has a keyboard of its own, every key in two halves
-  Every letter key is two halves with a gap between them, a letter not tried yet too: board 1
-  on the left, board 2 on the right, with a bigger letter over them. A letter that is out on
-  both boards is one grey key. Once you solve a board its half goes, and the keys are whole
-  again for the board that is left. The same in duo's lesson. The quartet's keys stay as they
-  were.
-- the today tab tells you when someone wants to be your friend
-  A small banner above your dailies says who, or how many when several ask. Tap it to accept or
-  say no in friends. Close it or swipe it away and the request stays in friends; only a new one
-  brings a banner back. It shows when you open the app or come back to it, once friends are open
-  and you are signed in. Before, a request was only a count on the you tab.
-- names of people, places and brands are no longer answers
-  From 1 January 2027 a word that is only a name (hamburg, federico, whatsapp) is never the word
-  to find: not in a daily, free play, a versus, a blitz, a mastermind or the learn modes. You
-  can still guess them. 5,023 words over the languages, picked by hand. A word that is an
-  ordinary word too stays (rose, lily, turkey). A daily changes only on a day that would have
-  had a name, and geography keeps its places.
-- no more equations that multiply or divide by 0
-  0×8270=0 is true whatever the other digits are, so there was nothing to work out. From
-  1 January 2027 (India) no equation has a 0 next to × or ÷, not as the answer, not as a
-  guess, and not inside a longer sum (5+0×83=5). A 0 may still be added, taken away or be
-  the result (0+3×4=12, 8−2×4=0). That leaves 206 equations of 6 tiles, 7,595 of 7 and
-  18,566 of 8 (476, 11,857 and 67,346 before). The game says so when you type one, and the
-  rule is in the mode's introduction and in how to play. Earlier dailies, games and links
-  keep their equations.
 - once your versus is over, look through everyone's boards
   The end of a versus lists all who played, best first, each with their boards in small: the
   first four and you, and the rest on a tap. Tap one, swipe or use the arrows, and their
@@ -41,6 +16,41 @@ it to the version.
   you are done, letters and all. Until your own game is over, their letters never reach your
   device. For the letters while they still play, both of you need this version.
 
+- the today tab tells you when someone wants to be your friend
+  A small banner above your dailies says who, or how many when several ask. Tap it to accept or
+  say no in friends. Close it or swipe it away and the request stays in friends; only a new one
+  brings a banner back. It shows when you open the app or come back to it, if you are signed in
+  and friends are unlocked. Before, a request was only a count on the you tab.
+
+- the first launch asks you to sign in, or to skip it
+  If you already play on another device, you land on the today tab with your games, streaks,
+  lex, name and icon, with no lessons, in the language you played last. Theme, other settings
+  and saved words stay on the other device. New players go on to the language, the theme and
+  the first game as before. Skipping says that you can sign in later on the you tab, and is
+  not asked again; it works with no connection too.
+
+- a new device keeps the name and icon you gave on another
+  Signing in on a device with no name used to send an empty one, which took your name off the
+  leaderboards. It now takes the name and icon your account has.
+
+- choose whether to stay anonymous right where you sign in
+  "stay anonymous" is right below the sign-in button, and in the question on this device's
+  games. It is on until you turn it off, and a choice you made on another device stands
+  unless you change it here. With no name you are anonymous too; adding one is optional, and
+  the name is the one you give in the app, never Google's. It replaces "show my name on
+  leaderboards" in your name and avatar, where it keeps what you had set.
+
+- the leaderboard lets you go anonymous again
+  The choice is there when your name shows too. Either way you can close it; it says where to
+  find it later: in the you tab, under your name.
+
+- duo has a keyboard of its own, every key in two halves
+  Every letter key, tried or not, is two halves with a gap between them: board 1 on the left,
+  board 2 on the right, with a bigger letter over them. A letter that is out on
+  both boards is one grey key. Once you solve a board its half goes, and the keys are whole
+  again for the board that is left. The same in duo's lesson. The quartet's keys stay as they
+  were.
+
 - swear words and adult words are out, in every language
   6,303 more words are no longer accepted, drawn, suggested or counted as possible: swear
   words, slurs and sexual words with all their forms, in all 19 languages, and 47 places
@@ -48,24 +58,31 @@ it to the version.
   (plurals, verb forms, compounds). Ordinary words with a second meaning stay. Dailies keep
   their words, except on a day that would have had one of these. Games you already played
   still open as they were. Synonyms under a word leave them out too.
-- the first launch asks you to sign in, or to skip it
-  If you already play on another device, you land on the today tab with your games, streaks,
-  lex, name and icon, with no lessons, in the language you played last. Theme, other settings
-  and saved words stay on the other device. New players go on to the language, the theme and
-  the first game as before. Skipping says that you can sign in later on the you tab, and is
-  not asked again; it works with no connection too.
-- a new device keeps the name and icon you gave on another
-  Signing in on a device with no name used to send an empty one, which took your name off the
-  leaderboards. It now takes the name and icon your account has.
-- choose whether to stay anonymous right where you sign in
-  "stay anonymous" is right below the sign-in button, and in the question on this device's
-  games. It is on until you turn it off, and a choice you made on another device stands
-  unless you change it here. With no name you are anonymous too; adding one is optional, and
-  the name is the one you give in the app, never Google's. It replaces "show my name on
-  leaderboards" in your name and avatar, where it keeps what you had set.
-- the leaderboard lets you go anonymous again
-  The choice is there when your name shows too. Either way you can close it; it says where to
-  find it later: in the you tab, under your name.
+
+- names of people, places and brands are no longer answers
+  From 1 January 2027 a word that is only a name (hamburg, federico, whatsapp) is never the word
+  to find: not in a daily, free play, a versus, a blitz, a mastermind or the learn modes. You
+  can still guess them. 5,023 words over the languages, picked by hand. A word that is an
+  ordinary word too stays (rose, lily, turkey). A daily changes only on a day that would have
+  had a name, and geography keeps its places.
+
+- no more equations that multiply or divide by 0
+  0×8270=0 is true whatever the other digits are, so there was nothing to work out. From
+  1 January 2027 (India) no equation has a 0 next to × or ÷, not as the answer, not as a
+  guess, and not inside a longer sum (5+0×83=5). A 0 may still be added, taken away or be
+  the result (0+3×4=12, 8−2×4=0). That leaves 206 equations of 6 tiles, 7,595 of 7 and
+  18,566 of 8 (476, 11,857 and 67,346 before). The game says so when you type one, and the
+  rule is in the mode's introduction and in how to play. Earlier dailies, games and links
+  keep their equations.
+
+- the boards scroll and turn over smoothly in every tile style
+  A tile in a style or texture was drawn stroke by stroke again at every frame that moved it,
+  so a quartet scrolled with up to 240 of them being redrawn. Now a finished tile is drawn
+  once and kept as a picture, and nothing about it is worked out again until its letter,
+  colour, size or style changes. A letter you type or a row that turns over no longer sets up
+  the rest of the boards again either. It helps most in quartet, relay and duo, and every
+  other board uses it too. The pictures have a limit, and all but the latest few are let go
+  when you leave the boards. Every style and texture looks and moves as it did.
 
 - squished rows keep your tile style or texture
   A squished row was the same flat strip whichever style was on. Each of the 28 styles and
@@ -89,15 +106,6 @@ it to the version.
   mode that won it, or the one that missed it when you never won it. A tap pulls a word out
   with all the list shows: its meaning, pronunciation, your note, the language and the day.
   The list itself is as it was; its count now follows the language you pick.
-
-- the boards scroll and turn over smoothly in every tile style
-  A tile in a style or texture was drawn stroke by stroke again at every frame that moved it,
-  so a quartet scrolled with up to 240 of them being redrawn. Now a finished tile is drawn
-  once and kept as a picture, and nothing about it is worked out again until its letter,
-  colour, size or style changes. A letter you type or a row that turns over no longer sets up
-  the rest of the boards again either. It helps most in quartet, relay and duo, and every
-  other board uses it too. The pictures have a limit, and all but the latest few are let go
-  when you leave the boards. Every style and texture looks and moves as it did.
 
 ## 0.19.0
 
