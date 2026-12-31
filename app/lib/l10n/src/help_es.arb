@@ -30,6 +30,7 @@
   "helpEquationOrder": "× y ÷ van antes que + y −.",
   "helpEquationZero": "sin 0 inicial. sin 0 suelto.",
   "helpEquationLeading": "sin 0 inicial.",
+  "helpEquationUseZero": "un 0 puede ir con +, − o =, nunca con × o ÷. 0+3×4=12 vale.",
   "helpMasterNoWord": "no hay palabra elegida.",
   "helpMasterReply": "cada respuesta encaja con una palabra aún posible.",
   "helpMasterLeft": "adivina la que queda.",

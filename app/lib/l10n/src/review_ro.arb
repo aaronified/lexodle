@@ -142,6 +142,7 @@
   "reviewEqDivZero": "nu se împarte la 0",
   "reviewEqEqual": "cele două părți trebuie să fie egale",
   "reviewEqLoneZero": "un 0 singur nu e permis",
+  "reviewEqTimesZero": "fără × sau ÷ cu un 0",
   "reviewSolverGate": "un joc în desfășurare are această încercare. termină-l mai întâi.",
   "reviewSolver": "rezolvitor",
   "reviewSolverMode": "rezolvitor · {mode}",

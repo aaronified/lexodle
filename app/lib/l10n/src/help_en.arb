@@ -37,6 +37,7 @@
   "helpEquationOrder": "× and ÷ go before + and −.",
   "helpEquationZero": "no leading 0. no lone 0.",
   "helpEquationLeading": "no leading 0.",
+  "helpEquationUseZero": "a 0 can go with +, − or =, never with × or ÷. 0+3×4=12 works.",
   "helpMasterNoWord": "no word is chosen.",
   "helpMasterReply": "each reply fits a word still possible.",
   "helpMasterLeft": "guess the one left.",

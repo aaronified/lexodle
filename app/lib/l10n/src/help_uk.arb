@@ -30,6 +30,7 @@
   "helpEquationOrder": "× і ÷ виконуються перед + і −.",
   "helpEquationZero": "без 0 на початку. без самотнього 0.",
   "helpEquationLeading": "без 0 на початку.",
+  "helpEquationUseZero": "0 може стояти поруч з +, − або =, але не з × і ÷. 0+3×4=12 підходить.",
   "helpMasterNoWord": "жодного слова не загадано.",
   "helpMasterReply": "кожна відповідь підходить до якогось із можливих слів.",
   "helpMasterLeft": "вгадай те, що лишилося.",

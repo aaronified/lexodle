@@ -1218,7 +1218,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       setState(() => message = () => tr.gameAlreadyGuessed);
       return;
     }
-    if (!widget.bank.valid.contains(word)) {
+    // (a game open while its answer left the list can still be won)
+    if (!widget.bank.valid.contains(word) && word != answer) {
       // in lockdown a word that is not in the list costs a heart, the first
       // time it is entered
       // (a heart breaking has its own crack)

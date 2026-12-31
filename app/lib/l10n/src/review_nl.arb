@@ -142,6 +142,7 @@
   "reviewEqDivZero": "niet delen door 0",
   "reviewEqEqual": "beide kanten moeten gelijk zijn",
   "reviewEqLoneZero": "een losse 0 mag niet",
+  "reviewEqTimesZero": "geen × of ÷ met een 0",
   "reviewSolverGate": "een lopend spel heeft deze poging. maak dat eerst af.",
   "reviewSolver": "oplosser",
   "reviewSolverMode": "oplosser · {mode}",

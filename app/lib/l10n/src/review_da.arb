@@ -142,6 +142,7 @@
   "reviewEqDivZero": "ingen division med 0",
   "reviewEqEqual": "begge sider skal være ens",
   "reviewEqLoneZero": "et enligt 0 er ikke tilladt",
+  "reviewEqTimesZero": "intet × eller ÷ med et 0",
   "reviewSolverGate": "et igangværende spil har dette gæt. gør det færdigt først.",
   "reviewSolver": "løser",
   "reviewSolverMode": "løser · {mode}",

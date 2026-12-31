@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'blitz.dart';
 import 'daily.dart' show mastermindDailyTries;
-import 'equations.dart' show equationsAllowZero;
+import 'equations.dart' show equationsAllowTimesZero, equationsAllowZero;
 import 'hearts.dart';
 import 'game_header.dart';
 import 'liar_mark.dart';
@@ -63,6 +63,7 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       tr.helpEquationSum,
       tr.helpEquationOrder,
       equationsAllowZero() ? tr.helpEquationLeading : tr.helpEquationZero,
+      if (!equationsAllowTimesZero()) ...sentencesOf([tr.helpEquationUseZero]),
     ], 'equation'),
     GameMode.mastermind => rule([
       tr.helpMasterNoWord,

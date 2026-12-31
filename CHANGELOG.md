@@ -7,14 +7,14 @@ it to the version.
 
 ## Unreleased
 
-- the boards scroll and turn over smoothly in every tile style
-  A tile in a style or texture was drawn stroke by stroke again at every frame that moved it,
-  so a quartet scrolled with up to 240 of them being redrawn. Now a finished tile is drawn
-  once and kept as a picture, and nothing about it is worked out again until its letter,
-  colour, size or style changes. A letter you type or a row that turns over no longer sets up
-  the rest of the boards again either. It helps most in quartet, relay and duo, and every
-  other board uses it too. The pictures have a limit, and all but the latest few are let go
-  when you leave the boards. Every style and texture looks and moves as it did.
+- no more equations that multiply or divide by 0
+  0×8270=0 is true whatever the other digits are, so there was nothing to work out. From
+  1 January 2027 (India) no equation has a 0 next to × or ÷, not as the answer, not as a
+  guess, and not inside a longer sum (5+0×83=5). A 0 may still be added, taken away or be
+  the result (0+3×4=12, 8−2×4=0). That leaves 206 equations of 6 tiles, 7,595 of 7 and
+  18,566 of 8 (476, 11,857 and 67,346 before). The game says so when you type one, and the
+  rule is in the mode's introduction and in how to play. Earlier dailies, games and links
+  keep their equations.
 
 - once your versus is over, look through everyone's boards
   The end of a versus lists all who played, best first, each with their boards in small: the
@@ -73,6 +73,15 @@ it to the version.
   mode that won it, or the one that missed it when you never won it. A tap pulls a word out
   with all the list shows: its meaning, pronunciation, your note, the language and the day.
   The list itself is as it was; its count now follows the language you pick.
+
+- the boards scroll and turn over smoothly in every tile style
+  A tile in a style or texture was drawn stroke by stroke again at every frame that moved it,
+  so a quartet scrolled with up to 240 of them being redrawn. Now a finished tile is drawn
+  once and kept as a picture, and nothing about it is worked out again until its letter,
+  colour, size or style changes. A letter you type or a row that turns over no longer sets up
+  the rest of the boards again either. It helps most in quartet, relay and duo, and every
+  other board uses it too. The pictures have a limit, and all but the latest few are let go
+  when you leave the boards. Every style and texture looks and moves as it did.
 
 ## 0.19.0
 

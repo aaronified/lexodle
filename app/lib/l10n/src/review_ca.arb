@@ -142,6 +142,7 @@
   "reviewEqDivZero": "no es pot dividir per 0",
   "reviewEqEqual": "els dos costats han de ser iguals",
   "reviewEqLoneZero": "no es permet un 0 sol",
+  "reviewEqTimesZero": "sense × ni ÷ amb un 0",
   "reviewSolverGate": "una partida en curs té aquest intent. acaba-la primer.",
   "reviewSolver": "solucionador",
   "reviewSolverMode": "solucionador · {mode}",

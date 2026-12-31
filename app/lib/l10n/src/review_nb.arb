@@ -142,6 +142,7 @@
   "reviewEqDivZero": "ikke del på 0",
   "reviewEqEqual": "begge sider må være like",
   "reviewEqLoneZero": "en 0 alene er ikke lov",
+  "reviewEqTimesZero": "ingen × eller ÷ med en 0",
   "reviewSolverGate": "et pågående spill har dette forsøket. fullfør det først.",
   "reviewSolver": "løser",
   "reviewSolverMode": "løser · {mode}",
