@@ -121,9 +121,6 @@ class VersusTable extends ChangeNotifier {
   /// The words a rescue opened with.
   final List<String> given;
 
-  /// The words a rescue opened with.
-  final List<String> given;
-
   /// Your own game, which is over.
   final PlayedBoards Function() mine;
 
