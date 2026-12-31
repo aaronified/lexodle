@@ -109,7 +109,7 @@ went, your friends and whom you blocked, and your versus games.
 - **The end of a daily** shows the numbers of everyone who finished it, with no names.
 - **Versus**: the players in it see how you did and your guesses once they finish theirs. In a live versus
   the other one also sees the colours of each row as you make it and how many letters you have typed,
-  never the letters. Your name shows only if you turned it on or they are a friend.
+  and the letters only once their own game is over. Your name shows only if you turned it on or they are a friend.
 - **Search** finds a name only of a player who shows it. Your ID finds you, but not your name.
 
 The profile photo never leaves the phone, and nothing of your Google account is shown to anyone.

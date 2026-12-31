@@ -1985,6 +1985,7 @@
   "playersVersus": "поєдинок",
   "playersWithOthers": "з іншими",
   "playersAPlayer": "гравець",
+  "playersAll": "усі {n}",
   "playersVersusLine": "одне слово, проти друзів",
   "playersWaiting": "{count, plural, one{{count} гра чекає на тебе} few{{count} гри чекають на тебе} many{{count} ігор чекають на тебе} other{{count} гри чекають на тебе}}",
   "playersBoardLine": "усі, за мовами й режимами",

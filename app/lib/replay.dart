@@ -67,8 +67,14 @@ WordBank _poolOf(WordBank bank, GameRow g) => g.mode == GameMode.equations
 
 /// The record a [ReviewPage] shows for the classic game [g] and its guess rows.
 /// The scores in it are provisional until the review has analysed each step,
-/// which it does itself when no analysis is given.
-GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
+/// which it does itself when no analysis is given. [theirName]: whose game it is,
+/// when it is not the player's own.
+GameRecord replayClassic(
+  WordBank bank,
+  GameRow g,
+  List<GuessRow> rows, {
+  String? theirName,
+}) {
   bank = _poolOf(bank, g);
   var answer = g.answers.first;
   final blind = g.mode == GameMode.blind;
@@ -141,11 +147,17 @@ GameRecord replayClassic(WordBank bank, GameRow g, List<GuessRow> rows) {
     ms: g.ms,
     stepMs: [for (final r in rows) r.ms],
     unscored: g.unscored,
+    theirName: theirName,
   );
 }
 
 /// The record a [MultiReviewPage] shows for the quartet or relay race [g].
-MultiRecord replayMulti(WordBank bank, GameRow g, List<GuessRow> rows) {
+MultiRecord replayMulti(
+  WordBank bank,
+  GameRow g,
+  List<GuessRow> rows, {
+  String? theirName,
+}) {
   bank = _poolOf(bank, g);
   final game = MultiGame(
     plain: bank.language.code == 'en',
@@ -182,6 +194,7 @@ MultiRecord replayMulti(WordBank bank, GameRow g, List<GuessRow> rows) {
     ms: g.ms,
     stepMs: [for (final r in rows) r.ms],
     unscored: g.unscored,
+    theirName: theirName,
   );
 }
 
