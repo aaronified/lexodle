@@ -1934,7 +1934,6 @@
   "liarSpokenLie": "{letter} ha mentito: in realtà, {colour}",
   "liarSpokenAction": "segna la lettera {n}, {letter}",
   "liarHelpMark": "tocca una casella per segnarla come bugia. tocca di nuovo per l’altro colore, e ancora una volta per togliere il segno.",
-  "liarHelpSame": "lo stesso tentativo dice sempre la stessa bugia.",
   "liarHelpKeys": "i tasti prendono i colori solo dalle righe che hai segnato.",
   "liarCropLie": "segnata: diceva grigio",
   "liarLessonStart": "scrivi una parola. una casella della sua riga mentirà.",

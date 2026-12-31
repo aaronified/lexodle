@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} lhalo, ve skutečnosti: {colour}",
   "liarSpokenAction": "označit písmeno {n}, {letter}",
   "liarHelpMark": "ťuknutím označíš políčko jako lež. dalším ťuknutím přepneš na druhou barvu a ještě jedním označení zrušíš.",
-  "liarHelpSame": "stejný pokus řekne vždy stejnou lež.",
   "liarHelpKeys": "klávesy berou barvy jen z řádků, které máš označené.",
   "liarCropLie": "označeno: tvrdilo šedou",
   "liarLessonStart": "napiš slovo. jedno políčko v řádku bude lhát.",
