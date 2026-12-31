@@ -51,8 +51,10 @@ class Flips {
 /// tiles show their colour so far (a tile shows it half way through its turn).
 /// The page is told at each tile, so the keys can take the colours one by one,
 /// and when the row is done, which is when the end panel may come. Starting
-/// another, or [stop], ends it at once: nothing queues behind a flip.
-class RowFlip {
+/// another, or [stop], ends it at once: nothing queues behind a flip. It tells
+/// its listeners at each of those moments: the keys listen, so that a tile
+/// that turns builds them again and not the page.
+class RowFlip extends ChangeNotifier {
   int row = -1;
   int turned = 0;
   int _n = 0;
@@ -60,6 +62,23 @@ class RowFlip {
   Timer? _timer;
 
   bool get running => row >= 0;
+
+  Completer<void>? _over;
+
+  /// When no row is turning any more: at once with none turning, and after a
+  /// flip that cut this one short. What a guess sets off that nobody sees yet
+  /// (its analysis, the look-ups) waits for it, so the phone has nothing else
+  /// to do while the tiles turn.
+  Future<void> rest() async {
+    while (running) {
+      await (_over ??= Completer<void>()).future;
+    }
+  }
+
+  void _rested() {
+    _over?.complete();
+    _over = null;
+  }
 
   /// Counts up with each change (a start, a tile, the end): a [FlipReveal] or
   /// a [FlipReveal] given it as its epoch ends a flip left running when a new
@@ -91,6 +110,8 @@ class RowFlip {
           _timer = null;
         }
         onChange();
+        notifyListeners();
+        if (!running) _rested();
       } catch (e) {
         appLog.w('flip', 'a row flip step failed: ${e.runtimeType}');
         stop();
@@ -106,6 +127,7 @@ class RowFlip {
     _timer = null;
     row = -1;
     turned = 0;
+    _rested();
   }
 }
 
