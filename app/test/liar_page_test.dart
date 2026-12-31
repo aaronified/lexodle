@@ -5,6 +5,7 @@ import 'package:lexodle/daily.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/liar.dart';
 import 'package:lexodle/liar_mark.dart';
+import 'package:lexodle/first_run/row_lessons.dart';
 import 'package:lexodle/liar_page.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
@@ -104,17 +105,33 @@ void main() {
     expect(kept.answers, ['crane']);
   });
 
-  testWidgets('there is no limit, and a guess can be made again', (t) async {
+  testWidgets('there is no limit, and a guess cannot be made again', (t) async {
     await start(t);
     await open(t, LiarPage(bank: bank, answer: 'crane'));
-    for (var i = 0; i < 12; i++) {
-      await play(t, 'slate');
+    final words = bank
+        .guessable(5)
+        .where((w) => w != 'crane')
+        .take(12)
+        .toList();
+    for (final w in words) {
+      await play(t, w);
     }
-    expect(colours(t, 11), colours(t, 0));
     expect(find.textContaining('12 guesses'), findsWidgets);
+    // entered again it adds no row, and says so
+    await play(t, words.first);
+    expect(find.text('already guessed'), findsOneWidget);
+    // twelve rows and the one being typed
+    expect(find.byType(MarkTile), findsNWidgets(13 * 5));
+    for (var i = 0; i < 5; i++) {
+      await t.sendKeyEvent(LogicalKeyboardKey.backspace);
+    }
     await play(t, 'crane');
     await t.pumpAndSettle(const Duration(seconds: 3));
     expect(appState.history.games.last.won, isTrue);
+    expect(
+      appState.history.guessesOf(appState.history.games.last.id),
+      hasLength(13),
+    );
   });
 
   testWidgets('a game left half played comes back with its marks', (t) async {
@@ -136,10 +153,9 @@ void main() {
     final day = Daily.of(bank, null, GameMode.liar)!;
     await open(t, liarDailyPage(bank, null)!);
     await play(t, 'slate');
-    expect(
-      appState.dailyFor('en', dailyDate(), GameMode.liar)!.guesses,
-      ['slate'],
-    );
+    expect(appState.dailyFor('en', dailyDate(), GameMode.liar)!.guesses, [
+      'slate',
+    ]);
     await play(t, day.answer);
     await t.pumpAndSettle(const Duration(seconds: 3));
     expect(appState.dailyFor('en', dailyDate(), GameMode.liar)!.over, isTrue);
@@ -198,5 +214,16 @@ void main() {
     await t.pump();
     expect(find.bySemanticsLabel(RegExp('marked')), findsWidgets);
     handle.dispose();
+  });
+
+  testWidgets('its lesson refuses a word guessed before', (t) async {
+    await start(t);
+    await open(t, LiarLessonPage(onTaught: () {}, onClose: () {}));
+    await t.pumpAndSettle();
+    await play(t, 'slate');
+    await play(t, 'slate');
+    expect(find.text('already guessed'), findsOneWidget);
+    expect(tile(t, 0, 0).mark, isNotNull);
+    expect(tile(t, 1, 0).mark, isNull);
   });
 }

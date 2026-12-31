@@ -1934,7 +1934,6 @@
   "liarSpokenLie": "{letter} hazudott, valójában: {colour}",
   "liarSpokenAction": "{n}. betű megjelölése, {letter}",
   "liarHelpMark": "koppints egy mezőre, hogy hazugságnak jelöld. koppints újra a másik színhez, és még egyszer a jelölés levételéhez.",
-  "liarHelpSame": "ugyanaz a tipp mindig ugyanazt hazudja.",
   "liarHelpKeys": "a billentyűk csak a megjelölt sorokból kapnak színt.",
   "liarCropLie": "megjelölve: szürkét mutatott",
   "liarLessonStart": "írj be egy szót. a sorában egy mező hazudni fog.",

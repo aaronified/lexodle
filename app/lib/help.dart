@@ -81,12 +81,7 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       'given',
     ),
     GameMode.liar => rule(
-      sentencesOf([
-        tr.liarRule,
-        tr.liarHelpMark,
-        tr.liarHelpSame,
-        tr.liarHelpKeys,
-      ]),
+      sentencesOf([tr.liarRule, tr.liarHelpMark, tr.liarHelpKeys]),
       'lie',
     ),
     GameMode.blitz => rule(

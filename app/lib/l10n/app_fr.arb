@@ -1934,7 +1934,6 @@
   "liarSpokenLie": "{letter} a menti : en vérité, {colour}",
   "liarSpokenAction": "marquer la lettre {n}, {letter}",
   "liarHelpMark": "touche une case pour la marquer comme le mensonge. touche encore pour l’autre couleur, et une fois de plus pour l’enlever.",
-  "liarHelpSame": "le même essai dit toujours le même mensonge.",
   "liarHelpKeys": "les touches ne prennent leurs couleurs que des lignes que tu as marquées.",
   "liarCropLie": "marquée : elle disait gris",
   "liarLessonStart": "écris un mot. une case de sa ligne mentira.",

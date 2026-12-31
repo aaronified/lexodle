@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} hat gelogen: in wahrheit {colour}",
   "liarSpokenAction": "buchstabe {n} markieren, {letter}",
   "liarHelpMark": "tippe auf eine kachel, um sie als lüge zu markieren. tippe nochmal für die andere farbe und noch einmal, um die markierung zu entfernen.",
-  "liarHelpSame": "derselbe versuch erzählt immer dieselbe lüge.",
   "liarHelpKeys": "die tasten nehmen ihre farben nur aus den zeilen, die du markiert hast.",
   "liarCropLie": "markiert: sie sagte grau",
   "liarLessonStart": "gib ein wort ein. eine kachel seiner zeile wird lügen.",

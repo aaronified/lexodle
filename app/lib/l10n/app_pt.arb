@@ -1934,7 +1934,6 @@
   "liarSpokenLie": "{letter} mentiu: na verdade, {colour}",
   "liarSpokenAction": "marcar a letra {n}, {letter}",
   "liarHelpMark": "toque numa casa para marcá-la como a mentira. toque de novo para a outra cor, e mais uma vez para tirar a marca.",
-  "liarHelpSame": "a mesma tentativa conta sempre a mesma mentira.",
   "liarHelpKeys": "as teclas só pegam as cores das linhas que você marcou.",
   "liarCropLie": "marcada: dizia cinza",
   "liarLessonStart": "digite uma palavra. uma casa da linha dela vai mentir.",
