@@ -35,6 +35,7 @@ String dailySettingsOf(GameMode m) {
     case GameMode.lockdown:
       return tr.homeDailyHearts(dailyLength, lockdownTries, dailyHearts);
     case GameMode.liar:
+    case GameMode.rescue:
       return tr.liarDaily(dailyLength);
     case GameMode.blitz:
       return tr.blitzDaily(dailyLength);
@@ -376,9 +377,10 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
           available: Equations.counts[appState.eqLength],
           onChanged: (t, n) => appState.setup(eqTries: t, eqLength: n),
         );
-      // liar has no limit on tries, as the mastermind
+      // no limit on tries
       case GameMode.mastermind:
       case GameMode.liar:
+      case GameMode.rescue:
         return DifficultyMatrix(
           compact: true,
           key: const ValueKey('mastermind-matrix'),

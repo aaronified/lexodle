@@ -30,6 +30,7 @@ String modeIconName(GameMode m) => switch (m) {
   GameMode.duo => 'columns',
   GameMode.liar => 'mask',
   GameMode.blitz => 'bolt',
+  GameMode.rescue => 'lifebuoy',
 };
 
 /// The mode under the modes' own line: "four words at once · +3 tries".

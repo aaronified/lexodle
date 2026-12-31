@@ -7,6 +7,11 @@ it to the version.
 
 ## Unreleased
 
+- new mode, rescue: a word to find after 3 given ones, with no limit
+  A rescue is a classic word that opens with 3 random words already played. Between them they colour
+  3 different letters at most. The given words are not your guesses. It opens at game 10, has a
+  lesson, achievements and duels, and a daily from 5 January 2027.
+
 - blitz: the board no longer runs under the line about the clock
   The board now ends above it. On a phone too short for all six rows at full size the tiles are a
   little smaller, and on a very small one the board scrolls, the row being typed in view.
@@ -25,9 +30,11 @@ it to the version.
   look-ups wait until the row has turned, the app asks an Android screen for its highest refresh
   rate, and on Android the sounds are held in memory. A game left, or started again, before its
   guesses are analysed is now kept in the history and the statistics; before, it could be lost.
+
 - latin, greek and words like them can be guessed
   Words of a language, a people or a faith that are written with a capital were
   missing from the English list. They can be guessed, and are never the answer.
+
 - every answer is now a word a dictionary has
   From 5 January 2027 misspellings (untill), chat (bruh, sheesh) and words of other languages are
   never the word to find: not in a daily, free play, a versus, a blitz, a mastermind, the learn

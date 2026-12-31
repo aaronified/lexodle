@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'daily.dart' show dailyDate, rescueDailyFrom;
 import 'l10n/tr.dart';
 import 'logic.dart';
 import 'multi_analysis.dart';
@@ -22,7 +23,10 @@ enum GameMode {
   // one tile in every row lies; no limit on guesses
   liar(1, 0),
   // a run of words against a clock
-  blitz(1, 0);
+  blitz(1, 0),
+  // a classic game that opens with words already played (see rescue.dart); no
+  // limit on guesses
+  rescue(1, 0);
 
   const GameMode(this.boards, this.extraTries);
 
@@ -40,6 +44,7 @@ enum GameMode {
     duo => tr.duoName,
     liar => tr.liarName,
     blitz => tr.blitzName,
+    rescue => tr.rescueName,
   };
 
   /// The line under the name, as shown.
@@ -55,6 +60,7 @@ enum GameMode {
     duo => tr.duoSub,
     liar => tr.liarSub,
     blitz => tr.blitzSub,
+    rescue => tr.rescueSub,
   };
 
   /// The modes of a swipe, in order, for the language [lang]: every mode, and
@@ -66,6 +72,7 @@ enum GameMode {
       quartet,
       relay,
       lockdown,
+      rescue,
       liar,
       blind,
       equations,
@@ -77,10 +84,16 @@ enum GameMode {
   ];
 
   /// The modes with no learn achievements and no solver.
-  bool get added => this == duo || this == liar || this == blitz;
+  bool get added =>
+      this == duo || this == liar || this == blitz || this == rescue;
 
-  /// Whether the mode has a daily: every mode has one.
-  bool get hasDaily => true;
+  /// Whether the mode has a daily today: every mode has one, the rescue from
+  /// [rescueDailyFrom].
+  bool get hasDaily => hasDailyOn(dailyDate());
+
+  /// Whether the mode has a daily on [date].
+  bool hasDailyOn(String date) =>
+      this != rescue || date.compareTo(rescueDailyFrom) >= 0;
 
   /// Whether a guess has skill and luck: the colours of a liar row may be
   /// false, and a blitz run is scored by the words it solves.
@@ -93,6 +106,14 @@ enum GameMode {
   /// as it can, so the guesses are the score).
   bool get endless => this == mastermind;
 
+  /// Whether there is no limit on guesses, in the daily as in free play. What
+  /// is kept of such a game names [noLimitTries] in the place of its tries.
+  bool get unlimited => this == liar || this == rescue;
+
+  /// Whether a game has a number of tries to name: not an [unlimited] one, nor
+  /// a blitz, whose tries are each word's.
+  bool get limited => !unlimited && this != blitz;
+
   /// How many words are hidden.
   final int boards;
 
@@ -101,6 +122,11 @@ enum GameMode {
 
   bool get multi => boards > 1;
 }
+
+/// What a mode with no limit on guesses has in the place of its tries: its links,
+/// its history rows and what is kept of it name this number, and nothing counts
+/// it.
+const noLimitTries = 20;
 
 /// The rows of a word in blitz: the guesses it gets before it is missed.
 const blitzMisses = 6;

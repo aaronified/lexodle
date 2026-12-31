@@ -11,7 +11,8 @@ import 'live_socket.dart';
 import 'logic.dart' show chooseWord;
 import 'modes.dart';
 import 'players.dart';
-import 'share_link.dart' show hideGuesses, revealGuesses;
+import 'rescue.dart';
+import 'share_link.dart' show givenOf, hideGuesses, revealGuesses;
 import 'words.dart';
 
 /// How long a live versus lasts, for both at once.
@@ -19,11 +20,11 @@ const liveTime = Duration(minutes: 5);
 
 /// The modes a versus can be of: blitz and the mastermind draw their words as
 /// they go, so two players would not have the same ones. A live one also needs
-/// an end, which liar has only once it is solved.
+/// an end, which a mode with no limit on guesses has only once it is solved.
 bool versusMode(GameMode mode, {required bool live}) =>
     mode != GameMode.blitz &&
     mode != GameMode.mastermind &&
-    !(live && mode == GameMode.liar);
+    !(live && mode.unlimited);
 
 /// The word length and the tries of a versus: the daily's.
 ({int length, int tries}) versusShape(GameMode mode) => (
@@ -34,12 +35,25 @@ bool versusMode(GameMode mode, {required bool live}) =>
 /// The puzzle of a versus, as the server keeps it: the words are hidden as a
 /// link hides guesses, so that the server's list shows none at a glance.
 class VersusPuzzle {
-  const VersusPuzzle(this.answers, {required this.length, required this.tries});
+  const VersusPuzzle(
+    this.answers, {
+    required this.length,
+    required this.tries,
+    this.given = const [],
+  });
   final List<String> answers;
+
+  /// The words a rescue opens with.
+  final List<String> given;
   final int length, tries;
 
   String get text => Uri(
-    queryParameters: {'n': '$length', 't': '$tries', 'w': hideGuesses(answers)},
+    queryParameters: {
+      'n': '$length',
+      't': '$tries',
+      'w': hideGuesses(answers),
+      if (given.isNotEmpty) 'o': hideGuesses(given),
+    },
   ).query;
 
   /// Null for one this version cannot play.
@@ -54,7 +68,12 @@ class VersusPuzzle {
           answers.any((w) => w.length != length)) {
         return null;
       }
-      return VersusPuzzle(answers, length: length, tries: int.parse(q['t']!));
+      return VersusPuzzle(
+        answers,
+        length: length,
+        tries: int.parse(q['t']!),
+        given: givenOf(q['o'], mode, length),
+      );
     } catch (e) {
       appLog.w('versus', 'could not read a puzzle: ${e.runtimeType}');
       return null;
@@ -69,12 +88,20 @@ class VersusPuzzle {
     final pool = bank.answers(length);
     if (pool.length < mode.boards) return null;
     final weights = bank.drawWeights(length, versusDraw(mode));
+    final answers = mode.multi
+        ? chooseTargets(pool, weights, mode.boards, dailyShare, rng)
+        : [chooseWord(pool, weights, rng)];
     return VersusPuzzle(
-      mode.multi
-          ? chooseTargets(pool, weights, mode.boards, dailyShare, rng)
-          : [chooseWord(pool, weights, rng)],
+      answers,
       length: length,
       tries: tries,
+      given: mode == GameMode.rescue
+          ? pickRescue(
+              answers,
+              randomDraw(pool, weights, rng),
+              plain: bank.language.code == 'en',
+            )
+          : const [],
     );
   }
 }

@@ -5,6 +5,7 @@ import 'daily.dart' show mastermindDailyTries;
 import 'equations.dart' show equationsAllowTimesZero, equationsAllowZero;
 import 'hearts.dart';
 import 'game_header.dart';
+import 'given_rows.dart';
 import 'keyboard.dart' show SplitKey;
 import 'liar_mark.dart';
 import 'logic.dart';
@@ -75,6 +76,10 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
     GameMode.duo => rule(
       sentencesOf([tr.duoRule, tr.duoHelpKeys, tr.helpQuartetHint]),
       'halves',
+    ),
+    GameMode.rescue => rule(
+      sentencesOf([tr.rescueRule, tr.rescueHelpCount]),
+      'given',
     ),
     GameMode.liar => rule(
       sentencesOf([
@@ -388,6 +393,24 @@ class HelpCrop extends StatelessWidget {
           ..._lieCrop(context),
           const SizedBox(width: 14),
           ..._marksCrop(context),
+        ]);
+      case 'given':
+        return _frame(context, [
+          // a word the game opened with, on its panel, and the player's row
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GivenRows(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: _word('moist', [a, a, a, a, y]),
+                ),
+              ),
+              _word('trace', [y, g, g, y, g]),
+            ],
+          ),
+          const SizedBox(width: 17),
+          _label(context, tr.rescueCropGiven),
         ]);
       case 'time':
         return _frame(context, [

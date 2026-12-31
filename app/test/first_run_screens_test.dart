@@ -35,8 +35,8 @@ void main() {
     await t.pumpWidget(_wrap(ModesOfferPage(onLearn: () {}, onSkip: () {})));
     expect(
       find.textContaining(
-        'lexodle has eleven modes. you just played classic. '
-        'the other ten:',
+        'lexodle has twelve modes. you just played classic. '
+        'the other eleven:',
       ),
       findsOneWidget,
     );
@@ -61,8 +61,8 @@ void main() {
   testWidgets('the overview counts the modes of the language', (t) async {
     appState.lang = 'fr';
     await t.pumpWidget(_wrap(ModesOfferPage(onLearn: () {}, onSkip: () {})));
-    expect(find.textContaining('lexodle has ten modes'), findsOneWidget);
-    expect(find.textContaining('the other nine'), findsOneWidget);
+    expect(find.textContaining('lexodle has eleven modes'), findsOneWidget);
+    expect(find.textContaining('the other ten'), findsOneWidget);
     expect(find.byKey(const ValueKey('offer-mode-themed')), findsNothing);
     appState.lang = 'en';
   });
@@ -140,12 +140,12 @@ void main() {
   testWidgets('the tour has no geography without english', (t) async {
     appState.lang = 'fr';
     await t.pumpWidget(_wrap(ModesTourPage(onLearn: (_) {}, onDone: () {})));
-    expect(find.byKey(const ValueKey('tour-dot-8')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tour-dot-9')), findsNothing);
+    expect(find.byKey(const ValueKey('tour-dot-9')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tour-dot-10')), findsNothing);
     appState.lang = 'en';
   });
 
-  testWidgets('tour: ten modes, swipe, learn, next, close, finish', (
+  testWidgets('tour: eleven modes, swipe, learn, next, close, finish', (
     t,
   ) async {
     appState.lang = 'en';
@@ -154,8 +154,8 @@ void main() {
     await t.pumpWidget(
       _wrap(ModesTourPage(onLearn: learned.add, onDone: () => done++)),
     );
-    expect(find.byKey(const ValueKey('tour-dot-9')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tour-dot-10')), findsNothing);
+    expect(find.byKey(const ValueKey('tour-dot-10')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tour-dot-11')), findsNothing);
     expect(find.text('duo'), findsOneWidget);
     expect(find.byKey(const ValueKey('tour-finish')), findsNothing);
     await t.tap(find.byKey(const ValueKey('tour-learn')));
@@ -168,7 +168,7 @@ void main() {
     expect(find.text('quartet'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('tour-learn')));
     expect(learned.last, GameMode.quartet);
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < 9; i++) {
       await t.tap(find.byKey(const ValueKey('tour-next')));
       await t.pumpAndSettle();
     }
@@ -202,7 +202,7 @@ void main() {
     expect(t.getSize(find.byKey(const ValueKey('tour-dot-0'))).width, 32);
     expect(t.getSize(find.byKey(const ValueKey('tour-dot-1'))).width, 16);
     // mastermind has the longest rule: name and row do not move
-    for (var i = 0; i < 7; i++) {
+    for (var i = 0; i < 8; i++) {
       await t.tap(find.byKey(const ValueKey('tour-next')));
       await t.pumpAndSettle();
     }
@@ -212,7 +212,7 @@ void main() {
       t.getTopLeft(find.byKey(const ValueKey('tour-name-mastermind'))).dy,
       nameAt.dy,
     );
-    expect(t.getSize(find.byKey(const ValueKey('tour-dot-7'))).width, 32);
+    expect(t.getSize(find.byKey(const ValueKey('tour-dot-8'))).width, 32);
     expect(t.getSize(find.byKey(const ValueKey('tour-dot-0'))).width, 16);
   });
 }

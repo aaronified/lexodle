@@ -8,7 +8,6 @@ import 'daily.dart';
 import 'game.dart';
 import 'history.dart';
 import 'l10n/tr.dart';
-import 'liar.dart' show liarTries;
 import 'liar_page.dart';
 import 'link_gate.dart' show LinkNote;
 import 'main.dart';
@@ -164,7 +163,13 @@ Widget _playing(WordBank bank, VersusPuzzle p, VersusGame game) {
           mode: mode,
           linkKey: game.linkKey,
           hearts: dailyHearts,
-          daily: Daily('', p.answers.single, length: p.length, tries: p.tries),
+          daily: Daily(
+            '',
+            p.answers.single,
+            length: p.length,
+            tries: p.tries,
+            given: p.given,
+          ),
           draw: versusDraw(mode),
           limit: limit,
           versus: game,
@@ -183,7 +188,7 @@ Widget _ended(WordBank bank, VersusPuzzle p, VersusGame game) {
         lang: v.lang,
         mode: v.mode,
         length: p.length,
-        tries: v.mode == GameMode.liar ? liarTries : p.tries,
+        tries: v.mode.unlimited ? noLimitTries : p.tries,
         answers: p.answers,
       );
   final mine = v.players.first.game?.sender.guesses ?? const <String>[];
@@ -202,6 +207,7 @@ Widget _ended(WordBank bank, VersusPuzzle p, VersusGame game) {
           answers: p.answers,
           won: v.players.first.score != null,
           draw: versusDraw(v.mode),
+          given: p.given,
         ),
     words: row == null ? mine : null,
     linkKey: game.linkKey,

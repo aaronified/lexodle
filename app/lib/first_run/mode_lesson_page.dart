@@ -149,7 +149,11 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
     try {
       final bank = await loadLessonBank(_mode);
       if (!mounted) return;
-      final game = LessonGame(_mode, bank.engine);
+      final game = LessonGame(
+        _mode,
+        bank.engine,
+        skip: (w) => !bank.bank.canAnswer(w),
+      );
       setState(() {
         _bank = bank;
         _game = game;
@@ -309,7 +313,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       return;
     }
     final word = input.word;
-    if (g.boards.any((b) => b.any((r) => r.word == word))) {
+    if ([g.given, ...g.boards].any((b) => b.any((r) => r.word == word))) {
       setState(() => _message = tr.firstrunAlreadyGuessed);
       return;
     }
@@ -604,6 +608,7 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
       GameMode.mastermind =>
         n == 0 ? tr.firstrunMastermindStart : tr.firstrunMastermindLater,
       GameMode.themed => tr.firstrunThemedLine,
+      GameMode.rescue => n == 0 ? tr.rescueLessonStart : tr.rescueLessonLater,
       _ => '',
     };
   }

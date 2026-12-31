@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../blind_pencil.dart';
 import '../flip_reveal.dart';
 import '../geography.dart';
+import '../given_rows.dart';
 import '../guess_input.dart';
 import '../l10n/tr.dart';
 import '../logic.dart';
@@ -204,6 +205,26 @@ class LessonBoard extends StatelessWidget {
           );
         }
 
+        // a row a rescue opens with
+        Widget given(int r, LessonRow row) => Padding(
+          padding: const EdgeInsets.only(bottom: gap),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < len; i++) ...[
+                if (i > 0) const SizedBox(width: gap),
+                LessonTile(
+                  row.word[i],
+                  seed: tileSeed('given', r, i),
+                  mark: row.marks[i],
+                  size: tile,
+                  key: ValueKey('given-$r-$i'),
+                ),
+              ],
+            ],
+          ),
+        );
+
         Widget current() {
           Widget line = Row(
             mainAxisSize: MainAxisSize.min,
@@ -280,13 +301,22 @@ class LessonBoard extends StatelessWidget {
           child: Center(
             child: Column(
               children: [
-                if (rows.isNotEmpty)
+                if (rows.isNotEmpty || game.given.isNotEmpty)
                   GestureDetector(
                     key: const ValueKey('greens-area'),
                     behavior: HitTestBehavior.opaque,
                     onDoubleTap: lockdown || blind ? null : onLockGreens,
                     child: Column(
                       children: [
+                        if (game.given.isNotEmpty)
+                          GivenRows(
+                            child: Column(
+                              children: [
+                                for (final (r, row) in game.given.indexed)
+                                  given(r, row),
+                              ],
+                            ),
+                          ),
                         for (var r = 0; r < rows.length; r++) submitted(r),
                       ],
                     ),

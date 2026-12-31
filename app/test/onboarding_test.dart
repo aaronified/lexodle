@@ -31,13 +31,13 @@ void main() {
         (3, 'achievements'),
         (4, 'quartet, choose dailies, learn tab'),
         (9, 'my words, words tab'),
-        (22, 'all 11 modes'),
+        (22, 'all 12 modes'),
       ]);
       // only what is still ahead
       expect(skipLadderLines('en', 4).first, (9, 'my words, words tab'));
       expect(skipLadderLines('en', 22), isEmpty);
       // no geography outside english: the last mode is mastermind
-      expect(skipLadderLines('es', 0).last, (20, 'all 10 modes'));
+      expect(skipLadderLines('es', 0).last, (20, 'all 11 modes'));
     });
 
     test('show everything opens every step, and is kept', () async {
@@ -101,7 +101,7 @@ void main() {
       );
       expect(find.text('more opens as you play'), findsOneWidget);
       expect(find.text('1 game'), findsOneWidget);
-      expect(find.text('all 11 modes'), findsOneWidget);
+      expect(find.text('all 12 modes'), findsOneWidget);
       // nothing has opened yet, so no step card
       expect(
         find.byKey(const ValueKey('today-new-achievements')),
@@ -130,7 +130,7 @@ void main() {
       await show(tester);
       expect(card, findsOneWidget);
       expect(find.text('more opens as you play'), findsOneWidget);
-      expect(find.text('all 11 modes'), findsOneWidget);
+      expect(find.text('all 12 modes'), findsOneWidget);
       // kept across a restart, and carried by a backup
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('firstRunToured'), isTrue);

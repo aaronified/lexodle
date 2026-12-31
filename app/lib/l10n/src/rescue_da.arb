@@ -1,0 +1,19 @@
+{
+  "rescueName": "redning",
+  "rescueSub": "3 givne ord · ingen grænse",
+  "rescueIdea": "spillet er begyndt uden dig.",
+  "rescueRule": "spillet begynder med 3 ord, der allerede er spillet. tilsammen farver de højst 3 bogstaver. find ordet, med ubegrænset antal gæt.",
+  "rescueHelpCount": "de givne ord er ikke dine gæt: kun dine tæller.",
+  "rescueCropGiven": "givet, så dit",
+  "rescueSpokenGiven": "givet ord {n}, {word}: {tiles}",
+  "rescueWhyTile": "givet ord {n}, plads {place}",
+  "rescueWhyGuess": "givet ord {n}",
+  "rescueLessonStart": "disse 3 ord var givet, og tasterne viser, hvad de siger. gæt nu ordet.",
+  "rescueLessonLater": "dine gæt lægges til det, de givne ord siger. brug så mange, du har brug for.",
+  "rescueGuideRead": "at læse de givne ord",
+  "rescueGuideGrey": "begynd med de grå: 3 ord kan udelukke ti bogstaver eller flere.",
+  "rescueGuideFew": "højst 3 bogstaver har en farve, så næsten hele ordet mangler stadig.",
+  "rescueGuideFind": "at finde ordet",
+  "rescueGuideSplit": "når mange ord stadig passer, så spil et, der skiller dem ad, også selvom det ikke kan være svaret.",
+  "firstrunNumber12": "tolv"
+}

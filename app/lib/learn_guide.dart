@@ -34,6 +34,14 @@ List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
       crop: 'lie-marks',
     ),
   ],
+  GameMode.rescue => [
+    HelpSection(
+      tr.rescueGuideRead,
+      sentencesOf([tr.rescueGuideGrey, tr.rescueGuideFew]),
+      crop: 'given',
+    ),
+    HelpSection(tr.rescueGuideFind, sentencesOf([tr.rescueGuideSplit])),
+  ],
   GameMode.blitz => [
     HelpSection(tr.blitzGuideTime, [
       tr.blitzGuideNew,

@@ -75,6 +75,7 @@ it from the start):
 | 7 | lockdown; support |
 | 8 | duo |
 | 9 | my words, and the **words** tab |
+| 10 | rescue |
 | 12 | relay race |
 | 14 | blind |
 | 15 | liar |
@@ -138,7 +139,13 @@ applied. **Duo** is a quartet of two: two boards and keys split in two halves, w
 than classic. The left half of a key is board 1, the right half board 2; a letter that is out on both is one grey key,
 and once a board is solved the keys are whole again, for the board that is left. Quartet and relay race get extra tries (3 and 4), and the *shared letters* setting says
 how often their words may share a letter. The helper shows in classic and lockdown, so it is greyed out
-for duo, quartet, relay race, liar, blind, blitz and geography (equations and mastermind have none). The *shared letters* swiper appears only for duo, quartet and relay race.
+for duo, quartet, relay race, rescue, liar, blind, blitz and geography (equations and mastermind have none). The *shared letters* swiper appears only for duo, quartet and relay race.
+
+**Rescue** is one word, as in classic, that opens with 3 words already played, drawn at random. Between
+them they colour (green or yellow) at most 3 different letters, and at least one. They stand on a panel
+of their own, colour the keys and can be read like any row, but are not your guesses: they are not
+counted and cannot be guessed again. There is no limit on guesses. Hints can be bought. A rescue has a
+lesson, a link and ordinary duels, but no live duel, diy or solver.
 
 **Liar** is one word with no limit on guesses, and in every row but the winning one exactly one tile
 shows a false colour. Which tile, and what it shows, comes from the hidden word and the guess, so the
@@ -165,7 +172,7 @@ clock waits while a row turns and while the app is out of sight: the board is th
 it. The score is the words solved. The blitz daily follows this from 5 January 2027; before, its words shared
 any letter, each had six guesses and a solved one added 25 seconds, down to 5.
 
-Every mode is one stop on the mode switch of today's free play button and of mode settings: classic, duo, quartet, relay race, lockdown, liar, blind, equations, mastermind, blitz and (English only) geography. **Geography** is a classic game whose words are place names, in English only: countries, cities, rivers, mountains,
+Every mode is one stop on the mode switch of today's free play button and of mode settings: classic, duo, quartet, relay race, lockdown, rescue, liar, blind, equations, mastermind, blitz and (English only) geography. **Geography** is a classic game whose words are place names, in English only: countries, cities, rivers, mountains,
 lakes, bays and the like, with spaces left out (`riodejaneiro`). Only place names are valid guesses,
 and every guess has a small *i* that says what the place is and links to its Wikipedia page. The answer's end screen gives its Wikipedia extract, its photo and a map. The
 *word draw* chooses between *well known* places (drawn on a curve by how much their Wikipedia page
@@ -180,7 +187,7 @@ changes another, even the same letter in another row. A red dot on a tile shows 
 true: more right places than the row's count, two letters right at one place, a letter grey in one guess and
 in the word in another, or one letter both right and grey at one place. A mismatch between tiles is told by the dot and left for you to settle.
 **Diy** (the **diy** row
-in you, and the page of that name, in every mode but mastermind, duo, liar and blitz) lets you type a word (in the language's word list; four words for a quartet or a
+in you, and the page of that name, in every mode but mastermind, duo, rescue, liar and blitz) lets you type a word (in the language's word list; four words for a quartet or a
 relay race, an equation, a place), choose the language, the length, the tries or the hearts, and a
 time limit (1 min, 5 min or none), and gives a link
 that anyone can open to play your word as practice; it is listed in the history as not scored, and
@@ -213,7 +220,7 @@ the dictionary: **word collector** (collect 10, 50, 250 different words, and at 
 the language, per language), **word keeper** (save 5, 25, 100, 500 words) and **annotator** (write a
 note on 1, 10, 50, 200 saved words).
 
-The mode switch goes classic, duo, quartet, relay race, lockdown, liar, blind, equations,
+The mode switch goes classic, duo, quartet, relay race, lockdown, rescue, liar, blind, equations,
 mastermind, blitz and (English only) geography, and round again.
 
 **Equations**: the tiles are digits and signs, `0`-`9` and `+ − × ÷ =`, and a guess has to be a

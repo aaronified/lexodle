@@ -117,6 +117,7 @@ DailyDay? keptDailyDay(String lang, GameMode mode, String date) {
       mode,
       date,
       answers: kept.answers,
+      given: kept.given,
       replay: words,
       length: kept.length,
       tries: kept.tries,

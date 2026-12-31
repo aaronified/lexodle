@@ -120,6 +120,7 @@ void main() {
         GameMode.quartet: 'four at once · +3 tries',
         GameMode.relay: 'four in turn · +4 tries',
         GameMode.lockdown: 'right places lock · lose hearts',
+        GameMode.rescue: '3 words given · no limit',
         GameMode.liar: 'one colour lies per row · no limit',
         GameMode.blind: 'only counts, no tile colours',
         GameMode.equations: 'find the true equation',
