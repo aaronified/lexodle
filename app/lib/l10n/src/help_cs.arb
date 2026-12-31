@@ -30,6 +30,7 @@
   "helpEquationOrder": "× a ÷ mají přednost před + a −.",
   "helpEquationZero": "žádná úvodní 0. žádná samotná 0.",
   "helpEquationLeading": "žádná úvodní 0.",
+  "helpEquationUseZero": "0 smí být u +, − nebo =, nikdy u × ani ÷. 0+3×4=12 platí.",
   "helpMasterNoWord": "žádné slovo není vybrané.",
   "helpMasterReply": "každá odpověď sedí na některé stále možné slovo.",
   "helpMasterLeft": "uhodni to poslední.",

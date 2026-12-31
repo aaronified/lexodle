@@ -12,23 +12,36 @@ import 'package:lexodle/words.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late List<String> words;
+  // the pool as it is now, and the big one of the days before, which their
+  // games are still reviewed by
+  const dates = [dailyEquationNoTimesZeroFrom, dailyEquationZeroFrom];
+  final pools = <String, List<String>>{};
   setUpAll(() async {
     final en = (await WordBank.languages()).firstWhere((l) => l.code == 'en');
-    final bank = await Equations.load(en, date: dailyEquationZeroFrom);
-    words = bank.guessable(equationDailyLength);
+    for (final date in dates) {
+      final bank = await Equations.load(en, date: date);
+      pools[date] = bank.guessable(equationDailyLength);
+    }
   });
 
-  test('the bundled opening is of the pool as it is now', () {
-    final asset = bundledOpeningAsset(openingKeyOf(words, words, null, false));
-    // failing here: the pool changed, make the file again
-    expect(File(asset).existsSync(), isTrue, reason: 'missing $asset');
-    expect(Directory('assets/openings').listSync(), hasLength(1));
-    expect(File(asset).lengthSync(), 8 + words.length * 4);
+  test('the bundled openings are of the pools as they are', () {
+    for (final words in pools.values) {
+      final asset = bundledOpeningAsset(
+        openingKeyOf(words, words, null, false),
+      );
+      // failing here: the pool changed, make the file again
+      expect(File(asset).existsSync(), isTrue, reason: 'missing $asset');
+      expect(File(asset).lengthSync(), 8 + words.length * 4);
+    }
+    expect(Directory('assets/openings').listSync(), hasLength(dates.length));
   });
 
-  for (final off in [false, true]) {
-    test('the opening is read, not scored (worker: $off)', () async {
+  for (final (date, off) in [
+    for (final d in dates)
+      for (final o in [false, true]) (d, o),
+  ]) {
+    test('the opening of $date is read, not scored (worker: $off)', () async {
+      final words = pools[date]!;
       final before = analyseOffMainThread;
       analyseOffMainThread = off;
       addTearDown(() => analyseOffMainThread = before);

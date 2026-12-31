@@ -142,6 +142,7 @@
   "reviewEqDivZero": "ingen delning med 0",
   "reviewEqEqual": "båda sidor måste vara lika",
   "reviewEqLoneZero": "en ensam 0 är inte tillåten",
+  "reviewEqTimesZero": "inget × eller ÷ med en 0",
   "reviewSolverGate": "ett pågående spel har den här gissningen. spela klart det först.",
   "reviewSolver": "lösare",
   "reviewSolverMode": "lösare · {mode}",

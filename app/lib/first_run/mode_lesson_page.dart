@@ -596,7 +596,11 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
         n == 0 ? tr.firstrunLockdownStart : tr.firstrunLockdownLater,
       GameMode.blind => n == 0 ? tr.firstrunBlindStart : _dotShown,
       GameMode.equations =>
-        n == 0 ? tr.firstrunEquationsStart : tr.firstrunEquationsLater,
+        n > 0
+            ? tr.firstrunEquationsLater
+            : equationsAllowTimesZero()
+            ? tr.firstrunEquationsStart
+            : '${tr.firstrunEquationsStart} ${tr.helpEquationUseZero}',
       GameMode.mastermind =>
         n == 0 ? tr.firstrunMastermindStart : tr.firstrunMastermindLater,
       GameMode.themed => tr.firstrunThemedLine,

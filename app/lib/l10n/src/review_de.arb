@@ -142,6 +142,7 @@
   "reviewEqDivZero": "nicht durch 0 teilen",
   "reviewEqEqual": "beide seiten müssen gleich sein",
   "reviewEqLoneZero": "eine einzelne 0 ist nicht erlaubt",
+  "reviewEqTimesZero": "kein × oder ÷ mit einer 0",
   "reviewSolverGate": "eine laufende partie hat diesen versuch. beende sie zuerst.",
   "reviewSolver": "löser",
   "reviewSolverMode": "löser · {mode}",

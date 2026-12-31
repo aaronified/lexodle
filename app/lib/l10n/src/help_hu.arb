@@ -30,6 +30,7 @@
   "helpEquationOrder": "a × és ÷ megelőzi a + és − műveletet.",
   "helpEquationZero": "nincs kezdő 0. nincs magában álló 0.",
   "helpEquationLeading": "nincs kezdő 0.",
+  "helpEquationUseZero": "0 állhat +, − vagy = mellett, × vagy ÷ mellett soha. 0+3×4=12 jó.",
   "helpMasterNoWord": "nincs kiválasztott szó.",
   "helpMasterReply": "minden válasz egy még lehetséges szóra illik.",
   "helpMasterLeft": "találd ki az utolsó megmaradtat.",

@@ -142,6 +142,7 @@
   "reviewEqDivZero": "0'a bölme yok",
   "reviewEqEqual": "iki taraf eşit olmalı",
   "reviewEqLoneZero": "tek başına 0 olmaz",
+  "reviewEqTimesZero": "0 ile × ya da ÷ olmaz",
   "reviewSolverGate": "devam eden bir oyunda bu tahmin var. önce onu bitir.",
   "reviewSolver": "çözücü",
   "reviewSolverMode": "çözücü · {mode}",

@@ -142,6 +142,7 @@
   "reviewEqDivZero": "0-val nem lehet osztani",
   "reviewEqEqual": "a két oldalnak egyenlőnek kell lennie",
   "reviewEqLoneZero": "magában álló 0 nem lehet",
+  "reviewEqTimesZero": "nincs × vagy ÷ 0-val",
   "reviewSolverGate": "egy folyamatban lévő játékban már szerepel ez a tipp. előbb fejezd be.",
   "reviewSolver": "megfejtő",
   "reviewSolverMode": "megfejtő · {mode}",

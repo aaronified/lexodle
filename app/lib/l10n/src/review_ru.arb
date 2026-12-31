@@ -142,6 +142,7 @@
   "reviewEqDivZero": "на 0 делить нельзя",
   "reviewEqEqual": "обе части должны быть равны",
   "reviewEqLoneZero": "отдельный 0 не допускается",
+  "reviewEqTimesZero": "без × и ÷ с нулём",
   "reviewSolverGate": "эта попытка есть в незаконченной игре. сначала закончи её.",
   "reviewSolver": "решатель",
   "reviewSolverMode": "решатель · {mode}",

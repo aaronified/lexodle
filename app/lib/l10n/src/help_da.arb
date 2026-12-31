@@ -30,6 +30,7 @@
   "helpEquationOrder": "× og ÷ regnes før + og −.",
   "helpEquationZero": "intet foranstillet 0. intet enligt 0.",
   "helpEquationLeading": "intet foranstillet 0.",
+  "helpEquationUseZero": "et 0 må stå ved +, − eller =, aldrig ved × eller ÷. 0+3×4=12 er fint.",
   "helpMasterNoWord": "der vælges intet ord.",
   "helpMasterReply": "hvert svar passer til et muligt ord.",
   "helpMasterLeft": "gæt det, der er tilbage.",

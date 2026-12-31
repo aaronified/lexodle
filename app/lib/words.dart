@@ -114,7 +114,8 @@ class WordBank {
 
   /// A bank of other words than a language's list (the places of the themed
   /// wordle): [words] by length, most famous first, with their [weights]. Its
-  /// sigmoid curve is its own: [curveOrigin] and [curveWidth].
+  /// sigmoid curve is its own: [curveOrigin] and [curveWidth]. [drawn] is the
+  /// bank before some of its words were taken out (see [had]).
   WordBank.custom(
     Language language,
     Map<int, List<String>> words,
@@ -123,6 +124,7 @@ class WordBank {
     required double curveWidth,
     bool anyChar = false,
     Set<String> wellKnown = const {},
+    WordBank? drawn,
   }) : this._(
          language,
          words,
@@ -132,6 +134,7 @@ class WordBank {
          curveWidth: curveWidth,
          anyChar: anyChar,
          wellKnown: wellKnown,
+         drawn: drawn,
        );
 
   /// The words of a custom bank that more people know (the "well known" tier
