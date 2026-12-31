@@ -87,8 +87,11 @@ class Confetti {
       final colours = [c.secondary, yellowOf(c), c.primary, c.onSurface];
       // (mostly the tiles' green and yellow)
       final mix = [...colours, c.secondary, yellowOf(c)];
-      final size = MediaQuery.sizeOf(context);
       final box = overlay.context.findRenderObject();
+      // (the window, not the column the page is in)
+      final size = box is RenderBox && box.hasSize
+          ? box.size
+          : MediaQuery.sizeOf(context);
       final from = at == null || box is! RenderBox ? at : box.globalToLocal(at);
       // the package moves its pieces by the frame: this keeps a fast screen
       // throwing them as far as a 60 Hz one does

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'motion.dart';
+import 'page_column.dart';
 
 import 'ui.dart' show radiusSheet;
 import 'ui_kit.dart';
@@ -121,7 +122,8 @@ class PageSheetRoute<T> extends PopupRoute<T> {
                   begin: const Offset(0, 1),
                   end: Offset.zero,
                 ).animate(curved),
-                child: child,
+                // the dimming fills the window, the sheet is as wide as a page
+                child: PageColumn(fill: false, child: child),
               ),
             ],
           ),

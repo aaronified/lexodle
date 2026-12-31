@@ -514,8 +514,12 @@ class _PressState extends State<_Press> {
       final box = context.findRenderObject() as RenderBox?;
       final overlay = Overlay.maybeOf(context);
       if (box == null || !box.attached || overlay == null) return;
-      final at = box.localToGlobal(Offset.zero);
-      final screen = MediaQuery.sizeOf(context).width;
+      // (where the key is in the overlay, which is as wide as the window or, in
+      // the first run, as the column)
+      final under = overlay.context.findRenderObject();
+      if (under is! RenderBox || !under.hasSize) return;
+      final at = box.localToGlobal(Offset.zero, ancestor: under);
+      final screen = under.size.width;
       final left = (at.dx + box.size.width / 2 - _popupWidth / 2).clamp(
         4.0,
         screen - _popupWidth - 4,

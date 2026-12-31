@@ -62,6 +62,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/root_meaning.dart` | The root word a form stands for, read from its meaning (English only) |
 | `app/lib/place_info_view.dart`, `place_map.dart` | The end-of-game place info from English Wikipedia, and the offline locator map |
 | `app/lib/tonal.dart`, `ui_kit.dart`, `motion.dart`, `flip_reveal.dart` | The tonal colour ramps, the shared widgets of the look, the animation times, and the tile flips |
+| `app/lib/page_column.dart` | The one width of the app: every page, sheet and dialog is in a column at most 480 wide in the middle of the window. `AppPageRoute` and `PageSheetRoute` put a page in it, so a new screen needs nothing; `test/page_column_test.dart` fails for one that is wider |
 | `app/lib/page_sheet.dart`, `sheet_language.dart`, `language_switch.dart`, `language_sheet.dart` | The sheets that rise from the bottom, the language the sheet shows, and making a language the one in use |
 | `app/lib/celebration.dart`, `confetti.dart`, `sounds.dart` | What the end of a game does (the hop, the confetti, the medal toast), and the sounds |
 | `app/assets/sounds/` | The sounds, with their sources and licence (`SOURCES.md`) |

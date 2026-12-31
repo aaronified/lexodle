@@ -13,6 +13,7 @@ import 'haptics.dart';
 import 'l10n/tr.dart';
 import 'licences.dart';
 import 'modes.dart' show GameMode;
+import 'page_column.dart';
 import 'players.dart';
 import 'words.dart' show WordBank;
 import 'colour_vision.dart';
@@ -117,6 +118,7 @@ ThemeData buildTheme(
       shadowColor: scheme.shadow,
       elevation: 12,
       shape: container,
+      constraints: const BoxConstraints(minWidth: 280, maxWidth: columnWidth),
     ),
     // a sheet is the page colour, raised by a shadow, rounded at the top; its
     // handle is its own (SheetHeader), so every sheet's title stands alike
@@ -126,6 +128,7 @@ ThemeData buildTheme(
       shadowColor: scheme.shadow,
       elevation: 16,
       showDragHandle: false,
+      constraints: const BoxConstraints(maxWidth: columnWidth),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(radiusSheet)),
       ),

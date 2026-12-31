@@ -5,6 +5,7 @@ import 'history.dart';
 import 'l10n/tr.dart';
 import 'link_gate.dart' show SendersStrip;
 import 'modes.dart';
+import 'page_column.dart';
 import 'sender_marks.dart';
 import 'share_link.dart';
 import 'ui.dart';
@@ -60,7 +61,8 @@ PreferredSizeWidget sendersStrip({
         final route = PageRouteBuilder<void>(
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
-          pageBuilder: (_, _, _) => page(sender, strip(sender)),
+          pageBuilder: (_, _, _) =>
+              PageColumn(child: page(sender, strip(sender))),
         );
         if (viewing == null) {
           Navigator.push(context, route);
