@@ -138,7 +138,7 @@ Swear words, slurs, vulgar and sexual words are no words to guess either, genita
 
 A root still misses a form nobody thought of (crap was out, crappy was not). So `python3 tools/swears.py --check`, which a test runs, also stops at every word in play that looks like a form of one that is out: the same word with another ending of its language or a doubled letter, or a longer word with one of six letters or more in it. An ordinary word it stops at (cocky, piste) goes in `tools/swears_looked_at.txt`.
 
-The roots catch 6,113 words that are still in the files of `app/assets/words`. They stay in the files because the order of a list is what a daily is drawn by: without them every later day would have another word than in an older version of the app. The app takes them out by `app/lib/swear_words.dart`, which the tool writes (`python3 tools/swears.py`; a test fails when it is stale):
+The roots catch 6,303 words that are still in the files of `app/assets/words`. They stay in the files because the order of a list is what a daily is drawn by: without them every later day would have another word than in an older version of the app. The app takes them out by `app/lib/swear_words.dart`, which the tool writes (`python3 tools/swears.py`; a test fails when it is stale):
 
 - From **31 December 2026** they are no guesses, no free play answers, no suggestions, and not among the words still possible. A game of an earlier day is still reviewed with the pool it had.
 - From **1 January 2027** no daily has one as its answer. A word that would be drawn is swapped for another on that day only, so every other day has the same word in every version of the app. In the daily mastermind, a reply that would come from one of them is drawn again.

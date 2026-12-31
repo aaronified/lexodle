@@ -8,7 +8,7 @@ it to the version.
 ## Unreleased
 
 - swear words and adult words are out, in every language
-  6,113 more words are no longer accepted, drawn, suggested or counted as possible: swear
+  6,303 more words are no longer accepted, drawn, suggested or counted as possible: swear
   words, slurs and sexual words with all their forms, in all 19 languages, and 47 places
   in geography named like one. The list had the words themselves but let forms through
   (plurals, verb forms, compounds). Ordinary words with a second meaning stay. Dailies keep

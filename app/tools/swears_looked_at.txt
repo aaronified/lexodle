@@ -12,12 +12,13 @@ en: nympha nymphal nymphs paeds pant panted panter pantin panting panto pants pa
 en: pecks pecky pene penne penni pennies perine pike pikes pimply poorness pork porked porker porkers porkies
 en: porks porky pricked pricker pricking prickly putto rand rando rands rapeseed rapped rapper rappers rapping
 en: rect recta recto reffing retarder samba sambal scooter scooters scrapers scraping scrapped scrapper scrappy
-en: scumming sexto shaggy shito shoot shooted shooter shooters shooting shoots shooty shot shoto shots shott
-en: shotta shotted shotter shottie shotties shotting shotts shotty skeeter skeeters sket sketty snigger sniggers
-en: spaza specker spiced spicer spicers spices spicier spiciest spicing spicy spiked spiker spikers spikes spikier
-en: spiking spiky spunky strip striped striper stripers stripes striping stripped strips stripy taiga tardies
-en: tardo tardy test testa teste tested tester testers testily testing testo tests testy thornier thumper thumpers
-en: thumping titi titis topple toppled topples toppling trans trib tribal tribes twinkie twinkly twinky woops
+en: scumming sexto shaggy shats shatt shatter shatters shito shoot shooted shooter shooters shooting shoots shooty
+en: shot shoto shots shott shotta shotted shotter shottie shotties shotting shotts shotty skeeter skeeters sket
+en: sketty snigger sniggers spaza specker spiced spicer spicers spices spicier spiciest spicing spicy spiked
+en: spiker spikers spikes spikier spiking spiky spunky stiff stiffed stiffer stiffing stiffly stiffs strip striped
+en: striper stripers stripes striping stripped strips stripy taiga tardies tardo tardy test testa teste tested
+en: tester testers testily testing testo tests testy thornier thumper thumpers thumping titi titis topple toppled
+en: topples toppling trans trib tribal tribes twinkie twinkly twinky woops
 es: acónito ampollas amputada amárico anales analito analitos asexuada asexuado asexual añales años añosa añosas
 es: añoso añosos bisexual bolera boleras bolero boleros bollero buscones buscón cabra cabras cabrear cabree
 es: cabreen cabrees cabreo cabrera cabrero cabreé cabreó cabrita cabritas cabrito cabritos cabro cabros cabrá
@@ -28,9 +29,9 @@ es: estética fallo fallos falló folato folatos folleto folletos fumárico huev
 es: huevero huevito huevitos huevo huevos huevá humeaban humeando imputada lolli mamad mamadera mamado mamados
 es: ninfa ninfas ninfeo paje pajes paramera patética peculiar pichar piche picheo piches picho pichones piché
 es: pichó pichón pincha pinchada pinchado pinchan pinchar pinchas pinchazo pinchen pincher pinchito pincho pinchos
-es: pinchó ping pingo pings polas polonesa puñetazo puñete puñetes reputada sexes shiita shiitas taconazo trol
-es: trola trolas trole trolear troleo trolero troles troll trolla trolleo trolls vergo vergos vergé vergés zorita
-es: zorrito zorritos
+es: pinchó ping pingo pings polas polonesa polvera polvito polvitos polvo polvos puñetazo puñete puñetes reputada
+es: sexes shiita shiitas taconazo trol trola trolas trole trolear troleo trolero troles troll trolla trolleo
+es: trolls vergo vergos vergé vergés zorita zorrito zorritos
 pt: artesões assexual aviados bichada bichado bicheiro biches bichinha bichinho bicho bichos bichão brocha brochas
 pt: broche broches bunda bundas bunde bundo cabra cabras cabreira cabreiro cabrões cagarra cagarras coita coitada
 pt: coitadas coitado coitados colha colham colhe colhem colhes colho colhê copulam cornada corne cágado cágados
@@ -52,7 +53,7 @@ it: pubici putto rincula rinculo scoop scopa scope scopi scopino scopo scopone s
 it: sesia sessione sessioni sfottere sfotteva sfottono sfottuti sfottuto sorce sorci spompata spompato sputa
 it: sputano sputare sputata sputate sputati sputato sputi sputino sputo sputò stronzio teta tettino toppa toppe
 it: troiano tromba trombe trombi trombino trombo trombone tromboni vincesti zoccoli zoccolo
-fr: anales annal annale annales annaux annuus asexuel asexuels asexuée asexuées asexués bais baiser baissai
+fr: anales annal annale annales annaux annuus asexuel asexuels asexuée asexuées asexués bada bais baiser baissai
 fr: baissais baissait baissant baisse baissent baisser baissera baisses baissez baissier baissiez baissons baissé
 fr: baissée baissées baissés bandais bandait bandant bande bandent bandera banderas bandes bandez bandé bandée
 fr: bandées bandés bisexuel bitter bittes bonichon branlant caboches chianti chiot chiots citrique coccus colis
@@ -113,4 +114,4 @@ tr: eksiktir fahiş
 id: bajing kesialan sial
 ru: колобков колобком лобки соска соске соской соску
 uk: банальна банальне банальну банальні канальна канальні повів повіка повіки повіку повіці повіє соска соскою
-uk: соску
+uk: соску уретрит уретриті

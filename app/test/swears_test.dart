@@ -52,10 +52,10 @@ void main() {
       'en':
           'crappy crapola schlongs chodes tittie sexyness rapee rapers pisstake'
           ' clitoral rectal donger panties fetish topless busty fcuk fecking'
-          ' cockup bigass libtard',
-      'es': 'joputa capullos huevear zorrón pinches',
+          ' cockup bigass libtard fannies rectum',
+      'es': 'joputa capullos huevear zorrón pinches topless',
       'pt': 'broxou enrabar saporra',
-      'fr': 'conard chieront étrons coïts',
+      'fr': 'conard chieront étrons coïts fétiche pubis',
       'de': 'verkackt inzest pädophil nuttige vögelst',
       'it': 'pornazzo spompina vaffa',
       'nl': 'seksshop kontgat gelul verdomde sloerie pispot',
@@ -63,13 +63,13 @@ void main() {
       'da': 'spasser pædofile gokke',
       'nb': 'drittvær horebukk sugejobb kukken',
       'pl': 'srał szczał gwałt pieprzył ruchał zesrałem dupków cwel',
-      'cs': 'úchyl nasrat dildem oplzlý',
+      'cs': 'úchyl nasrat dildem oplzlý striptýz',
       'hu': 'leszarja szopni perverz',
       'tr': 'yavşak sakso',
       'id': 'seksi',
       'ca': 'punyeta',
       'ru': 'отсос',
-      'uk': 'збочений',
+      'uk': 'збочений топлес',
     };
     for (final e in forms.entries) {
       final bank = await load(e.key);

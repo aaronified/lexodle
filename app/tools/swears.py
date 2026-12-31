@@ -125,7 +125,9 @@ _COMMON = r"""\w*fuck\w* fuk(k|ed|ing|k\w*)? fuking phuck f+cked fcking bullshit
         kamasutr\w* sadomas\w* dominatri\w* libid(o|os|ine|ic[aoe]|\w*) nympho nymphos nymphom\w*
         nympho[sm]an\w* nymfom\w* ninfo ninfom\w* bastard\w* stripp(er|ers|erin|erinnen|eren|erna|ere)
         voyeur\w* twerk\w* sexting lolitas? hymens? smegma oralsex yaoi futanari ecchi f[eé]minazi\w*
-        callgirls? buttplugs? cockrings? shemales? ladyboys? punani anus anal orgi[ea]s? orgia[ks]t\w*
+        fetis\w* feticci\w* fetich\w* fetysz\w* fetitx\w* toples+\w* pubis pubien\w* puben\w* pubish\w*
+        re[ck]t(um|al)\w* areol[aeo]\w* perine(o|u|um|al\w*|i|ei|ee) urethr\w* uretr(a|as|e|es|i|o|en|al\w*) testis
+        [zj]igol\w* stript(iz|yz|er)\w* wibrator\w* callgirls? buttplugs? cockrings? shemales? ladyboys? punani anus anal orgi[ea]s? orgia[ks]t\w*
         orgii(le)? orgien vibrator\w* cybersex telesex analsex gaysex phonesex [ck]ondom\w* pederast\w* whore
         whores asshole"""
 
@@ -176,7 +178,8 @@ _ROOTS = {
         crapp(y|ier|iest|ily) crapola piss\w* schlongs chodes? shmucks? biotch\w* betch(es)? cockups? busty topless
         braless pant(y|ie|ies) fetish\w* perves? bangable libtards? leftards? tarded retarted reatard\w*
         nig(s|ro|ros|lets?) spiks? kafirs? gipp(ed|ing) zambos? taigs? humpers? vajayjay callboys? dongers? twinks
-        skeets shart(ed|ing) hoochies gonadal douchers? xvideo hussie sheeit dild pusy badazz bukk?ak\w* pennis tittie""",
+        skeets shart(ed|ing) hoochies gonadal douchers? xvideo hussie sheeit dild pusy badazz bukk?ak\w* pennis tittie
+        fannies heshe peehole rentboys? nook(ie|y) shat stiff(y|ie) hardons?""",
     "es": r"""felac\w* bucetas? chuj cuck condon condones cornuto cornutos encul\w* foder estupro fufa guro loli lolis
         lolicon marico meretriz pakis? perianal travelo vibrador\w* mrda petera
         put(?!ativ|refa|rid|cha|t|sch|s$)\w+ hijoput\w* hideput\w* \w*mierd\w* cag[aouü]\w* culit\w* culaz\w*
@@ -194,7 +197,8 @@ _ROOTS = {
         escrot\w* ninfoman\w* pervert\w* mamahuev\w* verguer\w* culicag\w*
         (hijo|ji|jo|jue|hijue)puta(s|da|das)? emput(o|a|e|an|ar|en|ad[ao]s?|ece\w*) folleteo\w* maricad\w* capull(a|os|as)
         pinches tetamen teticas? zorr(on|ones|itas?) chochos? chochito\w* caraculo\w* coital(es)? recag\w+
-        sexies sexopata\w* meandose ahuev\w* hueve(o|ar|an) pijazos? viagras pajeo pajee mamadita guevos? =güevos?""",
+        sexies sexopata\w* meandose ahuev\w* hueve(o|ar|an) pijazos? viagras pajeo pajee mamadita guevos? =güevos?
+        polvazos? =periné""",
     "pt": r"""felac\w* arse boludo chingar =picha twink violador\w*
         put(a|as|o|os|ona|onas|ao|oes|aria|arias|eiro|eiros|eira|inha|inhas|edo|anheir\w*|ice)
         \w*merd(a|as|inha|oso|osa) emmerd\w* cag(?!uet)\w+ fod\w+ =fud\w+ cuz(ao|oes|inho|inhos|ona|onas|udo)
@@ -208,7 +212,8 @@ _ROOTS = {
         biscat\w* pirigue\w* peid\w* mij\w+ arrombad\w* escrot\w* estupr\w* c[ou]lh(ao|oes) culho\w* monhes?
         =piças? surubas? =ânus sexo sexos sexes sexe sexao semen esperma\w* =sémen =sêmen falos? erecc\w*
         erec(ao|oes) erectil puto vibrador\w*
-        saporra brox\w+ enrab(a|ar|ad[ao]|am|ei|ou) quecas twinks yaois trepadas? penes =p[éê]ni""",
+        saporra brox\w+ enrab(a|ar|ad[ao]|am|ei|ou) quecas twinks yaois trepadas? penes =p[éê]ni
+        baitola\w* pentelh\w*""",
     "ca": r"""felaci\w* culo puticlub pub[ií]c\w* ramer(a|es) vibrador\w* perianal pene culs culet culets conys?
         cony(a|es|ass?\w*) conyàs \w*collon\w* follat follar follad\w* follant follav\w* follem follen folli
         follin follis follo folleu =(re)?fot
@@ -255,7 +260,8 @@ _ROOTS = {
         =baiser(a|ai|as|ons|ont|ais|ait) baisables? =baisiez conards? conass\w* =chies =chier(ont|ai|ais|as)
         chieuses conchi\w* chiards? biroutes? biter fiotes? triques trisos? polacks? schleus? =éjac\w* coits
         pussys =péteux =p[éè]ter(ai|ais|ait|as|ons|ont|aient) =décriss\w* =viol(era|erai|eras|eront|ait|ant|aient)
-        etrons""",
+        etrons
+        queutard\w* radass\w* badass""",
     "ro": r"""pul(a|e|ii|ile|elor|oi) =pulă \w*pizd\w* muist\w* muie muiele muii
         fut(e|em|eti|ea|eam|i|ut\w*|ui\w*|ai|and|a|arisi\w*) =fuț\w* =căca\w* =cacat\w* cacac\w*
         curv(?!a?t)\w* =cur(ul|u|ului|uri) t[ai]rf\w* =târf\w* =tîrf\w* coai\w* =țâț\w* =ţâţ\w* sfarc\w*
@@ -291,7 +297,8 @@ _ROOTS = {
         (groep|wurg|homo|poep)se(ks|x) befte hoerer\w* kontgat\w* kontzak\w* kutkind\w* poepgat\w* flamoe\w*
         bosneger\w* pijpt(e|en)? pijpende gelul(d)? lamlul\w* droplul\w* lellebel\w* teefjes? trutjes? truttig\w*
         verklote\w* pis(vlek|link|buis|pot|paal)\w* reetjes? relnicht\w* mongool spast verdomd\w* verdomt goddomm\w*
-        godsamme nond(e|ed)ju sodeju sjit snikkel\w* pedofiel\w* sloeries? nigra merde anussen genitaal\w* genitale[nr]? verdom pissiger""",
+        godsamme nond(e|ed)ju sodeju sjit snikkel\w* pedofiel\w* sloeries? nigra merde anussen genitaal\w* genitale[nr]? verdom pissiger
+        rectaal\w* rectale\w*""",
     "sv": r"""avrunk\w* milf(ar|en|or)\w* tidelag\w* bimbos? bollocks dykes horeri kinky lort pervo pul(a|ar|at|ade|as) puta =skank svarting\w*
         \w*knull\w* fitt\w* \w*kuk(en|ar|arna|sug\w*|huvud\w*|s)? kuk pitt(en|ar|arna|sar)?
         =hor(a|or|an|orna|ig|unge\w*|hus\w*|bock\w*|as) lud(er|ret|rets|ern) slyn(a|or|an) subb(a|or|an)
@@ -306,7 +313,8 @@ _ROOTS = {
         transan? =\w+jävel\w* =\w+jävl\w* osexig\w* gruppsex\w* (barn|djur|tjat|homo|mun)sex =bögsex
         sex(akt|akten|lek|lekar|dejt|lust|film|scen|tips|bomb|show|prat|fest|shop|bild|ljud|mord|drift|video|orgie)
         sexl[oö]s\w* =sexvärt =sexdröm\w* hallick\w* stripp\w* husneger\w* spagg\w* anus(et|en) bimbon mongo[nt]
-        orgier pervon piss\w* =pissöl lort\w* =fjärt\w* pungkul\w* =horans fnaskar? transor sexakt\w*""",
+        orgier pervon piss\w* =pissöl lort\w* =fjärt\w* pungkul\w* =horans fnaskar? transor sexakt\w*
+        horkarl\w*""",
     "da": r"""kinky pik(ke|ken|ker|kene)? kuss(e|en|er) fiss\w* =røv =røven =røve =røvhul\w* skid(e|er|ende|eri|es)? lort\w*
         piss?(e|er|et|emyr|ende|ed)? knep(pe|per|pet|pede|pes|t) lud(er|eret|ere|erne|ers) kaelling\w*
         =kælling\w* tøjt\w* perker\w* neger negeren negre negrene negres negerens patt(er|erne|e|en|en)
@@ -372,7 +380,8 @@ _ROOTS = {
         prezervat\w* =anál(ní\w*|u|em|ně|ním|ek)? varlat =ohoek =zkurv\w*
         =anál(ů|ech) analem orgi(e|i|em|emi|im|ich) varlet\w* =\w*šukám\w* chca(t|n\w*|l\w*) =(na|po|vy|za|u)?srán\w*
         neposer\w* pyj(e|i|em)? =židá[kc]\w* kurev(sk\w*)? dild\w* =úchyl(a|e|y|ů|ovi|em|ové|ák\w*|n\w*)? uchyl
-        oplzl\w* (na|vy|za|po|ne|ob|pro|do)sr(at|al\w*|an\w*) (na|vy|po|ne|za|ob)ser posera gigol\w* =čubce bordel\w*""",
+        oplzl\w* (na|vy|za|po|ne|ob|pro|do)sr(at|al\w*|an\w*) (na|vy|po|ne|za|ob)ser posera gigol\w* =čubce bordel\w*
+        =kuřb\w* rekt(a|u)""",
     "hu": r"""\w*fasz(?!in|ci|or|ad)\w* =\w*pöcs\w* \w*pics(a|á|i?n)\w* =pin(a|ák|át|ám|ája|ának|ában|ába|ázni|áz\w*|ás)
         punci\w* geci\w* \w*kurv\w*
         =\w*szar(ik|ni|t|ok|os|osat|osra|ság\w*|ral|ban|hat|nak|házi\w*|od|ra|ból|nál|uk|unk|e?szo\w*|ul|ér|tam|tál|tak|ják|juk|om|za|rágó\w*|ozó|ozik|ozni|ozz\w*|ozt\w*|oz|zsák)?
@@ -411,7 +420,8 @@ _ROOTS = {
         елда\w* целк[аиуе] целкой сучон\w* сучен(ок|ыш)\w* шмар\w* лярв\w* сношат\w* узкоглаз\w* азер азеры
         азеров азера хохлуш\w* зоофил\w* некрофил\w* куннил\w* феляц\w* миньет\w* лобков\w* лобок лобка лобке
         лобку лобком блят\w* шалав\w*
-        отсос\w*""",
+        отсос\w*
+        фетиш\w* уретр(а|ы|у|е|ой) жиголо топлес ареол\w*""",
     "uk": r"""пеніс\w* фалос\w* фалічн\w* клітор\w* мошон\w* піхв\w* вагін\w* вульв\w* анальн\w* анал анала аналу аналі
         аналом анус\w* ерекц\w* ероти\w* ероген\w* оргазм\w* сперм\w* еякул\w* мастурб\w* онані\w* порн\w*
         бордел\w* сутенер\w* повій секс сексу сексі сексом сексуал\w* злягат\w* зляган\w* презерв\w* кондом\w*
@@ -419,12 +429,13 @@ _ROOTS = {
         збочен(ець|ц\w*) гомосек\w* \w*жоп\w* г[іо]вн\w* срак\w* срач\w* перд(і|е|у|я|и)\w* сучон\w*
         сучен(я|ят\w*) шмара шмари шмару шмарою шмарі вузькоок\w* зоофіл\w* некрофіл\w* кунілін\w* феляц\w*
         лобков\w* лобок лобка лобку лобком
-        збочен\w*""",
+        збочен\w*
+        фетиш\w* уретр(а|и|у|і|ою) жиголо топлес ареол\w*""",
 }
 
 # Ordinary words the roots catch.
 KEEP = {
-    "en": """nudie nudies slaggy copula copular peniston pervis shitake shito shittim spermine""",
+    "en": """nudie nudies slaggy areole areoles areolate copula copular peniston pervis shitake shito shittim spermine""",
     "es": """caguama caguamas peñista peñistas""",
     "pt": """cagarra cagarras cágado cágados mijo""",
     "ca": """pixi""",
