@@ -8,12 +8,11 @@ it to the version.
 ## Unreleased
 
 - names of people, places and brands are no longer answers
-  From 1 January 2027 a word that is only a name (zhang, hamburg, federico) is never the word to
-  find: not in a daily, free play, a versus, a blitz, a mastermind or the learn modes. You can
-  still guess them. 5,023 words over the languages, picked by hand. A word that is an ordinary
-  word too stays (rose, billy, china). A daily changes only on a day that would have had a name,
-  and geography keeps its places.
-
+  From 1 January 2027 a word that is only a name (hamburg, federico, whatsapp) is never the word
+  to find: not in a daily, free play, a versus, a blitz, a mastermind or the learn modes. You
+  can still guess them. 5,023 words over the languages, picked by hand. A word that is an
+  ordinary word too stays (rose, lily, turkey). A daily changes only on a day that would have
+  had a name, and geography keeps its places.
 - once your versus is over, look through everyone's boards
   The end of a versus lists all who played, best first, each with their boards in small: the
   first four and you, and the rest on a tap. Tap one, swipe or use the arrows, and their
