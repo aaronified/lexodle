@@ -160,7 +160,7 @@ class WordBank {
          language,
          words,
          weights,
-         {for (final l in words.values) ...l},
+         {for (final l in words.values) ...l, ...alsoAccepted(language.code)},
          targets: targets,
          targetWeights: targetWeights,
          adult: adult,
