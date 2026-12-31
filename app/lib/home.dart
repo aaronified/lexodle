@@ -13,6 +13,7 @@ import 'today_page.dart' show openDaily;
 import 'main.dart';
 import 'mode_wheel.dart';
 import 'modes.dart' show Draw, GameMode;
+import 'page_column.dart';
 import 'routes.dart';
 import 'settings_button.dart' show openSettings;
 import 'store.dart' show Achievement, achievements;
@@ -488,10 +489,12 @@ class _HomePageState extends State<HomePage> {
     // float as the last row of the page
     return Scaffold(
       body: SafeArea(
-        // (the width the page is given, so a window and a test both decide it)
+        // (the width the page is given on a phone, the window's round the column)
         child: LayoutBuilder(
           builder: (context, outer) {
-            final phone = outer.maxWidth < _desktopWidth;
+            final phone =
+                outer.maxWidth < columnWidth ||
+                PageColumn.windowWidthOf(context) < _desktopWidth;
             return Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
