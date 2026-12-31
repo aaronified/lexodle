@@ -33,6 +33,8 @@ android {
     }
 
     buildTypes {
+        // (a test build that installs beside the released app)
+        maybeCreate("profile").apply { applicationIdSuffix = ".smooth" }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
