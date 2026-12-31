@@ -10,7 +10,11 @@
   "liarSpokenLie": "{letter} hazudott, valójában: {colour}",
   "liarSpokenAction": "{n}. betű megjelölése, {letter}",
   "liarHelpMark": "koppints egy mezőre, hogy hazugságnak jelöld. koppints újra a másik színhez, és még egyszer a jelölés levételéhez.",
-  "liarHelpKeys": "a billentyűk csak a megjelölt sorokból kapnak színt.",
+  "liarHelpOnce": "egy tippet csak egyszer lehet beadni.",
+  "liarHelpKeys": "a billentyűk a tábla állását követik, jelölve vagy jelöletlenül.",
+  "liarHelpSplit": "kettéválik a billentyű, ha a sorok vitáznak. egyik fele szürke, a másik színes.",
+  "liarHelpRed": "piros pont: két megjelölt sor nem lehet egyszerre igaz. nem mondja meg, melyik.",
+  "liarCropSplit": "egy sor szerint szürke, másik szerint zöld",
   "liarCropLie": "megjelölve: szürkét mutatott",
   "liarLessonStart": "írj be egy szót. a sorában egy mező hazudni fog.",
   "liarLessonTap": "az egyik szín hamis. koppints arra a mezőre, amelyikben kételkedsz.",
@@ -24,6 +28,13 @@
   "liarGuideAgain": "használj egy betűt újra ugyanazon a helyen. ha a színe változik, a két sor egyike ott hazudott.",
   "liarGuideOther": "találd meg egy sor hazugságát, és a sor összes többi mezője igaz.",
   "liarGuideMark": "a megjelölése",
-  "liarGuideProof": "akkor jelölj meg egy mezőt, ha bizonyítani tudod: a billentyűk ekkor kapnak színt abból a sorból.",
-  "liarGuideBlank": "egy billentyű színtelen marad, ha két megjelölt sor ellentmond egymásnak. az egyik jelölésed rossz."
+  "liarGuideFollow": "jelöld meg a gyanús mezőt: a billentyűk rögtön követik.",
+  "liarGuideBack": "vedd le a jelölést, és visszaállnak.",
+  "liarGuideSplit": "osztott billentyű: a sorok vitáznak, tehát egyik hazudik arról a betűről.",
+  "liarEndCaught": "folytonos keret: leleplezett hazugság",
+  "liarLessonRed": "piros: a két megjelölt sor nem lehet egyszerre igaz. az egyik jelölés rossz.",
+  "liarLessonSplit": "osztott billentyű: egy sor szerint szürke, másik szerint benne van. egyik hazudik.",
+  "liarSpokenRed": "ellentmond egy másik megjelölt sornak: {letters}",
+  "liarSpokenCaught": "ezt leleplezted",
+  "liarSpokenSplit": "{letter}, a sorok vitáznak: szürke vagy {colour}"
 }

@@ -11,6 +11,25 @@ it to the version.
   Every tile style but split flap and scratch card now differs visibly from tile to tile, in the
   finished face and in the way it arrives: origami has four folds, lamps burn and jars fill in
   their own ways, stars sparkle differently, and so on. Colours, letters and marks are as before.
+- custom modes: make your own, to play alone or in a versus
+  Three slots under you. Each has a length, the word packs to guess and to find, how the word is
+  drawn, and rules on top of one another: two words, four or a relay race, lockdown, liar, blind,
+  a word that changes, rescue, and a time limit, a time trial or blitz. A rule that cannot go with
+  another says why. A custom game is in no statistics, streak or achievement, and has no hints.
+  Friends on an older version see that a custom versus needs a newer one.
+
+- new mode, rescue: a word to find after 3 given ones, with no limit
+  A rescue is a classic word that opens with 3 random words already played. Between them they colour
+  3 different letters at most. The given words are not your guesses. It opens at game 10, has a
+  lesson, achievements and duels, and a daily from 5 January 2027.
+
+- blitz: the board no longer runs under the line about the clock
+  The board now ends above it. On a phone too short for all six rows at full size the tiles are a
+  little smaller, and on a very small one the board scrolls, the row being typed in view.
+- liar: the keys follow the board, and marks that clash show red
+  Every row colours the keys, marked or not; a letter the rows disagree on has a key split in two,
+  grey on the left and the colour on the right. Two marked rows that cannot both be right get a red
+  dot, which never says which of them lies. At the end the lies you caught have a solid edge.
 - in blitz, each word starts with the last letter of the one before
   The last word also opens the board as its first row, coloured as a guess would be, and you
   have five guesses after it (six at the first word of a run). It adds no time and is no guess
@@ -22,9 +41,11 @@ it to the version.
   look-ups wait until the row has turned, the app asks an Android screen for its highest refresh
   rate, and on Android the sounds are held in memory. A game left, or started again, before its
   guesses are analysed is now kept in the history and the statistics; before, it could be lost.
+
 - latin, greek and words like them can be guessed
   Words of a language, a people or a faith that are written with a capital were
   missing from the English list. They can be guessed, and are never the answer.
+
 - every answer is now a word a dictionary has
   From 5 January 2027 misspellings (untill), chat (bruh, sheesh) and words of other languages are
   never the word to find: not in a daily, free play, a versus, a blitz, a mastermind, the learn

@@ -49,6 +49,8 @@ import 'geography.dart';
 import 'modes.dart';
 import 'collected_word_page.dart';
 import 'collection.dart';
+import 'custom_page.dart';
+import 'players.dart';
 import 'saved_words.dart';
 import 'word_page.dart';
 import 'words.dart';
@@ -91,6 +93,7 @@ class Routes {
   static const settings = '/settings';
   static const gameModes = '/game-modes';
   static const modeSettings = '/mode-settings';
+  static const customModes = '/custom';
   static const diy = '/diy';
   static const playstyle = '/playstyle';
   static const about = '/about';
@@ -145,6 +148,10 @@ Widget freePage(WordBank bank, GameMode mode) => switch (mode) {
 /// day [day] names (played as practice, as an ordinary game after its day, or
 /// played back from the history).
 Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
+  // (no daily before its first day: an address or a notification cannot open
+  // one early)
+  if (!dailyMode.hasDailyOn(day?.date ?? dailyDate()))
+    return const HomeSwitch();
   // (the words of the day's own pool, not of today's)
   bank = bank.on(day?.date ?? dailyDate());
   // a day whose save is gone is played back from the history
@@ -186,7 +193,13 @@ Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
     bank = Equations.bankFor(bank, day?.date);
   }
   final d = back
-      ? Daily(day.date, day.answers.first, length: day.length, tries: day.tries)
+      ? Daily(
+          day.date,
+          day.answers.first,
+          length: day.length,
+          tries: day.tries,
+          given: day.given,
+        )
       : Daily.of(bank, day?.date, dailyMode);
   return d == null
       ? const HomeSwitch()
@@ -392,6 +405,12 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       return sheet(const SettingsPage());
     case Routes.modeSettings:
       return sheet(const ModeSettingsPage());
+    case Routes.customModes:
+      // (from the new versus sheet of a player, who is kept for the versus)
+      final player = settings.arguments;
+      return sheet(
+        CustomModesPage(with_: player is PlayerFace ? player : null),
+      );
     case Routes.gameModes:
       return sheet(const GameModesDialog());
     case Routes.playstyle:
@@ -476,6 +495,7 @@ const _known = {
   Routes.settings,
   Routes.gameModes,
   Routes.modeSettings,
+  Routes.customModes,
   Routes.playstyle,
   Routes.about,
   Routes.versus,
@@ -723,7 +743,13 @@ class _PuzzleGateState extends State<PuzzleGate> {
               linkKey: linkKey,
               replay: p.guesses,
               draw: p.draw,
-              daily: Daily('', answers.first, length: p.length, tries: tries),
+              daily: Daily(
+                '',
+                answers.first,
+                length: p.length,
+                tries: tries,
+                given: p.given,
+              ),
             ),
     );
   }

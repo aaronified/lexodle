@@ -35,7 +35,8 @@ guess is drawn from the date, the language, the number of the guess and the gues
 pool of words still possible, as in the random pool), so everyone who makes the same guesses gets
 the same replies, and the daily always uses random pools. The **geography** daily (English only) is
 one five-letter place name with 6 tries, drawn on the places' own curve by the date. The **duo** daily
-is two words with 7 tries. The **liar** daily is a single word with no limit, and tells everyone the same
+is two words with 7 tries. The **rescue** daily, from 5 January 2027, is a single word with no limit,
+opened by 3 words drawn from the date and the answer, so everyone gets the same ones. The **liar** daily is a single word with no limit, and tells everyone the same
 lies. The **blitz** daily is one run a day: a chain of words drawn from the date, the same for everyone;
 it is solved when at least one word is, and a **double fire** at five words or more. Today lists the dailies you chose (from game 4, in the choose sheet opened from today's count row; the choice is per word language, and the sheet says so); each row plays that mode's daily. The ones you hid are in the same sheet, where you can still play them. Each mode has its own streak, calendar and best. It is saved as you go, so closing the page
 cannot reroll it, and it is played once a day. The end screen of a daily has **next daily** where free play has replay: it opens the first of your dailies not done today, in the order Today lists them. When every other daily is done (or you play classic only), the button is not there.

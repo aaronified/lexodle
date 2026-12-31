@@ -3,6 +3,7 @@
 Playing
 - [How to play](How-to-play)
 - [Daily word](Daily-word)
+- [Custom modes](Custom-modes)
 - [Solver and learn mode](Solver-and-learn-mode)
 - [Blind auto-colouring](Blind-colouring)
 

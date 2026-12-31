@@ -32,12 +32,16 @@ void showKeyWhy(BuildContext context, String ch, String text) =>
       ],
     );
 
-String _tile(int r, int i) => tr.helpWhyTile(r + 1, i + 1);
+/// (the first [given] rows are words the game opened with, not guesses)
+String _tile(int r, int i, [int given = 0]) => r < given
+    ? tr.rescueWhyTile(r + 1, i + 1)
+    : tr.helpWhyTile(r - given + 1, i + 1);
 
 /// What one board says of [ch], a line for each thing it says: its tiles in
 /// [guesses] with their [marks], and the [hints] bought on it. [ruled] is
-/// whether its key is grey because every letter of the word is found. Empty
-/// when the board says nothing.
+/// whether its key is grey because every letter of the word is found. The first
+/// [given] of the guesses are the words a rescue opened with. Empty when the
+/// board says nothing.
 List<String> keyLines(
   String ch,
   List<String> guesses,
@@ -45,6 +49,7 @@ List<String> keyLines(
   Iterable<HintPick> hints = const [],
   bool ruled = false,
   bool equation = false,
+  int given = 0,
 }) {
   final right = <String>[], wrong = <String>[], extra = <String>[];
   final out = <String>[];
@@ -55,20 +60,22 @@ List<String> keyLines(
       if (guesses[r][i] != ch) continue;
       switch (marks[r][i]) {
         case Mark.correct:
-          right.add(_tile(r, i));
+          right.add(_tile(r, i, given));
           found = true;
         case Mark.present:
-          wrong.add(_tile(r, i));
+          wrong.add(_tile(r, i, given));
           found = true;
         case Mark.absent:
-          grey.add(_tile(r, i));
+          grey.add(_tile(r, i, given));
       }
     }
     // a grey copy beside a coloured one says there are no more copies
     if (found) {
       extra.addAll(grey);
     } else if (grey.isNotEmpty) {
-      out.add(tr.helpWhyGuess(r + 1));
+      out.add(
+        r < given ? tr.rescueWhyGuess(r + 1) : tr.helpWhyGuess(r - given + 1),
+      );
     }
   }
   final mine = [

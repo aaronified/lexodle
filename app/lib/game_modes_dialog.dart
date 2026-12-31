@@ -281,9 +281,10 @@ class _GameModesDialogState extends State<GameModesDialog> {
           available: Equations.counts[appState.eqLength],
           onChanged: (t, n) => appState.setup(eqTries: t, eqLength: n),
         );
-      // liar has no limit on tries, as the mastermind
+      // no limit on tries
       case GameMode.mastermind:
       case GameMode.liar:
+      case GameMode.rescue:
         return DifficultyMatrix(
           compact: true,
           cellHeight: _cell,

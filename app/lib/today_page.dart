@@ -606,8 +606,7 @@ class TodayPage extends StatelessWidget {
       lost: r.state == _State.lost,
       stateText: switch (r.state) {
         _State.fresh => tr.homeNotStarted,
-        // (liar has no limit to name, and the tries of a blitz are each word's)
-        _State.progress when !m.scored => tr.gameGuessCount(r.tries ?? 0),
+        _State.progress when !m.limited => tr.gameGuessCount(r.tries ?? 0),
         _State.progress => tr.homeTriesOf(r.tries ?? 0, dailyTriesOf(m)),
         _State.solved when m == GameMode.blitz && r.tries != null =>
           tr.blitzSolvedCount(r.tries!),

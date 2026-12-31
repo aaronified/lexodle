@@ -10,6 +10,7 @@ import 'behaviour_popup.dart';
 import 'earned_rows.dart';
 import 'equations.dart' show faceOf;
 import 'game_timer.dart' show formatElapsed, formatStepTime;
+import 'given_rows.dart';
 import 'history.dart';
 import 'l10n/tr.dart';
 import 'logic.dart';
@@ -80,7 +81,11 @@ class GameRecord {
     this.stepMs = const [],
     this.unscored = false,
     this.theirName,
+    this.given = const [],
   });
+
+  /// The words a rescue opened with, in play before the first guess.
+  final List<String> given;
 
   /// How long each step took in milliseconds (null for one not known); empty
   /// when none is.
@@ -691,6 +696,47 @@ class _ReviewPageState extends State<ReviewPage> {
               ),
             ),
             const SizedBox(height: 6),
+            // (what a rescue opened with: no step of the player's)
+            if (r.given.isNotEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(padX, padX, padX, padY),
+                  child: GivenRows(
+                    edge: padX,
+                    child: Column(
+                      children: [
+                        for (final (n, w) in r.given.indexed)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: gap),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (final (k, m) in evaluate(
+                                  r.answer,
+                                  w,
+                                  plain: r.bank.language.code == 'en',
+                                ).indexed)
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                      right: k < r.length - 1 ? gap : 0,
+                                    ),
+                                    child: MarkTile(
+                                      w[k],
+                                      key: ValueKey('given-$n-$k'),
+                                      seed: tileSeed('given', n, k),
+                                      mark: m,
+                                      size: tile,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             for (var i = 0; i < r.guesses.length; i++) ...[
               InkWell(
                 key: ValueKey('row-$i'),

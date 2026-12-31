@@ -1163,7 +1163,10 @@ class _GameTile extends StatelessWidget {
                     Text(
                       [
                         game.won
-                            ? '${rows.length}/${game.tries}'
+                            // (a mode with no limit has no tries to name)
+                            ? (game.mode.limited
+                                  ? '${rows.length}/${game.tries}'
+                                  : '${rows.length}')
                             : tr.homeMissed,
                         if (game.ms != null) formatElapsed(game.ms!),
                       ].join(' · '),
@@ -1227,6 +1230,7 @@ class _GameTile extends StatelessWidget {
                         tries: game.tries,
                         answers: game.answers,
                         draw: game.draw,
+                        given: game.given,
                         guesses: withGuesses
                             ? [for (final r in rows) r.word]
                             : const [],

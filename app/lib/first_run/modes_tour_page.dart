@@ -25,6 +25,7 @@ String _idea(GameMode m) => switch (m) {
   GameMode.duo => tr.duoIdea,
   GameMode.liar => tr.liarIdea,
   GameMode.blitz => tr.blitzIdea,
+  GameMode.rescue => tr.rescueIdea,
   GameMode.classic => '',
 };
 
@@ -42,6 +43,7 @@ String _rule(GameMode m) => switch (m) {
   GameMode.duo => tr.duoRule,
   GameMode.liar => tr.liarRule,
   GameMode.blitz => tr.blitzRule,
+  GameMode.rescue => tr.rescueRule,
   GameMode.classic => '',
 };
 

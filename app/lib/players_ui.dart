@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 
 import 'account.dart';
 import 'app_log.dart';
+import 'custom_game.dart';
+import 'custom_mode.dart';
+import 'custom_words.dart';
 import 'daily.dart';
 import 'equations.dart';
 import 'game_header.dart' show gameTitleText;
@@ -362,7 +365,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     final (lang, mode, span) = _shown!;
     final stats = socialStats.group(lang, mode, dailyDate(), days: span.days);
     if (stats == null || stats.isEmpty) return const [];
-    final tries = mode == GameMode.liar || words ? 0 : dailyTriesOf(mode);
+    final tries = mode.unlimited || words ? 0 : dailyTriesOf(mode);
     final you = board.rows.where((r) => r.player.you).firstOrNull;
     return [
       const SizedBox(height: 12),
@@ -403,7 +406,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
       if (luck != null) (tr.gameLuckValue(luckText(luck)), 'luck'),
       if (skill != null) ('${tr.gameRisk} ${r.risk?.round() ?? '–'}', 'risk'),
     ];
-    final limit = _mode == GameMode.liar || words ? 0 : dailyTriesOf(_mode);
+    final limit = _mode.unlimited || words ? 0 : dailyTriesOf(_mode);
     return GroupRow(
       key: ValueKey('board-$i'),
       selected: f.you,
@@ -930,9 +933,7 @@ class _FriendSheetState extends State<_FriendSheet> {
 
   String _score(GameMode mode, int? score) {
     if (score == null) return mode == GameMode.blitz ? '0' : '✕';
-    return mode == GameMode.blitz || mode == GameMode.liar
-        ? '$score'
-        : '$score/${dailyTriesOf(mode)}';
+    return mode.limited ? '$score/${dailyTriesOf(mode)}' : '$score';
   }
 
   /// How your own daily of today went; null when it is not finished.
@@ -1238,12 +1239,12 @@ class _VersusPageState extends State<VersusPage> {
   GroupRow _row(BuildContext context, Versus v) {
     final c = Theme.of(context).colorScheme;
     String score(VersusPlayer p) =>
-        !p.done ? '…' : (p.score == null ? '✕' : '${p.score}');
+        !p.done ? '…' : (p.score == null ? '✕' : '${v.shown(p.score!)}');
     final result = !v.over ? null : _result(c, v);
     final others = [for (final p in v.others) p.face];
     return GroupRow(
       key: ValueKey('versus-${v.id}'),
-      leading: TonalTile(modeIconName(v.mode)),
+      leading: TonalTile(v.custom?.mode.icon ?? modeIconName(v.mode)),
       title: Text(
         others.isEmpty ? tr.playersNotHere : faceNames(others),
         maxLines: 1,
@@ -1257,7 +1258,7 @@ class _VersusPageState extends State<VersusPage> {
                       '${faceName(p.face)} ${score(p)}',
                   ]
                 : [
-                    v.mode.label,
+                    v.label,
                     if (v.live)
                       tr.playersFiveMinutes
                     else ...[
@@ -1338,7 +1339,8 @@ String versusLine(VersusGame game) {
         if (v.rank(p) == best) p,
     ];
     final names = faceNames([for (final p in first) p.face]);
-    final score = first.first.score;
+    // (a run counts words, which these lines do not)
+    final score = v.run ? null : first.first.score;
     parts.add(
       v.rank(you) < best
           ? (score == null
@@ -1346,6 +1348,8 @@ String versusLine(VersusGame game) {
                 : tr.playersBeatIn(names, '$score'))
           : v.rank(you) == best
           ? tr.playersTiedWith(names)
+          : score == null
+          ? tr.playersWon(names)
           : tr.playersWonIn(names, '$score'),
     );
   }
@@ -1375,12 +1379,23 @@ class VersusLine extends StatelessWidget {
 }
 
 /// Asks what to play and with whom, then starts it.
-Future<void> showNewVersusSheet(BuildContext context, {PlayerFace? with_}) =>
-    showAppSheet<void>(context, builder: (_) => _NewVersus(with_: with_));
+///
+/// With [custom] it is of that mode, whose words are [words].
+Future<void> showNewVersusSheet(
+  BuildContext context, {
+  PlayerFace? with_,
+  CustomMode? custom,
+  CustomWords? words,
+}) => showAppSheet<void>(
+  context,
+  builder: (_) => _NewVersus(with_: with_, custom: custom, words: words),
+);
 
 class _NewVersus extends StatefulWidget {
-  const _NewVersus({this.with_});
+  const _NewVersus({this.with_, this.custom, this.words});
   final PlayerFace? with_;
+  final CustomMode? custom;
+  final CustomWords? words;
 
   @override
   State<_NewVersus> createState() => _NewVersusState();
@@ -1406,6 +1421,20 @@ class _NewVersusState extends State<_NewVersus> {
     if (_picked.length < 9) _picked[f.id] = f;
   });
 
+  /// Leaves for the custom modes, keeping the player this versus was to be
+  /// with.
+  void _toCustom() {
+    try {
+      final navigator = Navigator.of(context);
+      navigator.pop();
+      unawaited(
+        navigator.pushNamed(Routes.customModes, arguments: widget.with_),
+      );
+    } catch (e) {
+      appLog.w('versus', 'could not open the custom modes: ${e.runtimeType}');
+    }
+  }
+
   void _kind({required bool live}) => setState(() {
     _live = live;
     if (live && _picked.length > 1) _picked.clear();
@@ -1423,16 +1452,22 @@ class _NewVersusState extends State<_NewVersus> {
       final language = (await WordBank.languages()).firstWhere(
         (l) => l.code == _lang,
       );
-      final bank = await versusBank(language, _mode);
-      final puzzle = VersusPuzzle.draw(bank, _mode, Random.secure());
+      final custom = widget.custom;
+      final puzzle = custom != null
+          ? CustomPuzzle.draw(custom, widget.words!, Random.secure())?.text
+          : VersusPuzzle.draw(
+              await versusBank(language, _mode),
+              _mode,
+              Random.secure(),
+            )?.text;
       if (puzzle == null) {
         showToastOn(messenger, tr.homeCouldNotLoadWords);
         return;
       }
       final (asked, v) = await players.newVersus(
         lang: _lang,
-        mode: _mode,
-        puzzle: puzzle.text,
+        mode: custom != null ? Versus.customName : _mode.name,
+        puzzle: puzzle,
         with_: [..._picked.keys],
         live: _live,
       );
@@ -1457,7 +1492,10 @@ class _NewVersusState extends State<_NewVersus> {
 
   @override
   Widget build(BuildContext context) {
-    final (:length, :tries) = versusShape(_mode);
+    final custom = widget.custom;
+    final (:length, :tries) = custom != null
+        ? (length: custom.length, tries: custom.tries)
+        : versusShape(_mode);
     return SheetFrame(
       title: tr.playersNewVersus,
       child: ListenableBuilder(
@@ -1479,6 +1517,7 @@ class _NewVersusState extends State<_NewVersus> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SegmentTrack(
+                dimmed: {if (custom?.run ?? false) 1},
                 items: [
                   (
                     tr.playersDays(7),
@@ -1489,7 +1528,9 @@ class _NewVersusState extends State<_NewVersus> {
                   (
                     tr.playersLiveTab,
                     _live,
-                    () => _kind(live: true),
+                    () => custom?.run ?? false
+                        ? showToast(context, tr.customRunNotLive)
+                        : _kind(live: true),
                     const ValueKey('versus-live'),
                   ),
                 ],
@@ -1500,19 +1541,47 @@ class _NewVersusState extends State<_NewVersus> {
                 style: _dim(context),
               ),
               const SizedBox(height: 12),
-              ModeFilter(
-                showAll: false,
-                selected: _mode,
-                modes: [
-                  for (final m in GameMode.loopFor(_lang))
-                    if (versusMode(m, live: _live)) m,
-                ],
-                onSelect: (m) => setState(() => _mode = m!),
-              ),
+              if (custom != null)
+                GroupedList(
+                  rows: [
+                    GroupRow(
+                      key: const ValueKey('versus-custom'),
+                      leading: TonalTile(custom.icon),
+                      title: Text(custom.name),
+                      subtitle: Text(tr.customVersusFixed),
+                    ),
+                  ],
+                )
+              else
+                ModeFilter(
+                  showAll: false,
+                  selected: _mode,
+                  modes: [
+                    for (final m in GameMode.loopFor(_lang))
+                      if (versusMode(m, live: _live)) m,
+                  ],
+                  onSelect: (m) => setState(() => _mode = m!),
+                ),
+              // (a mode you make yourself is put together on its own page,
+              // which sends the versus from there)
+              if (custom == null && appState.stepOpen('mode settings')) ...[
+                const SizedBox(height: 8),
+                GroupedList(
+                  rows: [
+                    GroupRow(
+                      key: const ValueKey('versus-to-custom'),
+                      leading: const TonalTile('adjustments-horizontal'),
+                      title: Text(tr.customTitle),
+                      subtitle: Text(tr.customRowSub),
+                      onTap: _toCustom,
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 10),
               Text(
-                '${tr.playersWordsIn(_mode.boards, _languageName(_lang))} · '
-                '${gameTitleText(date: '', length: length, tries: tries, endless: _mode == GameMode.liar, tiles: _mode == GameMode.equations)}',
+                '${tr.playersWordsIn(custom?.boards ?? _mode.boards, _languageName(_lang))} · '
+                '${gameTitleText(date: '', length: length, tries: tries, endless: custom?.unlimited ?? _mode.unlimited, tiles: _mode == GameMode.equations)}',
                 textAlign: TextAlign.center,
                 style: _dim(context),
               ),
@@ -1599,7 +1668,7 @@ class LiveLobby extends StatelessWidget {
         final v = game.versus;
         final them = v.others.firstOrNull?.face;
         final count = game.countdown;
-        final (:length, :tries) = versusShape(v.mode);
+        final (:length, :tries) = versusShapeOf(v);
         Widget side(PlayerFace? f, bool here) => Expanded(
           child: Column(
             children: [
@@ -1653,8 +1722,8 @@ class LiveLobby extends StatelessWidget {
             ),
             const SizedBox(height: 32),
             Text(
-              '${tr.playersModeIn(v.mode.label, _languageName(v.lang))} · '
-              '${gameTitleText(date: '', length: length, tries: tries, tiles: v.mode == GameMode.equations)} · '
+              '${tr.playersModeIn(v.label, _languageName(v.lang))} · '
+              '${gameTitleText(date: '', length: length, tries: tries, endless: tries == 0, tiles: v.mode == GameMode.equations)} · '
               '${tr.playersFiveMinutes}',
               textAlign: TextAlign.center,
               style: dim,
@@ -1725,11 +1794,15 @@ class LiveStrip extends StatelessWidget implements PreferredSizeWidget {
       final v = game.versus;
       final them = game.them;
       final face = v.others.firstOrNull?.face ?? const PlayerFace();
-      final (:length, :tries) = versusShape(v.mode);
+      final (:length, tries: most) = versusShapeOf(v);
       final boards = v.mode.boards;
       final rows = [for (final r in them.rows) r.split('|')];
       final n = rows.length;
-      Color? fill(int board, int row, int i) {
+      // (with no limit of tries, the last rows are on show)
+      final tries = most > 0 ? most : 8;
+      final from = most > 0 ? 0 : max(0, n + 1 - tries);
+      Color? fill(int board, int at, int i) {
+        final row = at + from;
         if (row < n) {
           final r = rows[row];
           if (board >= r.length || i >= r[board].length) return null;
@@ -1760,6 +1833,8 @@ class LiveStrip extends StatelessWidget implements PreferredSizeWidget {
           ? tr.playersElsewhere
           : them.done
           ? (solved == false ? tr.gameNotSolved : tr.playersDoneIn('$n'))
+          : most == 0
+          ? tr.gameGuessCount(n)
           : tr.playersOnRow('${min(n + 1, tries)}', '$tries');
       return SizedBox(
         height: 92,

@@ -89,8 +89,7 @@ class _YouPageState extends State<YouPage> {
         won: g.won,
         used: h.guessesOf(g.id).length,
         tries: g.tries,
-        // (liar and blitz keep no limit to show either)
-        endless: !g.mode.scored || (g.mode.endless && g.daily.isEmpty),
+        endless: !g.mode.limited || (g.mode.endless && g.daily.isEmpty),
         now: DateTime.now(),
       );
     } catch (e) {
@@ -168,6 +167,14 @@ class _YouPageState extends State<YouPage> {
               tr.homeForFreePlay,
               icon: 'settings',
               onTap: () => _push(context, Routes.modeSettings),
+            ),
+          if (appState.stepOpen('mode settings'))
+            _row(
+              'custom',
+              tr.customTitle,
+              tr.customRowSub,
+              icon: 'adjustments-horizontal',
+              onTap: () => _push(context, Routes.customModes),
             ),
           if (appState.stepOpen('solver'))
             _row(

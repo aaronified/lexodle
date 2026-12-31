@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'app_shell.dart' show HomeSwitch;
+import 'custom_game_page.dart';
+import 'custom_words.dart';
 import 'daily.dart';
 import 'game.dart';
 import 'history.dart';
 import 'l10n/tr.dart';
-import 'liar.dart' show liarTries;
 import 'liar_page.dart';
 import 'link_gate.dart' show LinkNote;
 import 'main.dart';
@@ -65,6 +66,7 @@ class _VersusGateState extends State<VersusGate> {
         );
       }
       if (v.over && !v.done) return _fail(tr.playersVersusOver);
+      if (v.isCustom) return await _openCustom(v);
       final puzzle = VersusPuzzle.parse(v.puzzle, v.mode);
       final language = (await WordBank.languages())
           .where((l) => l.code == v!.lang)
@@ -91,6 +93,39 @@ class _VersusGateState extends State<VersusGate> {
       appLog.w('versus', 'could not open one: ${e.runtimeType}');
       if (mounted) _fail(tr.playersCannot);
     }
+  }
+
+  /// The same for one of a custom mode, whose page also shows how it ended.
+  Future<void> _openCustom(Versus v) async {
+    final puzzle = v.custom;
+    final language = (await WordBank.languages())
+        .where((l) => l.code == v.lang)
+        .firstOrNull;
+    if (puzzle == null ||
+        language == null ||
+        (v.live && puzzle.mode.run) ||
+        !CustomWords.knows(puzzle.mode, v.lang)) {
+      return _fail(tr.playersNeedsUpdate);
+    }
+    var words = await CustomWords.load(language, puzzle.mode);
+    if (!mounted) return;
+    // (a word of a newer list still plays)
+    words = words.withWords([...puzzle.answers, ...puzzle.given]);
+    final game = VersusGame(v, players);
+    _game = game;
+    _make = () => CustomGamePage(
+      words: words,
+      mode: puzzle.mode,
+      puzzle: puzzle,
+      versus: game,
+      replay: v.done
+          ? v.players.first.game?.sender.guesses ?? const []
+          : const [],
+      over: v.done,
+    );
+    game.addListener(_begin);
+    _begin();
+    setState(() {});
   }
 
   Widget Function()? _make;
@@ -164,7 +199,13 @@ Widget _playing(WordBank bank, VersusPuzzle p, VersusGame game) {
           mode: mode,
           linkKey: game.linkKey,
           hearts: dailyHearts,
-          daily: Daily('', p.answers.single, length: p.length, tries: p.tries),
+          daily: Daily(
+            '',
+            p.answers.single,
+            length: p.length,
+            tries: p.tries,
+            given: p.given,
+          ),
           draw: versusDraw(mode),
           limit: limit,
           versus: game,
@@ -183,7 +224,7 @@ Widget _ended(WordBank bank, VersusPuzzle p, VersusGame game) {
         lang: v.lang,
         mode: v.mode,
         length: p.length,
-        tries: v.mode == GameMode.liar ? liarTries : p.tries,
+        tries: v.mode.unlimited ? noLimitTries : p.tries,
         answers: p.answers,
       );
   final mine = v.players.first.game?.sender.guesses ?? const <String>[];
@@ -202,6 +243,7 @@ Widget _ended(WordBank bank, VersusPuzzle p, VersusGame game) {
           answers: p.answers,
           won: v.players.first.score != null,
           draw: versusDraw(v.mode),
+          given: p.given,
         ),
     words: row == null ? mine : null,
     linkKey: game.linkKey,

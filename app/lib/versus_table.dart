@@ -4,10 +4,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
+import 'custom_mode.dart';
 import 'equations.dart';
 import 'history.dart';
 import 'l10n/tr.dart';
-import 'liar.dart' show liarTries;
 import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
@@ -35,6 +35,14 @@ typedef BoardColours = List<List<Mark?>>;
 /// How a game went, for the table: its boards' colours, and the tries it took
 /// (null when it was not solved).
 typedef PlayedBoards = ({List<BoardColours> boards, int? score});
+
+/// What the table asks of a custom mode: its rules, and what the guesses of a
+/// player looked like on its boards.
+class CustomTable {
+  const CustomTable(this.mode, this.coloursOf);
+  final CustomMode mode;
+  final List<BoardColours> Function(List<String> guesses) coloursOf;
+}
 
 /// One player at the table.
 class VersusSeat {
@@ -94,6 +102,8 @@ class VersusTable extends ChangeNotifier {
     required this.tries,
     required this.mine,
     this.draw,
+    this.custom,
+    this.given = const [],
   }) {
     game.addListener(notifyListeners);
   }
@@ -106,6 +116,10 @@ class VersusTable extends ChangeNotifier {
   final List<String> answers;
   final int length, tries;
   final Draw? draw;
+  final CustomTable? custom;
+
+  /// The words a rescue opened with.
+  final List<String> given;
 
   /// Your own game, which is over.
   final PlayedBoards Function() mine;
@@ -234,11 +248,13 @@ class VersusTable extends ChangeNotifier {
       face: p.face,
       place: place,
       said: place != null
-          ? (p.score == null ? tr.gameNotSolved : tr.gameSolvedIn(p.score!))
+          ? (p.score == null ? tr.gameNotSolved : _solvedIn(p.score!))
           : game.offline
           ? tr.playersOfflineClock
           : them.done
           ? tr.playersDoneIn('$n')
+          : tries == 0
+          ? tr.gameGuessCount(n)
           : tr.playersOnRow('${min(n + 1, tries)}', '$tries'),
       boards: boards,
       guesses: words,
@@ -249,8 +265,12 @@ class VersusTable extends ChangeNotifier {
     );
   }
 
+  String _solvedIn(int score) => game.versus.run
+      ? tr.blitzSolvedCount(game.versus.shown(score))
+      : tr.gameSolvedIn(score);
+
   String _result(int? score, List<BoardColours> boards) {
-    if (score != null) return tr.gameSolvedIn(score);
+    if (score != null) return _solvedIn(score);
     if (!mode.multi) return tr.gameNotSolved;
     final solved = boards.where(_solved).length;
     return tr.gameCrossSolved(solved, mode.boards);
@@ -275,6 +295,7 @@ class VersusTable extends ChangeNotifier {
 
   List<BoardColours> _colour(List<String> guesses) {
     if (guesses.any((g) => g.length != length)) return const [];
+    if (custom case final own?) return own.coloursOf(guesses);
     if (mode.multi) {
       final g = MultiGame(mode, answers, guesses.length, plain: _plain);
       guesses.forEach(g.guess);
@@ -294,7 +315,10 @@ class VersusTable extends ChangeNotifier {
   /// Whether the analysis of [seat]'s game can open: a mode with skill to step
   /// through, and all of the guesses.
   bool reviewed(VersusSeat seat) =>
-      mode.scored && appState.allModesOpen && (seat.you || seat.told);
+      custom == null &&
+      mode.scored &&
+      appState.allModesOpen &&
+      (seat.you || seat.told);
 
   /// Opens the analysis of the game of [seat], another player's.
   Future<void> review(BuildContext context, VersusSeat seat) async {
@@ -307,11 +331,12 @@ class VersusTable extends ChangeNotifier {
         lang: bank.language.code,
         mode: mode,
         length: length,
-        tries: mode == GameMode.liar ? liarTries : tries,
+        tries: mode.unlimited ? noLimitTries : tries,
         pool: bank.answers(length).length,
         answers: answers,
         won: seat.boards.isNotEmpty && seat.boards.every(_solved),
         draw: draw ?? versusDraw(mode),
+        given: given,
       ),
       seat.guesses,
       name: faceName(seat.face),
@@ -495,7 +520,11 @@ class _LiveBoards extends StatelessWidget {
         final open = seat.typing.contains(b);
         return Column(
           children: [
-            for (var r = 0; r < table.tries; r++)
+            for (
+              var r = 0;
+              r < (table.tries > 0 ? table.tries : max(6, rows.length + 1));
+              r++
+            )
               Padding(
                 padding: EdgeInsets.only(bottom: gap),
                 child: SpokenRow(

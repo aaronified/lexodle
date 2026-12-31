@@ -1,14 +1,14 @@
 import 'daily.dart' show dailyHash;
 import 'logic.dart';
+import 'modes.dart' show noLimitTries;
 
 /// The rules of liar, with no screen: in every row but the winning one exactly
 /// one tile shows a false colour. Which tile, and what it shows, comes from the
 /// answer and the guess alone, so a guess made again lies the same way, and so
 /// does everyone's daily.
 
-/// What liar has in the place of its tries, which have no limit: its links, its
-/// history rows and what is kept of it name this number, and nothing counts it.
-const liarTries = 20;
+/// What liar has in the place of its tries, which have no limit.
+const liarTries = noLimitTries;
 
 /// A tile of a row and the colour it is given: the lie of the row, or the tile
 /// the player marked and the colour they think is true.
@@ -95,31 +95,91 @@ List<Mark> readRow(LiarRow row, LiarTile? mark) => [
     mark != null && mark.at == i ? mark.mark : row.shown[i],
 ];
 
-/// The colours of the keys: only a row the player has marked says anything (as
-/// they read it), and the winning row. A letter that is grey in one row and has
-/// a colour in another stays blank, as one of the two is wrong.
-Map<String, Mark> liarKeys(List<LiarRow> rows, List<LiarTile?> marks) {
-  final out = <String, Mark>{};
-  final torn = <String>{};
+/// The colours of the keys, which follow the board as it stands: every row,
+/// marked or not, as the player reads it. A letter that is grey in one row and
+/// has a colour in another is in [split], with the best colour it has; the
+/// winning row settles its own letters.
+({Map<String, Mark> marks, Map<String, Mark> split}) liarKeys(
+  List<LiarRow> rows,
+  List<LiarTile?> marks,
+) {
+  final best = <String, Mark>{};
+  final grey = <String>{};
+  var won = const <String, Mark>{};
   for (var r = 0; r < rows.length; r++) {
-    final mark = r < marks.length ? marks[r] : null;
-    if (mark == null && !rows[r].won) continue;
     // a letter twice in the row has the better of its two colours
     final row = <String, Mark>{};
-    final colours = readRow(rows[r], mark);
+    final colours = readRow(rows[r], r < marks.length ? marks[r] : null);
     for (var i = 0; i < colours.length; i++) {
       final ch = rows[r].guess[i], old = row[ch];
       if (old == null || colours[i].index < old.index) row[ch] = colours[i];
     }
+    if (rows[r].won) won = row;
     for (final e in row.entries) {
-      final old = out[e.key];
-      if (old != null && (old == Mark.absent) != (e.value == Mark.absent)) {
-        torn.add(e.key);
-      }
-      if (old == null || e.value.index < old.index) out[e.key] = e.value;
+      if (e.value == Mark.absent) grey.add(e.key);
+      final old = best[e.key];
+      if (old == null || e.value.index < old.index) best[e.key] = e.value;
     }
   }
-  return out..removeWhere((ch, _) => torn.contains(ch));
+  final split = <String, Mark>{
+    for (final e in best.entries)
+      if (e.value != Mark.absent &&
+          grey.contains(e.key) &&
+          !won.containsKey(e.key))
+        e.key: e.value,
+  };
+  best.removeWhere((ch, _) => split.containsKey(ch));
+  return (marks: best..addAll(won), split: split);
+}
+
+/// A tile by its place on the board: its row, and its place in the row.
+typedef LiarPlace = ({int row, int at});
+
+/// The tiles that cannot all be right: those of two marked rows, as the player
+/// reads them, that contradict each other. It says only that, never which of
+/// them lies. None once a row has won.
+Set<LiarPlace> liarRed(List<LiarRow> rows, List<LiarTile?> marks) {
+  final out = <LiarPlace>{};
+  if (rows.any((r) => r.won)) return out;
+  final read = [
+    for (var r = 0; r < rows.length; r++)
+      if (r < marks.length && marks[r] != null)
+        (row: r, guess: rows[r].guess, colours: readRow(rows[r], marks[r])),
+  ];
+  for (var x = 0; x < read.length; x++) {
+    for (var y = x + 1; y < read.length; y++) {
+      final a = read[x], b = read[y];
+      for (var i = 0; i < a.colours.length; i++) {
+        for (var j = 0; j < b.colours.length; j++) {
+          if (!_clash(a.guess, a.colours, i, b.guess, b.colours, j)) continue;
+          out.add((row: a.row, at: i));
+          out.add((row: b.row, at: j));
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/// Whether tile [i] of one row and tile [j] of another cannot both be true: two
+/// letters green in one place; a letter green in a place in one row and not in
+/// the other; a letter out of the word in one row and in it in the other.
+bool _clash(String a, List<Mark> ca, int i, String b, List<Mark> cb, int j) {
+  final green = ca[i] == Mark.correct, other = cb[j] == Mark.correct;
+  if (a[i] != b[j]) return i == j && green && other;
+  if (i == j && green != other) return true;
+  return _saysOut(a, ca, i) && cb[j] != Mark.absent ||
+      _saysOut(b, cb, j) && ca[i] != Mark.absent;
+}
+
+/// Whether tile [i] says its letter is not in the word: grey, with no copy of
+/// the letter coloured in the row.
+bool _saysOut(String guess, List<Mark> colours, int i) {
+  if (colours[i] != Mark.absent) return false;
+  for (var j = 0; j < colours.length; j++) {
+    if (guess[j] == guess[i] && colours[j] != Mark.absent) return false;
+  }
+  return true;
 }
 
 /// How many of [rows]' lies [marks] caught, and how many were told.

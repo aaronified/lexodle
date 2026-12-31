@@ -322,7 +322,10 @@ void main() {
         await tester.runAsync(WordBank.languages);
         await fresh();
         appState.lex.veteran = true;
-        const date = '2026-10-24';
+        // (the rescue has no daily before its first day)
+        final rescue = mode == GameMode.rescue;
+        final date = rescue ? rescueDailyFrom : '2026-10-24';
+        if (rescue) dailyClock = () => DateTime(2027, 1, 9, 12);
         final link = linkWithSender(
           dailyLink('en', mode, date),
           LinkSender(name: 'jo', id: 'jo01', guesses: const ['crane']),
@@ -536,9 +539,13 @@ void main() {
           final lex = appState.lexBalance;
           await open(tester, link);
           expect(gamePage(mode), findsOneWidget);
+          // (a rescue has 3 words on its board already, which are no guess)
+          final given = mode == GameMode.rescue
+              ? rescueOf(bank, answers.first)
+              : const <String>[];
           final wrong = bank
               .answers(answers.first.length)
-              .firstWhere((w) => !answers.contains(w));
+              .firstWhere((w) => !answers.contains(w) && !given.contains(w));
           await play(tester, wrong);
           // left half played: kept, and it comes back as it was
           expect(appState.progress.keys.single, startsWith('f|w|en|'));

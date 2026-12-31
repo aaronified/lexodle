@@ -92,8 +92,10 @@ void main() {
     await t.pumpAndSettle(const Duration(seconds: 3));
     expect(colours(t, 0), row.real);
     expect(colours(t, 1), evaluate('crane', 'moist'));
-    // each lie is told, marked or not
-    expect(find.byKey(const ValueKey('lie-edge')), findsNWidgets(2));
+    // each lie is told, marked or not; the one caught has a solid edge
+    expect(find.byKey(const ValueKey('lie-edge')), findsOneWidget);
+    expect(find.byKey(const ValueKey('lie-edge-caught')), findsOneWidget);
+    expect(find.text('solid edge: a lie you caught'), findsOneWidget);
     expect(find.textContaining('1 of 2'), findsWidgets);
 
     final kept = appState.history.games.last;
@@ -214,6 +216,64 @@ void main() {
     await t.pump();
     expect(find.bySemanticsLabel(RegExp('marked')), findsWidgets);
     handle.dispose();
+  });
+
+  testWidgets('the keys follow the board, and split where rows disagree', (
+    t,
+  ) async {
+    await start(t);
+    await open(t, LiarPage(bank: bank, answer: 'crane'));
+    // a guess whose rows make a key split
+    final words = bank.guessable(5).where((w) => w != 'crane').toList();
+    final rows = [LiarRow.of('crane', 'slate', plain: true)];
+    final other = words.firstWhere(
+      (w) => liarKeys(
+        [...rows, LiarRow.of('crane', w, plain: true)],
+        [null, null],
+      ).split.isNotEmpty,
+    );
+    rows.add(LiarRow.of('crane', other, plain: true));
+    await play(t, 'slate');
+    await play(t, other);
+    await t.pumpAndSettle();
+    final keys = liarKeys(rows, [null, null]);
+    for (final ch in keys.split.keys) {
+      expect(find.byKey(ValueKey('half-$ch-0')), findsOneWidget);
+      expect(find.byKey(ValueKey('half-$ch-1')), findsOneWidget);
+    }
+    // nothing marked, nothing red
+    expect(find.byKey(const ValueKey('wrong-dot')), findsNothing);
+  });
+
+  testWidgets('two marked rows that cannot both be right show red', (t) async {
+    await start(t);
+    await open(t, LiarPage(bank: bank, answer: 'crane'));
+    final words = bank.guessable(5).where((w) => w != 'crane').toList();
+    final a = LiarRow.of('crane', 'slate', plain: true);
+    // a second word, and a mark on each row, that contradict each other
+    late String second;
+    late int at;
+    final first = (at: 0, mark: tapLie(null, 0, a.shown[0])!.mark);
+    search:
+    for (final w in words) {
+      final b = LiarRow.of('crane', w, plain: true);
+      for (var i = 0; i < 5; i++) {
+        if (liarRed([a, b], [first, tapLie(null, i, b.shown[i])]).isNotEmpty) {
+          second = w;
+          at = i;
+          break search;
+        }
+      }
+    }
+    await play(t, 'slate');
+    await play(t, second);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('tile-0-0')));
+    await t.pump();
+    expect(find.byKey(const ValueKey('wrong-dot')), findsNothing);
+    await t.tap(find.byKey(ValueKey('tile-1-$at')));
+    await t.pump();
+    expect(find.byKey(const ValueKey('wrong-dot')), findsWidgets);
   });
 
   testWidgets('its lesson refuses a word guessed before', (t) async {

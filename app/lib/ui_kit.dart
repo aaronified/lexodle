@@ -565,11 +565,11 @@ class SegmentTrack extends StatelessWidget {
     required this.items,
     this.sizes,
     this.wrap = false,
-    this.dimmed,
+    this.dimmed = const {},
   });
 
-  /// The segment drawn faint: it cannot be chosen now (its tap says why).
-  final int? dimmed;
+  /// The segments drawn faint: they cannot be chosen now (a tap says why).
+  final Set<int> dimmed;
 
   /// At large text, goes to two rows (or one choice a row) rather than shrink
   /// a label that does not fit its segment.
@@ -606,7 +606,7 @@ class SegmentTrack extends StatelessWidget {
               fontWeight: item.$2 ? FontWeight.bold : null,
               color: item.$2
                   ? c.onSecondaryContainer
-                  : c.onSurface.withValues(alpha: i == dimmed ? .38 : 1),
+                  : c.onSurface.withValues(alpha: dimmed.contains(i) ? .38 : 1),
             ),
           ),
         ),
@@ -1602,6 +1602,10 @@ class BoardFloat extends StatefulWidget {
   /// measured.
   static const room = 112.0;
 
+  /// How far under the top of the float its words start: above them it only
+  /// fades the page out.
+  static const fade = 30.0;
+
   @override
   State<BoardFloat> createState() => _BoardFloatState();
 }
@@ -1640,7 +1644,7 @@ class _BoardFloatState extends State<BoardFloat> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.only(top: 30),
+        padding: const EdgeInsets.only(top: BoardFloat.fade),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

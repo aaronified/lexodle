@@ -1423,6 +1423,70 @@
   "blitzGuideEarly": "the first words add the most time.",
   "blitzGuideChain": "the chain",
   "blitzGuideShares": "the last word opens the board. start with its last letter.",
+  "customTitle": "custom modes",
+  "customRowSub": "your own rules, alone or in a versus",
+  "customRules": "rules",
+  "customGuesses": "words you can guess",
+  "customTargets": "words to find",
+  "customGuessesNote": "a word to find can always be guessed too.",
+  "customOneWord": "one word",
+  "customNoClock": "no clock",
+  "customMinutes": "{n} min",
+  "@customMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "customNewGame": "new game",
+  "customLimit": "time limit",
+  "customTrial": "time trial",
+  "customSubLiar": "one colour lies in every row",
+  "customSubDodge": "the word changes as you guess",
+  "customSubLimit": "find it before the time is up",
+  "customSubTrial": "word after word against the clock",
+  "customSubBlitz": "against the clock · each word starts with the last letter of the one before",
+  "customWhyLockPlaces": "each word would lock other letters",
+  "customWhyLockHidden": "a locked letter would give away what {mode} hides",
+  "@customWhyLockHidden": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "customWhyLockLies": "a false colour could lock a wrong letter",
+  "customWhyNoColours": "{mode} shows no colours to lie about",
+  "@customWhyNoColours": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "customWhyOneWord": "a run against the clock is one word at a time",
+  "customNotCounted": "a custom game is not in your statistics",
+  "customBlitzTries": "guesses for each word after the first: {n}.",
+  "@customBlitzTries": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "customTriesEach": "tries for each word: {n}.",
+  "@customTriesEach": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "customPencil": "your own colours",
+  "customPencilSub": "tap a tile of a row to colour it. the keys follow.",
+  "customRunNotLive": "a mode of many words can’t be played live",
+  "customVersusFixed": "everyone plays it as it is set now",
   "duoName": "duo",
   "duoSub": "two at once",
   "duoIdea": "two words at once.",
@@ -7184,7 +7248,11 @@
     }
   },
   "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, once more to take it off.",
-  "liarHelpKeys": "the keys take their colours only from the rows you marked.",
+  "liarHelpOnce": "a guess can be made only once.",
+  "liarHelpKeys": "the keys follow the board as it stands, marked or not.",
+  "liarHelpSplit": "a key splits when rows disagree. grey is on one side, the colour on the other.",
+  "liarHelpRed": "a red dot: two marked rows cannot both be right. it never says which.",
+  "liarCropSplit": "one row says grey, another green",
   "liarCropLie": "marked: it said grey",
   "liarLessonStart": "type a word. one tile of its row will lie.",
   "liarLessonTap": "one of these colours is false. tap the tile you doubt.",
@@ -7198,8 +7266,32 @@
   "liarGuideAgain": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
   "liarGuideOther": "find the lie of a row and every other tile in it is true.",
   "liarGuideMark": "marking it",
-  "liarGuideProof": "mark a tile once you can prove it: the keys then use that row.",
-  "liarGuideBlank": "a key stays blank when two marked rows disagree. one of your marks is wrong.",
+  "liarGuideFollow": "mark the tile you doubt: the keys follow at once.",
+  "liarGuideBack": "take the mark off and they go back.",
+  "liarGuideSplit": "a split key: rows disagree, so one of them lies about that letter.",
+  "liarEndCaught": "solid edge: a lie you caught",
+  "liarLessonRed": "red: your two marked rows cannot both be right. one of your marks is wrong.",
+  "liarLessonSplit": "a split key: one row says grey, another says the letter is in the word. one of them lies.",
+  "liarSpokenRed": "cannot both be right with another marked row: {letters}",
+  "@liarSpokenRed": {
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "liarSpokenCaught": "you caught it",
+  "liarSpokenSplit": "{letter}, rows disagree: grey or {colour}",
+  "@liarSpokenSplit": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
   "achModeWinsName": "{mode} wins",
   "@achModeWinsName": {
     "placeholders": {
@@ -7865,6 +7957,53 @@
     }
   },
   "playersWords": "words",
+  "rescueName": "rescue",
+  "rescueSub": "3 words given · no limit",
+  "rescueIdea": "the game has started without you.",
+  "rescueRule": "a game opens with 3 words already played. between them they colour 3 letters at most. find the word, with no limit on guesses.",
+  "rescueHelpCount": "the given words are not your guesses: only yours count.",
+  "rescueCropGiven": "given, then yours",
+  "rescueSpokenGiven": "given word {n}, {word}: {tiles}",
+  "@rescueSpokenGiven": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      },
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "rescueWhyTile": "given word {n}, place {place}",
+  "@rescueWhyTile": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "rescueWhyGuess": "given word {n}",
+  "@rescueWhyGuess": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rescueLessonStart": "these 3 words were given, and the keys show what they say. now guess the word.",
+  "rescueLessonLater": "your guesses add to what the given words say. take as many as you need.",
+  "rescueGuideRead": "reading the given words",
+  "rescueGuideGrey": "start with the greys: 3 words can rule out ten letters or more.",
+  "rescueGuideFew": "3 letters at most have a colour: most of the word is still to find.",
+  "rescueGuideFind": "finding the word",
+  "rescueGuideSplit": "to tell words apart, play one even if it cannot be the answer.",
+  "firstrunNumber12": "twelve",
   "restHintAllKnown": "every letter of the word is already known",
   "restHintNothing": "nothing left to hint at",
   "restDownloadingOpenings": "downloading openings",
