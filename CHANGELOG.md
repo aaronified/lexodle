@@ -7,6 +7,10 @@ it to the version.
 
 ## Unreleased
 
+- new mode, rescue: a word to find after 3 given ones, with no limit
+  A rescue is a classic word that opens with 3 random words already played. Between them they colour
+  3 different letters at most. The given words are not your guesses. It opens at game 10, has a
+  lesson, achievements and duels, and a daily from 5 January 2027.
 - screen readers can open the words on the shelves
   A word on a shelf, collected or saved, was read out as a button but a screen reader could not
   press it. Now it pulls the word out, as a tap does.

@@ -34,6 +34,7 @@ void main() {
           GameMode.quartet,
           GameMode.relay,
           GameMode.lockdown,
+          GameMode.rescue,
           GameMode.liar,
           GameMode.blind,
           GameMode.equations,
@@ -58,7 +59,8 @@ void main() {
 
     test('every mode has a daily, the mastermind and themed ones too', () {
       for (final m in GameMode.values) {
-        expect(m.hasDaily, isTrue, reason: '$m');
+        // (the rescue's starts on a date)
+        expect(m.hasDailyOn(rescueDailyFrom), isTrue, reason: '$m');
       }
       expect(GameMode.mastermind.endless, isTrue);
     });

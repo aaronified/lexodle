@@ -11,7 +11,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  // the loop in English: classic duo quartet relay lockdown liar blind
+  // the loop in English: classic duo quartet relay lockdown rescue liar blind
   // equations mastermind blitz themed
   group('which chevrons get a dot', () {
     ({bool prev, bool next}) dots(GameMode from, Set<GameMode> p) =>
@@ -56,9 +56,10 @@ void main() {
     });
 
     test('as far both ways counts as the next side', () {
-      // classic and liar are 5 apart in the loop of ten there is in french
+      // classic and liar are 6 apart in the loop of twelve there is in english
+      // (french has eleven, where no two modes are as far both ways)
       expect(
-        ModeSwitch.dotsFor(GameMode.classic, {GameMode.liar}, lang: 'fr'),
+        ModeSwitch.dotsFor(GameMode.classic, {GameMode.liar}, lang: 'en'),
         (prev: false, next: true),
       );
     });

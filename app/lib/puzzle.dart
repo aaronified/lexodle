@@ -106,7 +106,7 @@ class Puzzle {
     final d = q['d'];
     if (d != null) {
       final day = DateTime.tryParse(d);
-      if (!m.hasDaily ||
+      if (!m.hasDailyOn(d) ||
           day == null ||
           !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d)) {
         return null;

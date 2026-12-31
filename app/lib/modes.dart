@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'daily.dart' show dailyDate, rescueDailyFrom;
 import 'l10n/tr.dart';
 import 'logic.dart';
 import 'multi_analysis.dart';
@@ -86,8 +87,13 @@ enum GameMode {
   bool get added =>
       this == duo || this == liar || this == blitz || this == rescue;
 
-  /// Whether the mode has a daily: every mode has one.
-  bool get hasDaily => true;
+  /// Whether the mode has a daily today: every mode has one, the rescue from
+  /// [rescueDailyFrom].
+  bool get hasDaily => hasDailyOn(dailyDate());
+
+  /// Whether the mode has a daily on [date].
+  bool hasDailyOn(String date) =>
+      this != rescue || date.compareTo(rescueDailyFrom) >= 0;
 
   /// Whether a guess has skill and luck: the colours of a liar row may be
   /// false, and a blitz run is scored by the words it solves.

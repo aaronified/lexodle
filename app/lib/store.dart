@@ -2665,11 +2665,10 @@ final _beatMedian = Metric(_allModes, (st, r) {
   return value;
 });
 
-/// The modes that have a daily.
-final _dailyModes = {
-  for (final m in GameMode.values)
-    if (m.hasDaily) m,
-};
+/// The modes whose games a count of dailies looks at: every mode has a daily
+/// (the rescue's starts on a date, so which of them count is asked of each
+/// day, see [GameMode.hasDailyOn]).
+final _dailyModes = GameMode.values.toSet();
 
 /// Notes a solved daily of [r] in [st]'s day (a new day starts it afresh).
 /// False when the game is not a solved daily, or is of an earlier day.
@@ -2740,7 +2739,7 @@ final metrics = <String, Metric>{
         !GameMode.loopFor(r.lang)
             .where(
               (m) =>
-                  m.hasDaily &&
+                  m.hasDailyOn(r.date) &&
                   (!m.added || r.date.compareTo(dailyAddedFrom) >= 0),
             )
             .every((m) => st.seen.contains(m.name))) {

@@ -148,7 +148,8 @@ class _StreakWeekState extends State<StreakWeek>
     _Mark m,
     String today,
   ) async {
-    if (_opening) return;
+    // no day of a daily that had not started
+    if (_opening || !mode.hasDailyOn(date)) return;
     try {
       final played = m == _Mark.solved || m == _Mark.double || m == _Mark.lost;
       final navigator = Navigator.of(context);

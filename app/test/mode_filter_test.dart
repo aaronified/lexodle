@@ -145,7 +145,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: PlaystylePage()));
     await tester.pump();
     expect(find.byKey(const ValueKey('mode-filter')), findsOneWidget);
-    // the six modes that have a playstyle, and all modes
-    expect(choiceCount('mode-slider'), 7);
+    // the seven modes that have a playstyle, and all modes
+    expect(choiceCount('mode-slider'), 8);
   });
 }

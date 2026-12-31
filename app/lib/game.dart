@@ -673,7 +673,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         appLog.w('game', 'saved shared game: ${e.runtimeType}');
         return;
       }
-      if (_endless) {
+      // (a rescue has no limit either, but its colours are the word's own)
+      if (mastermind) {
         savedMarks = _savedMarks(extra, saved.length);
         if (savedMarks == null) return;
       }
@@ -883,15 +884,19 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
   }
 
-  /// The words a rescue that is not a daily was saved with; none when they
-  /// cannot be read.
+  /// The words a rescue that is not a daily was saved with. When they cannot be
+  /// read, they are worked out from the answer: the ones drawn for the word
+  /// this game was about to have must not stay on its board.
   List<String> _savedGiven(Map<String, dynamic> extra) {
     try {
-      return [for (final w in extra['o'] as List) w as String];
+      final words = [for (final w in extra['o'] as List) w as String];
+      if (words.isNotEmpty && words.every((w) => w.length == length)) {
+        return words;
+      }
     } catch (e) {
       appLog.w('game', 'saved given words: ${e.runtimeType}');
-      return const [];
     }
+    return rescueOf(widget.bank, answer);
   }
 
   /// Where this game is kept while it is played, or null when it is not kept (a

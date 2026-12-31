@@ -76,6 +76,10 @@ WordBank dailyBankOf(WordBank bank, GameMode? mode, String date) =>
 /// days before keep what they were.
 const dailyAddedFrom = '2027-01-05';
 
+/// The first day of the rescue daily: before it there is none, to play, to
+/// choose or to open from a link.
+const rescueDailyFrom = dailyAddedFrom;
+
 /// The tries of a blind daily.
 const blindDailyTries = 10;
 

@@ -128,6 +128,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('mode-next')));
       await tester.pumpAndSettle();
       expect(appState.mode, GameMode.lockdown);
+      // (the rescue's daily starts on a date: see rescue_game_test.dart)
+      await tester.tap(find.byKey(const ValueKey('mode-next')));
+      await tester.pumpAndSettle();
+      expect(appState.mode, GameMode.rescue);
       // every mode has a daily, mastermind and themed (last) too
       await tester.tap(find.byKey(const ValueKey('mode-next')));
       await tester.pumpAndSettle();
