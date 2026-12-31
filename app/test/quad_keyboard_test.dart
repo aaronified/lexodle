@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/colour_vision.dart';
 import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
@@ -120,4 +121,101 @@ void main() {
       );
     });
   }
+
+  group('duo', () {
+    Widget duo(Map<String, List<Mark?>> marks, ThemeData theme) => MaterialApp(
+      theme: theme,
+      home: Scaffold(
+        body: LetterKeyboard(
+          letters: 'йцукенгшщзхъфывапролджэячсмитьбю'.split('').toSet(),
+          quadMarks: marks,
+          halves: true,
+          onLetter: (_) {},
+          onEnter: () {},
+          onBack: () {},
+          onBlank: () {},
+        ),
+      ),
+    );
+    const marks = {
+      'й': [Mark.correct, Mark.absent],
+      'щ': [Mark.present, Mark.correct],
+      'у': [Mark.absent, Mark.absent],
+      'к': [null, Mark.absent],
+    };
+    BoxDecoration half(WidgetTester t, String l, int i) =>
+        t.widget<Container>(find.byKey(ValueKey('half-$l-$i'))).decoration!
+            as BoxDecoration;
+
+    for (final b in Brightness.values) {
+      testWidgets('a half for each board on every letter (${b.name})', (
+        t,
+      ) async {
+        final theme = buildTheme(b);
+        final c = theme.colorScheme;
+        await t.pumpWidget(duo(marks, theme));
+        Color fill(Mark m) => markColors(c, m).$1;
+        expect(half(t, 'й', 0).color, fill(Mark.correct));
+        expect(half(t, 'й', 1).color, fill(Mark.absent));
+        expect(half(t, 'щ', 0).color, fill(Mark.present));
+        // a board that has said nothing leaves its half outlined
+        for (final (l, i) in [('к', 0), ('ц', 0), ('ц', 1)]) {
+          expect(half(t, l, i).color, isNull);
+          expect(half(t, l, i).border, isNotNull);
+        }
+        // the halves are as wide as each other, with a gap
+        final left = t.getRect(find.byKey(const ValueKey('half-й-0')));
+        final right = t.getRect(find.byKey(const ValueKey('half-й-1')));
+        expect(left.width, closeTo(right.width, .01));
+        expect(right.left - left.right, closeTo(2, .01));
+        // out on both boards: one grey key
+        expect(find.byKey(const ValueKey('half-у-0')), findsNothing);
+        final out = t.widget<Container>(find.byKey(const ValueKey('out-у')));
+        expect((out.decoration! as BoxDecoration).color, fill(Mark.absent));
+        expect(
+          t.widget<Text>(find.text('у')).style!.color,
+          markColors(c, Mark.absent).$2,
+        );
+        // enter, delete and the space are not split
+        expect(find.byKey(const ValueKey('half-_-0')), findsNothing);
+      });
+    }
+
+    testWidgets('the letters fit the keys of a small phone, with the colour '
+        'vision marks clear of them', (t) async {
+      await t.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(
+        duo(
+          marks,
+          buildTheme(Brightness.dark, vision: ColourVision.deuteranopia),
+        ),
+      );
+      expect(t.takeException(), isNull);
+      final letter = t.getRect(find.text('щ'));
+      final left = t.getRect(find.byKey(const ValueKey('half-щ-0')));
+      final right = t.getRect(find.byKey(const ValueKey('half-щ-1')));
+      expect(
+        left.expandToInclude(right).expandToInclude(letter).width,
+        closeTo(right.right - left.left, .01),
+      );
+      for (final (l, i, mark) in [
+        ('щ', 0, 'mark-ring'),
+        ('щ', 1, 'mark-bar'),
+        ('й', 0, 'mark-bar'),
+      ]) {
+        final at = find.byKey(ValueKey('half-$l-$i'));
+        final sign = find.descendant(
+          of: at,
+          matching: find.byKey(ValueKey(mark)),
+        );
+        expect(sign, findsOneWidget, reason: '$l $i');
+        // (a text box is taller than its letter: from the middle down)
+        expect(
+          t.getRect(sign).top,
+          greaterThan(t.getRect(find.text(l)).center.dy + 12),
+        );
+      }
+    });
+  });
 }

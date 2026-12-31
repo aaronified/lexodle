@@ -6,9 +6,11 @@ import 'package:lexodle/blitz.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/first_run/first_game_engine.dart';
 import 'package:lexodle/first_run/mode_lesson_page.dart';
+import 'package:lexodle/flip_reveal.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/liar.dart';
+import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
@@ -70,6 +72,8 @@ void main() {
 
   group('duo', () {
     testWidgets('two boards, split keys, and a solved board locks', (t) async {
+      Flips.instant = false;
+      addTearDown(() => Flips.instant = true);
       await open(
         t,
         MultiGamePage(
@@ -79,11 +83,28 @@ void main() {
         ),
       );
       await play(t, 'crank');
-      final key = t.widget<CustomPaint>(find.byKey(const ValueKey('quad-c')));
-      // (one half for each board: right on the first, not in the second)
-      expect((key.painter! as QuadPainter).colors, hasLength(2));
+      // duo's own keys: a half for each board, a new letter's too
+      LetterKeyboard keys() => t.widget(find.byType(LetterKeyboard));
+      expect(keys().halves, isTrue);
+      expect(find.byKey(const ValueKey('half-c-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('half-z-1')), findsOneWidget);
+      await t.pumpAndSettle(const Duration(seconds: 2));
+      expect(keys().quadMarks['c'], [Mark.correct, Mark.absent]);
       await play(t, 'crane');
       expect(find.textContaining('1 of 2'), findsWidgets);
+      // the keys stay split until the row that solved the board has turned, and
+      // are then whole ones for the board that is left
+      expect(keys().halves, isTrue);
+      await t.pumpAndSettle(const Duration(seconds: 2));
+      expect(keys().halves, isFalse);
+      expect(keys().quadMarks, isEmpty);
+      expect(keys().marks['c'], Mark.absent);
+      expect(find.byKey(const ValueKey('half-z-1')), findsNothing);
+      // and stay whole while the next guess turns
+      await play(t, 'moral');
+      expect(keys().halves, isFalse);
+      await t.pumpAndSettle(const Duration(seconds: 2));
+      expect(keys().marks['m'], Mark.correct);
       await play(t, 'moist');
       await t.pumpAndSettle(const Duration(seconds: 3));
       final g = appState.history.games.last;
@@ -127,6 +148,22 @@ void main() {
       expect(done, 1);
       expect(appState.isTaught(mode), isTrue);
     }
+
+    testWidgets('duo: split keys, whole ones once a board is solved', (
+      t,
+    ) async {
+      await teach(t, GameMode.duo);
+      LetterKeyboard keys() => t.widget(find.byType(LetterKeyboard));
+      expect(keys().halves, isTrue);
+      final first = lesson.engine.pool.first;
+      await play(t, first);
+      expect(keys().halves, isTrue);
+      expect(keys().quadMarks[first[0]], hasLength(2));
+      await play(t, lesson.engine.pick(first, Shape.classic));
+      expect(keys().halves, isFalse);
+      expect(keys().quadMarks, isEmpty);
+      expect(keys().marks, isNotEmpty);
+    });
 
     testWidgets('liar: spot the lie, mark it, find the word', (t) async {
       await teach(t, GameMode.liar);

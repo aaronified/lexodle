@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- duo has a keyboard of its own, every key in two halves
+  Every letter key is two halves with a gap between them, a letter not tried yet too: board 1
+  on the left, board 2 on the right, with a bigger letter over them. A letter that is out on
+  both boards is one grey key. Once you solve a board its half goes, and the keys are whole
+  again for the board that is left. The same in duo's lesson. The quartet's keys stay as they
+  were.
 - names of people, places and brands are no longer answers
   From 1 January 2027 a word that is only a name (hamburg, federico, whatsapp) is never the word
   to find: not in a daily, free play, a versus, a blitz, a mastermind or the learn modes. You

@@ -132,7 +132,8 @@ list. you lose a heart.* (its lesson says it the same way). At no hearts the gam
 four boards at once (the keyboard splits each key in four, one part per board); a **relay race**
 plays the four boards one after the other, each starting with every earlier guess already
 applied. **Duo** is a quartet of two: two boards and keys split in two halves, with one try more
-than classic. Quartet and relay race get extra tries (3 and 4), and the *shared letters* setting says
+than classic. The left half of a key is board 1, the right half board 2; a letter that is out on both is one grey key,
+and once a board is solved the keys are whole again, for the board that is left. Quartet and relay race get extra tries (3 and 4), and the *shared letters* setting says
 how often their words may share a letter. The helper shows in classic and lockdown, so it is greyed out
 for duo, quartet, relay race, liar, blind, blitz and geography (equations and mastermind have none). The *shared letters* swiper appears only for duo, quartet and relay race.
 

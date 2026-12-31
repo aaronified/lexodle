@@ -52,6 +52,7 @@ class LetterKeyboard extends StatelessWidget {
     this.onBlank,
     this.marks = const {},
     this.quadMarks = const {},
+    this.halves = false,
     this.enterLabel,
     this.enterEnabled = true,
     this.numberPad = false,
@@ -100,6 +101,12 @@ class LetterKeyboard extends StatelessWidget {
   /// have a half each, left and right), each in that board's feedback colour,
   /// with no edge or gap between them.
   final Map<String, List<Mark?>> quadMarks;
+
+  /// Duo's own keys, while both its boards are in play: every letter key is two
+  /// halves with a gap between them, the left one board 1's and the right one
+  /// board 2's (of [quadMarks]), a letter not tried yet too. A letter that is
+  /// out on both boards is one grey key.
+  final bool halves;
   final void Function(String) onLetter;
   final VoidCallback onEnter;
   final VoidCallback onBack;
@@ -208,7 +215,8 @@ class LetterKeyboard extends StatelessWidget {
         child: child,
       );
 
-      if (quad != null && quad.any((m) => m != null)) {
+      final halved = halves && ch != null;
+      if (halved || (quad != null && quad.any((m) => m != null))) {
         return Expanded(
           flex: (flex * 10).round(),
           child: spoken(
@@ -218,11 +226,19 @@ class LetterKeyboard extends StatelessWidget {
                 popup: popup,
                 popupFill: tones.s3,
                 popupFg: c.onSurface,
+                pressFill: quad == null ? tones.s1 : null,
                 child: InkWell(
                   onTap: press,
                   onLongPress: long,
                   borderRadius: BorderRadius.circular(radiusInner),
-                  child: _QuadKey(label: label, marks: quad, height: keyHeight),
+                  child: halved
+                      ? _HalvedKey(
+                          label: label,
+                          marks: quad ?? const [null, null],
+                          height: keyHeight,
+                          size: phone ? 20 : 16,
+                        )
+                      : _QuadKey(label: label, marks: quad!, height: keyHeight),
                 ),
               ),
             ),
@@ -736,6 +752,89 @@ class _QuadKey extends StatelessWidget {
   }
 }
 
+/// One key of duo: a half for each board with a gap between them, coloured by
+/// what that board says of the letter, and outlined while it has said nothing.
+/// The letter lies over both with the ring of the quartet's. A letter that is
+/// out on both boards is one grey key, as in the games of one board.
+class _HalvedKey extends StatelessWidget {
+  const _HalvedKey({
+    required this.label,
+    required this.marks,
+    required this.height,
+    required this.size,
+  });
+  final String label;
+  final List<Mark?> marks;
+  final double height, size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    if (marks.every((m) => m == Mark.absent)) {
+      final (fill, ink) = markColors(c, Mark.absent);
+      return Container(
+        key: ValueKey('out-$label'),
+        height: height,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(radiusInner),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: size,
+            fontWeight: FontWeight.bold,
+            color: ink,
+          ),
+        ),
+      );
+    }
+    const outer = Radius.circular(radiusInner), inner = Radius.circular(2);
+    Widget half(int i) {
+      final mark = marks[i];
+      final sign = TileMark.onPart(c, mark);
+      return Expanded(
+        child: Container(
+          key: ValueKey('half-$label-$i'),
+          alignment: Alignment.bottomCenter,
+          padding: const EdgeInsets.only(bottom: 5),
+          decoration: BoxDecoration(
+            color: mark == null ? null : markColors(c, mark).$1,
+            border: mark == null
+                ? Border.all(color: tonesOf(context).line)
+                : null,
+            borderRadius: BorderRadius.horizontal(
+              left: i == 0 ? outer : inner,
+              right: i == 0 ? inner : outer,
+            ),
+          ),
+          child: sign == null
+              ? null
+              : SizedBox(
+                  height: TileMark.partHeight,
+                  child: Center(child: sign),
+                ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [half(0), const SizedBox(width: 2), half(1)],
+          ),
+          Center(child: _HaloText(label, c.onSurface, c.surface, size: size)),
+        ],
+      ),
+    );
+  }
+}
+
 /// One key that shows a letter's chances as a column filling it from the
 /// bottom: green (a copy in place) at the foot, yellow (a copy in the word, not
 /// in place yet) on top of it. The letter is drawn as the quartet keyboard's.
@@ -862,16 +961,17 @@ class QuadPainter extends CustomPainter {
 /// shadows of [halo] all round it (and a soft one), so it can be read on yellow,
 /// green and grey alike. One Text, so it is found and tapped as any letter.
 class _HaloText extends StatelessWidget {
-  const _HaloText(this.text, this.color, this.halo);
+  const _HaloText(this.text, this.color, this.halo, {this.size = 17});
   final String text;
   final Color color;
   final Color halo;
+  final double size;
 
   @override
   Widget build(BuildContext context) => Text(
     text,
     style: TextStyle(
-      fontSize: 17,
+      fontSize: size,
       fontWeight: FontWeight.w900,
       color: color,
       shadows: [
