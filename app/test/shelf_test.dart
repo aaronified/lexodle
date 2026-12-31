@@ -4,8 +4,13 @@ import 'package:lexodle/daily.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/routes.dart';
+import 'package:lexodle/saved_words.dart';
 import 'package:lexodle/shelf.dart';
 import 'package:lexodle/today_page.dart';
+import 'package:lexodle/wiktionary.dart';
+import 'package:lexodle/word_page.dart';
+import 'package:lexodle/words.dart';
 import 'package:lexodle/words_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -70,6 +75,104 @@ void main() {
       null,
     ]);
     expect(shelves.last.$2, ['old']);
+  });
+
+  test('a saved word sits on the shelf of the month it was saved in', () {
+    final h = appState.history;
+    play(GameMode.blind, ['river'], won: false, at: DateTime(2026, 8, 2));
+    play(GameMode.quartet, ['river', 'stone'], at: DateTime(2026, 9, 2));
+    play(GameMode.relay, ['crane'], won: false, at: DateTime(2026, 9, 3));
+    SavedWord word(String w, String date) =>
+        SavedWord(lang: 'en', word: w, date: date);
+    final slots = savedSlots([
+      word('river', '2026-12-30'),
+      word('crane', '2026-10-01'),
+      word('other', '2026-10-01'),
+      word('stone', 'no date'),
+    ], h);
+    // the mode that won it, as in the collection, though another missed it first
+    expect(slots['en\triver']!.mode, GameMode.quartet);
+    expect(slots['en\triver']!.month, DateTime(2026, 12));
+    // never won: the mode that missed it
+    expect(slots['en\tcrane']!.mode, GameMode.relay);
+    // no game had it: a month and no mode
+    expect(slots['en\tother']!.mode, isNull);
+    expect(slots['en\tother']!.month, DateTime(2026, 10));
+    expect(slots['en\tstone'], isNull);
+  });
+
+  testWidgets('the saved words turn into shelves too, and keep all they show', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.runAsync(() => WordBank.languages());
+    appState.savedWords = SavedWords();
+    appState.saveWord('fr', 'ombre', null, today: '2026-10-02');
+    appState.saveWord(
+      'en',
+      'light',
+      WordInfo(
+        url: '',
+        ipa: ['/laɪt/'],
+        blocks: [PosBlock('Noun')..senses.add(Sense('what lets you see'))],
+      ),
+      today: '2026-11-05',
+    );
+    final note = 'a note of mine ' * 8;
+    appState.setWordNote('en', 'light', note);
+    play(GameMode.quartet, ['light']);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: WordsPage()),
+        onGenerateRoute: onGenerateRoute,
+      ),
+    );
+    await tester.pumpAndSettle();
+    // the list first, as ever: no modes over it
+    expect(find.byKey(const ValueKey('word-row-en-light')), findsOneWidget);
+    expect(find.byKey(const ValueKey('shelf-modes')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('words-shelf')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('word-row-en-light')), findsNothing);
+    expect(find.text('november 2026'), findsOneWidget);
+    expect(find.text('october 2026'), findsOneWidget);
+    // the count, and the goal card under the shelves
+    expect(find.text('2 words saved'), findsNWidgets(2));
+    // every word here is saved: a ribbon on each would say nothing
+    expect(find.byKey(const ValueKey('shelf-ribbon-en\tlight')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('shelf-spine-en\tlight')));
+    await tester.pumpAndSettle();
+    expect(find.text('what lets you see'), findsOneWidget);
+    expect(find.text('noun · /laɪt/'), findsOneWidget);
+    expect(find.text('✎ $note'), findsOneWidget);
+    expect(find.text('2026-11-05'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('peek-open')));
+    await tester.pumpAndSettle();
+    expect(find.byType(WordPage), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    Future<void> pick(String icon) async {
+      final chip = find.byKey(ValueKey('shelf-mode-$icon'));
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
+
+    await pick('layout-grid');
+    expect(find.text('1 word saved · quartet'), findsOneWidget);
+    expect(find.byKey(const ValueKey('shelf-spine-fr\tombre')), findsNothing);
+    await pick('columns');
+    expect(find.text('no saved word matches.'), findsOneWidget);
+
+    // back in the list, the mode does not hide a word
+    await tester.tap(find.byKey(const ValueKey('words-shelf')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('word-row-fr-ombre')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the collected words turn into shelves, filtered by mode', (

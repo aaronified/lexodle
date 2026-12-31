@@ -3,15 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'main.dart';
+import 'saved_words.dart';
 import 'shelf.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'word_peek.dart';
 import 'l10n/tr.dart';
 
-/// The collected words as book spines on shelves, a month to a shelf, newest
-/// first, as a lazy sliver. A tap pulls a word out, with its meaning under
-/// its shelf. A bookmarked word has a ribbon.
+/// The collected or the saved words as book spines on shelves, a month to a
+/// shelf, newest first, as a lazy sliver. A tap pulls a word out, with its
+/// meaning under its shelf. A bookmarked word has a ribbon among the collected
+/// ones; among the saved ones, which all are, none has.
 class ShelfSliver extends StatefulWidget {
   const ShelfSliver({
     super.key,
@@ -19,12 +21,19 @@ class ShelfSliver extends StatefulWidget {
     required this.monthName,
     required this.langOf,
     required this.wordOf,
+    this.savedOf,
+    this.onOpen,
   });
 
   final List<(DateTime?, List<String>)> shelves;
   final String Function(DateTime? month) monthName;
   final String Function(String key) langOf;
   final String Function(String key) wordOf;
+
+  /// On the shelves of the saved words: the saved word of a key, shown with all
+  /// its list row has, and what opens its page.
+  final SavedWord? Function(String key)? savedOf;
+  final ValueChanged<SavedWord>? onOpen;
 
   @override
   State<ShelfSliver> createState() => _ShelfSliverState();
@@ -126,6 +135,8 @@ class _ShelfSliverState extends State<ShelfSliver> {
               lang: widget.langOf(open),
               word: widget.wordOf(open),
               showWord: true,
+              saved: widget.savedOf?.call(open),
+              onOpen: widget.onOpen,
             ),
           ),
       ],
@@ -136,7 +147,9 @@ class _ShelfSliverState extends State<ShelfSliver> {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
     final word = widget.wordOf(key);
-    final saved = appState.isWordSaved(widget.langOf(key), word);
+    final saved =
+        widget.savedOf == null &&
+        appState.isWordSaved(widget.langOf(key), word);
     final on = _open == key;
     final shade = (word.codeUnitAt(0) + word.length) % 3;
     final fill = [tones.s1, tones.s2, c.secondaryContainer][shade];

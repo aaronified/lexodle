@@ -1492,6 +1492,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licenties",
   "homeShelfToggle": "plank of raster",
+  "homeShelfOrList": "plank of lijst",
   "homeShelfWon": "{n, plural, one{{n} woord gewonnen} other{{n} woorden gewonnen}}",
   "homeShelfWonIn": "{n, plural, one{{n} woord gewonnen in het {name}} other{{n} woorden gewonnen in het {name}}}",
   "homeShelfUndated": "geen datum bewaard",

@@ -1492,6 +1492,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licence",
   "homeShelfToggle": "police nebo mřížka",
+  "homeShelfOrList": "police nebo seznam",
   "homeShelfWon": "{n, plural, one{{n} vyhrané slovo} few{{n} vyhraná slova} many{{n} vyhraného slova} other{{n} vyhraných slov}}",
   "homeShelfWonIn": "{n, plural, one{{n} vyhrané slovo ({name})} few{{n} vyhraná slova ({name})} many{{n} vyhraného slova ({name})} other{{n} vyhraných slov ({name})}}",
   "homeShelfUndated": "bez uloženého data",

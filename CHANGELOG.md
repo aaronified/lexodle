@@ -31,6 +31,13 @@ it to the version.
   middle of the window. Quartet, duo and relay boards were 560 wide there and are 480 too. A
   phone held upright looks as it did.
 
+- saved words go on shelves too, with the filters of the collected ones
+  The button beside the sort turns the saved list into shelves, a month to a shelf by the day
+  you saved each word, with the same filter by mode as the collected tab. A word is under the
+  mode that won it, or the one that missed it when you never won it. A tap pulls a word out
+  with all the list shows: its meaning, pronunciation, your note, the language and the day.
+  The list itself is as it was; its count now follows the language you pick.
+
 ## 0.19.0
 
 - sign in with google to keep your games on every device

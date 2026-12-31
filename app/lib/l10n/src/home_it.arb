@@ -472,6 +472,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licenze",
   "homeShelfToggle": "scaffale o griglia",
+  "homeShelfOrList": "scaffale o elenco",
   "homeShelfWon": "{n, plural, one{{n} parola vinta} other{{n} parole vinte}}",
   "homeShelfWonIn": "{n, plural, one{{n} parola vinta in {name}} other{{n} parole vinte in {name}}}",
   "homeShelfUndated": "data non salvata",

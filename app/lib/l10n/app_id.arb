@@ -1492,6 +1492,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "lisensi",
   "homeShelfToggle": "rak atau kisi",
+  "homeShelfOrList": "rak atau daftar",
   "homeShelfWon": "{n, plural, one{{n} kata dimenangkan} other{{n} kata dimenangkan}}",
   "homeShelfWonIn": "{n, plural, one{{n} kata dimenangkan dalam bahasa {name}} other{{n} kata dimenangkan dalam bahasa {name}}}",
   "homeShelfUndated": "tanggal tidak disimpan",

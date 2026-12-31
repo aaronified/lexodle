@@ -1492,6 +1492,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licencias",
   "homeShelfToggle": "estantería o cuadrícula",
+  "homeShelfOrList": "estantería o lista",
   "homeShelfWon": "{n, plural, one{{n} palabra ganada} other{{n} palabras ganadas}}",
   "homeShelfWonIn": "{n, plural, one{{n} palabra ganada en {name}} other{{n} palabras ganadas en {name}}}",
   "homeShelfUndated": "sin fecha guardada",

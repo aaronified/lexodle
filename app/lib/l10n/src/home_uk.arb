@@ -472,6 +472,7 @@
   "homeAboutWiki": "вікі",
   "homeAboutLicencesLabel": "ліцензії",
   "homeShelfToggle": "полиця або сітка",
+  "homeShelfOrList": "полиця або список",
   "homeShelfWon": "{n, plural, one{{n} розгадане слово} few{{n} розгадані слова} many{{n} розгаданих слів} other{{n} розгаданого слова}}",
   "homeShelfWonIn": "{n, plural, one{{n} розгадане слово ({name})} few{{n} розгадані слова ({name})} many{{n} розгаданих слів ({name})} other{{n} розгаданого слова ({name})}}",
   "homeShelfUndated": "без дати",

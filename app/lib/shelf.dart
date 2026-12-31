@@ -1,12 +1,15 @@
 import 'app_log.dart';
 import 'history.dart';
 import 'modes.dart';
+import 'saved_words.dart';
 
 /// Where a collected word sits on the shelves: the mode that first won it and
 /// the month it was won in (the first of it, local time).
 class ShelfSlot {
   const ShelfSlot(this.mode, this.month);
-  final GameMode mode;
+
+  /// Null for a saved word that no game of the history had.
+  final GameMode? mode;
   final DateTime month;
 }
 
@@ -27,6 +30,34 @@ Map<String, ShelfSlot> shelfSlots(History history) {
     }
   } catch (e) {
     appLog.w('shelf', 'could not read the history: ${e.runtimeType}');
+  }
+  return out;
+}
+
+/// The slot of every saved word, by `lang<tab>word`: the month it was saved in,
+/// and the mode that first won it, as in the collection, else the one that first
+/// missed it (a lost game's word can be saved too).
+Map<String, ShelfSlot> savedSlots(Iterable<SavedWord> words, History history) {
+  final out = <String, ShelfSlot>{};
+  try {
+    final won = shelfSlots(history);
+    final missed = <String, GameMode>{};
+    for (final g in history.games) {
+      for (final a in g.answers) {
+        missed.putIfAbsent('${g.lang}\t$a', () => g.mode);
+      }
+    }
+    for (final w in words) {
+      final at = DateTime.tryParse(w.date);
+      if (at == null) continue;
+      final key = '${w.lang}\t${w.word}';
+      out[key] = ShelfSlot(
+        won[key]?.mode ?? missed[key],
+        DateTime(at.year, at.month),
+      );
+    }
+  } catch (e) {
+    appLog.w('shelf', 'could not place the saved words: ${e.runtimeType}');
   }
   return out;
 }

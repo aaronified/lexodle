@@ -472,6 +472,7 @@
   "homeAboutWiki": "вики",
   "homeAboutLicencesLabel": "лицензии",
   "homeShelfToggle": "полка или сетка",
+  "homeShelfOrList": "полка или список",
   "homeShelfWon": "{n, plural, one{{n} угаданное слово} few{{n} угаданных слова} many{{n} угаданных слов} other{{n} угаданного слова}}",
   "homeShelfWonIn": "{n, plural, one{{n} угаданное слово ({name})} few{{n} угаданных слова ({name})} many{{n} угаданных слов ({name})} other{{n} угаданного слова ({name})}}",
   "homeShelfUndated": "дата не сохранилась",
