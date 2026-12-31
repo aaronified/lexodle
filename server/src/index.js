@@ -1,6 +1,7 @@
 // Lexodle's server: accounts, and the games and progress of players who sign in.
 // See ../README.md for what each address does and what is kept.
 
+import { adults } from './adult.js';
 import { googleId } from './google.js';
 import { openLive } from './live.js';
 import { played } from './players.js';
@@ -79,7 +80,8 @@ async function answer(request, env) {
   const refuse = (status, code) => {
     throw new Refused(status, code);
   };
-  const answerTo = played[`${method} ${pathname}`] ?? stats[`${method} ${pathname}`];
+  const asked = `${method} ${pathname}`;
+  const answerTo = played[asked] ?? stats[asked] ?? adults[asked];
   if (answerTo) {
     checkVersion(request, env);
     const { account } = await session(request, env);
