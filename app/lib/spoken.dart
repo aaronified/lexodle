@@ -41,6 +41,16 @@ String guessRowLabel(
   return board.isEmpty ? row : tr.sharedSpokenBoard(board, row);
 }
 
+/// A row a rescue opens with, as [guessRowLabel] says a guess: "given word 1,
+/// after: a right place, ...". [n] counts from one.
+String givenRowLabel(int n, String word, List<Mark> marks) =>
+    tr.rescueSpokenGiven(
+      n,
+      word,
+      [for (final (i, m) in marks.indexed) '${word[i]} ${markWords(m)}']
+          .join(', '),
+    );
+
 /// The row being typed: "typing: a, b, blank, u, t; cursor on 3". A slot not
 /// reached yet is "empty"; the cursor is left out when the row is full.
 String typedRowLabel(GuessInput input, {String board = ''}) {

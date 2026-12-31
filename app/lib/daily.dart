@@ -3,9 +3,9 @@ import 'dart:math' show max, min;
 import 'blitz.dart' show nextInChain;
 import 'clock.dart';
 import 'equations.dart';
-import 'liar.dart' show liarTries;
 import 'logic.dart' show Mark, evaluate, filterEligible;
 import 'modes.dart';
+import 'rescue.dart';
 import 'retired_words.dart';
 import 'words.dart';
 import 'l10n/tr.dart';
@@ -71,8 +71,8 @@ WordBank dailyBankOf(WordBank bank, GameMode? mode, String date) =>
     ? bank.favouring(dailyKnownTimes)
     : bank;
 
-/// From this date a day on which every daily was solved counts duo, liar and
-/// blitz too. They have their dailies from the version that brought them; the
+/// From this date a day on which every daily was solved counts duo, liar, blitz
+/// and rescue too. They have their dailies from the version that brought them; the
 /// days before keep what they were.
 const dailyAddedFrom = '2027-01-05';
 
@@ -453,6 +453,7 @@ class DailyDay {
     this.replay = const [],
     this.length = dailyLength,
     this.tries = dailyTries,
+    this.given = const [],
   });
   final GameMode mode;
   final String date;
@@ -460,8 +461,10 @@ class DailyDay {
   final bool past;
 
   /// A day whose save is gone (played before finished days were kept): its
-  /// answers, guesses, length and tries from the history, played back at once.
+  /// answers, guesses, length, tries and the words a rescue opened with, from
+  /// the history, played back at once.
   final List<String> answers;
+  final List<String> given;
   final List<String> replay;
   final int length;
   final int tries;
@@ -473,9 +476,14 @@ class Daily {
     this.answer, {
     this.length = dailyLength,
     this.tries = dailyTries,
+    this.given = const [],
   });
   final String date;
   final String answer;
+
+  /// The words a rescue of a link opens with; none for a daily, whose words are
+  /// worked out from its date (see [rescueOf]).
+  final List<String> given;
 
   /// The word length and the tries: the daily's own, or those of a puzzle a
   /// link carries (its [date] is then empty).
@@ -543,6 +551,30 @@ class Daily {
   }
 }
 
+/// The words a rescue of [answer] opens with, worked out: for the daily of
+/// [date] from the date and the language, so they are the same for everyone, and
+/// with no date (a game that did not keep its words) from the answer. They are
+/// drawn by the curve the answers are, from the same words (no swear word, name
+/// or word that is no word), and coloured as [pickRescue] says.
+List<String> rescueOf(WordBank bank, String answer, [String date = '']) {
+  final code = bank.language.code, length = answer.length;
+  final daily = date.isNotEmpty;
+  if (daily) bank = bank.dailyOn(date);
+  final words = bank.answers(length);
+  if (words.isEmpty) return const [];
+  final totals = daily
+      ? _totalsOf(code, bank.curveWeights(length))
+      : _totals(bank.drawWeights(length, Draw.sigmoid));
+  final key = 'lexodle-rescue|$code|${daily ? date : answer}';
+  return pickRescue(
+    [answer],
+    (k) => words[pickByWeight(totals, dailyHash('$key|$k'))],
+    plain: code == 'en',
+    skip: (w) =>
+        daily && (retiredAnswer(code, w, date) || _swapped(code, w, date)),
+  );
+}
+
 /// The words of the daily blitz run of a date, one after the other for as long
 /// as the run lasts: drawn from the date and the language alone, each sharing a
 /// letter with the one before it, so the chain is the same for everyone,
@@ -594,13 +626,13 @@ class DailyBlitz {
 }
 
 /// The tries of a daily in [mode]: the fixed daily difficulty, with the extra
-/// tries the mode has (none count in liar, and a blitz gives them to each
+/// tries the mode has (none count in liar and rescue, and a blitz gives them to each
 /// word; 7 for a duo, 9 for a quartet, 10 for a relay race).
 int dailyTriesOf(GameMode mode) => switch (mode) {
   GameMode.mastermind => mastermindDailyTries,
   GameMode.blind => blindDailyTries,
   GameMode.equations => equationDailyTries,
-  GameMode.liar => liarTries,
+  GameMode.liar || GameMode.rescue => noLimitTries,
   GameMode.blitz => blitzMisses,
   _ => triesFor(mode, dailyTries),
 };

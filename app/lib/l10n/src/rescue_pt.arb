@@ -1,0 +1,18 @@
+{
+  "rescueName": "resgate",
+  "rescueSub": "3 palavras dadas · sem limite",
+  "rescueIdea": "o jogo começou sem você.",
+  "rescueRule": "o jogo abre com 3 palavras já jogadas. juntas, elas colorem no máximo 3 letras. encontre a palavra, com tentativas sem limite.",
+  "rescueHelpCount": "as palavras dadas não são tentativas suas: só as suas contam.",
+  "rescueCropGiven": "dada, depois a sua",
+  "rescueSpokenGiven": "palavra dada {n}, {word}: {tiles}",
+  "rescueWhyTile": "palavra dada {n}, casa {place}",
+  "rescueWhyGuess": "palavra dada {n}",
+  "rescueLessonStart": "estas 3 palavras já estavam dadas, e as teclas mostram o que elas dizem. agora adivinhe a palavra.",
+  "rescueLessonLater": "suas tentativas se somam ao que as palavras dadas dizem. use quantas precisar.",
+  "rescueGuideRead": "ler as palavras dadas",
+  "rescueGuideGrey": "comece pelas cinzas: 3 palavras podem descartar dez letras ou mais.",
+  "rescueGuideFew": "no máximo 3 letras têm cor, então ainda falta quase toda a palavra.",
+  "rescueGuideFind": "encontrar a palavra",
+  "rescueGuideSplit": "quando muitas palavras ainda servem, jogue uma que as separe, mesmo que ela não possa ser a resposta."
+}

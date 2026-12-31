@@ -1,0 +1,18 @@
+{
+  "rescueName": "rescat",
+  "rescueSub": "3 paraules donades · sense límit",
+  "rescueIdea": "la partida ha començat sense tu.",
+  "rescueRule": "la partida s'obre amb 3 paraules ja jugades. entre totes acoloreixen 3 lletres com a màxim. troba la paraula, amb intents sense límit.",
+  "rescueHelpCount": "les paraules donades no són intents teus: només compten els teus.",
+  "rescueCropGiven": "donada, i després la teva",
+  "rescueSpokenGiven": "paraula donada {n}, {word}: {tiles}",
+  "rescueWhyTile": "paraula donada {n}, lloc {place}",
+  "rescueWhyGuess": "paraula donada {n}",
+  "rescueLessonStart": "aquestes 3 paraules ja hi eren, i les tecles mostren què diuen. ara endevina la paraula.",
+  "rescueLessonLater": "els teus intents se sumen al que diuen les paraules donades. fes servir tots els que calguin.",
+  "rescueGuideRead": "llegir les paraules donades",
+  "rescueGuideGrey": "comença pels grisos: 3 paraules poden descartar deu lletres o més.",
+  "rescueGuideFew": "com a màxim 3 lletres tenen color, així que encara falta gairebé tota la paraula.",
+  "rescueGuideFind": "trobar la paraula",
+  "rescueGuideSplit": "quan encara encaixen moltes paraules, juga'n una que les distingeixi, encara que no pugui ser la resposta."
+}

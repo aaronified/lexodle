@@ -1,0 +1,18 @@
+{
+  "rescueName": "salvare",
+  "rescueSub": "3 cuvinte date · fără limită",
+  "rescueIdea": "jocul a început fără tine.",
+  "rescueRule": "jocul se deschide cu 3 cuvinte deja jucate. împreună colorează cel mult 3 litere. găsește cuvântul, cu încercări nelimitate.",
+  "rescueHelpCount": "cuvintele date nu sunt încercările tale: doar ale tale se numără.",
+  "rescueCropGiven": "dat, apoi al tău",
+  "rescueSpokenGiven": "cuvântul dat {n}, {word}: {tiles}",
+  "rescueWhyTile": "cuvântul dat {n}, locul {place}",
+  "rescueWhyGuess": "cuvântul dat {n}",
+  "rescueLessonStart": "aceste 3 cuvinte erau date, iar tastele arată ce spun ele. acum ghicește cuvântul.",
+  "rescueLessonLater": "încercările tale se adaugă la ce spun cuvintele date. folosește câte ai nevoie.",
+  "rescueGuideRead": "citirea cuvintelor date",
+  "rescueGuideGrey": "începe cu cele gri: 3 cuvinte pot exclude zece litere sau mai multe.",
+  "rescueGuideFew": "cel mult 3 litere au o culoare, deci aproape tot cuvântul e încă de găsit.",
+  "rescueGuideFind": "găsirea cuvântului",
+  "rescueGuideSplit": "când încă se potrivesc multe cuvinte, joacă unul care le deosebește, chiar dacă nu poate fi răspunsul."
+}

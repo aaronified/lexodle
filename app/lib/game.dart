@@ -18,6 +18,7 @@ import 'reignite.dart';
 import 'equations.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
+import 'given_rows.dart';
 import 'l10n/tr.dart';
 import 'screen_awake.dart';
 import 'hearts.dart';
@@ -34,6 +35,7 @@ import 'link_gate.dart' show gameKeyOf, sendersOf;
 import 'sender_boards.dart';
 import 'sender_marks.dart';
 import 'puzzle.dart';
+import 'rescue.dart';
 import 'share_link.dart';
 import 'share_sheet.dart';
 import 'geography.dart';
@@ -235,6 +237,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   bool get themed => mode == GameMode.themed;
   bool get blind => mode == GameMode.blind;
 
+  /// The rescue: a classic game with no limit on guesses, that opens with
+  /// [_given] already played.
+  bool get rescue => mode == GameMode.rescue;
+
   /// The equations: the tiles are digits and signs, scored and reviewed as
   /// words are. The mastermind is a word that dodges: each guess is scored
   /// against the words still possible, and reviewed against the word it settled
@@ -246,10 +252,17 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   bool get _noDictionary => equations || mastermind;
 
   /// The mastermind daily has [mastermindDailyTries] tries; any other
-  /// mastermind (free play) is endless.
+  /// mastermind (free play) is endless, and so is every rescue.
   bool get _limitedDaily =>
       mastermind && _daily != null && _daily.date.isNotEmpty && tries > 0;
-  bool get _endless => mastermind && !_limitedDaily;
+  bool get _endless => mode.unlimited || mastermind && !_limitedDaily;
+
+  /// The tries the game is known by, where it is kept and in its links.
+  int get _triesKept => mode.unlimited
+      ? noLimitTries
+      : _endless
+      ? guesses.length.clamp(1, 40)
+      : tries;
 
   /// The mastermind that always keeps the largest pool, as chosen when it began.
   late final bool largest =
@@ -259,7 +272,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// The noun of what is hidden.
   /// The rows of the board: the tries, or in the endless mastermind one for
   /// each guess made and the one being typed.
-  int get _boardRows => _endless ? guesses.length + (over ? 0 : 1) : tries;
+  /// (A rescue has as many rows as a classic game, its given ones among them.)
+  int get _boardRows => _endless
+      ? max(
+          rescue ? dailyTries - _given.length : 0,
+          guesses.length + (over ? 0 : 1),
+        )
+      : tries;
   final _scroll = ScrollController();
 
   /// Keeps the row being typed in view above what floats over the boards.
@@ -299,6 +318,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// One key for each row of the board, so a row keeps its tiles (and their
   /// flips) when it moves into the area of the guesses made.
   final _rowKeys = <int, GlobalKey>{};
+  final _givenKey = GlobalKey();
 
   /// The shake of the row being typed when enter is refused: 0 at rest, 1 to 0.
   late final AnimationController _nudge = AnimationController(
@@ -341,6 +361,17 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   late String answer;
   late List<String> eligible;
+
+  /// The words a rescue opens with, and their colours. They are on the board
+  /// and on the keys and rule words out, but are no guesses of the player's:
+  /// they are not in [guesses], which is what counts and what is kept.
+  final _given = <String>[];
+  final _givenMarks = <List<Mark>>[];
+
+  /// Every row that says something of the word: the given ones, then the
+  /// guesses.
+  List<String> get _known => [..._given, ...guesses];
+  List<List<Mark>> get _knownMarks => [..._givenMarks, ...marks];
   final guesses = <String>[];
   final marks = <List<Mark>>[];
 
@@ -425,17 +456,18 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     super.initState();
     length =
         _daily?.length ?? (equations ? appState.eqLength : appState.length);
-    tries =
-        _daily?.tries ??
-        (mastermind
-            ? 0
-            : lockdown
-            ? lockdownTries
-            : blind
-            ? appState.blindTries
-            : equations
-            ? appState.eqTries
-            : appState.tries);
+    tries = mode.unlimited
+        ? 0
+        : _daily?.tries ??
+              (mastermind
+                  ? 0
+                  : lockdown
+                  ? lockdownTries
+                  : blind
+                  ? appState.blindTries
+                  : equations
+                  ? appState.eqTries
+                  : appState.tries);
     _letters = widget.bank.letters(length);
     _reset();
     _resume();
@@ -661,6 +693,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         final a = _savedAnswer(extra);
         if (a == null || a.length != length) return;
         answer = a;
+        if (rescue) _open(_savedGiven(extra));
       }
     }
     for (final (i, g) in saved.indexed) {
@@ -850,6 +883,17 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     }
   }
 
+  /// The words a rescue that is not a daily was saved with; none when they
+  /// cannot be read.
+  List<String> _savedGiven(Map<String, dynamic> extra) {
+    try {
+      return [for (final w in extra['o'] as List) w as String];
+    } catch (e) {
+      appLog.w('game', 'saved given words: ${e.runtimeType}');
+      return const [];
+    }
+  }
+
   /// Where this game is kept while it is played, or null when it is not kept (a
   /// practice, a puzzle from a link).
   String? get _saveKey {
@@ -927,6 +971,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     appState.saveProgress(key, {
       'ah': ?hashed,
       'g': guesses,
+      if (_given.isNotEmpty) 'o': _given,
       'h': hearts,
       if (_refused.isNotEmpty) 'x': _refused.toList(),
       if (mastermind)
@@ -1019,6 +1064,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           ? _wordsBank.guessable(length)
           : _wordsBank.answers(length).take(dailyAnswers),
     );
+    keyMarks.clear();
+    _given.clear();
+    _givenMarks.clear();
+    if (rescue) _open(_drawGiven());
     _jobs.close(); // work on the last game's guesses is no longer wanted
     _jobs = JobQueue();
     _epoch++;
@@ -1030,7 +1079,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     marks.clear();
     notes.clear();
     pencil.clear();
-    keyMarks.clear();
     _hints = GameHints();
     _picks.clear();
     _tray = false;
@@ -1058,6 +1106,56 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         weights: _law,
         blind: blind,
       );
+    }
+  }
+
+  /// The words this rescue opens with: those of the game played back or of the
+  /// link, the ones the date gives a daily, or three drawn now.
+  List<String> _drawGiven() {
+    final d = _daily;
+    if (widget.played case final row? when row.given.isNotEmpty) {
+      return row.given;
+    }
+    if (d == null && widget.played == null) {
+      final plain = widget.bank.language.code == 'en';
+      return pickRescue(
+        [answer],
+        randomDraw(_pool, widget.bank.drawWeights(length, Draw.sigmoid), _rng),
+        plain: plain,
+      );
+    }
+    return d != null && d.given.isNotEmpty
+        ? d.given
+        : rescueOf(widget.bank, answer, d?.date ?? '');
+  }
+
+  /// Opens a rescue with [words] on its board, in the place of any that were
+  /// there: they colour the keys, and leave the words that fit them.
+  void _open(List<String> words) {
+    if (words.isEmpty || words.any((w) => w.length != length)) return;
+    if (_given.isNotEmpty) {
+      eligible = List.of(_wordsBank.guessable(length));
+      keyMarks.clear();
+    }
+    final plain = widget.bank.language.code == 'en';
+    _given
+      ..clear()
+      ..addAll(words);
+    _givenMarks.clear();
+    for (final w in _given) {
+      final m = evaluate(answer, w, plain: plain);
+      _givenMarks.add(m);
+      _colourKeys(w, m);
+      eligible = filterEligible(eligible, w, m, plain: plain);
+    }
+  }
+
+  /// Gives the keys the colours [m] of the row [word]: correct beats present
+  /// beats absent.
+  void _colourKeys(String word, List<Mark> m) {
+    for (var i = 0; i < length; i++) {
+      final old = keyMarks[word[i]];
+      if (old == null || m[i].index < old.index) keyMarks[word[i]] = m[i];
     }
   }
 
@@ -1143,6 +1241,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (over) return;
     final facts = _facts;
     final greens = <(int, String)>[
+      for (final (r, w) in _given.indexed)
+        for (var i = 0; i < length; i++)
+          if (_givenMarks[r][i] == Mark.correct) (i, w[i]),
       for (var r = 0; r < marks.length; r++)
         for (var i = 0; i < length; i++)
           if ((blind
@@ -1184,7 +1285,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       );
       // a word added to the list for this game (an answer not in the list)
       // is red like any other word not in the list: it must not stand out
-      return !guesses.contains(word) &&
+      return !_known.contains(word) &&
           (!widget.bank.valid.contains(word) ||
               widget.bank.added.contains(word));
     } catch (e) {
@@ -1212,7 +1313,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       input.word,
       answers: mastermind ? const [] : [answer],
     );
-    if (guesses.contains(word)) {
+    if (guesses.contains(word) || _given.contains(word)) {
       Haptics.fire(Haptic.reject);
       _shakeRow();
       setState(() => message = () => tr.gameAlreadyGuessed);
@@ -1410,12 +1511,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     marks.add(m);
     widget.versus?.row(guesses.length - 1, m.map(colourCode).join(), word);
     if (blind) notes.add(List.filled(length, null));
-    for (var i = 0; i < length; i++) {
-      final k = word[i];
-      final old = keyMarks[k];
-      // correct beats present beats absent
-      if (old == null || m[i].index < old.index) keyMarks[k] = m[i];
-    }
+    _colourKeys(word, m);
     final after = filterEligible(
       eligible,
       word,
@@ -1427,7 +1523,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       eligible,
       word,
       after.length,
-      // (the mastermind has no tries to run out of)
+      // (an endless game has no tries to run out of)
       finalTry: !_endless && guesses.length >= tries,
       solved: word == answer,
       triesLeft: _endless ? 99 : tries - (guesses.length - 1),
@@ -1436,9 +1532,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // skill is measured against the best real guess, which the
       // background analysis is still finding out
       provisional: analyseWhilePlaying,
-      fresh: freshLetters(word, guesses.take(guesses.length - 1)),
+      fresh: freshLetters(word, _known.take(_known.length - 1)),
       // the places of a blind game's greens are not shown
-      greens: blind ? 0 : knownGreens(marks.take(marks.length - 1)),
+      greens: blind ? 0 : knownGreens(_knownMarks.take(_knownMarks.length - 1)),
       blind: blind,
     );
     // a reply with no chance in it has no luck
@@ -1542,7 +1638,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         lang: widget.bank.language.code,
         mode: mode,
         length: length,
-        tries: _endless ? guesses.length.clamp(1, 40) : tries,
+        tries: _triesKept,
+        given: _given,
         pool: pool,
         answers: [word],
         won: won,
@@ -1627,7 +1724,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       }
       final traits = gameTraits(metrics);
       // an endless game is kept with the tries it took: a record has at least one
-      final triesKept = _endless ? guesses.length.clamp(1, 40) : tries;
+      final triesKept = _triesKept;
       GameResult result({
         int streak = 0,
         String? style,
@@ -1685,6 +1782,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           ms: _ms,
           hinted: _hints.kinds.isNotEmpty,
           past: widget.past,
+          given: _given,
         );
       }
       final code = widget.bank.language.code;
@@ -2036,6 +2134,41 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           ),
         );
 
+        // a row a rescue opens with: the board's own tiles, on a panel
+        Widget givenAt(int r) => Padding(
+          padding: const EdgeInsets.only(bottom: gap),
+          child: SpokenRow(
+            label: givenRowLabel(r + 1, _given[r], _givenMarks[r]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < length; i++) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  MarkTile(
+                    _given[r][i],
+                    key: ValueKey('given-$r-$i'),
+                    seed: tileSeed(_tilesId, 'given', r, i),
+                    mark: _givenMarks[r][i],
+                    size: tile,
+                    squished: appState.squishIn(mode),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+        final given = [
+          if (_given.isNotEmpty)
+            GivenRows(
+              key: _givenKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [for (var r = 0; r < _given.length; r++) givenAt(r)],
+              ),
+            ),
+        ];
+        final locks = !blind && !over && _known.isNotEmpty;
+
         // the row being typed stays above the tries left and the pills
         _follower.follow(
           (
@@ -2076,19 +2209,22 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                   children: [
                     // the submitted guesses, gaps between the rows included, are
                     // one place to double tap for the greens
-                    if (!blind && !over && guesses.isNotEmpty)
+                    if (!locks)
+                      ...given
+                    else
                       GestureDetector(
                         key: const ValueKey('greens-area'),
                         behavior: HitTestBehavior.opaque,
                         onDoubleTap: _lockGreens,
                         child: Column(
                           children: [
+                            ...given,
                             for (var r = 0; r < guesses.length; r++) rowAt(r),
                           ],
                         ),
                       ),
                     for (
-                      var r = !blind && !over ? guesses.length : 0;
+                      var r = locks ? guesses.length : 0;
                       r < _boardRows;
                       r++
                     )
@@ -2475,7 +2611,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     if (_endless) {
       return _line(
         guesses.isEmpty
-            ? (largest ? tr.gameNoLimitLargest : tr.gameNoLimitDodge)
+            ? (rescue
+                  ? tr.rescueSub
+                  : largest
+                  ? tr.gameNoLimitLargest
+                  : tr.gameNoLimitDodge)
             : tr.gameGuessCount(guesses.length),
       );
     }
@@ -2544,6 +2684,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     finalEligible: eligible,
     won: won,
     tries: tries,
+    given: List.of(_given),
     weights: _law,
     analysis: List.of(_analysis),
     luckless: largest,
@@ -2581,7 +2722,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                         mode: mode,
                         date: _daily?.date ?? '',
                         length: length,
-                        tries: tries,
+                        tries: rescue ? _triesKept : tries,
                         answers: [answer],
                       ),
                 ),
@@ -2605,6 +2746,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       length: length,
       tries: tries,
       draw: draw,
+      given: _given,
       mine: () => (
         boards: [
           [for (var r = 0; r < marks.length; r++) _real(r)],
@@ -2665,11 +2807,14 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         won: won,
         daily: _daily?.date ?? '',
         draw: draw,
+        given: _given,
       ),
       page: (sender, strip) => GamePage(
         bank: widget.bank,
         mode: mode,
-        daily: _daily ?? Daily('', word, length: length, tries: tries),
+        daily:
+            _daily ??
+            Daily('', word, length: length, tries: tries, given: _given),
         practice: true,
         past: widget.past,
         linkKey: widget.linkKey,
@@ -2699,15 +2844,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       won: won,
       daily: _daily?.date ?? '',
       draw: draw,
+      given: _given,
     ),
   );
 
   SenderMarks get _marks =>
       _sendersGone ? SenderMarks.none : _others.marks(_marksOf);
 
-  /// The marks of row [r]; a mastermind's show as the try is reached.
+  /// The marks of row [r]; in an endless game they show as the try is reached.
   List<SenderMark> _marksAt(int r) =>
-      mastermind && !over && r > guesses.length ? const [] : _marks.at(r);
+      _endless && !over && r > guesses.length ? const [] : _marks.at(r);
 
   /// How you compare with the senders of this game.
   Widget _compare() {
@@ -2736,6 +2882,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         daily: _daily?.date ?? '',
         draw: draw,
         largest: largest,
+        given: _given,
       ),
       mine: CompareNumbers(
         guesses: guesses.length,
@@ -2769,9 +2916,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       lang,
       mode,
       length: length,
-      tries: tries,
+      tries: rescue ? _triesKept : tries,
       answers: [answer],
       draw: draw,
+      given: _given,
     ).link;
   }
 
@@ -3153,7 +3301,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     Gesture.lockTile,
     if (blind
         ? guesses.isNotEmpty
-        : marks.any((row) => row.contains(Mark.correct)))
+        : _knownMarks.any((row) => row.contains(Mark.correct)))
       Gesture.lockGreens,
     Gesture.swipeClear,
     Gesture.spaceDrag,
@@ -3213,7 +3361,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   void _buyHint(HintKind kind) {
     try {
       if (over) return;
-      final pick = pickHint(kind, answer, guesses, _letters, taken: _picks);
+      final pick = pickHint(kind, answer, _known, _letters, taken: _picks);
       if (pick == null) {
         showToast(context, noHintText(kind));
         return;
@@ -3265,8 +3413,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           // every word that fits what it said has just those letters
           if (_keysBefore == null)
             for (final l in ruledOut(
-              guesses,
-              marks,
+              _known,
+              _knownMarks,
               length,
               _letters,
               known: knownFrom(
@@ -3362,8 +3510,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       }
       final lines = keyLines(
         ch,
-        guesses,
-        marks,
+        _known,
+        _knownMarks,
+        given: _given.length,
         hints: _picks,
         ruled: _keyColours[ch] == Mark.absent,
         equation: equations,

@@ -64,6 +64,7 @@ GameRow _rowWithAnswer(GameRow g, String answer) => GameRow(
   daily: g.daily,
   draw: g.draw,
   largest: g.largest,
+  given: g.given,
 );
 
 /// The word a mastermind settled on for [guesses]: its replies are worked out

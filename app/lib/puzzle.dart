@@ -1,6 +1,7 @@
 import 'clock.dart';
 import 'daily.dart';
 import 'modes.dart';
+import 'share_link.dart' show givenOf, hideGuesses;
 import 'words.dart';
 
 /// A puzzle named by a link: the language, the mode, the length, the tries and
@@ -25,6 +26,7 @@ class Puzzle {
     required this.hashes,
     this.guesses = const [],
     this.draw = Draw.equal,
+    this.given = const [],
   }) : date = '';
 
   /// The daily of [mode] in [lang] on [date].
@@ -33,6 +35,7 @@ class Puzzle {
       tries = 0,
       hashes = const [],
       guesses = const [],
+      given = const [],
       draw = Draw.equal;
 
   /// A puzzle of these [answers] (one for classic, four for the others), with
@@ -46,6 +49,7 @@ class Puzzle {
     required List<String> answers,
     this.guesses = const [],
     this.draw = Draw.equal,
+    this.given = const [],
   }) : hashes = [for (final a in answers) wordHash(a)],
        date = '';
 
@@ -56,6 +60,9 @@ class Puzzle {
   final int tries;
   final List<String> hashes;
   final List<String> guesses;
+
+  /// The words a rescue opens with (`o=`, hidden).
+  final List<String> given;
 
   /// How the words were drawn, for the scores of whoever opens the link: equal
   /// when a link says nothing, as every link did before it said. A daily has
@@ -80,6 +87,7 @@ class Puzzle {
       Draw.sigmoid => '&dr=s',
     };
     return '$puzzleBase#$puzzlePath?$q$dr'
+        '${given.isEmpty ? '' : '&o=${hideGuesses(given)}'}'
         '${guesses.isEmpty ? '' : '&g=${guesses.join('.')}'}';
   }
 
@@ -125,8 +133,8 @@ class Puzzle {
         w.any((h) => !RegExp(r'^[0-9a-f]{16}$').hasMatch(h))) {
       return null;
     }
-    // (liar has no limit: its links carry forty guesses at most)
-    if (!_guessesOk(guesses, n, m == GameMode.liar ? 40 : t)) return null;
+    // (with no limit on guesses a link carries forty at most)
+    if (!_guessesOk(guesses, n, m.unlimited ? 40 : t)) return null;
     return Puzzle(
       lang,
       m,
@@ -134,6 +142,7 @@ class Puzzle {
       tries: t,
       hashes: w,
       guesses: guesses,
+      given: givenOf(q['o'], m, n),
       // (a draw this version does not know is left out, not refused)
       draw: switch (q['dr']) {
         'f' => Draw.frequency,

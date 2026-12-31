@@ -1,0 +1,18 @@
+{
+  "rescueName": "rettung",
+  "rescueSub": "3 wörter vorgegeben · ohne limit",
+  "rescueIdea": "das spiel hat ohne dich angefangen.",
+  "rescueRule": "das spiel beginnt mit 3 schon gespielten wörtern. zusammen färben sie höchstens 3 buchstaben. finde das wort, mit beliebig vielen versuchen.",
+  "rescueHelpCount": "die vorgegebenen wörter sind nicht deine versuche: nur deine zählen.",
+  "rescueCropGiven": "vorgegeben, dann deins",
+  "rescueSpokenGiven": "vorgegebenes wort {n}, {word}: {tiles}",
+  "rescueWhyTile": "vorgegebenes wort {n}, stelle {place}",
+  "rescueWhyGuess": "vorgegebenes wort {n}",
+  "rescueLessonStart": "diese 3 wörter waren vorgegeben, und die tasten zeigen, was sie sagen. jetzt errate das wort.",
+  "rescueLessonLater": "deine versuche ergänzen, was die vorgegebenen wörter sagen. nimm so viele, wie du brauchst.",
+  "rescueGuideRead": "die vorgegebenen wörter lesen",
+  "rescueGuideGrey": "fang mit den grauen an: 3 wörter können zehn buchstaben oder mehr ausschließen.",
+  "rescueGuideFew": "höchstens 3 buchstaben haben eine farbe, also fehlt noch fast das ganze wort.",
+  "rescueGuideFind": "das wort finden",
+  "rescueGuideSplit": "wenn noch viele wörter passen, spiel eins, das sie unterscheidet, auch wenn es nicht die lösung sein kann."
+}

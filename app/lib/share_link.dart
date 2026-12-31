@@ -10,6 +10,7 @@ import 'logic.dart' show Mark;
 import 'modes.dart';
 import 'profile.dart';
 import 'puzzle.dart';
+import 'rescue.dart' show rescueWords;
 import 'l10n/tr.dart';
 
 /// Sharing a finished game (#284): who sent it and how they played it, which a
@@ -209,6 +210,19 @@ List<String>? revealGuesses(String s) {
     appLog.w('share', 'could not read the guesses: ${e.runtimeType}');
     return null;
   }
+}
+
+/// The words a rescue opens with, from the `o` of a link or a versus (hidden as
+/// the guesses are); none when they are not there, or are not words of [length].
+/// The game then works them out again (see rescueOf).
+List<String> givenOf(String? hidden, GameMode mode, int length) {
+  if (mode != GameMode.rescue || hidden == null) return const [];
+  final given = revealGuesses(hidden);
+  return given != null &&
+          given.length <= rescueWords &&
+          given.every((w) => w.length == length)
+      ? given
+      : const [];
 }
 
 /// The identity of a daily: the same day of the same mode in the same

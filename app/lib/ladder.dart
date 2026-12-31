@@ -76,6 +76,7 @@ class LadderStep {
     'relay race' => tr.homeSubRelay,
     'duo' => tr.duoSub,
     'liar' => tr.liarSub,
+    'rescue' => tr.rescueSub,
     'blitz' => tr.blitzSub,
     'blind' => tr.homeSubBlind,
     'equations' => tr.homeSubEquations,
@@ -217,6 +218,13 @@ const ladder = <LadderStep>[
     StepKind.feature,
     'my words',
     'save and collect the words you meet',
+  ),
+  LadderStep(
+    10,
+    StepKind.mode,
+    'rescue',
+    '3 words given, no limit',
+    mode: GameMode.rescue,
   ),
   LadderStep(
     12,

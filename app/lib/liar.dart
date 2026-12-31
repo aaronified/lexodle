@@ -1,14 +1,14 @@
 import 'daily.dart' show dailyHash;
 import 'logic.dart';
+import 'modes.dart' show noLimitTries;
 
 /// The rules of liar, with no screen: in every row but the winning one exactly
 /// one tile shows a false colour. Which tile, and what it shows, comes from the
 /// answer and the guess alone, so a guess made again lies the same way, and so
 /// does everyone's daily.
 
-/// What liar has in the place of its tries, which have no limit: its links, its
-/// history rows and what is kept of it name this number, and nothing counts it.
-const liarTries = 20;
+/// What liar has in the place of its tries, which have no limit.
+const liarTries = noLimitTries;
 
 /// A tile of a row and the colour it is given: the lie of the row, or the tile
 /// the player marked and the colour they think is true.

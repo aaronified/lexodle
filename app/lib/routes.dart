@@ -186,7 +186,13 @@ Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
     bank = Equations.bankFor(bank, day?.date);
   }
   final d = back
-      ? Daily(day.date, day.answers.first, length: day.length, tries: day.tries)
+      ? Daily(
+          day.date,
+          day.answers.first,
+          length: day.length,
+          tries: day.tries,
+          given: day.given,
+        )
       : Daily.of(bank, day?.date, dailyMode);
   return d == null
       ? const HomeSwitch()
@@ -723,7 +729,13 @@ class _PuzzleGateState extends State<PuzzleGate> {
               linkKey: linkKey,
               replay: p.guesses,
               draw: p.draw,
-              daily: Daily('', answers.first, length: p.length, tries: tries),
+              daily: Daily(
+                '',
+                answers.first,
+                length: p.length,
+                tries: tries,
+                given: p.given,
+              ),
             ),
     );
   }

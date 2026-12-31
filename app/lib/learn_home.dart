@@ -78,7 +78,7 @@ bool _four(GameMode mode) => const {
 /// The lessons, drills and tools the learn tab has for [mode], in its order.
 List<LearnItem> learnItemsOf(GameMode mode) => [
   LearnItem.howToPlay,
-  // duo, liar and blitz have their lesson and their guide
+  // the added modes have their lesson and their guide
   if (mode.added)
     LearnItem.guide
   else if (_four(mode)) ...[

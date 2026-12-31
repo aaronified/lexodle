@@ -84,6 +84,19 @@ GameRecord replayClassic(
   // still the answer, so it is among the possible words
   if (!eligible.contains(answer)) eligible.insert(0, answer);
   final law = drawn.law;
+  // a rescue starts from what its given words leave
+  final given = [
+    for (final w in g.given)
+      (w, evaluate(answer, w, plain: bank.language.code == 'en')),
+  ];
+  for (final (w, m) in given) {
+    eligible = filterEligible(
+      eligible,
+      w,
+      m,
+      plain: bank.language.code == 'en',
+    );
+  }
   final guesses = <String>[];
   final marks = <List<Mark>>[];
   final metrics = <GuessMetrics>[];
@@ -97,9 +110,9 @@ GameRecord replayClassic(
     final m = evaluate(answer, word, blind: blind, plain: plain);
     final after = filterEligible(eligible, word, m, blind: blind, plain: plain);
     // (a free mastermind has no tries to run out of; a daily one has)
-    final limited =
-        g.mode != GameMode.mastermind ||
-        (g.daily.isNotEmpty && g.tries == mastermindDailyTries);
+    final limited = g.mode == GameMode.mastermind
+        ? g.daily.isNotEmpty && g.tries == mastermindDailyTries
+        : !g.mode.unlimited;
     final measured = scoreGuess(
       eligible,
       word,
@@ -110,9 +123,11 @@ GameRecord replayClassic(
       weights: law,
       afterWords: after,
       provisional: true,
-      fresh: freshLetters(word, guesses),
+      fresh: freshLetters(word, [for (final (w, _) in given) w, ...guesses]),
       // the places of a blind game's greens are not shown
-      greens: blind ? 0 : knownGreens(marks),
+      greens: blind
+          ? 0
+          : knownGreens([for (final (_, m) in given) m, ...marks]),
       blind: blind,
     );
     // a reply with no chance in it has no luck
@@ -133,7 +148,8 @@ GameRecord replayClassic(
     befores: befores,
     finalEligible: eligible,
     won: g.won,
-    tries: g.tries,
+    tries: g.mode.unlimited ? 0 : g.tries,
+    given: g.given,
     weights: law,
     kind: drawKindOf(g.draw, daily: g.daily, mode: g.mode),
     daily: g.daily.isNotEmpty,
@@ -223,6 +239,8 @@ Future<List<GuessRow>> rescoreClassic(
               '${g.mode == GameMode.blind ? 'b' : ''}${g.mode == GameMode.themed ? 't' : ''}'
               // (the pools of two days have as many words only when they are one)
               '${g.mode == GameMode.equations ? 'e' : ''}${guessable.length}'
+              // (a rescue starts from what its given words leave)
+              '${[for (final w in g.given) '$w${evaluate(rec.answer, w, plain: bank.language.code == 'en').map((m) => m.index).join()}'].join()}'
         : null;
     var land = key == null ? null : opening?[key];
     land ??= await analyseOffThread(

@@ -3,6 +3,7 @@ import '../equations.dart' show equationProblem;
 import '../l10n/tr.dart';
 import '../logic.dart';
 import '../modes.dart';
+import '../rescue.dart';
 import 'first_game_engine.dart';
 
 /// One submitted guess of a lesson: the word and what each tile showed.
@@ -20,14 +21,37 @@ class LessonRow {
 /// [FirstGameEngine.pick], the way the mastermind mode chooses). No widgets,
 /// no storage. Not for classic, which is the first game.
 class LessonGame {
-  LessonGame(this.mode, this.engine)
+  LessonGame(this.mode, this.engine, {this.skip})
     : length = mode.isEquations ? 8 : 5,
       boards = [for (var i = 0; i < mode.boards; i++) <LessonRow>[]],
       solved = List.filled(mode.boards, false),
       candidates = mode == GameMode.mastermind
           ? List.of(engine.pool)
           : <String>[],
-      hearts = dailyHearts;
+      hearts = dailyHearts {
+    if (mode == GameMode.rescue) _openRescue();
+  }
+
+  /// A rescue has its word from the start, one of the commonest, and opens with
+  /// words given.
+  void _openRescue() {
+    final common = [
+      for (final w in engine.pool.take(1000))
+        if (!(skip?.call(w) ?? false)) w,
+    ];
+    String word(int k) => common[engine.random.nextInt(common.length)];
+    final target = word(0);
+    targets.add(target);
+    given.addAll([
+      for (final w in pickRescue([target], word)) _row(w, target),
+    ]);
+  }
+
+  /// The words a rescue never draws: the names.
+  final bool Function(String word)? skip;
+
+  /// The rows a rescue opens with.
+  final given = <LessonRow>[];
 
   final GameMode mode;
   final FirstGameEngine engine;
@@ -199,7 +223,7 @@ class LessonGame {
 
   /// The greens of board [b], as (slot, letter), for a double tap.
   List<(int, String)> greensOf(int b) => [
-    for (final r in boards[b])
+    for (final r in [...given, ...boards[b]])
       for (var i = 0; i < length; i++)
         if (r.marks[i] == Mark.correct) (i, r.word[i]),
   ];
@@ -207,7 +231,7 @@ class LessonGame {
   /// The best mark of each letter on board [b], for the keys.
   Map<String, Mark> keyMarks(int b) {
     final out = <String, Mark>{};
-    for (final r in boards[b]) {
+    for (final r in [...given, ...boards[b]]) {
       for (var i = 0; i < r.word.length; i++) {
         final old = out[r.word[i]];
         if (old == null || r.marks[i].index < old.index) {
