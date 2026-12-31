@@ -454,15 +454,16 @@ class TileMark extends StatelessWidget {
   /// The mark of [mark] on a squished strip [width] wide, with the size of its
   /// letter and how far that goes up; null with the setting off. The strip is
   /// too low for a mark under its letter: it sits to the left of it (a hint's
-  /// bulb is on the right). A strip too narrow for that (a long word) has a
-  /// smaller letter, as its full tile has, with the mark under it.
+  /// bulb is on the right). A strip too narrow for that beside a wide letter (a
+  /// long word) has a smaller letter, as its full tile has, with the mark under
+  /// it.
   static ({Widget? sign, double font, double lift})? onStrip(
     ColorScheme c,
     Mark? mark,
     double width,
   ) {
     if (mark == null || !isColourBlind(c)) return null;
-    if (width < 19) {
+    if (width < 25) {
       return (
         sign: _foot(_of(c, mark, Size(width * .42, 2), 3.75, 1.25), .5),
         font: 9,
