@@ -59,10 +59,11 @@ class TileFace {
     required this.mark,
     required this.size,
     required this.seed,
-    this.after = 1,
+    double after = 1,
     this.quick = false,
     this.busy = false,
-  });
+    this.onMove,
+  }) : _after = after;
 
   final TilePalette palette;
   final Mark? mark;
@@ -74,7 +75,16 @@ class TileFace {
   final int seed;
 
   /// How far the gesture after the colour has appeared is, 0 to 1; 1 at rest.
-  final double after;
+  double get after {
+    onMove?.call();
+    return _after;
+  }
+
+  final double _after;
+
+  /// Told when the drawing asks how far the gesture is. All that it has drawn
+  /// by then is the same at every moment of it (see [SplitCanvas]).
+  final VoidCallback? onMove;
 
   /// A change by hand (160 ms), the shorter take of a gesture.
   final bool quick;
@@ -128,15 +138,17 @@ class TileFace {
     return ((after - at - i * st) / d).clamp(0.0, 1.0);
   }
 
-  TileFace copyWith({double? after, bool? quick}) => TileFace(
-    palette: palette,
-    mark: mark,
-    size: size,
-    seed: seed,
-    after: after ?? this.after,
-    quick: quick ?? this.quick,
-    busy: busy,
-  );
+  TileFace copyWith({double? after, bool? quick, VoidCallback? onMove}) =>
+      TileFace(
+        palette: palette,
+        mark: mark,
+        size: size,
+        seed: seed,
+        after: after ?? _after,
+        quick: quick ?? this.quick,
+        busy: busy,
+        onMove: onMove ?? this.onMove,
+      );
 }
 
 /// How loud each material is: a smooth one at a rough one's strength reads as
@@ -246,7 +258,10 @@ class TileCanvas {
     double? grainAt,
   }) {
     final c = shine ? color : _quiet(color);
-    canvas.drawPath(path, Paint()..color = c.withValues(alpha: c.a * opacity));
+    canvas.drawPath(
+      path,
+      Paint()..color = c.withValues(alpha: c.a * opacity * _seen),
+    );
     final m = mat ?? material;
     if (m == null || raw || opacity < 1 || !_skinned(c)) return;
     var (side, a, b) = switch (grainAt) {
@@ -271,7 +286,7 @@ class TileCanvas {
       path,
       Paint()
         ..shader = shader
-        ..color = Color.fromRGBO(0, 0, 0, min(1, opacity)),
+        ..color = Color.fromRGBO(0, 0, 0, min(1, opacity) * _seen),
     );
   }
 
@@ -315,7 +330,7 @@ class TileCanvas {
         ..strokeWidth = width
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = c.withValues(alpha: c.a * opacity),
+        ..color = c.withValues(alpha: c.a * opacity * _seen),
     );
   }
 
@@ -369,11 +384,15 @@ class TileCanvas {
     if (pose.o <= 0) return;
     canvas.save();
     canvas.transform(pose.matrix(Offset(x, y)).storage);
-    if (pose.o < 1) {
-      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, pose.o));
-    }
+    // each thing in it is see-through by itself: a layer for every piece, at
+    // every frame, is most of what such a gesture costs
+    final seen = _seen;
+    _seen = seen * pose.o;
     body();
-    if (pose.o < 1) canvas.restore();
+    _seen = seen;
     canvas.restore();
   }
+
+  /// How far what is drawn now shows, 0 to 1 (see [piece]).
+  double _seen = 1;
 }

@@ -405,6 +405,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// The review's best picks for each guess, begun the moment it was made.
   var _jobs = JobQueue();
+
+  /// Writes the finished game down, while that still waits for the analysis of
+  /// its guesses: leaving the page, or starting another game, loses nothing.
+  VoidCallback? _toRecord;
   final _analysis = <Future<Landscape>?>[];
   bool _analysisFailed = false;
 
@@ -423,6 +427,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    unawaited(Sounds.hold(tileLook.reveals));
     length =
         _daily?.length ?? (equations ? appState.eqLength : appState.length);
     tries =
@@ -973,7 +978,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   void dispose() {
     _clearToasts();
     _look?.stop();
-    _jobs.close();
+    // (a finished game not yet written needs its analysis: see _toRecord)
+    if (_toRecord == null) _jobs.close();
     _timer.removeListener(_tick);
     _timer.dispose();
     ScreenAwake.release();
@@ -990,6 +996,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// The replay of free play: a new game, its time from zero.
   void _replayFree() {
+    // the game before, if it still waits for its analysis, is written first,
+    // with what is known of it and while its time still stands
+    final record = _toRecord;
+    _toRecord = null;
+    record?.call();
     // the senders were of the game before
     _sendersGone = true;
     try {
@@ -1307,10 +1318,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         // (a tile has just shown its colour)
         // (a styled tile sounds for itself, see FlipReveal)
         if (_flip.running && (tileLook.bare || (blind && !won))) Sounds.tile();
-        setState(() {
-          if (!_flip.running) _keysBefore = null;
-        });
-        if (!_flip.running) _end.play();
+        // (while it turns only the keys change, and they listen to it)
+        if (_flip.running) return;
+        setState(() => _keysBefore = null);
+        _end.play();
       },
     );
   }
@@ -1446,17 +1457,19 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     metrics.add(largest ? measured.withoutLuck() : measured);
     befores.add(eligible);
     eligible = after;
-    _lookAhead();
+    _lookAheadSoon();
     // work the guess out now, in the background, one at a time: the best
     // real split (for its skill) and the picks and plots of the review
     final before = befores.last;
     final index = guesses.length - 1;
     final epoch = _epoch;
     if (analyseWhilePlaying && !widget.bare) {
-      final job = _jobs.add(
-        () => analyseOffThread(
+      final job = _jobs.add(() async {
+        await _flip.rest();
+        return analyseOffThread(
           before,
-          // in lockdown skill is measured against the guesses that were allowed
+          // in lockdown skill is measured against the guesses that were
+          // allowed
           lockdown
               ? lockedGuesses(
                   widget.bank.guessable(length),
@@ -1468,15 +1481,15 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           // (the mastermind's word is not settled until the end)
           answer: mastermind ? null : answer,
           blind: blind,
-        ),
-      );
+        );
+      });
       _analysis.add(job);
       job.then<void>(
         (land) {
-          if (!mounted || epoch != _epoch) return;
-          setState(() {
-            metrics[index] = metrics[index].withLandscape(land);
-          });
+          if (epoch != _epoch) return;
+          void put() => metrics[index] = metrics[index].withLandscape(land);
+          // (a page already left still writes the game with its skill)
+          mounted ? setState(put) : put();
         },
         onError: (Object e) {
           appLog.w('game', 'could not analyse a guess: ${e.runtimeType}');
@@ -1585,6 +1598,16 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
 
   /// Starts the look-ahead of the answer's entry once the clues leave only a
   /// few words that can be it.
+  /// The look-ahead once the row has turned: nothing but the tiles is worked
+  /// on while they move.
+  void _lookAheadSoon() {
+    if (!_flip.running) return _lookAhead();
+    final epoch = _epoch;
+    _flip.rest().then<void>((_) {
+      if (mounted && epoch == _epoch) _lookAhead();
+    });
+  }
+
   void _lookAhead() {
     if (_noDictionary || over || !prefetchDefinitions) return;
     if (widget.theirs != null) return;
@@ -1709,7 +1732,8 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         ),
       );
       _carried = List.of(appState.lex.lastCarried);
-      _end.medals(unlocked, appState.lex.lastPaid);
+      // (a page already left has no toast to show)
+      if (mounted) _end.medals(unlocked, appState.lex.lastPaid);
       // what it earned stays with the game in the history
       if (savedId != null) appState.markEarned(savedId, unlocked);
       // (a game with no guess in it went as it ended: see VersusGame.ended)
@@ -1723,7 +1747,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
         _save();
       }
       // the end panel lists what was earned: a knock for each step of it
-      if (unlocked.isNotEmpty) {
+      if (mounted && unlocked.isNotEmpty) {
         // after the knocks of the win, or the buzz of the loss, are over
         Haptics.fireLater(Haptic.reward, const Duration(milliseconds: 600));
       }
@@ -1735,9 +1759,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       return;
     }
     void done() {
-      if (mounted && epoch == _epoch) setState(record);
+      // (written already, as another game began: see _replayFree)
+      if (_toRecord != record || epoch != _epoch) return;
+      _toRecord = null;
+      mounted ? setState(record) : record();
     }
 
+    _toRecord = record;
     Future.wait(pending).then<void>((_) => done(), onError: (_) => done());
   }
 
@@ -1861,7 +1889,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                           _trayView(c),
                         ],
                         if (!over && !(_hintable && _tray))
-                          RepaintBoundary(child: _keyboard(c)),
+                          RepaintBoundary(
+                            child: ListenableBuilder(
+                              listenable: _flip,
+                              builder: (_, _) => _keyboard(c),
+                            ),
+                          ),
                         const SizedBox(height: 12),
                       ],
                     ),
