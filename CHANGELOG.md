@@ -7,6 +7,15 @@ it to the version.
 
 ## Unreleased
 
+- once your versus is over, look through everyone's boards
+  The end of a versus lists all who played, best first, each with their boards in small: the
+  first four and you, and the rest on a tap. Tap one, swipe or use the arrows, and their
+  boards stand in place of yours, one player at a time, so it works for ten in a quartet as
+  for two in a classic. A button in each line opens the analysis of that player's game, the
+  same one as for yours (liar has none). In a live versus you can watch the other go on once
+  you are done, letters and all. Until your own game is over, their letters never reach your
+  device. For the letters while they still play, both of you need this version.
+
 - swear words and adult words are out, in every language
   5,376 more words are no longer accepted, drawn, suggested or counted as possible: swear
   words, slurs and sexual words with all their forms, in all 19 languages, and 30 places

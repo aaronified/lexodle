@@ -1985,6 +1985,7 @@
   "playersVersus": "versus",
   "playersWithOthers": "bersama yang lain",
   "playersAPlayer": "pemain",
+  "playersAll": "semua {n}",
   "playersVersusLine": "kata yang sama, melawan teman",
   "playersWaiting": "{count, plural, other{{count} game menunggumu}}",
   "playersBoardLine": "semua, per bahasa dan mode",

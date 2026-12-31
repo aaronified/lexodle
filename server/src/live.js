@@ -5,13 +5,16 @@
 //
 // A player says, as JSON:
 //   {"typed": 3}               tiles filled in the row being typed
-//   {"row": "gyxxg", "n": 0}   the colours of row n; sent again, it changes nothing
+//   {"row": "gyxxg", "word": "crane", "n": 0}
+//     the colours of row n and its guess; sent again, it changes nothing. An app
+//     older than this leaves the guess out
 //   {"done": true}             finished, and the result is sent
 // and is told:
 //   {"now", "starts", "ends", "you": {rows, done}, "them": {rows, typed, done, here}}
 //     on every connection, so one that was lost carries on where it was
 //   {"starts", "ends", "now"}  both are here
 //   {"them": {…}}              what changed for the other one
+//     with "words", their guesses, only to a player whose own result the server has
 //   {"over": true}             the time is up, to play or to wait for the other
 // "ping" is answered with "pong".
 
@@ -38,6 +41,7 @@ export async function openLive({ account, id, request, env, refuse }) {
 
 export const LATE = 5_000; // for a result sent in the last second to arrive
 const ROWS = 60; // (a mode with no limit of tries)
+const WORD = 40; // the letters of a guess, at most
 
 export class LiveVersus {
   constructor(ctx, env) {
@@ -74,7 +78,8 @@ export class LiveVersus {
 
     const game = await this.game();
     game.match = match;
-    game.players[account] ??= { rows: [], done: false };
+    game.players[account] ??= { rows: [], words: [], done: false };
+    await this.reads(game, account);
     const both = Object.keys(game.players).length === 2 && this.others(account).length > 0;
     const starting = game.starts === null && both;
     if (starting) {
@@ -94,14 +99,22 @@ export class LiveVersus {
     }
 
     const now = Date.now();
-    const them = Object.entries(game.players).find(([id]) => id !== account);
+    const me = game.players[account];
+    const other = Object.keys(game.players).find((id) => id !== account);
+    const them = game.players[other];
     send(socket, {
       now,
       starts,
       ends,
-      you: game.players[account],
+      you: { rows: me.rows, done: me.done },
       them: them
-        ? { ...them[1], typed: this.typed[them[0]] ?? 0, here: this.others(account).length > 0 }
+        ? {
+            rows: them.rows,
+            ...(me.reads && { words: them.words }),
+            typed: this.typed[other] ?? 0,
+            done: them.done,
+            here: this.others(account).length > 0,
+          }
         : { rows: [], typed: 0, done: false, here: false },
     });
     this.tell(account, { them: { here: true } });
@@ -129,14 +142,23 @@ export class LiveVersus {
       const next = said.n === me.rows.length && me.rows.length < ROWS;
       // (colours only: g, y, x and - for a tile, | between boards)
       if (!next || !/^[gyx|-]{1,60}$/.test(said.row)) return;
+      const { word } = said;
       me.rows.push(said.row);
+      me.words.push(typeof word === 'string' && word.length <= WORD ? word : '');
       this.typed[account] = 0;
       await this.ctx.storage.put('game', game);
-      this.tell(account, { them: { rows: me.rows, typed: 0 } });
+      const other = Object.keys(game.players).find((id) => id !== account);
+      const reads = game.players[other]?.reads;
+      this.tell(account, {
+        them: { rows: me.rows, ...(reads && { words: me.words }), typed: 0 },
+      });
     } else if (said?.done === true) {
       me.done = true;
+      await this.reads(game, account);
       await this.ctx.storage.put('game', game);
       this.tell(account, { them: { done: true } });
+      const other = Object.keys(game.players).find((id) => id !== account);
+      if (me.reads && other) send(socket, { them: { words: game.players[other].words } });
     }
   }
 
@@ -150,8 +172,35 @@ export class LiveVersus {
     this.webSocketClose(socket);
   }
 
+  /**
+   * Whether [account] may read the other's guesses: once the server has how
+   * their own game went, which nothing can change after. What an app says of
+   * itself is not enough.
+   */
+  async reads(game, account) {
+    const me = game.players[account];
+    if (!me.done || me.reads) return;
+    const kept = await this.env.DB.prepare(
+      'SELECT 1 FROM match_players WHERE match = ? AND account = ? AND done IS NOT NULL',
+    )
+      .bind(game.match, account)
+      .first();
+    if (kept) me.reads = true;
+  }
+
   /** The time is up, to play or to wait: nothing of the game stays here. */
   async alarm() {
+    const { match, starts, ends, players } = await this.game();
+    // who left in the middle has not solved it: their guesses are kept, for the
+    // other one to see (not those of an app that never told them)
+    for (const [account, { words }] of starts === null ? [] : Object.entries(players)) {
+      if (words.length === 0 || words.includes('')) continue;
+      await this.env.DB.prepare(
+        'UPDATE match_players SET done = ?, game = ? WHERE match = ? AND account = ? AND done IS NULL',
+      )
+        .bind(ends, JSON.stringify({ g: words }), match, account)
+        .run();
+    }
     for (const socket of this.ctx.getWebSockets()) {
       send(socket, { over: true });
       socket.close(1000, 'over');
@@ -160,9 +209,15 @@ export class LiveVersus {
   }
 
   async game() {
-    return (
-      (await this.ctx.storage.get('game')) ?? { match: null, starts: null, ends: null, players: {} }
-    );
+    const game = (await this.ctx.storage.get('game')) ?? {
+      match: null,
+      starts: null,
+      ends: null,
+      players: {},
+    };
+    // (a game begun before guesses were told has none)
+    for (const p of Object.values(game.players)) p.words ??= p.rows.map(() => '');
+    return game;
   }
 
   others(account) {

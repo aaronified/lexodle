@@ -39,6 +39,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/players.dart`, `players_ui.dart` | The other players: what the server says of friends, leaderboards and versus, results sent to it, and the pages that show it |
 | `app/lib/stats.dart`, `stats_ui.dart` | The combined numbers of friends and of everyone: what the server says of them, the playstyles and achievements sent for them, and their tables, bars and charts |
 | `app/lib/other_players.dart` | Who a game page shows beside you: friends, whoever sent the link, the players of a versus, everyone |
+| `app/lib/versus_table.dart` | The end of a versus: everyone in a list, and the boards of one of them at a time in place of yours |
 | `app/lib/versus_game.dart`, `versus_gate.dart`, `live_socket*.dart` | A versus: its words, its page, and the line of a live one, which opens again when lost |
 | `app/lib/account.dart`, `google_button.dart`, `google_account.dart`, `web_account_web.dart` | Signing in with Google: the foot of the profile card and its popups, the account picker on Android, and Google's own button on the web |
 | `server/` | The server for accounts and sync, a Cloudflare Worker with a D1 database, and its own README |
