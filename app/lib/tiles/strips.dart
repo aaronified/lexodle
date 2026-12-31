@@ -14,11 +14,13 @@
 library;
 
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
 import '../app_log.dart';
 import '../tonal.dart' show tileFoilDark, tileFoilLight;
+import '../ui.dart' show MarkTile;
 import 'draw.dart';
 import 'face.dart';
 import 'look.dart';
@@ -155,8 +157,8 @@ final stripDesigns = <int, StripDesign>{
         for (var c = 0; c < cols; c++) {
           for (var r = 0; r < (c.isEven ? 3 : 2); r++) {
             final y = t.h * (c.isEven ? .2 + r * .3 : .35 + r * .3);
-            t.circle(3 + c * 4.2, y, 1.35, d);
-            t.circle(3 + c * 4.2, y, .5, t.f);
+            t.circle(3 + c * 4.2, y, 1.35, d, raw: true);
+            t.circle(3 + c * 4.2, y, .5, t.f, raw: true);
           }
         }
       });
@@ -321,7 +323,7 @@ final stripDesigns = <int, StripDesign>{
         for (var c = 0; c * 2.7 < t.room - 1; c++) {
           final r = 1.45 * (1 - c * 2.7 / t.room) + .15;
           for (var y = c.isEven ? 1.6 : 3.1; y < t.h - 1; y += 3) {
-            t.circle(1.5 + c * 2.7, y, t.face.x ? r * .7 : r, d);
+            t.circle(1.5 + c * 2.7, y, t.face.x ? r * .7 : r, d, raw: true);
           }
         }
       });
@@ -1114,8 +1116,50 @@ class StripPainter extends CustomPainter {
 
   static var _failed = false;
 
+  /// The strips drawn so far. A board has over a hundred of them, and all are
+  /// painted again at each frame of a row that turns over.
+  static final _drawn = <Object, ui.Picture>{};
+  static var _drawnAt = 0;
+
+  /// The strips kept (for tests).
+  static int get kept => _drawn.length;
+
+  /// All that a strip's drawing depends on.
+  Object _keyOf(Size size) => (
+    look.style?.number ?? look.texture,
+    (face.mark, face.seed, left, right, empty),
+    size,
+    (
+      face.f,
+      face.i,
+      face.palette.bg,
+      face.palette.faint,
+      face.palette.pk,
+      face.palette.dark,
+    ),
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
+    // one that is opening or closing is another height at each frame
+    if (size.height != MarkTile.squishedHeight) return _draw(canvas, size);
+    final arrived = TileImages.instance.arrived;
+    if (_drawnAt != arrived || _drawn.length > 1200) {
+      for (final p in _drawn.values) {
+        p.dispose();
+      }
+      _drawn.clear();
+      _drawnAt = arrived;
+    }
+    final picture = _drawn[_keyOf(size)] ??= () {
+      final recorder = ui.PictureRecorder();
+      _draw(Canvas(recorder), size);
+      return recorder.endRecording();
+    }();
+    canvas.drawPicture(picture);
+  }
+
+  void _draw(Canvas canvas, Size size) {
     final style = look.style;
     final t = StripCanvas(
       canvas,

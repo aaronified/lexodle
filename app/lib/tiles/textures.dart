@@ -25,6 +25,11 @@ class TileImages extends ChangeNotifier {
   final _shaders = <(String, int), ui.Shader>{};
   final _loading = <Future<void>>{};
 
+  /// How many images have come: a drawing kept from before the last one is out
+  /// of date.
+  int get arrived => _arrived;
+  var _arrived = 0;
+
   /// Done when every image asked for so far has come (for tests).
   Future<void> get settled => Future.wait(_loading.toList());
 
@@ -82,6 +87,7 @@ class TileImages extends ChangeNotifier {
       final data = await rootBundle.load('assets/tiles/textures/$key.png');
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       _images[key] = (await codec.getNextFrame()).image;
+      _arrived++;
       notifyListeners();
     } catch (e) {
       appLog.w('tiles', 'a texture could not be loaded: ${e.runtimeType}');

@@ -37,7 +37,8 @@ the pages they open (not of a game or a lesson).
   and closing one returns there. A row is missing when it does not apply on your device, and each opens at
   its step (see below). The settings button opens one page: a second tap while it is open adds no second
   page.
-- **Squish past rows** shrinks guessed rows to thin strips, with a switch for each mode. On a play board,
+- **Squish past rows** shrinks guessed rows to thin strips, drawn in your tile style or texture, with a
+  switch for each mode. On a play board,
   pinching two fingers together does the same for that mode and spreading them opens the rows again (Ctrl
   and the scroll wheel on a computer). In blind, guessed rows stay full while the game is on, as their
   tiles are tapped to pencil them. Liar and blitz have no switch: their rows stay full.

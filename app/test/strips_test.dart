@@ -12,6 +12,8 @@ import 'package:lexodle/tiles/registry.dart';
 import 'package:lexodle/tiles/strips.dart';
 import 'package:lexodle/tiles/style.dart';
 import 'package:lexodle/tiles/textures.dart';
+import 'package:lexodle/tiles/view.dart';
+import 'package:lexodle/ui.dart';
 
 /// Every look but the bare one, by the name it is stored under.
 final looks = {
@@ -124,5 +126,63 @@ void main() {
       }
     }
     expect(poor, isEmpty);
+  });
+
+  testWidgets('a squished tile is drawn in its style, and kept', (
+    tester,
+  ) async {
+    Future<void> show(TileLook look, {ColourVision vision = ColourVision.off}) {
+      return tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.dark, vision: vision),
+          home: Center(
+            child: MarkTile(
+              'w',
+              mark: Mark.correct,
+              size: 34,
+              squished: true,
+              look: look,
+              seed: 3,
+            ),
+          ),
+        ),
+      );
+    }
+
+    StripPainter painter() =>
+        tester
+                .widget<CustomPaint>(
+                  find.descendant(
+                    of: find.byType(StyledStrip),
+                    matching: find.byType(CustomPaint),
+                  ),
+                )
+                .painter!
+            as StripPainter;
+
+    for (final look in looks.values) {
+      await show(look);
+      expect(find.byType(StyledStrip), findsOneWidget);
+      expect(find.text('w'), findsOneWidget);
+      expect(tester.getSize(find.byType(MarkTile)), const Size(34, 15));
+      expect(tester.takeException(), isNull);
+    }
+    expect(painter().left, isTrue);
+    // the same strip again is not drawn anew
+    await tester.runAsync(() => TileImages.instance.settled);
+    await show(looks['diya']!);
+    await show(looks['heart']!);
+    final kept = StripPainter.kept;
+    await show(looks['diya']!);
+    await show(looks['heart']!);
+    expect(StripPainter.kept, kept);
+    // the colour vision mark has the left end to itself
+    await show(looks['diya']!, vision: ColourVision.deuteranopia);
+    await tester.pumpAndSettle();
+    expect(painter().left, isFalse);
+    // the plain tile stays the flat strip it was
+    await show(TileLook(null, noTexture, tileFonts[defaultTileFont]!));
+    await tester.pumpAndSettle();
+    expect(find.byType(StyledStrip), findsNothing);
   });
 }

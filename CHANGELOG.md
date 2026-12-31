@@ -14,6 +14,14 @@ it to the version.
   (plurals, verb forms, compounds). Ordinary words with a second meaning stay. Dailies keep
   their words, except on a day that would have had one of these. Games you already played
   still open as they were. Synonyms under a word leave them out too.
+- squished rows keep your tile style or texture
+  A squished row was the same flat strip whichever style was on. Each of the 28 styles and
+  11 textures now has its own strip, as thin as before and with the letter as big: the
+  outline and the two ends carry the style, and the middle stays plain behind the letter.
+  Letters keep a contrast of at least 4.5 to 1 in every theme, high contrast and colour
+  vision setting. In a quartet of long words there is room for the outline and the material
+  only. The colour vision bar and ring no longer touch a wide letter there. Plain tiles
+  look as they did.
 
 - on a wide screen everything lines up in one column
   In a browser, on a tablet and on a phone turned sideways, the tab bar, the title bars, the
