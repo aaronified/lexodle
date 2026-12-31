@@ -73,7 +73,7 @@ class StyledTile extends StatelessWidget {
       palette: palette,
       mark: m,
       size: size,
-      seed: (base ^ ((m?.index ?? 3) * 7919 + 1)) & 0x3fffffff,
+      seed: TileFace.seedFor(base, m),
       after: after,
       quick: scope?.quick ?? false,
       busy: look.style?.busy ?? false,
@@ -102,14 +102,17 @@ class StyledTile extends StatelessWidget {
     if (g != null && !g.pose.isRest) {
       // the gesture's pixels are those of the mockup's 64 px tile
       final k = size / 64;
+      // no two tiles move quite alike: some lean the other way, some further
+      final way = change.to.pick(2, 90) == 0 ? 1.0 : -1.0;
+      final far = .8 + change.to.pick(5, 91) * .1;
       child = Transform(
         transform: Pose(
-          sx: g.pose.sx,
-          sy: g.pose.sy,
-          x: g.pose.x * k,
+          sx: 1 + (g.pose.sx - 1) * far,
+          sy: 1 + (g.pose.sy - 1) * far,
+          x: g.pose.x * k * way * far,
           y: g.pose.y * k,
-          r: g.pose.r,
-          skewX: g.pose.skewX,
+          r: g.pose.r * way * far,
+          skewX: g.pose.skewX * way * far,
         ).matrix(Offset.zero),
         alignment: g.origin,
         child: child,
@@ -271,9 +274,7 @@ class StyledStrip extends StatelessWidget {
       palette: palette,
       mark: mark,
       size: size,
-      seed:
-          ((seed ?? tileSeed(letter)) ^ ((mark?.index ?? 3) * 7919 + 1)) &
-          0x3fffffff,
+      seed: TileFace.seedFor(seed ?? tileSeed(letter), mark),
     );
     final painter = StripPainter(
       look,
