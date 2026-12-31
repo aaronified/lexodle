@@ -61,7 +61,7 @@ void main() {
       );
       for (final MapEntry(:key, value: look) in looks.entries) {
         for (final mark in Mark.values) {
-          for (final w in [62.0, 34.0, 16.0]) {
+          for (final w in [56.0, 34.2, 28.0, 20.25, 16.0]) {
             final face = TileFace(
               palette: palette,
               mark: mark,
