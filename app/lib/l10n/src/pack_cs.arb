@@ -1,0 +1,10 @@
+{
+  "packNormal": "běžná slova",
+  "packRomance": "romantika",
+  "packLiving": "živý svět",
+  "packFood": "jídlo",
+  "packAnatomy": "anatomie",
+  "packMath": "matematika",
+  "packMinerals": "minerály a prvky",
+  "packTooFew": "{n, plural, =0{žádná odpověď} one{jen {n} odpověď} few{jen {n} odpovědi} other{jen {n} odpovědí}} při této délce. hra jich potřebuje aspoň {least}."
+}
