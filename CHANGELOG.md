@@ -23,6 +23,15 @@ it to the version.
   (plurals, verb forms, compounds). Ordinary words with a second meaning stay. Dailies keep
   their words, except on a day that would have had one of these. Games you already played
   still open as they were. Synonyms under a word leave them out too.
+- the first launch asks you to sign in, or to skip it
+  If you already play on another device, you land on the today tab with your games, streaks,
+  lex, name and icon, with no lessons, in the language you played last. Theme, other settings
+  and saved words stay on the other device. New players go on to the language, the theme and
+  the first game as before. Skipping says that you can sign in later on the you tab, and is
+  not asked again; it works with no connection too.
+- a new device keeps the name and icon you gave on another
+  Signing in on a device with no name used to send an empty one, which took your name off the
+  leaderboards. It now takes the name and icon your account has.
 - choose whether to stay anonymous right where you sign in
   "stay anonymous" is right below the sign-in button, and in the question on this device's
   games. It is on until you turn it off, and a choice you made on another device stands

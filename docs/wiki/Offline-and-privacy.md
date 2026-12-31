@@ -62,7 +62,8 @@ pick there. Nothing else leaves the device, unless you sign in.
 
 ## Signing in
 
-Signing in is a choice, and the app is the same without it. The button on the **you** tab opens Google's
+Signing in is a choice, and the app is the same without it. The first launch asks once and can be skipped;
+the button is always on the **you** tab, under your name. It opens Google's
 account picker, and Google tells Lexodle's server which account it is.
 
 What the server keeps for you:
@@ -83,7 +84,7 @@ phone, say). **Delete account** erases everything on the server at once, for all
 the games on the device you hold.
 
 On the web, Google's button is drawn by Google's own script, as Google asks. The page loads it only when
-you open the **you** tab without being signed in.
+it shows: at the first launch, and on the **you** tab, without being signed in.
 
 ## What other players see
 
