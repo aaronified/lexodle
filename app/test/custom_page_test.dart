@@ -10,6 +10,7 @@ import 'package:lexodle/custom_game.dart';
 import 'package:lexodle/custom_game_page.dart';
 import 'package:lexodle/custom_mode.dart';
 import 'package:lexodle/custom_words.dart';
+import 'package:lexodle/hearts.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/l10n/tr.dart';
 import 'package:lexodle/live_socket.dart';
@@ -616,6 +617,33 @@ void main() {
       expect(find.byType(CustomGamePage), findsNothing);
       expect(find.textContaining('newer version'), findsOneWidget);
       await rest(t);
+    }
+  });
+
+  testWidgets('a run\'s board ends above the words over it', (t) async {
+    for (final m in const [
+      CustomMode(rules: {CustomRule.trial, CustomRule.lockdown}),
+      CustomMode(rules: {CustomRule.blitz}),
+    ]) {
+      final words = await wordsOf(t, m);
+      for (final size in const [Size(384, 764), Size(360, 580)]) {
+        await show(
+          t,
+          CustomGamePage(words: words, mode: m, random: Random(1)),
+          size: size,
+        );
+        final board = t.getRect(key('boards-scroll'));
+        final over = m.has(CustomRule.lockdown)
+            ? find.byType(HeartsRow)
+            : key('custom-status');
+        expect(
+          board.bottom,
+          lessThanOrEqualTo(t.getRect(over).top + .5),
+          reason: '${m.code} $size',
+        );
+        expect(t.takeException(), isNull);
+        await rest(t);
+      }
     }
   });
 

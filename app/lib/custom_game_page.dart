@@ -716,17 +716,37 @@ class _CustomGamePageState extends State<CustomGamePage>
 
   // --- the boards ---
 
-  Widget _boards() => LayoutBuilder(
+  Widget _boards() {
+    // a run's words are over the board, which ends above them as a blitz's does
+    final floats = mode.run && !_over;
+    final under = floats ? max(0.0, floatHeight - BoardFloat.fade) : 0.0;
+    return Padding(
+      padding: EdgeInsets.only(bottom: under),
+      child: _boardsAbove(floats),
+    );
+  }
+
+  Widget _boardsAbove(bool floats) => LayoutBuilder(
     builder: (context, box) {
       final multi = mode.multi;
       final gap = multi ? 3.0 : 6.0;
       // the counts of a blind row are two more tiles
       final cells = length + (_blind ? 2 : 0);
       final wide = multi ? (box.maxWidth - 22 - 24) / 2 : box.maxWidth - 32;
-      final tile = min(
+      var tile = min(
         multi ? 40.0 : 56.0,
         (wide - gap * (cells - 1) - (_blind ? gap : 0)) / cells,
       );
+      if (floats) {
+        // the line over the rows of a blitz, and the edges around them
+        var over = 21.0;
+        if (mode.has(CustomRule.blitz)) {
+          over += MediaQuery.textScalerOf(context).scale(20) + 10;
+        }
+        // (with no limit six rows show, and the rest are scrolled to)
+        final fit = (box.maxHeight - over) / (mode.unlimited ? 6 : mode.tries);
+        tile = min(tile, max(40.0, fit - gap));
+      }
       final shown = mode.run ? [_game.boards.length - 1] : null;
       Widget board(int i) => _board(i, tile, gap);
       final on = [
@@ -741,8 +761,12 @@ class _CustomGamePageState extends State<CustomGamePage>
           if (row > 0 || !multi)
             for (final b in on) RowGame.rowKey(mode.run ? 0 : b, row),
         ],
-        foot: _over ? ResizablePanel.restHeight(context) : floatHeight,
-        cover: canType ? floatHeight : 0,
+        foot: floats
+            ? 0
+            : _over
+            ? ResizablePanel.restHeight(context)
+            : floatHeight,
+        cover: !floats && canType ? floatHeight : 0,
         children: [
           // (the chain of a blitz, as the blitz of the app tells it)
           if (mode.has(CustomRule.blitz))
