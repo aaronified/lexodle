@@ -1,6 +1,6 @@
 import 'dart:math' show max, min;
 
-import 'blitz.dart' show nextInChain;
+import 'blitz.dart' show BlitzChain, nextInChain;
 import 'clock.dart';
 import 'equations.dart';
 import 'liar.dart' show liarTries;
@@ -75,6 +75,16 @@ WordBank dailyBankOf(WordBank bank, GameMode? mode, String date) =>
 /// blitz too. They have their dailies from the version that brought them; the
 /// days before keep what they were.
 const dailyAddedFrom = '2027-01-05';
+
+/// From this date each word of the blitz daily starts with the last letter of
+/// the one before it, which opens its board (see [BlitzRun.chained]). Earlier
+/// dates keep the words they had, each sharing any letter with the one before.
+/// It is some days after the change was made, so that it is in a release, and
+/// most have it, before the words differ.
+const dailyBlitzChainFrom = '2027-01-05';
+
+/// Whether the blitz daily of [date] is such a chain.
+bool dailyBlitzChained(String date) => date.compareTo(dailyBlitzChainFrom) >= 0;
 
 /// The tries of a blind daily.
 const blindDailyTries = 10;
@@ -545,18 +555,27 @@ class Daily {
 }
 
 /// The words of the daily blitz run of a date, one after the other for as long
-/// as the run lasts: drawn from the date and the language alone, each sharing a
-/// letter with the one before it, so the chain is the same for everyone,
-/// whatever they solve of it.
+/// as the run lasts: drawn from the date and the language alone, each starting
+/// with the last letter of the one before it (or, before [dailyBlitzChainFrom],
+/// sharing any letter with it), so the chain is the same for everyone, whatever
+/// they solve of it.
 class DailyBlitz {
-  DailyBlitz._(this.date, this._words, this._totals, this._bank);
+  DailyBlitz._(this.date, this._words, this._weights, this._totals, this._bank);
   final String date;
   final List<String> _words;
-  final List<int> _totals;
+  final List<int> _weights, _totals;
   final WordBank _bank;
   String get _code => _bank.language.code;
 
   int get length => dailyLength;
+  bool get chained => dailyBlitzChained(date);
+
+  late final _chain = BlitzChain(
+    _words,
+    _weights,
+    plain: _code == 'en',
+    skip: _out,
+  );
 
   /// The run of [bank]'s language on [date] (default today), or null when the
   /// language has no words of the daily's length.
@@ -565,25 +584,32 @@ class DailyBlitz {
     final all = bank.answers(dailyLength);
     if (all.length < 2) return null;
     final code = bank.language.code;
+    final weights = bank.curveWeights(dailyLength);
     return DailyBlitz._(
       date ?? dailyDate(),
       all,
-      _totalsOf(code, bank.curveWeights(dailyLength)),
+      weights,
+      _totalsOf(code, weights),
       bank,
     );
   }
 
+  bool _out(String w) =>
+      retiredAnswer(_code, w, date) || _swapped(_bank, w, date);
+
   /// The word after [before].
-  String next(List<String> before) => nextInChain(
-    _words,
-    before.isEmpty ? null : before.last,
-    before.toSet(),
-    (k) => pickByWeight(
-      _totals,
-      dailyHash('lexodle-daily-blitz|$_code|$date|${before.length}|$k'),
-    ),
-    skip: (w) => retiredAnswer(_code, w, date) || _swapped(_bank, w, date),
-  );
+  String next(List<String> before) {
+    int hash(int k) =>
+        dailyHash('lexodle-daily-blitz|$_code|$date|${before.length}|$k');
+    if (chained) return _chain.next(before, (under) => hash(0) % under);
+    return nextInChain(
+      _words,
+      before.isEmpty ? null : before.last,
+      before.toSet(),
+      (k) => pickByWeight(_totals, hash(k)),
+      skip: _out,
+    );
+  }
 
   /// The first [count] words.
   List<String> words(int count) {
