@@ -125,75 +125,252 @@ Widget _part(double x0, double y0, double x1, double y1, Widget child) =>
 
 // ---------- 11 origami ----------
 
-/// How one sheet came out: where the middle diamond meets each side, where its
-/// four quarters meet, how far each flap catches the light and the dog ear.
+/// A flap of a fold: the paper as it lies before folding, and the crease it
+/// turns about.
+class _Flap {
+  const _Flap(this.paper, this.a, this.b, {this.off = false});
+  final List<Offset> paper;
+  final Offset a, b;
+
+  /// Whether it is paper already folded once, so that where it lay shows the
+  /// sheet under it again.
+  final bool off;
+
+  /// Where it is as it turns about its crease: flat where it lay at [s] 1,
+  /// folded over at -1.
+  List<Offset> turned(double s) {
+    final d = (b - a) / (b - a).distance;
+    return [
+      for (final p in paper)
+        () {
+          final v = p - a;
+          final along = d * (v.dx * d.dx + v.dy * d.dy);
+          return a + along + (v - along) * s;
+        }(),
+    ];
+  }
+
+  /// Where it lies once folded over its crease.
+  List<Offset> get folded => turned(-1);
+}
+
+/// How one sheet is folded: one of four folds, turned (and mirrored) as this
+/// tile has it, each creased a little by hand. The unassigned face shows the
+/// creases of the fold to come.
 class _Sheet {
   factory _Sheet(TileFace f) {
-    final h = _hand(f);
-    final top = 50 + h(4), right = 50 + h(4);
-    final bottom = 50 + h(4), left = 50 + h(4);
-    return _Sheet._(
-      Offset(top, 0),
-      Offset(100, right),
-      Offset(bottom, 100),
-      Offset(0, left),
-      Offset(50 + h(4), 50 + h(4)),
-      [
-        for (final tone in const [.1, .0, .05, .02]) max(0.0, tone + h(.055)),
-      ],
-      26 + h(5),
-    );
+    // (by the tile's own place, so that every colour of it creases alike)
+    final r = rnd(f.place * 48271 % 2147483646 + 1);
+    for (var n = 0; n < 4; n++) {
+      r();
+    }
+    double h(double by) => (r() * 2 - 1) * by;
+    final fold = f.pick(4, 1);
+    final turn = f.pick(4, 2), mirror = f.pick(2, 3) == 1;
+    Offset at(double x, double y) {
+      if (mirror) x = 100 - x;
+      for (var k = 0; k < turn; k++) {
+        (x, y) = (100 - y, x);
+      }
+      return Offset(x, y);
+    }
+
+    final flaps = <_Flap>[];
+    final short = <(Offset, Offset)>[];
+    Offset? centre;
+    switch (fold) {
+      // blintz: the four corners to the middle
+      case 0:
+        final top = 50 + h(4), right = 50 + h(4);
+        final bottom = 50 + h(4), left = 50 + h(4);
+        final t = Offset(top, 0), rt = Offset(100, right);
+        final bt = Offset(bottom, 100), l = Offset(0, left);
+        centre = Offset(50 + h(4), 50 + h(4));
+        for (final (corner, a, b) in [
+          (Offset.zero, t, l),
+          (const Offset(100, 0), rt, t),
+          (const Offset(100, 100), bt, rt),
+          (const Offset(0, 100), l, bt),
+        ]) {
+          flaps.add(_Flap([corner, a, b], a, b));
+          short.add((corner, (a + b) / 2));
+        }
+        short.addAll([
+          (t, t + const Offset(0, 15)),
+          (rt, rt - const Offset(15, 0)),
+          (bt, bt - const Offset(0, 8)),
+          (l, l + const Offset(15, 0)),
+        ]);
+      // gate fold: two sides to meet in the middle
+      case 1:
+        final meet = 50 + h(3);
+        final a = meet / 2, b = (100 + meet) / 2;
+        flaps
+          ..add(
+            _Flap(
+              [at(0, 0), at(a, 0), at(a, 100), at(0, 100)],
+              at(a, 0),
+              at(a, 100),
+            ),
+          )
+          ..add(
+            _Flap(
+              [at(b, 0), at(100, 0), at(100, 100), at(b, 100)],
+              at(b, 0),
+              at(b, 100),
+            ),
+          );
+        // then their four inner corners turned back, to open a window
+        final c = 25 + h(2.5);
+        for (final y in [0.0, 100.0]) {
+          for (final x in [meet - c, meet + c]) {
+            flaps.add(
+              _Flap(
+                [at(meet, y), at(x, y), at(meet, y == 0 ? c : 100 - c)],
+                at(x, y),
+                at(meet, y == 0 ? c : 100 - c),
+                off: true,
+              ),
+            );
+          }
+        }
+      // kite base: two sides to the diagonal, then the point
+      case 2:
+        final k = 41.4 + h(.8);
+        flaps
+          ..add(_Flap([at(0, 100), at(0, 0), at(k, 0)], at(0, 100), at(k, 0)))
+          ..add(
+            _Flap(
+              [at(0, 100), at(100, 100), at(100, 100 - k)],
+              at(0, 100),
+              at(100, 100 - k),
+            ),
+          )
+          ..add(
+            _Flap(
+              [at(k, 0), at(100, 0), at(100, 100 - k)],
+              at(k, 0),
+              at(100, 100 - k),
+            ),
+          );
+        short.add((at(0, 100), at(100, 0)));
+      // envelope: a third up, a third down, its corners back to a point
+      default:
+        final t = 100 / 3 + h(1.6), b = 100 - t;
+        flaps
+          ..add(
+            _Flap(
+              [at(0, b), at(100, b), at(100, 100), at(0, 100)],
+              at(0, b),
+              at(100, b),
+            ),
+          )
+          ..add(
+            _Flap(
+              [at(0, 0), at(100, 0), at(100, t), at(0, t)],
+              at(0, t),
+              at(100, t),
+            ),
+          );
+        // the top flap now lies from t down to 2t
+        final c = 29 + h(3);
+        for (final (x, to) in [(0.0, c), (100.0, 100 - c)]) {
+          flaps.add(
+            _Flap(
+              [at(x, 2 * t), at(to, 2 * t), at(x, t + 3)],
+              at(to, 2 * t),
+              at(x, t + 3),
+              off: true,
+            ),
+          );
+        }
+        short.addAll([
+          (at(0, b), at(17 + h(3), 100)),
+          (at(100, b), at(83 + h(3), 100)),
+        ]);
+    }
+    return _Sheet._(fold, flaps, short, centre, [
+      for (final tone in const [.11, .0, .065, .03]) max(0.0, tone + h(.045)),
+    ], 24 + h(7));
   }
 
   _Sheet._(
-    this.top,
-    this.right,
-    this.bottom,
-    this.left,
+    this.fold,
+    this.flaps,
+    this.short,
     this.centre,
     this.tones,
     this.ear,
   );
 
-  final Offset top, right, bottom, left, centre;
+  final int fold;
+  final List<_Flap> flaps;
+
+  /// The creases that are no hinge.
+  final List<(Offset, Offset)> short;
+
+  /// Where the blintz's four flaps meet.
+  final Offset? centre;
   final List<double> tones;
   final double ear;
 
-  /// A corner's flap: the corner and the two ends of its crease.
-  (Offset, Offset, Offset) flap(int j) => switch (j) {
-    0 => (Offset.zero, top, left),
-    1 => (const Offset(100, 0), right, top),
-    2 => (const Offset(100, 100), bottom, right),
-    _ => (const Offset(0, 100), left, bottom),
+  /// Where flap [j] lies folded.
+  List<Offset> lies(int j) => switch (centre) {
+    final c? => [c, flaps[j].a, flaps[j].b],
+    _ => flaps[j].folded,
   };
 
-  /// A quarter of the middle diamond, the one against flap [j].
-  Path quarter(int j) {
-    final (_, a, b) = flap(j);
-    return poly([centre, a, b]);
-  }
-
-  Path get diamond => poly([top, right, bottom, left]);
-
-  /// The short creases from the corners and the sides, down to [under].
-  Path creases(double under) {
+  /// The creases to see: each hinge, and the short ones.
+  Path get creases {
     final path = Path();
     void seg(Offset a, Offset b) => path
       ..moveTo(a.dx, a.dy)
       ..lineTo(b.dx, b.dy);
-    for (var j = 0; j < 4; j++) {
-      final (corner, a, b) = flap(j);
-      seg(corner, (a + b) / 2);
+    for (final flap in flaps) {
+      seg(flap.a, flap.b);
     }
-    seg(top, top + const Offset(0, 17));
-    seg(right, right - const Offset(17, 0));
-    seg(bottom, Offset(bottom.dx, under));
-    seg(left, left + const Offset(17, 0));
+    for (final (a, b) in short) {
+      seg(a, b);
+    }
+    return path;
+  }
+
+  /// The edges of the folded paper.
+  Path get edges {
+    final path = Path();
+    for (var j = 0; j < flaps.length; j++) {
+      path.addPolygon(lies(j), true);
+    }
     return path;
   }
 
   /// The flaps catch the light differently, away from the letter's colour.
-  Color crease(Color f, Color i, int j) => away(f, i, tones[j]);
+  Color tone(Color f, Color i, int j) => away(f, i, tones[j % 4]);
+
+  /// The whole tile but the middle, where the letter is.
+  static final clear = Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(const Rect.fromLTWH(-2, -2, 104, 104))
+    ..addOval(Rect.fromCircle(center: const Offset(50, 50), radius: 23));
+}
+
+/// Clips to pieces of a fold, given in the 100 unit box.
+class _Folded extends CustomClipper<Path> {
+  const _Folded(this.pieces);
+  final List<List<Offset>> pieces;
+
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    for (final piece in pieces) {
+      path.addPolygon([for (final p in piece) p * (size.width / 100)], true);
+    }
+    return path;
+  }
+
+  // (the flaps turn: it is another shape at every frame)
+  @override
+  bool shouldReclip(_Folded old) => true;
 }
 
 class _Origami extends TileStyle {
@@ -211,14 +388,19 @@ class _Origami extends TileStyle {
     final face = t.face, f = face.f;
     final sheet = _Sheet(face);
     t.rect(0, 0, 100, 100, 2, face.x ? f : shade(f, .08));
-    for (var j = 0; j < 4; j++) {
-      t.fill(sheet.quarter(j), sheet.crease(f, face.i, j));
+    for (var j = 0; j < sheet.flaps.length; j++) {
+      final flap = sheet.flaps[j];
+      if (flap.off) t.fill(poly(flap.paper), face.x ? f : shade(f, .08));
+      t.fill(poly(sheet.lies(j)), sheet.tone(f, face.i, j));
     }
     final c = face.x ? mix(f, face.palette.faint, .6) : shade(f, .3);
     final h = face.x ? mix(f, face.palette.faint, .25) : lit(f, .4);
-    t.line(sheet.diamond, c, 1.6);
-    t.line(_seg(sheet.top.dx + 1.5, 2, 98, sheet.right.dy - 1.5), h, 1);
-    t.line(sheet.creases(92), c, 1.2);
+    t.clip(_Sheet.clear, () {
+      t.line(sheet.edges, c, 1.5);
+      t.line(sheet.creases, c, 1.2);
+      // the light along the top of each fold
+      t.line(sheet.edges.shift(const Offset(1, 1.2)), h, .9, opacity: .45);
+    });
     if (face.y) {
       // a dog ear more where the letter is misplaced
       final e = sheet.ear;
@@ -238,55 +420,52 @@ class _Origami extends TileStyle {
 
   @override
   void paintBlank(TileCanvas t) {
-    final sheet = _Sheet(t.face);
     _card(t, 1, 3);
-    t.line(sheet.diamond, t.face.ink, 1.6);
-    t.line(sheet.creases(83), t.face.ink, 1.2);
+    t.clip(_Sheet.clear, () => t.line(_Sheet(t.face).creases, t.face.ink, 1.4));
   }
 
-  /// The sheet's four corners are folded in one after another, each turning
-  /// about its crease and landing with the new colour up.
+  /// The flaps are folded one after another, each turning about its own crease
+  /// and landing with the new colour up.
   @override
   Widget change(TileChange c) {
-    const step = .2, len = .4;
     final was = c.from, now = c.to;
+    final sheet = _Sheet(now), n = sheet.flaps.length;
+    final len = n > 4 ? .34 : (n > 3 ? .4 : (n == 3 ? .46 : .6));
+    final step = (1 - len) / (n - 1);
     Color fill(TileFace f) => f.blank ? f.palette.blank : f.f;
     final p = [
-      for (var j = 0; j < 4; j++) ((c.t - j * step) / len).clamp(0.0, 1.0),
+      for (var j = 0; j < n; j++) ((c.t - j * step) / len).clamp(0.0, 1.0),
     ];
-    final old = _Sheet(was), sheet = _Sheet(now);
     void flaps(Canvas canvas) {
       final before = TileCanvas(canvas, was, material: material);
       final after = TileCanvas(canvas, now, material: material);
       final f = fill(now);
-      for (var j = 0; j < 4; j++) {
-        final (a, b, d) = sheet.flap(j);
+      for (var j = 0; j < n; j++) {
         if (p[j] >= .08) {
-          after.fill(poly([a, b, d]), now.x || now.blank ? f : shade(f, .08));
+          after.fill(
+            poly(sheet.flaps[j].paper),
+            now.x || now.blank ? f : shade(f, .08),
+          );
         }
       }
-      for (var j = 0; j < 4; j++) {
-        final (a, b, d) = sheet.flap(j);
-        final m = (b + d) / 2;
+      for (var j = 0; j < n; j++) {
         if (p[j] <= 0) continue;
-        final s = 1 - 2 * Curves.easeInOut.transform(p[j]);
-        final r = atan2(d.dy - b.dy, d.dx - b.dx) + pi / 2;
-        canvas.save();
-        canvas.translate(m.dx, m.dy);
-        canvas.rotate(r);
-        canvas.scale(s == 0 ? .001 : s, 1);
-        canvas.rotate(-r);
-        canvas.translate(-m.dx, -m.dy);
-        final tri = poly([a, b, d]);
-        if (s > 0) {
+        final flap = sheet.flaps[j];
+        final over = _turn(p[j]);
+        final paper = poly(flap.turned(over));
+        final edge = now.blank ? now.palette.faint : shade(f, .3);
+        if (over > 0) {
           final pf = fill(was);
-          before.fill(tri, old.crease(pf, was.i, j));
-          before.line(tri, was.blank ? was.palette.faint : shade(pf, .3), 1.5);
+          before.fill(paper, sheet.tone(pf, was.i, j));
+          before.line(
+            paper,
+            was.blank ? was.palette.faint : shade(pf, .3),
+            1.5,
+          );
         } else {
-          after.fill(tri, sheet.crease(f, now.i, j));
-          after.line(tri, shade(f, .3), 1);
+          after.fill(paper, sheet.tone(f, now.i, j));
+          after.line(paper, edge, 1);
         }
-        canvas.restore();
       }
     }
 
@@ -296,22 +475,26 @@ class _Origami extends TileStyle {
         children: [
           c.face(was, letter: false),
           Positioned.fill(child: CustomPaint(painter: _Box(flaps))),
-          // the letter takes its new colour corner by corner
-          for (var j = 0; j < 4; j++)
-            _part(
-              j == 0 || j == 3 ? 0 : 50,
-              j < 2 ? 0 : 50,
-              j == 0 || j == 3 ? 50 : 100,
-              j < 2 ? 50 : 100,
-              c.face(
-                Curves.easeInOut.transform(p[j]) < .5 ? was : now,
-                body: false,
+          c.face(was, body: false),
+          // the letter takes the colour of whatever paper is on top of it
+          // (the small turn-backs never reach the letter)
+          for (var j = 0; j < n; j++)
+            if (p[j] > 0 && !sheet.flaps[j].off)
+              ClipPath(
+                clipper: _Folded([
+                  sheet.flaps[j].turned(_turn(p[j])),
+                  // and what it has uncovered
+                  if (_turn(p[j]) < 0) sheet.flaps[j].paper,
+                ]),
+                child: c.face(_turn(p[j]) >= 0 ? was : now, body: false),
               ),
-            ),
         ],
       ),
     );
   }
+
+  /// How a flap stands at [p] of its fold: 1 flat where it lay, -1 folded.
+  static double _turn(double p) => 1 - 2 * Curves.easeInOut.transform(p);
 }
 
 // ---------- 12 split flap ----------
@@ -742,52 +925,75 @@ class _Chatai extends TileStyle {
     final deep = shade(f, face.palette.dark ? .45 : .4);
     // the hand that wove it: no strip lies or is dyed quite like the next
     final j = _hand(face);
-    // strip [i] of [n] lying across (h) slides in from the left, the others
-    // from above
+    // the plait this mat was woven in
+    final way = face.pick(4);
+    // strip [i] of [n] lying across (h) slides in from one side, the others
+    // from above or below
+    final fromX = face.pick(2, 1) == 0 ? -24.0 : 24.0;
+    final fromY = face.pick(2, 2) == 0 ? -24.0 : 24.0;
+    final first = face.pick(2, 3) == 0;
     void strip(bool h, int i, int n, VoidCallback body) => t.piece(
       0,
       0,
       Pose.at(
-        face.part(h ? 0 : .2, .8, i: i, n: n, step: .02),
-        h ? _from(-24, 0) : _from(0, -24),
+        face.part(h == first ? 0 : .2, .8, i: i, n: n, step: .02),
+        h ? _from(fromX, 0) : _from(0, fromY),
       ),
       body,
     );
-    if (face.g) {
-      t.rect(0, 0, 100, 100, 6, deep);
+    // a basket of [n] by [n] blocks of [m] strands, one lying across and the
+    // next down
+    void basket(int n, int m, [double turn = 0, double grow = 1]) {
+      final side = 100 / n;
+      final gap = (side - 1.4) / m;
       var hs = 0, vs = 0;
-      for (var r = 0; r < 4; r++) {
-        for (var c = 0; c < 4; c++) {
-          final h = (r + c).isEven;
-          final x = c * 25.0 + j(.7), y = r * 25.0 + j(.7);
-          final dye = j(.07);
-          final at = [for (var n = 0; n < 3; n++) 1.4 + n * 7.9 + j(.7)];
-          strip(h, h ? hs++ : vs++, 8, () {
-            for (var n = 0; n < 3; n++) {
-              final col = h
-                  ? lit(f, max(0, (n == 1 ? .28 : .08) + dye))
-                  : shade(f, max(0, (n == 1 ? .02 : .14) + dye * .6));
-              h
-                  ? t.rect(x + .8, y + at[n], 23.4, 6.2, 3, col)
-                  : t.rect(x + at[n], y + .8, 6.2, 23.4, 3, col);
-            }
-          });
-        }
-      }
-    } else if (face.y) {
-      t.rect(0, 0, 100, 100, 6, deep);
       t.clip(rrect(0, 0, 100, 100, 6), () {
-        final turn = pi / 4 + j(.04), slide = j(6);
-        t.canvas.save();
-        t.canvas.translate(50, 50);
-        t.canvas.rotate(turn);
-        t.canvas.translate(-50 + slide, -50);
-        for (var n = 0; n < 14; n++) {
-          final x = -33 + n * 12 + j(.9), w = 10 + j(.9), dye = j(.08);
+        t.canvas
+          ..save()
+          ..translate(50, 50)
+          ..rotate(turn)
+          ..scale(grow)
+          ..translate(-50, -50);
+        for (var r = 0; r < n; r++) {
+          for (var c = 0; c < n; c++) {
+            final h = (r + c).isEven;
+            final x = c * side + j(.7), y = r * side + j(.7);
+            final dye = j(.07);
+            final at = [for (var k = 0; k < m; k++) 1.2 + k * gap + j(.7)];
+            strip(h, h ? hs++ : vs++, (n * n + 1) ~/ 2, () {
+              for (var k = 0; k < m; k++) {
+                final mid = k == m ~/ 2;
+                final col = h
+                    ? lit(f, max(0, (mid ? .28 : .08) + dye))
+                    : shade(f, max(0, (mid ? .02 : .14) + dye * .6));
+                h
+                    ? t.rect(x + .8, y + at[k], side - 1.6, gap - 1.7, 3, col)
+                    : t.rect(x + at[k], y + .8, gap - 1.7, side - 1.6, 3, col);
+              }
+            });
+          }
+        }
+        t.canvas.restore();
+      });
+    }
+
+    // strips on the slant over the box, clipped to [to]
+    void slant(double turn, double pitch, Path to) {
+      final slide = j(6);
+      t.clip(to, () {
+        t.canvas
+          ..save()
+          ..translate(50, 50)
+          ..rotate(turn)
+          ..translate(-50 + slide, -50);
+        final count = (168 / pitch).ceil();
+        for (var n = 0; n < count; n++) {
+          final x = -33 + n * pitch + j(.9), w = pitch - 2 + j(.9);
+          final dye = j(.08);
           strip(
             n.isOdd,
             n ~/ 2,
-            7,
+            count ~/ 2,
             () => t.rect(
               x,
               -30,
@@ -800,38 +1006,98 @@ class _Chatai extends TileStyle {
         }
         t.canvas.restore();
       });
+    }
+
+    if (face.g) {
+      t.rect(0, 0, 100, 100, 6, deep);
+      switch (way) {
+        case 0:
+          basket(4, 3);
+        case 1:
+          basket(5, 2);
+        case 2:
+          basket(3, 3);
+        default:
+          // the basket on the corner
+          basket(4, 3, pi / 4, 1.45);
+      }
+    } else if (face.y) {
+      t.rect(0, 0, 100, 100, 6, deep);
+      final turn = pi / 4 + j(.04);
+      final all = rrect(0, 0, 100, 100, 6);
+      switch (way) {
+        case 0:
+          slant(turn, 12, all);
+        case 1:
+          slant(-turn, 17, all);
+        case 2:
+          // a chevron: the two halves lean against each other
+          slant(turn, 13, rrect(0, 0, 50, 100, 0));
+          slant(-turn, 13, rrect(50, 0, 50, 100, 0));
+          t.line(_seg(50, 2, 50, 98), deep, 2);
+        default:
+          // chevrons the other way up
+          slant(turn, 14, rrect(0, 0, 100, 50, 0));
+          slant(-turn, 14, rrect(0, 50, 100, 50, 0));
+          t.line(_seg(2, 50, 98, 50), deep, 2);
+      }
     } else {
       t.rect(0, 0, 100, 100, 6, f);
       final c = mix(f, face.palette.faint, .6);
       var i = 0;
-      for (final x0 in const [6, 17, 83, 94]) {
+      final ups = switch (way) {
+        1 => const [8, 20, 31, 69, 80, 92],
+        3 => const [9, 91],
+        _ => const [6, 17, 83, 94],
+      };
+      for (final x0 in ups) {
         final top = x0 + j(1.8), foot = x0 + j(1.8);
-        strip(false, i++, 4, () => t.line(_seg(top, 3, foot, 97), c, 2.4));
+        strip(
+          false,
+          i++,
+          ups.length,
+          () => t.line(_seg(top, 3, foot, 97), c, way == 1 ? 1.8 : 2.4),
+        );
       }
-      final over = 9 + j(1.8), under = 91 + j(1.8);
+      final across = switch (way) {
+        2 => const [12, 22, 78, 88],
+        3 => const [9, 20, 30, 70, 80, 91],
+        _ => const [9, 91],
+      };
+      final rows = [for (final y0 in across) y0 + j(1.8)];
       strip(true, 0, 1, () {
-        t.line(_seg(3, over, 97, over), c, 2.4);
-        t.line(_seg(3, under, 97, under), c, 2.4);
+        for (final y in rows) {
+          t.line(_seg(3, y, 97, y), c, way == 3 ? 1.8 : 2.4);
+        }
       });
     }
     final disc = 34 + j(.8);
     t.circle(50, 50, disc, f);
-    t.ring(50, 50, disc, deep, 2.5);
+    switch (face.pick(3, 4)) {
+      case 0:
+        t.ring(50, 50, disc, deep, 2.5);
+      case 1:
+        // a twisted cord round the middle
+        t.ring(50, 50, disc, deep, 4);
+        t.line(oval(50, 50, disc), lit(f, .4), 1.6, dash: const [3, 5]);
+      default:
+        t.ring(50, 50, disc, deep, 1.8);
+        t.ring(50, 50, disc - 3.6, deep, 1.2);
+    }
+    // the mat's binding, at head and foot or down its sides
+    final sides = face.pick(3, 5) == 0;
+    final binding = face.x ? mix(f, face.palette.faint, .35) : shade(f, .22);
     for (final y in const [1.0, 91.0]) {
-      t.rect(
-        1,
-        y,
-        98,
-        8,
-        2,
-        face.x ? mix(f, face.palette.faint, .35) : shade(f, .22),
-      );
-      t.line(
-        _seg(7.5 + j(2.5), y + 4, 94, y + 4),
-        lit(f, .4),
-        1.6,
-        dash: const [3, 4],
-      );
+      final from = 7.5 + j(2.5);
+      t.canvas.save();
+      if (sides) {
+        t.canvas
+          ..translate(100, 0)
+          ..rotate(pi / 2);
+      }
+      t.rect(1, y, 98, 8, 2, binding);
+      t.line(_seg(from, y + 4, 94, y + 4), lit(f, .4), 1.6, dash: const [3, 4]);
+      t.canvas.restore();
     }
   }
 
@@ -839,22 +1105,36 @@ class _Chatai extends TileStyle {
   void paintBlank(TileCanvas t) {
     _card(t, 1, 6);
     final j = _hand(t.face);
-    for (var r = 0; r < 4; r++) {
-      for (var c = 0; c < 4; c++) {
-        final x = c * 25, y = r * 25;
-        for (var n = 1; n < 3; n++) {
-          final from = 4.0 + j(1.5), to = 21.0 + j(1.5);
-          final at = n * 8.3 + j(1.2);
-          t.line(
-            (r + c).isEven
-                ? _seg(x + from, y + at, x + to, y + at)
-                : _seg(x + at, y + from, x + at, y + to),
-            t.face.ink,
-            1.6,
-          );
+    final way = t.face.pick(4);
+    final n = way == 1 ? 5 : (way == 2 ? 3 : 4);
+    final side = 100 / n;
+    t.clip(rrect(3, 3, 94, 94, 5), () {
+      t.canvas.save();
+      if (way == 3) {
+        t.canvas
+          ..translate(50, 50)
+          ..rotate(pi / 4)
+          ..scale(1.45)
+          ..translate(-50, -50);
+      }
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          final x = c * side, y = r * side;
+          for (var k = 1; k < 3; k++) {
+            final from = 4.0 + j(1.5), to = side - 4 + j(1.5);
+            final at = k * side / 3 + j(1.2);
+            t.line(
+              (r + c).isEven
+                  ? _seg(x + from, y + at, x + to, y + at)
+                  : _seg(x + at, y + from, x + at, y + to),
+              t.face.ink,
+              1.6,
+            );
+          }
         }
       }
-    }
+      t.canvas.restore();
+    });
     final disc = 34 + j(.8);
     t.circle(50, 50, disc, t.face.palette.blank);
     t.ring(50, 50, disc, t.face.ink, 2);
@@ -883,8 +1163,42 @@ class _Kite extends TileStyle {
     markY: f.blank ? 82 : 73,
     patch: true,
     // with the grey kite's body
-    tilt: f.x ? -7 : 0,
+    tilt: f.x ? _askew(f) : 0,
   );
+
+  /// How far a grey kite hangs to one side or the other.
+  static double _askew(TileFace f) => f.pick(2, 4) == 0 ? -7 : 7;
+
+  /// The tail, tied on below: a triangle, a fishtail or three ribbons.
+  static List<Path> _tail(int way, double lean, double half, double y0) {
+    final y1 = y0 + 8;
+    final mid = 50 + lean;
+    return switch (way) {
+      0 => [
+        poly([
+          Offset(50, y0),
+          Offset(mid - half, y1 + 3),
+          Offset(mid + half, y1 + 3),
+        ]),
+      ],
+      1 => [
+        poly([
+          Offset(50, y0),
+          Offset(mid - half - 2, y1 + 5),
+          Offset(mid, y1),
+          Offset(mid + half + 2, y1 + 5),
+        ]),
+      ],
+      _ => [
+        for (var k = -1; k <= 1; k++)
+          poly([
+            Offset(50, y0 - 1),
+            Offset(mid + k * half * .9 - 3.4, y1 + 5 - k.abs() * 1.5),
+            Offset(mid + k * half * .9 + 3.4, y1 + 5 - k.abs() * 1.5),
+          ]),
+      ],
+    };
+  }
 
   @override
   void paint(TileCanvas t) {
@@ -894,26 +1208,74 @@ class _Kite extends TileStyle {
     final seam = away(f, i, .2) == f ? f : shade(f, .16);
     // each kite is glued and tied by hand, and hangs its own way
     final h = _hand(face);
-    final hang = h(2.2), bow = h(5), knot = 50 + h(3), lean = h(5);
+    final hang = h(4), bow = h(6), knot = 50 + h(3), lean = h(6);
     final half = 13 + h(2.5), over = 17 + h(3), under = 18 + h(3);
     final left = 17 + h(3), right = 17 + h(3);
     final stitch = [7 + h(1.5), 2.5 + h(.7)];
+    // the pieces of coloured paper it was cut from
+    final way = face.pick(4);
     t.canvas.save();
     t.canvas.translate(50, 50);
     // (the grey kite hangs a little askew)
-    t.canvas.rotate(((face.x ? -7 : 0) + hang) * pi / 180);
+    t.canvas.rotate(((face.x ? _askew(face) : 0) + hang) * pi / 180);
     t.canvas.translate(-50, -50);
     t.fill(k, f);
     t.clip(k, () {
+      // a bright paper for the tips, and a deeper one, away from the letter's
+      // colour, for whole halves
+      final paper = mix(f, i, .45);
+      final deep = away(f, i, face.x ? .22 : .4);
+      void cut(List<double> xy, Color c) => t.fill(
+        poly([for (var n = 0; n < xy.length; n += 2) Offset(xy[n], xy[n + 1])]),
+        c,
+      );
       if (face.g) {
-        t.rect(0, 0, 100, over, 0, mix(f, i, .3));
-        t.rect(0, 100 - under, 100, under + 2, 0, mix(f, i, .3));
+        switch (way) {
+          case 0:
+            t.rect(0, 0, 100, over + 4, 0, paper);
+            t.rect(0, 96 - under, 100, under + 6, 0, paper);
+          case 1:
+            // one half of another paper
+            t.rect(0, 0, 50 + h(1), 100, 0, deep);
+            t.circle(50, over - 14, 24, paper);
+          case 2:
+            // quarters, corner to corner
+            t.rect(0, 0, 50, 45 + bow / 2, 0, deep);
+            t.rect(50, 45 + bow / 2, 50, 60, 0, deep);
+            cut([50, -2, 70, over, 30, over], paper);
+          default:
+            // a moon at the head and two stripes at the foot
+            t.circle(50, over - 12, 26, paper);
+            t.circle(50, over - 19, 22, f);
+            cut([0, 70, 50, 86, 100, 70, 100, 77, 50, 93, 0, 77], paper);
+            cut([0, 82, 50, 98, 100, 82, 100, 90, 50, 106, 0, 90], deep);
+        }
       }
       if (face.y) {
-        t.rect(0, 0, left, 100, 0, mix(f, i, .25));
-        t.rect(100 - right, 0, right, 100, 0, mix(f, i, .25));
+        switch (way) {
+          case 0:
+            t.rect(0, 0, left + 4, 100, 0, paper);
+            t.rect(96 - right, 0, right + 4, 100, 0, paper);
+          case 1:
+            // the lower half of another paper
+            t.rect(0, 45 + bow / 2, 100, 60, 0, deep);
+          case 2:
+            // a diamond out of each side
+            for (final x in [3.0, 97.0]) {
+              t.fill(
+                poly(ngon(x, 45, x < 50 ? left + 10 : right + 10, 4)),
+                paper,
+              );
+            }
+          default:
+            // sashes across two shoulders
+            cut([0, 36, 36, 0, 46, 0, 0, 46], paper);
+            cut([100, 52, 100, 66, 66, 100, 52, 100], paper);
+        }
       }
-      t.line(k, seam, 11, opacity: .6);
+      if (face.x && way == 1) t.rect(0, 0, 50, 100, 0, deep);
+      if (face.x && way == 2) t.rect(0, 45 + bow / 2, 100, 60, 0, deep);
+      t.line(k, seam, 7, opacity: .6);
       t.line(
         svg('M50 5Q74 24 93 45Q74 68 50 87Q26 68 7 45Q26 24 50 5Z'),
         shade(f, .3),
@@ -928,22 +1290,33 @@ class _Kite extends TileStyle {
     t.line(_seg(knot - 4, 18, knot + 4, 25), shade(f, .45), 1.5);
     t.line(_seg(knot + 4, 18, knot - 4, 25), shade(f, .45), 1.5);
     t.fill(svg('M1 45l9-5v10zM99 45l-9-5v10zM50 93l-6-9h12z'), shade(f, .22));
-    final (y0, y1, w) = face.x ? (93.0, 100.0, half / 2) : (92.0, 103.0, half);
-    t.fill(
-      poly([
-        Offset(50, y0),
-        Offset(50 - w + lean, y1),
-        Offset(50 + w + lean, y1),
-      ]),
-      f,
-    );
+    for (final piece in _tail(
+      face.pick(3, 2),
+      lean,
+      face.x ? half / 1.6 : half,
+      face.x ? 92 : 91,
+    )) {
+      t.fill(piece, f);
+    }
+    // a patch of paper glued over a tear
+    final patch = face.pick(4, 3);
+    if (patch < 2) {
+      t.canvas
+        ..save()
+        ..translate(patch == 0 ? 27 : 73, 62 + h(3))
+        ..rotate(h(.5));
+      final bit = rrect(-6, -5, 12, 10, 1.5);
+      t.fill(bit, face.x ? mix(f, face.palette.faint, .5) : mix(f, i, .45));
+      t.line(bit, shade(f, .3), 1, dash: const [2.5, 2]);
+      t.canvas.restore();
+    }
     t.canvas.restore();
   }
 
   @override
   void paintBlank(TileCanvas t) {
     final h = _hand(t.face);
-    final hang = h(2.2), bow = h(5), knot = 50 + h(3), lean = h(5);
+    final hang = h(4), bow = h(6), knot = 50 + h(3), lean = h(6);
     final half = 10 + h(2);
     t.canvas.save();
     t.canvas.translate(50, 50);
@@ -954,13 +1327,18 @@ class _Kite extends TileStyle {
     t.line(_bend(3, 45, 50, -2 + bow, 97, 45), t.face.ink, 2.4);
     t.line(_seg(knot - 4, 18, knot + 4, 25), t.face.ink, 1.4);
     t.line(_seg(knot + 4, 18, knot - 4, 25), t.face.ink, 1.4);
-    t.sheet(
-      poly([
-        const Offset(50, 93),
-        Offset(50 - half + lean, 99.5),
-        Offset(50 + half + lean, 99.5),
-      ]),
-    );
+    for (final piece in _tail(t.face.pick(3, 2), lean, half, 91.5)) {
+      t.sheet(piece);
+    }
+    final patch = t.face.pick(4, 3);
+    if (patch < 2) {
+      t.line(
+        rrect(patch == 0 ? 21 : 67, 57, 12, 10, 1.5),
+        t.face.ink,
+        1.2,
+        dash: const [2.5, 2],
+      );
+    }
     t.canvas.restore();
   }
 
@@ -990,51 +1368,89 @@ class _Diya extends TileStyle {
   TileLetter letter(TileFace f) =>
       TileLetter(y: 65, size: 42, markY: f.blank ? 82 : 87);
 
+  /// The flames a wick can burn with, from its foot at the origin: upright,
+  /// leaning in a draught, two-tongued and tall; each with its core.
+  static const _flames = [
+    (
+      'M0 -36C10 -22 15 -15 13 -8C11 3 -11 3 -13 -8C-15 -16 -3 -22 0 -36Z',
+      'M0 -17C5 -11 7 -7 5 -3C3 1 -3 1 -5 -3C-6 -8 -1 -10 0 -17Z',
+    ),
+    (
+      'M9 -35C7 -24 16 -18 13 -8C10 3 -10 3 -13 -8C-16 -19 2 -21 9 -35Z',
+      'M3 -17C2 -12 7 -9 5 -3C3 1 -3 1 -5 -3C-7 -9 0 -10 3 -17Z',
+    ),
+    (
+      'M-7 -33C-6 -23 1 -22 1 -16C4 -22 9 -22 12 -28C11 -18 18 -12 13 -5'
+          'C7 3 -9 3 -13 -6C-18 -16 -8 -21 -7 -33Z',
+      'M-2 -16C1 -11 6 -10 5 -4C3 1 -4 1 -6 -3C-8 -8 -3 -10 -2 -16Z',
+    ),
+    (
+      'M-2 -36C1 -27 10 -19 9 -10C8 2 -8 2 -9 -9C-10 -20 -1 -25 -2 -36Z',
+      'M0 -20C2 -14 5 -10 4 -5C2 1 -2 1 -4 -5C-5 -10 -2 -13 0 -20Z',
+    ),
+  ];
+
   @override
   void paint(TileCanvas t) {
     final face = t.face, f = face.f, i = face.i;
     final dot = mix(f, i, .7);
     // no two lamps burn or are stamped alike
     final h = _hand(face);
-    final lean = h(.14), wide = 1 + h(.1), tall = 1 + h(.08), glow = 22 + h(2);
+    final burn = face.pick(4);
+    // which side the flame leans to, and the light falls with it
+    final toward = face.pick(3, 1) - 1.0;
+    final lean = h(.08) + toward * .12, wide = 1 + h(.1), tall = 1 + h(.08);
+    final glow = 22 + h(2);
     final rim = 42 + h(2), fold = 46 + h(1.8), wick = h(3.5);
-    final off = [for (var k = 0; k < 4; k++) (h(1.6), h(1.4), 2.6 + h(.45))];
+    final off = [for (var k = 0; k < 6; k++) (h(1.6), h(1.4), 2.6 + h(.45))];
     final stamp = [for (var k = 0; k < 4; k++) (h(2), h(1.3), 1.5 + h(.35))];
     Pose popped(int k, int n) =>
         // by hand the flame is all there is time for
         face.quick && !face.x
         ? Pose.rest
         : Pose.at(face.part(.3, .7, i: k, n: n), _pop, _popAt);
+    // how the flame takes: it flares up, it sways in, or it flickers
+    final takes = face.pick(3, 2);
     void flame(double s) {
+      final (body, core) = _flames[burn];
       t.canvas.save();
       t.canvas.translate(50, 33);
       t.canvas.rotate(lean);
       t.canvas.scale(s * wide, s * tall);
+      if (burn == 1 && toward < 0) t.canvas.scale(-1, 1);
+      final side = face.pick(2, 5) == 0 ? 1.0 : -1.0;
       t.piece(
         0,
         0,
-        Pose.at(
-          face.part(0, 1),
-          [
-            const Pose(s: .2).boosted(),
-            const Pose(sx: .8, sy: 1.45).boosted(),
-            const Pose(sx: 1.15, sy: .88).boosted(),
+        switch (takes) {
+          0 => Pose.at(
+            face.part(0, 1),
+            [
+              const Pose(s: .2).boosted(),
+              const Pose(sx: .8, sy: 1.45).boosted(),
+              const Pose(sx: 1.15, sy: .88).boosted(),
+              Pose.rest,
+            ],
+            const [0, .45, .75, 1],
+          ),
+          1 => Pose.at(face.part(0, 1), [
+            Pose(sx: .3, sy: .2, r: 34 * side),
+            Pose(sy: 1.15, r: -22 * side),
+            Pose(r: 10 * side),
             Pose.rest,
-          ],
-          const [0, .45, .75, 1],
-        ),
+          ]),
+          _ => Pose.at(face.part(0, 1), const [
+            Pose(s: .25),
+            Pose(sx: 1.1, sy: 1.25),
+            Pose(sx: .8, sy: .65),
+            Pose(sx: .9, sy: 1.3),
+            Pose(sx: 1.12, sy: .85),
+            Pose.rest,
+          ]),
+        },
         () {
-          t.fill(
-            svg(
-              'M0 -36C10 -22 15 -15 13 -8C11 3 -11 3 -13 -8'
-              'C-15 -16 -3 -22 0 -36Z',
-            ),
-            f,
-          );
-          t.fill(
-            svg('M0 -17C5 -11 7 -7 5 -3C3 1 -3 1 -5 -3C-6 -8 -1 -10 0 -17Z'),
-            lit(f, .6),
-          );
+          t.fill(svg(body), f);
+          t.fill(svg(core), lit(f, .6));
         },
       );
       t.canvas.restore();
@@ -1049,41 +1465,119 @@ class _Diya extends TileStyle {
       }
     }
 
+    // the light about the flame: a ball of it, rings, or rays one by one
+    final shines = face.pick(3, 3);
+    final centre = Offset(50 + toward * 5, 18);
     if (face.g) {
-      t.piece(
-        50,
-        18,
-        Pose.at(face.part(.1, .9), [const Pose(s: .3).boosted(), Pose.rest]),
-        () => t.circle(50, 18, glow, f, opacity: .25),
-      );
+      final grows = Pose.at(face.part(.1, .9), [
+        const Pose(s: .3).boosted(),
+        Pose.rest,
+      ]);
+      t.piece(centre.dx, centre.dy, grows, () {
+        if (shines == 0) {
+          t.circle(centre.dx, centre.dy, glow, f, opacity: .25);
+        } else {
+          t.circle(centre.dx, centre.dy, glow - 6, f, opacity: .22);
+          if (shines == 1) {
+            t.ring(centre.dx, centre.dy, glow + 1, f, 2.4, opacity: .5);
+          }
+        }
+      });
+      if (shines == 2) {
+        const n = 6;
+        for (var k = 0; k < n; k++) {
+          final a = pi + (k + .5) * pi / n + h(.08);
+          final from = centre + Offset.fromDirection(a, 19);
+          final to = centre + Offset.fromDirection(a, 27 + h(2));
+          final turn = toward < 0 ? n - 1 - k : k;
+          t.piece(
+            from.dx,
+            from.dy,
+            Pose.at(face.part(.25, .55, i: turn, n: n, step: .06), const [
+              Pose(s: 0),
+              Pose(s: 1.3),
+              Pose.rest,
+            ]),
+            () => t.line(_seg(from.dx, from.dy, to.dx, to.dy), f, 2.6),
+          );
+        }
+      }
     }
     t.fill(svg(_bowl), f);
     t.line(_bend(9, 34, 50, rim, 91, 34), mix(f, i, .45), 2.4);
     if (face.g) {
       flame(.92);
-      dots(const [18, 34, 66, 82]);
+      burn == 2 ? dots(const [18, 30, 70, 82]) : dots(const [18, 34, 66, 82]);
     }
     if (face.y) {
-      flame(.6);
-      dots(const [34, 66]);
+      flame(.62);
+      dots(switch (toward.toInt()) {
+        -1 => const [20, 34],
+        1 => const [66, 80],
+        _ => const [34, 66],
+      });
     }
     if (face.x) {
+      final bend = toward * 8 + wick;
       t.piece(
         50,
         27.5,
         popped(0, 1),
         () => t.line(
-          _bend(50, 33, 50, 27, 50 + wick, 22),
+          _bend(50, 33, 50, 25, 50 + bend, 21),
           face.palette.faint,
           3.5,
         ),
       );
+      if (burn > 1) {
+        // the last of the smoke
+        t.line(
+          svg('M${50 + bend} 18q${toward < 0 ? 7 : -7} -4 0 -8t0 -8'),
+          face.palette.faint,
+          1.4,
+          opacity: .7,
+        );
+      }
+    }
+    // the light runs along the lip from the side the flame leans to
+    if (!face.x) {
+      final from = face.pick(3, 4);
+      final (a, b) = switch (from) {
+        0 => (const Offset(8, 36), const Offset(34, 41)),
+        1 => (const Offset(92, 36), const Offset(66, 41)),
+        _ => (const Offset(36, 43), const Offset(64, 43)),
+      };
+      final runs = face.after >= 1
+          ? 1.0
+          : Curves.easeOut.transform(face.part(.4, .6));
+      if (runs > 0) {
+        t.line(
+          _seg(a.dx, a.dy, b.dx, b.dy),
+          lit(f, .6),
+          2.4,
+          drawn: runs,
+          opacity: .85,
+        );
+      }
     }
     t.line(_bend(13, 37, 50, fold, 87, 37), shade(f, .3), 1.6);
     t.line(_bend(50, 34, 48, 29, 51 + wick / 2, 26), lit(f, .6), 2.6);
+    // what is pressed into the clay
+    final pressed = face.pick(4, 6);
     for (final (k, x) in const [24.0, 37.0, 63.0, 76.0].indexed) {
       final (dx, dy, r) = stamp[k];
-      t.circle(x + dx, (x < 30 || x > 70 ? 42.5 : 44.5) + dy, r, _detail(face));
+      final y = (x < 30 || x > 70 ? 42.5 : 44.5) + dy + 1.5;
+      final c = _detail(face);
+      switch (pressed) {
+        case 0:
+          t.circle(x + dx, y, r, c);
+        case 1:
+          t.fill(poly(ngon(x + dx, y, r * 1.9, 3, pi / 2)), c);
+        case 2:
+          t.line(_seg(x + dx - 3, y + 2.5, x + dx + 3, y - 2.5), c, 2);
+        default:
+          t.line(oval(x + dx, y, r + 1), c, 1.4);
+      }
     }
   }
 
@@ -1091,16 +1585,29 @@ class _Diya extends TileStyle {
   void paintBlank(TileCanvas t) {
     final h = _hand(t.face);
     final rim = 43 + h(2), wick = h(4);
+    final toward = t.face.pick(3, 1) - 1.0;
     t.sheet(svg(_bowl));
     t.line(_bend(9, 34, 50, rim, 91, 34), t.face.ink, 1.8);
-    t.line(_bend(50, 34, 48, 28, 51 + wick, 21), t.face.palette.faint, 3.2);
+    t.line(
+      _bend(50, 34, 48, 27, 51 + wick + toward * 8, 20),
+      t.face.palette.faint,
+      3.2,
+    );
+    final pressed = t.face.pick(4, 6);
     for (final x in const [24.0, 37.0, 63.0, 76.0]) {
-      t.circle(
-        x + h(2),
-        (x < 30 || x > 70 ? 43 : 45) + h(1.3),
-        1.7 + h(.35),
-        t.face.ink,
-      );
+      final at = x + h(2);
+      final y = (x < 30 || x > 70 ? 44 : 46) + h(1.3);
+      final r = 1.7 + h(.35);
+      switch (pressed) {
+        case 0:
+          t.circle(at, y, r, t.face.ink);
+        case 1:
+          t.fill(poly(ngon(at, y, r * 1.9, 3, pi / 2)), t.face.ink);
+        case 2:
+          t.line(_seg(at - 3, y + 2.5, at + 3, y - 2.5), t.face.ink, 2);
+        default:
+          t.line(oval(at, y, r + 1), t.face.ink, 1.4);
+      }
     }
   }
 
@@ -1121,28 +1628,91 @@ class _Jar extends TileStyle {
   @override
   TileLetter letter(TileFace f) => TileLetter(markY: f.blank ? 82 : 80);
 
+  /// The top of what is in the jar, across from [from] to [from] + 250 at
+  /// height [y]: rolling, rippling, sloshed to one side or calm.
+  static Path _surface(int way, double from, double y, double crest) {
+    final path = Path()..moveTo(from, y);
+    switch (way) {
+      case 0 || 1:
+        final w = way == 0 ? 25.0 : 13.0;
+        final c = way == 0 ? crest : crest * .5;
+        path.relativeQuadraticBezierTo(w / 2, -c, w, 0);
+        // each hump the mirror of the one before (the mockup's `t`)
+        for (var n = 1; n * w < 250; n++) {
+          path.relativeQuadraticBezierTo(w / 2, n.isOdd ? c : -c, w, 0);
+        }
+      case 2:
+        // tipped: high on one side, falling to the other
+        final tip = crest > 9 ? 1.0 : -1.0;
+        path
+          ..moveTo(from, y + 9 * tip)
+          ..lineTo(-from - 75, y + 9 * tip)
+          ..cubicTo(35, y + 10 * tip, 60, y - 12 * tip, 100, y - 9 * tip)
+          ..lineTo(from + 250, y - 9 * tip);
+      default:
+        // calm, drawn up where it meets the glass
+        path
+          ..lineTo(3, y - 4)
+          ..quadraticBezierTo(8, y + 3, 26, y + 3)
+          ..lineTo(74, y + 3)
+          ..quadraticBezierTo(92, y + 3, 97, y - 4)
+          ..lineTo(from + 250, y - 4);
+    }
+    return path
+      ..lineTo(from + 250, 120)
+      ..lineTo(from, 120)
+      ..close();
+  }
+
   @override
   void paint(TileCanvas t) {
     final face = t.face, f = face.f, i = face.i;
     final jar = rrect(3, 3, 94, 94, 26);
     // no two jars are filled quite level, nor catch the light the same
     final h = _hand(face);
-    final level = h(3.5), from = -75 + h(25), crest = 9 + h(2.5);
+    final level = h(4), from = -75 + h(25), crest = 9 + h(2.5);
     final tiltL = 13 + h(3.5), tiltR = 13 + h(3.5);
+    // how it sits, and how it was filled
+    final sits = face.pick(4);
+    final fill = face.pick(4, 1);
+    final spoutLeft = face.pick(2, 2) == 0;
+    // a green jar is full to the brim, or has a surface just under the neck
+    final brim = face.g && face.pick(3, 3) == 0;
+    final y = face.g ? (brim ? -12.0 : 17.0 + level * .4) : 21 + level;
+    final rise = Pose.at(
+      face.part(0, 1),
+      switch (fill) {
+        // poured in, or tipped in and rocking to a level
+        1 => const [Pose(y: 80), Pose(y: 20), Pose.rest],
+        2 => const [
+          Pose(y: 70, r: 26),
+          Pose(y: 8, r: -18),
+          Pose(r: 7),
+          Pose.rest,
+        ],
+        _ => [
+          const Pose(y: 70).boosted(),
+          const Pose(y: -5).boosted(),
+          Pose.rest,
+        ],
+      },
+      fill == 0 || fill == 3 ? const [0, .75, 1] : null,
+      fill == 1 ? Curves.easeInOut : Curves.easeOut,
+    );
     t.line(jar, f, 5);
     t.clip(jar, () {
       // the liquid rises and its wave runs
-      final rise = Pose.at(
-        face.part(0, 1),
-        [const Pose(y: 70).boosted(), const Pose(y: -5).boosted(), Pose.rest],
-        const [0, .75, 1],
-      );
       t.piece(50, 50, rise, () {
         if (face.x) {
+          if (sits == 3) {
+            t.fill(_surface(0, from, 14 + level * .5, 5), f);
+            return;
+          }
+          final flat = sits == 1 ? (tiltL + tiltR) / 2 : null;
           t.fill(
             poly([
-              Offset(0, tiltL),
-              Offset(100, tiltR),
+              Offset(0, flat ?? tiltL),
+              Offset(100, flat ?? tiltR),
               const Offset(100, 103),
               const Offset(0, 103),
             ]),
@@ -1150,38 +1720,55 @@ class _Jar extends TileStyle {
           );
           return;
         }
-        final y = (face.g ? -12 : 19) + level;
         t.piece(
           50,
           50,
-          Pose.at(face.part(0, 1), [const Pose(x: -25).boosted(), Pose.rest]),
-          () {
-            final wave = Path()
-              ..moveTo(from, y)
-              ..relativeQuadraticBezierTo(12.5, -crest, 25, 0);
-            // each hump the mirror of the one before (the mockup's `t`)
-            for (var n = 1; n < 10; n++) {
-              wave.relativeQuadraticBezierTo(
-                12.5,
-                n.isOdd ? crest : -crest,
-                25,
-                0,
-              );
-            }
-            wave
-              ..lineTo(from + 250, 120)
-              ..lineTo(from, 120)
-              ..close();
-            t.fill(wave, f);
-          },
+          Pose.at(face.part(0, 1), [
+            Pose(x: spoutLeft ? -25 : 25).boosted(),
+            Pose.rest,
+          ]),
+          () => t.fill(_surface(sits, from, y, crest), f),
         );
       });
+      // the stream that poured it, gone once the jar has what it takes
+      if (fill == 1 && !face.x && face.after < 1) {
+        final a = face.part(0, .25), b = face.part(.6, .4);
+        if (a > 0 && b < 1) {
+          final x = spoutLeft ? 26.0 : 74.0;
+          t.line(
+            _seg(x, -2 + 100 * b, x + (spoutLeft ? 4 : -4), 100 * a),
+            f,
+            9,
+          );
+        }
+      }
+      if (face.y && face.after < 1 && fill == 3) {
+        // bubbles come up as it fills
+        for (var k = 0; k < 4; k++) {
+          final p = face.part(.1 + k * .08, .6);
+          if (p <= 0 || p >= 1) continue;
+          t.ring(24 + k * 17.0 + h(4), 96 - 70 * p, 3 + k % 2, lit(f, .5), 1.6);
+        }
+      }
     });
-    if (face.g) {
-      const bubbles = [(21.0, 24.0, 4.5), (29.0, 13.0, 2.5), (81.0, 80.0, 3.5)];
-      for (var k = 0; k < 3; k++) {
-        final (x0, y0, r0) = bubbles[k];
-        final x = x0 + h(3.5), y = y0 + h(3.5), r = r0 + h(.9);
+    if (!face.x) {
+      // where the bubbles stayed
+      final sets = face.g
+          ? const [
+              [(21.0, 24.0, 4.5), (29.0, 13.0, 2.5), (81.0, 80.0, 3.5)],
+              [(80.0, 23.0, 4.8), (74.0, 34.0, 2.4), (20.0, 77.0, 3.0)],
+              [(19.0, 66.0, 3.0), (23.0, 79.0, 4.4), (16.0, 53.0, 2.0)],
+              [(83.0, 58.0, 3.2), (78.0, 72.0, 4.6), (18.0, 30.0, 3.0)],
+            ]
+          : const [
+              <(double, double, double)>[],
+              [(22.0, 76.0, 3.4), (28.0, 85.0, 2.2)],
+              [(80.0, 72.0, 4.0)],
+              [(79.0, 84.0, 2.6), (84.0, 74.0, 2.0), (18.0, 45.0, 2.4)],
+            ];
+      final set = sets[face.pick(4, 4)];
+      for (final (k, (x0, y0, r0)) in set.indexed) {
+        final x = x0 + h(2.5), y = y0 + h(2.5), r = r0 + h(.7);
         t.piece(
           x,
           y,
@@ -1190,15 +1777,31 @@ class _Jar extends TileStyle {
         );
       }
     }
-    t.line(_seg(24 + h(4), 6, 76 + h(4), 6), _detail(face), 1.8, opacity: .75);
-    t.line(
-      _seg(22 + h(4), 11, 78 + h(4), 11),
-      _detail(face),
-      1.8,
-      opacity: .75,
-    );
+    // the neck: bands, one thick ring, or string wound and tied
+    final neck = face.pick(3, 5);
+    final c = _detail(face);
+    final a = h(4), b = h(4);
+    switch (neck) {
+      case 0:
+        t.line(_seg(24 + a, 6, 76 + a, 6), c, 1.8, opacity: .75);
+        t.line(_seg(22 + b, 11, 78 + b, 11), c, 1.8, opacity: .75);
+      case 1:
+        t.line(_seg(23 + a, 8, 77 + a, 8), c, 5, opacity: .7);
+      default:
+        for (var k = 0; k < 8; k++) {
+          final x = 26.0 + k * 6.5 + a / 2;
+          t.line(_seg(x, 11.5, x + 5, 5), c, 2, opacity: .8);
+        }
+    }
     final shine = lit(f, face.x && face.palette.dark ? .12 : .6);
     final glint = face.x ? .47 : .85;
+    final other = face.pick(2, 6) == 1;
+    t.canvas.save();
+    if (other) {
+      t.canvas
+        ..translate(100, 0)
+        ..scale(-1, 1);
+    }
     t.line(
       Path()
         ..moveTo(11, 68 + h(8))
@@ -1217,6 +1820,7 @@ class _Jar extends TileStyle {
       opacity: glint,
       shine: true,
     );
+    t.canvas.restore();
     t.line(
       _bend(20 + h(4), 90, 50, 95 + h(1.5), 80 + h(4), 90),
       shade(f, .3),
@@ -1230,8 +1834,26 @@ class _Jar extends TileStyle {
     final p = t.face.palette;
     final h = _hand(t.face);
     _card(t, 3, 26);
-    t.line(_seg(24 + h(4), 9, 76 + h(4), 9), t.face.ink, 2);
-    t.line(_seg(27 + h(4), 15, 73 + h(4), 15), t.face.ink, 2);
+    final ink = t.face.ink;
+    final a = h(4), b = h(4);
+    switch (t.face.pick(3, 5)) {
+      case 0:
+        t.line(_seg(24 + a, 9, 76 + a, 9), ink, 2);
+        t.line(_seg(27 + b, 15, 73 + b, 15), ink, 2);
+      case 1:
+        t.line(_seg(24 + a, 11, 76 + a, 11), ink, 4.5);
+      default:
+        for (var k = 0; k < 8; k++) {
+          final x = 26.0 + k * 6.5 + a / 2;
+          t.line(_seg(x, 14, x + 5, 8), ink, 1.8);
+        }
+    }
+    t.canvas.save();
+    if (t.face.pick(2, 6) == 1) {
+      t.canvas
+        ..translate(100, 0)
+        ..scale(-1, 1);
+    }
     t.line(
       Path()
         ..moveTo(11, 66 + h(9))
@@ -1241,6 +1863,7 @@ class _Jar extends TileStyle {
       3.5,
       shine: true,
     );
+    t.canvas.restore();
   }
 
   @override
@@ -1272,62 +1895,199 @@ class _Contour extends TileStyle {
       }(),
   ]);
 
+  /// A line across the whole sheet at height [y], rolling by [by].
+  static Path _across(double y, double by, double phase) {
+    final path = Path();
+    for (var k = 0; k <= 24; k++) {
+      final x = -4 + k * 4.5;
+      final at =
+          y + by * sin(x / 17 + phase) + by * .4 * sin(x / 7 + phase * 2);
+      k == 0 ? path.moveTo(x, at) : path.lineTo(x, at);
+    }
+    return path;
+  }
+
+  /// [path] turned a quarter [n] times about the middle.
+  static Path _quarter(Path path, num n) => n == 0
+      ? path
+      : path.transform(Pose(r: n * 90).matrix(const Offset(50, 50)).storage);
+
   @override
   void paint(TileCanvas t) {
     final face = t.face, f = face.f;
     final c = face.x ? mix(f, face.palette.faint, .65) : mix(f, face.i, .45);
     t.rect(0, 0, 100, 100, 16, f);
-    // every tile is another piece of the map: the same hills, seen elsewhere
+    // every tile is another piece of the map
     final h = _hand(face);
     final turn = h(pi);
     final near = Offset(50 + h(3), 50 + h(3));
-    final far = Offset(104 + h(8), 104 + h(8));
-    final knoll = Offset(-4 + h(5), -4 + h(5));
-    // the lines in order, each with its middle
-    final lines = <(Offset, Path)>[
-      if (face.g)
-        for (final (n, r) in const [40.0, 48.0, 57.0, 66.0].indexed)
-          (near, _ring(near.dx, near.dy, r + h(1.5), 1 + n * .25 + turn)),
-      if (face.y) ...[
-        for (final (n, r) in const [30.0, 42.0, 54.0, 66.0, 78.0].indexed)
-          (far, _ring(far.dx, far.dy, r + h(2.5), 2 + n * .3 + turn)),
-        (knoll, _ring(knoll.dx, knoll.dy, 22 + h(3), 4 + turn)),
-      ],
-      if (face.x)
-        (
-          const Offset(50, 50),
-          Path()
+    final land = face.pick(4);
+    final side = face.pick(4, 1);
+    // the lines in order, each with its middle, and the heavier ones
+    final lines = <(Offset, Path, double)>[];
+    void add(Offset at, Path path, [double w = 2.2]) =>
+        lines.add((at, path, w));
+    void across(double y, double by, [double slant = 0, double w = 2.2]) {
+      var path = _across(y, by, turn);
+      path = path.transform(
+        Pose(r: slant + side * 90).matrix(const Offset(50, 50)).storage,
+      );
+      add(const Offset(50, 50), path, w);
+    }
+
+    Offset corner(double x, double y, [num more = 0]) {
+      var p = Offset(x, y);
+      for (var k = 0; k < (side + more) % 4; k++) {
+        p = Offset(100 - p.dy, p.dx);
+      }
+      return p;
+    }
+
+    void hill(Offset at, double r, double s) =>
+        add(at, _ring(at.dx, at.dy, r + h(1.5), s + turn));
+    if (face.g) {
+      switch (land) {
+        case 0:
+          // the one summit
+          for (final (n, r) in const [40.0, 48.0, 57.0, 66.0].indexed) {
+            hill(near, r, 1 + n * .25);
+          }
+        case 1:
+          // two hills and the saddle between
+          for (var n = 0; n < 5; n++) {
+            hill(corner(-4, -4), 20 + n * 9.0, 1 + n * .2);
+          }
+          for (var n = 0; n < 5; n++) {
+            hill(corner(104, 104), 20 + n * 9.0, 3 + n * .2);
+          }
+        case 2:
+          // a ridge
+          for (final (n, y) in const [
+            2.0,
+            10.0,
+            19.0,
+            81.0,
+            90.0,
+            98.0,
+          ].indexed) {
+            across(y, 3.5, 0, n == 2 || n == 3 ? 3.4 : 1.8);
+          }
+          for (final (n, y) in const [6.0, 15.0, 85.0, 94.0].indexed) {
+            across(y, 4, 90, n.isOdd ? 2.6 : 1.6);
+          }
+        default:
+          // a summit at one corner, its slopes all across the sheet
+          for (var n = 0; n < 9; n++) {
+            hill(corner(8, 8), 10 + n * 14.0, 2 + n * .3);
+          }
+      }
+    }
+    if (face.y) {
+      switch (land) {
+        case 0:
+          for (final (n, r) in const [30.0, 42.0, 54.0, 66.0, 78.0].indexed) {
+            hill(corner(104 + h(4), 104 + h(4)), r, 2 + n * .3);
+          }
+          hill(corner(-4, -4), 22, 4);
+        case 1:
+          for (final (n, y) in const [6.0, 16.0, 84.0, 94.0].indexed) {
+            across(y, 4.5, 0, n == 1 ? 3.2 : 2);
+          }
+        case 2:
+          for (var n = 0; n < 3; n++) {
+            hill(corner(2, 98), 14 + n * 10.0, 1 + n * .2);
+            hill(corner(98, 2), 14 + n * 10.0, 3 + n * .2);
+          }
+        default:
+          // a river across the corner, between its two banks
+          for (final y in const [12.0, 19.0]) {
+            across(y, 5, -32);
+          }
+          for (var n = 0; n < 3; n++) {
+            hill(corner(100, 100), 18 + n * 10.0, 2 + n * .3);
+          }
+      }
+    }
+    if (face.x) {
+      switch (land) {
+        case 0 || 1:
+          final p = Path()
             ..moveTo(-2, 14 + h(4))
             ..quadraticBezierTo(30, 6 + h(6), 52, 14 + h(4))
             ..quadraticBezierTo(74, 22 + h(6), 102, 10 + h(4))
             ..moveTo(-2, 89 + h(4))
             ..quadraticBezierTo(28, 82 + h(6), 55, 90 + h(4))
-            ..quadraticBezierTo(82, 98 + h(5), 102, 86 + h(4)),
-        ),
-    ];
+            ..quadraticBezierTo(82, 98 + h(5), 102, 86 + h(4));
+          add(const Offset(50, 50), _quarter(p, land));
+        case 2:
+          for (var n = 0; n < 2; n++) {
+            hill(corner(0, 0), 18 + n * 11.0, 1 + n * .3);
+          }
+          hill(corner(100, 100), 22, 3);
+        default:
+          for (final y in const [8.0, 17.0, 90.0]) {
+            across(y, 3, -20);
+          }
+      }
+    }
     final needle = h(.45);
+    // drawn on as a surveyor would, or swelling out of the paper
+    final inked = face.pick(2, 2) == 0;
+    final inward = face.pick(2, 3) == 0;
     t.clip(rrect(0, 0, 100, 100, 16), () {
       for (var i = 0; i < lines.length; i++) {
-        final (at, path) = lines[i];
+        final (at, path, w) = lines[i];
+        final k = inward ? lines.length - 1 - i : i;
+        if (inked) {
+          final p = face.after >= 1
+              ? 1.0
+              : Curves.easeInOut.transform(
+                  face.part(0, .8, i: k, n: lines.length, step: .05),
+                );
+          if (p > 0) t.line(path, c, w, drawn: p);
+          continue;
+        }
         t.piece(
           at.dx,
           at.dy,
-          Pose.at(face.part(0, .8, i: i, n: lines.length, step: .07), [
+          Pose.at(face.part(0, .8, i: k, n: lines.length, step: .06), [
             const Pose(s: .7, o: 0).boosted(),
             Pose.rest,
           ]),
-          () => t.line(path, c, 2.2),
+          () => t.line(path, c, w),
         );
       }
     });
     t.circle(50, 50, 32, f);
-    t.line(svg('M33 1V14M67 86V99M1 62H12M88 38H99'), lit(f, .35), 2.2);
-    t.line(svg('M35 1V14M69 86V99M1 64H12M88 40H99'), shade(f, .25), 1);
+    // the survey's ticks and its north
+    final grid = face.pick(2, 4) == 0;
+    t.line(
+      svg(
+        grid
+            ? 'M33 1V14M67 86V99M1 62H12M88 38H99'
+            : 'M67 1V14M33 86V99M1 38H12M88 62H99',
+      ),
+      lit(f, .35),
+      2.2,
+    );
+    t.line(
+      svg(
+        grid
+            ? 'M35 1V14M69 86V99M1 64H12M88 40H99'
+            : 'M69 1V14M35 86V99M1 40H12M88 64H99',
+      ),
+      shade(f, .25),
+      1,
+    );
+    final north = [
+      const Offset(89, 15),
+      const Offset(11, 15),
+      const Offset(89, 80),
+    ][face.pick(3, 5)];
     t.canvas.save();
-    t.canvas.translate(89, 15);
+    t.canvas.translate(north.dx, north.dy);
     t.canvas.rotate(needle);
-    t.canvas.translate(-89, -15);
-    t.fill(svg('M89 7l4 12l-4-3l-4 3z'), _detail(face, .7));
+    t.fill(svg('M0 -8l4 12l-4-3l-4 3z'), _detail(face, .7));
     t.canvas.restore();
   }
 
@@ -1336,20 +2096,24 @@ class _Contour extends TileStyle {
     _card(t, 1, 16);
     // the sheet's scraps of line, turned and mirrored as this tile has them
     final h = _hand(t.face);
-    final quarter = (h(2) + 2).floor();
-    final flip = h(1) < 0 ? -1.0 : 1.0;
+    final quarter = t.face.pick(4, 1);
+    final flip = t.face.pick(2, 2) == 0 ? -1.0 : 1.0;
     final slant = h(.07), r = 37 + h(1.5);
     t.canvas.save();
     t.canvas.translate(50, 50);
     t.canvas.rotate(quarter * pi / 2 + slant);
     t.canvas.scale(flip * .97, .97);
     t.canvas.translate(-50, -50);
-    _thread(
-      t,
-      'M35 4Q50 -1 68 6M94 30Q100 50 92 70M66 94Q48 100 30 93M6 68Q1 50 8 32'
-      'M2 20Q14 16 18 2M98 82Q86 84 82 98',
-      1.6,
-    );
+    _thread(t, switch (t.face.pick(4)) {
+      0 =>
+        'M35 4Q50 -1 68 6M94 30Q100 50 92 70M66 94Q48 100 30 93M6 68Q1 50 8 32'
+            'M2 20Q14 16 18 2M98 82Q86 84 82 98',
+      1 =>
+        'M2 26Q20 24 24 2M2 40Q34 36 38 2M98 74Q80 76 76 98M98 60Q66 64 62 98',
+      2 =>
+        'M3 9Q28 15 52 8T97 11M3 17Q28 23 52 16T97 19M3 90Q30 82 55 89T97 87',
+      _ => 'M2 22Q30 28 22 2M2 36Q46 46 36 2M76 98Q70 74 98 80',
+    }, 1.6);
     t.canvas.restore();
     t.ring(50, 50, r, t.face.ink, 1.6);
   }
@@ -1379,6 +2143,61 @@ class _Ticket extends TileStyle {
       ? const TileLetter(y: 45, size: 48)
       : TileLetter(y: f.marked ? 41 : 45, size: f.marked ? 46 : 48, markY: 68);
 
+  /// What the conductor's punch cuts, about ([x], [y]).
+  static Path _punch(int way, double x, double y, double r, double turn) {
+    switch (way) {
+      case 0:
+        // a star
+        final outer = ngon(x, y, r, 10, -pi / 2 + turn);
+        final inner = ngon(x, y, r * .45, 10, -pi / 2 + turn);
+        return poly([
+          for (var n = 0; n < 10; n++) n.isOdd ? inner[n] : outer[n],
+        ]);
+      case 1:
+        return poly(ngon(x, y, r, 4, turn));
+      case 2:
+        // a clover of four
+        final path = Path();
+        for (final p in ngon(x, y, r * .55, 4, pi / 4 + turn)) {
+          path.addOval(Rect.fromCircle(center: p, radius: r * .46));
+        }
+        return path;
+      case 3:
+        return poly(ngon(x, y, r * 1.1, 3, -pi / 2 + turn));
+      default:
+        return oval(x, y, r * .82);
+    }
+  }
+
+  /// The two marks at the head of the stub.
+  static void _head(TileCanvas t, int way, double dx, double dy, Color c) {
+    for (final (from, to) in const [(13.0, 29.0), (71.0, 87.0)]) {
+      switch (way) {
+        case 0:
+          t.line(_seg(from + dx, 13 + dy, to + dx, 13 + dy), c, 3);
+        case 1:
+          for (var k = 0; k < 3; k++) {
+            t.circle(from + 2 + k * 6.5 + dx, 13 + dy, 2.1, c);
+          }
+        case 2:
+          for (var k = 0; k < 6; k++) {
+            final x = from + 1 + k * 3 + dx;
+            t.line(_seg(x, 9 + dy, x, 17 + dy), c, k % 3 == 0 ? 2 : 1);
+          }
+        default:
+          t.line(_seg(from + dx, 11 + dy, to + dx, 11 + dy), c, 1.6);
+          t.line(_seg(from + dx, 16 + dy, to - 4 + dx, 16 + dy), c, 1.6);
+      }
+    }
+  }
+
+  static const _tears = [
+    [3.5, 5.0],
+    [.1, 5.5],
+    [8.0, 5.0],
+    [1.0, 4.0, 5.0, 4.0],
+  ];
+
   @override
   void paint(TileCanvas t) {
     final face = t.face, f = face.f, p = face.palette;
@@ -1387,57 +2206,94 @@ class _Ticket extends TileStyle {
     final h = _hand(face);
     final tear = 10.5 + h(2.5), holes = h(2.5);
     final dx = h(2), dy = h(1.4);
-    t.line(_seg(tear, 76, 91, 76), mix(f, face.i, .4), 2, dash: const [3.5, 5]);
-    // the punches come down one after another
+    t.line(
+      _seg(tear, 76, 91, 76),
+      mix(f, face.i, .4),
+      2,
+      dash: _tears[face.pick(4, 1)],
+    );
+    // the punches come down one after another, from one end or the middle
+    final turns = face.pick(3, 2);
     void punch(double x, double y, int i, int n, VoidCallback body) => t.piece(
       x,
       y,
       Pose.at(
-        face.part(0, .65, i: i, n: n, step: .12),
+        face.part(
+          0,
+          .65,
+          i: turns == 0 ? i : (turns == 1 ? n - 1 - i : [1, 0, 2][i % 3]),
+          n: n,
+          step: .12,
+        ),
         [const Pose(s: 2.2).boosted(), const Pose(s: .75).boosted(), Pose.rest],
         const [0, .65, 1],
         Curves.easeIn,
       ),
       body,
     );
+    // which punch this conductor carried
+    final die = face.pick(5, 3);
+    final apart = face.pick(3, 4);
     if (face.g) {
       for (var i = 0; i < 3; i++) {
-        final x = const [27.0, 50.0, 73.0][i] + h(2.2);
-        final y = 86.5 + h(1.8), turn = -pi / 2 + h(.35);
-        final outer = ngon(x, y, 8.5, 10, turn);
-        final inner = ngon(x, y, 8.5 * .45, 10, turn);
-        punch(
-          x,
-          y,
-          i,
-          3,
-          () => t.fill(
-            poly([for (var n = 0; n < 10; n++) n.isOdd ? inner[n] : outer[n]]),
-            p.bg,
-          ),
-        );
+        final x =
+            const [
+              [27.0, 50.0, 73.0],
+              [19.0, 36.0, 53.0],
+              [47.0, 64.0, 81.0],
+            ][apart][i] +
+            h(2.2);
+        final y = 86.5 + h(1.8), turn = h(.35);
+        punch(x, y, i, 3, () => t.fill(_punch(die, x, y, 8.5, turn), p.bg));
       }
     }
     if (face.y) {
-      final x = 50 + h(9), y = 86 + h(2), r = 6.5 + h(.6);
-      punch(x, y, 0, 1, () => t.circle(x, y, r, p.bg));
+      final x = const [50.0, 27.0, 73.0][apart] + h(6), y = 86 + h(2);
+      final r = 8.5 + h(.6), turn = h(.35);
+      punch(x, y, 0, 1, () => t.fill(_punch(die, x, y, r, turn), p.bg));
     }
     if (face.x) {
+      // cancelled: struck through, crossed or postmarked
       final strike = Path();
       final slide = h(4), rise = h(1.2);
+      final way = face.pick(3, 5);
       for (final x in const [24.0, 43.0, 62.0]) {
-        final a = x + slide + h(1.5);
-        strike
-          ..moveTo(a, 92 + rise)
-          ..lineTo(a + 14 + h(2), 82 + rise);
+        final a = x + slide + h(1.5), w = 14 + h(2);
+        switch (way) {
+          case 0:
+            strike
+              ..moveTo(a, 92 + rise)
+              ..lineTo(a + w, 82 + rise);
+          case 1:
+            strike
+              ..moveTo(a + 2, 92 + rise)
+              ..lineTo(a + w - 2, 82 + rise)
+              ..moveTo(a + 2, 82 + rise)
+              ..lineTo(a + w - 2, 92 + rise);
+          default:
+            strike
+              ..moveTo(a - 3, 87 + rise)
+              ..relativeQuadraticBezierTo(5, -7, 10, 0)
+              ..relativeQuadraticBezierTo(5, 7, 10, 0);
+        }
       }
       punch(53, 87, 0, 1, () => t.line(strike, mix(f, p.faint, .85), 3));
     }
-    final head = mix(f, face.i, .45);
-    t.line(_seg(13 + dx, 13 + dy, 29 + dx, 13 + dy), head, 3);
-    t.line(_seg(71 + dx, 13 + dy, 87 + dx, 13 + dy), head, 3);
+    _head(t, face.pick(4, 6), dx, dy, mix(f, face.i, .45));
+    final perf = face.pick(3, 7);
     for (var n = 0; n < 8; n++) {
-      t.circle(20 + n * 8.6 + holes, 4.5, 1.4, p.bg);
+      final x = 20 + n * 8.6 + holes;
+      switch (perf) {
+        case 0:
+          t.circle(x, 4.5, 1.4, p.bg);
+        case 1:
+          t.rect(x - 2.2, 3, 4.4, 2.6, 1, p.bg);
+        default:
+          t.fill(
+            poly([Offset(x - 3, 2), Offset(x + 3, 2), Offset(x, 7)]),
+            p.bg,
+          );
+      }
     }
     if (face.x) {
       for (final x in const [38.0, 41.0, 45.0, 48.0, 50.0, 54.0, 59.0, 62.0]) {
@@ -1452,9 +2308,8 @@ class _Ticket extends TileStyle {
     final tear = 10.5 + h(2.5), dx = h(2), dy = h(1.4);
     final ink = t.face.ink;
     t.sheet(svg(_stub));
-    t.line(_seg(tear, 76, 91, 76), ink, 2, dash: const [3.5, 5]);
-    t.line(_seg(13 + dx, 13 + dy, 29 + dx, 13 + dy), ink, 3);
-    t.line(_seg(71 + dx, 13 + dy, 87 + dx, 13 + dy), ink, 3);
+    t.line(_seg(tear, 76, 91, 76), ink, 2, dash: _tears[t.face.pick(4, 1)]);
+    _head(t, t.face.pick(4, 6), dx, dy, ink);
     // its own number
     for (var n = 0; n < 7; n++) {
       final x = 32.0 + n * 6 + h(.8);

@@ -74,6 +74,26 @@ class TileFace {
   /// Stable for this tile and colour: give it to [rnd] for what is random.
   final int seed;
 
+  /// The seed of the face of colour [mark] (null: unassigned) of the tile
+  /// whose own place is [place].
+  static int seedFor(int place, Mark? mark) =>
+      (place ^ _turn(mark)) & 0x3fffffff;
+
+  static int _turn(Mark? mark) => (mark?.index ?? 3) * 7919 + 1;
+
+  /// The tile's own place, the same whatever its colour (see [seedFor]).
+  int get place => seed ^ _turn(mark);
+
+  /// The way this tile was made: one of [n], the same for every colour of it,
+  /// so that an unassigned face shows what its coloured one will be. [choice]
+  /// tells one decision of a style from another.
+  int pick(int n, [int choice = 0]) {
+    final r = rnd((place ^ (choice * 0x2545f49)) * 48271 % 2147483646 + 1);
+    r();
+    r();
+    return min(n - 1, (r() * n).floor());
+  }
+
   /// How far the gesture after the colour has appeared is, 0 to 1; 1 at rest.
   double get after {
     onMove?.call();

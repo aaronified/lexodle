@@ -13,6 +13,10 @@ it to the version.
   drills fed are gone (quartet, relay race, lockdown, equations and geography learn, the learning
   streak, languages learnt and full lesson); lex they paid stays.
 
+- no two tiles of one colour are made quite alike
+  Every tile style but split flap and scratch card now differs visibly from tile to tile, in the
+  finished face and in the way it arrives: origami has four folds, lamps burn and jars fill in
+  their own ways, stars sparkle differently, and so on. Colours, letters and marks are as before.
 - custom modes: make your own, to play alone or in a versus
   Three slots under you. Each has a length, the word packs to guess and to find, how the word is
   drawn, and rules on top of one another: two words, four or a relay race, lockdown, liar, blind,
