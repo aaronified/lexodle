@@ -57,6 +57,7 @@ export function derive(account, ids, env) {
     FROM json_each(?2) d JOIN games g ON g.account = ?1
       AND g.id >= d.value ->> 'from' AND g.id < d.value ->> 'to'
     WHERE length(g.body ->> 'lang') = 2 AND length(g.body ->> 'mode') BETWEEN 1 AND 20
+      AND g.body ->> 'mode' <> 'afterDark'
       AND json_type(g.body, '$.guesses') = 'array'`;
   const list = JSON.stringify(days);
   return [
@@ -428,7 +429,9 @@ function daily({ lang, mode, day }, refuse) {
 const within = (v, low, high) =>
   v === null || (typeof v === 'number' && v >= low && v <= high);
 const isLang = (v) => typeof v === 'string' && /^[a-z]{2}$/.test(v);
-const isMode = (v) => typeof v === 'string' && /^[a-zA-Z]{1,20}$/.test(v);
+// (the mode with the words for adults is in no number that others see)
+const isMode = (v) =>
+  typeof v === 'string' && /^[a-zA-Z]{1,20}$/.test(v) && v !== 'afterDark';
 const isDay = (v) =>
   typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && shift(v, 0) === v;
 const shift = (day, days) =>

@@ -8,7 +8,7 @@ Cloudflare Worker with one D1 database, and has no dependencies.
 
 | Table | What is in it |
 | --- | --- |
-| `accounts` | a random ID, and Google's permanent ID for the player. No email, name or photo |
+| `accounts` | a random ID, Google's permanent ID for the player, and whether the words for adults are on (`adult`). No email, name, photo or age |
 | `sessions` | the devices signed in: the hash of each one's token, and the day it was last used |
 | `games` | each finished game with its guesses, under its ID (`gameKey` in `app/lib/merge.dart`) |
 | `progress` | dailies, achievements, lex and learning, as one JSON text that the app joins |
@@ -34,6 +34,9 @@ everything after the account. Answers are JSON; a refusal is `{"error": "<code>"
 | `GET /` | says that it is there |
 | `POST /v1/signin` `{idToken}` | checks Google's token, makes the account if there is none, and gives `{token, created}` |
 | `POST /v1/signout` | ends this device's session |
+| `GET /v1/adult` | whether the words for adults are on: `{adult}` |
+| `POST /v1/adult` `{accessToken}` | asks Google for the player's age group, and switches them on only for one that is 18 or over: `{adult}` |
+| `DELETE /v1/adult` | switches them off, and leaves the versus games of them not finished |
 | `DELETE /v1/account` | erases the account and everything kept for it, on every device |
 | `GET /v1/games?after=N` | up to 100 games written after number N: `{games, next, more}` |
 | `POST /v1/games` `{games: [{id, body}]}` | keeps up to 100 games. Sending one again changes nothing |
@@ -59,7 +62,7 @@ guesses that the server never looks inside.
 | `POST /v1/friends/accept` `{id}` | says yes to who asked |
 | `POST /v1/friends/block` `{id}` | ends it and hides the two from each other |
 | `DELETE /v1/friends` `{id}` | ends it, turns a request down, takes yours back, or unblocks |
-| `POST /v1/versus` `{lang, mode, puzzle, with: [ids], live}` | starts a versus, with those players or alone, for 7 days; or a `live` one, for two |
+| `POST /v1/versus` `{lang, mode, puzzle, with: [ids], live, adult}` | starts a versus, with those players or alone, for 7 days; or a `live` one, for two. `adult`: with the words for adults, as below |
 | `GET /v1/versus` | yours, the newest first: `{versus: [{id, lang, mode, puzzle, ends, over, players}]}` |
 | `GET /v1/versus?id=` | one, with the guesses; the puzzle only once you joined |
 | `POST /v1/versus/join` `{id}` | joins by the ID in its link, up to 10 players |
@@ -71,6 +74,19 @@ A player who does not show the name comes as `{}` to everyone but friends, and s
 whom one blocked the other. The search finds a hidden name by its ID only, and then gives just the ID.
 Players who blocked each other don't find one another. The scores of the others in a versus come once you finished it, or it is
 over. Hints show to friends only.
+
+### The words for adults
+
+`src/adult.js`. The app asks the player for one more permission of Google, their age group
+(`profile.agerange.read`), at the moment they switch the words on, and passes on the token it gets.
+The server asks Google's People API with it, checks that the answer is about the account signed in, and
+keeps 1 or 0 in `accounts.adult`. The token, the age group and everything else in the answer are
+dropped. An age that Google does not know, or does not give, is a no.
+
+A versus with these words (the mode `afterDark`, or `adult: true` in another mode) is for players who
+have them on. It cannot be started with one who has not, and the answer does not say who; nobody else can
+look at it, join it or send a result, with its link or without. The mode is in no leaderboard, playstyle
+or count.
 
 ### Friends and everyone, added up
 
@@ -113,10 +129,14 @@ over the WebSocket is at the top of that file. In short:
   not solved it, and the rows they made are kept as their game.
 
 - **401** `signed_out`: sign in again.
-- **403** `not_finished`: you have not finished that daily.
+- **403** `not_finished`: you have not finished that daily. `adults_only`: someone in it, or you, has
+  not switched on the words for adults. `age_not_shared`: Google was not allowed to tell the age group.
+  `other_account`: it was another Google account than the one signed in.
 - **409** `changed`: another device saved first. Fetch, join and try again. For friends and versus:
   `too_many`, `full`, `over`, `not_in_it` or `not_started`.
 - **413** `too_big`: over 1 MB, or a game over 100,000 characters.
+- **502** `google`: Google did not answer. **503** `age_not_set_up`: its People API is not switched on for
+  Lexodle's project.
 - **426** `update_needed`: the app is older than `MIN_VERSION` and must be updated before it can
   sync. It can still sign out and delete its account.
 
@@ -153,6 +173,9 @@ It is online at `https://lexodle.aaronified.workers.dev`. A new version goes up 
 the **Server** workflow, run from `main`. It tests, applies the migrations that are new and deploys. It
 needs two repository secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and
 `GOOGLE_CLIENT_ID` in `wrangler.jsonc`, which is not secret, and in `app/lib/google_account.dart`. Without it nobody can sign in.
+
+For the words for adults, the Google Cloud project of that ID also needs the **People API** switched on, and
+the scope `profile.agerange.read` under **Data access**.
 
 The app reads the server's address, and the oldest version that may sync, from `app/web/server.json` on
 the site. To move the server, change that file: the apps already installed follow it.
