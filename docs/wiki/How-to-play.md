@@ -140,6 +140,15 @@ and once a board is solved the keys are whole again, for the board that is left.
 how often their words may share a letter. The helper shows in classic and lockdown, so it is greyed out
 for duo, quartet, relay race, liar, blind, blitz and geography (equations and mastermind have none). The *shared letters* swiper appears only for duo, quartet and relay race.
 
+**After dark** is classic with answers that are lewd slang, in English, for players of 18 or over.
+Switch it on in the settings (**after dark**): you sign in, and Google has to confirm your age (see
+[Offline and privacy](Offline-and-privacy#after-dark)). When you play in English it is then one more
+mode in free play, the game modes and versus. It has no daily. Any real word is a guess, and only its
+own words are answers. 4 letters have fewer than 50 answers, so play is greyed there and says why;
+5 to 8 letters can be played. Its games are not kept in your history, statistics, achievements or
+collected words, and have no share link. In an after dark versus everyone needs it switched on. The
+Google Play version does not have it.
+
 **Liar** is one word with no limit on guesses, and in every row but the winning one exactly one tile
 shows a false colour. Which tile, and what it shows, comes from the hidden word and the guess, so the
 same guess always tells the same lie. A lie never gives itself away: no row is all green, and none is
@@ -210,7 +219,8 @@ the language, per language), **word keeper** (save 5, 25, 100, 500 words) and **
 note on 1, 10, 50, 200 saved words).
 
 The mode switch goes classic, duo, quartet, relay race, lockdown, liar, blind, equations,
-mastermind, blitz and (English only) geography, and round again.
+mastermind, blitz and (English only) geography, and round again. [After dark](#modes) follows them
+for who switched it on.
 
 **Equations**: the tiles are digits and signs, `0`-`9` and `+ − × ÷ =`, and a guess has to be a
 true equation with one `=`, a sum on the left and one whole number on the right, read with the usual

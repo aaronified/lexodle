@@ -73,6 +73,8 @@ What the server keeps for you:
 - a number that Google gives to your account, so that you are recognised on the next device;
 - the devices signed in, each as a code that means nothing elsewhere, and the day it was last used.
 
+If you switched [after dark](#after-dark) on, it also keeps that Google said you are 18 or over.
+
 It does not keep your email address, name or photo. Google's answer has the address in it, which the app
 shows you on the device so you know the account. Your settings and your saved words stay on the device.
 
@@ -84,7 +86,22 @@ phone, say). **Delete account** erases everything on the server at once, for all
 the games on the device you hold.
 
 On the web, Google's button is drawn by Google's own script, as Google asks. The page loads it only when
-it shows: at the first launch, and on the **you** tab, without being signed in.
+it shows: at the first launch, and on the **you** tab, without being signed in, and when you switch
+[after dark](#after-dark) on.
+
+## After dark
+
+[After dark](How-to-play#modes), the mode with lewd slang for players of 18 or over, is off until you
+switch it on in the settings, signed in. Lexodle then asks Google to let it see your account's age
+group (the scope `profile.agerange.read`), and nothing else. The app sends the token Google gives,
+good for about an hour, to Lexodle's server, which asks Google's People API once, checks that the
+answer is about the account signed in, and keeps **yes or no**: not the token, the age group or a
+birthday. An age Google does not know or give counts as no. The device keeps which account it is
+switched on for. Switching it off makes the server forget the yes and takes you out of the after
+dark versus games you have not finished. Its games are not kept in the history, statistics or
+achievements, synced or backed up; a versus of it is kept on the server like any versus, and shown
+only to players who switched it on. A word may be looked up on Wiktionary, as after any game. On the
+web, Google's script is also loaded when you switch it on. The Google Play build has none of this.
 
 ## What other players see
 
