@@ -63,7 +63,7 @@ void main() {
       for (final w in bank.guessable(5))
         if (RegExp(r'^[a-z]{5}$').hasMatch(w)) w,
     ];
-    engine = FirstGameEngine(words);
+    engine = FirstGameEngine(words, can: bank.canAnswer);
     await t.pumpWidget(
       MaterialApp(
         home: FirstGamePage(

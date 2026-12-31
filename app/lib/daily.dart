@@ -323,9 +323,10 @@ List<int> _totalsOf(String key, List<int> weights) =>
 /// (it is given the index and the day) is drawn again too. Days from
 /// [later].from are drawn with its weights instead.
 ///
-/// A pick for which [swap] says yes (a swear word, a name) is only swapped for
-/// another on its own day: the replay keeps it, so that no other day moves and a
-/// version of the app from before has the same dailies on all of them.
+/// A pick for which [swap] says yes (a swear word, a name, a word no dictionary
+/// has) is only swapped for another on its own day: the replay keeps it, so that
+/// no other day moves and a version of the app from before has the same dailies
+/// on all of them.
 int dailyCurveIndex(
   String key,
   String date,
@@ -381,10 +382,10 @@ int dailyCurveIndex(
   return p;
 }
 
-/// Whether the daily of [date] in the language [code] has another word in the
+/// Whether the daily of [date] in [bank]'s language has another word in the
 /// place of [word], on that day alone.
-bool _swapped(String code, String word, String date) =>
-    swearAnswer(code, word, date) || nameAnswer(code, word, date);
+bool _swapped(WordBank bank, String word, String date) =>
+    swearAnswer(bank.language.code, word, date) || !bank.canAnswer(word, date);
 
 /// The guesses the mastermind daily allows (free play mastermind is endless).
 const mastermindDailyTries = 6;
@@ -396,7 +397,7 @@ const mastermindDailyTries = 6;
 /// same replies, and a game left half played gives back what it said. The draw
 /// is the one of the mastermind's random pools: each word equally likely, so a
 /// reply is as likely as its pool is large. A word [out] says yes to (a swear
-/// word, a name) is drawn again.
+/// word, a name, a word no dictionary has) is drawn again.
 List<Mark> mastermindDailyReply(
   List<String> words,
   String guess,
@@ -443,7 +444,7 @@ List<Mark> mastermindDailyAnswer(
     code,
     date,
     guesses.length,
-    out: (w) => !playable.contains(w) || nameAnswer(code, w, date),
+    out: (w) => !playable.contains(w) || !bank.canAnswer(w, date),
   );
 }
 
@@ -543,7 +544,7 @@ class Daily {
               retiredAnswer(code, bank.dailyOn(ds).answers(dailyLength)[i], ds),
           swap: (i) => mode == GameMode.themed
               ? swearAnswer('places', all[i], d)
-              : _swapped(code, all[i], d),
+              : _swapped(bank, all[i], d),
         )],
         tries: mode == GameMode.lockdown ? lockdownTries : dailyTriesOf(mode),
       );
@@ -559,11 +560,12 @@ class Daily {
 /// sharing any letter with it), so the chain is the same for everyone, whatever
 /// they solve of it.
 class DailyBlitz {
-  DailyBlitz._(this.date, this._words, this._weights, this._totals, this._code);
+  DailyBlitz._(this.date, this._words, this._weights, this._totals, this._bank);
   final String date;
   final List<String> _words;
   final List<int> _weights, _totals;
-  final String _code;
+  final WordBank _bank;
+  String get _code => _bank.language.code;
 
   int get length => dailyLength;
   bool get chained => dailyBlitzChained(date);
@@ -588,12 +590,12 @@ class DailyBlitz {
       all,
       weights,
       _totalsOf(code, weights),
-      code,
+      bank,
     );
   }
 
   bool _out(String w) =>
-      retiredAnswer(_code, w, date) || _swapped(_code, w, date);
+      retiredAnswer(_code, w, date) || _swapped(_bank, w, date);
 
   /// The word after [before].
   String next(List<String> before) {
@@ -678,7 +680,7 @@ class DailyMulti {
     final mayShare = d.length == 10 && d.compareTo(dailyShareFrom) >= 0;
     bool keeps(List<String> chosen, String w, int k, int j, int t) {
       if (chosen.contains(w)) return false;
-      if (retiredAnswer(code, w, d) || _swapped(code, w, d)) return false;
+      if (retiredAnswer(code, w, d) || _swapped(bank, w, d)) return false;
       if (!mayShare) return chosen.every((o) => !sharesLetter(o, w));
       final shared =
           chosen.where((o) => sharesLetter(o, w)).length +
