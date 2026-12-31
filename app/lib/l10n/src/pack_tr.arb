@@ -1,0 +1,10 @@
+{
+  "packNormal": "normal kelimeler",
+  "packRomance": "romantizm",
+  "packLiving": "canlılar",
+  "packFood": "yemek",
+  "packAnatomy": "anatomi",
+  "packMath": "matematik",
+  "packMinerals": "mineraller ve elementler",
+  "packTooFew": "{n, plural, =0{bu uzunlukta yanıt yok} one{bu uzunlukta yalnızca {n} yanıt var} other{bu uzunlukta yalnızca {n} yanıt var}}. oyun için en az {least} gerekir."
+}

@@ -3,7 +3,8 @@
 `living.tsv`, `food.tsv`, `minerals.tsv`, `anatomy.tsv` and `math.tsv` are made by
 `tools/build_themes.py` from three sources, and then reviewed by hand (the words in
 `tools/themes/deny.txt` are left out). A line is a word, the subthemes it belongs to, and how
-often the word is used in English (the count of `assets/words/en.txt`).
+often the word is used in English (the count of `assets/words/en.txt`). `romance.tsv` is picked
+by hand (`tools/packs/romance.txt`).
 
 ## WordNet
 
