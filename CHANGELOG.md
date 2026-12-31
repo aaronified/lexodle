@@ -14,6 +14,15 @@ it to the version.
   (plurals, verb forms, compounds). Ordinary words with a second meaning stay. Dailies keep
   their words, except on a day that would have had one of these. Games you already played
   still open as they were. Synonyms under a word leave them out too.
+- choose whether to stay anonymous right where you sign in
+  "stay anonymous" is right below the sign-in button, and in the question on this device's
+  games. It is on until you turn it off, and a choice you made on another device stands
+  unless you change it here. With no name you are anonymous too; adding one is optional, and
+  the name is the one you give in the app, never Google's. It replaces "show my name on
+  leaderboards" in your name and avatar, where it keeps what you had set.
+- the leaderboard lets you go anonymous again
+  The choice is there when your name shows too. Either way you can close it; it says where to
+  find it later: in the you tab, under your name.
 
 ## 0.19.0
 

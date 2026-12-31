@@ -25,6 +25,7 @@ import 'share_text.dart';
 import 'sheet_language.dart';
 import 'playstyle.dart' show Playstyle;
 import 'stats.dart' show StyleNumbers;
+import 'stay_anonymous.dart';
 import 'stats_ui.dart' show GroupTable, TriesBars, showPlayerSheet;
 import 'tonal.dart' show tonesOf;
 import 'ui.dart';
@@ -218,11 +219,13 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     });
   }
 
-  Future<void> _showName(bool on) async {
-    final asked = await players.setNamed(on);
-    if (!mounted) return;
-    if (asked != Asked.done) showToast(context, askedText(asked));
-    if (_shown case final what?) await _load(what);
+  /// The choice was used here: it stays until the page or the player closes it.
+  var _choosing = false;
+
+  void _closeChoice() {
+    players.closeOnBoard();
+    setState(() => _choosing = false);
+    showToast(context, tr.playersChoiceWhere);
   }
 
   @override
@@ -268,19 +271,23 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                     ],
                   ),
                 ),
-                if (players.id.isNotEmpty && !players.named) ...[
+                if (players.id.isNotEmpty &&
+                    (_choosing || players.asksOnBoard)) ...[
                   const SizedBox(height: 12),
-                  GroupedList(
-                    rows: [
-                      GroupRow(
-                        key: const ValueKey('board-name'),
-                        leading: const TonalTile('eye-off'),
-                        title: Text(tr.playersNameHidden),
-                        subtitle: Text(tr.playersOthersSee),
-                        trailing: Switch(value: false, onChanged: _showName),
-                        chevron: false,
-                      ),
-                    ],
+                  TonalCard(
+                    key: const ValueKey('board-name'),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(
+                      children: [
+                        StayAnonymous(
+                          onTouch: () => _choosing = true,
+                          onSaved: () {
+                            if (_shown case final what?) unawaited(_load(what));
+                          },
+                        ),
+                        _choiceFoot(context),
+                      ],
+                    ),
                   ),
                 ],
                 if (board == null) ...[
@@ -326,6 +333,25 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
       ),
     );
   }
+
+  /// Where the choice is when the leaderboard no longer shows it.
+  Widget _choiceFoot(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(tr.playersChoiceWhere, style: _dim(context, captionSize)),
+        ),
+        const SizedBox(width: 8),
+        IconButton(
+          key: const ValueKey('board-name-close'),
+          tooltip: tr.homeDismiss,
+          onPressed: _closeChoice,
+          icon: const Icon(Icons.close, size: 20),
+        ),
+      ],
+    ),
+  );
 
   /// What everyone and the friends add up to, over the places.
   List<Widget> _together(

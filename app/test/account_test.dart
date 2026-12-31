@@ -8,7 +8,9 @@ import 'package:lexodle/account.dart';
 import 'package:lexodle/google_account.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/main.dart';
+import 'package:lexodle/main.dart' as app show players;
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/profile.dart';
 import 'package:lexodle/sync.dart';
 import 'package:lexodle/words.dart';
 import 'package:lexodle/you_page.dart';
@@ -41,6 +43,9 @@ void main() {
   // (another player each time, as the app remembers the last one)
   var players = 0;
   late String me;
+  var named = false;
+  String? name;
+  final said = <bool>[];
 
   setUpAll(() => Sync.clientFactory = server.client);
 
@@ -49,12 +54,23 @@ void main() {
     server
       ..accounts.clear()
       ..sessions.clear()
+      ..others.clear()
       ..tooOld = false;
+    // (the choice of whether the name shows, as the server keeps it)
+    named = false;
+    said.clear();
+    server.others['GET /v1/player'] = (_) => {'id': 'me000000', 'named': named};
+    server.others['PUT /v1/player'] = (b) {
+      said.add(named = b['named'] as bool);
+      name = b['name'] as String;
+      return {'id': 'me000000', ...b};
+    };
     GoogleAccount.current = google = FakeGoogle(me = 'player${++players}');
     GoogleAccount.webClientId = webClientId;
     await WordBank.languages();
     await appState.load();
     appState.forgetProgress();
+    appState.profile = Profile(name: 'zed');
     await appSync.start();
   });
 
@@ -117,7 +133,10 @@ void main() {
     tester,
   ) async {
     await show(tester);
-    expect(find.textContaining('friends and leaderboards show how you did'), findsOneWidget);
+    expect(
+      find.textContaining('friends and leaderboards show how you did'),
+      findsOneWidget,
+    );
     await tap(tester, button);
     expect(button, findsNothing);
     expect(tester.widget<Text>(status).data, 'synced · just now');
@@ -144,10 +163,97 @@ void main() {
     expect(status, findsOneWidget);
   });
 
+  final stay = key('stay-anonymous');
+  bool anonymous(WidgetTester tester, [Finder? f]) =>
+      tester.widget<SwitchListTile>(f ?? stay).value;
+
+  testWidgets('the choice to be anonymous lies under the button', (
+    tester,
+  ) async {
+    await show(tester);
+    expect(anonymous(tester), isTrue);
+    expect(
+      tester.getTopLeft(stay).dy,
+      greaterThan(tester.getBottomLeft(button).dy),
+    );
+    await tap(tester, stay);
+    expect(anonymous(tester), isFalse);
+    expect(server.accounts, isEmpty);
+    // it goes with signing in, and stays in the card
+    await tap(tester, button);
+    expect(named, isTrue);
+    expect(name, 'zed');
+    expect(anonymous(tester), isFalse);
+    await tap(tester, stay);
+    expect(named, isFalse);
+  });
+
+  testWidgets('with no name it says that one is optional, and takes one', (
+    tester,
+  ) async {
+    appState.profile = Profile();
+    await show(tester);
+    await tap(tester, button);
+    expect(anonymous(tester), isTrue);
+    expect(find.textContaining('adding a name is optional'), findsOneWidget);
+    await tap(tester, stay);
+    expect(anonymous(tester), isTrue);
+    await tester.enterText(key('stay-name'), 'ada');
+    await tester.pump();
+    expect(anonymous(tester), isFalse);
+    expect(named, isFalse);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect((named, name), (true, 'ada'));
+    // a name taken back is no name
+    await tester.enterText(key('stay-name'), '');
+    await tester.pumpAndSettle();
+    expect(anonymous(tester), isTrue);
+    expect(appState.profile.name, 'player');
+    await tap(tester, stay);
+    expect(key('stay-name'), findsNothing);
+  });
+
+  testWidgets('the question on the games asks it too', (tester) async {
+    play();
+    await show(tester);
+    await tap(tester, button);
+    final asked = find.descendant(of: find.byType(BottomSheet), matching: stay);
+    expect(anonymous(tester, asked), isTrue);
+    await tap(tester, asked);
+    expect(anonymous(tester, asked), isFalse);
+    // (nothing is kept until the games are added)
+    expect(said, isEmpty);
+    await tap(tester, key('account-add'));
+    expect(named, isTrue);
+    expect(anonymous(tester), isFalse);
+  });
+
+  testWidgets('and shows what the account had, which a yes keeps', (
+    tester,
+  ) async {
+    await show(tester);
+    await tap(tester, button);
+    await tap(tester, stay);
+    expect(named, isTrue);
+    await tester.runAsync(() => appSync.signOut(clear: true));
+    expect(app.players.named, isFalse);
+    play();
+    await tester.pumpAndSettle();
+    await tap(tester, button);
+    final asked = find.descendant(of: find.byType(BottomSheet), matching: stay);
+    expect(anonymous(tester, asked), isFalse);
+    await tap(tester, key('account-add'));
+    expect(named, isTrue);
+    expect(anonymous(tester), isFalse);
+  });
+
   testWidgets('and are left alone when they are not', (tester) async {
     play();
     await show(tester);
     await tap(tester, button);
+    // (the popup scrolls on a short screen, as this one is)
+    await tester.ensureVisible(key('account-not-mine'));
     await tap(tester, key('account-not-mine'));
     expect(button, findsOneWidget);
     expect(server.accounts, isEmpty);

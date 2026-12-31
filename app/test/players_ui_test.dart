@@ -14,6 +14,7 @@ import 'package:lexodle/live_socket.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/players_ui.dart';
+import 'package:lexodle/profile.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/sync.dart';
 import 'package:lexodle/ui_kit.dart' show StatsStrip;
@@ -266,7 +267,6 @@ void main() {
     expect(find.text('a player'), findsOneWidget);
     expect(find.text('3/6'), findsOneWidget);
     expect(find.text('✕'), findsOneWidget);
-    expect(find.text('your name is hidden'), findsNothing);
     await tester.tap(key('span-week'));
     await _settle(tester);
     expect(find.text('6 of 7'), findsOneWidget);
@@ -278,16 +278,60 @@ void main() {
   testWidgets("today's leaderboard waits for the daily to be finished", (
     tester,
   ) async {
+    appState.profile = Profile(name: 'zed');
     answer('GET /v1/player', (_) => {'id': 'me000000', 'named': false});
     answer('GET /v1/board', (_) => throw (403, 'not_finished'));
     await show(tester, Routes.leaderboard);
     expect(find.textContaining('finish today'), findsOneWidget);
-    // and the name can be turned on right there
-    await tester.tap(
-      find.descendant(of: key('board-name'), matching: find.byType(Switch)),
+    // and the name can be turned on right there, and off again
+    final choice = find.descendant(
+      of: key('board-name'),
+      matching: find.byType(Switch),
     );
+    expect(tester.widget<Switch>(choice).value, isTrue);
+    await tester.tap(choice);
     await _settle(tester);
     expect(said['PUT /v1/player']!.last['named'], isTrue);
+    expect(
+      find.text('everyone sees your name, icon and playstyle'),
+      findsOneWidget,
+    );
+    await tester.tap(choice);
+    await _settle(tester);
+    expect(said['PUT /v1/player']!.last['named'], isFalse);
+    expect(tester.widget<Switch>(choice).value, isTrue);
+    await rest(tester);
+  });
+
+  testWidgets('the leaderboard lets go of the choice, and says where it is', (
+    tester,
+  ) async {
+    appState.profile = Profile(name: 'zed');
+    answer('GET /v1/board', (_) => throw (403, 'not_finished'));
+    await show(tester, Routes.leaderboard);
+    final where = find.text(
+      'you can change this any time in the you tab, under your name',
+    );
+    // (the name shows: it can be hidden again)
+    expect(
+      find.text('everyone sees your name, icon and playstyle'),
+      findsOneWidget,
+    );
+    expect(where, findsOneWidget);
+    await tester.tap(key('board-name-close'));
+    await _settle(tester);
+    expect(key('board-name'), findsNothing);
+    // (the toast, on the page and on the one under it)
+    expect(where, findsWidgets);
+    await rest(tester);
+    await show(tester, Routes.leaderboard, signedIn: false);
+    expect(key('board-name'), findsNothing);
+    // the other state has not been let go of
+    await tester.runAsync(() => players.setNamed(false));
+    await _settle(tester);
+    expect(key('board-name'), findsOneWidget);
+    await tester.tap(key('board-name-close'));
+    await _settle(tester);
     expect(key('board-name'), findsNothing);
     await rest(tester);
   });

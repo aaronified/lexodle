@@ -399,6 +399,13 @@ class Players extends ChangeNotifier {
   String _id = '';
   bool _named = false;
 
+  /// The choice made here that the server does not have yet: one made before
+  /// signing in goes with it.
+  bool? _chosen;
+
+  /// The states of the choice the leaderboard no longer shows it in.
+  final _closed = <String>{};
+
   /// The profile the server was last sent, to send it again when it changes.
   String _profile = '';
 
@@ -423,8 +430,20 @@ class Players extends ChangeNotifier {
   /// Your ID, or '' before the server gave it.
   String get id => _id;
 
-  /// Whether others see your name.
-  bool get named => _named;
+  /// Whether others may see your name.
+  bool get named => _chosen ?? _named;
+
+  /// Whether others see "a player": with no name there is nothing to show.
+  bool get anonymous => !named || !state.profile.hasName;
+
+  /// Whether the leaderboard shows the choice as it is now.
+  bool get asksOnBoard => !_closed.contains(anonymous ? 'anonymous' : 'named');
+
+  void closeOnBoard() {
+    _closed.add(anonymous ? 'anonymous' : 'named');
+    _save();
+    notifyListeners();
+  }
 
   /// How the daily of this identity (dailyGameKey) went for the others.
   Standing? standing(String key) => _standings[key];
@@ -442,6 +461,8 @@ class Players extends ChangeNotifier {
         _account = j['account'] as String?;
         _id = j['id'] as String? ?? '';
         _named = j['named'] == true;
+        _chosen = j['chosen'] as bool?;
+        _closed.addAll((j['closed'] as List? ?? const []).cast<String>());
         _profile = j['profile'] as String? ?? '';
         _sent.addAll((j['sent'] as List? ?? const []).cast<String>());
         (j['unsent'] as Map? ?? const {}).forEach(
@@ -465,6 +486,8 @@ class Players extends ChangeNotifier {
             'account': _account,
             'id': _id,
             'named': _named,
+            if (_chosen != null) 'chosen': _chosen,
+            'closed': _closed.toList(),
             'profile': _profile,
             'sent': _sent.toList(),
             'unsent': _unsent,
@@ -481,8 +504,9 @@ class Players extends ChangeNotifier {
     final account = sync.account;
     if (account == _shown) return;
     _shown = account;
-    // (signed out by the server: the same player may sign in again)
-    if (account != null && account != _account) {
+    // (signed out by the server: the same player may sign in again; but not
+    // when the account was deleted, or the device handed on)
+    if (account != null ? account != _account : !sync.joined) {
       _account = account;
       _id = '';
       _named = false;
@@ -507,6 +531,12 @@ class Players extends ChangeNotifier {
   /// Sends what waits, and looks at who and what waits for the player.
   Future<void> catchUp() async {
     await sendResults();
+    if (!signedIn) return;
+    if (_chosen != null) {
+      await _try('the name', _introduce);
+    } else if (_id.isEmpty) {
+      await _try('the name', _learnChoice);
+    }
     if (!signedIn || !state.stepOpen('friends')) return;
     await _try('friends', _readFriends);
     await loadVersus();
@@ -539,25 +569,52 @@ class Players extends ChangeNotifier {
   /// are. Only what shares something with others calls this, so a player who
   /// only syncs gives no name.
   Future<void> _introduce() async {
+    // (the choice made on another device stands, unless one was made here)
+    if (_id.isEmpty && _chosen == null) await _learnChoice();
     final p = state.profile;
+    final on = named;
     final body = {
-      // (the name nobody changed is no name)
-      'name': p.name == 'player' ? '' : p.name,
+      'name': p.hasName ? p.name : '',
       'icon': p.icon,
       'colour': p.bg,
-      'named': _named,
+      'named': on,
     };
     final text = jsonEncode(body);
-    if (text == _profile && _id.isNotEmpty) return;
-    if (_id.isEmpty) {
-      // (the choice made on another device stands)
-      _named = (await sync.ask('GET', 'player'))['named'] == true;
-      body['named'] = _named;
+    if (text != _profile || _id.isEmpty) {
+      final a = await sync.ask('PUT', 'player', body: body);
+      _id = a['id'] as String;
+      _profile = text;
     }
-    final a = await sync.ask('PUT', 'player', body: body);
-    _id = a['id'] as String;
-    _profile = jsonEncode(body);
+    _named = on;
+    if (_chosen == on) _chosen = null;
     _save();
+  }
+
+  /// Gets the choice the account has, and gives nothing.
+  Future<void> _learnChoice() async {
+    final account = _shown;
+    final on = (await sync.ask('GET', 'player'))['named'] == true;
+    if (account == _shown) _named = on;
+  }
+
+  /// The choice to show while the player is asked whose the games here are:
+  /// theirs, or that of the account picked; null when it is not known.
+  Future<bool?> pickedNamed() async {
+    if (_chosen case final on?) return on;
+    if (sync.pickedNew) return false;
+    try {
+      return (await sync.askPicked('GET', 'player'))['named'] == true;
+    } catch (e) {
+      appLog.w('players', 'the choice is not known: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  /// Keeps the choice until an account is signed in to.
+  void choose(bool on) {
+    _chosen = on;
+    _save();
+    notifyListeners();
   }
 
   /// Gets the ID and whether the name shows.
@@ -569,15 +626,21 @@ class Players extends ChangeNotifier {
   }
 
   Future<Asked> setNamed(bool on) async {
-    final was = _named;
+    if (!signedIn) {
+      choose(on);
+      return Asked.done;
+    }
+    final (was, chosen) = (_named, _chosen);
     // (an ID first: it comes with what another device chose)
     final ready = _id.isNotEmpty ? Asked.done : await loadMe();
     if (ready != Asked.done) return ready;
     _named = on;
+    _chosen = null;
     notifyListeners();
     final asked = await _try('the name', _introduce);
     if (asked != Asked.done) {
       _named = was;
+      _chosen = chosen;
       notifyListeners();
     }
     return asked;

@@ -91,9 +91,11 @@ Leaderboards, friends and versus work only when you are signed in. For them the 
 profile's name, icon and colour, a player ID of eight letters and digits that it gives you, how each daily
 went, your friends and whom you blocked, and your versus games.
 
-- **Leaderboards** count every signed-in player, but show a name, icon and colour only for those who turn on
-  **show my name on leaderboards** (in the profile card's sheet, or on the leaderboard). Everyone else is
-  "a player".
+- **Leaderboards** count every signed-in player, but show a name, icon and colour only for those who turn off
+  **stay anonymous**. It is on until you turn it off, right below the sign-in button, and is asked again when
+  the games on the device are added. Afterwards it is on the **you** tab under your name, in the profile
+  card's sheet and on the leaderboard, both ways. Everyone else is "a player", and so is everyone who gave
+  no name: a name is optional, and never taken from Google.
 - **Your playstyle** opens with a tap on your line of a leaderboard: the style, the average skill, luck and
   risk it comes from, your habits and the number of games. It opens for "a player" too, with no name, icon,
   ID or button. Friends also have it on your page.
@@ -109,7 +111,7 @@ went, your friends and whom you blocked, and your versus games.
 - **The end of a daily** shows the numbers of everyone who finished it, with no names.
 - **Versus**: the players in it see how you did and your guesses once they finish theirs. In a live versus
   the other one also sees the colours of each row as you make it and how many letters you have typed,
-  never the letters. Your name shows only if you turned it on or they are a friend.
+  never the letters. Your name shows only if you turned off **stay anonymous** or they are a friend.
 - **Search** finds a name only of a player who shows it. Your ID finds you, but not your name.
 
 The profile photo never leaves the phone, and nothing of your Google account is shown to anyone.

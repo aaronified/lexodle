@@ -264,6 +264,91 @@ void main() {
     expect(players.named, isTrue);
   });
 
+  test('a choice made before signing in goes with it', () async {
+    expect(players.anonymous, isTrue);
+    expect(await players.setNamed(true), Asked.done);
+    expect(players.anonymous, isFalse);
+    expect(said, isEmpty);
+    // (kept when the app is closed before)
+    final again = Players(sync, state);
+    await again.start();
+    expect(again.named, isTrue);
+    again.dispose();
+    await signIn();
+    expect(said['PUT /v1/player']!.single['named'], isTrue);
+    expect(players.named, isTrue);
+    // sent once: from then on it is the account's
+    await players.catchUp();
+    expect(said['PUT /v1/player'], hasLength(1));
+  });
+
+  test('so does one to stay anonymous, over what the account had', () async {
+    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': true});
+    await players.setNamed(true);
+    await players.setNamed(false);
+    await signIn();
+    expect(said['PUT /v1/player']!.single['named'], isFalse);
+    expect(players.named, isFalse);
+  });
+
+  test('with none made here the account keeps its own', () async {
+    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': true});
+    await signIn();
+    expect(players.named, isTrue);
+    // (a player who only syncs gives no name)
+    expect(said['PUT /v1/player'], isNull);
+    expect(players.id, isEmpty);
+  });
+
+  test('a choice the connection lost is sent later', () async {
+    answer('PUT /v1/player', (_) => throw (500, 'down'));
+    await players.setNamed(true);
+    await signIn();
+    expect(players.named, isTrue);
+    answer('PUT /v1/player', (b) => {'id': 'me000000', ...b});
+    await players.catchUp();
+    expect(said['PUT /v1/player']!.last['named'], isTrue);
+  });
+
+  test('without a name a player is anonymous', () async {
+    await signIn();
+    await players.setNamed(true);
+    expect(players.anonymous, isFalse);
+    for (final name in ['player', '', '  ']) {
+      state.profile = Profile(name: name);
+      expect(players.anonymous, isTrue, reason: '"$name"');
+    }
+  });
+
+  test('the question on the games shows the choice of the account', () async {
+    play();
+    expect(await sync.signIn(idToken('me')), SignInResult.askGames);
+    // (one made just now has none)
+    expect(await players.pickedNamed(), isFalse);
+    expect(said['GET /v1/player'], isNull);
+    sync.addGames();
+    await settle();
+    await sync.signOut(clear: true);
+    play();
+    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': true});
+    expect(await sync.signIn(idToken('me')), SignInResult.askGames);
+    expect(await players.pickedNamed(), isTrue);
+    answer('GET /v1/player', (_) => throw (500, 'down'));
+    expect(await players.pickedNamed(), isNull);
+    players.choose(false);
+    expect(await players.pickedNamed(), isFalse);
+  });
+
+  test('an account deleted leaves nothing to the next', () async {
+    await signIn();
+    await players.setNamed(true);
+    expect(await sync.deleteAccount(), isTrue);
+    expect(players.named, isFalse);
+    expect(players.id, isEmpty);
+    await signIn();
+    expect(players.named, isFalse);
+  });
+
   test('nothing of one account is shown to another', () async {
     answer(
       'GET /v1/versus',
