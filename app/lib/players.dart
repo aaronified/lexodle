@@ -535,7 +535,7 @@ class Players extends ChangeNotifier {
     if (_chosen != null) {
       await _try('the name', _introduce);
     } else if (_id.isEmpty) {
-      await _try('the name', _learnChoice);
+      await _try('the name', _learnProfile);
     }
     if (!signedIn || !state.stepOpen('friends')) return;
     await _try('friends', _readFriends);
@@ -569,8 +569,7 @@ class Players extends ChangeNotifier {
   /// are. Only what shares something with others calls this, so a player who
   /// only syncs gives no name.
   Future<void> _introduce() async {
-    // (the choice made on another device stands, unless one was made here)
-    if (_id.isEmpty && _chosen == null) await _learnChoice();
+    if (_id.isEmpty) await _learnProfile();
     final p = state.profile;
     final on = named;
     final body = {
@@ -590,11 +589,21 @@ class Players extends ChangeNotifier {
     _save();
   }
 
-  /// Gets the choice the account has, and gives nothing.
-  Future<void> _learnChoice() async {
+  /// Gets what the account has, and gives nothing. The choice made on another
+  /// device stands, unless one was made here; so do the name and the icon given
+  /// there, on a device that has no name yet.
+  Future<void> _learnProfile() async {
     final account = _shown;
-    final on = (await sync.ask('GET', 'player'))['named'] == true;
-    if (account == _shown) _named = on;
+    final a = await sync.ask('GET', 'player');
+    if (account != _shown) return;
+    _named = a['named'] == true;
+    final there = Profile.fromJson({
+      'name': a['name'],
+      'icon': a['icon'],
+      'bg': a['colour'],
+      'photo': state.profile.photo,
+    });
+    if (there.hasName && !state.profile.hasName) state.setProfile(there);
   }
 
   /// The choice to show while the player is asked whose the games here are:

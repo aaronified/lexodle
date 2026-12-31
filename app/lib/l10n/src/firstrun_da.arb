@@ -153,5 +153,15 @@
   "firstrunSeenKeys": "en {colour, select, correct{prik for rigtig plads} present{prik for forkert plads} other{grå prik}}: {letter} er {colour, select, correct{på rigtig plads} present{på forkert plads} other{gråt}} på tasterne.",
   "firstrunSeenMine": "en {colour, select, correct{prik for rigtig plads} present{prik for forkert plads} other{grå prik}}: {letter} er markeret {colour, select, correct{på rigtig plads} present{på forkert plads} other{gråt}} et andet sted på dette bræt, i gæt {guess}.",
   "firstrunSeenElsewhere": "en {colour, select, correct{prik for rigtig plads} present{prik for forkert plads} other{grå prik}}: {letter} er {colour, select, correct{på rigtig plads} present{på forkert plads} other{gråt}} et andet sted på dette bræt, i gæt {guess}.",
-  "firstrunSeenAsMarked": "gråt, forkert plads eller rigtig plads: som markeret dér."
+  "firstrunSeenAsMarked": "gråt, forkert plads eller rigtig plads: som markeret dér.",
+  "firstrunKeepGames": "hav dine spil på alle dine enheder",
+  "firstrunPlayedBefore": "har du spillet før? log ind, så er dine spil, stimer og lex her også.",
+  "firstrunSkipSignIn": "spring over for nu",
+  "firstrunSignInLater": "du kan logge ind senere på fanen “dig”",
+  "firstrunSignedIn": "logget ind. dine spil gemmes fra nu af",
+  "firstrunGettingGames": "henter dine spil",
+  "firstrunStartNow": "start nu, de kommer efter",
+  "firstrunWelcomeBack": "velkommen tilbage",
+  "firstrunWelcomeBackName": "velkommen tilbage, {name}",
+  "firstrunCameAcross": "dine spil, stimer og lex er her. tema, andre indstillinger og gemte ord bliver på din anden enhed."
 }

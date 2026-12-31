@@ -1,5 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../app_log.dart';
+import '../google_account.dart';
 import '../ladder.dart' show openModes;
-import '../main.dart' show appState;
+import '../language_switch.dart';
+import '../main.dart' show appState, appSync;
 import '../modes.dart';
 
 /// Small facts the first run shares with the rest of the app.
@@ -10,6 +17,10 @@ class FirstRunSignals {
   /// choose-dailies sheet once, then clears it.
   static bool chooseDailiesPending = false;
 
+  /// Set when the games of someone who plays elsewhere arrived after they
+  /// signed in at the first launch: Today says so until it is closed.
+  static final welcomeBack = ValueNotifier(false);
+
   /// Takes the flag: true once, then false.
   static bool takeChooseDailies() {
     final was = chooseDailiesPending;
@@ -17,6 +28,31 @@ class FirstRunSignals {
     return was;
   }
 }
+
+/// Whether the first launch opens with signing in: it can be done here, and the
+/// player neither did it nor went on without.
+bool signInDue() =>
+    GoogleAccount.offered && appSync.account == null && !appState.signInSkipped;
+
+/// Someone who has an account signed in at the first launch: once its games are
+/// here the app opens, with no lessons, in the language they played last.
+void awaitGames() => appSync.onJoined = (games) {
+  appSync.onJoined = null;
+  // (once the joining is through)
+  scheduleMicrotask(() async {
+    try {
+      final all = appState.history.games;
+      if (all.length == games) {
+        final last = all.reduce((a, b) => a.at >= b.at ? a : b);
+        await switchLanguage(last.lang);
+      }
+    } catch (e) {
+      appLog.w('first-run', 'language not set ${e.runtimeType}');
+    }
+    FirstRunSignals.welcomeBack.value = true;
+    appState.setFirstRunStage(2);
+  });
+};
 
 /// Whether choosing dailies means anything yet: at least two modes are open.
 bool twoModesOpen() {

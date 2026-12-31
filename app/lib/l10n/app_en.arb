@@ -1921,6 +1921,23 @@
     }
   },
   "firstrunSeenAsMarked": "grey, wrong place or right place: as marked there.",
+  "firstrunKeepGames": "keep your games on every device",
+  "firstrunPlayedBefore": "played before? sign in and your games, streaks and lex are here too.",
+  "firstrunSkipSignIn": "skip for now",
+  "firstrunSignInLater": "you can sign in later in the “you” tab",
+  "firstrunSignedIn": "signed in. your games are kept from now on",
+  "firstrunGettingGames": "getting your games",
+  "firstrunStartNow": "start now, they’ll follow",
+  "firstrunWelcomeBack": "welcome back",
+  "firstrunWelcomeBackName": "welcome back, {name}",
+  "@firstrunWelcomeBackName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firstrunCameAcross": "your games, streaks and lex are here. theme, other settings and saved words stay on your other device.",
   "gameNoLettersToLock": "no letters in place to lock",
   "gameLockedLetters": "locked the letters in place",
   "gameFillBlanks": "fill the blanks",

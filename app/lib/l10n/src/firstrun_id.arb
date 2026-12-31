@@ -153,5 +153,15 @@
   "firstrunSeenKeys": "titik {colour, select, correct{posisi benar} present{salah posisi} other{abu-abu}}: {letter} {colour, select, correct{ada di posisi benar} present{salah posisi} other{abu-abu}} di tombol.",
   "firstrunSeenMine": "titik {colour, select, correct{posisi benar} present{salah posisi} other{abu-abu}}: {letter} ditandai {colour, select, correct{di posisi benar} present{salah posisi} other{abu-abu}} di tempat lain pada papan ini, di tebakan {guess}.",
   "firstrunSeenElsewhere": "titik {colour, select, correct{posisi benar} present{salah posisi} other{abu-abu}}: {letter} {colour, select, correct{ada di posisi benar} present{salah posisi} other{abu-abu}} di tempat lain pada papan ini, di tebakan {guess}.",
-  "firstrunSeenAsMarked": "abu-abu, salah posisi, atau posisi benar: seperti tanda di sana."
+  "firstrunSeenAsMarked": "abu-abu, salah posisi, atau posisi benar: seperti tanda di sana.",
+  "firstrunKeepGames": "simpan game-mu di semua perangkat",
+  "firstrunPlayedBefore": "pernah main? masuk, lalu game, runtunan, dan lex-mu juga ada di sini.",
+  "firstrunSkipSignIn": "lewati dulu",
+  "firstrunSignInLater": "kamu bisa masuk nanti di tab “kamu”",
+  "firstrunSignedIn": "sudah masuk. game-mu disimpan mulai sekarang",
+  "firstrunGettingGames": "mengambil game-mu",
+  "firstrunStartNow": "mulai sekarang, sisanya menyusul",
+  "firstrunWelcomeBack": "selamat datang kembali",
+  "firstrunWelcomeBackName": "selamat datang kembali, {name}",
+  "firstrunCameAcross": "game, runtunan, dan lex-mu ada di sini. tema, pengaturan lain, dan kata tersimpan tetap di perangkatmu yang lain."
 }

@@ -153,5 +153,15 @@
   "firstrunSeenKeys": "{colour, select, correct{точка «на месте»} present{точка «не там»} other{серая точка}}: {letter} {colour, select, correct{на месте} present{не там} other{серая}} на клавиатуре.",
   "firstrunSeenMine": "{colour, select, correct{точка «на месте»} present{точка «не там»} other{серая точка}}: у {letter} есть отметка «{colour, select, correct{на месте} present{не там} other{серая}}» в другом ряду этого поля, в попытке {guess}.",
   "firstrunSeenElsewhere": "{colour, select, correct{точка «на месте»} present{точка «не там»} other{серая точка}}: {letter} {colour, select, correct{на месте} present{не там} other{серая}} в другом ряду этого поля, в попытке {guess}.",
-  "firstrunSeenAsMarked": "серая, не там или на месте: как отмечено там."
+  "firstrunSeenAsMarked": "серая, не там или на месте: как отмечено там.",
+  "firstrunKeepGames": "твои игры на каждом устройстве",
+  "firstrunPlayedBefore": "уже играешь? войди, и твои игры, серии и lex будут и здесь.",
+  "firstrunSkipSignIn": "пока пропустить",
+  "firstrunSignInLater": "войти можно позже на вкладке «ты»",
+  "firstrunSignedIn": "вход выполнен. теперь твои игры сохраняются",
+  "firstrunGettingGames": "загружаем твои игры",
+  "firstrunStartNow": "начать сейчас, игры придут позже",
+  "firstrunWelcomeBack": "с возвращением",
+  "firstrunWelcomeBackName": "с возвращением, {name}",
+  "firstrunCameAcross": "твои игры, серии и lex здесь. тема, другие настройки и сохранённые слова остаются на другом устройстве."
 }

@@ -7,6 +7,7 @@ import '../store.dart' show ThemeChoice;
 import '../ui.dart';
 import '../ui_kit.dart' show OneLine;
 import '../words.dart';
+import 'first_run_foot.dart';
 
 /// The first screen of the first run: the language, the theme (light, dark,
 /// black and system, as the settings have them), then start playing. A
@@ -148,6 +149,7 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
     final c = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -277,52 +279,33 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                         ],
                       ),
                     ),
-                    // the two ways on stay in sight whatever is open
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(
-                        pageMargin,
-                        12,
-                        pageMargin,
-                        4,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border(top: hairline(c)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          FilledButton(
-                            key: const ValueKey('start-playing'),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
-                            ),
-                            onPressed: widget.onStart,
-                            child: Text(
-                              tr.firstrunStartPlaying,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          TextButton(
-                            key: const ValueKey('i-know'),
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size.fromHeight(44),
-                            ),
-                            onPressed: widget.onSkip,
-                            child: Text(
-                              tr.firstrunIKnow,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 );
               },
             ),
           ),
         ),
+      ),
+      // the two ways on stay in sight whatever is open, and a toast lies over
+      // them
+      bottomNavigationBar: FirstRunFoot(
+        children: [
+          FilledButton(
+            key: const ValueKey('start-playing'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+            onPressed: widget.onStart,
+            child: Text(tr.firstrunStartPlaying, textAlign: TextAlign.center),
+          ),
+          const SizedBox(height: 4),
+          TextButton(
+            key: const ValueKey('i-know'),
+            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+            onPressed: widget.onSkip,
+            child: Text(tr.firstrunIKnow, textAlign: TextAlign.center),
+          ),
+        ],
       ),
     );
   }

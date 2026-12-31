@@ -4491,6 +4491,7 @@ class AppState extends ChangeNotifier {
 
   void _readFirstRun(SharedPreferences p) {
     try {
+      signInSkipped = p.getBool('signInSkipped') ?? false;
       final s = p.getInt('firstRunStage');
       firstRunStage = s != null && s >= 0 && s <= firstRunDoneStage
           ? s
@@ -4499,6 +4500,15 @@ class AppState extends ChangeNotifier {
       appLog.w('store', 'could not read the first run: ${e.runtimeType}');
       firstRunStage = firstRunDoneStage;
     }
+  }
+
+  /// The first run asked to sign in and the player went on without: it does not
+  /// ask again.
+  bool signInSkipped = false;
+
+  void markSignInSkipped() {
+    signInSkipped = true;
+    _saveSetting('signInSkipped', () => _prefs?.setBool('signInSkipped', true));
   }
 
   /// Set when the first run ends by "i know how lexodle works": Today then
