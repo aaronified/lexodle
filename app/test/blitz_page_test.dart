@@ -5,10 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/blitz.dart';
 import 'package:lexodle/blitz_page.dart';
+import 'package:lexodle/clock.dart';
 import 'package:lexodle/daily.dart';
+import 'package:lexodle/given_rows.dart';
+import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/puzzle.dart' show savedAnswerHash;
 import 'package:lexodle/ui.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,7 +24,9 @@ void main() {
   late WordBank bank;
   var now = Duration.zero;
 
-  Future<void> start(WidgetTester t) async {
+  Future<void> start(WidgetTester t, {String day = '2027-01-06'}) async {
+    dailyClock = () => DateTime.parse('${day}T06:00:00Z');
+    addTearDown(() => dailyClock = TrustedClock.now);
     SharedPreferences.setMockInitialValues({'seenHowTo': true});
     await appState.load();
     appState.daily.clear();
@@ -77,6 +83,8 @@ void main() {
   BlitzPills pills(WidgetTester t) => t.widget(find.byType(BlitzPills));
   String note(WidgetTester t) =>
       t.widget<Text>(find.byKey(const ValueKey('blitz-note'))).data!;
+  String caption(WidgetTester t) =>
+      t.widget<Caption>(find.byKey(const ValueKey('blitz-previous'))).text;
   Mark? mark(WidgetTester t, int r, int i) =>
       t.widget<MarkTile>(find.byKey(ValueKey('tile-$r-$i'))).mark;
 
@@ -94,7 +102,7 @@ void main() {
     expect(pills(t).timer.elapsedMs, 4000);
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     await t.pump();
-    expect(pills(t).limit.inSeconds, 115);
+    expect(pills(t).limit.inSeconds, 108);
     expect(pills(t).solved, 1);
     expect(find.text(words[0]), findsNothing);
     expect(note(t), contains(words[0]));
@@ -102,16 +110,35 @@ void main() {
     now += const Duration(milliseconds: 900);
     await t.pump(const Duration(milliseconds: 950));
     expect(pills(t).timer.elapsedMs, lessThan(4100));
-    expect(mark(t, 0, 0), isNull);
-    expect(
-      find.textContaining(words[0]),
-      findsWidgets,
-      reason: 'the word before',
-    );
+    // the word before opens the board, with its colours, and the keys have them
+    expect(find.byType(GivenRows), findsOneWidget);
+    expect([
+      for (var i = 0; i < 5; i++) mark(t, 0, i),
+    ], evaluate(words[1], words[0], plain: true));
+    expect(mark(t, 1, 0), isNull);
+    final keys = t.widget<LetterKeyboard>(find.byType(LetterKeyboard)).marks;
+    expect(keys[words[1][0]], isIn([Mark.correct, Mark.present]));
+    expect(caption(t), endsWith(words[1][0]));
+    // and cannot be guessed again
+    await play(t, words[0]);
+    expect(find.textContaining('already'), findsOneWidget);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
 
-    // six misses, and the word goes by with nothing for it
-    const misses = ['fuzzy', 'mummy', 'puppy', 'kudzu', 'vivid', 'jazzy'];
-    for (final w in misses.where((w) => w != words[1])) {
+    // five misses, and the word goes by with nothing for it
+    const misses = [
+      'fuzzy',
+      'mummy',
+      'puppy',
+      'kudzu',
+      'vivid',
+      'jazzy',
+      'civic',
+    ];
+    final wrong = misses.where((w) => w != words[1] && w != words[0]).take(5);
+    for (final w in wrong) {
+      expect(note(t), isNot(contains(words[1])));
       await play(t, w);
     }
     expect(appState.dailyFor('en', dailyDate(), GameMode.blitz)!.over, isFalse);
@@ -136,6 +163,48 @@ void main() {
     await t.pumpAndSettle(const Duration(seconds: 3));
     expect(find.byKey(const ValueKey('blitz-stats')), findsOneWidget);
     expect(appState.history.games.length, games);
+  });
+
+  testWidgets('a daily of before the chain is played as it was', (t) async {
+    await start(t, day: '2027-01-04');
+    final words = DailyBlitz.of(bank)!.words(2);
+    await openDaily(t);
+    await play(t, words[0]);
+    expect(pills(t).limit.inSeconds, 115);
+    await t.pump(const Duration(milliseconds: 950));
+    expect(find.byType(GivenRows), findsNothing);
+    expect(mark(t, 0, 0), isNull);
+    expect(caption(t), endsWith(words[0]));
+    await open(t, const SizedBox());
+  });
+
+  testWidgets('a free run left before the chain goes on as it was', (t) async {
+    await start(t);
+    const key = 'p|en|blitz|5|6';
+    appState.saveProgress(key, {
+      'ah': [savedAnswerHash('crane'), savedAnswerHash('clamp')],
+      'g': ['crane', 'moist'],
+      'in': <String, dynamic>{},
+      'sm': [1000, 2000],
+    }, ms: 2000);
+    Widget page() => BlitzPage(bank: bank, clock: () => now);
+    await open(t, page());
+    await t.tap(find.byKey(const ValueKey('blitz-paused')));
+    await t.pump();
+    expect(find.byType(GivenRows), findsNothing);
+    expect(caption(t), endsWith('crane'));
+    // the first word gave 25 seconds, the clue at the second 5
+    expect(pills(t).limit.inSeconds, 120);
+    expect(mark(t, 0, 0), Mark.present);
+    await play(t, 'clamp');
+    await open(t, const SizedBox());
+    expect(appState.progressFor(key)!['ch'], isNull);
+    // and a new one is a chain, still one when it is opened again
+    appState.clearProgress(key);
+    await open(t, page());
+    await play(t, 'moist');
+    await open(t, const SizedBox());
+    expect(appState.progressFor(key)!['ch'], isTrue);
   });
 
   testWidgets('the daily of an earlier day counts, and is not that daily', (

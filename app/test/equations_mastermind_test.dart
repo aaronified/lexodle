@@ -502,7 +502,7 @@ void main() {
       var left = List.of(bank.guessable(5));
       for (var n = 0; n < 40; n++) {
         final g = left.first;
-        final m = mastermindReply(left, g, rng);
+        final m = mastermindReply(left, g, rng, can: bank.canAnswer);
         left = filterEligible(left, g, m);
         await typeWord(tester, g);
         if (m.every((x) => x == Mark.correct)) break;
@@ -548,8 +548,8 @@ void main() {
           for (var n = 0; n < 40; n++) {
             final g = left.first;
             final m = largest
-                ? mastermindLargest(left, g)
-                : mastermindReply(left, g, rng);
+                ? mastermindLargest(left, g, can: bank.canAnswer)
+                : mastermindReply(left, g, rng, can: bank.canAnswer);
             left = filterEligible(left, g, m);
             await typeWord(tester, g);
             if (m.every((x) => x == Mark.correct)) break;

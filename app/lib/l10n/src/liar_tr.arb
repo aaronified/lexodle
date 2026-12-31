@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} yalan söyledi, aslında: {colour}",
   "liarSpokenAction": "{n}. harfi işaretle, {letter}",
   "liarHelpMark": "bir kareyi yalan olarak işaretlemek için dokun. öbür renk için yine dokun, işareti kaldırmak için bir kez daha.",
-  "liarHelpSame": "aynı tahmin hep aynı yalanı söyler.",
   "liarHelpKeys": "tuşlar renklerini yalnızca işaretlediğin satırlardan alır.",
   "liarCropLie": "işaretli: gri demişti",
   "liarLessonStart": "bir kelime yaz. satırındaki bir kare yalan söyleyecek.",

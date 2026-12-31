@@ -7,6 +7,7 @@ import 'package:lexodle/daily.dart';
 import 'package:lexodle/first_run/first_game_engine.dart';
 import 'package:lexodle/first_run/mode_lesson_page.dart';
 import 'package:lexodle/flip_reveal.dart';
+import 'package:lexodle/given_rows.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/keyboard.dart';
 import 'package:lexodle/liar.dart';
@@ -195,10 +196,21 @@ void main() {
       t,
     ) async {
       await teach(t, GameMode.blitz);
-      // two words, six guesses each at most
+      // two words: six guesses at the first, then five
       final words = lesson.engine.pool.take(40).iterator;
-      for (var i = 0; i < 12; i++) {
+      for (var i = 0; i < 11; i++) {
         words.moveNext();
+        // (the first word opens the board of the second, and is no guess of it)
+        final given = [
+          for (final tile in t.widgetList<MarkTile>(
+            find.descendant(
+              of: find.byType(GivenRows),
+              matching: find.byType(MarkTile),
+            ),
+          ))
+            tile.ch,
+        ].join();
+        if (words.current == given) words.moveNext();
         await play(t, words.current);
         if (find.byKey(const ValueKey('lesson-got-it')).evaluate().isNotEmpty) {
           break;

@@ -147,9 +147,8 @@ class _LiarPageState extends State<LiarPage>
   @override
   bool get canType => !_over;
 
-  /// A guess can be made again: it lies the same way.
   @override
-  Iterable<String> get spentWords => const [];
+  Iterable<String> get spentWords => [for (final r in _rows) r.guess];
 
   late String _answer;
   final _rows = <LiarRow>[];

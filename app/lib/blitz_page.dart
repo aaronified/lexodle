@@ -11,10 +11,12 @@ import 'daily.dart';
 import 'difficulty.dart';
 import 'end_summary.dart';
 import 'end_word_row.dart';
+import 'equations.dart' show faceOf;
 import 'flip_reveal.dart';
 import 'game_header.dart';
 import 'game_timer.dart';
 import 'gesture_tips.dart';
+import 'given_rows.dart';
 import 'haptics.dart';
 import 'help.dart';
 import 'history.dart';
@@ -216,6 +218,20 @@ class _BlitzPageState extends State<BlitzPage>
   Iterable<String> get spentWords => [for (final (w, _) in _run.rows) w];
 
   late BlitzRun _run;
+
+  /// Whether a run begun now has each word start with the last letter of the
+  /// one before it: all have, but a daily from before that rule and a run opened
+  /// again that was not.
+  late final bool _chained = widget.played != null
+      ? widget.played!.tries == blitzChainTries
+      : !_daily || dailyBlitzChained(widget.date);
+
+  /// What the words of a run that is no daily are drawn from.
+  late final _words = BlitzChain(
+    bank.answers(length),
+    bank.drawWeights(length, _draw),
+    plain: _lang == 'en',
+  );
   final _stepEnds = <int?>[];
   bool _over = false;
 
@@ -315,24 +331,17 @@ class _BlitzPageState extends State<BlitzPage>
     super.dispose();
   }
 
-  void _start([List<String> chain = const []]) {
-    final daily = widget.daily;
+  void _start([List<String> chain = const [], bool? chained]) {
     final random = widget.random ?? Random();
-    final words = bank.answers(length);
-    final totals = daily != null || _again
-        ? const <int>[]
-        : _runningTotals(bank.drawWeights(length, _draw));
     _run = BlitzRun(
-      daily?.next ??
-          (before) => nextInChain(
-            words,
-            before.isEmpty ? null : before.last,
-            before.toSet(),
-            (_) => pickByWeight(totals, random.nextInt(totals.last)),
-            skip: (w) => !bank.canAnswer(w),
+      widget.daily?.next ??
+          (before) => _words.next(
+            before,
+            (under) => (random.nextDouble() * under).floor(),
           ),
       chain: chain,
       plain: _lang == 'en',
+      chained: chained ?? _chained,
     );
     _end.reset();
     _next?.cancel();
@@ -349,11 +358,6 @@ class _BlitzPageState extends State<BlitzPage>
     _kept = null;
     message = null;
     input.clear();
-  }
-
-  static List<int> _runningTotals(List<int> weights) {
-    var t = 0;
-    return [for (final w in weights) t += w];
   }
 
   void _replay() {
@@ -536,6 +540,7 @@ class _BlitzPageState extends State<BlitzPage>
     }
     appState.saveProgress(key, {
       if (!_daily) 'ah': [for (final w in _run.words) savedAnswerHash(w)],
+      if (!_daily && _run.chained) 'ch': true,
       'g': _run.guesses,
       'in': input.toJson(),
       'sm': _stepEnds,
@@ -555,6 +560,11 @@ class _BlitzPageState extends State<BlitzPage>
       final day = _daily && !widget.past
           ? appState.dailyFor(_lang, widget.date, mode)
           : null;
+      if (day != null && day.over) {
+        // (with the words it had, whatever version of the app it was played in)
+        final row = appState.history.dailyRow(widget.date, _lang, mode);
+        if (row != null) _start(row.answers, row.tries == blitzChainTries);
+      }
       if (!_daily) {
         final hashes = kept?['ah'];
         if (hashes is! List || hashes.isEmpty) return;
@@ -565,7 +575,8 @@ class _BlitzPageState extends State<BlitzPage>
           appLog.w('blitz', 'saved words not in the list');
           return;
         }
-        _start(words);
+        // (a run left before the words were a chain goes on as it was)
+        _start(words, kept?['ch'] == true);
       }
       _playThrough(
         day?.guesses ?? [for (final g in kept?['g'] ?? []) g as String],
@@ -625,7 +636,7 @@ class _BlitzPageState extends State<BlitzPage>
 
   BlitzTally get _tally => blitzTally(_run.words, _run.guesses, [
     for (var i = 0; i < _stepEnds.length; i++) _stepMs(i),
-  ]);
+  ], _run.tries);
 
   void _finish(int solved) {
     ScreenAwake.release();
@@ -643,7 +654,7 @@ class _BlitzPageState extends State<BlitzPage>
               lang: _lang,
               mode: mode,
               length: length,
-              tries: blitzMisses,
+              tries: _run.tries,
               pool: pool,
               draw: _draw,
               answers: _run.words,
@@ -662,7 +673,7 @@ class _BlitzPageState extends State<BlitzPage>
       GameResult result({int streak = 0}) => GameResult(
         lang: _lang,
         length: length,
-        tries: blitzMisses,
+        tries: _run.tries,
         used: _run.guesses.length,
         won: solved > 0,
         pool: pool,
@@ -832,7 +843,7 @@ class _BlitzPageState extends State<BlitzPage>
           Caption(
             tr.blitzRate(
               blitzClueGain(_run.solved),
-              blitzSolveGain(_run.solved),
+              blitzSolveGain(_run.solved, chained: _run.chained),
             ),
             textAlign: TextAlign.center,
           ),
@@ -1138,8 +1149,9 @@ class BlitzPills extends StatelessWidget {
   }
 }
 
-/// The board of a blitz run: the word before, then the six rows of the word
-/// that is on.
+/// The board of a blitz run: the six rows of the word that is on, the first of
+/// them the word before, with its colours. (In a run of before that rule the
+/// word before is only named over them.)
 class BlitzBoard extends StatelessWidget {
   const BlitzBoard({
     super.key,
@@ -1180,7 +1192,9 @@ class BlitzBoard extends StatelessWidget {
             mark: (i) => made?.$2[i],
             seed: (i) => tileSeed(run.words.length, r, i),
             label: made != null
-                ? guessRowLabel(r + 1, made.$1, made.$2)
+                ? r < run.given
+                      ? tilesLabel(made.$1, made.$2)
+                      : guessRowLabel(r + 1, made.$1, made.$2)
                 : now
                 ? typedRowLabel(game.input)
                 : null,
@@ -1188,6 +1202,7 @@ class BlitzBoard extends StatelessWidget {
         }
 
         final before = run.previous;
+        final given = run.given > 0;
         return game.rowBoard(
           row: rows.length,
           foot: foot,
@@ -1196,7 +1211,11 @@ class BlitzBoard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Caption(
-                before == null ? tr.blitzFirst : tr.blitzPrevious(before),
+                before == null
+                    ? tr.blitzFirst
+                    : given
+                    ? tr.blitzLast(faceOf(run.word[0]))
+                    : tr.blitzPrevious(before),
                 key: const ValueKey('blitz-previous'),
                 textAlign: TextAlign.center,
               ),
@@ -1207,7 +1226,10 @@ class BlitzBoard extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onDoubleTap: onLockGreens,
                 child: Column(
-                  children: [for (var r = 0; r < rows.length; r++) row(r)],
+                  children: [
+                    if (given) GivenRows(child: row(0)),
+                    for (var r = run.given; r < rows.length; r++) row(r),
+                  ],
                 ),
               ),
             for (var r = rows.length; r < blitzMisses; r++) row(r),

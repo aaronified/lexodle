@@ -1,3 +1,5 @@
+import 'also_words.dart';
+
 import 'dart:convert';
 import 'dart:math' show exp, max, min;
 
@@ -9,7 +11,12 @@ import 'name_words.dart';
 import 'own_letters.dart';
 import 'plain_spellings.dart';
 import 'retired_words.dart'
-    show nameAnswer, ownLettersOnly, removedWords, swearsOutFrom;
+    show
+        dictionaryAnswersFrom,
+        nameAnswer,
+        ownLettersOnly,
+        removedWords,
+        swearsOutFrom;
 import 'swear_words.dart';
 
 class Language {
@@ -158,7 +165,7 @@ class WordBank {
          language,
          words,
          weights,
-         {for (final l in words.values) ...l},
+         {for (final l in words.values) ...l, ...alsoAccepted(language.code)},
          targets: targets,
          targetWeights: targetWeights,
          adult: adult,
@@ -319,12 +326,18 @@ class WordBank {
   }();
 
   /// Whether [word] can be the answer of a new game: a word of a language that
-  /// is only a name (see [nameAnswer]) is a guess, and never drawn. Of a game of
-  /// another day, that day's [date] counts.
-  bool canAnswer(String word, [String? date]) =>
-      _pools == null ||
-      !isName(language.code, word) ||
-      !nameAnswer(language.code, word, date ?? dailyDate());
+  /// is only a name (see [nameAnswer]), or that no dictionary has (see
+  /// [dictionaryAnswersFrom]), is a guess, and never drawn. Of a game of another
+  /// day, that day's [date] counts.
+  bool canAnswer(String word, [String? date]) {
+    final pools = _pools;
+    if (pools == null) return true;
+    final odd = pools.undrawn.contains(word);
+    if (!odd && !isName(language.code, word)) return true;
+    final day = date ?? dailyDate();
+    return !(odd && day.compareTo(dictionaryAnswersFrom) >= 0) &&
+        !nameAnswer(language.code, word, day);
+  }
 
   /// How likely each word of [answers] is to be drawn under [draw]: 0 for one
   /// that never is (see [canAnswer]).
@@ -334,9 +347,10 @@ class WordBank {
       Draw.equal => List.filled(answers(length).length, 1),
       Draw.frequency => answerWeights(length),
     };
+    final day = dailyDate();
     return [
       for (final (i, w) in answers(length).indexed)
-        canAnswer(w) ? weights[i] : 0,
+        canAnswer(w, day) ? weights[i] : 0,
     ];
   }
 
@@ -429,7 +443,11 @@ class WordBank {
   static Future<WordBank> load(Language lang) async {
     final hit = _cache[lang.code];
     if (hit != null) return hit.on(dailyDate());
-    final raw = await rootBundle.loadString('assets/words/${lang.code}.txt');
+    // (both at once: one after the other would be twice the wait)
+    final [raw, undrawn] = await Future.wait([
+      rootBundle.loadString('assets/words/${lang.code}.txt'),
+      rootBundle.loadString('assets/words/undrawn/${lang.code}.txt'),
+    ]);
     final words = <int, List<String>>{};
     final weights = <int, List<int>>{};
     final spellings = <String, String>{};
@@ -446,7 +464,13 @@ class WordBank {
       );
     }
     // (two loads at once must end with the same banks)
-    final pools = _cache[lang.code] ??= _Pools(lang, words, weights, spellings);
+    final pools = _cache[lang.code] ??= _Pools(
+      lang,
+      words,
+      weights,
+      spellings,
+      {...undrawn.split(RegExp(r'\s+'))},
+    );
     return pools.on(dailyDate());
   }
 
@@ -509,7 +533,7 @@ class WordBank {
 /// and is drawn from with them (see [WordBank.dailyOn]). Each is made when it is
 /// first asked for.
 class _Pools {
-  _Pools(this.language, this.words, this.weights, this.spellings);
+  _Pools(this.language, this.words, this.weights, this.spellings, this.undrawn);
   final Language language;
   final Map<int, List<String>> words;
   final Map<int, List<int>> weights;
@@ -518,11 +542,15 @@ class _Pools {
   /// spelling (see [WordBank.spellingOf]).
   final Map<String, String> spellings;
 
+  /// The words that are guesses and never the answer from
+  /// [dictionaryAnswersFrom] (see [WordBank.canAnswer]).
+  final Set<String> undrawn;
+
   WordBank _bank(Map<int, List<String>> words) => WordBank._(
     language,
     words,
     weights,
-    {for (final l in words.values) ...l},
+    {for (final l in words.values) ...l, ...alsoAccepted(language.code)},
     pools: this,
   );
 

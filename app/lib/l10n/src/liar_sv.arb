@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} ljög, egentligen: {colour}",
   "liarSpokenAction": "markera bokstav {n}, {letter}",
   "liarHelpMark": "tryck på en ruta för att markera den som lögnen. tryck igen för den andra färgen, och en gång till för att ta bort markeringen.",
-  "liarHelpSame": "samma gissning ger alltid samma lögn.",
   "liarHelpKeys": "tangenterna får sina färger bara från raderna du har markerat.",
   "liarCropLie": "markerad: den sa grå",
   "liarLessonStart": "skriv ett ord. en ruta i raden kommer att ljuga.",

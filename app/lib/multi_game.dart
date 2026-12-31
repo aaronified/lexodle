@@ -265,6 +265,10 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// The analysis of each guess, begun the moment it was made.
   var _jobs = JobQueue();
+
+  /// Writes the finished game down, while that still waits for the analysis of
+  /// its guesses: leaving the page, or starting another game, loses nothing.
+  VoidCallback? _toRecord;
   final _analysis = <Future<MultiLandscape>?>[];
   bool _analysisFailed = false;
 
@@ -325,6 +329,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   @override
   void initState() {
     super.initState();
+    unawaited(Sounds.hold(tileLook.reveals));
     length = _daily?.length ?? appState.length;
     tries = _daily?.tries ?? triesFor(mode, appState.tries);
     _pool = widget.bank.answers(length);
@@ -709,13 +714,13 @@ class _MultiGamePageState extends State<MultiGamePage>
         // (a tile has just shown its colour)
         // (a styled tile sounds for itself, see FlipReveal)
         if (_flip.running && tileLook.bare) Sounds.tile();
+        // (while it turns only the keys change, and they listen to it)
+        if (_flip.running) return;
         setState(() {
-          if (!_flip.running) {
-            _quadBefore = null;
-            _marksBefore = null;
-          }
+          _quadBefore = null;
+          _marksBefore = null;
         });
-        if (!_flip.running) _flipOver();
+        _flipOver();
       },
     );
   }
@@ -819,7 +824,8 @@ class _MultiGamePageState extends State<MultiGamePage>
     for (final l in _looks) {
       l.stop();
     }
-    _jobs.close();
+    // (a finished game not yet written needs its analysis: see _toRecord)
+    if (_toRecord == null) _jobs.close();
     _follower.dispose();
     _scroll.dispose();
     _timer.removeListener(_tick);
@@ -836,6 +842,11 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   /// The replay of free play: a new game, its time from zero.
   void _replayFree() {
+    // the game before, if it still waits for its analysis, is written first,
+    // with what is known of it and while its time still stands
+    final record = _toRecord;
+    _toRecord = null;
+    record?.call();
     // the senders were of the game before
     _sendersGone = true;
     try {
@@ -1053,7 +1064,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       ];
     }
     _stepEnds.add(restoring ? null : _timer.elapsedMs);
-    _lookAhead();
+    _lookAheadSoon();
     // nothing is kept once the game is over: no letter stays locked. Nor in a
     // relay race when a target is solved: the next one is a new word, and the
     // locks were for the last. In a quartet the same, when a board is solved
@@ -1070,20 +1081,22 @@ class _MultiGamePageState extends State<MultiGamePage>
     final epoch = _epoch;
     // (nothing is said of the scores of a game whose boards alone show)
     if (analyseWhilePlaying && !widget.bare) {
-      final job = _jobs.add(
-        () => analyseMulti(
+      final job = _jobs.add(() async {
+        await _flip.rest();
+        return analyseMulti(
           step.liveBefore,
           widget.bank.guessable(length),
           weights: _law,
-        ),
-      );
+        );
+      });
       _analysis.add(job);
       job.then<void>(
         (land) {
-          if (!mounted || epoch != _epoch) return;
-          setState(() {
-            game.steps[index] = game.steps[index].withBests(land.bests);
-          });
+          if (epoch != _epoch) return;
+          void put() =>
+              game.steps[index] = game.steps[index].withBests(land.bests);
+          // (a page already left still writes the game with its skill)
+          mounted ? setState(put) : put();
         },
         onError: (Object e) {
           appLog.w('multi', 'could not analyse a guess: ${e.runtimeType}');
@@ -1208,6 +1221,16 @@ class _MultiGamePageState extends State<MultiGamePage>
         if (!b.solved) b.answer.toLowerCase(),
     };
     _looks[i].finish(game.boards[i].answer, without: hidden);
+  }
+
+  /// The look-ahead once the row has turned: nothing but the tiles is worked
+  /// on while they move.
+  void _lookAheadSoon() {
+    if (!_flip.running) return _lookAhead();
+    final epoch = _epoch;
+    _flip.rest().then<void>((_) {
+      if (mounted && epoch == _epoch) _lookAhead();
+    });
   }
 
   void _lookAhead() {
@@ -1367,7 +1390,8 @@ class _MultiGamePageState extends State<MultiGamePage>
         ),
       );
       _carried = List.of(appState.lex.lastCarried);
-      _end.medals(unlocked, appState.lex.lastPaid);
+      // (a page already left has no toast to show)
+      if (mounted) _end.medals(unlocked, appState.lex.lastPaid);
       // what it earned stays with the game in the history
       if (savedId != null) appState.markEarned(savedId, unlocked);
       // (a game with no guess in it went as it ended: see VersusGame.ended)
@@ -1380,7 +1404,7 @@ class _MultiGamePageState extends State<MultiGamePage>
         appState.countLinkGame(link, savedId);
         _save();
       }
-      if (unlocked.isNotEmpty) {
+      if (mounted && unlocked.isNotEmpty) {
         // after the knocks of the win, or the buzz of the loss, are over
         Haptics.fireLater(Haptic.reward, const Duration(milliseconds: 600));
       }
@@ -1392,9 +1416,13 @@ class _MultiGamePageState extends State<MultiGamePage>
       return;
     }
     void done() {
-      if (mounted && epoch == _epoch) setState(record);
+      // (written already, as another game began: see _replayFree)
+      if (_toRecord != record || epoch != _epoch) return;
+      _toRecord = null;
+      mounted ? setState(record) : record();
     }
 
+    _toRecord = record;
     Future.wait(pending).then<void>((_) => done(), onError: (_) => done());
   }
 
@@ -1540,7 +1568,12 @@ class _MultiGamePageState extends State<MultiGamePage>
                           _trayView(c),
                         ],
                         if (!_over && !_trayOpen)
-                          RepaintBoundary(child: _keyboard()),
+                          RepaintBoundary(
+                            child: ListenableBuilder(
+                              listenable: _flip,
+                              builder: (_, _) => _keyboard(),
+                            ),
+                          ),
                         const SizedBox(height: 12),
                       ],
                     ),

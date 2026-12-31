@@ -4,7 +4,6 @@
 library;
 
 import 'dart:math';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -490,6 +489,11 @@ class _Scratches {
   static final _made = <int, _Scratches>{};
 
   final strokes = <(Path, double)>[];
+
+  /// The strokes measured, once for all the frames of a scratch.
+  late final lengths = [
+    for (final (path, _) in strokes) path.computeMetrics().toList(),
+  ];
   final flecks = Path();
   final crumbs = <(double, double, double)>[];
 }
@@ -631,28 +635,23 @@ class _ScratchCard extends TileStyle {
   @override
   Widget change(TileChange c) {
     final s = _Scratches(c.removing ? c.from.seed : c.to.seed);
-    final all = s.strokes.sublist(0, c.quick ? 5 : 7);
+    final n = c.quick ? 5 : 7;
     return SizedBox.square(
       dimension: c.to.size,
       child: Stack(
         children: [
           c.face(c.to),
           if (c.t < 1)
-            Opacity(
-              opacity: 1 - span(c.t, .76, 1),
-              child: _Scraped(
-                strokes: [
-                  for (var j = 0; j < all.length; j++)
-                    (
-                      all[j].$1,
-                      j < 3 ? all[j].$2 + 7 : all[j].$2,
-                      j < 3
-                          ? span(c.t, j * .22, j * .22 + .34)
-                          : span(c.t, .44 + (j - 3) * .09, .64 + (j - 3) * .09),
-                    ),
-                ],
-                child: c.face(c.from),
-              ),
+            _Scraped(
+              scratches: s,
+              drawn: [
+                for (var j = 0; j < n; j++)
+                  j < 3
+                      ? span(c.t, j * .22, j * .22 + .34)
+                      : span(c.t, .44 + (j - 3) * .09, .64 + (j - 3) * .09),
+              ],
+              left: 1 - span(c.t, .76, 1),
+              child: c.face(c.from),
             ),
         ],
       ),
@@ -660,45 +659,60 @@ class _ScratchCard extends TileStyle {
   }
 }
 
-/// [child] with the drawn part of [strokes] (path, width, how far) scraped out.
+/// [child] with the first strokes of [scratches] scraped out, each as far as
+/// [drawn] says, and what is left of it seen through at [left].
 class _Scraped extends SingleChildRenderObjectWidget {
-  const _Scraped({required this.strokes, required super.child});
-  final List<(Path, double, double)> strokes;
+  const _Scraped({
+    required this.scratches,
+    required this.drawn,
+    required this.left,
+    required super.child,
+  });
+  final _Scratches scratches;
+  final List<double> drawn;
+  final double left;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderScraped(strokes);
+  RenderObject createRenderObject(BuildContext context) => _RenderScraped(this);
 
   @override
   void updateRenderObject(BuildContext context, _RenderScraped r) =>
-      r.strokes = strokes;
+      r.show(this);
 }
 
 class _RenderScraped extends RenderProxyBox {
-  _RenderScraped(this._strokes);
-  List<(Path, double, double)> _strokes;
-  set strokes(List<(Path, double, double)> v) {
-    _strokes = v;
+  _RenderScraped(this._at);
+  _Scraped _at;
+  void show(_Scraped v) {
+    _at = v;
     markNeedsPaint();
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
     final canvas = context.canvas;
-    canvas.saveLayer(offset & size, Paint());
+    canvas.saveLayer(
+      offset & size,
+      Paint()..color = Color.fromRGBO(0, 0, 0, _at.left),
+    );
     super.paint(context, offset);
     canvas.save();
     canvas.translate(offset.dx, offset.dy);
     canvas.scale(size.width / 100, size.height / 100);
-    for (final (path, width, drawn) in _strokes) {
+    for (final (j, drawn) in _at.drawn.indexed) {
       if (drawn <= 0) continue;
+      final (path, width) = _at.scratches.strokes[j];
       final coin = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = width
+        ..strokeWidth = j < 3 ? width + 7 : width
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..blendMode = BlendMode.dstOut;
-      for (final ui.PathMetric m in path.computeMetrics()) {
+      if (drawn >= 1) {
+        canvas.drawPath(path, coin);
+        continue;
+      }
+      for (final m in _at.scratches.lengths[j]) {
         canvas.drawPath(m.extractPath(0, m.length * drawn), coin);
       }
     }

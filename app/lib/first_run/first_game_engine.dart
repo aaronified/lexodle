@@ -103,15 +103,22 @@ String _sorted(String w) => (w.split('')..sort()).join();
 
 class FirstGameEngine {
   /// [words] is one language's list of one length, most common first. The
-  /// target pool is its first [poolSize] words. In assets/words/en.txt the
+  /// target pool is its first [poolSize] words, of those that [can] be an
+  /// answer when it is given (see WordBank.canAnswer). In assets/words/en.txt the
   /// words of a length are in descending order of frequency, so the order is
   /// the commonness order the mockup relies on.
-  FirstGameEngine(List<String> words, {this.poolSize = 3000, Random? random})
-    : words = List.unmodifiable(words),
-      random = random ?? Random(),
-      pool = List.unmodifiable(words.take(poolSize)),
-      valid = Set.unmodifiable(words),
-      _rank = {for (var i = words.length - 1; i >= 0; i--) words[i]: i};
+  FirstGameEngine(
+    List<String> words, {
+    this.poolSize = 3000,
+    Random? random,
+    bool Function(String word)? can,
+  }) : words = List.unmodifiable(words),
+       random = random ?? Random(),
+       pool = List.unmodifiable(
+         (can == null ? words : words.where(can)).take(poolSize),
+       ),
+       valid = Set.unmodifiable(words),
+       _rank = {for (var i = words.length - 1; i >= 0; i--) words[i]: i};
 
   final List<String> words;
   final int poolSize;

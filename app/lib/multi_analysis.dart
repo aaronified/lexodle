@@ -169,15 +169,24 @@ class MultiLandscape {
 /// best real guess; the picks are the candidates with the highest combined
 /// skill, weighted as in [MultiStep.skill], a candidate that could be an answer
 /// somewhere winning ties. Boards that share the very same list of words (all
-/// of them at the start) are worked out once. Yields to the event loop now and
-/// then.
+/// of them at the start) are worked out once. All of it is done on another
+/// thread where there is one; else it yields to the event loop now and then.
 Future<MultiLandscape> analyseMulti(
   List<List<String>> live,
   Iterable<String> candidates, {
   int k = 3,
   Map<String, int>? weights,
-}) async {
+}) {
   final cands = candidates.toList();
+  return offThread(() => _analyseMulti(live, cands, k, weights));
+}
+
+Future<MultiLandscape> _analyseMulti(
+  List<List<String>> live,
+  List<String> cands,
+  int k,
+  Map<String, int>? weights,
+) async {
   final bests = List<double>.filled(live.length, 0);
   final active = [
     for (var i = 0; i < live.length; i++)
