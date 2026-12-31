@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- new ways to open tile styles and textures; what you have stays yours
+  Textures open early and styles later, many from duo, liar, blitz and rescue. A style or
+  texture you had opened or chosen stays open. The 63 learn achievements that only the removed
+  drills fed are gone (quartet, relay race, lockdown, equations and geography learn, the learning
+  streak, languages learnt and full lesson); lex they paid stays.
+
 - no two tiles of one colour are made quite alike
   Every tile style but split flap and scratch card now differs visibly from tile to tile, in the
   finished face and in the way it arrives: origami has four folds, lamps burn and jars fill in

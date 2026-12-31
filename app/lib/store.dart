@@ -23,6 +23,7 @@ import 'profile.dart';
 import 'puzzle.dart' show savedAnswerHash;
 import 'reminders.dart' show ReminderSettings;
 import 'tiles/ids.dart';
+import 'tiles/legacy.dart';
 import 'tiles/unlock.dart' show styleUnlocks, textureUnlocks;
 import 'today_prefs.dart';
 import 'learn_log.dart';
@@ -599,9 +600,6 @@ const _counted = {
   'learnSequences',
   'learnSequenceSharp',
   'learnSequenceBest',
-  'learnStreak',
-  'learnLanguages',
-  'learnAllThree',
 };
 
 /// The metrics that count runs: the streaks of wins, and of dailies without a
@@ -670,7 +668,32 @@ const _everyMode = {
 /// The achievements taken out of the list: a state kept for one is dropped
 /// when the achievements are read, and the lex it paid stays paid.
 /// `learn_lengths` went when learn was fixed at one length (#261).
-const retiredAchievements = {'learn_lengths'};
+/// The 63 learn ones went with the drills that alone fed them (the twelve of
+/// quartet, relay, lockdown, equations and geography, and the learning streak,
+/// languages and full lesson). What they had opened of the tile styles stays
+/// open (see tiles/legacy.dart).
+final retiredAchievements = <String>{
+  'learn_lengths',
+  'learn_streak',
+  'learn_languages',
+  'learn_all_three',
+  for (final m in const ['quartet', 'relay', 'lockdown', 'equations', 'themed'])
+    for (final base in const [
+      'words',
+      'flawless',
+      'unaided',
+      'rounds',
+      'perfect',
+      'closing',
+      'closing_perfect',
+      'clue',
+      'clue_sharp',
+      'sequences',
+      'sequence_sharp',
+      'sequence_best',
+    ])
+      'learn_${base}_$m',
+};
 
 /// The achievement with [id], or null for one this version does not have.
 Achievement? achievementById(String id) {
@@ -1790,41 +1813,7 @@ final achievements = <Achievement>[
   // Learn mode (see learnMetrics): kept once for the player, whatever the
   // language. Free practice shows the answer, so what it counts has to be about
   // the quality of the guesses; the drills hide it.
-  // (the added modes have no learn achievements of their own)
-  for (final m in GameMode.values)
-    if (!m.added) ..._learnOf(m),
-  Achievement.leveled(
-    'learn_streak',
-    'flame',
-    'learnStreak',
-    _lv([3, 7, 30, 100], ['three days', 'a week', 'a month', 'a hundred days']),
-    tagIcon: 'bulb',
-  ),
-  Achievement.leveled(
-    'learn_languages',
-    'world',
-    'learnLanguages',
-    _lv(
-      [2, 3, 6, 9],
-      [
-        'two tongues learnt',
-        'three tongues learnt',
-        'six tongues learnt',
-        'nine tongues learnt',
-      ],
-    ),
-    tagIcon: 'bulb',
-  ),
-  Achievement.leveled(
-    'learn_all_three',
-    'confetti',
-    'learnAllThree',
-    _lv(
-      [1, 7, 30, 100],
-      ['full lesson', 'full week', 'full month', 'full season'],
-    ),
-    tagIcon: 'bulb',
-  ),
+  for (final m in _learnModes) ..._learnOf(m),
   Achievement.leveled(
     'quartet_risk',
     'dice-5',
@@ -2266,6 +2255,9 @@ final achievements = <Achievement>[
     Level(Medal.platinum, 1, 'home stretch', lex: 15),
   ], mode: GameMode.relay),
 ];
+
+/// The modes with learn achievements: the other modes' drills are gone.
+const _learnModes = [GameMode.classic, GameMode.blind, GameMode.mastermind];
 
 /// The learn achievements of [m]: the same for every mode, each counted on its
 /// own. Classic's keep their old ids and metrics, so what was earned stays.
@@ -2998,8 +2990,6 @@ void _earnLevels(
 /// How a learn event moves a number: what it does to [AchState.value].
 typedef LearnStep = double Function(AchState st, LearnEvent e);
 
-double _day(String d) => DateTime.parse(d).millisecondsSinceEpoch / 86400000;
-
 /// The metrics of a learn achievement that each mode has for itself. Practice
 /// shows the answer, so what it counts is the quality of the guesses (a word
 /// typed straight in does not count); the drills hide it.
@@ -3059,55 +3049,12 @@ final _perModeLearn = <String, LearnStep>{
 String learnMetricOf(String base, GameMode mode) =>
     mode == GameMode.classic ? base : '${base}_${mode.name}';
 
-/// The learn metrics that count whatever the mode: days and languages.
-final _globalLearn = <String, LearnStep>{
-  // days in a row: the last day is kept in seen, the run in progress
-  'learnStreak': (st, e) {
-    final last = st.seen.isEmpty ? null : st.seen.first;
-    if (last == e.date) return st.value;
-    final gap = last == null ? null : _day(e.date) - _day(last);
-    st.progress = gap != null && gap.round() == 1 ? st.progress + 1 : 1;
-    st.seen
-      ..clear()
-      ..add(e.date);
-    return _best(st.value, st.progress.toDouble());
-  },
-  'learnLanguages': (st, e) {
-    st.seen.add(e.language);
-    return st.seen.length.toDouble();
-  },
-  // all three on one day: seen holds the day, and the kinds done on it
-  'learnAllThree': (st, e) {
-    final day = 'd:${e.date}';
-    if (!st.seen.contains(day)) {
-      st.seen
-        ..clear()
-        ..add(day);
-    }
-    if (st.seen.contains('done')) return st.value;
-    st.seen.add(e.kind.name);
-    // the four a lesson was always made of (read the clue came after)
-    const lesson = [
-      LearnKind.free,
-      LearnKind.choose,
-      LearnKind.sequence,
-      LearnKind.closing,
-    ];
-    if (lesson.every((k) => st.seen.contains(k.name))) {
-      st.seen.add('done');
-      return st.value + 1;
-    }
-    return st.value;
-  },
-};
-
-/// Every metric a learn achievement reads: each mode's own, and the global.
+/// Every metric a learn achievement reads, each of its own mode.
 final learnMetrics = <String, LearnStep>{
-  for (final m in GameMode.values)
+  for (final m in _learnModes)
     for (final r in _perModeLearn.entries)
       learnMetricOf(r.key, m): (st, e) =>
           e.mode == m ? r.value(st, e) : st.value,
-  ..._globalLearn,
 };
 
 /// Applies one finished piece of learning to the learn achievements in
@@ -3467,6 +3414,65 @@ class AppState extends ChangeNotifier {
     if (set.length == before) return false;
     _saveSetting(key, () => _prefs?.setStringList(key, set.toList()));
     return true;
+  }
+
+  /// The styles and textures that are the player's for good (`s7`, `tdenim`):
+  /// every one that was ever open, so that a change of what opens what takes
+  /// nothing away.
+  Set<String> tilesOwned = {};
+
+  /// Whether [tilesOwned] has been read or worked out, so it may be written:
+  /// false when storage could not be read, to try again next time.
+  bool _tilesOwnedReady = false;
+
+  /// Reads [tilesOwned]. The first time, it is worked out from what is stored
+  /// by the earlier rules (see [legacyTiles]), before the retired
+  /// achievements are dropped from it.
+  void _readTilesOwned(SharedPreferences p) {
+    try {
+      final kept = p.get('tilesOwned');
+      if (kept is List) {
+        tilesOwned = kept.whereType<String>().where(isTileKey).toSet();
+      } else {
+        Object? read(String key) {
+          final s = p.getString(key);
+          return s == null ? null : jsonDecode(s);
+        }
+
+        final byLang = read('achLang');
+        final seen = p.get('tilesSeen'), told = p.get('tilesAnnounced');
+        tilesOwned = legacyTiles(
+          achievements: [
+            read('ach') ?? read('unlocked'),
+            if (byLang is Map) ...byLang.values,
+          ],
+          style: p.get('tileStyle'),
+          texture: p.get('tileTexture'),
+          seen: [if (seen is List) ...seen, if (told is List) ...told],
+        );
+      }
+      _tilesOwnedReady = true;
+      _saveTilesOwned();
+    } catch (e) {
+      appLog.w('store', 'could not read the owned tiles: ${e.runtimeType}');
+      tilesOwned = {};
+      _tilesOwnedReady = false;
+    }
+  }
+
+  void _saveTilesOwned() {
+    if (!_tilesOwnedReady) return;
+    _saveSetting(
+      'tilesOwned',
+      () => _prefs?.setStringList('tilesOwned', tilesOwned.toList()..sort()),
+    );
+  }
+
+  /// Adds what is open now to [tilesOwned].
+  void _keepTiles() {
+    final before = tilesOwned.length;
+    tilesOwned.addAll(_earnedTiles());
+    if (tilesOwned.length != before) _saveTilesOwned();
   }
 
   Set<String> _earnedTiles() => {
@@ -5669,6 +5675,7 @@ class AppState extends ChangeNotifier {
         _dailyBests.clear();
       }
       _readAchievements(p);
+      _readTilesOwned(p);
       _readLearn(p);
       _readWords(p);
       _readWordBanners(p);
@@ -5716,6 +5723,7 @@ class AppState extends ChangeNotifier {
         }
       }
       _activateLex();
+      _keepTiles();
       final told = p.get('tilesAnnounced');
       tilesAnnounced = told is List ? told.whereType<String>().toSet() : {};
       if (told is! List) {
@@ -6033,6 +6041,8 @@ class AppState extends ChangeNotifier {
     stats = Stats();
     _globalAch.clear();
     _langAch.clear();
+    tilesOwned = {};
+    _saveTilesOwned();
     _styles.clear();
     _stylesHeld.clear();
     _styleChanges.clear();
@@ -6067,6 +6077,7 @@ class AppState extends ChangeNotifier {
 
   /// The achievements as they are saved: the global ones, then each language's.
   void _saveAchievements() {
+    _keepTiles();
     try {
       _w(
         'ach',
@@ -6144,7 +6155,12 @@ class AppState extends ChangeNotifier {
     Collection? collected,
     Lex? lex,
     LinkGames? linkGames,
+    Set<String> tiles = const {},
   }) {
+    // what is owned is never taken away by a backup
+    tilesOwned.addAll(tiles.where(isTileKey));
+    _tilesOwnedReady = true;
+    _saveTilesOwned();
     appLog.i(
       'restore',
       'a backup is restored: ${stats.played} played'

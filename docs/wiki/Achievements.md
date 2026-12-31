@@ -1,6 +1,6 @@
 # Achievements
 
-230 achievements with 905 levels in all, saved on your device (and on Lexodle's server if you [sign in](Offline-and-privacy#signing-in)). Open them from **you**; they open at game 3. Every one has a medal:
+172 achievements with 673 levels in all, saved on your device (and on Lexodle's server if you [sign in](Offline-and-privacy#signing-in)). Open them from **you**; they open at game 3. Every one has a medal:
 **bronze**, **silver**, **gold** or **platinum**, and a family of them climbs in difficulty, from
 the easy version to the platinum one.
 
@@ -28,7 +28,7 @@ friends (see [what other players see](Offline-and-privacy#what-other-players-see
 | rescue | wins 1/10/50/200; fastest win (5, 4, 3 or 2 guesses or fewer) and fastest time (240, 150, 90 or 45 s); skill (average above 60, 70, 80 or 90); daily streaks 3/10/30/100 |
 | liar | wins 1/10/50/200; **no fooling** (win within 6 guesses) 1/5/20/50; **lie detector** (every lie marked right in a game you win) 1/5/25/100; **never fooled** (that, games in a row) 3/7/15/30; fastest win (10, 8, 6 or 4 guesses or fewer) and fastest time (300, 210, 150 or 90 s); daily streaks 3/10/30/100 |
 | blitz | words solved 10/100/500/2,000; **one run** (words in one run) 3/6/10/15; **snap words** (a word within 3 guesses) 1/10/50/200; **fastest word** (30, 20, 12 or 7 s); **clean run** (3 words or more, none missed) 1/5/20/50; **hot runs** (runs of 5 words or more in a row) 3/7/15/30; daily streaks 3/10/30/100 |
-| learn (the first twelve, for each mode but duo, rescue, liar and blitz on its own; the last three for all modes together) | **read the clue** (rounds finished) 1/5/25/100; **every clue read** (ten of ten) 1/5/25/100; **practice** (a word at an average skill of 80 or more) 1/10/50/200; **flawless practice** (3 guesses or more, every one the best) 1/5/25/100; **no crutches** (no hint, skill 90 or more) 1/10/50/200; **choose the best** rounds finished 1/5/25/100; **ten of ten** 1/5/25/100; **closing** rounds finished 1/5/25/100; **clean finish** (all ten right) 1/5/25/100; **three words** (a set at skill 70 or more) 1/10/50/200; **sharp three** (skill 90) 1/5/25/100; **the best three** (as good as the best found) 1/3/10/50; a learning streak of 3/7/30/100 days; 2/3/6/9 languages learned in; **a full lesson** (every learn mode in one day) 1/7/30/100 days |
+| learn (classic, blind and mastermind, each on its own) | **read the clue** (rounds finished) 1/5/25/100; **every clue read** (ten of ten) 1/5/25/100; **practice** (a word at an average skill of 80 or more) 1/10/50/200; **flawless practice** (3 guesses or more, every one the best) 1/5/25/100; **no crutches** (no hint, skill 90 or more) 1/10/50/200; **choose the best** rounds finished 1/5/25/100; **ten of ten** 1/5/25/100; **closing** rounds finished 1/5/25/100; **clean finish** (all ten right) 1/5/25/100; **three words** (a set at skill 70 or more) 1/10/50/200; **sharp three** (skill 90) 1/5/25/100; **the best three** (as good as the best found) 1/3/10/50 |
 | playstyles | **chameleon**: be rated 1/2/4/6 different playstyles (bronze to platinum) |
 
 Every level is counted: once the top level of a counting achievement (wins, games, languages, dailies and the like) is earned, it starts again from 0 and each round is counted, the medal staying; the best-of ones (fastest win, skill, luck, risk, bits) count each game that does what a level asks, and a streak counts each run that gets to a level. A row shows the levels earned in words (*3/4 levels*) and, under them, how often the top level reached was done (*done 2×*); each repeat is shown as an unlock. The first win of each mode (and of the largest pool) is earned once, as are language mastery, the styles worn and the completionist. Each is earned once a language's number reaches its target (a best-of number, such as the best
@@ -54,6 +54,56 @@ language played, bright where it was earned and dim where not, with the times ad
 
 **Language mastery** is one achievement with a badge for every language mastered: a classic win at every length
 the language offers and at every tries level of the difficulty grid (8, 6, 4 and 3 tries).
+
+## Tile styles and textures
+
+Each opens with one achievement level, earned in any language (settings, tiles; default theme only).
+Textures open early, a few styles with them, and the other styles later. A style or texture you
+had already opened or chosen stays yours when what opens it changes. Fonts are free.
+
+Listed easiest first:
+
+| Opens | Achievement |
+| --- | --- |
+| marble texture | annotator bronze: write a note on a saved word |
+| heart | liar wins bronze: win a game of liar |
+| pillow | blind faith bronze: win a blind game |
+| granite texture | duo wins bronze: win a game of duo |
+| bandhani | rescue wins bronze: win a game of rescue |
+| cotton texture | wins bronze: win a game |
+| honey hexagon | relay wins bronze: win a relay race |
+| button cushion | quartet wins bronze: win a quartet |
+| walnut texture | a full day bronze: solve 2 different dailies in one day |
+| linen texture | word keeper bronze: save 5 words to my words |
+| brushed metal texture | blitz words bronze: solve 10 words in blitz |
+| cardboard texture | every way in bronze: win in 2 different modes |
+| denim texture | dailies bronze: solve 5 dailies |
+| dewdrop | rescue fastest gold: win rescue in 3 guesses or fewer |
+| leather texture | win streak bronze: win 3 games in a row |
+| wool texture | daily streak bronze: solve the daily 3 days in a row |
+| cloud | word lengths bronze: win at 2 different word lengths |
+| origami | caught the ghost silver: win 5 mastermind games |
+| kantha stitch | bits silver: gain 8 bits or more with one guess |
+| block print | fastest win silver: win in 3 guesses or fewer |
+| filling jar | one run silver: solve 6 words in one run |
+| chatai weave | lockdown wins silver: win 10 lockdown games |
+| punched ticket | sum total silver: win 10 equation games |
+| canvas texture | word collector bronze: collect 10 different words |
+| scratch card | lie detector silver: mark every lie right in 5 games you win |
+| diya | quartet streak silver: solve the quartet daily 10 days in a row |
+| jali screen | clean sheet silver: win 5 lockdown games with every heart (3 or more hearts) |
+| mosaic | clean run silver: 5 runs of 3 or more words with none missed |
+| contour map | geography win streak silver: win 7 geography games in a row |
+| wax seal | hint-free dailies silver: solve 15 dailies in a row without a hint |
+| riso halftone | baton pass silver: win 5 relay races with one guess for each of the last 3 words |
+| plump star | quick study silver: win 5 blind games in 5 guesses or fewer |
+| flower | languages silver: win in 3 languages |
+| patang kite | blind streak gold: solve the blind daily 30 days in a row |
+| athangudi | language mastery bronze: master a language: win once at every length and difficulty |
+| kolam | clean sweep silver: solve every daily on 7 days |
+| split flap | luckiest man alive silver: win 3 quartets or relay races with one guess for each word |
+| shisha | chameleon silver: change your playstyle: be rated a second one |
+| cut gems | both at once silver: solve both boards within 4 guesses in 5 games |
 
 ## Lex
 

@@ -19,6 +19,7 @@ import 'saved_words.dart';
 import 'reminders.dart' show ReminderSettings;
 import 'share_link.dart' show LinkGames;
 import 'store.dart';
+import 'tiles/legacy.dart';
 import 'tiles/ids.dart';
 
 /// The version of the backup file; a file from a later one is refused rather
@@ -45,9 +46,13 @@ class Backup {
     this.collected,
     this.lex,
     this.linkGames,
+    this.tiles = const {},
   });
 
   final DateTime exported;
+
+  /// The styles and textures owned (see [AppState.tilesOwned]).
+  final Set<String> tiles;
 
   /// What each language has of its own: its playstyle, daily calendar and
   /// streak, and achievements. A file from before the daily or the playstyles
@@ -179,6 +184,7 @@ Map<String, Object> _progressOf(AppState state) => {
         },
       },
   },
+  'tiles': state.tilesOwned.toList()..sort(),
   'learn': jsonEncode(state.learnLog.toJson()),
   'collection': jsonEncode(state.collection.toJson()),
   'lex': jsonEncode(state.lex.toJson()),
@@ -304,6 +310,7 @@ Backup parseBackup(String text) {
       exported: exported,
       settings: settings,
       stats: stats,
+      tiles: _tiles(raw, settings),
       achievements: {
         for (final e in all.entries)
           if (isGlobal.contains(e.key)) e.key: e.value,
@@ -321,6 +328,35 @@ Backup parseBackup(String text) {
   } catch (_) {
     throw damaged;
   }
+}
+
+/// The styles and textures the backup says are owned; one from before they
+/// were kept has what its achievements and choices opened by the rules then
+/// (see [legacyTiles]).
+Set<String> _tiles(Map raw, Map<String, Object> settings) {
+  final kept = raw['tiles'];
+  if (kept != null) {
+    if (kept is! List) _bad('tiles');
+    return {
+      for (final k in kept)
+        if (k is String && isTileKey(k)) k,
+    };
+  }
+  final languages = raw['languages'];
+  return legacyTiles(
+    achievements: [
+      raw['achievements'],
+      if (languages is Map)
+        for (final v in languages.values)
+          if (v is Map) v['achievements'],
+    ],
+    style: settings['tileStyle'],
+    texture: settings['tileTexture'],
+    seen: [
+      for (final key in ['tilesSeen', 'tilesAnnounced'])
+        if (settings[key] case final List l) ...l,
+    ],
+  );
 }
 
 Never _bad(String what) => throw BackupRefused(

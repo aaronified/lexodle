@@ -63,8 +63,8 @@ void main() {
     Achievement of(String id) => achievementById(id)!;
     applyUiLang('en');
     expect(of('quartet_time').atLevel(1).description, contains('2:15'));
-    expect(of('learn_words_equations').description, startsWith('practise an '));
-    expect(of('learn_sequences_quartet').family, 'three words');
+    expect(of('learn_words_mastermind').description, startsWith('practise a '));
+    expect(of('learn_sequences_blind').family, 'three words');
     applyUiLang('de');
     expect(of('wins').atLevel(1).title, 'siege silber');
     expect(of('collected').atLevel(3).description, contains('alle wörter'));

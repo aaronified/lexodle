@@ -1,6 +1,6 @@
 /// What opens each style and texture: one achievement level each, earned in any
-/// language (already earned opens at once). Plain, no texture and every font
-/// are free. In the Play version all of them also need the one-time purchase,
+/// language (already earned opens at once). What was once open stays open
+/// ([AppState.tilesOwned]). Plain, no texture and every font are free. In the Play version all of them also need the one-time purchase,
 /// which opens [grantedStyles] and [grantedTextures] at once.
 library;
 
@@ -12,35 +12,40 @@ import 'supporter.dart';
 /// An achievement's id (store.dart) and the level of it, from 0.
 typedef TileUnlock = (String id, int level);
 
+// How hard a level is: the games it takes, roughly. A win is three games in
+// four; a day of a streak counts two; a feat that only some games do counts
+// one game in that share. (The shares are estimates, see the table in
+// test/tile_unlocks_test.dart.) Textures are the easiest (13 games at most);
+// six styles are as easy, sprinkled in; the rest climb.
 const styleUnlocks = <int, TileUnlock>{
-  1: ('learn_streak', 0),
-  2: ('bits', 0),
+  1: ('rescue_wins', 0),
+  2: ('bits', 1),
   3: ('language_mastery', 0),
-  4: ('daily_full_days', 0),
+  4: ('daily_full_days', 1),
   5: ('chameleon', 1),
   6: ('lockdown_flawless', 1),
   7: ('quick', 1),
-  8: ('skill_every', 0),
-  9: ('hint_free', 0),
-  10: ('lockdown_last_heart', 0),
-  11: ('mastermind_wins', 0),
-  12: ('one_each', 0),
-  13: ('luck', 0),
-  14: ('relay_chain', 0),
-  15: ('blind_streak', 0),
-  16: ('double_fire', 1),
-  17: ('quartet_wins', 0),
-  18: ('geography_win_streak', 0),
-  19: ('equation_wins', 0),
-  20: ('quartet_streak', 0),
-  21: ('played', 0),
+  8: ('relay_chain', 1),
+  9: ('hint_free', 1),
+  10: ('duo_twin', 1),
+  11: ('mastermind_wins', 1),
+  12: ('one_each', 1),
+  13: ('liar_caught', 1),
+  14: ('lockdown_wins', 1),
+  15: ('blind_streak', 2),
+  16: ('quartet_streak', 1),
+  17: ('blitz_run', 1),
+  18: ('geography_win_streak', 1),
+  19: ('equation_wins', 1),
+  20: ('blitz_clean', 1),
+  21: ('quartet_wins', 0),
   22: ('blind_wins', 0),
-  23: ('lockdown_wins', 0),
-  24: ('languages', 0),
+  23: ('liar_wins', 0),
+  24: ('languages', 1),
   25: ('relay_wins', 0),
   26: ('lengths', 0),
-  27: ('beat_median', 0),
-  28: ('quartet_last', 0),
+  27: ('rescue_fast', 2),
+  28: ('blind_quick', 1),
 };
 
 const textureUnlocks = <String, TileUnlock>{
@@ -52,9 +57,9 @@ const textureUnlocks = <String, TileUnlock>{
   'wool': ('daily_streak', 0),
   'walnut': ('daily_day', 0),
   'leather': ('streak', 0),
-  'granite': ('classic_time', 0),
+  'granite': ('duo_wins', 0),
   'marble': ('noted_words', 0),
-  'brushed metal': ('last_try', 0),
+  'brushed metal': ('blitz_words', 0),
 };
 
 const grantedStyles = {21, 22};
@@ -64,22 +69,28 @@ const grantedTextures = {'cotton', 'linen'};
 Achievement? unlockAchievement(TileUnlock u) =>
     achievementById(u.$1)?.atLevel(u.$2);
 
-bool _open(TileUnlock? u, bool granted, bool play) {
+bool _open(String key, TileUnlock? u, bool granted, bool play) {
   if (u == null) return false;
   if (play) {
     if (!Supporter.owned) return false;
     if (granted) return true;
   }
-  return appState.earnedAnywhere(u.$1, u.$2);
+  return appState.tilesOwned.contains(key) ||
+      appState.earnedAnywhere(u.$1, u.$2);
 }
 
 bool styleOpen(int number, {bool play = playStore}) =>
     number == 0 ||
-    _open(styleUnlocks[number], grantedStyles.contains(number), play);
+    _open(
+      's$number',
+      styleUnlocks[number],
+      grantedStyles.contains(number),
+      play,
+    );
 
 bool textureOpen(String name, {bool play = playStore}) =>
     name == noTexture ||
-    _open(textureUnlocks[name], grantedTextures.contains(name), play);
+    _open('t$name', textureUnlocks[name], grantedTextures.contains(name), play);
 
 /// A tile style or texture by its stored key: `s7`, `tdenim`.
 typedef TileItem = ({int? style, String? texture});
@@ -127,7 +138,6 @@ void useTile(String key) {
 
 /// What the count of an achievement's progress is a count of.
 const _units = {
-  'learn_streak': 'days',
   'blind_streak': 'days',
   'quartet_streak': 'days',
   'daily_streak': 'days',
@@ -136,11 +146,12 @@ const _units = {
   'hint_free': 'dailies',
   'dailies': 'dailies',
   'daily_day': 'dailies',
-  'double_fire': 'fires',
+  'daily_full_days': 'days',
   'languages': 'languages',
   'lengths': 'lengths',
   'saved_words': 'words',
   'collected': 'words',
+  'blitz_words': 'words',
   'streak': 'wins',
 };
 

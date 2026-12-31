@@ -821,6 +821,7 @@ class _BackupSectionState extends State<_BackupSection> {
       collected: b.collected,
       lex: b.lex,
       linkGames: b.linkGames,
+      tiles: b.tiles,
     );
     appSync.backupRestored();
     setState(() {
