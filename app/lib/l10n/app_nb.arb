@@ -1933,7 +1933,6 @@
   "liarSpokenLie": "{letter} løy, egentlig: {colour}",
   "liarSpokenAction": "merk bokstav {n}, {letter}",
   "liarHelpMark": "trykk på en rute for å merke den som løgnen. trykk igjen for den andre fargen, og én gang til for å fjerne merket.",
-  "liarHelpSame": "det samme forsøket gir alltid den samme løgnen.",
   "liarHelpKeys": "tastene får fargene sine bare fra radene du har merket.",
   "liarCropLie": "merket: den sa grå",
   "liarLessonStart": "skriv et ord. én rute i raden kommer til å lyve.",

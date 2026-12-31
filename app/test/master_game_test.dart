@@ -40,6 +40,28 @@ void main() {
     expect(g.pool, ['about']);
   });
 
+  testWidgets('a word guessed before is refused and costs nothing', (
+    tester,
+  ) async {
+    final bank = await _bank(tester);
+    for (final kind in MasterKind.values) {
+      final g = MasterGame(
+        bank: bank,
+        kind: kind,
+        length: 5,
+        answer: 'about',
+        analyse: false,
+      );
+      g.use('tares');
+      expect(await g.submit(), isNull);
+      final left = g.pool.length;
+      g.use('tares');
+      expect(await g.submit(), 'already guessed', reason: kind.name);
+      expect(g.rows.length, 1);
+      expect(g.pool.length, left);
+    }
+  });
+
   testWidgets('the bets for luck are the guesses likeliest to beat average', (
     tester,
   ) async {

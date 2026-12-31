@@ -1933,7 +1933,6 @@
   "liarSpokenLie": "{letter} loog: in werkelijkheid {colour}",
   "liarSpokenAction": "markeer letter {n}, {letter}",
   "liarHelpMark": "tik op een vakje om het als de leugen te markeren. tik nog eens voor de andere kleur, en nog een keer om de markering weg te halen.",
-  "liarHelpSame": "dezelfde poging vertelt altijd dezelfde leugen.",
   "liarHelpKeys": "de toetsen nemen hun kleuren alleen over van de rijen die je hebt gemarkeerd.",
   "liarCropLie": "gemarkeerd: het zei grijs",
   "liarLessonStart": "typ een woord. één vakje van de rij zal liegen.",

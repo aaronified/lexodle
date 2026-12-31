@@ -180,7 +180,7 @@ class _LiarLessonState extends State<_LiarLesson>
   @override
   bool get canType => !_over;
   @override
-  Iterable<String> get spentWords => const [];
+  Iterable<String> get spentWords => [for (final r in _rows) r.guess];
 
   /// Chosen at the first guess, so that its row has something to tell.
   String _answer = '';

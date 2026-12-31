@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- a word you have guessed is refused in liar and learn too
+  Liar, its lesson and the games of learn took the same guess again. Now they say "already
+  guessed", and it costs nothing, as everywhere else.
 - screen readers can open the words on the shelves
   A word on a shelf, collected or saved, was read out as a button but a screen reader could not
   press it. Now it pulls the word out, as a tap does.

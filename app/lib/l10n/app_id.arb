@@ -1933,7 +1933,6 @@
   "liarSpokenLie": "{letter} bohong, sebenarnya: {colour}",
   "liarSpokenAction": "tandai huruf {n}, {letter}",
   "liarHelpMark": "ketuk kotak untuk menandainya sebagai kebohongan. ketuk lagi untuk warna lainnya, dan sekali lagi untuk menghapus tandanya.",
-  "liarHelpSame": "tebakan yang sama selalu memberi kebohongan yang sama.",
   "liarHelpKeys": "tombol mengambil warnanya hanya dari baris yang kamu tandai.",
   "liarCropLie": "ditandai: tadi bilang abu-abu",
   "liarLessonStart": "ketik satu kata. satu kotak di barisnya akan bohong.",
