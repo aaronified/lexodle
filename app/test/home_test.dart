@@ -81,7 +81,7 @@ void main() {
 
   group('the mode button above play', () {
     testWidgets('it names the mode; play shows no mode text', (tester) async {
-      for (final m in GameMode.values) {
+      for (final m in GameMode.standard) {
         appState.setup(mode: m);
         await home(tester);
         expect(find.byKey(ValueKey('mode-name-${m.name}')), findsOneWidget);

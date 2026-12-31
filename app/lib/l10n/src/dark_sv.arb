@@ -1,0 +1,17 @@
+{
+  "darkName": "after dark",
+  "darkSub": "snuskig slang · engelska",
+  "darkRow": "snuskig slang, på engelska. från 18 år",
+  "darkAsk": "svaren är snuskig slang, på engelska. de är för dig som är 18 eller äldre, så google måste bekräfta att du är det. google frågar dig först.",
+  "darkHint": "lexodle sparar bara att du är 18 eller äldre, inte din ålder. spelen finns i fritt spel och versus, och sparas inte i din historik, statistik eller dina prestationer.",
+  "darkCheck": "kontrollera med google",
+  "darkSignIn": "logga in för att kontrollera din ålder",
+  "darkOn": "after dark är på. det finns i fritt spel och versus.",
+  "darkNotAdult": "google kunde inte bekräfta att du är 18 eller äldre, så det förblir av.",
+  "darkNotShared": "google fick inte berätta din åldersgrupp, så det förblir av.",
+  "darkOtherAccount": "det var ett annat google-konto än det du är inloggad med här.",
+  "darkFailed": "det gick inte att kontrollera. försök igen senare.",
+  "darkEveryone": "i ett versusspel med after dark måste alla ha slagit på det i inställningarna.",
+  "darkNotKept": "sparas inte i din historik eller statistik",
+  "darkHelp": "svaret är snuskig slang, på engelska."
+}

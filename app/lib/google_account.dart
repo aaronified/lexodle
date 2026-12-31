@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 
 import 'app_log.dart';
+import 'web_account_stub.dart'
+    if (dart.library.js_interop) 'web_account_web.dart';
 
 /// Picking a Google account to sign in with, on Android. A web page shows
 /// Google's own button instead (web_account_web.dart). What comes back is a
@@ -43,6 +45,41 @@ class GoogleAccount {
     } on GoogleSignInException catch (e) {
       // (Google says "canceled" for some mistakes in its setup too)
       appLog.i('google', 'no account: ${e.code.name}');
+      if (e.code == GoogleSignInExceptionCode.canceled) return null;
+      rethrow;
+    }
+  }
+
+  /// The permission to read the age group of the account, and nothing else.
+  static const ageScope =
+      'https://www.googleapis.com/auth/profile.agerange.read';
+
+  /// Gets ready to ask for it: a web page may open Google's window only at once
+  /// on a tap, so its script has to be there before.
+  Future<void> readyForAge() async {
+    if (kIsWeb) await loadGoogle();
+  }
+
+  /// Asks the player to let Lexodle read the age group of the [account] they
+  /// signed in with: a token for that, good for an hour, or null when they said
+  /// no. Lexodle's server alone uses it, once (server/src/adult.js).
+  Future<String?> ageToken(String? account, String email) async {
+    try {
+      if (kIsWeb) return await googleToken(webClientId, ageScope, email);
+      final google = await _google();
+      final r = await google.clientAuthorizationTokensForScopes(
+        ClientAuthorizationTokensForScopesParameters(
+          request: AuthorizationRequestDetails(
+            scopes: const [ageScope],
+            userId: account,
+            email: email,
+            promptIfUnauthorized: true,
+          ),
+        ),
+      );
+      return r?.accessToken;
+    } on GoogleSignInException catch (e) {
+      appLog.i('google', 'no age group: ${e.code.name}');
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
       rethrow;
     }

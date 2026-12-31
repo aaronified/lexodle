@@ -25,7 +25,7 @@ String _idea(GameMode m) => switch (m) {
   GameMode.duo => tr.duoIdea,
   GameMode.liar => tr.liarIdea,
   GameMode.blitz => tr.blitzIdea,
-  GameMode.classic => '',
+  GameMode.classic || GameMode.afterDark => '',
 };
 
 String _rule(GameMode m) => switch (m) {
@@ -42,7 +42,7 @@ String _rule(GameMode m) => switch (m) {
   GameMode.duo => tr.duoRule,
   GameMode.liar => tr.liarRule,
   GameMode.blitz => tr.blitzRule,
-  GameMode.classic => '',
+  GameMode.classic || GameMode.afterDark => '',
 };
 
 /// A swipeable card per mode (classic is left out: the player just played it).

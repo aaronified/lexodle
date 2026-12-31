@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import 'account.dart' show offerServerUpdate;
+import 'after_dark.dart';
 import 'arrow_scroll.dart';
 import 'auto_backup.dart';
 import 'clock.dart';
@@ -13,6 +14,7 @@ import 'haptics.dart';
 import 'l10n/tr.dart';
 import 'licences.dart';
 import 'modes.dart' show GameMode;
+import 'packs.dart' show WordPack;
 import 'page_column.dart';
 import 'players.dart';
 import 'words.dart' show WordBank;
@@ -281,6 +283,9 @@ final appSync = Sync(appState)
 /// The friends, the leaderboards and the versus games of a signed-in player.
 final players = Players(appSync, appState);
 
+/// Whether the words for adults are open to the player.
+final afterDark = AfterDark(appSync);
+
 /// What the friends and everyone add up to, for a signed-in player.
 final socialStats = SocialStats(appSync, appState, players);
 
@@ -298,6 +303,16 @@ class SyncGate extends NavigatorObserver {
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
       _closed();
+}
+
+/// Opens the pack for adults to who switched it on.
+Future<void> startAfterDark() {
+  WordPack.adultsMay = () => afterDark.open;
+  afterDark.addListener(() {
+    appState.afterDarkChanged();
+    if (players.signedIn) unawaited(players.loadVersus());
+  });
+  return afterDark.start();
 }
 
 void main() {
@@ -326,6 +341,7 @@ void main() {
           players
               .start()
               .then((_) => socialStats.start())
+              .then((_) => startAfterDark())
               .then((_) => appSync.start()),
         );
         return checkForUpdateAtLaunch();

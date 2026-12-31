@@ -36,7 +36,7 @@ List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
     ], crop: 'time'),
     HelpSection(tr.blitzGuideChain, [tr.blitzGuideShares]),
   ],
-  GameMode.classic => [
+  GameMode.classic || GameMode.afterDark => [
     HelpSection(tr.learnGuideFirstGuesses, [
       tr.learnGuideCommonLetters,
       tr.learnGuideFinding,

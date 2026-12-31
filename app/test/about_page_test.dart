@@ -98,7 +98,7 @@ void main() {
   });
 
   test('no mode is offered a lesson it does not have', () {
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       final items = learnItemsOf(m);
       final four = const {
         GameMode.classic,

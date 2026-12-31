@@ -3,6 +3,7 @@ import 'dart:math';
 import 'l10n/tr.dart';
 import 'logic.dart';
 import 'multi_analysis.dart';
+import 'tiles/supporter.dart' show playStore;
 
 /// How a game is played. Classic is one word; the others have four boards that
 /// share every guess (and one pool of tries).
@@ -22,9 +23,28 @@ enum GameMode {
   // one tile in every row lies; no limit on guesses
   liar(1, 0),
   // a run of words against a clock
-  blitz(1, 0);
+  blitz(1, 0),
+  // classic, with the words for adults as its answers (packs.dart): no daily,
+  // only for who switched it on, and nothing of it is kept
+  afterDark(1, 0);
 
   const GameMode(this.boards, this.extraTries);
+
+  /// The modes there are for everyone: every one but [afterDark]. The lists of
+  /// what was played, of dailies, achievements and playstyles are of these.
+  static const standard = [
+    classic,
+    quartet,
+    relay,
+    lockdown,
+    themed,
+    blind,
+    equations,
+    mastermind,
+    duo,
+    liar,
+    blitz,
+  ];
 
   /// The mode's name as shown, in the interface language. Never stored or
   /// compared with a fixed text: that is what [name] is for.
@@ -40,6 +60,8 @@ enum GameMode {
     duo => tr.duoName,
     liar => tr.liarName,
     blitz => tr.blitzName,
+    // (a constant, so that no text of it is in the build for Play)
+    afterDark => playStore ? '' : tr.darkName,
   };
 
   /// The line under the name, as shown.
@@ -55,10 +77,12 @@ enum GameMode {
     duo => tr.duoSub,
     liar => tr.liarSub,
     blitz => tr.blitzSub,
+    afterDark => playStore ? '' : tr.darkSub,
   };
 
-  /// The modes of a swipe, in order, for the language [lang]: every mode, and
-  /// themed (the last) only in English.
+  /// The modes of a swipe, in order, for the language [lang]: every mode of
+  /// [standard], and themed (the last) only in English. What can be played as a
+  /// free game or a versus is playableModes (packs.dart).
   static List<GameMode> loopFor(String lang) => [
     for (final m in [
       classic,
@@ -79,8 +103,8 @@ enum GameMode {
   /// The modes with no learn achievements and no solver.
   bool get added => this == duo || this == liar || this == blitz;
 
-  /// Whether the mode has a daily: every mode has one.
-  bool get hasDaily => true;
+  /// Whether the mode has a daily: every one but [afterDark].
+  bool get hasDaily => this != afterDark;
 
   /// Whether a guess has skill and luck: the colours of a liar row may be
   /// false, and a blitz run is scored by the words it solves.

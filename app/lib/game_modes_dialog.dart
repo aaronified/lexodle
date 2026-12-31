@@ -6,6 +6,7 @@ import 'equations.dart';
 import 'geography.dart';
 import 'main.dart';
 import 'mode_settings_page.dart' show helperName, shareSlider, showDailyInfo;
+import 'packs.dart';
 import 'page_sheet.dart';
 import 'app_log.dart';
 import 'modes.dart';
@@ -126,7 +127,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
                 inside: true,
                 semanticLabel: tr.homeMode,
                 items: [
-                  for (final m in GameMode.loopFor(appState.lang))
+                  for (final m in playableModes(appState.lang))
                     (m, m.label, _sub(m)),
                 ],
                 selected: mode,
@@ -176,7 +177,10 @@ class _GameModesDialogState extends State<GameModesDialog> {
                 width: double.infinity,
                 child: FilledButton(
                   key: const ValueKey('settings-play'),
-                  onPressed: mode == GameMode.themed && _theme != 'geography'
+                  onPressed:
+                      mode == GameMode.themed && _theme != 'geography' ||
+                          mode == GameMode.afterDark &&
+                              afterDarkTooFew(length) != null
                       ? null
                       : () => _go(context, Routes.play),
                   child: Text(tr.homePlay),
@@ -330,6 +334,7 @@ class _GameModesDialogState extends State<GameModesDialog> {
         );
       default:
         final themed = mode == GameMode.themed;
+        final dark = mode == GameMode.afterDark;
         return DifficultyMatrix(
           compact: true,
           cellHeight: _cell,
@@ -345,7 +350,12 @@ class _GameModesDialogState extends State<GameModesDialog> {
               : lang.lengths,
           noun: themed ? 'place names' : 'words',
           nounOne: themed ? 'place name' : 'word',
-          available: themed ? Geography.counts[length] : lang.counts[length],
+          available: themed
+              ? Geography.counts[length]
+              : dark
+              ? afterDarkCounts[length] ?? 0
+              : lang.counts[length],
+          tooFew: dark ? afterDarkTooFew : null,
           onChanged: (t, n) => appState.setup(tries: t, length: n),
         );
     }

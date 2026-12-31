@@ -34,7 +34,7 @@ void main() {
     appState.todaySort = TodaySort.status;
     appState.dailyOrder = [];
     appState.daily.clear();
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       appState.dailyLogOf('en', m).clear();
     }
   });

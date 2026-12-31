@@ -127,7 +127,9 @@ class StyleNumbers {
   /// Null for nothing, or for a mode only a newer version has.
   static StyleNumbers? read(Object? j) {
     if (j is! Map) return null;
-    final mode = GameMode.values.where((m) => m.name == j['mode']).firstOrNull;
+    final mode = GameMode.standard
+        .where((m) => m.name == j['mode'])
+        .firstOrNull;
     if (mode == null) return null;
     final habits = j['habits'];
     return StyleNumbers(
@@ -286,7 +288,7 @@ class SocialStats extends ChangeNotifier {
     (j) => DayDone(
       players: j['players'] as int?,
       dailies: {
-        for (final m in GameMode.values)
+        for (final m in GameMode.standard)
           if ((j['dailies'] as Map)[m.name] case final Map d)
             m: (friends: d['friends'] as int, done: d['done'] as int?),
       },

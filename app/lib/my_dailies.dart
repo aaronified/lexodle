@@ -16,7 +16,7 @@ class MyDailies {
   List<GameMode> of(String lang) {
     final set = _chosen[lang] ?? const {GameMode.classic};
     return [
-      for (final m in GameMode.values)
+      for (final m in GameMode.standard)
         if (set.contains(m)) m,
     ];
   }

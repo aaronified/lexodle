@@ -316,7 +316,7 @@ void main() {
     }
 
     // (a blitz run ends with its clock: see blitz_page_test.dart)
-    for (final mode in GameMode.values.where((m) => m != GameMode.blitz)) {
+    for (final mode in GameMode.standard.where((m) => m != GameMode.blitz)) {
       testWidgets('a ${mode.name} daily opened after its day is an ordinary '
           'scored game, once', (tester) async {
         await tester.runAsync(WordBank.languages);
@@ -521,7 +521,7 @@ void main() {
     );
 
     for (final made in [false, true]) {
-      for (final mode in GameMode.values) {
+      for (final mode in GameMode.standard) {
         // (a link to a blitz run opens the app: it has no word to name)
         if (mode == GameMode.blitz) continue;
         if (made && !diyApplies(mode)) continue;

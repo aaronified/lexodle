@@ -360,7 +360,7 @@ void main() {
     for (final p in playstyles) {
       expect(p.id, matches(RegExp(r'^[a-z]{1,20}$')));
     }
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       expect(m.name, matches(RegExp(r'^[a-zA-Z]{1,20}$')));
     }
   });

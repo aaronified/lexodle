@@ -10,6 +10,7 @@ import 'ladder.dart';
 import 'main.dart';
 import 'mode_filter.dart';
 import 'modes.dart';
+import 'packs.dart';
 import 'page_sheet.dart';
 import 'stepper_choice.dart';
 import 'store.dart' show Helper;
@@ -20,8 +21,8 @@ import 'l10n/tr.dart';
 
 /// The modes the player has opened, in the swipe's order.
 List<GameMode> openedModes() => [
-  for (final m in GameMode.loopFor(appState.lang))
-    if (isOpen(m, appState.level)) m,
+  for (final m in playableModes(appState.lang))
+    if (m == GameMode.afterDark || isOpen(m, appState.level)) m,
 ];
 
 /// The modes whose free play settings can be changed here: every opened mode.
@@ -61,7 +62,11 @@ String sharedNote(GameMode mode) {
   final open = openedModes();
   final tries = [
     for (final m in open)
-      if (m == GameMode.classic || m.multi || m == GameMode.themed) m,
+      if (m == GameMode.classic ||
+          m.multi ||
+          m == GameMode.themed ||
+          m == GameMode.afterDark)
+        m,
   ];
   final share = [
     for (final m in open)
@@ -421,6 +426,7 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
         );
       default:
         final themed = mode == GameMode.themed;
+        final dark = mode == GameMode.afterDark;
         return DifficultyMatrix(
           compact: true,
           cellHeight: mode.multi ? 22 : null,
@@ -442,7 +448,12 @@ class _ModeSettingsPageState extends State<ModeSettingsPage> {
               : lang.lengths,
           noun: themed ? 'place names' : 'words',
           nounOne: themed ? 'place name' : 'word',
-          available: themed ? Geography.counts[length] : lang.counts[length],
+          available: themed
+              ? Geography.counts[length]
+              : dark
+              ? afterDarkCounts[length] ?? 0
+              : lang.counts[length],
+          tooFew: dark ? afterDarkTooFew : null,
           onChanged: (t, n) => appState.setup(tries: t, length: n),
         );
     }

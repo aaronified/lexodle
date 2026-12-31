@@ -36,6 +36,7 @@ import 'review.dart';
 import 'game_modes_dialog.dart';
 import 'players_ui.dart';
 import 'playstyle_card.dart';
+import 'packs.dart';
 import 'page_sheet.dart';
 import 'puzzle.dart';
 import 'reminders_page.dart';
@@ -209,7 +210,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
   // same as the plain /learn/free
   final segs = name.split('/').where((p) => p.isNotEmpty).toList();
   final named = segs.length >= 2 && segs[1] == 'learn'
-      ? GameMode.values.where((m) => m.name == segs[0]).firstOrNull
+      ? GameMode.standard.where((m) => m.name == segs[0]).firstOrNull
       : null;
   if (named != null) {
     appState.setLearnMode(named);
@@ -234,7 +235,13 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         BankGate(
           places: appState.mode == GameMode.themed,
           equations: appState.mode == GameMode.equations,
-          builder: (bank) => freePage(bank, appState.mode),
+          afterDark: appState.mode == GameMode.afterDark,
+          // (by its address: the button that opens it is off then)
+          builder: (bank) =>
+              appState.mode == GameMode.afterDark &&
+                  !enoughTargets(bank.answers(appState.length).length)
+              ? const HomeSwitch()
+              : freePage(bank, appState.mode),
         ),
       );
     case Routes.daily:
@@ -247,7 +254,9 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
           ? day.mode
           : arg is GameMode
           ? arg
-          : appState.mode;
+          : appState.mode.hasDaily
+          ? appState.mode
+          : GameMode.classic;
       return page(
         BankGate(
           places: dailyMode == GameMode.themed,
@@ -431,8 +440,8 @@ List<Route<dynamic>> onGenerateInitialRoutes(String initialAddress) {
   // a learn address names its mode: /equations/learn/free
   if (parts.length >= 2 &&
       parts[1] == 'learn' &&
-      GameMode.values.any((m) => m.name == parts[0])) {
-    final m = GameMode.values.firstWhere((m) => m.name == parts[0]);
+      GameMode.standard.any((m) => m.name == parts[0])) {
+    final m = GameMode.standard.firstWhere((m) => m.name == parts[0]);
     appState.setLearnMode(m);
     parts = parts.skip(1).toList();
   }
@@ -539,6 +548,7 @@ class BankGate extends StatefulWidget {
     required this.builder,
     this.places = false,
     this.equations = false,
+    this.afterDark = false,
     this.lang,
     this.bare = false,
   });
@@ -554,6 +564,9 @@ class BankGate extends StatefulWidget {
   /// Whether the words are the equations of the equations mode.
   final bool equations;
 
+  /// Whether the answers are those of after dark, in English.
+  final bool afterDark;
+
   /// Whether the words are the place names of the themed wordle, in English.
   final bool places;
 
@@ -568,6 +581,9 @@ class _BankGateState extends State<BankGate> {
     final langs = await WordBank.languages();
     if (widget.places) {
       return Geography.load(langs.firstWhere((l) => l.code == 'en'));
+    }
+    if (widget.afterDark) {
+      return afterDarkBank(langs.firstWhere((l) => l.code == 'en'));
     }
     final lang = langs.firstWhere(
       (l) => l.code == (widget.lang ?? appState.lang),

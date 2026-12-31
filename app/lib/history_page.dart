@@ -99,7 +99,7 @@ class _HistoryPageState extends State<HistoryPage> {
     // the numbers moved, so each language's playstyle is read again from them
     appState.saveHistory();
     for (final l in appState.playedLanguages) {
-      for (final m in GameMode.values) {
+      for (final m in GameMode.standard) {
         appState.updateStyle(lang: l, mode: m);
       }
     }

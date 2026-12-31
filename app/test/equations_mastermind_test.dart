@@ -57,7 +57,7 @@ void main() {
     });
 
     test('every mode has a daily, the mastermind and themed ones too', () {
-      for (final m in GameMode.values) {
+      for (final m in GameMode.standard) {
         expect(m.hasDaily, isTrue, reason: '$m');
       }
       expect(GameMode.mastermind.endless, isTrue);

@@ -9,6 +9,7 @@ import 'compare_section.dart' show CompareNumbers;
 import 'daily.dart';
 import 'history.dart';
 import 'modes.dart';
+import 'packs.dart' show WordPack;
 import 'profile.dart';
 import 'puzzle.dart' show puzzleBase;
 import 'share_link.dart' show LinkSender, dailyGameKey;
@@ -253,6 +254,7 @@ class Versus {
     this.starts,
     this.live = false,
     this.over = false,
+    this.adult = false,
     this.puzzle,
   });
   final String id, lang;
@@ -265,6 +267,9 @@ class Versus {
   /// When a live one started; null while it waits for both.
   final DateTime? starts;
   final bool live, over;
+
+  /// Whether it has the words for adults: only who switched them on sees it.
+  final bool adult;
 
   /// The puzzle, as the query of its link; null for one you are not in.
   final String? puzzle;
@@ -295,6 +300,7 @@ class Versus {
       starts: j['starts'] == null ? null : at(j['starts']),
       live: j['live'] == true,
       over: j['over'] == true,
+      adult: j['adult'] == true || mode.single == GameMode.afterDark,
       puzzle: j['puzzle'] as String?,
       players: [
         for (final (no, p) in (j['players'] as List).cast<Map>().indexed)
@@ -368,6 +374,9 @@ enum Asked {
 
   /// It has all the players it can.
   full,
+
+  /// It has the words for adults, and someone in it, or you, has them off.
+  adultsOnly,
 
   /// Too many friends, or too many versus games at once.
   tooMany,
@@ -576,6 +585,7 @@ class Players extends ChangeNotifier {
         'over' => Asked.over,
         'full' => Asked.full,
         'too_many' => Asked.tooMany,
+        'adults_only' => Asked.adultsOnly,
         _ => e.status >= 500 ? Asked.offline : Asked.refused,
       };
     } catch (e) {
@@ -875,7 +885,7 @@ class Players extends ChangeNotifier {
       );
       out = [
         for (final d in (a['dailies'] as List).cast<Map>())
-          for (final m in GameMode.values)
+          for (final m in GameMode.standard)
             if (m.name == d['mode'])
               (
                 mode: m,
@@ -893,7 +903,10 @@ class Players extends ChangeNotifier {
   Future<Asked> loadVersus() => _try('versus', () async {
     final a = await sync.ask('GET', 'versus');
     versus = [
-      for (final v in (a['versus'] as List).cast<Map>()) ?Versus.read(v),
+      for (final m in (a['versus'] as List).cast<Map>())
+        if (Versus.read(m) case final v?
+            when !v.adult || WordPack.afterDark.open)
+          v,
     ];
   });
 

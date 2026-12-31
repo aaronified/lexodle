@@ -35,7 +35,7 @@ String hintPricesLine() {
 /// What a medal pays, and the modes that pay more.
 List<String> medalPayLines() {
   final byValue = <double, List<String>>{};
-  for (final m in GameMode.values) {
+  for (final m in GameMode.standard) {
     final x = lexMultiplier(m);
     if (x != 1) (byValue[x] ??= []).add(m.label);
   }

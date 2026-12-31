@@ -1,0 +1,17 @@
+{
+  "darkName": "after dark",
+  "darkSub": "argou picant · engleză",
+  "darkRow": "argou picant, în engleză. de la 18 ani",
+  "darkAsk": "răspunsurile sunt argou picant, în engleză. sunt pentru cei de cel puțin 18 ani, așa că google trebuie să confirme asta. mai întâi îți cere acordul.",
+  "darkHint": "lexodle păstrează doar faptul că ai cel puțin 18 ani, nu vârsta ta. jocurile sunt la joc liber și versus și nu intră în istoric, statistici sau realizări.",
+  "darkCheck": "verifică prin google",
+  "darkSignIn": "conectează-te ca să-ți verifici vârsta",
+  "darkOn": "after dark este pornit. îl găsești la joc liber și versus.",
+  "darkNotAdult": "google nu a putut confirma că ai cel puțin 18 ani, așa că rămâne oprit.",
+  "darkNotShared": "google nu a avut voie să spună grupa ta de vârstă, așa că rămâne oprit.",
+  "darkOtherAccount": "acela era alt cont google decât cel cu care ești conectat aici.",
+  "darkFailed": "nu s-a putut verifica. încearcă mai târziu.",
+  "darkEveryone": "într-un versus after dark, toți trebuie să îl aibă pornit din setări.",
+  "darkNotKept": "nu intră în istoric sau statistici",
+  "darkHelp": "răspunsul este argou picant, în engleză."
+}

@@ -18,7 +18,7 @@ void main() {
   });
 
   test('every mode has a guide, and no other game is named', () {
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       final g = modeGuide(m);
       expect(g, isNotEmpty, reason: '$m');
       final text = [

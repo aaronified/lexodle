@@ -173,7 +173,7 @@ void main() {
 
       testWidgets('the mode settings of every mode', (tester) async {
         await ready(code);
-        for (final mode in GameMode.values) {
+        for (final mode in GameMode.standard) {
           await open(tester, const ModeSettingsPage());
           final row = find.byKey(ValueKey('settings-${mode.name}'));
           if (row.evaluate().isEmpty) continue;
@@ -182,7 +182,7 @@ void main() {
           await settle(tester);
           await scroll(tester);
         }
-        for (final mode in GameMode.values) {
+        for (final mode in GameMode.standard) {
           appState.setup(mode: mode);
           await open(tester, const GameModesDialog());
           await scroll(tester);
@@ -204,7 +204,7 @@ void main() {
         await ready(code);
         expect(dailyDateLabel('2026-11-13'), isNotEmpty);
         expect(dailyLetter('2026-11-13'), hasLength(1));
-        for (final mode in GameMode.values) {
+        for (final mode in GameMode.standard) {
           expect(mode.label, isNotEmpty);
           expect(mode.sub, isNotEmpty);
         }

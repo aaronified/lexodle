@@ -108,7 +108,7 @@ void main() {
     final banks = <String, WordBank>{};
     for (final MapEntry(key: name, value: words) in before.entries) {
       final [code, modeName, date] = name.split('|');
-      final mode = GameMode.values.byName(modeName);
+      final mode = GameMode.standard.byName(modeName);
       final kind = switch (mode) {
         GameMode.equations => 'equations',
         GameMode.themed => 'places',

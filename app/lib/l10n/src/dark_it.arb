@@ -1,0 +1,17 @@
+{
+  "darkName": "after dark",
+  "darkSub": "slang piccante · inglese",
+  "darkRow": "slang piccante, in inglese. dai 18 anni",
+  "darkAsk": "le risposte sono slang piccante, in inglese. sono per chi ha almeno 18 anni, quindi google deve confermare che li hai. prima ti chiede il permesso.",
+  "darkHint": "lexodle conserva solo che hai almeno 18 anni, non la tua età. le partite sono nel gioco libero e nei versus, e non restano nella cronologia, nelle statistiche o negli obiettivi.",
+  "darkCheck": "verifica con google",
+  "darkSignIn": "accedi per verificare la tua età",
+  "darkOn": "after dark è attivo. è nel gioco libero e nei versus.",
+  "darkNotAdult": "google non ha potuto confermare che hai almeno 18 anni, quindi resta disattivato.",
+  "darkNotShared": "google non ha avuto il permesso di dire la tua fascia d’età, quindi resta disattivato.",
+  "darkOtherAccount": "era un account google diverso da quello con cui hai fatto l’accesso qui.",
+  "darkFailed": "verifica non riuscita. riprova più tardi.",
+  "darkEveryone": "in un versus after dark tutti devono averlo attivato nelle impostazioni.",
+  "darkNotKept": "non resta nella cronologia né nelle statistiche",
+  "darkHelp": "la risposta è slang piccante, in inglese."
+}

@@ -42,6 +42,7 @@ import 'share_sheet.dart';
 import 'spoken.dart';
 import 'store.dart';
 import 'tiles/reveal.dart';
+import 'unkept.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
@@ -459,6 +460,23 @@ class _LiarPageState extends State<LiarPage>
     if (_counted || widget.replay.isNotEmpty) return;
     widget.versus?.ended([for (final r in _rows) r.guess], won: true);
     try {
+      if (bank.adult) {
+        if (widget.practice) return;
+        return endUnkept(
+          bank,
+          mode: mode,
+          length: length,
+          tries: liarTries,
+          answers: [_answer],
+          won: true,
+          guesses: [
+            for (final (i, r) in _rows.indexed)
+              GuessRow(game: 0, n: i, word: r.guess),
+          ],
+          versus: widget.versus,
+          linkKey: _linkKey,
+        );
+      }
       final (:caught, :told) = liesCaught(_rows, _marks);
       final id = appState.recordHistory(
         lang: _lang,
@@ -659,7 +677,7 @@ class _LiarPageState extends State<LiarPage>
   );
 
   String? get _shareLink {
-    if (!_over || widget.theirs != null) return null;
+    if (!_over || widget.theirs != null || bank.adult) return null;
     if (_daily) return dailyLink(_lang, mode, widget.date);
     // (a link's guesses are someone else's game)
     if (widget.replay.isNotEmpty && widget.played == null) return null;
@@ -802,7 +820,10 @@ class _LiarPageState extends State<LiarPage>
     final kept = _kept;
     final (:caught, :told) = liesCaught(_rows, _marks);
     final won = _rows.isNotEmpty && _rows.last.won;
-    final medals = widget.theirs == null && appState.stepOpen('achievements');
+    final medals =
+        widget.theirs == null &&
+        !bank.adult &&
+        appState.stepOpen('achievements');
     return ResizablePanel(
       header: Row(
         children: [
@@ -846,6 +867,7 @@ class _LiarPageState extends State<LiarPage>
             VersusList(t),
           ],
           const SizedBox(height: 10),
+          if (bank.adult) Caption(tr.darkNotKept),
           if (medals)
             EarnedFold(
               _earned,

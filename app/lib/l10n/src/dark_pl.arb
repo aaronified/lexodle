@@ -1,0 +1,17 @@
+{
+  "darkName": "after dark",
+  "darkSub": "pikantny slang · po angielsku",
+  "darkRow": "pikantny slang, po angielsku. od 18 lat",
+  "darkAsk": "odpowiedzi to pikantny slang, po angielsku. są dla osób od 18 lat, więc google musi potwierdzić twój wiek. najpierw zapyta cię o zgodę.",
+  "darkHint": "lexodle zapisuje tylko to, że masz co najmniej 18 lat, a nie twój wiek. gry są w wolnej grze i pojedynkach i nie trafiają do historii, statystyk ani osiągnięć.",
+  "darkCheck": "sprawdź przez google",
+  "darkSignIn": "zaloguj się, aby sprawdzić wiek",
+  "darkOn": "after dark jest włączone. znajdziesz je w wolnej grze i pojedynkach.",
+  "darkNotAdult": "google nie potwierdziło, że masz co najmniej 18 lat, więc pozostaje wyłączone.",
+  "darkNotShared": "google nie dostało zgody na podanie twojej grupy wiekowej, więc pozostaje wyłączone.",
+  "darkOtherAccount": "to było inne konto google niż to, na które się tu logujesz.",
+  "darkFailed": "nie udało się sprawdzić. spróbuj później.",
+  "darkEveryone": "w pojedynku after dark każdy musi mieć je włączone w ustawieniach.",
+  "darkNotKept": "nie trafia do historii ani statystyk",
+  "darkHelp": "odpowiedź to pikantny slang, po angielsku."
+}

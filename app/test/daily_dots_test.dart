@@ -45,7 +45,7 @@ void main() {
 
     test('many pending give two dots at most, one a side', () {
       final all = {
-        for (final m in GameMode.values)
+        for (final m in GameMode.standard)
           if (m.hasDaily) m,
       };
       expect(dots(GameMode.relay, all), (prev: true, next: true));

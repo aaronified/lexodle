@@ -1,17 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:google_identity_services_web/id.dart';
 import 'package:google_identity_services_web/loader.dart';
+import 'package:google_identity_services_web/oauth2.dart';
 import 'package:web/web.dart' as web;
 
 import 'app_log.dart';
 
 /// Google's script, asked for once, and only when its button is to be shown: a
 /// page that never shows it asks Google for nothing.
-Future<void>? _ready;
+Future<void>? _ready, _sdk;
 void Function(String idToken)? _onPick;
 
+Future<void> loadGoogle() => _sdk ??= loadWebSdk();
+
 Future<void> _load(String clientId) async {
-  await loadWebSdk();
+  await loadGoogle();
   id.initialize(
     IdConfiguration(
       client_id: clientId,
@@ -58,6 +63,41 @@ Widget googleButton({
             ),
     ),
   );
+}
+
+/// Google's window that asks the player for the permission [scope]: a token for
+/// it, or null when they closed it or left the permission out.
+Future<String?> googleToken(String clientId, String scope, String email) async {
+  await loadGoogle();
+  final got = Completer<String?>();
+  void end(String? token) {
+    if (!got.isCompleted) got.complete(token);
+  }
+
+  oauth2
+      .initTokenClient(
+        TokenClientConfig(
+          client_id: clientId,
+          scope: [scope],
+          login_hint: email,
+          // (for this alone, not for what was allowed before)
+          include_granted_scopes: false,
+          callback: (TokenResponse r) => end(
+            r.error == null && oauth2.hasGrantedAllScopes(r, [scope])
+                ? r.access_token
+                : null,
+          ),
+          error_callback: (GoogleIdentityServicesError? e) {
+            appLog.i('google', 'no age group: ${e?.type}');
+            if (e?.type == GoogleIdentityServicesErrorType.popup_closed) {
+              return end(null);
+            }
+            if (!got.isCompleted) got.completeError(StateError('no window'));
+          },
+        ),
+      )
+      .requestAccessToken();
+  return got.future;
 }
 
 /// Loads the page again, for the newest version.

@@ -18,6 +18,7 @@ import 'collection.dart';
 import 'ladder.dart' as ladder show stepOpen, openModes, gamesToOpen;
 import 'lex.dart';
 import 'my_dailies.dart';
+import 'packs.dart' show afterDarkIn, isAfterDark;
 import 'profile.dart';
 import 'puzzle.dart' show savedAnswerHash;
 import 'reminders.dart' show ReminderSettings;
@@ -649,7 +650,7 @@ const _duoOnly = {GameMode.duo};
 const _liarOnly = {GameMode.liar};
 const _blitzOnly = {GameMode.blitz};
 const _themedOnly = {GameMode.themed};
-final _allModes = GameMode.values.toSet();
+final _allModes = GameMode.standard.toSet();
 
 /// Every game counts as a game played and won, the later modes too. The other
 /// achievements that read a word's length or its skill stay with [_anyMode].
@@ -1737,7 +1738,7 @@ final achievements = <Achievement>[
   // language. Free practice shows the answer, so what it counts has to be about
   // the quality of the guesses; the drills hide it.
   // (duo, liar and blitz have no learn achievements of their own)
-  for (final m in GameMode.values)
+  for (final m in GameMode.standard)
     if (!m.added) ..._learnOf(m),
   Achievement.leveled(
     'learn_streak',
@@ -2614,7 +2615,7 @@ final _beatMedian = Metric(_allModes, (st, r) {
 
 /// The modes that have a daily.
 final _dailyModes = {
-  for (final m in GameMode.values)
+  for (final m in GameMode.standard)
     if (m.hasDaily) m,
 };
 
@@ -2668,7 +2669,7 @@ final metrics = <String, Metric>{
   'bestRisk': _most(_classicOnly, (r) => r.won ? r.risk : null),
   'bestBits': _most(_classicOnly, (r) => r.maxBits > 0 ? r.maxBits : null),
   // the modes won in, all of them counting
-  'modesWon': Metric(GameMode.values.toSet(), (st, r) {
+  'modesWon': Metric(GameMode.standard.toSet(), (st, r) {
     if (r.won) st.seen.add(r.mode.name);
     return st.seen.length.toDouble();
   }),
@@ -3042,7 +3043,7 @@ final _globalLearn = <String, LearnStep>{
 
 /// Every metric a learn achievement reads: each mode's own, and the global.
 final learnMetrics = <String, LearnStep>{
-  for (final m in GameMode.values)
+  for (final m in GameMode.standard)
     for (final r in _perModeLearn.entries)
       learnMetricOf(r.key, m): (st, e) =>
           e.mode == m ? r.value(st, e) : st.value,
@@ -3202,7 +3203,17 @@ class AppState extends ChangeNotifier {
   int length = 5;
   int tries = 6;
   Helper helper = Helper.full;
-  GameMode mode = GameMode.classic;
+  GameMode _mode = GameMode.classic;
+
+  /// The free play mode. After dark is one only while it is open to the player
+  /// and the words are English: until then it is classic.
+  GameMode get mode => _mode == GameMode.afterDark && !afterDarkIn(lang)
+      ? GameMode.classic
+      : _mode;
+  set mode(GameMode m) => _mode = m;
+
+  /// After dark was switched on or off: the pages show it, or no longer do.
+  void afterDarkChanged() => notifyListeners();
 
   /// Light, dark, or whichever the device is set to.
   ThemeMode themeMode = ThemeMode.system;
@@ -3288,7 +3299,7 @@ class AppState extends ChangeNotifier {
   void _readDraws(Object? j) {
     if (j is! Map) return;
     for (final e in j.entries) {
-      final m = GameMode.values.where((x) => x.name == e.key).firstOrNull;
+      final m = GameMode.standard.where((x) => x.name == e.key).firstOrNull;
       final i = e.value;
       if (m != null && i is int && i >= 0 && i < Draw.values.length) {
         _draws[m] = Draw.values[i];
@@ -3465,7 +3476,9 @@ class AppState extends ChangeNotifier {
   /// mode; geography outside English falls back to it too.
   GameMode get learnMode {
     final m = _learnMode ?? mode;
-    return m == GameMode.themed && lang != 'en' ? mode : m;
+    if (m == GameMode.themed && lang != 'en') return mode;
+    // (after dark is classic with other words: there is nothing else to learn)
+    return m == GameMode.afterDark ? GameMode.classic : m;
   }
 
   /// Browses [m] in learn, leaving the free play mode as it is.
@@ -3610,7 +3623,7 @@ class AppState extends ChangeNotifier {
 
   void _setSquishNames(Iterable<Object?> names) => squishModes
     ..clear()
-    ..addAll(GameMode.values.where((m) => names.contains(m.name)));
+    ..addAll(GameMode.standard.where((m) => names.contains(m.name)));
 
   void _saveSetting(String key, Future<bool>? Function() write) {
     try {
@@ -4192,7 +4205,9 @@ class AppState extends ChangeNotifier {
     WordInfo? info, {
     String? today,
   }) {
-    if (savedWords.contains(lang, word)) return const [];
+    if (savedWords.contains(lang, word) || isAfterDark(word, lang)) {
+      return const [];
+    }
     final d = today ?? DateTime.now().toIso8601String().substring(0, 10);
     savedWords.add(SavedWord(lang: lang, word: word, date: d, info: info));
     _saveWords();
@@ -4609,7 +4624,7 @@ class AppState extends ChangeNotifier {
     modesTaught
       ..clear()
       ..addAll([
-        for (final m in GameMode.values)
+        for (final m in GameMode.standard)
           if (names.contains(m.name)) m,
       ]);
   }
@@ -4857,7 +4872,7 @@ class AppState extends ChangeNotifier {
       for (final l in playedLanguages) {
         if (myDailies.decided(l)) continue;
         myDailies.startFrom(l, [
-          for (final m in GameMode.values)
+          for (final m in GameMode.standard)
             if (m.hasDaily && dailyLogOf(l, m).isNotEmpty) m,
         ]);
         changed = true;
@@ -6001,13 +6016,14 @@ class AppState extends ChangeNotifier {
     'length': length,
     'tries': tries,
     'draw': _drawDefault.index,
-    'draws': _drawsJson,
+    'draws': {..._drawsJson}..remove(GameMode.afterDark.name),
     'hearts': hearts,
     'blindTries': blindTries,
     'eqTries': eqTries,
     'blindAssist': blindAssist,
     'helper': helper.index,
-    'mode': mode.index,
+    // (a backup says nothing of after dark)
+    'mode': (mode == GameMode.afterDark ? GameMode.classic : mode).index,
     'share': share,
     'theme': themeIndex,
     'black': blackTheme,

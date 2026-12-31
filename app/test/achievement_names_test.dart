@@ -5,7 +5,7 @@ import 'package:lexodle/store.dart';
 /// The achievement a ladder belongs to. The learn ladders are written once
 /// and made for every mode, so `learn_words_quartet` is `learn_words`.
 String familyOf(Achievement a) {
-  for (final m in GameMode.values) {
+  for (final m in GameMode.standard) {
     final suffix = '_${m.name}';
     if (a.id.endsWith(suffix)) {
       return a.id.substring(0, a.id.length - suffix.length);

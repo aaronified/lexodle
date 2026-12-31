@@ -93,7 +93,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await back(tester);
 
-      for (final mode in GameMode.values) {
+      for (final mode in GameMode.standard) {
         final context = appNavigatorKey.currentContext!;
         showModeHelp(context, mode, daily: true);
         await tester.pumpAndSettle();

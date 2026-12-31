@@ -1,0 +1,17 @@
+{
+  "darkName": "after dark",
+  "darkSub": "gírias picantes · inglês",
+  "darkRow": "gírias picantes, em inglês. a partir de 18 anos",
+  "darkAsk": "as respostas são gírias picantes, em inglês. são para quem tem 18 anos ou mais, então o google precisa confirmar que você tem. ele pede sua permissão antes.",
+  "darkHint": "o lexodle guarda só que você tem 18 anos ou mais, não a sua idade. os jogos ficam no jogo livre e no versus, e não entram no seu histórico, estatísticas ou conquistas.",
+  "darkCheck": "verificar com o google",
+  "darkSignIn": "entre para verificar sua idade",
+  "darkOn": "o after dark está ligado. está no jogo livre e no versus.",
+  "darkNotAdult": "o google não conseguiu confirmar que você tem 18 anos ou mais, então continua desligado.",
+  "darkNotShared": "o google não teve permissão para dizer sua faixa etária, então continua desligado.",
+  "darkOtherAccount": "essa era outra conta do google, não a que você usa aqui.",
+  "darkFailed": "não deu para verificar. tente de novo mais tarde.",
+  "darkEveryone": "num versus after dark, todos precisam ter ligado isso nos ajustes.",
+  "darkNotKept": "não fica no seu histórico nem nas estatísticas",
+  "darkHelp": "a resposta é uma gíria picante, em inglês."
+}

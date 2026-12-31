@@ -173,7 +173,7 @@ class _PlaystyleCardState extends State<PlaystyleCard> {
     // with no mode picked it is all of them: read from their games together,
     // and not kept, as each mode keeps its own
     final modes = [
-      for (final m in GameMode.values)
+      for (final m in GameMode.standard)
         if (hasPlaystyle(m)) m,
     ];
     // all languages: read from their games together; what was held and how

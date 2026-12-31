@@ -32,7 +32,7 @@ void main() {
     appState.introCardsDone.clear();
     appState.modesTaught.clear();
     appState.lex.veteran = false;
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       appState.dailyLogOf('en', m).clear();
     }
   });
@@ -366,7 +366,7 @@ void main() {
         9 => 'my words',
         _ => 'learn',
       });
-      appState.modesTaught.addAll(GameMode.values);
+      appState.modesTaught.addAll(GameMode.standard);
       final pushed = await showRouted(tester);
       await tester.tap(
         find.byWidgetPredicate(

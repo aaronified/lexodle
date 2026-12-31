@@ -69,6 +69,7 @@ import 'tiles/still.dart';
 import 'tiles/reveal.dart';
 import 'tonal.dart';
 import 'store.dart';
+import 'unkept.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
@@ -1530,7 +1531,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// it is in the list, and nothing that scores reads it. A link that carried
   /// guesses is someone else's game, and is not written.
   void _listPractice() {
-    if (_practiceListed || widget.replay.isNotEmpty) return;
+    if (_practiceListed || widget.replay.isNotEmpty || widget.bank.adult) {
+      return;
+    }
     _practiceListed = true;
     try {
       // the mastermind has no word when it ends unsolved: any word that fits
@@ -1620,6 +1623,24 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       if (_counted) return;
       final d = _daily;
       final extra = _playedExtra();
+      if (widget.bank.adult) {
+        endUnkept(
+          widget.bank,
+          mode: mode,
+          length: length,
+          tries: tries,
+          answers: [answer],
+          won: won,
+          guesses: [
+            for (var i = 0; i < metrics.length; i++) guessRowOf(i, metrics[i]),
+          ],
+          extra: extra,
+          versus: widget.versus,
+          linkKey: _linkKey,
+        );
+        _save();
+        return;
+      }
       if (d != null && !_asFree) {
         players.note(
           dailyGameKey(widget.bank.language.code, mode, d.date),
@@ -2755,6 +2776,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// or a game with no word to hash: an equation or a mastermind of free play).
   String? get _shareLink {
     if (!over || metrics.isEmpty || widget.theirs != null) return null;
+    if (widget.bank.adult) return null;
     final d = _daily;
     final lang = widget.bank.language.code;
     if (d != null && d.date.isNotEmpty) return dailyLink(lang, mode, d.date);
@@ -3025,7 +3047,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
           const SizedBox(height: 10),
           // the hints bought, each with what it gave
           for (final g in hintLines(_picks)) HintEndLine(g),
-          if (widget.theirs == null && appState.stepOpen('achievements'))
+          if (widget.bank.adult)
+            Caption(tr.darkNotKept, key: const ValueKey('not-kept'))
+          else if (widget.theirs == null && appState.stepOpen('achievements'))
             EarnedFold(
               unlocked,
               carried: _earnedPaid == null ? _carried : const [],
