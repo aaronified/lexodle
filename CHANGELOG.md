@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- smoother tile reveals, in every style and texture
+  A turning tile now draws most of its new face ahead of time, the analysis of a guess and the
+  look-ups wait until the row has turned, the app asks an Android screen for its highest refresh
+  rate, and on Android the sounds are held in memory. A game left, or started again, before its
+  guesses are analysed is now kept in the history and the statistics; before, it could be lost.
+
 - screen readers can open the words on the shelves
   A word on a shelf, collected or saved, was read out as a button but a screen reader could not
   press it. Now it pulls the word out, as a tap does.
