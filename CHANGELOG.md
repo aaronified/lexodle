@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- new ways to open tile styles and textures; what you have stays yours
+  Textures open early and styles later, many from duo, liar, blitz and rescue. A style or
+  texture you had opened or chosen stays open. The 63 learn achievements that only the removed
+  drills fed are gone (quartet, relay race, lockdown, equations and geography learn, the learning
+  streak, languages learnt and full lesson); lex they paid stays.
+
 - custom modes: make your own, to play alone or in a versus
   Three slots under you. Each has a length, the word packs to guess and to find, how the word is
   drawn, and rules on top of one another: two words, four or a relay race, lockdown, liar, blind,
