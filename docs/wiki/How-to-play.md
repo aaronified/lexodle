@@ -51,7 +51,9 @@ which modes it is for. The daily never changes.
 
 ## Getting started
 
-The first launch asks for a word language (the language of the words you guess; the app follows the
+The first launch opens with signing in, which you can skip and do later on the **you** tab. Someone who
+already plays goes straight to their games, in the language they played last; the theme, other settings and
+saved words stay on the other device. Otherwise it asks for a word language (the language of the words you guess; the app follows the
 phone's language, or English, until you set its own in the settings) and a theme, then plays a first game with lessons. It has no guess limit (a real game has
 one, and the game says so), and **skip tutorial** ends it once the lessons are done; a screen
 after it says where to play it again: in you, **how to play classic** (in the learn tab from game 4). After that

@@ -153,5 +153,15 @@
   "firstrunSeenKeys": "un punto {colour, select, correct{«en su lugar»} present{«en otro lugar»} other{«gris»}}: la {letter} está {colour, select, correct{en su lugar} present{en otro lugar} other{en gris}} en el teclado.",
   "firstrunSeenMine": "un punto {colour, select, correct{«en su lugar»} present{«en otro lugar»} other{«gris»}}: has marcado la {letter} {colour, select, correct{en su lugar} present{en otro lugar} other{en gris}} en otro punto del tablero, en el intento {guess}.",
   "firstrunSeenElsewhere": "un punto {colour, select, correct{«en su lugar»} present{«en otro lugar»} other{«gris»}}: la {letter} está {colour, select, correct{en su lugar} present{en otro lugar} other{en gris}} en otro punto del tablero, en el intento {guess}.",
-  "firstrunSeenAsMarked": "gris, otro lugar o su lugar: como esté marcada allí."
+  "firstrunSeenAsMarked": "gris, otro lugar o su lugar: como esté marcada allí.",
+  "firstrunKeepGames": "guarda tus partidas en todos tus dispositivos",
+  "firstrunPlayedBefore": "¿ya has jugado antes? inicia sesión y tus partidas, rachas y lex estarán también aquí.",
+  "firstrunSkipSignIn": "saltar por ahora",
+  "firstrunSignInLater": "puedes iniciar sesión más tarde en la pestaña «tú»",
+  "firstrunSignedIn": "sesión iniciada. tus partidas se guardan desde ahora",
+  "firstrunGettingGames": "trayendo tus partidas",
+  "firstrunStartNow": "empezar ya, llegarán después",
+  "firstrunWelcomeBack": "hola de nuevo",
+  "firstrunWelcomeBackName": "hola de nuevo, {name}",
+  "firstrunCameAcross": "tus partidas, rachas y lex están aquí. el tema, los demás ajustes y las palabras guardadas se quedan en tu otro dispositivo."
 }

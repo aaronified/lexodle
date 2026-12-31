@@ -13,11 +13,13 @@ import 'lex_step_page.dart';
 import 'modes_offer_page.dart';
 import 'mode_lesson_page.dart';
 import 'modes_tour_page.dart';
+import 'sign_in_page.dart';
 
 /// The screens of the first run, each as a builder, so a test can put fakes in
 /// their place. The defaults are the real screens.
 class FirstRunScreens {
   const FirstRunScreens({
+    this.signIn = _signIn,
     this.language = _language,
     this.game = _game,
     this.gateway = _gateway,
@@ -27,6 +29,14 @@ class FirstRunScreens {
     this.lesson = _lesson,
   });
 
+  /// Signing in, or not: [onNew] for a player with no games yet, [onSkip], and
+  /// [onStart] for one who does not wait for theirs.
+  final Widget Function(
+    VoidCallback onNew,
+    VoidCallback onSkip,
+    VoidCallback onStart,
+  )
+  signIn;
   final Widget Function(VoidCallback onStart, VoidCallback onSkip) language;
   final Widget Function(
     VoidCallback onDone,
@@ -46,6 +56,8 @@ class FirstRunScreens {
   tour;
   final Widget Function(GameMode mode, VoidCallback onDone) lesson;
 
+  static Widget _signIn(VoidCallback a, VoidCallback b, VoidCallback c) =>
+      SignInPage(onNew: a, onSkip: b, onStart: c);
   static Widget _language(VoidCallback onStart, VoidCallback onSkip) =>
       LanguageThemePage(onStart: onStart, onSkip: onSkip);
   static Widget _game(VoidCallback onDone, VoidCallback onClose, bool p) =>
@@ -62,8 +74,9 @@ class FirstRunScreens {
       ModeLessonPage(mode: mode, onDone: onDone);
 }
 
-/// The first run: the language and theme page, the first game, lex and hints
-/// (after a win), the gateway,
+/// The first run: signing in (or not; someone who has games elsewhere goes
+/// straight to the app), the language and theme page, the first game, lex and
+/// hints (after a win), the gateway,
 /// the modes at once and the tour (or skip, straight to the app, as "i know how
 /// lexodle works"), the gateway again, then the app. It has its own
 /// Navigator, and ends by marking the first run done, which lets the home
@@ -88,7 +101,8 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
   final _nav = GlobalKey<NavigatorState>();
 
   // the stages, as route names
-  static const _language = 'language',
+  static const _signIn = 'sign-in',
+      _language = 'language',
       _game = 'game',
       _gateway = 'gateway',
       _lex = 'lex',
@@ -141,6 +155,11 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
     _go(won ? _lex : _gateway);
   }
 
+  void _signInSkipped() {
+    appState.markSignInSkipped();
+    _go(_language);
+  }
+
   void _skip() {
     try {
       appState.markFirstRunSkipped();
@@ -167,6 +186,7 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
   }
 
   Widget _screen(String name) => switch (name) {
+    _signIn => _s.signIn(() => _go(_language), _signInSkipped, _finish),
     _language => _s.language(() => _go(_game), _skip),
     _game => _s.game(() => _gameOver(won: true), _gameOver, false),
     _lex => _s.lex(() => _go(_gateway)),
@@ -188,7 +208,11 @@ class _FirstRunFlowState extends State<FirstRunFlow> {
   // set once the tutorial is left: the gateway then lands on Today
   String? _after;
 
-  String get _start => appState.firstRunStage >= 1 ? _gateway : _language;
+  late final String _start = appState.firstRunStage >= 1
+      ? _gateway
+      : signInDue()
+      ? _signIn
+      : _language;
 
   @override
   Widget build(BuildContext context) => Navigator(

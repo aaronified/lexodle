@@ -153,5 +153,15 @@
   "firstrunSeenKeys": "en {colour, select, correct{rett-plass-prikk} present{feil-plass-prikk} other{grå prikk}}: {letter} er {colour, select, correct{på rett plass} present{på feil plass} other{grå}} på tastene.",
   "firstrunSeenMine": "en {colour, select, correct{rett-plass-prikk} present{feil-plass-prikk} other{grå prikk}}: {letter} er merket {colour, select, correct{på rett plass} present{på feil plass} other{grå}} et annet sted på dette brettet, i forsøk {guess}.",
   "firstrunSeenElsewhere": "en {colour, select, correct{rett-plass-prikk} present{feil-plass-prikk} other{grå prikk}}: {letter} er {colour, select, correct{på rett plass} present{på feil plass} other{grå}} et annet sted på dette brettet, i forsøk {guess}.",
-  "firstrunSeenAsMarked": "grå, feil plass eller rett plass: slik det er merket der."
+  "firstrunSeenAsMarked": "grå, feil plass eller rett plass: slik det er merket der.",
+  "firstrunKeepGames": "ha spillene dine på alle enhetene dine",
+  "firstrunPlayedBefore": "har du spilt før? logg på, så er spillene, rekkene og lex her også.",
+  "firstrunSkipSignIn": "hopp over nå",
+  "firstrunSignInLater": "du kan logge på senere i fanen «deg»",
+  "firstrunSignedIn": "logget på. spillene dine lagres fra nå av",
+  "firstrunGettingGames": "henter spillene dine",
+  "firstrunStartNow": "start nå, de kommer etter",
+  "firstrunWelcomeBack": "velkommen tilbake",
+  "firstrunWelcomeBackName": "velkommen tilbake, {name}",
+  "firstrunCameAcross": "spillene, rekkene og lex er her. tema, andre innstillinger og lagrede ord blir på den andre enheten."
 }

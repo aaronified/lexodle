@@ -8,6 +8,7 @@ import 'app_log.dart';
 import 'choose_dailies_sheet.dart';
 import 'clock.dart';
 import 'daily.dart';
+import 'first_run/first_run_state.dart' show FirstRunSignals;
 import 'first_run/mode_lesson_page.dart';
 import 'ladder.dart';
 import 'open_review.dart' show dailyGamesOf;
@@ -243,6 +244,7 @@ class TodayPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const _WelcomeBack(),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -1113,6 +1115,68 @@ class TodayPage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [_modeButton(context)],
+      ),
+    );
+  }
+}
+
+/// Says, to someone who signed in at the first launch and has games elsewhere,
+/// what came with them and what did not. It stays until it is closed.
+class _WelcomeBack extends StatelessWidget {
+  const _WelcomeBack();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([FirstRunSignals.welcomeBack, appState]),
+    builder: (context, _) => FirstRunSignals.welcomeBack.value
+        ? _card(context)
+        : const SizedBox.shrink(),
+  );
+
+  Widget _card(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final p = appState.profile;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TonalCard(
+        key: const ValueKey('today-welcome-back'),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 4, 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    p.hasName
+                        ? tr.firstrunWelcomeBackName(p.name.trim())
+                        : tr.firstrunWelcomeBack,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    tr.firstrunCameAcross,
+                    style: TextStyle(
+                      fontSize: captionSize,
+                      height: 1.4,
+                      color: c.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('today-welcome-close'),
+              tooltip: tr.homeDismiss,
+              onPressed: () => FirstRunSignals.welcomeBack.value = false,
+              icon: const Icon(Icons.close, size: 20),
+            ),
+          ],
+        ),
       ),
     );
   }

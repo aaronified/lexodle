@@ -153,5 +153,15 @@
   "firstrunSeenKeys": "ein punkt für {colour, select, correct{„richtige stelle“} present{„falsche stelle“} other{„grau“}}: {letter} ist auf den tasten {colour, select, correct{an der richtigen stelle} present{an der falschen stelle} other{grau}}.",
   "firstrunSeenMine": "ein punkt für {colour, select, correct{„richtige stelle“} present{„falsche stelle“} other{„grau“}}: {letter} ist anderswo auf dem feld als {colour, select, correct{an der richtigen stelle} present{an der falschen stelle} other{grau}} markiert, in versuch {guess}.",
   "firstrunSeenElsewhere": "ein punkt für {colour, select, correct{„richtige stelle“} present{„falsche stelle“} other{„grau“}}: {letter} ist anderswo auf dem feld {colour, select, correct{an der richtigen stelle} present{an der falschen stelle} other{grau}}, in versuch {guess}.",
-  "firstrunSeenAsMarked": "grau, falsche oder richtige stelle: wie dort markiert."
+  "firstrunSeenAsMarked": "grau, falsche oder richtige stelle: wie dort markiert.",
+  "firstrunKeepGames": "behalte deine spiele auf jedem gerät",
+  "firstrunPlayedBefore": "schon mal gespielt? melde dich an, dann sind deine spiele, serien und lex auch hier.",
+  "firstrunSkipSignIn": "vorerst überspringen",
+  "firstrunSignInLater": "du kannst dich später im tab „du“ anmelden",
+  "firstrunSignedIn": "angemeldet. deine spiele werden ab jetzt gespeichert",
+  "firstrunGettingGames": "deine spiele werden geholt",
+  "firstrunStartNow": "jetzt starten, sie kommen nach",
+  "firstrunWelcomeBack": "willkommen zurück",
+  "firstrunWelcomeBackName": "willkommen zurück, {name}",
+  "firstrunCameAcross": "deine spiele, serien und lex sind da. design, andere einstellungen und gespeicherte wörter bleiben auf deinem anderen gerät."
 }

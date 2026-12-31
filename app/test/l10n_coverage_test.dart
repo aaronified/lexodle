@@ -10,7 +10,7 @@ const allowed = <String, Set<String>>{
   // the app's and a currency's own names
   'home.dart': {'lexodle'},
   'about_story.dart': {'lexodle'},
-  'first_run/language_theme_page.dart': {'lexodle'},
+  'first_run/first_run_frame.dart': {'lexodle'},
   'settings_page.dart': {r'lexodle $appVersion'},
   'first_run/lex_step_page.dart': {'lex'},
   'lex_widgets.dart': {r'lex · $count'},
