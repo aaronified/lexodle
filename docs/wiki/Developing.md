@@ -46,7 +46,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `server/` | The server for accounts and sync, a Cloudflare Worker with a D1 database, and its own README |
 | `app/lib/achievements_page.dart`, `language_picker.dart` | The achievements page and the flag picker |
 | `app/web/about.html`, `privacy.html`, `pages.css` | The site's plain pages about the game and privacy, which Google's sign-in links to |
-| `app/assets/words/` | Generated word lists, one file per language |
+| `app/assets/words/` | Generated word lists, one file per language; `undrawn/` has the words of each that are guesses and never the answer |
 | `app/lib/wiktionary.dart`, `wikt/` | The Wiktionary client, the editions table (one parser per language edition) and the audio links; `word_cache.dart` keeps the entries found on the device for 7 days |
 | `app/lib/reminders.dart`, `reminders_page.dart` | Reminders, as local notifications (Android) |
 | `app/lib/profile.dart`, `profile_sheet.dart` | The player's name, avatar and optional photo (the photo is not backed up) |
@@ -69,7 +69,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/celebration.dart`, `confetti.dart`, `sounds.dart` | What the end of a game does (the hop, the confetti, the medal toast), and the sounds |
 | `app/assets/sounds/` | The sounds, with their sources and licence (`SOURCES.md`) |
 | `app/lib/share_text.dart` | Opens the system share menu (share_plus), e.g. for a made puzzle's link |
-| `app/tools/` | Generators for the word lists, themes, geography, equations and icons, the abbreviation lists (`wikt_abbreviations.py` and `build_retired_abbreviations.py`, which write `app/lib/retired_abbreviations.dart`), the swear words (`swears.py`, which writes `app/lib/swear_words.dart`), the glyph check, the donate-QR maker, the sound maker (`synth_sounds.py`), and `live_check.dart` (a live Wiktionary check) |
+| `app/tools/` | Generators for the word lists, themes, geography, equations and icons, the abbreviation lists (`wikt_abbreviations.py` and `build_retired_abbreviations.py`, which write `app/lib/retired_abbreviations.dart`), the swear words (`swears.py`, which writes `app/lib/swear_words.dart`), the words that are guesses and never answers (`build_undrawn.py`, with `keep_words.py`), the glyph check, the donate-QR maker, the sound maker (`synth_sounds.py`), and `live_check.dart` (a live Wiktionary check) |
 | `docs/paper/` | The maths of skill, luck and risk in bits, with the simulations |
 | `docs/wiki/` | These pages |
 | `docs/screenshots/` | The pictures in the README |

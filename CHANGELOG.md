@@ -7,6 +7,16 @@ it to the version.
 
 ## Unreleased
 
+- every answer is now a word a dictionary has
+  From 5 January 2027 misspellings (untill), chat (bruh, sheesh) and words of other languages are
+  never the word to find: not in a daily, free play, a versus, a blitz, a mastermind, the learn
+  modes, the first game or the lessons. You can still guess them. An answer has to be in a spelling
+  dictionary of its language, or be one of about 1,650 words kept by hand that everyone knows and
+  the dictionaries miss (gameplay, podcast, pingüino). English loses the most, Russian and
+  Ukrainian nothing. A daily changes only on a day that would have had one, but the mastermind
+  daily gives other answers in the languages that lose many. Names are out of the first game and
+  the lessons too.
+
 ## 0.19.1
 
 - once your versus is over, look through everyone's boards

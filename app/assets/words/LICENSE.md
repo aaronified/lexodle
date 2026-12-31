@@ -15,6 +15,8 @@ with each word's frequency kept as its weight. A length is capped at 30,000 word
 Russian and Ukrainian reach it. In the Russian list ё is written е, with the two spellings' frequencies
 added up. The Russian and Ukrainian lists are filtered by the dictionary alone. See `SOURCES.md` and `tools/build_words.py`.
 
+The files in `undrawn/` name the words of each list that no spelling dictionary has (`tools/build_undrawn.py`).
+
 ## Credit
 
 wordfreq contains data from the following, to whom credit is due:
