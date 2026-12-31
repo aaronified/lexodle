@@ -19,6 +19,10 @@ it to the version.
   3 different letters at most. The given words are not your guesses. It opens at game 10, has a
   lesson, achievements and duels, and a daily from 5 January 2027.
 
+- liar: the keys follow the board, and marks that clash show red
+  Every row colours the keys, marked or not; a letter the rows disagree on has a key split in two,
+  grey on the left and the colour on the right. Two marked rows that cannot both be right get a red
+  dot, which never says which of them lies. At the end the lies you caught have a solid edge.
 - in blitz, each word starts with the last letter of the one before
   The last word also opens the board as its first row, coloured as a guess would be, and you
   have five guesses after it (six at the first word of a run). It adds no time and is no guess

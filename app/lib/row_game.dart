@@ -278,6 +278,7 @@ mixin RowGame<T extends StatefulWidget>
     Animation<double>? hop,
     void Function(int i)? onTap,
     Mark? Function(int i)? said,
+    bool Function(int i)? wrong,
     Widget Function(int i, Mark? said, Widget tile)? over,
     bool sounding = false,
   }) {
@@ -300,6 +301,7 @@ mixin RowGame<T extends StatefulWidget>
             mark: v as Mark?,
             size: tile,
             bad: bad,
+            wrong: wrong?.call(i) ?? false,
             cursor: typing && i == input.cursor,
             locked: typing && input.isLocked(i),
             fixed: typing && input.isFixed(i),
@@ -399,6 +401,7 @@ mixin RowGame<T extends StatefulWidget>
     required Map<String, Mark> marks,
     Map<String, List<Mark?>> split = const {},
     bool halves = false,
+    Map<String, Mark> splits = const {},
     void Function(String ch)? onInfo,
   }) => LetterKeyboard(
     letters: letters,
@@ -406,6 +409,7 @@ mixin RowGame<T extends StatefulWidget>
     marks: marks,
     quadMarks: split,
     halves: halves,
+    splits: splits,
     onInfo: onInfo,
     onLetter: typeLetter,
     onBlank: () => typeLetter(GuessInput.blank),

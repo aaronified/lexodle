@@ -136,7 +136,7 @@ class _CustomGamePageState extends State<CustomGamePage>
   int _gain = 0;
 
   /// What the keys showed before the row that is turning.
-  (Map<String, Mark>, Map<String, List<Mark?>>)? _keysBefore;
+  _Keys? _keysBefore;
 
   late final GameTimer _timer = GameTimer(
     elapsedMs: _saveKey == null ? 0 : appState.savedElapsedMs(_saveKey!),
@@ -595,14 +595,22 @@ class _CustomGamePageState extends State<CustomGamePage>
 
   // --- the keys ---
 
-  /// What the rows of [board] say of each letter, as the player reads them.
+  /// The rows of a liar's [board], and the tile the player marked in each.
+  List<LiarRow> _liarRows(int board) => [
+    for (final r in _game.boards[board].rows) LiarRow(r.guess, r.real, r.lie),
+  ];
+  List<LiarTile?> _marksOf(int board) => [
+    for (var r = 0; r < _game.boards[board].rows.length; r++)
+      _lies[RowGame.rowKey(mode.run ? 0 : board, r)],
+  ];
+
+  /// What the rows of [board] say of each letter, as the player reads them. A
+  /// liar's letter that the rows disagree on has the colour here: see [_keys].
   Map<String, Mark> _lettersOf(int board) {
     final rows = _game.boards[board].rows;
     if (_liar) {
-      return liarKeys(
-        [for (final r in rows) LiarRow(r.guess, r.real, r.lie)],
-        [for (var r = 0; r < rows.length; r++) _lies[RowGame.rowKey(board, r)]],
-      );
+      final keys = liarKeys(_liarRows(board), _marksOf(board));
+      return {...keys.marks, ...keys.split};
     }
     final out = <String, Mark>{};
     for (final (r, row) in rows.indexed) {
@@ -645,18 +653,23 @@ class _CustomGamePageState extends State<CustomGamePage>
     return open.length == 1 ? open.single : null;
   }
 
-  (Map<String, Mark>, Map<String, List<Mark?>>) get _keys {
+  _Keys get _keys {
     if (_keyBoard case final b?) {
-      return (
-        {for (final l in _ruled(b)) l: Mark.absent, ..._lettersOf(b)},
-        const {},
-      );
+      // (a letter the liar's rows disagree on has its key split in two)
+      final splits = _liar
+          ? liarKeys(_liarRows(b), _marksOf(b)).split
+          : const <String, Mark>{};
+      final marks = {
+        for (final l in _ruled(b)) l: Mark.absent,
+        ..._lettersOf(b),
+      }..removeWhere((l, _) => splits.containsKey(l));
+      return (marks: marks, boards: const {}, splits: splits);
     }
     final n = _game.boards.length;
     final by = [for (var b = 0; b < n; b++) _lettersOf(b)];
     return (
-      const {},
-      quartetKeys(
+      marks: const {},
+      boards: quartetKeys(
         guessed: {
           for (final l in {for (final m in by) ...m.keys})
             l: [for (final m in by) m[l]],
@@ -667,6 +680,7 @@ class _CustomGamePageState extends State<CustomGamePage>
           for (var b = 0; b < n; b++) _game.isLive(b) ? _ruled(b) : <String>{},
         ],
       ),
+      splits: const {},
     );
   }
 
@@ -690,10 +704,11 @@ class _CustomGamePageState extends State<CustomGamePage>
   }
 
   Widget _keyboard() {
-    final (marks, split) = _keysBefore ?? _keys;
+    final keys = _keysBefore ?? _keys;
     return rowKeyboard(
-      marks: marks,
-      split: split,
+      marks: keys.marks,
+      split: keys.boards,
+      splits: keys.splits,
       halves: mode.has(CustomRule.duo) && _keyBoard == null,
       onInfo: mode.pencilled ? null : _keyWhy,
     );
@@ -867,6 +882,22 @@ class _CustomGamePageState extends State<CustomGamePage>
         : (lie?.at == i ? made.shown[i] : null);
     final taps = made != null && !made.won && live && mode.pencilled;
     final squished = !mode.pencilled && appState.squishIn(mode.boardMode);
+    // (tiles of two marked rows that cannot both be right)
+    final red = _liar && live && canType
+        ? liarRed(
+            _liarRows(_game.boards.indexOf(b)),
+            _marksOf(_game.boards.indexOf(b)),
+          )
+        : const <LiarPlace>{};
+    final caught =
+        _told &&
+        made != null &&
+        _liar &&
+        LiarRow(made.guess, made.real, made.lie).caught(lie);
+    final dots = [
+      for (var i = 0; i < length; i++)
+        if (red.contains((row: r, at: i))) faceOf(made!.guess[i]),
+    ];
     final row = gameRow(
       r,
       board: board,
@@ -883,19 +914,29 @@ class _CustomGamePageState extends State<CustomGamePage>
       sounding: made != null && !_told,
       onTap: taps ? (i) => _tap(board, r, i) : null,
       said: said,
+      wrong: (i) => red.contains((row: r, at: i)),
       over: _liar
-          ? (i, said, face) => LiarMark(said: said, size: tile, child: face)
+          ? (i, said, face) => LiarMark(
+              said: said,
+              caught: caught && said != null,
+              size: tile,
+              child: face,
+            )
           : null,
       label: made != null
-          ? guessRowLabel(
-              r + 1,
-              made.guess,
-              [for (var i = 0; i < length; i++) mark(i)],
-              board: mode.multi ? tr.gameBoardNumber(board + 1) : '',
-              counts: _blind
-                  ? (made.count(Mark.correct), made.count(Mark.present))
-                  : null,
-            )
+          ? [
+              guessRowLabel(
+                r + 1,
+                made.guess,
+                [for (var i = 0; i < length; i++) mark(i)],
+                board: mode.multi ? tr.gameBoardNumber(board + 1) : '',
+                counts: _blind
+                    ? (made.count(Mark.correct), made.count(Mark.present))
+                    : null,
+              ),
+              if (caught) tr.liarSpokenCaught,
+              if (dots.isNotEmpty) tr.liarSpokenRed(dots.join(', ')),
+            ].join('. ')
           : typing
           ? typedRowLabel(
               input,
@@ -1246,7 +1287,7 @@ Future<void> showCustomRules(BuildContext context, CustomMode mode) =>
                 title: Text(tr.customPencil),
                 subtitle: Text(
                   mode.has(CustomRule.liar)
-                      ? tr.liarHelpMark
+                      ? '${tr.liarHelpMark} ${tr.liarHelpRed}'
                       : tr.customPencilSub,
                 ),
               ),
@@ -1254,3 +1295,11 @@ Future<void> showCustomRules(BuildContext context, CustomMode mode) =>
         ),
       ),
     );
+
+/// The colours of the keys: one a letter, or one a letter of each board, and
+/// those of a liar that are split in two.
+typedef _Keys = ({
+  Map<String, Mark> marks,
+  Map<String, List<Mark?>> boards,
+  Map<String, Mark> splits,
+});
