@@ -36,7 +36,6 @@ import 'screen_awake.dart';
 import 'share_link.dart';
 import 'share_sheet.dart';
 import 'sounds.dart';
-import 'tiles/look.dart' show tileLook;
 import 'spoken.dart';
 import 'store.dart';
 import 'tiles/reveal.dart';
@@ -273,7 +272,6 @@ class _BlitzPageState extends State<BlitzPage>
   @override
   void initState() {
     super.initState();
-    unawaited(Sounds.hold(tileLook.reveals));
     _best = appState.history.blitzBest(_lang, length);
     _start(widget.answers);
     _resume();

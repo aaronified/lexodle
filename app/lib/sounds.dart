@@ -108,8 +108,9 @@ class Sounds {
   static bool get _pooled =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  /// The players of the sounds held, the one longest unused first.
-  static final _held = <String, List<(AudioPlayer, Future<void>)>>{};
+  /// The players of the sounds held, the one longest unused first. Each comes
+  /// with whether it could be given its sound.
+  static final _held = <String, List<(AudioPlayer, Future<bool>)>>{};
 
   /// How many sounds are held at most, and on how many players each: a sound
   /// may begin again while it is still heard.
@@ -132,30 +133,53 @@ class Sounds {
     }
   }
 
-  static List<(AudioPlayer, Future<void>)> _playersOf(String name) {
+  static List<(AudioPlayer, Future<bool>)> _playersOf(String name) {
     final had = _held.remove(name);
     if (had != null) return _held[name] = had;
     while (_held.length >= _heldMost) {
-      for (final (p, _) in _held.remove(_held.keys.first)!) {
-        unawaited(p.dispose().catchError((_) {}));
-      }
+      _drop(_held.remove(_held.keys.first)!);
     }
-    return _held[name] = [for (var i = 0; i < _each; i++) _load(name)];
+    // the first loads the sound, and the others are given it only once it is in
+    // memory: one given a sound that another is still loading is never told
+    // which it is, and stays silent
+    final first = _load(name);
+    return _held[name] = [
+      first,
+      for (var i = 1; i < _each; i++) _load(name, after: first.$2),
+    ];
   }
 
-  static (AudioPlayer, Future<void>) _load(String name) {
+  /// Gives back the players of a sound, each once it has done loading: one
+  /// taken away in mid-load would leave the sound unusable.
+  static void _drop(List<(AudioPlayer, Future<bool>)> players) {
+    for (final (p, ready) in players) {
+      unawaited(
+        ready
+            .then<void>((_) => p.dispose())
+            // silent on purpose: a player that is not there costs nothing
+            .catchError((_) {}),
+      );
+    }
+  }
+
+  static (AudioPlayer, Future<bool>) _load(String name, {Future<bool>? after}) {
     final p = _player();
-    Future<void> ready() async {
+    Future<bool> ready() async {
       try {
+        if (after != null && !await after) return false;
         await p.setReleaseMode(ReleaseMode.stop);
         await p.setPlayerMode(PlayerMode.lowLatency);
         await p.setAudioContext(_mix);
         await p.setVolume(_volumeOf(name));
         await p.setSource(AssetSource('sounds/$name.wav'));
+        return true;
       } catch (e) {
         // (loaded again the next time it is asked for)
-        _held.remove(name);
+        if (_held[name]?.any((h) => identical(h.$1, p)) ?? false) {
+          _drop(_held.remove(name)!);
+        }
         appLog.w('sounds', 'could not load a sound: ${e.runtimeType}');
+        return false;
       }
     }
 
@@ -169,14 +193,25 @@ class Sounds {
       all.add((p, ready));
       unawaited(
         ready
-            .then<void>((_) => p.stop())
-            .then<void>((_) => p.resume())
+            .then<void>((loaded) async {
+              if (!loaded) return;
+              await p.stop();
+              await p.resume();
+            })
             // silent on purpose: a sound failing must never bother play
             .catchError((_) {}),
       );
     } catch (_) {
       // silent on purpose: a sound failing must never bother play
     }
+  }
+
+  /// Gives back every sound held, for a test to begin with none.
+  @visibleForTesting
+  static void release() {
+    final all = _held.values.toList();
+    _held.clear();
+    all.forEach(_drop);
   }
 
   /// The next player, made when first needed. It mixes with what else is
