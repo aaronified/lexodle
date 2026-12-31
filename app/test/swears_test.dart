@@ -7,6 +7,7 @@ import 'package:lexodle/geography.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/name_words.dart';
 import 'package:lexodle/replay.dart';
 import 'package:lexodle/retired_words.dart';
 import 'package:lexodle/swear_words.dart';
@@ -247,7 +248,10 @@ void main() {
               .dailyOn(day)
               .answers(dailyLength)[oldPick(key, bank, l.code, day)];
           final now = Daily.of(bank, day, mode)!.answer;
-          if (n < 0 || !isSwear(l.code, was)) {
+          if (n >= 0 && isName(l.code, was)) {
+            // (swapped as well: see name_words_test.dart)
+            expect(isSwear(l.code, now), isFalse);
+          } else if (n < 0 || !isSwear(l.code, was)) {
             if (now != was) other++;
           } else {
             redrawn++;

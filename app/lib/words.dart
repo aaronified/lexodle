@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 
 import 'daily.dart' show dailyDate;
 import 'modes.dart' show Draw;
+import 'name_words.dart';
 import 'own_letters.dart';
 import 'plain_spellings.dart';
-import 'retired_words.dart' show ownLettersOnly, removedWords, swearsOutFrom;
+import 'retired_words.dart'
+    show nameAnswer, ownLettersOnly, removedWords, swearsOutFrom;
 import 'swear_words.dart';
 
 class Language {
@@ -263,14 +265,29 @@ class WordBank {
     ];
   }();
 
-  /// How likely each word of [answers] is to be drawn under [draw].
-  List<int> drawWeights(int length, Draw draw) => switch (draw) {
-    Draw.sigmoid => curveWeights(length),
-    Draw.equal => List.filled(answers(length).length, 1),
-    Draw.frequency => answerWeights(length),
-  };
+  /// Whether [word] can be the answer of a new game: a word of a language that
+  /// is only a name (see [nameAnswer]) is a guess, and never drawn. Of a game of
+  /// another day, that day's [date] counts.
+  bool canAnswer(String word, [String? date]) =>
+      _pools == null ||
+      !isName(language.code, word) ||
+      !nameAnswer(language.code, word, date ?? dailyDate());
 
-  /// [drawWeights] by word, as the scores weigh the words still possible; null
+  /// How likely each word of [answers] is to be drawn under [draw]: 0 for one
+  /// that never is (see [canAnswer]).
+  List<int> drawWeights(int length, Draw draw) {
+    final weights = switch (draw) {
+      Draw.sigmoid => curveWeights(length),
+      Draw.equal => List.filled(answers(length).length, 1),
+      Draw.frequency => answerWeights(length),
+    };
+    return [
+      for (final (i, w) in answers(length).indexed)
+        canAnswer(w) ? weights[i] : 0,
+    ];
+  }
+
+  /// The chance of each word under [draw], as the scores weigh the words still possible; null
   /// when every word is as likely as the next.
   Map<String, int>? law(int length, Draw draw) => switch (draw) {
     Draw.equal => null,

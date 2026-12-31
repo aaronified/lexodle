@@ -161,7 +161,7 @@ GuessQuestion? buildGuessQuestion({
   final guessable = bank.guessable(length);
   if (answers.isEmpty || guessable.isEmpty) return null;
   final weights = bank.law(length, draw);
-  final common = answers.take(1500).toList();
+  final common = answers.take(1500).where(bank.canAnswer).toList();
   final known = [
     for (final w in _firsts)
       if (w.length == length && bank.valid.contains(w)) w,

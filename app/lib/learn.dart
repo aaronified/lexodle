@@ -211,7 +211,12 @@ class _LearnPageState extends State<LearnPage> {
       // as the game does: the marks one of the words still possible would give
       List<Mark>? reply;
       try {
-        reply = mastermindReply(eligible, word, _rng);
+        reply = mastermindReply(
+          eligible,
+          word,
+          _rng,
+          can: widget.bank.canAnswer,
+        );
       } catch (e) {
         appLog.w('learn', 'could not draw a reply: ${e.runtimeType}');
       }
