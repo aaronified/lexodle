@@ -84,6 +84,15 @@ const namesOutFrom = '2027-01-01';
 bool nameAnswer(String code, String word, String date) =>
     date.compareTo(namesOutFrom) >= 0 && isName(code, word);
 
+/// The first day (on the calendar of the dailies) every answer is a word of a
+/// spelling dictionary of its language, or one of the well known ones kept by
+/// hand (ramen, podcast), in a daily or in any other game. The rest are in
+/// assets/words/undrawn, built by tools/build_undrawn.py (untill, bruh, words of
+/// other languages): like the names, they stay valid guesses and count among
+/// the words still possible, and a daily is swapped on its own day only.
+/// 0.19.1 does not know of it, so the day has to come after a release that does.
+const dictionaryAnswersFrom = '2027-01-05';
+
 /// Whether [word] may not be the answer of the daily of [date] in the language
 /// [code]: the g-dropped English words from [dailyRetireFrom]; from
 /// [dailyRetireFromLater] the other English words above, from
