@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'flip_reveal.dart';
+import 'page_column.dart';
 
 /// How long the app's animations take, in one place. The rule they follow: no
 /// animation may look as if it stalls the game. A tap or a key is answered at
@@ -110,9 +111,13 @@ class _LetterPopState extends State<LetterPop>
 
 /// A page that slides in over another: a [MaterialPageRoute] in the app's own
 /// time ([Motion.sheet] in, [Motion.sheetOut] out), and at once when nothing
-/// is to move.
+/// is to move. The page is in the app's one column ([PageColumn]).
 class AppPageRoute<T> extends MaterialPageRoute<T> {
   AppPageRoute({required super.builder, super.settings});
+
+  @override
+  Widget buildContent(BuildContext context) =>
+      PageColumn(child: Builder(builder: builder));
 
   @override
   Duration get transitionDuration => routeTime(this, Motion.sheet);
