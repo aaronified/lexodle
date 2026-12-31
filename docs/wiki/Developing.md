@@ -179,7 +179,9 @@ phone and about a minute on the web (no worker thread there). The **precompute**
 length, for the three answer weightings (curve, equal, frequency), blind and not; for the equations
 (equal weights); and for the places (curve and equal); with the app's own scoring (`app/lib/logic.dart`) and the word lists as they are
 at that commit. Its input `lists` limits a run to some languages (or `equations`, `places`); the
-lists left out keep their published files.
+lists left out keep their published files. A list that is redone is replaced whole; tick `keep` to
+leave its older openings published too, after a change that applies the day it ships, as phones that
+have not updated and the reviews of earlier days still ask for them. A later run without it drops them.
 
 It publishes to the **`precomputed`** branch, replaced whole by every run so the history does not
 keep tens of megabytes of old copies:

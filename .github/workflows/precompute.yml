@@ -11,6 +11,11 @@ name: precompute
 #
 # `lists`: language codes, `equations` and `places`, comma separated; empty is
 # all of them. A partial run replaces only those lists in the published files.
+#
+# `keep`: leave the older openings of those lists published beside the new ones.
+# For a change that applies the day it ships: phones that have not updated yet,
+# and the reviews of earlier days, still ask for the old ones. A later run
+# without it drops them.
 
 on:
   workflow_dispatch:
@@ -19,6 +24,11 @@ on:
         description: 'language codes, equations, places (comma separated; empty = all)'
         required: false
         default: ''
+      keep:
+        description: 'keep the older openings of these lists too'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -98,6 +108,8 @@ jobs:
           fi
 
       - name: Put the new files in, and the manifest
+        env:
+          KEEP: ${{ inputs.keep }}
         run: |
           set -euo pipefail
           mkdir -p site/openings site/trees
@@ -107,8 +119,10 @@ jobs:
           if os.path.exists('site/manifest.json'):
               old = {f['key']: f for f in json.load(open('site/manifest.json'))['files']}
           parts = [json.load(open(os.path.join(p, 'manifest.json'))) for p in sorted(glob.glob('parts/*'))]
-          # a list that was redone is replaced whole: its old files go
-          redone = {f['list'] for m in parts for f in m['files']}
+          # a list that was redone is replaced whole: its old files go, unless
+          # they are to be kept
+          redone = set() if os.environ.get('KEEP') == 'true' else {
+              f['list'] for m in parts for f in m['files']}
           for key, f in list(old.items()):
               if f['list'] in redone:
                   del old[key]
