@@ -85,3 +85,9 @@ Future<Float64List?> gainsOffThread(
     for (var i = 0; i < words.length; i++) rows[i * chunkRow + chunkGain],
   ]);
 }
+
+/// [job] on another thread where there is one and the analysis may use it (see
+/// [analyseOffMainThread]), else here. What [job] holds on to is copied over,
+/// so it must hold no more than its own data.
+Future<T> offThread<T>(Future<T> Function() job) =>
+    analyseOffMainThread ? platform.runElsewhere(job) : job();

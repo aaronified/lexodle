@@ -43,3 +43,6 @@ Future<Float64List> scoreOnPool(
   List<String> words,
   Map<String, int>? weights,
 ) async => scoreChunk(board, weights, false, words, null);
+
+/// No threads on the web: here.
+Future<T> runElsewhere<T>(Future<T> Function() job) => job();

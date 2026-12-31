@@ -26,6 +26,11 @@ class TileLook {
   String get slug =>
       (style?.name ?? (bare ? 'plain' : texture)).replaceAll(' ', '_');
 
+  /// The sounds of a row revealed in this look, to load before the first.
+  List<String> get reveals => bare
+      ? const ['tile1', 'tile2', 'tile3']
+      : [for (final m in Mark.values) sound(m, quick: false)];
+
   /// The sound of a change to [to] (null: the colour is taken off), of a
   /// reveal or, [quick], by hand: `tile_<slug>_<g|y|x>[_q]` and
   /// `tile_<slug>_off_q` in assets/sounds.
