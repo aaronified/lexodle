@@ -50,7 +50,7 @@ import 'words.dart';
           );
   }
   return (
-    eligible: List.of(bank.guessable(g.length)),
+    eligible: List.of(bank.answers(g.length)),
     law: bank.law(g.length, g.draw),
     key: switch (g.draw) {
       Draw.sigmoid => 's',
@@ -168,6 +168,8 @@ MultiRecord replayMulti(
     // an earlier daily's answers were among its 3,000 words, as in the game
     possible: g.daily.isNotEmpty && !dailyUsesCurve(g.daily)
         ? bank.daily.answers(g.length).take(dailyAnswers).toList()
+        : bank.narrowed
+        ? bank.answers(g.length)
         : null,
     provisional: true,
     weights: lawOfGame(bank, g).law,

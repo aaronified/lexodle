@@ -33,6 +33,7 @@ import zipfile
 from pathlib import Path
 
 import abbreviations
+import build_packs
 import swears
 
 APP = Path(__file__).resolve().parent.parent
@@ -323,6 +324,7 @@ def main():
         manifest.append(entry)
         print(f"{tid:9} {len(rows):>5} words   " + "  ".join(f"{sid}:{len(members_of[sid])}" for sid in shown))
     (OUT / "themes.json").write_text(json.dumps({"themes": manifest}, indent=1), encoding="utf8")
+    build_packs.main()  # (the theme picked by hand)
 
 
 if __name__ == "__main__":

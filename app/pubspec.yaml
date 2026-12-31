@@ -46,6 +46,7 @@ flutter:
     - assets/equations/
     - assets/openings/
     - assets/geography/
+    - assets/themes/
     - assets/wiktionary/
     - assets/icons/
     - assets/sounds/

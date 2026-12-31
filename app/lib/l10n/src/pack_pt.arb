@@ -1,0 +1,10 @@
+{
+  "packNormal": "palavras normais",
+  "packRomance": "romance",
+  "packLiving": "seres vivos",
+  "packFood": "comida",
+  "packAnatomy": "anatomia",
+  "packMath": "matemática",
+  "packMinerals": "minerais e elementos",
+  "packTooFew": "{n, plural, =0{nenhuma resposta} one{só {n} resposta} other{só {n} respostas}} com este tamanho. um jogo precisa de pelo menos {least}."
+}
