@@ -218,6 +218,7 @@ class _LiarLessonState extends State<_LiarLesson>
   String get _line {
     if (_over) return tr.liarLessonDone;
     if (_rows.isEmpty) return tr.liarLessonStart;
+    if (liarRed(_rows, _marks).isNotEmpty) return tr.liarLessonRed;
     if (_tapped case final r?) {
       final row = _rows[r], mark = _marks[r]!;
       return row.caught(mark)
@@ -226,6 +227,7 @@ class _LiarLessonState extends State<_LiarLesson>
           ? tr.liarLessonColour
           : tr.liarLessonWrong;
     }
+    if (liarKeys(_rows, _marks).split.isNotEmpty) return tr.liarLessonSplit;
     return _rows.length == 1 && _marks.first == null
         ? tr.liarLessonTap
         : tr.liarLessonCompare;
@@ -234,6 +236,11 @@ class _LiarLessonState extends State<_LiarLesson>
   @override
   Widget build(BuildContext context) {
     final told = _over && !flip.running;
+    // (the keys wait for the row that is turning)
+    final keys = liarKeys(
+      flip.running ? _rows.sublist(0, _rows.length - 1) : _rows,
+      _marks,
+    );
     return rowPage(
       bar: _bar(context, GameMode.liar, bank.language, widget.onClose),
       board: LiarBoard(
@@ -254,7 +261,7 @@ class _LiarLessonState extends State<_LiarLesson>
             bad: message != null,
             onDone: _over ? widget.onTaught : null,
           ),
-          if (!_over) rowKeyboard(marks: liarKeys(_rows, _marks)),
+          if (!_over) rowKeyboard(marks: keys.marks, splits: keys.split),
         ],
       ),
       panel: null,

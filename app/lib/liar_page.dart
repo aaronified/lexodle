@@ -739,11 +739,18 @@ class _LiarPageState extends State<LiarPage>
         child: board,
       ),
       floating: _over ? null : _floating(),
-      keyboard: _over
-          ? null
-          : rowKeyboard(marks: liarKeys(_rows, _marks), onInfo: _keyWhy),
+      keyboard: _over ? null : _keyboard(),
       panel: panel ? _panel() : null,
     );
+  }
+
+  /// The rows the keys speak of: a row still turning has not been seen yet.
+  List<LiarRow> get _seen =>
+      flip.running ? _rows.sublist(0, _rows.length - 1) : _rows;
+
+  Widget _keyboard() {
+    final keys = liarKeys(_seen, _marks);
+    return rowKeyboard(marks: keys.marks, splits: keys.split, onInfo: _keyWhy);
   }
 
   void _keyWhy(String ch) {
@@ -752,13 +759,10 @@ class _LiarPageState extends State<LiarPage>
     explainKey(context, ch, () {
       final lines = keyLines(
         ch,
-        [for (final r in _rows) r.guess],
-        [
-          for (final (r, row) in _rows.indexed)
-            _marks[r] == null ? const <Mark>[] : readRow(row, _marks[r]),
-        ],
+        [for (final r in _seen) r.guess],
+        [for (final (r, row) in _seen.indexed) readRow(row, _marks[r])],
       );
-      return lines.isEmpty ? tr.liarHelpKeys : lines.join('\n');
+      return lines.isEmpty ? notGuessed : lines.join('\n');
     });
   }
 
@@ -825,8 +829,10 @@ class _LiarPageState extends State<LiarPage>
             PraiseLine(praiseLine(won: won, used: _rows.length, tries: null)),
           if (widget.versus case final v?) VersusLine(v),
           // (a friend's marks do not come with their guesses)
-          if (told > 0 && widget.theirs == null)
+          if (told > 0 && widget.theirs == null) ...[
             Caption(tr.liarCaught(caught, told)),
+            Caption(tr.liarEndCaught),
+          ],
           if (_timed) Caption(tr.gameTime(formatElapsed(_timer.elapsedMs))),
           if (_daily && widget.linkKey == null && widget.theirs == null)
             Caption(
@@ -934,6 +940,7 @@ class LiarBoard extends StatelessWidget {
         );
         final typing = game.canType ? rows.length : -1;
         final count = max(least, rows.length + (game.canType ? 1 : 0));
+        final red = game.canType ? liarRed(rows, marks) : const <LiarPlace>{};
 
         Widget row(int r) {
           final made = r < rows.length ? rows[r] : null;
@@ -962,10 +969,18 @@ class LiarBoard extends StatelessWidget {
                 : told
                 ? (lie?.at == i ? lie!.mark : null)
                 : (mark?.at == i ? made.shown[i] : null),
-            over: (i, said, face) =>
-                LiarMark(said: said, size: tile, child: face),
+            wrong: (i) => red.contains((row: r, at: i)),
+            over: (i, said, face) => LiarMark(
+              said: said,
+              caught: told && said != null && (made?.caught(mark) ?? false),
+              size: tile,
+              child: face,
+            ),
             label: made != null
-                ? _spoken(r, made, mark)
+                ? _spoken(r, made, mark, [
+                    for (var i = 0; i < length; i++)
+                      if (red.contains((row: r, at: i))) faceOf(made.guess[i]),
+                  ])
                 : r == typing
                 ? typedRowLabel(game.input)
                 : null,
@@ -1007,14 +1022,17 @@ class LiarBoard extends StatelessWidget {
 
   /// The row as a screen reader says it: what it shows, then the tile marked,
   /// or once the game is over the tile that lied.
-  String _spoken(int r, LiarRow row, LiarTile? mark) {
+  /// [red] are the letters with a red dot.
+  String _spoken(int r, LiarRow row, LiarTile? mark, List<String> red) {
     final said = guessRowLabel(r + 1, row.guess, told ? row.real : row.shown);
     final lie = row.lie;
     if (told && lie != null) {
-      return '$said. ${tr.liarSpokenLie(faceOf(row.guess[lie.at]), markWords(row.real[lie.at]))}';
+      final caught = row.caught(mark) ? '. ${tr.liarSpokenCaught}' : '';
+      return '$said. ${tr.liarSpokenLie(faceOf(row.guess[lie.at]), markWords(row.real[lie.at]))}$caught';
     }
     if (!told && mark != null) {
-      return '$said. ${tr.liarSpokenMark(faceOf(row.guess[mark.at]), markWords(mark.mark))}';
+      final dots = red.isEmpty ? '' : '. ${tr.liarSpokenRed(red.join(', '))}';
+      return '$said. ${tr.liarSpokenMark(faceOf(row.guess[mark.at]), markWords(mark.mark))}$dots';
     }
     return said;
   }

@@ -7176,7 +7176,12 @@
     }
   },
   "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, once more to take it off.",
-  "liarHelpKeys": "the keys take their colours only from the rows you marked.",
+  "liarHelpSame": "the same guess always tells the same lie.",
+  "liarHelpOnce": "a guess can be made only once.",
+  "liarHelpKeys": "the keys follow the board as it stands, marked or not.",
+  "liarHelpSplit": "a key splits when rows disagree. grey is on one side, the colour on the other.",
+  "liarHelpRed": "a red dot: two marked rows cannot both be right. it never says which.",
+  "liarCropSplit": "one row says grey, another green",
   "liarCropLie": "marked: it said grey",
   "liarLessonStart": "type a word. one tile of its row will lie.",
   "liarLessonTap": "one of these colours is false. tap the tile you doubt.",
@@ -7190,8 +7195,32 @@
   "liarGuideAgain": "use a letter again in the same place. if its colour changes, one of the two rows lied there.",
   "liarGuideOther": "find the lie of a row and every other tile in it is true.",
   "liarGuideMark": "marking it",
-  "liarGuideProof": "mark a tile once you can prove it: the keys then use that row.",
-  "liarGuideBlank": "a key stays blank when two marked rows disagree. one of your marks is wrong.",
+  "liarGuideFollow": "mark the tile you doubt: the keys follow at once.",
+  "liarGuideBack": "take the mark off and they go back.",
+  "liarGuideSplit": "a split key: rows disagree, so one of them lies about that letter.",
+  "liarEndCaught": "solid edge: a lie you caught",
+  "liarLessonRed": "red: your two marked rows cannot both be right. one of your marks is wrong.",
+  "liarLessonSplit": "a split key: one row says grey, another says the letter is in the word. one of them lies.",
+  "liarSpokenRed": "cannot both be right with another marked row: {letters}",
+  "@liarSpokenRed": {
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "liarSpokenCaught": "you caught it",
+  "liarSpokenSplit": "{letter}, rows disagree: grey or {colour}",
+  "@liarSpokenSplit": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
   "achModeWinsName": "{mode} wins",
   "@achModeWinsName": {
     "placeholders": {
