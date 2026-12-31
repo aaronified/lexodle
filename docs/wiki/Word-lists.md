@@ -97,6 +97,33 @@ each word is. Each mode keeps its own choice. The themed wordle has the curve an
 equations have nothing to choose (every equation is as likely as the next); in the mastermind the row is
 the *pool choice* of a reply, random or the largest. The daily always draws on the curve (see [Daily word](Daily-word)). Languages differ in size (English has about 12,000 words of five letters, Indonesian about 2,500); the difficulty grid of mode settings shows the real count.
 
+## Word packs
+
+A game can take its guesses and its answers from packs of words (`app/lib/packs.dart`): the
+normal words of the language, the places, and themes, which are a part of the normal words each. A
+theme gives the answers, and any normal word is still a guess. Packs mix. A pack's curve is made
+for its size: half at two thirds of its words. A length with fewer than 50 answers cannot be
+played, and the setting says so.
+
+Only the normal words are there in every language. The rest are English: the lists of the other
+languages have not been made.
+
+| answers with | 4 | 5 | 6 | 7 | 8 letters |
+| --- | --- | --- | --- | --- | --- |
+| romance | 64 | 109 | 120 | 131 | 119 |
+| living world | 362 | 520 | 571 | 526 | 527 |
+| food | 153 | 256 | 299 | 288 | 236 |
+| anatomy | 58 | 79 | 128 | 109 | 117 |
+| math | 42 | 73 | 98 | 117 | 148 |
+| minerals and elements | 13 | 26 | 58 | 71 | 89 |
+
+(A word that is no answer elsewhere, a name for one, is none here either, so the app can count a
+few less.) Romance is picked by hand in `app/tools/packs/romance.txt`, and
+`python3 tools/build_packs.py` makes the list from it. The same script makes the one pack for
+adults, from words that are out of play everywhere else (the swear words, below). It is
+locked in code unless the player has been checked to be 18 or over, and is not in the build for
+Google Play.
+
 ## Themed word lists
 
 The themed wordle's lists (living world, food, minerals and elements, anatomy, math; mythology and

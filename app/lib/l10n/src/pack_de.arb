@@ -1,0 +1,10 @@
+{
+  "packNormal": "normale wörter",
+  "packRomance": "romantik",
+  "packLiving": "lebewesen",
+  "packFood": "essen",
+  "packAnatomy": "anatomie",
+  "packMath": "mathe",
+  "packMinerals": "minerale & elemente",
+  "packTooFew": "{n, plural, =0{keine antworten} one{nur {n} antwort} other{nur {n} antworten}} in dieser länge. ein spiel braucht mindestens {least}."
+}

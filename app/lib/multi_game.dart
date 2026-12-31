@@ -885,7 +885,7 @@ class _MultiGamePageState extends State<MultiGamePage>
       tries,
       words: widget.bank.guessable(length),
       possible: _daily == null || _daily.date.isEmpty || _curveDaily
-          ? null
+          ? (widget.bank.narrowed ? _pool : null)
           : _wordsBank.answers(length).take(dailyAnswers).toList(),
       provisional: analyseWhilePlaying,
       weights: _law,
