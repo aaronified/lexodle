@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.19.1
+
 - once your versus is over, look through everyone's boards
   The end of a versus lists all who played, best first, each with their boards in small: the
   first four and you, and the rest on a tap. Tap one, swipe or use the arrows, and their
