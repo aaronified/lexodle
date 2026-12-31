@@ -354,7 +354,7 @@ class _MathsPageState extends State<MathsPage> {
               value,
               key: ValueKey('maths-number-$i'),
               style: TextStyle(
-                fontSize: i == rows.length - 1 ? 22 : 13,
+                fontSize: rows[i] == rows.last ? 22 : 13,
                 fontWeight: FontWeight.bold,
                 color: colour,
               ),
@@ -602,7 +602,7 @@ class _Columns extends CustomPainter {
         text: 'H = ${h.toStringAsFixed(2)}',
         style: TextStyle(
           fontFamily: font,
-          fontSize: 11,
+          fontSize: captionSize,
           color: ink,
           backgroundColor: paper,
         ),
