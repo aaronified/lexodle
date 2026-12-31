@@ -15,6 +15,7 @@ import 'words.dart';
 import 'main.dart';
 import 'tiles/ids.dart' show monoFont;
 import 'tiles/look.dart';
+import 'tiles/strips.dart' show stripDesigns;
 import 'tiles/view.dart';
 import 'tonal.dart';
 import 'l10n/tr.dart';
@@ -1138,7 +1139,7 @@ class MarkTile extends StatelessWidget {
             inset: border == null ? 0 : borderWidth,
           );
     final lift = squished == true
-        ? strip?.lift ?? 0
+        ? strip?.lift ?? stripDesigns[look.style?.number]?.lift ?? 0
         : TileMark.liftOf(c, mark, size);
     final letter = Text(
       isBlank ? '_' : faceOf(ch),

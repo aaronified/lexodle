@@ -105,6 +105,7 @@ class StripDesign {
     this.ends,
     this.lip = false,
     this.fill = true,
+    this.low = false,
   });
 
   /// The outline, coloured or not.
@@ -118,6 +119,12 @@ class StripDesign {
 
   /// Whether the body stands on a darker lip, as the plump tiles do.
   final bool lip;
+
+  /// Whether something else than a lip runs along the foot of the strip.
+  final bool low;
+
+  /// How far the letter goes up, so its tail stays on the body.
+  double get lift => lip || low ? .75 : 0;
 
   /// Whether the body is filled with the tile's colour ([ends] does it if not).
   final bool fill;
@@ -278,6 +285,7 @@ final stripDesigns = <int, StripDesign>{
   // 7 block print: the scalloped edge of the block, the pink a little off
   7: StripDesign(
     (t) => _scalloped(t),
+    low: true,
     under: (t, shape) {
       if (!t.face.x) {
         t.line(shape.shift(const Offset(1, 1)), t.face.palette.pk, 1);
@@ -297,6 +305,7 @@ final stripDesigns = <int, StripDesign>{
   // 8 riso halftone: dots that thin out towards the letter
   8: StripDesign(
     (t) => rrect(0, 0, t.w - 1.5, t.h - 1.5, 1),
+    low: true,
     under: (t, shape) {
       if (!t.face.x) {
         t.fill(
