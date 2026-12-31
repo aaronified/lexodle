@@ -168,6 +168,14 @@ class _YouPageState extends State<YouPage> {
               icon: 'settings',
               onTap: () => _push(context, Routes.modeSettings),
             ),
+          if (appState.stepOpen('mode settings'))
+            _row(
+              'custom',
+              tr.customTitle,
+              tr.customRowSub,
+              icon: 'adjustments-horizontal',
+              onTap: () => _push(context, Routes.customModes),
+            ),
           if (appState.stepOpen('solver'))
             _row(
               'solver',

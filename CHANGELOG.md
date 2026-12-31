@@ -7,6 +7,13 @@ it to the version.
 
 ## Unreleased
 
+- custom modes: make your own, to play alone or in a versus
+  Three slots under you. Each has a length, the word packs to guess and to find, how the word is
+  drawn, and rules on top of one another: two words, four or a relay race, lockdown, liar, blind,
+  a word that changes, rescue, and a time limit, a time trial or blitz. A rule that cannot go with
+  another says why. A custom game is in no statistics, streak or achievement, and has no hints.
+  Friends on an older version see that a custom versus needs a newer one.
+
 - new mode, rescue: a word to find after 3 given ones, with no limit
   A rescue is a classic word that opens with 3 random words already played. Between them they colour
   3 different letters at most. The given words are not your guesses. It opens at game 10, has a

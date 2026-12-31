@@ -279,7 +279,7 @@ class _TilesPageState extends State<TilesPage> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: SegmentTrack(
-                dimmed: _style == 0 ? null : 1,
+                dimmed: {if (_style != 0) 1},
                 items: [
                   (
                     tr.settingsTilesStyles,

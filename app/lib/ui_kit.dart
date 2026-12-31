@@ -565,11 +565,11 @@ class SegmentTrack extends StatelessWidget {
     required this.items,
     this.sizes,
     this.wrap = false,
-    this.dimmed,
+    this.dimmed = const {},
   });
 
-  /// The segment drawn faint: it cannot be chosen now (its tap says why).
-  final int? dimmed;
+  /// The segments drawn faint: they cannot be chosen now (a tap says why).
+  final Set<int> dimmed;
 
   /// At large text, goes to two rows (or one choice a row) rather than shrink
   /// a label that does not fit its segment.
@@ -606,7 +606,7 @@ class SegmentTrack extends StatelessWidget {
               fontWeight: item.$2 ? FontWeight.bold : null,
               color: item.$2
                   ? c.onSecondaryContainer
-                  : c.onSurface.withValues(alpha: i == dimmed ? .38 : 1),
+                  : c.onSurface.withValues(alpha: dimmed.contains(i) ? .38 : 1),
             ),
           ),
         ),

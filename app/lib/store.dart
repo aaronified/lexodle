@@ -9,6 +9,7 @@ import 'app_log.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'custom_mode.dart';
 import 'daily.dart';
 import 'difficulty.dart';
 import 'history.dart';
@@ -4866,6 +4867,39 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
+  /// The custom modes, as [CustomMode.code]: always [customSlots] of them, each
+  /// changed in its place.
+  final List<String> _customModes = [];
+  CustomMode customMode(int slot) =>
+      CustomMode.fromCode(_customModes.elementAtOrNull(slot)) ??
+      CustomMode.starters[slot];
+
+  void setCustomMode(int slot, CustomMode mode) {
+    final codes = [
+      for (var i = 0; i < customSlots; i++)
+        i == slot ? mode.code : customMode(i).code,
+    ];
+    _customModes
+      ..clear()
+      ..addAll(codes);
+    try {
+      _w('customModes', _prefs?.setStringList('customModes', codes));
+    } catch (e) {
+      appLog.w('store', 'could not save a custom mode: ${e.runtimeType}');
+    }
+    notifyListeners();
+  }
+
+  void _readCustomModes(SharedPreferences p) {
+    try {
+      _customModes
+        ..clear()
+        ..addAll(p.getStringList('customModes') ?? const []);
+    } catch (e) {
+      appLog.w('store', 'could not read the custom modes: ${e.runtimeType}');
+    }
+  }
+
   void _readPlayLangs(SharedPreferences p) {
     try {
       _playLangs
@@ -5639,6 +5673,7 @@ class AppState extends ChangeNotifier {
       _readWords(p);
       _readWordBanners(p);
       _readPlayLangs(p);
+      _readCustomModes(p);
       _readTaught(p);
       _readGestureTips(p);
       _readUnlocks(p);
@@ -6091,6 +6126,8 @@ class AppState extends ChangeNotifier {
     'skippedFirstRun': skippedFirstRun,
     'firstRunToured': firstRunToured,
     'showEverything': showEverything,
+    // (only when a slot was changed: the others are as they ship)
+    if (_customModes.isNotEmpty) 'customModes': [..._customModes],
   };
 
   /// Replaces what is kept with a checked backup (see backup.dart): the
@@ -6242,6 +6279,16 @@ class AppState extends ChangeNotifier {
       applyUiLang(uiLang);
     }
     seenHowTo = settings['seenHowTo'] as bool? ?? seenHowTo;
+    if (settings['customModes'] case final List l) {
+      final codes = [...l.whereType<String>().take(customSlots)];
+      _customModes
+        ..clear()
+        ..addAll(codes);
+      _saveSetting(
+        'customModes',
+        () => _prefs?.setStringList('customModes', codes),
+      );
+    }
     if (settings['modesTaught'] case final List l) {
       _setTaught(l);
       _saveTaught();

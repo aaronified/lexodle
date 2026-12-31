@@ -1,0 +1,66 @@
+{
+  "customTitle": "custom modes",
+  "customRowSub": "your own rules, alone or in a versus",
+  "customRules": "rules",
+  "customGuesses": "words you can guess",
+  "customTargets": "words to find",
+  "customGuessesNote": "a word to find can always be guessed too.",
+  "customOneWord": "one word",
+  "customNoClock": "no clock",
+  "customMinutes": "{n} min",
+  "@customMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "customNewGame": "new game",
+  "customLimit": "time limit",
+  "customTrial": "time trial",
+  "customSubLiar": "one colour lies in every row",
+  "customSubDodge": "the word changes as you guess",
+  "customSubLimit": "find it before the time is up",
+  "customSubTrial": "word after word against the clock",
+  "customSubBlitz": "against the clock · each word starts with the last letter of the one before",
+  "customWhyLockPlaces": "each word would lock other letters",
+  "customWhyLockHidden": "a locked letter would give away what {mode} hides",
+  "@customWhyLockHidden": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "customWhyLockLies": "a false colour could lock a wrong letter",
+  "customWhyNoColours": "{mode} shows no colours to lie about",
+  "@customWhyNoColours": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "customWhyOneWord": "a run against the clock is one word at a time",
+  "customNotCounted": "a custom game is not in your statistics",
+  "customBlitzTries": "guesses for each word after the first: {n}.",
+  "@customBlitzTries": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "customTriesEach": "tries for each word: {n}.",
+  "@customTriesEach": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "customPencil": "your own colours",
+  "customPencilSub": "tap a tile of a row to colour it. the keys follow.",
+  "customRunNotLive": "a mode of many words can’t be played live",
+  "customVersusFixed": "everyone plays it as it is set now"
+}

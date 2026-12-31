@@ -9,6 +9,7 @@ has the highlights; these pages have the detail.
 **Playing**
 - [How to play](How-to-play): the rules, the eight game modes and their settings, blanks and locks, hints and lex, the timer, getting started and what opens when
 - [Daily word](Daily-word): one word a day, the streak, the trusted clock
+- [Custom modes](Custom-modes): put your own rules together, alone or in a versus
 - [Solver and learn mode](Solver-and-learn-mode): help for a game played elsewhere, and practising the best guess
 - [Blind auto-colouring](Blind-colouring): what the counts of a blind game settle, in a game and in learn mode, and the red dots
 
