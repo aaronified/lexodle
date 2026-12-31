@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'motion.dart';
 
 import 'app_log.dart';
+import 'page_column.dart';
 import 'settings_button.dart';
 import 'sheet_language.dart';
 import 'tonal.dart';
@@ -1392,10 +1393,11 @@ class TopBar extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // the strong shadow at the top edge of the screen
+          // the strong shadow at the top edge of the screen, from side to side
+          // of the window
           Positioned(
-            left: 0,
-            right: 0,
+            left: -PageColumn.marginOf(context),
+            right: -PageColumn.marginOf(context),
             top: 0,
             height: 110,
             child: IgnorePointer(

@@ -24,6 +24,13 @@ it to the version.
   The choice is there when your name shows too. Either way you can close it; it says where to
   find it later: in the you tab, under your name.
 
+- on a wide screen everything lines up in one column
+  In a browser, on a tablet and on a phone turned sideways, the tab bar, the title bars, the
+  sheets and the whole diy page ran from edge to edge while the rest stayed as wide as a
+  phone. Every page, bar, sheet, dialog and toast is now in the same column, 480 wide, in the
+  middle of the window. Quartet, duo and relay boards were 560 wide there and are 480 too. A
+  phone held upright looks as it did.
+
 ## 0.19.0
 
 - sign in with google to keep your games on every device
