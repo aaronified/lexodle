@@ -218,7 +218,7 @@ class LessonGame {
     return out;
   }
 
-  /// Per letter, what each board says about it, for the quartered keys.
+  /// Per letter, what each board says about it, for the split keys.
   Map<String, List<Mark?>> quadMarks() {
     final out = <String, List<Mark?>>{};
     for (var b = 0; b < boards.length; b++) {

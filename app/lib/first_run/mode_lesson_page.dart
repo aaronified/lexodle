@@ -828,17 +828,20 @@ class _ModeLessonPageState extends State<ModeLessonPage> {
         marks = g.pencil.keyboard(_facts(g));
       case GameMode.equations:
         marks = g.keyMarks(0);
+      // one board solved: whole keys, for the one that is left
+      case GameMode.duo when g.solved.contains(true):
+        marks = g.keyMarks(g.solved.first ? 1 : 0);
       default:
         marks = _mode.multi ? const {} : g.keyMarks(0);
     }
+    final halves = _mode == GameMode.duo && !g.solved.contains(true);
     return LetterKeyboard(
       letters: bank.letters,
       numberPad: _mode.isEquations,
       onCursor: _move,
       marks: marks,
-      quadMarks: _mode == GameMode.duo || _mode == GameMode.quartet
-          ? g.quadMarks()
-          : const {},
+      quadMarks: _mode == GameMode.quartet || halves ? g.quadMarks() : const {},
+      halves: halves,
       onLetter: _type,
       onBlank: () => _type(GuessInput.blank),
       onEnter: _submit,

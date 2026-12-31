@@ -2199,6 +2199,23 @@ class _MultiGamePageState extends State<MultiGamePage>
   Map<String, List<Mark?>> get _quadKeys =>
       mode == GameMode.relay ? const {} : _keysSoFar(_quadBefore, _quadMarks);
 
+  /// The board of a duo the keys are for once the other is solved: they are
+  /// whole then, as in a game of one board. Null while both are in play, and
+  /// until the row that solved one has turned.
+  int? get _duoLeft {
+    if (mode != GameMode.duo) return null;
+    final last = game.guesses.length - 1;
+    bool open(Board b) => !b.solved || (_flip.running && b.solvedAt == last);
+    if (game.boards.every(open)) return null;
+    // (both solved: the one the keys were for)
+    final left = game.boards.indexWhere(open);
+    return left >= 0
+        ? left
+        : game.boards[0].solvedAt! > game.boards[1].solvedAt!
+        ? 0
+        : 1;
+  }
+
   /// A long press on key [ch]: what each board says of it, in a relay race the
   /// one that is on (see key_why.dart).
   void _keyWhy(String ch) {
@@ -2240,24 +2257,36 @@ class _MultiGamePageState extends State<MultiGamePage>
     });
   }
 
-  Widget _keyboard() => LetterKeyboard(
-    letters: _letters,
-    popups: !_over,
-    // a duo and a quartet split each key by board; a relay race colours the keys by the
-    // board that is on, as a single game would
-    marks: _keyMarks,
-    quadMarks: _quadKeys,
-    onInfo: _keyWhy,
-    onLetter: _type,
-    onBlank: () => _type(GuessInput.blank),
-    // a drag along the space key: the cursor moves, and the gesture is used
-    onCursor: (by) {
-      _move(by);
-      appState.gestureUsed(Gesture.spaceDrag);
-    },
-    onEnter: _submit,
-    onBack: _back,
-  );
+  Widget _keyboard() {
+    final left = _duoLeft;
+    return left == null
+        ? _keys(_keyMarks, _quadKeys)
+        : _keys({
+            for (final e in _quadKeys.entries) e.key: ?e.value[left],
+          }, const {});
+  }
+
+  // a duo and a quartet split each key by board; a relay race colours the keys
+  // by the board that is on, as a single game would, and so does a duo with one
+  // board left
+  Widget _keys(Map<String, Mark> marks, Map<String, List<Mark?>> quad) =>
+      LetterKeyboard(
+        letters: _letters,
+        popups: !_over,
+        marks: marks,
+        quadMarks: quad,
+        halves: mode == GameMode.duo && _duoLeft == null,
+        onInfo: _keyWhy,
+        onLetter: _type,
+        onBlank: () => _type(GuessInput.blank),
+        // a drag along the space key: the cursor moves, and the gesture is used
+        onCursor: (by) {
+          _move(by);
+          appState.gestureUsed(Gesture.spaceDrag);
+        },
+        onEnter: _submit,
+        onBack: _back,
+      );
 
   /// Whether the game over panel says how the game was played: from the step
   /// of skill, luck and risk.

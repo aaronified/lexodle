@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- duo has a keyboard of its own, every key in two halves
+  Every letter key is two halves with a gap between them, a letter not tried yet too: board 1
+  on the left, board 2 on the right, with a bigger letter over them. A letter that is out on
+  both boards is one grey key. Once you solve a board its half goes, and the keys are whole
+  again for the board that is left. The same in duo's lesson. The quartet's keys stay as they
+  were.
 - the today tab tells you when someone wants to be your friend
   A small banner above your dailies says who, or how many when several ask. Tap it to accept or
   say no in friends. Close it or swipe it away and the request stays in friends; only a new one
