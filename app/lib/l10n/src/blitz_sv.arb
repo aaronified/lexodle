@@ -39,11 +39,5 @@
   "blitzLessonNothing": "inget nytt i den, så ingen tid. prova bokstäver du inte har använt.",
   "blitzLessonSolved": "löst: {n} sekunder till. nästa ord börjar med sista bokstaven i {word}.",
   "blitzLessonMissed": "sex gissningar, så nästa ord kommer, utan extra tid. det börjar med sista bokstaven i {word}.",
-  "blitzLessonDone": "det är blitz: lös så många ord du kan innan tiden är ute.",
-  "blitzGuideTime": "tid",
-  "blitzGuideNew": "en gissning utan något nytt ger ingenting: använd inte en grå bokstav igen.",
-  "blitzGuideQuick": "en snabb gissning med nya bokstäver slår en lång funderare.",
-  "blitzGuideEarly": "de första orden ger mest tid.",
-  "blitzGuideChain": "kedjan",
-  "blitzGuideShares": "förra ordet öppnar brädet: använd dess färger och börja med dess sista bokstav."
+  "blitzLessonDone": "det är blitz: lös så många ord du kan innan tiden är ute."
 }

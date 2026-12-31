@@ -10,10 +10,5 @@
   "rescueWhyGuess": "givet ord {n}",
   "rescueLessonStart": "de här 3 orden var givna, och tangenterna visar vad de säger. gissa nu ordet.",
   "rescueLessonLater": "dina gissningar läggs till det som de givna orden säger. ta så många du behöver.",
-  "rescueGuideRead": "att läsa de givna orden",
-  "rescueGuideGrey": "börja med de grå: 3 ord kan utesluta tio bokstäver eller fler.",
-  "rescueGuideFew": "högst 3 bokstäver har en färg, så nästan hela ordet återstår att hitta.",
-  "rescueGuideFind": "att hitta ordet",
-  "rescueGuideSplit": "när många ord fortfarande passar, spela ett som skiljer dem åt, även om det inte kan vara svaret.",
   "firstrunNumber12": "tolv"
 }

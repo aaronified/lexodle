@@ -11,10 +11,5 @@
   "duoLessonKeys": "fiecare tastă e împărțită: jumătatea stângă e grila 1, cea dreaptă grila 2.",
   "duoLessonLater": "rezolvă o grilă și se blochează.",
   "duoLessonLocked": "grila aceea e blocată. încercările tale merg acum pe cealaltă.",
-  "duoLessonDone": "ambele rezolvate. acesta e duo.",
-  "duoGuideBoth": "o încercare, două grile",
-  "duoGuideFirst": "folosește primele încercări pentru litere noi pe ambele grile.",
-  "duoGuideKeys": "o tastă gri pe o jumătate poate fi totuși corectă pe cealaltă.",
-  "duoGuideClear": "rezolvă întâi grila mai clară: literele ei o pot ajuta pe cealaltă.",
-  "duoGuideTries": "ai o încercare în plus față de clasic: o repetare o irosește."
+  "duoLessonDone": "ambele rezolvate. acesta e duo."
 }

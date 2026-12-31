@@ -7,6 +7,15 @@ it to the version.
 
 ## Unreleased
 
+- a new learn tab, with the maths behind the game and spot the lie
+  Learn shows how to play for every open mode, one screen on bits, skill, luck and risk worked out
+  on a real position of your language, and material for classic, blind and liar. Spot the lie is new:
+  mark the lie of every row, on boards of 3 to 6 rows that have one answer to reason out. The guides
+  and drills of the other modes are gone, with practise a word, choose the best, closing, three
+  words, read the clue and the styles lesson. How to master and guess the best now count for the
+  learn achievements of classic and blind; the 12 of mastermind are retired (earned ones and their
+  lex stay).
+
 - new ways to open tile styles and textures; what you have stays yours
   Textures open early and styles later, many from duo, liar, blitz and rescue. A style or
   texture you had opened or chosen stays open. The 63 learn achievements that only the removed

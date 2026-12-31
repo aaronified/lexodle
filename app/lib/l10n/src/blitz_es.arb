@@ -39,11 +39,5 @@
   "blitzLessonNothing": "nada nuevo en ese, así que no hay tiempo. prueba letras que no hayas usado.",
   "blitzLessonSolved": "resuelta: {n} segundos más. la siguiente palabra empieza por la última letra de {word}.",
   "blitzLessonMissed": "seis intentos, así que llega la siguiente palabra, sin tiempo extra. empieza por la última letra de {word}.",
-  "blitzLessonDone": "eso es blitz: resuelve todas las palabras que puedas antes de que se acabe el tiempo.",
-  "blitzGuideTime": "tiempo",
-  "blitzGuideNew": "un intento sin nada nuevo no suma nada: no repitas una letra gris.",
-  "blitzGuideQuick": "un intento rápido con letras nuevas vale más que pensar mucho.",
-  "blitzGuideEarly": "las primeras palabras suman más tiempo.",
-  "blitzGuideChain": "la cadena",
-  "blitzGuideShares": "la última palabra abre el tablero: usa sus colores y empieza por su última letra."
+  "blitzLessonDone": "eso es blitz: resuelve todas las palabras que puedas antes de que se acabe el tiempo."
 }

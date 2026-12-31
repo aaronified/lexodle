@@ -39,11 +39,5 @@
   "blitzLessonNothing": "nic nového, takže žádný čas. zkus písmena, která ještě nebyla.",
   "blitzLessonSolved": "vyřešeno: {n} s navíc. další slovo začíná posledním písmenem slova {word}.",
   "blitzLessonMissed": "šest pokusů je pryč, takže přijde další slovo, bez času navíc. začíná posledním písmenem slova {word}.",
-  "blitzLessonDone": "to je blitz: vyřeš co nejvíc slov, než vyprší čas.",
-  "blitzGuideTime": "čas",
-  "blitzGuideNew": "pokus bez ničeho nového nic nepřidá: šedé písmeno už nepoužívej.",
-  "blitzGuideQuick": "rychlý pokus s novými písmeny je lepší než dlouhé přemýšlení.",
-  "blitzGuideEarly": "nejvíc času přidají první slova.",
-  "blitzGuideChain": "řetěz",
-  "blitzGuideShares": "desku otevírá minulé slovo: využij jeho barvy a začni jeho posledním písmenem."
+  "blitzLessonDone": "to je blitz: vyřeš co nejvíc slov, než vyprší čas."
 }

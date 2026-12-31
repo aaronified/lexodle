@@ -39,11 +39,5 @@
   "blitzLessonNothing": "nichts neues dabei, also keine zeit. versuch buchstaben, die du noch nicht benutzt hast.",
   "blitzLessonSolved": "gelöst: {n} sekunden mehr. das nächste wort beginnt mit dem letzten buchstaben von {word}.",
   "blitzLessonMissed": "sechs versuche, also kommt das nächste wort, ohne zeit dazu. es beginnt mit dem letzten buchstaben von {word}.",
-  "blitzLessonDone": "das ist blitz: löse so viele wörter, wie du kannst, bevor die uhr abläuft.",
-  "blitzGuideTime": "zeit",
-  "blitzGuideNew": "ein versuch ohne neues bringt nichts: nimm einen grauen buchstaben nicht nochmal.",
-  "blitzGuideQuick": "ein schneller versuch mit neuen buchstaben schlägt langes nachdenken.",
-  "blitzGuideEarly": "die ersten wörter bringen die meiste zeit.",
-  "blitzGuideChain": "die kette",
-  "blitzGuideShares": "das letzte wort steht schon da: nutze seine farben und beginne mit seinem letzten buchstaben."
+  "blitzLessonDone": "das ist blitz: löse so viele wörter, wie du kannst, bevor die uhr abläuft."
 }

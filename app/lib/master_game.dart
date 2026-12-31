@@ -14,7 +14,7 @@ import 'review_plots.dart' show Outcome;
 import 'words.dart';
 
 /// The kinds of game how-to-master is played in.
-enum MasterKind { classic, blind, mastermind }
+enum MasterKind { classic, blind }
 
 typedef _BetAsk = ({
   List<String> pool,
@@ -76,8 +76,7 @@ class MasterRow {
   int get yellow => marks.where((m) => m == Mark.present).length;
 }
 
-/// The game of how to master: the hidden word (or, in mastermind, an opponent
-/// that answers as a random word that still fits would), the guesses with their
+/// The game of how to master: the hidden word, the guesses with their
 /// replies, the words that still fit, and everything learn explains at each
 /// step: the best guesses for skill and the bets for luck, the skill and luck of
 /// the guess just made, the plot of any guess, and, in a blind game, the
@@ -108,7 +107,6 @@ class MasterGame extends ChangeNotifier {
   final bool analyse;
 
   bool get blind => kind == MasterKind.blind;
-  bool get adversary => kind == MasterKind.mastermind;
 
   /// Every word the answer can be, the likeliest first.
   List<String> get words => bank.answers(length);
@@ -119,8 +117,15 @@ class MasterGame extends ChangeNotifier {
   /// How likely each word is, or null when they all are equally.
   Map<String, int>? get weights => bank.law(length, draw);
 
-  /// The hidden word (null in mastermind, which has none).
+  /// The hidden word.
   String? answer;
+
+  /// The numbers of every guess made, for the learn record.
+  final played = <GuessMetrics>[];
+
+  /// How often the words or the best guesses were looked at: the hints of a
+  /// word learnt.
+  int peeks = 0;
 
   final rows = <MasterRow>[];
 
@@ -154,13 +159,15 @@ class MasterGame extends ChangeNotifier {
   void _begin(String? fixed) {
     rows.clear();
     pools.clear();
+    played.clear();
+    peeks = 0;
     typed = '';
     last = null;
     pool = List.of(words);
     pencil = BlindPencil(length);
     facts = BlindFacts.none;
     landscape = null;
-    answer = adversary ? null : (fixed ?? _drawWord());
+    answer = fixed ?? _drawWord();
     _refreshPencil();
     _analyse();
   }
@@ -205,14 +212,12 @@ class MasterGame extends ChangeNotifier {
     if (_guessed(word)) return tr.gameAlreadyGuessed;
     if (!guessable.contains(word)) return tr.gameNotInWordList;
     final before = pool;
-    final marks = adversary
-        ? mastermindReply(before, word, _rng, can: bank.canAnswer)
-        : evaluate(
-            answer!,
-            word,
-            blind: blind,
-            plain: bank.language.code == 'en',
-          );
+    final marks = evaluate(
+      answer!,
+      word,
+      blind: blind,
+      plain: bank.language.code == 'en',
+    );
     final shown = blind ? _counted(marks) : marks;
     final after = filterEligible(
       before,
@@ -254,7 +259,7 @@ class MasterGame extends ChangeNotifier {
     pool = after;
     typed = '';
     last = metrics;
-    if (rows.last.green == length && adversary) answer = word;
+    played.add(metrics);
     _refreshPencil();
     landscape = null;
     notifyListeners();

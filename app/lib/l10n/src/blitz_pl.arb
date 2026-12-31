@@ -39,11 +39,5 @@
   "blitzLessonNothing": "nic nowego w tej próbie, więc nie ma czasu. spróbuj liter, których jeszcze nie było.",
   "blitzLessonSolved": "rozwiązane: {n, plural, one{{n} sekunda} few{{n} sekundy} many{{n} sekund} other{{n} sekundy}} więcej. następne słowo zaczyna się ostatnią literą słowa {word}.",
   "blitzLessonMissed": "sześć prób, więc przychodzi następne słowo, bez dodatkowego czasu. zaczyna się ostatnią literą słowa {word}.",
-  "blitzLessonDone": "to jest blitz: rozwiąż jak najwięcej słów, zanim skończy się czas.",
-  "blitzGuideTime": "czas",
-  "blitzGuideNew": "próba bez niczego nowego nic nie dodaje: nie używaj znów szarej litery.",
-  "blitzGuideQuick": "szybka próba z nowymi literami jest lepsza niż długie myślenie.",
-  "blitzGuideEarly": "pierwsze słowa dodają najwięcej czasu.",
-  "blitzGuideChain": "łańcuch",
-  "blitzGuideShares": "ostatnie słowo otwiera planszę: użyj jego kolorów i zacznij od jego ostatniej litery."
+  "blitzLessonDone": "to jest blitz: rozwiąż jak najwięcej słów, zanim skończy się czas."
 }

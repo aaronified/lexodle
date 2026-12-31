@@ -1134,8 +1134,8 @@
       }
     }
   },
-  "achLearnRoundsName": "choose the best",
-  "achLearnRoundsDesc": "{n, plural, =1{finish a round of choose the best} other{finish {n} rounds of choose the best}}",
+  "achLearnRoundsName": "guess the best",
+  "achLearnRoundsDesc": "{n, plural, =1{finish a round of guess the best} other{finish {n} rounds of guess the best}}",
   "@achLearnRoundsDesc": {
     "placeholders": {
       "n": {
@@ -1144,7 +1144,7 @@
     }
   },
   "achLearnPerfectName": "ten of ten",
-  "achLearnPerfectDesc": "{n, plural, =1{get all ten right in a round of choose the best} other{get all ten right in {n} rounds of choose the best}}",
+  "achLearnPerfectDesc": "{n, plural, =1{get all ten right in a round of guess the best} other{get all ten right in {n} rounds of guess the best}}",
   "@achLearnPerfectDesc": {
     "placeholders": {
       "n": {

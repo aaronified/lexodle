@@ -39,11 +39,5 @@
   "blitzLessonNothing": "niets nieuws in die poging, dus geen tijd. probeer letters die je nog niet hebt gebruikt.",
   "blitzLessonSolved": "opgelost: {n} seconden erbij. het volgende woord begint met de laatste letter van {word}.",
   "blitzLessonMissed": "zes pogingen, dus het volgende woord komt, zonder tijd erbij. het begint met de laatste letter van {word}.",
-  "blitzLessonDone": "dat is blitz: los zoveel mogelijk woorden op voordat de tijd om is.",
-  "blitzGuideTime": "tijd",
-  "blitzGuideNew": "een poging zonder iets nieuws levert niets op: gebruik een grijze letter niet nog eens.",
-  "blitzGuideQuick": "een snelle poging met nieuwe letters is beter dan lang nadenken.",
-  "blitzGuideEarly": "de eerste woorden leveren de meeste tijd op.",
-  "blitzGuideChain": "de ketting",
-  "blitzGuideShares": "het laatste woord staat er al: gebruik de kleuren en begin met de laatste letter."
+  "blitzLessonDone": "dat is blitz: los zoveel mogelijk woorden op voordat de tijd om is."
 }

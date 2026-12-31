@@ -57,9 +57,9 @@ void main() {
   group('what is a learn achievement', () {
     test('they are global, and not cut down to the number of languages', () {
       final learn = achievements.where((a) => a.learn).toList();
-      // twelve for each of classic, blind and mastermind, counted on its own
+      // twelve for each of classic and blind, counted on its own
       // (the other modes' went with their drills)
-      expect(learn, hasLength(12 * 3));
+      expect(learn, hasLength(12 * 2));
       for (final a in learn) {
         expect(a.global, isTrue, reason: a.id);
         expect(a.count, 4, reason: a.id);
@@ -268,7 +268,6 @@ void main() {
         expect(b.achievements.containsKey('learn_lengths'), isFalse);
       });
     });
-
   });
 
   group('levels', () {
@@ -385,7 +384,6 @@ void main() {
       expect(states['learn_rounds_blind']!.value, 1);
       expect(states['learn_perfect_blind']!.value, 1);
       expect(states['learn_rounds']!.value, 0, reason: 'classic');
-      expect(states['learn_rounds_mastermind']!.value, 0);
       advanceLearnAchievements(states, round(GameMode.classic));
       expect(states['learn_rounds']!.value, 1);
       expect(states['learn_rounds_blind']!.value, 1);

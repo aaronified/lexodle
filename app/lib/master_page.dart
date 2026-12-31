@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 
 import 'app_log.dart';
 import 'confetti.dart';
+import 'celebration.dart';
+import 'learn_log.dart';
 import 'flip_reveal.dart';
 import 'sounds.dart';
 import 'calc_dialog.dart';
@@ -22,7 +24,7 @@ import 'ui.dart';
 import 'ui_kit.dart' show LearnTitle;
 import 'words.dart';
 
-/// How to master, a screen of learn: a real game (classic, blind or mastermind)
+/// How to master, a screen of learn: a real game (classic or blind)
 /// with the numbers behind every step one tap away: the words that fit, the
 /// likeliest answers, the best guesses for skill and the best bets for luck, and
 /// the logic of every colour. The screen itself stays quiet: a board, a
@@ -165,11 +167,42 @@ class _MasterPageState extends State<MasterPage> {
         if (!over && game.done && mounted) {
           Sounds.won();
           Confetti.rain(context);
+          _record();
         }
         _showTyping();
       }
     } catch (e) {
       appLog.w('learn', 'could not play a guess: ${e.runtimeType}');
+    }
+  }
+
+  /// Puts the word solved in the learn log: how good every guess was, and
+  /// whether the words or the best guesses were looked at. A word whose guesses
+  /// could not all be scored is left out.
+  void _record() {
+    try {
+      final guesses = game.played;
+      if (guesses.isEmpty || guesses.any((g) => !g.ready)) return;
+      final earned = appState.recordLearn(
+        LearnEvent(
+          kind: LearnKind.free,
+          language: widget.bank.language.code,
+          length: game.length,
+          date: DateTime.now().toIso8601String().substring(0, 10),
+          questions: guesses.length,
+          right: guesses.where((g) => g.skill >= 99.99).length,
+          avgSkill: guesses.fold(0.0, (s, g) => s + g.skill) / guesses.length,
+          hints: game.peeks,
+          mode: widget.kind == MasterKind.blind
+              ? GameMode.blind
+              : GameMode.classic,
+        ),
+      );
+      if (earned.isNotEmpty && mounted) {
+        showMedalToast(context, earned, lexPaid(earned, appState.lex.lastPaid));
+      }
+    } catch (e) {
+      appLog.w('learn', 'could not record a word: ${e.runtimeType}');
     }
   }
 
@@ -317,7 +350,6 @@ class _MasterPageState extends State<MasterPage> {
     final text = switch (widget.kind) {
       MasterKind.classic => tr.learnMasterHintClassic,
       MasterKind.blind => tr.learnMasterHintBlind,
-      MasterKind.mastermind => tr.learnMasterHintMastermind,
     };
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -488,7 +520,7 @@ class _MasterPageState extends State<MasterPage> {
     final word = game.answer ?? (game.rows.isEmpty ? '' : game.rows.last.word);
     final n = game.rows.length;
     return Text(
-      game.adversary ? tr.learnItWas(word, n) : tr.learnWordWas(word, n),
+      tr.learnWordWas(word, n),
       key: const ValueKey('master-over'),
       style: TextStyle(fontSize: 14, color: c.primary),
     );
@@ -569,6 +601,7 @@ class _MasterPageState extends State<MasterPage> {
   }
 
   void _allWords() => _dialog(() {
+    game.peeks++;
     final n = game.pool.length;
     return showHairlineDialog<void>(
       context,
@@ -600,6 +633,7 @@ class _MasterPageState extends State<MasterPage> {
   }
 
   void _likeliest() => _dialog(() {
+    game.peeks++;
     final c = Theme.of(context).colorScheme;
     final n = game.pool.length;
     return showHairlineDialog<void>(
@@ -608,9 +642,7 @@ class _MasterPageState extends State<MasterPage> {
       titleColor: luckColor(c),
       children: [
         Text(
-          game.adversary
-              ? tr.learnLikeliestAdversary(_n(n))
-              : tr.learnLikeliestDrawn(_n(n)),
+          tr.learnLikeliestDrawn(_n(n)),
           style: const TextStyle(fontSize: 13, height: 1.5),
         ),
         const SizedBox(height: 8),
@@ -624,6 +656,7 @@ class _MasterPageState extends State<MasterPage> {
   });
 
   void _best({required bool skill}) => _dialog(() {
+    game.peeks++;
     final c = Theme.of(context).colorScheme;
     if (!skill) unawaited(game.findBets());
     return showHairlineDialog<void>(

@@ -11,10 +11,5 @@
   "duoLessonKeys": "ogni tasto è diviso: la metà sinistra è la griglia 1, la destra la griglia 2.",
   "duoLessonLater": "risolvi una griglia e si blocca.",
   "duoLessonLocked": "quella griglia è bloccata. ora i tuoi tentativi vanno all’altra.",
-  "duoLessonDone": "risolte tutte e due. questo è duo.",
-  "duoGuideBoth": "un tentativo, due griglie",
-  "duoGuideFirst": "spendi i primi tentativi su lettere nuove per entrambe le griglie.",
-  "duoGuideKeys": "un tasto grigio in una metà può ancora essere giusto nell’altra.",
-  "duoGuideClear": "risolvi prima la griglia più chiara: le sue lettere possono aiutare l’altra.",
-  "duoGuideTries": "hai un tentativo in più che nel classico: ripetere lo spreca."
+  "duoLessonDone": "risolte tutte e due. questo è duo."
 }

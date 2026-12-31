@@ -39,11 +39,5 @@
   "blitzLessonNothing": "rien de nouveau dans celui-ci, donc pas de temps. essaie des lettres pas encore utilisées.",
   "blitzLessonSolved": "trouvé : {n} secondes de plus. le mot suivant commence par la dernière lettre de {word}.",
   "blitzLessonMissed": "six essais, donc le mot suivant arrive, sans temps en plus. il commence par la dernière lettre de {word}.",
-  "blitzLessonDone": "c’est ça, le blitz : trouve autant de mots que tu peux avant la fin du chrono.",
-  "blitzGuideTime": "le temps",
-  "blitzGuideNew": "un essai sans rien de nouveau n’ajoute rien : ne reprends pas une lettre grise.",
-  "blitzGuideQuick": "un essai rapide avec des lettres neuves vaut mieux qu’une longue réflexion.",
-  "blitzGuideEarly": "les premiers mots ajoutent le plus de temps.",
-  "blitzGuideChain": "la chaîne",
-  "blitzGuideShares": "le dernier mot ouvre la grille : sers-toi de ses couleurs et commence par sa dernière lettre."
+  "blitzLessonDone": "c’est ça, le blitz : trouve autant de mots que tu peux avant la fin du chrono."
 }

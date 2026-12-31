@@ -61,13 +61,10 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/learn-tab.png" alt="The learn tab: the mode slider with its caption (5 letters), how to play, then the training rows: how to master, the opening and guess the best" width="230"></td>
-    <td align="center"><img src="docs/screenshots/learn-guide.png" alt="A strategy guide of learn: how to play classic well" width="230"></td>
     <td align="center"><img src="docs/screenshots/history.png" alt="The history: overall numbers, the chart with its three chips in a row, the week it points at, and the playstyle row" width="230"></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/achievements.png" alt="The achievements page with the lex pill, recent medals and the list" width="230"></td>
-    <td align="center"><img src="docs/screenshots/learn.png" alt="Learn mode: the answer shown and the words that still fit" width="230"></td>
     <td align="center"><img src="docs/screenshots/solver.png" alt="The solver: a guess with its colours, the words left and the next guess" width="230"></td>
   </tr>
 </table>
@@ -301,20 +298,12 @@
   </tr>
 </table>
 
-<table>
-  <tr>
-    <td width="40%"><img src="docs/screenshots/features/learn.png" width="100%" alt="Learn mode: the answer shown, a guess graded against the best picks, and the words that still fit"></td>
-    <td width="60%">
-      <h3>🎓 Learn mode</h3>
-      The answer is shown. Find the guess that cuts the words left the most; each guess is graded
-      against the best, with the reason, and a hint and undo are there when you are stuck. Learn
-      more besides: how to master (a game with a hidden word, with every number to hand), the opening (the best first guess, then the best second guess for each colour
-      it can show), choose the best of four words in a position, closing (the endgame: which guess
-      wins in time), and three words (find a set to play first that tells the answers apart best).
-      Learn is always at 5 letters (8 tiles for the equations); progress is kept per language.
-    </td>
-  </tr>
-</table>
+### 🎓 Learn
+
+How to play for every mode, and the maths behind the game worked out on a real position of your
+language: bits, skill, luck and risk. Then classic, blind and liar each have their own material: how
+to master (a game with a hidden word, with every number to hand), the opening, guess the best, and
+spot the lie, a puzzle of 3 to 6 rows with one lie in each and one answer to reason out.
 
 <table>
   <tr>

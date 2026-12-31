@@ -13,7 +13,6 @@ import 'custom_mode.dart';
 import 'daily.dart';
 import 'difficulty.dart';
 import 'history.dart';
-import 'clue.dart' show clueRoundLength;
 import 'colour_vision.dart';
 import 'collection.dart';
 import 'ladder.dart' as ladder show stepOpen, openModes, gamesToOpen;
@@ -670,14 +669,21 @@ const _everyMode = {
 /// `learn_lengths` went when learn was fixed at one length (#261).
 /// The 63 learn ones went with the drills that alone fed them (the twelve of
 /// quartet, relay, lockdown, equations and geography, and the learning streak,
-/// languages and full lesson). What they had opened of the tile styles stays
+/// languages and full lesson), and mastermind's 12 with its lessons. What they had opened of the tile styles stays
 /// open (see tiles/legacy.dart).
 final retiredAchievements = <String>{
   'learn_lengths',
   'learn_streak',
   'learn_languages',
   'learn_all_three',
-  for (final m in const ['quartet', 'relay', 'lockdown', 'equations', 'themed'])
+  for (final m in const [
+    'quartet',
+    'relay',
+    'lockdown',
+    'equations',
+    'themed',
+    'mastermind',
+  ])
     for (final base in const [
       'words',
       'flawless',
@@ -2257,7 +2263,7 @@ final achievements = <Achievement>[
 ];
 
 /// The modes with learn achievements: the other modes' drills are gone.
-const _learnModes = [GameMode.classic, GameMode.blind, GameMode.mastermind];
+const _learnModes = [GameMode.classic, GameMode.blind];
 
 /// The learn achievements of [m]: the same for every mode, each counted on its
 /// own. Classic's keep their old ids and metrics, so what was earned stays.
@@ -3524,6 +3530,16 @@ class AppState extends ChangeNotifier {
 
   /// The mode browsed in learn, if one was chosen there (see [learnMode]).
   GameMode? _learnMode;
+
+  /// The mode the learn tab's how to play bar shows, when the learner turned it
+  /// (else free play's). Not saved.
+  GameMode? _learnBar;
+  GameMode get learnBarMode => _learnBar ?? mode;
+  void setLearnBarMode(GameMode m) {
+    if (_learnBar == m) return;
+    _learnBar = m;
+    notifyListeners();
+  }
 
   /// The mode the learn pages are about. Browsing a mode in learn changes only
   /// this, never the free play [mode], so the streak card, the playstyle, the
@@ -4804,6 +4820,20 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Whether spot the lie was ever opened: its row says new until then.
+  bool spotSeen = false;
+
+  void markSpotSeen() {
+    if (spotSeen) return;
+    spotSeen = true;
+    try {
+      _w('spotSeen', _prefs?.setBool('spotSeen', true));
+    } catch (e) {
+      appLog.w('store', 'could not save the drill flag: ${e.runtimeType}');
+    }
+    notifyListeners();
+  }
+
   /// Whether the one-time note at the top of the mode settings was shown.
   bool modeSettingsNoteSeen = false;
 
@@ -4820,6 +4850,7 @@ class AppState extends ChangeNotifier {
   void _readModeSettingsNote(SharedPreferences p) {
     try {
       modeSettingsNoteSeen = p.getBool('modeSettingsNote') ?? false;
+      spotSeen = p.getBool('spotSeen') ?? false;
     } catch (e) {
       appLog.w('store', 'could not read the note: ${e.runtimeType}');
     }
@@ -6443,7 +6474,7 @@ class AppState extends ChangeNotifier {
     this.helper = helper ?? this.helper;
     this.mode = mode ?? this.mode;
     // choosing the free play mode brings learn back to it
-    if (mode != null) _learnMode = null;
+    if (mode != null) _learnMode = _learnBar = null;
     // themed wordles are English only
     if (this.lang != 'en' && this.mode == GameMode.themed) {
       this.mode = GameMode.classic;

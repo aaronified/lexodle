@@ -10,10 +10,5 @@
   "rescueWhyGuess": "gegeven woord {n}",
   "rescueLessonStart": "deze 3 woorden waren gegeven, en de toetsen tonen wat ze zeggen. raad nu het woord.",
   "rescueLessonLater": "jouw pogingen vullen aan wat de gegeven woorden zeggen. neem er zoveel als je nodig hebt.",
-  "rescueGuideRead": "de gegeven woorden lezen",
-  "rescueGuideGrey": "begin met de grijze: 3 woorden kunnen tien letters of meer uitsluiten.",
-  "rescueGuideFew": "hoogstens 3 letters hebben een kleur, dus bijna het hele woord moet je nog vinden.",
-  "rescueGuideFind": "het woord vinden",
-  "rescueGuideSplit": "als er nog veel woorden passen, speel er dan een die ze uit elkaar houdt, ook al kan het niet het antwoord zijn.",
   "firstrunNumber12": "twaalf"
 }

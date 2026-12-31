@@ -10,10 +10,5 @@
   "rescueWhyGuess": "kata yang diberikan {n}",
   "rescueLessonStart": "3 kata ini diberikan, dan tombol menunjukkan apa artinya. sekarang tebak katanya.",
   "rescueLessonLater": "tebakanmu menambah apa yang dikatakan kata yang diberikan. pakai sebanyak yang kamu perlu.",
-  "rescueGuideRead": "membaca kata yang diberikan",
-  "rescueGuideGrey": "mulai dari yang abu-abu: 3 kata bisa menyingkirkan sepuluh huruf atau lebih.",
-  "rescueGuideFew": "paling banyak 3 huruf berwarna, jadi hampir seluruh kata masih harus dicari.",
-  "rescueGuideFind": "menemukan kata",
-  "rescueGuideSplit": "saat masih banyak kata yang cocok, mainkan satu yang membedakannya, meski tidak mungkin menjadi jawabannya.",
   "firstrunNumber12": "dua belas"
 }

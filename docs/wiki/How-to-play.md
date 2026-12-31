@@ -22,8 +22,8 @@ the pages they open (not of a game or a lesson).
   close it (the ✕, or a swipe sideways). A closed request stays in friends, and only a new one brings
   a banner back.
 - **Words** is [my words](#modes) (from game 9).
-- **Learn** holds a how to play for each open mode; from game 24 it holds the strategy guides,
-  drills and the opening too (see [Solver and learn mode](Solver-and-learn-mode)).
+- **Learn** holds a how to play for each open mode; from game 24 it holds the maths behind the
+  game and material for classic, blind and liar too (see [Solver and learn mode](Solver-and-learn-mode)).
 - **You** has your profile card (avatar, name and games played), the streak week (swipe between
   modes), **achievements** (with the lex balance), **friends**, **mode settings**,
   **history** (with your playstyle), **languages**, the **solver** and **diy**.
@@ -83,7 +83,7 @@ it from the start):
 | 19 | mastermind |
 | 20 | blitz |
 | 22 | geography |
-| 24 | learn in full: drills for every mode |
+| 24 | learn in full: the maths, and material for classic, blind and liar |
 
 Today shows what just opened as a **new** card (a mode's card offers its lesson) and what is next.
 You pick which dailies are yours with the choose button on today (from game 4): a sheet with a

@@ -11,10 +11,5 @@
   "duoLessonKeys": "her tuş bölünür: sol yarısı tahta 1, sağ yarısı tahta 2.",
   "duoLessonLater": "bir tahtayı çöz, kilitlenir.",
   "duoLessonLocked": "o tahta kilitlendi. tahminlerin artık diğerine gider.",
-  "duoLessonDone": "ikisi de çözüldü. ikili işte bu.",
-  "duoGuideBoth": "tek tahmin, iki tahta",
-  "duoGuideFirst": "ilk tahminleri iki tahtada da yeni olan harflere harca.",
-  "duoGuideKeys": "bir yarısı gri olan tuş, öbür yarısında yine de doğru olabilir.",
-  "duoGuideClear": "önce daha net tahtayı çöz: harfleri diğerine yardım edebilir.",
-  "duoGuideTries": "klasikten bir hak fazlan var: tekrar edersen boşa gider."
+  "duoLessonDone": "ikisi de çözüldü. ikili işte bu."
 }

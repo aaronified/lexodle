@@ -13,8 +13,6 @@ import 'package:lexodle/main.dart';
 import 'package:lexodle/playstyle.dart';
 import 'package:lexodle/precomputed_section.dart';
 import 'package:lexodle/routes.dart';
-import 'package:lexodle/sequence_page.dart';
-import 'package:lexodle/styles_page.dart';
 import 'package:lexodle/words.dart';
 import 'package:lexodle/you_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,22 +79,6 @@ void main() {
   }
 
   for (final code in uiLangNames.keys) {
-    testWidgets('the playstyle lesson fits in $code', (tester) async {
-      await ready(code);
-      await open(tester, StylesPage(bank: bank));
-      expect(find.text(Behaviour.maximiser.title), findsOneWidget);
-      await scroll(tester);
-    });
-
-    testWidgets('the sequence page fits in $code', (tester) async {
-      await ready(code);
-      await open(
-        tester,
-        SequencePage(bank: bank, findBenchmark: (_) async => throw 'none'),
-      );
-      await scroll(tester);
-    });
-
     testWidgets('the openings and the you page fit in $code', (tester) async {
       await ready(code);
       await open(

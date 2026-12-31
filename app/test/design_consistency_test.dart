@@ -94,7 +94,7 @@ void main() {
       pageMargin,
     );
     await open(tester, 'learn');
-    startsWithTheRest(tester, find.byKey(const ValueKey('learn-modes')));
+    startsWithTheRest(tester, find.byKey(const ValueKey('learn-bar')));
     await open(tester, 'you');
     startsWithTheRest(tester, find.byKey(const ValueKey('you-chip')));
   });

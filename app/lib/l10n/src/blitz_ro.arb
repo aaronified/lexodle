@@ -39,11 +39,5 @@
   "blitzLessonNothing": "nimic nou aici, deci fără timp. încearcă litere pe care nu le-ai folosit.",
   "blitzLessonSolved": "rezolvat: încă {n} s. cuvântul următor începe cu ultima literă din {word}.",
   "blitzLessonMissed": "șase încercări, deci vine cuvântul următor, fără timp în plus. începe cu ultima literă din {word}.",
-  "blitzLessonDone": "acesta e blitz: rezolvă cât mai multe cuvinte până expiră timpul.",
-  "blitzGuideTime": "timpul",
-  "blitzGuideNew": "o încercare fără nimic nou nu adaugă nimic: nu folosi din nou o literă gri.",
-  "blitzGuideQuick": "o încercare rapidă cu litere noi bate o gândire lungă.",
-  "blitzGuideEarly": "primele cuvinte adaugă cel mai mult timp.",
-  "blitzGuideChain": "lanțul",
-  "blitzGuideShares": "ultimul cuvânt deschide tabla: folosește-i culorile și începe cu ultima lui literă."
+  "blitzLessonDone": "acesta e blitz: rezolvă cât mai multe cuvinte până expiră timpul."
 }

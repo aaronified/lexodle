@@ -443,7 +443,7 @@
   "homeStepWords": "зберігай і збирай слова, що трапляються",
   "homeStepMastermind": "слово тікає від тебе",
   "homeStepGeography": "географічні назви, англійською",
-  "homeStepLearn": "вправи для кожного режиму, розділ «навчання»",
+  "homeStepLearn": "вправи, розділ «навчання»",
   "homeIntroTries": "{tries, plural, one{{tries} спроба.} few{{tries} спроби.} many{{tries} спроб.} other{{tries} спроби.}}",
   "homeIntroTriesHearts": "{tries, plural, one{{tries} спроба} few{{tries} спроби} many{{tries} спроб} other{{tries} спроби}} і {hearts, plural, one{{hearts} серце.} few{{hearts} серця.} many{{hearts} сердець.} other{{hearts} серця.}}",
   "homeTabWords": "слова",

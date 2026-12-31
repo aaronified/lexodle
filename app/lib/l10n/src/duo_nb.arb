@@ -11,10 +11,5 @@
   "duoLessonKeys": "hver tast er delt: venstre halvdel er brett 1, høyre halvdel brett 2.",
   "duoLessonLater": "løs et brett, så låses det.",
   "duoLessonLocked": "det brettet er låst. forsøkene dine går nå til det andre.",
-  "duoLessonDone": "begge løst. det er duo.",
-  "duoGuideBoth": "ett forsøk, to brett",
-  "duoGuideFirst": "bruk de første forsøkene på bokstaver som er nye for begge brettene.",
-  "duoGuideKeys": "en tast som er grå på den ene halvdelen, kan likevel være rett på den andre.",
-  "duoGuideClear": "løs det klareste brettet først: bokstavene derfra kan hjelpe på det andre.",
-  "duoGuideTries": "du har ett forsøk mer enn i klassisk: en gjentakelse kaster det bort."
+  "duoLessonDone": "begge løst. det er duo."
 }

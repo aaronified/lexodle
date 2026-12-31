@@ -39,11 +39,5 @@
   "blitzLessonNothing": "tak ada yang baru, jadi waktu tak bertambah. coba huruf yang belum kamu pakai.",
   "blitzLessonSolved": "terpecahkan: tambah {n} detik. kata berikutnya diawali huruf terakhir dari {word}.",
   "blitzLessonMissed": "enam tebakan, jadi kata berikutnya datang tanpa tambahan waktu. kata itu diawali huruf terakhir dari {word}.",
-  "blitzLessonDone": "itulah kilat: pecahkan sebanyak mungkin kata sebelum waktu habis.",
-  "blitzGuideTime": "waktu",
-  "blitzGuideNew": "tebakan tanpa hal baru tak menambah apa-apa: jangan pakai lagi huruf abu-abu.",
-  "blitzGuideQuick": "tebakan cepat dengan huruf baru lebih baik daripada berpikir lama.",
-  "blitzGuideEarly": "kata-kata pertama menambah waktu paling banyak.",
-  "blitzGuideChain": "rantai",
-  "blitzGuideShares": "kata terakhir membuka papan: pakai warnanya, dan mulai dengan huruf terakhirnya."
+  "blitzLessonDone": "itulah kilat: pecahkan sebanyak mungkin kata sebelum waktu habis."
 }

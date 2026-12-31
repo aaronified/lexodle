@@ -135,26 +135,6 @@ void main() {
     expect(green + yellow, greaterThan(0));
   });
 
-  testWidgets('a mastermind has no word, and its replies always fit one', (
-    tester,
-  ) async {
-    final bank = await _bank(tester);
-    final g = MasterGame(
-      bank: bank,
-      kind: MasterKind.mastermind,
-      length: 5,
-      seed: 3,
-      analyse: false,
-    );
-    expect(g.answer, isNull);
-    for (final c in 'tares'.split('')) {
-      g.type(c);
-    }
-    await g.submit();
-    expect(g.pool, isNotEmpty);
-    expect(g.rows.single.after, g.pool.length);
-  });
-
   testWidgets('the plot of a guess has one column for each reply', (
     tester,
   ) async {

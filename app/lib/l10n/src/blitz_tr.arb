@@ -39,11 +39,5 @@
   "blitzLessonNothing": "bunda yeni bir şey yok, süre de yok. kullanmadığın harfleri dene.",
   "blitzLessonSolved": "çözüldü: {n} saniye daha. sıradaki kelime şu kelimenin son harfiyle başlar: {word}.",
   "blitzLessonMissed": "altı tahmin bitti, sıradaki kelime geliyor, süre eklenmedi. şu kelimenin son harfiyle başlar: {word}.",
-  "blitzLessonDone": "yıldırım işte bu: süre dolmadan çözebildiğin kadar kelime çöz.",
-  "blitzGuideTime": "süre",
-  "blitzGuideNew": "yeni bir şey göstermeyen tahmin süre eklemez: gri harfi yine kullanma.",
-  "blitzGuideQuick": "yeni harflerle hızlı bir tahmin, uzun uzun düşünmekten iyidir.",
-  "blitzGuideEarly": "en çok süreyi ilk kelimeler ekler.",
-  "blitzGuideChain": "zincir",
-  "blitzGuideShares": "tahtayı son kelime açar: renklerini kullan ve son harfiyle başla."
+  "blitzLessonDone": "yıldırım işte bu: süre dolmadan çözebildiğin kadar kelime çöz."
 }

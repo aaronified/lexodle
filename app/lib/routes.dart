@@ -6,27 +6,23 @@ import 'motion.dart';
 
 import 'achievements_page.dart';
 import 'blitz_page.dart';
-import 'clue_page.dart';
 import 'liar_page.dart';
 import 'daily.dart';
 import 'diy.dart';
 import 'first_run/first_run_flow.dart' show practiceRoute;
 import 'equations.dart';
-import 'drill_page.dart';
 import 'game.dart';
 import 'history_page.dart';
-import 'learn.dart';
 import 'guess_page.dart';
 import 'learn_guide.dart';
 import 'master_game.dart' show MasterKind;
 import 'master_page.dart';
+import 'maths_page.dart';
+import 'spot_page.dart';
 import 'learn_home.dart';
-import 'learn_log.dart';
 import 'link_gate.dart';
 import 'mode_settings_page.dart';
 import 'opening_page.dart';
-import 'sequence_page.dart';
-import 'styles_page.dart';
 import 'licences_page.dart';
 import 'how_to.dart';
 import 'main.dart';
@@ -77,16 +73,12 @@ class Routes {
   static const review = '/play/review';
   static const solver = '/solver';
   static const learn = '/learn';
-  static const learnFree = '/learn/free';
-  static const learnChoose = '/learn/choose';
-  static const learnClosing = '/learn/closing';
-  static const learnClue = '/learn/clue';
   static const learnOpening = '/learn/opening';
-  static const learnSequence = '/learn/sequence';
-  static const learnStyles = '/learn/styles';
   static const learnGuide = '/learn/guide';
   static const learnMaster = '/learn/master';
   static const learnGuess = '/learn/guess';
+  static const learnMaths = '/learn/maths';
+  static const learnSpot = '/learn/spot';
   static const achievements = '/achievements';
   static const mastery = '/achievements/mastery';
   static const howTo = '/how-to';
@@ -317,34 +309,6 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
           : page(const HomeSwitch());
     case Routes.learn:
       return page(learnGate(builder: (bank) => LearnHomePage(bank: bank)));
-    case Routes.learnFree:
-      return page(
-        learnGate(
-          page: 'free',
-          builder: (bank) => LearnPage(bank: bank),
-        ),
-      );
-    case Routes.learnChoose:
-      return page(
-        learnGate(
-          page: 'choose',
-          builder: (bank) => DrillPage(bank: bank),
-        ),
-      );
-    case Routes.learnClue:
-      return page(
-        learnGate(
-          page: 'clue',
-          builder: (bank) => CluePage(bank: bank),
-        ),
-      );
-    case Routes.learnClosing:
-      return page(
-        learnGate(
-          page: 'closing',
-          builder: (bank) => DrillPage(bank: bank, kind: LearnKind.closing),
-        ),
-      );
     case Routes.learnOpening:
       return page(
         learnGate(
@@ -352,15 +316,19 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
           builder: (bank) => OpeningPage(bank: bank),
         ),
       );
-    case Routes.learnSequence:
+    case Routes.learnGuide:
+      // blind asks for one section of its guide
+      final section = settings.arguments;
       return page(
-        learnGate(
-          page: 'sequence',
-          builder: (bank) => SequencePage(bank: bank),
+        ModeGuidePage(
+          mode: appState.learnMode,
+          section: section is int ? section : null,
         ),
       );
-    case Routes.learnGuide:
-      return page(ModeGuidePage(mode: appState.learnMode));
+    case Routes.learnMaths:
+      return page(BankGate(builder: (bank) => MathsPage(bank: bank)));
+    case Routes.learnSpot:
+      return page(BankGate(builder: (bank) => SpotPage(bank: bank)));
     case Routes.learnMaster:
       return page(
         learnGate(
@@ -369,7 +337,6 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
             bank: bank,
             kind: switch (appState.learnMode) {
               GameMode.blind => MasterKind.blind,
-              GameMode.mastermind => MasterKind.mastermind,
               _ => MasterKind.classic,
             },
           ),
@@ -380,13 +347,6 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
         learnGate(
           page: 'guess',
           builder: (bank) => GuessPage(bank: bank),
-        ),
-      );
-    case Routes.learnStyles:
-      return page(
-        learnGate(
-          page: 'styles',
-          builder: (bank) => StylesPage(bank: bank),
         ),
       );
     case Routes.solver:
@@ -480,16 +440,12 @@ const _known = {
   Routes.mastery,
   Routes.solver,
   Routes.learn,
-  Routes.learnFree,
-  Routes.learnChoose,
-  Routes.learnClosing,
-  Routes.learnClue,
   Routes.learnOpening,
-  Routes.learnSequence,
-  Routes.learnStyles,
   Routes.learnGuide,
   Routes.learnMaster,
   Routes.learnGuess,
+  Routes.learnMaths,
+  Routes.learnSpot,
   Routes.achievements,
   Routes.howTo,
   Routes.settings,

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'calc_dialog.dart';
+import 'learn_log.dart';
+import 'celebration.dart';
 import 'guess_quiz.dart';
 import 'l10n/tr.dart';
 import 'logic.dart';
@@ -36,6 +38,9 @@ class _GuessPageState extends State<GuessPage> {
   int? picked;
   bool failed = false;
   int _count = 0;
+  int _asked = 0;
+  int _right = 0;
+  double _skill = 0;
 
   @override
   void initState() {
@@ -76,9 +81,41 @@ class _GuessPageState extends State<GuessPage> {
   void _pick(int i) {
     if (question == null || picked != null) return;
     setState(() => picked = i);
+    _count10(i);
   }
 
-  @override
+  /// Ten questions are a round of the learn record: how many were right, and the
+  /// mean skill of the words picked. Leaving before the tenth keeps nothing.
+  void _count10(int i) {
+    try {
+      final q = question!;
+      _asked++;
+      if (i == q.rightIndex) _right++;
+      _skill += q.options[i].skill;
+      if (_asked < drillRoundLength) return;
+      final earned = appState.recordLearn(
+        LearnEvent(
+          kind: LearnKind.choose,
+          language: widget.bank.language.code,
+          length: length,
+          date: DateTime.now().toIso8601String().substring(0, 10),
+          questions: _asked,
+          right: _right,
+          avgSkill: _skill / _asked,
+          mode: appState.learnMode,
+        ),
+      );
+      _asked = 0;
+      _right = 0;
+      _skill = 0;
+      if (earned.isNotEmpty) {
+        showMedalToast(context, earned, lexPaid(earned, appState.lex.lastPaid));
+      }
+    } catch (e) {
+      appLog.w('learn', 'could not record a round: ${e.runtimeType}');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;

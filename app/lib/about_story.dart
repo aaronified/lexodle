@@ -73,6 +73,7 @@ class _AboutStoryState extends State<AboutStory> {
     try {
       if (openModes(appState.level).contains(mode)) {
         appState.setLearnMode(mode);
+        appState.setLearnBarMode(mode);
       }
       if (!AppShell.showTab(context, 'learn')) {
         Navigator.of(context).pushNamed(Routes.learn);

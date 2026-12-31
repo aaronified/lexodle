@@ -11,10 +11,5 @@
   "duoLessonKeys": "minden billentyű kétfelé oszlik: a bal fele az 1. tábla, a jobb fele a 2. tábla.",
   "duoLessonLater": "ha megfejtesz egy táblát, lezárul.",
   "duoLessonLocked": "az a tábla lezárult. a tippjeid most a másikra mennek.",
-  "duoLessonDone": "mindkettő megfejtve. ez a duó.",
-  "duoGuideBoth": "egy tipp, két tábla",
-  "duoGuideFirst": "az első tippeket mindkét táblán új betűkre költsd.",
-  "duoGuideKeys": "ami a billentyű egyik felén szürke, a másikon még jó lehet.",
-  "duoGuideClear": "először a tisztább táblát fejtsd meg: a betűi segíthetnek a másikon.",
-  "duoGuideTries": "eggyel több tipped van, mint a klasszikusban: ismétléssel elpazarlod."
+  "duoLessonDone": "mindkettő megfejtve. ez a duó."
 }

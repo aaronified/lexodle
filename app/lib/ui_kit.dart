@@ -93,9 +93,12 @@ class PageHeader extends StatelessWidget {
 /// the language's [flag] (where the page is for one language), the graduation
 /// hat that says this is learn, and the name.
 class LearnTitle extends StatelessWidget {
-  const LearnTitle(this.text, {super.key, this.flag});
+  const LearnTitle(this.text, {super.key, this.flag, this.icon = 'school'});
   final String text;
   final String? flag;
+
+  /// A Tabler name, the school cap unless the page has its own.
+  final String icon;
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +111,7 @@ class LearnTitle extends StatelessWidget {
           const SizedBox(width: 8),
         ],
         TablerIcon(
-          'school',
+          icon,
           size: headerIconSize,
           color: Theme.of(context).colorScheme.primary,
         ),
