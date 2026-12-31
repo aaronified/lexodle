@@ -40,11 +40,11 @@ enum CustomRule {
     blind => GameMode.blind,
     dodge => GameMode.mastermind,
     blitz => GameMode.blitz,
-    rescue || limit || trial => null,
+    rescue => GameMode.rescue,
+    limit || trial => null,
   };
 
   String get label => switch (this) {
-    rescue => tr.customRescue,
     limit => tr.customLimit,
     trial => tr.customTrial,
     _ => mode!.label,
@@ -52,17 +52,15 @@ enum CustomRule {
 
   /// What it does, in a line.
   String get sub => switch (this) {
-    duo || quartet || relay || lockdown || blind => mode!.sub,
+    duo || quartet || relay || lockdown || blind || rescue => mode!.sub,
     liar => tr.customSubLiar,
     dodge => tr.customSubDodge,
-    rescue => tr.customSubRescue,
     limit => tr.customSubLimit,
     trial => tr.customSubTrial,
     blitz => tr.customSubBlitz,
   };
 
   String get icon => switch (this) {
-    rescue => 'flare',
     limit => 'clock',
     trial => 'hourglass',
     _ => modeIconName(mode!),
@@ -214,8 +212,17 @@ class CustomMode {
   /// choose.
   bool get unlimited => has(CustomRule.rescue);
 
-  /// The tries of the game, or in a run those of each word; 0 for no limit.
-  int get tries => unlimited ? 0 : fixedTries ?? triesOf(rules)[level];
+  /// The level a blitz is played at: it has no choice of its own, as the
+  /// blitz of the app has none.
+  static const blitzLevel = 1;
+
+  /// The tries of the game, or in a run those of each word; 0 for no limit. In
+  /// a blitz the word before is one of them: with no rule that dims the rows,
+  /// [blitzMisses] rows, so [blitzChainTries] guesses after it.
+  int get tries => unlimited
+      ? 0
+      : fixedTries ??
+            triesOf(rules)[has(CustomRule.blitz) ? blitzLevel : level];
 
   /// Why [r] cannot be added to the rules on now, or null when it can (or is on
   /// already).

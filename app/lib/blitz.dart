@@ -205,6 +205,9 @@ class BlitzChain {
   String _first(String w) => _spelt(w)[0];
   String _last(String w) => _spelt(w)[w.length - 1];
 
+  /// How many words the chain is drawn from.
+  int get size => _all.length;
+
   /// Whether a word can come after [word].
   bool goesOn(String word) => _from.containsKey(_last(word));
 

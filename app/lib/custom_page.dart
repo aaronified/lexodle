@@ -192,13 +192,20 @@ class _CustomModesPageState extends State<CustomModesPage> {
       tries: m.tries,
       levels: m.unlimited
           ? const [('endless', 0)]
+          : m.has(CustomRule.blitz)
+          ? [('normal', m.tries)]
           : [for (final (i, l) in triesLevels.indexed) (l.$1, tries[i])],
       length: m.length,
       lengths: _lengths,
       blocked: _short,
       available: _words?.count(m.length),
       onChanged: (t, n) => _set(
-        m.copyWith(length: n, level: m.unlimited ? null : tries.indexOf(t)),
+        m.copyWith(
+          length: n,
+          level: m.unlimited || m.has(CustomRule.blitz)
+              ? null
+              : tries.indexOf(t),
+        ),
       ),
     );
   }

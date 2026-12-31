@@ -729,14 +729,15 @@ class _CustomGamePageState extends State<CustomGamePage>
         foot: _over ? ResizablePanel.restHeight(context) : floatHeight,
         cover: canType ? floatHeight : 0,
         children: [
-          // (without a rescue the word before is on the board, as its first row)
-          if (mode.has(CustomRule.blitz) &&
-              mode.has(CustomRule.rescue) &&
-              _game.boards.length > 1)
+          // (the chain of a blitz, as the blitz of the app tells it)
+          if (mode.has(CustomRule.blitz))
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Caption(
-                tr.blitzPrevious(_game.boards[_game.boards.length - 2].word),
+                _game.boards.length == 1
+                    ? tr.blitzFirst
+                    : tr.blitzLast(faceOf(_game.chainLetter!)),
+                key: const ValueKey('custom-previous'),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -1107,7 +1108,10 @@ class _CustomGamePageState extends State<CustomGamePage>
             Caption(
               tr.blitzRate(
                 blitzClueGain(_game.solvedCount),
-                blitzSolveGain(_game.solvedCount),
+                blitzSolveGain(
+                  _game.solvedCount,
+                  chained: _game.mode.has(CustomRule.blitz),
+                ),
               ),
               textAlign: TextAlign.center,
             ),
@@ -1205,41 +1209,48 @@ class _CustomGamePageState extends State<CustomGamePage>
 }
 
 /// What the rules of [mode] do, in a sheet.
-Future<void> showCustomRules(
-  BuildContext context,
-  CustomMode mode,
-) => showAppSheet<void>(
-  context,
-  builder: (_) => SheetFrame(
-    title: mode.name,
-    child: GroupedList(
-      rows: [
-        if (mode.rules.isEmpty)
-          GroupRow(
-            leading: TonalTile(mode.icon),
-            title: Text(GameMode.classic.label),
-            subtitle: Text(GameMode.classic.sub),
-          ),
-        for (final r in mode.ordered)
-          GroupRow(
-            key: ValueKey('rule-${r.name}'),
-            leading: TonalTile(r.icon),
-            title: Text(r.label),
-            subtitle: Text(
-              r == CustomRule.blitz || r == CustomRule.trial
-                  ? '${r.sub} ${mode.unlimited ? '' : tr.customTriesEach(mode.tries)}'
-                  : r.sub,
-            ),
-          ),
-        if (mode.pencilled)
-          GroupRow(
-            leading: const TonalTile('contrast'),
-            title: Text(tr.customPencil),
-            subtitle: Text(
-              mode.has(CustomRule.liar) ? tr.liarHelpMark : tr.customPencilSub,
-            ),
-          ),
-      ],
-    ),
-  ),
-);
+Future<void> showCustomRules(BuildContext context, CustomMode mode) =>
+    showAppSheet<void>(
+      context,
+      builder: (_) => SheetFrame(
+        title: mode.name,
+        child: GroupedList(
+          rows: [
+            if (mode.rules.isEmpty)
+              GroupRow(
+                leading: TonalTile(mode.icon),
+                title: Text(GameMode.classic.label),
+                subtitle: Text(GameMode.classic.sub),
+              ),
+            for (final r in mode.ordered)
+              GroupRow(
+                key: ValueKey('rule-${r.name}'),
+                leading: TonalTile(r.icon),
+                title: Text(r.label),
+                subtitle: Text(
+                  mode.unlimited
+                      ? r.sub
+                      : switch (r) {
+                          CustomRule.trial =>
+                            '${r.sub} ${tr.customTriesEach(mode.tries)}',
+                          // (the word that opens a board takes one of its rows)
+                          CustomRule.blitz =>
+                            '${r.sub} ${tr.customBlitzTries(mode.tries - 1)}',
+                          _ => r.sub,
+                        },
+                ),
+              ),
+            if (mode.pencilled)
+              GroupRow(
+                leading: const TonalTile('contrast'),
+                title: Text(tr.customPencil),
+                subtitle: Text(
+                  mode.has(CustomRule.liar)
+                      ? tr.liarHelpMark
+                      : tr.customPencilSub,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );

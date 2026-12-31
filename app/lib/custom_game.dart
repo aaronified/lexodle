@@ -55,16 +55,26 @@ class CustomPuzzle {
     }
     final List<String> answers;
     if (mode.run) {
+      // a blitz draws its words as the blitz of the app does, unless there are
+      // too few for that: then any that starts as it should
+      final blitz = mode.has(CustomRule.blitz)
+          ? BlitzChain(pool, weights, plain: words.bank.language.code == 'en')
+          : null;
       answers = [];
       while (answers.length < chain) {
         answers.add(
-          _next(
-            pool,
-            weights,
-            mode.has(CustomRule.blitz) ? answers.lastOrNull : null,
-            answers.toSet(),
-            rng,
-          ),
+          blitz != null && blitz.size >= chain
+              ? blitz.next(
+                  answers,
+                  (under) => (rng.nextDouble() * under).floor(),
+                )
+              : _next(
+                  pool,
+                  weights,
+                  blitz != null ? answers.lastOrNull : null,
+                  answers.toSet(),
+                  rng,
+                ),
         );
       }
     } else if (mode.multi) {
@@ -379,6 +389,12 @@ class CustomGame {
   bool isLive(int i) =>
       !over && !boards[i].solved && (active == null || active == i);
 
+  /// The letter the word that is on starts with in a blitz: the last of the one
+  /// before. Null for the first word.
+  String? get chainLetter => boards.length < 2
+      ? null
+      : boards[boards.length - 2].word.substring(mode.length - 1);
+
   int get solvedCount => boards.where((b) => b.solved).length;
   bool get won => !mode.run && boards.every((b) => b.solved);
   bool get lost =>
@@ -424,7 +440,7 @@ class CustomGame {
       final n = solvedCount - solved.length;
       final missed = solved.isEmpty && _spentWord;
       final gain = solved.isNotEmpty
-          ? blitzSolveGain(n)
+          ? blitzSolveGain(n, chained: mode.has(CustomRule.blitz))
           : !missed && fresh
           ? blitzClueGain(n)
           : 0;
