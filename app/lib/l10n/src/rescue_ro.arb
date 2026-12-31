@@ -14,5 +14,6 @@
   "rescueGuideGrey": "începe cu cele gri: 3 cuvinte pot exclude zece litere sau mai multe.",
   "rescueGuideFew": "cel mult 3 litere au o culoare, deci aproape tot cuvântul e încă de găsit.",
   "rescueGuideFind": "găsirea cuvântului",
-  "rescueGuideSplit": "când încă se potrivesc multe cuvinte, joacă unul care le deosebește, chiar dacă nu poate fi răspunsul."
+  "rescueGuideSplit": "când încă se potrivesc multe cuvinte, joacă unul care le deosebește, chiar dacă nu poate fi răspunsul.",
+  "firstrunNumber12": "douăsprezece"
 }

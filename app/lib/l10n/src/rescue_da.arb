@@ -14,5 +14,6 @@
   "rescueGuideGrey": "begynd med de grå: 3 ord kan udelukke ti bogstaver eller flere.",
   "rescueGuideFew": "højst 3 bogstaver har en farve, så næsten hele ordet mangler stadig.",
   "rescueGuideFind": "at finde ordet",
-  "rescueGuideSplit": "når mange ord stadig passer, så spil et, der skiller dem ad, også selvom det ikke kan være svaret."
+  "rescueGuideSplit": "når mange ord stadig passer, så spil et, der skiller dem ad, også selvom det ikke kan være svaret.",
+  "firstrunNumber12": "tolv"
 }

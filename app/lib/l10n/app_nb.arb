@@ -2126,6 +2126,7 @@
   "rescueGuideFew": "høyst 3 bokstaver har en farge, så nesten hele ordet gjenstår å finne.",
   "rescueGuideFind": "å finne ordet",
   "rescueGuideSplit": "når mange ord fortsatt passer, spill et som skiller dem, selv om det ikke kan være svaret.",
+  "firstrunNumber12": "tolv",
   "restHintAllKnown": "alle bokstavene i ordet er allerede kjent",
   "restHintNothing": "ingenting igjen å gi hint om",
   "restDownloadingOpenings": "laster ned åpninger",

@@ -2126,6 +2126,7 @@
   "rescueGuideFew": "højst 3 bogstaver har en farve, så næsten hele ordet mangler stadig.",
   "rescueGuideFind": "at finde ordet",
   "rescueGuideSplit": "når mange ord stadig passer, så spil et, der skiller dem ad, også selvom det ikke kan være svaret.",
+  "firstrunNumber12": "tolv",
   "restHintAllKnown": "alle ordets bogstaver er allerede kendt",
   "restHintNothing": "intet tilbage at give hint om",
   "restDownloadingOpenings": "henter åbninger",

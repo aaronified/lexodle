@@ -2126,6 +2126,7 @@
   "rescueGuideFew": "högst 3 bokstäver har en färg, så nästan hela ordet återstår att hitta.",
   "rescueGuideFind": "att hitta ordet",
   "rescueGuideSplit": "när många ord fortfarande passar, spela ett som skiljer dem åt, även om det inte kan vara svaret.",
+  "firstrunNumber12": "tolv",
   "restHintAllKnown": "alla bokstäver i ordet är redan kända",
   "restHintNothing": "inget kvar att tipsa om",
   "restDownloadingOpenings": "hämtar öppningar",

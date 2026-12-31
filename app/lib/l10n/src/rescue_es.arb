@@ -14,5 +14,6 @@
   "rescueGuideGrey": "empieza por los grises: 3 palabras pueden descartar diez letras o más.",
   "rescueGuideFew": "como mucho 3 letras tienen color, así que falta casi toda la palabra.",
   "rescueGuideFind": "encontrar la palabra",
-  "rescueGuideSplit": "si aún encajan muchas palabras, juega una que las distinga, aunque no pueda ser la respuesta."
+  "rescueGuideSplit": "si aún encajan muchas palabras, juega una que las distinga, aunque no pueda ser la respuesta.",
+  "firstrunNumber12": "doce"
 }

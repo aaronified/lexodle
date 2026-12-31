@@ -2126,6 +2126,7 @@
   "rescueGuideFew": "3 lettres au plus ont une couleur, donc presque tout le mot reste à trouver.",
   "rescueGuideFind": "trouver le mot",
   "rescueGuideSplit": "quand beaucoup de mots vont encore, joue celui qui les départage, même s'il ne peut pas être la réponse.",
+  "firstrunNumber12": "douze",
   "restHintAllKnown": "toutes les lettres du mot sont déjà connues",
   "restHintNothing": "plus aucun indice à donner",
   "restDownloadingOpenings": "téléchargement des ouvertures",

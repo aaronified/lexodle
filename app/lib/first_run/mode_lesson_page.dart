@@ -72,7 +72,7 @@ Future<LessonBank> loadLessonBank(GameMode mode) async {
   return LessonBank(
     bank,
     bank.letters(length),
-    FirstGameEngine(words, poolSize: pool),
+    FirstGameEngine(words, poolSize: pool, can: bank.canAnswer),
   );
 }
 

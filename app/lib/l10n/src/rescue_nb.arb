@@ -14,5 +14,6 @@
   "rescueGuideGrey": "begynn med de grå: 3 ord kan utelukke ti bokstaver eller flere.",
   "rescueGuideFew": "høyst 3 bokstaver har en farge, så nesten hele ordet gjenstår å finne.",
   "rescueGuideFind": "å finne ordet",
-  "rescueGuideSplit": "når mange ord fortsatt passer, spill et som skiller dem, selv om det ikke kan være svaret."
+  "rescueGuideSplit": "når mange ord fortsatt passer, spill et som skiller dem, selv om det ikke kan være svaret.",
+  "firstrunNumber12": "tolv"
 }

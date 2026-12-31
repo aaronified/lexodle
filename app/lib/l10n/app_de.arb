@@ -2126,6 +2126,7 @@
   "rescueGuideFew": "höchstens 3 buchstaben haben eine farbe, also fehlt noch fast das ganze wort.",
   "rescueGuideFind": "das wort finden",
   "rescueGuideSplit": "wenn noch viele wörter passen, spiel eins, das sie unterscheidet, auch wenn es nicht die lösung sein kann.",
+  "firstrunNumber12": "zwölf",
   "restHintAllKnown": "alle buchstaben des wortes sind schon bekannt",
   "restHintNothing": "es gibt keinen hinweis mehr",
   "restDownloadingOpenings": "eröffnungen werden geladen",

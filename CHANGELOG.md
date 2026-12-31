@@ -11,6 +11,17 @@ it to the version.
   A rescue is a classic word that opens with 3 random words already played. Between them they colour
   3 different letters at most. The given words are not your guesses. It opens at game 10, has a
   lesson, achievements and duels, and a daily from 5 January 2027.
+
+- every answer is now a word a dictionary has
+  From 5 January 2027 misspellings (untill), chat (bruh, sheesh) and words of other languages are
+  never the word to find: not in a daily, free play, a versus, a blitz, a mastermind, the learn
+  modes, the first game or the lessons. You can still guess them. An answer has to be in a spelling
+  dictionary of its language, or be one of about 1,650 words kept by hand that everyone knows and
+  the dictionaries miss (gameplay, podcast, pingüino). English loses the most, Russian and
+  Ukrainian nothing. A daily changes only on a day that would have had one, but the mastermind
+  daily gives other answers in the languages that lose many. Names are out of the first game and
+  the lessons too.
+
 - screen readers can open the words on the shelves
   A word on a shelf, collected or saved, was read out as a button but a screen reader could not
   press it. Now it pulls the word out, as a tap does.

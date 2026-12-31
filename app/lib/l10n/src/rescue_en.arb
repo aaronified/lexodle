@@ -44,5 +44,6 @@
   "rescueGuideGrey": "start with the greys: 3 words can rule out ten letters or more.",
   "rescueGuideFew": "3 letters at most have a colour: most of the word is still to find.",
   "rescueGuideFind": "finding the word",
-  "rescueGuideSplit": "to tell words apart, play one even if it cannot be the answer."
+  "rescueGuideSplit": "to tell words apart, play one even if it cannot be the answer.",
+  "firstrunNumber12": "twelve"
 }
