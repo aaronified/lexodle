@@ -1602,6 +1602,10 @@ class BoardFloat extends StatefulWidget {
   /// measured.
   static const room = 112.0;
 
+  /// How far under the top of the float its words start: above them it only
+  /// fades the page out.
+  static const fade = 30.0;
+
   @override
   State<BoardFloat> createState() => _BoardFloatState();
 }
@@ -1640,7 +1644,7 @@ class _BoardFloatState extends State<BoardFloat> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.only(top: 30),
+        padding: const EdgeInsets.only(top: BoardFloat.fade),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

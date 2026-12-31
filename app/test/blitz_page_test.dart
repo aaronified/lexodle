@@ -165,6 +165,20 @@ void main() {
     expect(appState.history.games.length, games);
   });
 
+  testWidgets('the board ends above the words over it', (t) async {
+    await start(t);
+    for (final size in const [Size(384, 764), Size(360, 580)]) {
+      appState.daily.clear();
+      await t.binding.setSurfaceSize(size);
+      await openDaily(t);
+      await t.pumpAndSettle();
+      final board = t.getRect(find.byKey(const ValueKey('boards-scroll')));
+      final words = t.getRect(find.byKey(const ValueKey('blitz-note')));
+      expect(board.bottom, lessThanOrEqualTo(words.top + .5), reason: '$size');
+    }
+    await open(t, const SizedBox());
+  });
+
   testWidgets('a daily of before the chain is played as it was', (t) async {
     await start(t, day: '2027-01-04');
     final words = DailyBlitz.of(bank)!.words(2);

@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- blitz: the board no longer runs under the line about the clock
+  The board now ends above it. On a phone too short for all six rows at full size the tiles are a
+  little smaller, and on a very small one the board scrolls, the row being typed in view.
 - liar: the keys follow the board, and marks that clash show red
   Every row colours the keys, marked or not; a letter the rows disagree on has a key split in two,
   grey on the left and the colour on the right. Two marked rows that cannot both be right get a red
