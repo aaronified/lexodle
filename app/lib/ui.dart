@@ -15,6 +15,7 @@ import 'words.dart';
 import 'main.dart';
 import 'tiles/ids.dart' show monoFont;
 import 'tiles/look.dart';
+import 'tiles/strips.dart' show stripDesigns;
 import 'tiles/view.dart';
 import 'tonal.dart';
 import 'l10n/tr.dart';
@@ -454,15 +455,16 @@ class TileMark extends StatelessWidget {
   /// The mark of [mark] on a squished strip [width] wide, with the size of its
   /// letter and how far that goes up; null with the setting off. The strip is
   /// too low for a mark under its letter: it sits to the left of it (a hint's
-  /// bulb is on the right). A strip too narrow for that (a long word) has a
-  /// smaller letter, as its full tile has, with the mark under it.
+  /// bulb is on the right). A strip too narrow for that beside a wide letter (a
+  /// long word) has a smaller letter, as its full tile has, with the mark under
+  /// it.
   static ({Widget? sign, double font, double lift})? onStrip(
     ColorScheme c,
     Mark? mark,
     double width,
   ) {
     if (mark == null || !isColourBlind(c)) return null;
-    if (width < 19) {
+    if (width < 25) {
       return (
         sign: _foot(_of(c, mark, Size(width * .42, 2), 3.75, 1.25), .5),
         font: 9,
@@ -1095,9 +1097,8 @@ class MarkTile extends StatelessWidget {
   Widget _tile(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final tones = tonesOf(context);
-    // a squished strip is always the flat one
     final look = this.look ?? tileLook;
-    final styled = !look.bare && squished != true;
+    final styled = !look.bare;
     Color? fill;
     Color fg = c.onSurface;
     Color? border = ch.isEmpty ? tones.line : tones.faint;
@@ -1138,7 +1139,7 @@ class MarkTile extends StatelessWidget {
             inset: border == null ? 0 : borderWidth,
           );
     final lift = squished == true
-        ? strip?.lift ?? 0
+        ? strip?.lift ?? stripDesigns[look.style?.number]?.lift ?? 0
         : TileMark.liftOf(c, mark, size);
     final letter = Text(
       isBlank ? '_' : faceOf(ch),
@@ -1195,7 +1196,25 @@ class MarkTile extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                if (styled)
+                if (styled && squished == true) ...[
+                  Positioned.fill(
+                    child: StyledStrip(
+                      look: look,
+                      mark: mark,
+                      letter: ch,
+                      size: size,
+                      seed: seed,
+                      hinted: hint != null && hint != HintKind.grey,
+                    ),
+                  ),
+                  lift == 0
+                      ? letter
+                      : Transform.translate(
+                          offset: Offset(0, -lift),
+                          child: letter,
+                        ),
+                  ?sign,
+                ] else if (styled)
                   StyledTile(
                     look: look,
                     mark: mark,

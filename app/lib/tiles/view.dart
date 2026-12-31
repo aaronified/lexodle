@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../app_log.dart';
 import '../ui.dart';
 import 'look.dart';
+import 'strips.dart';
 import 'style.dart';
 import 'textures.dart';
 
@@ -167,6 +168,51 @@ class StyledTile extends StatelessWidget {
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// The body of a squished tile whose look is not bare (see strips.dart); the
+/// letter and the colour vision mark are the flat strip's own, over it.
+class StyledStrip extends StatelessWidget {
+  const StyledStrip({
+    super.key,
+    required this.look,
+    required this.mark,
+    required this.letter,
+    required this.size,
+    this.seed,
+    this.hinted = false,
+  });
+
+  final TileLook look;
+  final Mark? mark;
+  final String letter;
+  final double size;
+  final int? seed;
+
+  /// Whether a hint's bulb takes the right end.
+  final bool hinted;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = TilePalette.of(context);
+    final face = TileFace(
+      palette: palette,
+      mark: mark,
+      size: size,
+      seed:
+          ((seed ?? tileSeed(letter)) ^ ((mark?.index ?? 3) * 7919 + 1)) &
+          0x3fffffff,
+    );
+    return CustomPaint(
+      painter: StripPainter(
+        look,
+        face,
+        left: !face.marked,
+        right: !hinted,
+        empty: letter.isEmpty,
       ),
     );
   }
