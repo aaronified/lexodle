@@ -53,6 +53,7 @@ class LetterKeyboard extends StatelessWidget {
     this.marks = const {},
     this.quadMarks = const {},
     this.halves = false,
+    this.splits = const {},
     this.enterLabel,
     this.enterEnabled = true,
     this.numberPad = false,
@@ -107,6 +108,10 @@ class LetterKeyboard extends StatelessWidget {
   /// board 2's (of [quadMarks]), a letter not tried yet too. A letter that is
   /// out on both boards is one grey key.
   final bool halves;
+
+  /// The keys cut in two for one board that disagrees with itself (liar): grey
+  /// on the left, the colour given here on the right.
+  final Map<String, Mark> splits;
   final void Function(String) onLetter;
   final VoidCallback onEnter;
   final VoidCallback onBack;
@@ -205,6 +210,10 @@ class LetterKeyboard extends StatelessWidget {
         label: switch (label) {
           '⌫' => tr.sharedKeyDelete,
           '_' => tr.sharedKeyBlank,
+          _ when ch != null && splits[ch] != null => tr.liarSpokenSplit(
+            label,
+            markWords(splits[ch]!),
+          ),
           _ => keyLabel(label, mark: mark, boards: quad),
         },
         hint: drag == null ? null : tr.sharedDragCursor,
@@ -215,7 +224,9 @@ class LetterKeyboard extends StatelessWidget {
         child: child,
       );
 
-      final halved = halves && ch != null;
+      final split = ch == null ? null : splits[ch];
+      if (split != null) quad = [Mark.absent, split];
+      final halved = halves && ch != null || split != null;
       if (halved || (quad != null && quad.any((m) => m != null))) {
         return Expanded(
           flex: (flex * 10).round(),
@@ -833,6 +844,25 @@ class _HalvedKey extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A split key on its own, as the help draws it: grey on the left, [mark] on the
+/// right.
+class SplitKey extends StatelessWidget {
+  const SplitKey(this.letter, this.mark, {super.key});
+  final String letter;
+  final Mark mark;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 34,
+    child: _HalvedKey(
+      label: letter,
+      marks: [Mark.absent, mark],
+      height: 44,
+      size: 17,
+    ),
+  );
 }
 
 /// One key that shows a letter's chances as a column filling it from the

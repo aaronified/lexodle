@@ -69,23 +69,68 @@ void main() {
     ));
   });
 
-  test('only a marked row colours the keys, as the player reads it', () {
+  test('the keys follow every row, marked or not, as it is read', () {
     final row = LiarRow('slate', [n, n, g, n, g], (at: 0, mark: y));
-    expect(liarKeys([row], [null]), isEmpty);
-    expect(liarKeys([row], [(at: 0, mark: n)]), {
-      's': n,
-      'l': n,
-      'a': g,
-      't': n,
-      'e': g,
+    var keys = liarKeys([row], [null]);
+    expect(keys.marks, {'s': y, 'l': n, 'a': g, 't': n, 'e': g});
+    expect(keys.split, isEmpty);
+    keys = liarKeys([row], [(at: 0, mark: n)]);
+    expect(keys.marks['s'], n);
+  });
+
+  test('a letter grey in one row and coloured in another has a split key', () {
+    final row = LiarRow('slate', [n, n, g, n, g], (at: 0, mark: y));
+    final other = LiarRow('stony', [n, n, n, n, n], (at: 4, mark: n));
+    final keys = liarKeys([row, other], [null, null]);
+    expect(keys.split, {'s': y});
+    expect(keys.marks.containsKey('s'), isFalse);
+    // one mark on the lying tile makes it whole again
+    expect(liarKeys([row, other], [(at: 0, mark: n), null]).split, isEmpty);
+    // the winning row settles its letters
+    final won = LiarRow('crass', [g, g, g, g, g], null);
+    final end = liarKeys([row, other, won], [null, null, null]);
+    expect(end.marks['s'], g);
+    expect(end.split, isEmpty);
+  });
+
+  group('red', () {
+    // a mark that leaves the colours of a row as [colours]
+    LiarRow row(String w, List<Mark> colours) =>
+        LiarRow(w, colours, (at: 0, mark: colours[0]));
+    Set<LiarPlace> red(LiarRow a, LiarRow b) =>
+        liarRed([a, b], [(at: 0, mark: a.shown[0]), (at: 0, mark: b.shown[0])]);
+
+    test('two letters green in one place', () {
+      final a = row('abcde', [n, g, n, n, n]);
+      final b = row('fghij', [n, g, n, n, n]);
+      expect(red(a, b), {(row: 0, at: 1), (row: 1, at: 1)});
     });
-    // a letter grey in one row and coloured in another has no colour
-    final other = LiarRow('stony', [y, n, n, n, n], null);
-    final keys = liarKeys(
-      [row, other],
-      [(at: 0, mark: n), (at: 4, mark: y)],
-    );
-    expect(keys.containsKey('s'), isFalse);
-    expect(keys['y'], y);
+
+    test('a letter green in a place in one row and not in the other', () {
+      final a = row('abcde', [g, n, n, n, n]);
+      final b = row('afghi', [y, n, n, n, n]);
+      expect(red(a, b), {(row: 0, at: 0), (row: 1, at: 0)});
+    });
+
+    test('a letter out of the word in one row and in it in the other', () {
+      final a = row('abcde', [n, n, n, n, n]);
+      final b = row('fghai', [n, n, n, y, n]);
+      expect(red(a, b), {(row: 0, at: 0), (row: 1, at: 3)});
+    });
+
+    test('a grey copy beside a coloured one says nothing of the letter', () {
+      final a = row('aacde', [y, n, n, n, n]);
+      final b = row('fghai', [n, n, n, y, n]);
+      expect(red(a, b), isEmpty);
+    });
+
+    test('only marked rows are compared, and none once a row has won', () {
+      final a = row('abcde', [n, g, n, n, n]);
+      final b = row('fghij', [n, g, n, n, n]);
+      const mark = (at: 0, mark: n);
+      expect(liarRed([a, b], [mark, null]), isEmpty);
+      final won = LiarRow('crane', [g, g, g, g, g], null);
+      expect(liarRed([a, b, won], [mark, mark, null]), isEmpty);
+    });
   });
 }

@@ -142,11 +142,15 @@ for duo, quartet, relay race, liar, blind, blitz and geography (equations and ma
 
 **Liar** is one word with no limit on guesses, and in every row but the winning one exactly one tile
 shows a false colour. Which tile, and what it shows, comes from the hidden word and the guess, so the
-same guess always tells the same lie. A lie never gives itself away: no row is all green, and none is
-green but for one yellow. Tap the tile you suspect to give it the first colour it does not show, again
-for the other, and once more to take the mark off; a dashed edge marks it, and the corner keeps what it
-showed. The keys take their colours only from the rows you marked, as you read them, and a letter that
-two marked rows disagree on stays blank. When the word is found every lie is told, and the end panel
+same guess always tells the same lie, to everyone; a guess can be made only once. A lie never gives
+itself away: no row is all green, and none is green but for one yellow. Tap the tile you suspect to give
+it the first colour it does not show, again for the other, and once more to take the mark off; a dashed
+edge marks it, and the corner keeps what it showed. The keys follow the board as it stands, marked or
+not: a letter one row calls grey and another colours has a split key, grey on the left and the best
+colour on the right, unless the winning row has settled it. Two marked rows that cannot both be right
+show a red dot on the tiles that clash: two letters green in one place; a letter green in a place in one
+and not in the other; a letter out of the word in one and in it in the other. It never says which one
+lies. When the word is found every lie is told, the ones you caught with a solid edge, and the end panel
 says how many you caught. A liar game has no hints, skill or luck.
 
 **Blitz** is a run against a clock of 90 seconds, which starts at the first letter. A guess that shows

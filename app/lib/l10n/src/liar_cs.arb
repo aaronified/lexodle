@@ -10,7 +10,11 @@
   "liarSpokenLie": "{letter} lhalo, ve skutečnosti: {colour}",
   "liarSpokenAction": "označit písmeno {n}, {letter}",
   "liarHelpMark": "ťuknutím označíš políčko jako lež. dalším ťuknutím přepneš na druhou barvu a ještě jedním označení zrušíš.",
-  "liarHelpKeys": "klávesy berou barvy jen z řádků, které máš označené.",
+  "liarHelpOnce": "každý pokus lze zadat jen jednou.",
+  "liarHelpKeys": "klávesy sledují desku, jak právě stojí, s označením i bez.",
+  "liarHelpSplit": "klávesa se rozdělí, když se řádky neshodnou. na jedné půlce šedá, na druhé barva.",
+  "liarHelpRed": "červená tečka: dva označené řádky nemohou platit oba. neříká, který.",
+  "liarCropSplit": "jeden řádek říká šedá, jiný zelená",
   "liarCropLie": "označeno: tvrdilo šedou",
   "liarLessonStart": "napiš slovo. jedno políčko v řádku bude lhát.",
   "liarLessonTap": "jedna z těchto barev je falešná. ťukni na políčko, o kterém pochybuješ.",
@@ -24,6 +28,13 @@
   "liarGuideAgain": "použij písmeno znovu na stejném místě. když se jeho barva změní, jeden z těch dvou řádků tam lhal.",
   "liarGuideOther": "najdi v řádku lež a všechna ostatní políčka v něm jsou pravdivá.",
   "liarGuideMark": "označení",
-  "liarGuideProof": "označ políčko, až to dokážeš: klávesy si pak vezmou barvy z toho řádku.",
-  "liarGuideBlank": "klávesa zůstane bez barvy, když si dva označené řádky odporují. jedno z tvých označení je špatně."
+  "liarGuideFollow": "označ podezřelé políčko: klávesy se hned přizpůsobí.",
+  "liarGuideBack": "zruš označení a vrátí se zpět.",
+  "liarGuideSplit": "rozdělená klávesa: řádky se neshodnou, takže jeden o tom písmenu lže.",
+  "liarEndCaught": "plný okraj: lež, kterou máš odhalenou",
+  "liarLessonRed": "červená: tvé dva označené řádky nemohou platit oba. jedno označení je špatně.",
+  "liarLessonSplit": "rozdělená klávesa: jeden řádek říká šedá, jiný že písmeno ve slově je. jeden lže.",
+  "liarSpokenRed": "nesedí s jiným označeným řádkem: {letters}",
+  "liarSpokenCaught": "tuhle lež máš odhalenou",
+  "liarSpokenSplit": "{letter}, řádky se neshodnou: šedá, nebo {colour}"
 }

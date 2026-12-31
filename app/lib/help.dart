@@ -5,6 +5,7 @@ import 'daily.dart' show mastermindDailyTries;
 import 'equations.dart' show equationsAllowTimesZero, equationsAllowZero;
 import 'hearts.dart';
 import 'game_header.dart';
+import 'keyboard.dart' show SplitKey;
 import 'liar_mark.dart';
 import 'logic.dart';
 import 'modes.dart';
@@ -76,8 +77,15 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       'halves',
     ),
     GameMode.liar => rule(
-      sentencesOf([tr.liarRule, tr.liarHelpMark, tr.liarHelpKeys]),
-      'lie',
+      sentencesOf([
+        tr.liarRule,
+        tr.liarHelpMark,
+        tr.liarHelpOnce,
+        tr.liarHelpKeys,
+        tr.liarHelpSplit,
+        tr.liarHelpRed,
+      ]),
+      'lie-rules',
     ),
     GameMode.blitz => rule(
       sentencesOf([
@@ -151,6 +159,7 @@ class HelpCrop extends StatelessWidget {
     Mark? mark,
     bool cursor = false,
     bool locked = false,
+    bool wrong = false,
     int? seed,
   }) => MarkTile(
     ch,
@@ -159,6 +168,7 @@ class HelpCrop extends StatelessWidget {
     mark: mark,
     cursor: cursor,
     locked: locked,
+    wrong: wrong,
   );
 
   static Widget _row(List<Widget> tiles) => Row(
@@ -242,6 +252,56 @@ class HelpCrop extends StatelessWidget {
     );
   }
 
+  /// A tile marked as the lie, with what it said in its corner.
+  List<Widget> _lieCrop(BuildContext context) {
+    const g = Mark.correct, y = Mark.present, a = Mark.absent;
+    return [
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _word('cra', [a, y, g]),
+          const SizedBox(width: 6),
+          LiarMark(
+            said: a,
+            size: 28,
+            child: _tile('n', mark: y),
+          ),
+          const SizedBox(width: 6),
+          _tile('e', mark: a),
+        ],
+      ),
+      const SizedBox(width: 12),
+      _label(context, tr.liarCropLie),
+    ];
+  }
+
+  /// A split key, and two tiles that cannot both be right.
+  List<Widget> _marksCrop(BuildContext context) => [
+    Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SplitKey('e', Mark.correct),
+        const SizedBox(width: 12),
+        Flexible(child: _label(context, tr.liarCropSplit)),
+      ],
+    ),
+    const SizedBox(width: 14),
+    Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _row([
+          _tile('a', mark: Mark.correct, wrong: true),
+          _tile('t', mark: Mark.absent),
+        ]),
+        const SizedBox(width: 14),
+        _row([
+          _tile('a', mark: Mark.absent, wrong: true),
+          _tile('n', mark: Mark.absent),
+        ]),
+      ],
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
@@ -320,24 +380,14 @@ class HelpCrop extends StatelessWidget {
           _label(context, tr.duoCropSplit),
         ]);
       case 'lie':
+        return _frame(context, _lieCrop(context));
+      case 'lie-marks':
+        return _frame(context, _marksCrop(context));
+      case 'lie-rules':
         return _frame(context, [
-          // a tile marked as the lie, with what it said in its corner
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _word('cra', [a, y, g]),
-              const SizedBox(width: 6),
-              LiarMark(
-                said: a,
-                size: 28,
-                child: _tile('n', mark: y),
-              ),
-              const SizedBox(width: 6),
-              _tile('e', mark: a),
-            ],
-          ),
-          const SizedBox(width: 12),
-          _label(context, tr.liarCropLie),
+          ..._lieCrop(context),
+          const SizedBox(width: 14),
+          ..._marksCrop(context),
         ]);
       case 'time':
         return _frame(context, [
