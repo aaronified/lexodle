@@ -448,7 +448,11 @@ void main() {
     ))!;
     await tester.pumpWidget(
       MaterialApp(
-        home: MultiGamePage(bank: bank, random: Random(7)),
+        home: MultiGamePage(
+          bank: bank,
+          // (draws none of the words played here, before 2027-01-05 or after)
+          random: Random(3),
+        ),
         onGenerateRoute: onGenerateRoute,
       ),
     );

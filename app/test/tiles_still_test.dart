@@ -200,7 +200,8 @@ void main() {
         theme: buildTheme(Brightness.dark),
         home: MultiGamePage(
           bank: bank,
-          random: Random(7),
+          // (draws none of the words played here, before 2027-01-05 or after)
+          random: Random(3),
           clock: () => Duration(
             milliseconds: tester.binding.clock.now().millisecondsSinceEpoch,
           ),

@@ -12,6 +12,15 @@ it to the version.
   look-ups wait until the row has turned, the app asks an Android screen for its highest refresh
   rate, and on Android the sounds are held in memory. A game left, or started again, before its
   guesses are analysed is now kept in the history and the statistics; before, it could be lost.
+- every answer is now a word a dictionary has
+  From 5 January 2027 misspellings (untill), chat (bruh, sheesh) and words of other languages are
+  never the word to find: not in a daily, free play, a versus, a blitz, a mastermind, the learn
+  modes, the first game or the lessons. You can still guess them. An answer has to be in a spelling
+  dictionary of its language, or be one of about 1,650 words kept by hand that everyone knows and
+  the dictionaries miss (gameplay, podcast, pingüino). English loses the most, Russian and
+  Ukrainian nothing. A daily changes only on a day that would have had one, but the mastermind
+  daily gives other answers in the languages that lose many. Names are out of the first game and
+  the lessons too.
 
 - screen readers can open the words on the shelves
   A word on a shelf, collected or saved, was read out as a button but a screen reader could not
