@@ -276,8 +276,8 @@ void main() {
     String title() =>
         tester.widget<Caption>(find.byKey(const ValueKey('profile-mode'))).text;
     expect(title(), 'playstyle · classic');
-    // only the modes that have a playstyle are offered: the six, and all modes
-    expect(choiceCount('mode-slider'), 7);
+    // only the modes that have a playstyle are offered: the seven, and all
+    expect(choiceCount('mode-slider'), 8);
     await pickChoice(tester, 'mode-slider', 'blind');
     await tester.pump();
     expect(title(), 'playstyle · blind');
