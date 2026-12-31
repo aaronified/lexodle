@@ -152,7 +152,8 @@ void main() {
               .dailyOn(day)
               .answers(dailyLength)[oldPick(key, bank, l.code, day)];
           final now = Daily.of(bank, day, mode)!.answer;
-          if (n < 0 || !(isSwear(l.code, was) || isName(l.code, was))) {
+          // (from [dictionaryAnswersFrom] a word no dictionary has goes too)
+          if (n < 0 || !isSwear(l.code, was) && bank.canAnswer(was, day)) {
             expect(now, was, reason: '$key $day');
           } else {
             expect(isName(l.code, now), isFalse, reason: '$key $day');
