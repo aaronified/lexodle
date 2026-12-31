@@ -9,8 +9,8 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app_log.dart';
 import 'main.dart';
-import 'players.dart';
 import 'profile.dart';
+import 'stay_anonymous.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'l10n/tr.dart';
@@ -126,43 +126,6 @@ Future<String?> pickProfilePhoto() async {
   return f?.path;
 }
 
-/// Whether others see the name and icon on the leaderboards.
-class _NamedSwitch extends StatefulWidget {
-  const _NamedSwitch();
-
-  @override
-  State<_NamedSwitch> createState() => _NamedSwitchState();
-}
-
-class _NamedSwitchState extends State<_NamedSwitch> {
-  @override
-  void initState() {
-    super.initState();
-    if (players.id.isEmpty) unawaited(players.loadMe());
-  }
-
-  Future<void> _set(bool on) async {
-    if (await players.setNamed(on) != Asked.done && mounted) {
-      showToast(context, tr.playersOffline);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: players,
-    builder: (context, _) => SwitchListTile(
-      key: const ValueKey('profile-named'),
-      contentPadding: EdgeInsets.zero,
-      title: Text(tr.playersShowName),
-      subtitle: Text(
-        players.named ? tr.playersEveryoneSees : tr.playersOthersSee,
-      ),
-      value: players.named,
-      onChanged: _set,
-    ),
-  );
-}
-
 class _ProfileSheet extends StatefulWidget {
   const _ProfileSheet({
     required this.pick,
@@ -179,9 +142,11 @@ class _ProfileSheet extends StatefulWidget {
 
 class _ProfileSheetState extends State<_ProfileSheet> {
   final _name = TextEditingController(text: appState.profile.name);
+  final _nameFocus = FocusNode();
 
   @override
   void dispose() {
+    _nameFocus.dispose();
     _name.dispose();
     super.dispose();
   }
@@ -272,6 +237,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                       TextField(
                         key: const ValueKey('profile-name'),
                         controller: _name,
+                        focusNode: _nameFocus,
                         maxLength: profileNameMax,
                         onChanged: (v) => _set(name: v),
                         // the count shows, so a letter past the cap is not
@@ -283,7 +249,17 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                           maxLength,
                         }) => nameCounter(c, currentLength),
                       ),
-                      if (players.signedIn) const _NamedSwitch(),
+                      if (players.signedIn)
+                        StayAnonymous(
+                          padding: EdgeInsets.zero,
+                          onNameless: () {
+                            _nameFocus.requestFocus();
+                            _name.selection = TextSelection(
+                              baseOffset: 0,
+                              extentOffset: _name.text.length,
+                            );
+                          },
+                        ),
                       if (widget.photoSupported) ...[
                         const SizedBox(height: 16),
                         Row(

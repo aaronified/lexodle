@@ -36,6 +36,9 @@ class Profile {
   String icon;
   int bg;
 
+  /// Whether the player gave a name: the one nobody changed is none.
+  bool get hasName => name != 'player' && name.trim().isNotEmpty;
+
   /// The path of the chosen photo, or null when the icon is shown.
   String? photo;
 

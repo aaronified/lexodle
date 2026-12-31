@@ -48,6 +48,9 @@ void main() {
     expect(learnTab, findsNothing);
     await tester.tap(find.text('you').last);
     await tester.pump();
+    // (tall enough for all of the you tab)
+    await tester.binding.setSurfaceSize(const Size(420, 1400));
+    await tester.pump();
     expect(find.byType(YouPage), findsOneWidget);
     expect(find.byKey(const ValueKey('you-row-how-to-play')), findsOneWidget);
     // the second mode (quartet) opens the learn tab, and it leaves you

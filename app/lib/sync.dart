@@ -168,6 +168,10 @@ class Sync extends ChangeNotifier {
   /// this one's.
   String? get account => _token == null ? null : _who;
 
+  /// Whether the games here are still joined with an account: not after it was
+  /// deleted, or the games went from this device.
+  bool get joined => _who != null;
+
   /// When everything was last the same here and there.
   DateTime? get last => _last;
 
@@ -288,6 +292,13 @@ class Sync extends ChangeNotifier {
     }
     return SignInResult.failed;
   }
+
+  /// Whether the account picked was made just now. Until the player said whose
+  /// the games here are, it is asked with [askPicked].
+  bool get pickedNew => _picked?.created ?? false;
+
+  Future<Map> askPicked(String method, String path) =>
+      _send(method, path, token: _picked?.token);
 
   /// The games here are the player's: they are joined with the account's.
   void addGames() {

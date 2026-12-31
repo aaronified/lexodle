@@ -599,7 +599,17 @@ void main() {
       }
       await show(tester, Routes.leaderboard, size: small, text: 1.3);
       // look: small-board-$code
-      expect(key('board-stats'), findsOneWidget);
+      expect(key('board-name'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        key('board-stats'),
+        100,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.scrollUntilVisible(
         key('board-1'),
         100,

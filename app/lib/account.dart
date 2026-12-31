@@ -9,6 +9,7 @@ import 'google_button.dart';
 import 'l10n/tr.dart';
 import 'main.dart';
 import 'settings_popup.dart';
+import 'stay_anonymous.dart';
 import 'sync.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -74,8 +75,14 @@ class _AccountLineState extends State<AccountLine> {
           _button(context, again: status != SyncStatus.signedOut),
         );
       }
-      return _foot(context, _line(context, status));
+      return _foot(context, Column(children: [_line(context, status), _stay]));
     },
+  );
+
+  /// The choice is a part of signing in, and stays where it was made.
+  static const _stay = Padding(
+    padding: EdgeInsets.only(bottom: 6),
+    child: StayAnonymous(),
   );
 
   /// [child] under a hairline, as the last part of the card.
@@ -99,30 +106,39 @@ class _AccountLineState extends State<AccountLine> {
       height: 1.4,
       color: theme.colorScheme.onSurfaceVariant,
     );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (again) ...[Text(tr.syncAgain), const SizedBox(height: 10)],
-          kIsWeb
-              ? googleButton(
-                  clientId: GoogleAccount.webClientId,
-                  onPick: (token) => unawaited(_signIn(token)),
-                  dark: dark,
-                  lang: uiLocale.value.languageCode,
-                )
-              : GoogleButton(onTap: _busy ? null : _pick),
-          if (!again) ...[
-            const SizedBox(height: 8),
-            Text(tr.syncPrivacy, style: dim),
-            const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: WikiLink(WikiPage.privacy),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (again) ...[Text(tr.syncAgain), const SizedBox(height: 10)],
+              kIsWeb
+                  ? googleButton(
+                      clientId: GoogleAccount.webClientId,
+                      onPick: (token) => unawaited(_signIn(token)),
+                      dark: dark,
+                      lang: uiLocale.value.languageCode,
+                    )
+                  : GoogleButton(onTap: _busy ? null : _pick),
+            ],
+          ),
+        ),
+        _stay,
+        if (!again)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tr.syncPrivacy, style: dim),
+                const WikiLink(WikiPage.privacy),
+              ],
             ),
-          ],
-        ],
-      ),
+          ),
+      ],
     );
   }
 
@@ -198,9 +214,17 @@ String _when(DateTime at, DateTime now) {
 
 /// The words of a popup, with its buttons under them.
 class _Ask extends StatelessWidget {
-  const _Ask({required this.text, this.hint, required this.buttons});
+  const _Ask({
+    required this.text,
+    this.hint,
+    this.choice,
+    required this.buttons,
+  });
   final String text;
   final String? hint;
+
+  /// A choice to make before a button is pressed.
+  final Widget? choice;
   final List<Widget> buttons;
 
   @override
@@ -223,6 +247,10 @@ class _Ask extends StatelessWidget {
                 ),
               ),
             ],
+            if (choice case final choice?) ...[
+              const SizedBox(height: 8),
+              choice,
+            ],
             for (final b in buttons) ...[const SizedBox(height: 12), b],
           ],
         ),
@@ -243,9 +271,18 @@ Widget _main(String key, String label, VoidCallback onTap) => FilledButton(
   child: Text(label, textAlign: TextAlign.center),
 );
 
-/// Whether the games on this device are the player's.
+/// Whether the games on this device are the player's. On a yes, whether others
+/// see the name is as the question showed it.
 Future<bool> _askGames(BuildContext context) async {
   var add = false;
+  // (the account's own choice needs no telling; one that is not known does)
+  bool? named;
+  var tell = true;
+  final known = players.pickedNamed().then((on) {
+    if (on == null || named != null) return;
+    named = on;
+    tell = false;
+  });
   await showSettingsPopup(
     context,
     (sheet) => SettingsPopup(
@@ -253,6 +290,19 @@ Future<bool> _askGames(BuildContext context) async {
       child: _Ask(
         text: tr.syncAddBody(tr.settingsGames(appState.history.games.length)),
         hint: tr.syncAddHint,
+        choice: FutureBuilder(
+          future: known,
+          builder: (context, _) => StatefulBuilder(
+            builder: (context, redraw) => StayAnonymous(
+              padding: EdgeInsets.zero,
+              named: named ?? false,
+              onNamed: (on) => redraw(() {
+                named = on;
+                tell = true;
+              }),
+            ),
+          ),
+        ),
         buttons: [
           _main('account-add', tr.syncAdd, () {
             add = true;
@@ -267,6 +317,7 @@ Future<bool> _askGames(BuildContext context) async {
       ),
     ),
   );
+  if (add && tell) players.choose(named ?? false);
   return add;
 }
 
