@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +42,45 @@ void main() {
       // The Python filter dropped 'crane' here (second e scored absent).
       final m = evaluate('crane', 'eerie');
       expect(filterEligible(['crane', 'zzzzz'], 'eerie', m), ['crane']);
+    });
+
+    // (it compares pattern codes, and must keep exactly what scoring each word
+    // would)
+    test('keeps what evaluate would, blind and plain too', () {
+      const list = [
+        'crane',
+        'crate',
+        'eerie',
+        'geese',
+        'llama',
+        'allay',
+        'cañon',
+        'canon',
+        'élite',
+        'elite',
+        'there',
+      ];
+      for (final blind in [false, true]) {
+        for (final plain in [false, true]) {
+          for (final answer in list) {
+            for (final guess in list) {
+              final m = evaluate(answer, guess, blind: blind, plain: plain);
+              expect(
+                filterEligible(list, guess, m, blind: blind, plain: plain),
+                [
+                  for (final w in list)
+                    if (listEquals(
+                      evaluate(w, guess, blind: blind, plain: plain),
+                      m,
+                    ))
+                      w,
+                ],
+                reason: '$answer/$guess blind=$blind plain=$plain',
+              );
+            }
+          }
+        }
+      }
     });
   });
 

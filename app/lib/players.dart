@@ -358,7 +358,7 @@ Map<String, Object?> resultOf(
   final words = [for (final r in rows) r.word];
   final blitz = g.mode == GameMode.blitz;
   final scored = !blitz && g.mode != GameMode.liar && rows.isNotEmpty;
-  final solved = blitz ? blitzSolvedWords(g.answers, words).length : 0;
+  final solved = blitz ? blitzSolvedWords(g.answers, words, g.tries).length : 0;
   final guesses = {'g': words, ...extra};
   return {
     'score': blitz

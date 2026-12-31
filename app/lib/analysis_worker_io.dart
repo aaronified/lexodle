@@ -157,3 +157,12 @@ Future<Float64List> scoreOnPool(
   List<String> words,
   Map<String, int>? weights,
 ) => scoreOnThreads(board, weights, false, words, null);
+
+/// [job] on a thread of its own; here if none can be started.
+Future<T> runElsewhere<T>(Future<T> Function() job) async {
+  try {
+    return await Isolate.run(job, debugName: 'lexodle-job');
+  } on IsolateSpawnException {
+    return job();
+  }
+}

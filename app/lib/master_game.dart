@@ -194,12 +194,15 @@ class MasterGame extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _guessed(String word) => rows.any((r) => r.word == word);
+
   /// Plays the typed word. Returns why it was not played (not a whole word, not
-  /// in the list), or null.
+  /// in the list, already guessed), or null.
   Future<String?> submit() async {
     if (done) return null;
     if (typed.length < length) return tr.learnWordHasLetters(length);
     final word = typed;
+    if (_guessed(word)) return tr.gameAlreadyGuessed;
     if (!guessable.contains(word)) return tr.gameNotInWordList;
     final before = pool;
     final marks = adversary
@@ -244,6 +247,8 @@ class MasterGame extends ChangeNotifier {
       best: land?.bestGain,
     );
     if (land != null) metrics = metrics.withLandscape(land);
+    // (entered twice while the first was still being scored)
+    if (_guessed(word)) return tr.gameAlreadyGuessed;
     pools.add(before);
     rows.add(MasterRow(word, shown, before.length, after.length));
     pool = after;

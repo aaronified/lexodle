@@ -1316,6 +1316,14 @@
       }
     }
   },
+  "blitzLast": "last word · the new one starts with {letter}",
+  "@blitzLast": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
   "blitzFirst": "first word of the chain",
   "blitzRate": "new clue +{clue} s · solve +{solve} s",
   "@blitzRate": {
@@ -1375,8 +1383,8 @@
       }
     }
   },
-  "blitzHelpMiss": "a word has six guesses. miss it and the next one comes, with no time added.",
-  "blitzHelpChain": "each word shares a letter with the one before it.",
+  "blitzHelpMiss": "the first word has 6 guesses, then 5. a miss adds no time.",
+  "blitzHelpChain": "each word starts with the last letter of the one before.",
   "blitzHelpPause": "leave the app and the clock stops.",
   "blitzCropTime": "new clue: more time",
   "blitzLessonStart": "type a word. the clock starts with your first letter. in this lesson it never runs out.",
@@ -1389,7 +1397,7 @@
     }
   },
   "blitzLessonNothing": "nothing new in that one, so no time. try letters you have not used.",
-  "blitzLessonSolved": "solved: {n} seconds more. the next word shares a letter with {word}.",
+  "blitzLessonSolved": "solved: {n} seconds more. the next word starts with the last letter of {word}.",
   "@blitzLessonSolved": {
     "placeholders": {
       "n": {
@@ -1400,7 +1408,7 @@
       }
     }
   },
-  "blitzLessonMissed": "six guesses, so the next word comes, with no time added. it shares a letter with {word}.",
+  "blitzLessonMissed": "six guesses, so the next word comes, with no time added. it starts with the last letter of {word}.",
   "@blitzLessonMissed": {
     "placeholders": {
       "word": {
@@ -1414,7 +1422,7 @@
   "blitzGuideQuick": "a quick guess with new letters beats a long think.",
   "blitzGuideEarly": "the first words add the most time.",
   "blitzGuideChain": "the chain",
-  "blitzGuideShares": "try letters of the word before: the new one has at least one.",
+  "blitzGuideShares": "the last word opens the board. start with its last letter.",
   "customTitle": "custom modes",
   "customRowSub": "your own rules, alone or in a versus",
   "customRules": "rules",
@@ -7234,7 +7242,6 @@
     }
   },
   "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, once more to take it off.",
-  "liarHelpSame": "the same guess always tells the same lie.",
   "liarHelpKeys": "the keys take their colours only from the rows you marked.",
   "liarCropLie": "marked: it said grey",
   "liarLessonStart": "type a word. one tile of its row will lie.",

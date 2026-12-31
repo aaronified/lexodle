@@ -101,7 +101,7 @@ class _FirstGamePageState extends State<FirstGamePage> {
       setState(() {
         _language = pick;
         _letters = bank.letters(_len);
-        _engine = FirstGameEngine(words);
+        _engine = FirstGameEngine(words, can: bank.canAnswer);
       });
     } catch (e) {
       appLog.w('first-game', 'could not load the words: ${e.runtimeType}');

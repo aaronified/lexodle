@@ -180,13 +180,18 @@ void main() {
               if (mode == GameMode.liar)
                 bank.engine.pick(pool.first, Shape.classic)
               else
-                ...pool.skip(1).take(11),
+                // (one may be the word that opens a blitz row, and refused)
+                ...pool.skip(1).take(14),
             ]) {
               if (find.text(tr.firstrunGotIt).evaluate().isNotEmpty) break;
               await type(t, w);
               await enter(t);
               await t.pump(const Duration(seconds: 1));
               fits(t, '$code ${mode.name} $w');
+              // a refused word stays typed
+              for (var i = 0; i < 5; i++) {
+                await t.sendKeyEvent(LogicalKeyboardKey.backspace);
+              }
             }
             expect(find.text(tr.firstrunGotIt), findsOneWidget);
             continue;

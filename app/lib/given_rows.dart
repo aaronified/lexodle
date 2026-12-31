@@ -18,26 +18,33 @@ class GivenRows extends StatelessWidget {
   final double edge;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: edge),
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned(
-          left: -edge,
-          right: -edge,
-          top: -edge,
-          bottom: 0,
-          child: DecoratedBox(
-            key: const ValueKey('given-panel'),
-            decoration: BoxDecoration(
-              color: tonesOf(context).s2,
-              borderRadius: BorderRadius.circular(radiusElement),
+  Widget build(BuildContext context) {
+    final tones = tonesOf(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: edge),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: -edge,
+            right: -edge,
+            top: -edge,
+            bottom: 0,
+            child: DecoratedBox(
+              key: const ValueKey('given-panel'),
+              decoration: BoxDecoration(
+                // (on a dark page s2 is the grey of a tile, which would be lost
+                // in it)
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? tones.s1
+                    : tones.s2,
+                borderRadius: BorderRadius.circular(radiusElement),
+              ),
             ),
           ),
-        ),
-        child,
-      ],
-    ),
-  );
+          child,
+        ],
+      ),
+    );
+  }
 }
