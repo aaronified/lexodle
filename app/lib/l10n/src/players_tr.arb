@@ -41,6 +41,8 @@
   "playersSendLink": "bağlantı gönder",
   "playersSendALink": "bağlantı gönder",
   "playersFriendsIntro": "arkadaşların kendi günlüklerini bitirince seninkilerin nasıl gittiğini görür, sen de onlarınkini görürsün. kullandığın ipucu da görünür.",
+  "playersAsksFriend": "arkadaşın olmak istiyor",
+  "playersFriendRequests": "{count, plural, one{{count} arkadaşlık isteği} other{{count} arkadaşlık isteği}}",
   "playersWantsFriend": "arkadaşın olmak istiyor",
   "playersNo": "hayır",
   "playersAccept": "kabul et",

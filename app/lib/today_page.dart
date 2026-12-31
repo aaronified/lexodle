@@ -10,6 +10,7 @@ import 'clock.dart';
 import 'daily.dart';
 import 'first_run/first_run_state.dart' show FirstRunSignals;
 import 'first_run/mode_lesson_page.dart';
+import 'friend_banner.dart';
 import 'ladder.dart';
 import 'open_review.dart' show dailyGamesOf;
 import 'main.dart';
@@ -301,6 +302,7 @@ class TodayPage extends StatelessWidget {
                           ]),
                         ],
                       ),
+                      const FriendBanner(),
                       // all done: today's words, above the list
                       if (next == null) ...[
                         const SizedBox(height: 16),

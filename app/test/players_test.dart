@@ -339,6 +339,76 @@ void main() {
     expect(await players.pickedNamed(), isFalse);
   });
 
+  group('friend requests', () {
+    var asking = <String>[];
+    setUp(() {
+      asking = ['ada00000', 'ben00000'];
+      state.stats.played = 500;
+      answer(
+        'GET /v1/friends',
+        (_) => {
+          'friends': const [],
+          'requests': [
+            for (final id in asking)
+              {'id': id, 'name': 'x$id', 'icon': 'star', 'colour': 1},
+          ],
+          'asked': const [],
+          'blocked': const [],
+        },
+      );
+      answer('GET /v1/versus', (_) => {'versus': const []});
+    });
+    List<String> fresh() => [for (final f in players.newRequests) f.id];
+
+    test('are new until they are closed, and then only another is', () async {
+      expect(fresh(), isEmpty);
+      await signIn();
+      expect(fresh(), ['ada00000', 'ben00000']);
+      players.closeRequests();
+      expect(fresh(), isEmpty);
+      // (still there to answer)
+      expect(players.friends!.requests, hasLength(2));
+      asking = ['ada00000', 'ben00000', 'cleo0000'];
+      await players.catchUp();
+      expect(fresh(), ['cleo0000']);
+    });
+
+    test('stay closed when the app is opened again', () async {
+      await signIn();
+      players.closeRequests();
+      final again = Players(sync, state);
+      await again.start();
+      await settle();
+      expect(again.friends!.requests, hasLength(2));
+      expect(again.newRequests, isEmpty);
+      again.dispose();
+    });
+
+    test(
+      'are new again from one who took it back and asks once more',
+      () async {
+        await signIn();
+        players.closeRequests();
+        asking = ['ben00000'];
+        await players.catchUp();
+        expect(fresh(), isEmpty);
+        asking = ['ada00000', 'ben00000'];
+        await players.catchUp();
+        expect(fresh(), ['ada00000']);
+      },
+    );
+
+    test('closed by one account are new to another', () async {
+      await signIn();
+      players.closeRequests();
+      await sync.signOut();
+      await settle();
+      expect(fresh(), isEmpty);
+      await signIn('you');
+      expect(fresh(), ['ada00000', 'ben00000']);
+    });
+  });
+
   test('an account deleted leaves nothing to the next', () async {
     await signIn();
     await players.setNamed(true);

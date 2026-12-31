@@ -41,6 +41,8 @@
   "playersSendLink": "kirim tautan",
   "playersSendALink": "kirim tautan",
   "playersFriendsIntro": "teman melihat hasil harianmu setelah menyelesaikan harian mereka, dan kamu melihat hasil mereka. petunjuk yang kamu pakai juga terlihat.",
+  "playersAsksFriend": "ingin berteman denganmu",
+  "playersFriendRequests": "{count, plural, other{{count} permintaan pertemanan}}",
   "playersWantsFriend": "ingin berteman denganmu",
   "playersNo": "tidak",
   "playersAccept": "terima",

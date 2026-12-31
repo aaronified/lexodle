@@ -41,6 +41,8 @@
   "playersSendLink": "link sturen",
   "playersSendALink": "stuur een link",
   "playersFriendsIntro": "vrienden zien hoe je dagpuzzels gingen zodra ze die van hen af hebben, en jij ziet hoe die van hen gingen. een gebruikte hint zie je ook.",
+  "playersAsksFriend": "wil vrienden worden",
+  "playersFriendRequests": "{count, plural, one{{count} vriendschapsverzoek} other{{count} vriendschapsverzoeken}}",
   "playersWantsFriend": "wil vrienden worden",
   "playersNo": "nee",
   "playersAccept": "accepteren",

@@ -2034,6 +2034,8 @@
   "playersSendLink": "envia l’enllaç",
   "playersSendALink": "envia un enllaç",
   "playersFriendsIntro": "les amistats veuen com t’han anat els reptes quan acaben els seus, i tu veus com els han anat a elles. també es veu si has fet servir una pista.",
+  "playersAsksFriend": "vol fer amistat amb tu",
+  "playersFriendRequests": "{count, plural, one{{count} sol·licitud d’amistat} other{{count} sol·licituds d’amistat}}",
   "playersWantsFriend": "vol fer amistat amb tu",
   "playersNo": "no",
   "playersAccept": "accepta",
