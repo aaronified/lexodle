@@ -391,7 +391,11 @@ class WordBank {
   static Future<WordBank> load(Language lang) async {
     final hit = _cache[lang.code];
     if (hit != null) return hit.on(dailyDate());
-    final raw = await rootBundle.loadString('assets/words/${lang.code}.txt');
+    // (both at once: one after the other would be twice the wait)
+    final [raw, undrawn] = await Future.wait([
+      rootBundle.loadString('assets/words/${lang.code}.txt'),
+      rootBundle.loadString('assets/words/undrawn/${lang.code}.txt'),
+    ]);
     final words = <int, List<String>>{};
     final weights = <int, List<int>>{};
     final spellings = <String, String>{};
@@ -407,9 +411,6 @@ class WordBank {
         int.parse(line.substring(tab + 1, next < 0 ? null : next)),
       );
     }
-    final undrawn = await rootBundle.loadString(
-      'assets/words/undrawn/${lang.code}.txt',
-    );
     // (two loads at once must end with the same banks)
     final pools = _cache[lang.code] ??= _Pools(
       lang,
