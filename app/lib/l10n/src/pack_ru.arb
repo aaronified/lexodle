@@ -1,0 +1,10 @@
+{
+  "packNormal": "обычные слова",
+  "packRomance": "романтика",
+  "packLiving": "живой мир",
+  "packFood": "еда",
+  "packAnatomy": "анатомия",
+  "packMath": "математика",
+  "packMinerals": "минералы и элементы",
+  "packTooFew": "{n, plural, =0{нет ответов} one{всего {n} ответ} few{всего {n} ответа} many{всего {n} ответов} other{всего {n} ответа}} такой длины. для игры нужно хотя бы {least}."
+}

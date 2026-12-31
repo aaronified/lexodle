@@ -1,0 +1,10 @@
+{
+  "packNormal": "kata biasa",
+  "packRomance": "romansa",
+  "packLiving": "makhluk hidup",
+  "packFood": "makanan",
+  "packAnatomy": "anatomi",
+  "packMath": "matematika",
+  "packMinerals": "mineral & unsur",
+  "packTooFew": "{n, plural, =0{tidak ada jawaban} one{hanya {n} jawaban} other{hanya {n} jawaban}} dengan panjang ini. permainan butuh setidaknya {least}."
+}

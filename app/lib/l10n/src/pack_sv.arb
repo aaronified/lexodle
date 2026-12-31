@@ -1,0 +1,10 @@
+{
+  "packNormal": "vanliga ord",
+  "packRomance": "romantik",
+  "packLiving": "levande värld",
+  "packFood": "mat",
+  "packAnatomy": "anatomi",
+  "packMath": "matte",
+  "packMinerals": "mineral & grundämnen",
+  "packTooFew": "{n, plural, =0{inga svar} one{bara {n} svar} other{bara {n} svar}} med den här längden. ett spel behöver minst {least}."
+}
