@@ -147,6 +147,10 @@ Widget freePage(WordBank bank, GameMode mode) => switch (mode) {
 /// day [day] names (played as practice, as an ordinary game after its day, or
 /// played back from the history).
 Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
+  // (no daily before its first day: an address or a notification cannot open
+  // one early)
+  if (!dailyMode.hasDailyOn(day?.date ?? dailyDate()))
+    return const HomeSwitch();
   // (the words of the day's own pool, not of today's)
   bank = bank.on(day?.date ?? dailyDate());
   // a day whose save is gone is played back from the history
@@ -188,7 +192,13 @@ Widget dailyPage(WordBank bank, GameMode dailyMode, DailyDay? day) {
     bank = Equations.bankFor(bank, day?.date);
   }
   final d = back
-      ? Daily(day.date, day.answers.first, length: day.length, tries: day.tries)
+      ? Daily(
+          day.date,
+          day.answers.first,
+          length: day.length,
+          tries: day.tries,
+          given: day.given,
+        )
       : Daily.of(bank, day?.date, dailyMode);
   return d == null
       ? const HomeSwitch()
@@ -728,7 +738,13 @@ class _PuzzleGateState extends State<PuzzleGate> {
               linkKey: linkKey,
               replay: p.guesses,
               draw: p.draw,
-              daily: Daily('', answers.first, length: p.length, tries: tries),
+              daily: Daily(
+                '',
+                answers.first,
+                length: p.length,
+                tries: tries,
+                given: p.given,
+              ),
             ),
     );
   }

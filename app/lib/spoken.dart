@@ -38,6 +38,16 @@ String guessRowLabel(
   return board.isEmpty ? row : tr.sharedSpokenBoard(board, row);
 }
 
+/// A row a rescue opens with, as [guessRowLabel] says a guess: "given word 1,
+/// after: a right place, ...". [n] counts from one.
+String givenRowLabel(int n, String word, List<Mark> marks) =>
+    tr.rescueSpokenGiven(
+      n,
+      word,
+      [for (final (i, m) in marks.indexed) '${word[i]} ${markWords(m)}']
+          .join(', '),
+    );
+
 /// The tiles of [word], one after the other: "c grey, r in the word".
 String tilesLabel(String word, List<Mark?> marks) => [
   for (var i = 0; i < word.length; i++)

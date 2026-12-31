@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexodle/first_run/lesson_boards.dart';
+import 'package:lexodle/rescue.dart';
 import 'package:lexodle/first_run/first_game_page.dart';
 import 'package:lexodle/first_run/gateway_page.dart';
 import 'package:lexodle/first_run/language_theme_page.dart';
@@ -192,6 +194,27 @@ void main() {
               for (var i = 0; i < 5; i++) {
                 await t.sendKeyEvent(LogicalKeyboardKey.backspace);
               }
+            }
+            expect(find.text(tr.firstrunGotIt), findsOneWidget);
+            continue;
+          }
+          // a rescue's word is drawn by chance, so no mirror can know it: two
+          // guesses that are not on its board are enough to leave
+          if (mode == GameMode.rescue) {
+            final given = [
+              for (var r = 0; r < rescueWords; r++)
+                [
+                  for (var i = 0; i < 5; i++)
+                    t
+                        .widget<LessonTile>(find.byKey(ValueKey('given-$r-$i')))
+                        .ch,
+                ].join(),
+            ];
+            final words = bank.engine.pool.where((w) => !given.contains(w));
+            for (final w in words.take(2)) {
+              await type(t, w);
+              await enter(t);
+              fits(t, '$code ${mode.name} $w');
             }
             expect(find.text(tr.firstrunGotIt), findsOneWidget);
             continue;

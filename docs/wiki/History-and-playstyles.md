@@ -36,7 +36,7 @@ adds up every mode). It has:
 
 Your **playstyle** is read, **per language and per mode**, from your last 100 games of the mode in
 that language (a daily is one). Every mode with a single board has its own: classic, lockdown,
-blind, equations, mastermind and geography. Duo, the quartet and the relay race have none, as they play
+rescue, blind, equations, mastermind and geography. Duo, the quartet and the relay race have none, as they play
 several boards at once, nor have liar and blitz, which give no skill. The playstyle card on the history page, under the chart, follows the mode filter, and says which mode it is for; tap it to open the playstyle page. The card has a mode filter too: "all" reads your last
 100 games of every mode with a playstyle together. It is two habits: what you do early, and what you do at the end.
 

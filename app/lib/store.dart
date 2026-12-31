@@ -515,6 +515,7 @@ class Achievement {
     'largest_wins',
     'duo_wins',
     'liar_wins',
+    'rescue_wins',
   }.contains(id);
 }
 
@@ -524,6 +525,7 @@ const _counted = {
   'duoWins',
   'duoLast',
   'duoTwin',
+  'rescueWins',
   'liarWins',
   'liarQuick',
   'liarCaught',
@@ -532,6 +534,7 @@ const _counted = {
   'blitzClean',
   'streakDuo',
   'streakLiar',
+  'streakRescue',
   'streakBlitz',
   'winStreakDuo',
   'winStreakBlitz',
@@ -648,6 +651,7 @@ const _equationsOnly = {GameMode.equations};
 const _mastermindOnly = {GameMode.mastermind};
 const _duoOnly = {GameMode.duo};
 const _liarOnly = {GameMode.liar};
+const _rescueOnly = {GameMode.rescue};
 const _blitzOnly = {GameMode.blitz};
 const _themedOnly = {GameMode.themed};
 final _allModes = GameMode.values.toSet();
@@ -660,6 +664,7 @@ const _everyMode = {
   GameMode.mastermind,
   GameMode.liar,
   GameMode.blitz,
+  GameMode.rescue,
 };
 
 /// The achievements taken out of the list: a state kept for one is dropped
@@ -1486,7 +1491,7 @@ final achievements = <Achievement>[
     icons: const ['candle', 'campfire', 'temperature-plus', 'butterfly'],
     mode: GameMode.equations,
   ),
-  // duo, liar and blitz
+  // duo, liar, blitz and rescue
   Achievement.leveled(
     'duo_wins',
     'cards',
@@ -1684,11 +1689,59 @@ final achievements = <Achievement>[
     ),
     mode: GameMode.blitz,
   ),
+  Achievement.leveled(
+    'rescue_wins',
+    'lifebuoy',
+    'rescueWins',
+    _lv(
+      [1, 10, 50, 200],
+      ['first rescue', 'rescue regular', 'rescue veteran', 'rescue legend'],
+    ),
+    mode: GameMode.rescue,
+  ),
+  Achievement.leveled(
+    'rescue_fast',
+    'bolt',
+    'fastestRescue',
+    _lv(
+      [5, 4, 3, 2],
+      ['quick rescue', 'brisk rescue', 'swift rescue', 'instant rescue'],
+      bases: [null, null, 3, 6],
+    ),
+    hit: (r, t) => r.won && r.used <= t,
+    smaller: true,
+    mode: GameMode.rescue,
+  ),
+  Achievement.leveled(
+    'rescue_skill',
+    'diamond',
+    'rescueSkill',
+    _lv(
+      [60, 70, 80, 90],
+      ['steady rescue', 'sharp rescue', 'keen rescue', 'flawless rescue'],
+    ),
+    hit: (r, t) => r.won && r.skills.isNotEmpty && r.avgSkill > t,
+    strict: true,
+    mode: GameMode.rescue,
+  ),
+  Achievement.leveled(
+    'rescue_time',
+    'clock',
+    'timeRescue',
+    _lv(
+      [240, 150, 90, 45],
+      ['help is coming', 'help at pace', 'help at speed', 'help in a flash'],
+    ),
+    hit: _within,
+    smaller: true,
+    mode: GameMode.rescue,
+  ),
   // their streaks: days of the daily, and games in a row
   for (final (mode, metric) in [
     (GameMode.duo, 'streakDuo'),
     (GameMode.liar, 'streakLiar'),
     (GameMode.blitz, 'streakBlitz'),
+    (GameMode.rescue, 'streakRescue'),
   ])
     Achievement.leveled(
       '${mode.name}_streak',
@@ -1737,7 +1790,7 @@ final achievements = <Achievement>[
   // Learn mode (see learnMetrics): kept once for the player, whatever the
   // language. Free practice shows the answer, so what it counts has to be about
   // the quality of the guesses; the drills hide it.
-  // (duo, liar and blitz have no learn achievements of their own)
+  // (the added modes have no learn achievements of their own)
   for (final m in GameMode.values)
     if (!m.added) ..._learnOf(m),
   Achievement.leveled(
@@ -2613,11 +2666,10 @@ final _beatMedian = Metric(_allModes, (st, r) {
   return value;
 });
 
-/// The modes that have a daily.
-final _dailyModes = {
-  for (final m in GameMode.values)
-    if (m.hasDaily) m,
-};
+/// The modes whose games a count of dailies looks at: every mode has a daily
+/// (the rescue's starts on a date, so which of them count is asked of each
+/// day, see [GameMode.hasDailyOn]).
+final _dailyModes = GameMode.values.toSet();
 
 /// Notes a solved daily of [r] in [st]'s day (a new day starts it afresh).
 /// False when the game is not a solved daily, or is of an earlier day.
@@ -2683,12 +2735,12 @@ final metrics = <String, Metric>{
   'dailyFullDays': Metric(_dailyModes, (st, r) {
     if (!_dailyDaySeen(st, r)) return st.value;
     // (the themed wordle is English only: elsewhere it is not one to solve;
-    // duo, liar and blitz are from [dailyAddedFrom] on)
+    // the added modes are from [dailyAddedFrom] on)
     if (st.seen.contains('done') ||
         !GameMode.loopFor(r.lang)
             .where(
               (m) =>
-                  m.hasDaily &&
+                  m.hasDailyOn(r.date) &&
                   (!m.added || r.date.compareTo(dailyAddedFrom) >= 0),
             )
             .every((m) => st.seen.contains(m.name))) {
@@ -2860,6 +2912,14 @@ final metrics = <String, Metric>{
   'fastestLiar': _fastest(_liarOnly),
   'timeLiar': _fastestTime(_liarOnly),
   'streakLiar': _dailyStreak(GameMode.liar),
+  'rescueWins': _count(_rescueOnly, (r) => r.won),
+  'fastestRescue': _fastest(_rescueOnly),
+  'rescueSkill': _most(
+    _rescueOnly,
+    (r) => r.won && r.skills.isNotEmpty ? r.avgSkill : null,
+  ),
+  'timeRescue': _fastestTime(_rescueOnly),
+  'streakRescue': _dailyStreak(GameMode.rescue),
   'catchStreakLiar': _winStreak(_liarOnly, (r) => r.liesCaught),
   'blitzWords': Metric(_blitzOnly, (st, r) => st.value + (r.run?.solved ?? 0)),
   'blitzRun': _most(_blitzOnly, (r) => r.run?.solved.toDouble()),
@@ -5203,6 +5263,7 @@ class AppState extends ChangeNotifier {
     bool unscored = false,
     bool hinted = false,
     bool past = false,
+    List<String> given = const [],
     DateTime? now,
   }) {
     appLog.i(
@@ -5228,6 +5289,7 @@ class AppState extends ChangeNotifier {
       unscored: unscored,
       hinted: hinted,
       past: past,
+      given: given,
     );
     saveHistory();
     // a won game's words are collected like trophies

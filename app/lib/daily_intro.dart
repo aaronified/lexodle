@@ -15,6 +15,7 @@ String dailyIntroTries(GameMode mode) {
     case GameMode.lockdown:
       return tr.homeIntroTriesHearts(lockdownTries, dailyHearts);
     case GameMode.liar:
+    case GameMode.rescue:
       return tr.liarIntro;
     case GameMode.blitz:
       return tr.blitzIntro;

@@ -47,8 +47,7 @@ Widget? playedGamePage(
     for (final a in answers) {
       bank = bank.withWord(a);
     }
-    // (liar has no limit on tries)
-    if ((g.tries > 0 && words.length > g.tries && g.mode != GameMode.liar) ||
+    if ((g.tries > 0 && words.length > g.tries && !g.mode.unlimited) ||
         words.any((w) => w.length != g.length || !bank.had(w)) ||
         (g.won && !answers.every(words.contains))) {
       return null;
@@ -97,6 +96,7 @@ Widget? playedGamePage(
               tries: g.mode == GameMode.mastermind && g.daily.isEmpty
                   ? 0
                   : g.tries,
+              given: g.given,
             ),
             practice: true,
             linkKey: linkKey,

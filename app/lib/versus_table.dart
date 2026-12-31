@@ -8,7 +8,6 @@ import 'custom_mode.dart';
 import 'equations.dart';
 import 'history.dart';
 import 'l10n/tr.dart';
-import 'liar.dart' show liarTries;
 import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
@@ -104,6 +103,7 @@ class VersusTable extends ChangeNotifier {
     required this.mine,
     this.draw,
     this.custom,
+    this.given = const [],
   }) {
     game.addListener(notifyListeners);
   }
@@ -117,6 +117,9 @@ class VersusTable extends ChangeNotifier {
   final int length, tries;
   final Draw? draw;
   final CustomTable? custom;
+
+  /// The words a rescue opened with.
+  final List<String> given;
 
   /// Your own game, which is over.
   final PlayedBoards Function() mine;
@@ -328,11 +331,12 @@ class VersusTable extends ChangeNotifier {
         lang: bank.language.code,
         mode: mode,
         length: length,
-        tries: mode == GameMode.liar ? liarTries : tries,
+        tries: mode.unlimited ? noLimitTries : tries,
         pool: bank.answers(length).length,
         answers: answers,
         won: seat.boards.isNotEmpty && seat.boards.every(_solved),
         draw: draw ?? versusDraw(mode),
+        given: given,
       ),
       seat.guesses,
       name: faceName(seat.face),

@@ -124,6 +124,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
     'quartet',
     'relay race',
     'lockdown',
+    'rescue',
     'liar',
     'blind',
     'equations',
@@ -152,6 +153,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
         GameMode.duo => 'duo',
         GameMode.liar => 'liar',
         GameMode.blitz => 'blitz',
+        GameMode.rescue => 'rescue',
         _ => 'general',
       };
     }
@@ -233,6 +235,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
     'duo' => GameMode.duo.label,
     'liar' => GameMode.liar.label,
     'blitz' => GameMode.blitz.label,
+    'rescue' => GameMode.rescue.label,
     'streaks' => tr.achSectionStreaks,
     'one time' => tr.achSectionOneTime,
     _ => section,

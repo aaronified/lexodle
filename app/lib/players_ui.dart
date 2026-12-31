@@ -365,7 +365,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     final (lang, mode, span) = _shown!;
     final stats = socialStats.group(lang, mode, dailyDate(), days: span.days);
     if (stats == null || stats.isEmpty) return const [];
-    final tries = mode == GameMode.liar || words ? 0 : dailyTriesOf(mode);
+    final tries = mode.unlimited || words ? 0 : dailyTriesOf(mode);
     final you = board.rows.where((r) => r.player.you).firstOrNull;
     return [
       const SizedBox(height: 12),
@@ -406,7 +406,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
       if (luck != null) (tr.gameLuckValue(luckText(luck)), 'luck'),
       if (skill != null) ('${tr.gameRisk} ${r.risk?.round() ?? '–'}', 'risk'),
     ];
-    final limit = _mode == GameMode.liar || words ? 0 : dailyTriesOf(_mode);
+    final limit = _mode.unlimited || words ? 0 : dailyTriesOf(_mode);
     return GroupRow(
       key: ValueKey('board-$i'),
       selected: f.you,
@@ -933,9 +933,7 @@ class _FriendSheetState extends State<_FriendSheet> {
 
   String _score(GameMode mode, int? score) {
     if (score == null) return mode == GameMode.blitz ? '0' : '✕';
-    return mode == GameMode.blitz || mode == GameMode.liar
-        ? '$score'
-        : '$score/${dailyTriesOf(mode)}';
+    return mode.limited ? '$score/${dailyTriesOf(mode)}' : '$score';
   }
 
   /// How your own daily of today went; null when it is not finished.
@@ -1553,7 +1551,7 @@ class _NewVersusState extends State<_NewVersus> {
               const SizedBox(height: 10),
               Text(
                 '${tr.playersWordsIn(custom?.boards ?? _mode.boards, _languageName(_lang))} · '
-                '${gameTitleText(date: '', length: length, tries: tries, endless: custom?.unlimited ?? _mode == GameMode.liar, tiles: _mode == GameMode.equations)}',
+                '${gameTitleText(date: '', length: length, tries: tries, endless: custom?.unlimited ?? _mode.unlimited, tiles: _mode == GameMode.equations)}',
                 textAlign: TextAlign.center,
                 style: _dim(context),
               ),

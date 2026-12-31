@@ -109,7 +109,7 @@ class _HomePageState extends State<HomePage> {
     final e = appState.dailyFor(lang, dailyDate(), mode);
     if (e == null) return null;
     if (!e.over) {
-      return mode.scored
+      return mode.limited
           ? '${e.guesses.length}/${dailyTriesOf(mode)}'
           : tr.gameGuessCount(e.guesses.length);
     }

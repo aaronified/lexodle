@@ -204,6 +204,7 @@ void main() {
           'streakDuo',
           'streakLiar',
           'streakBlitz',
+          'streakRescue',
           'winStreakDuo',
           'catchStreakLiar',
           'winStreakBlitz',
@@ -921,9 +922,10 @@ void main() {
           date: date,
         );
 
+    // (as they are once every daily has started, whatever today is)
     final dailyModes = [
       for (final m in GameMode.values)
-        if (m.hasDaily) m,
+        if (m.hasDailyOn(rescueDailyFrom)) m,
     ];
 
     test('modes won in are counted once each, the new ones too', () {

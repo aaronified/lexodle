@@ -7923,6 +7923,53 @@
     }
   },
   "playersWords": "words",
+  "rescueName": "rescue",
+  "rescueSub": "3 words given · no limit",
+  "rescueIdea": "the game has started without you.",
+  "rescueRule": "a game opens with 3 words already played. between them they colour 3 letters at most. find the word, with no limit on guesses.",
+  "rescueHelpCount": "the given words are not your guesses: only yours count.",
+  "rescueCropGiven": "given, then yours",
+  "rescueSpokenGiven": "given word {n}, {word}: {tiles}",
+  "@rescueSpokenGiven": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "word": {
+        "type": "String"
+      },
+      "tiles": {
+        "type": "String"
+      }
+    }
+  },
+  "rescueWhyTile": "given word {n}, place {place}",
+  "@rescueWhyTile": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "place": {
+        "type": "int"
+      }
+    }
+  },
+  "rescueWhyGuess": "given word {n}",
+  "@rescueWhyGuess": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rescueLessonStart": "these 3 words were given, and the keys show what they say. now guess the word.",
+  "rescueLessonLater": "your guesses add to what the given words say. take as many as you need.",
+  "rescueGuideRead": "reading the given words",
+  "rescueGuideGrey": "start with the greys: 3 words can rule out ten letters or more.",
+  "rescueGuideFew": "3 letters at most have a colour: most of the word is still to find.",
+  "rescueGuideFind": "finding the word",
+  "rescueGuideSplit": "to tell words apart, play one even if it cannot be the answer.",
+  "firstrunNumber12": "twelve",
   "restHintAllKnown": "every letter of the word is already known",
   "restHintNothing": "nothing left to hint at",
   "restDownloadingOpenings": "downloading openings",

@@ -1,0 +1,19 @@
+{
+  "rescueName": "salvataggio",
+  "rescueSub": "3 parole date · senza limite",
+  "rescueIdea": "la partita è iniziata senza di te.",
+  "rescueRule": "la partita si apre con 3 parole già giocate. insieme colorano al massimo 3 lettere. trova la parola, con tentativi senza limite.",
+  "rescueHelpCount": "le parole date non sono tentativi tuoi: contano solo i tuoi.",
+  "rescueCropGiven": "data, poi la tua",
+  "rescueSpokenGiven": "parola data {n}, {word}: {tiles}",
+  "rescueWhyTile": "parola data {n}, posto {place}",
+  "rescueWhyGuess": "parola data {n}",
+  "rescueLessonStart": "queste 3 parole erano già date, e i tasti mostrano cosa dicono. ora indovina la parola.",
+  "rescueLessonLater": "i tuoi tentativi si aggiungono a quello che dicono le parole date. usane quanti ne servono.",
+  "rescueGuideRead": "leggere le parole date",
+  "rescueGuideGrey": "comincia dai grigi: 3 parole possono escludere dieci lettere o più.",
+  "rescueGuideFew": "al massimo 3 lettere hanno un colore, quindi manca ancora quasi tutta la parola.",
+  "rescueGuideFind": "trovare la parola",
+  "rescueGuideSplit": "quando vanno bene ancora molte parole, giocane una che le distingua, anche se non può essere la risposta.",
+  "firstrunNumber12": "dodici"
+}

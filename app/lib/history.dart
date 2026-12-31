@@ -36,7 +36,12 @@ class GameRow {
     this.unscored = false,
     this.hinted = false,
     this.past = false,
+    this.given = const [],
   });
+
+  /// The words a rescue opened with. They are no guesses of the player's, so
+  /// they are not among the game's [GuessRow]s.
+  final List<String> given;
 
   /// The puzzle of a past day's daily ([daily] is that day), opened from a
   /// shared link and played as an ordinary game: it is scored like any free
@@ -127,6 +132,7 @@ class GameRow {
     unscored: unscored,
     hinted: hinted,
     past: past,
+    given: given,
   );
 
   /// This row with [earned] as what it earned.
@@ -149,6 +155,7 @@ class GameRow {
     unscored: unscored,
     hinted: hinted,
     past: past,
+    given: given,
   );
 
   /// The row as saved: a list, in this order, which is a good deal smaller than
@@ -173,18 +180,27 @@ class GameRow {
         ms != null ||
         unscored ||
         hinted ||
-        past)
+        past ||
+        given.isNotEmpty)
       largest ? 1 : 0,
-    if (earned.isNotEmpty || ms != null || unscored || hinted || past) earned,
+    if (earned.isNotEmpty ||
+        ms != null ||
+        unscored ||
+        hinted ||
+        past ||
+        given.isNotEmpty)
+      earned,
     // (a fifteenth for the time, which then has the two before it; null when
     // it is not known)
-    if (ms != null || unscored || hinted || past) ms,
+    if (ms != null || unscored || hinted || past || given.isNotEmpty) ms,
     // (a sixteenth, 1, for a game that is not scored, a seventeenth, 1, for a
     // game in which a hint was used, and an eighteenth, 1, for a past day's
-    // daily played as an ordinary game)
-    if (unscored || hinted || past) unscored ? 1 : 0,
-    if (hinted || past) hinted ? 1 : 0,
-    if (past) 1,
+    // daily played as an ordinary game; then a nineteenth, the words a rescue
+    // opened with, when the eighteenth can be 0)
+    if (unscored || hinted || past || given.isNotEmpty) unscored ? 1 : 0,
+    if (hinted || past || given.isNotEmpty) hinted ? 1 : 0,
+    if (past || given.isNotEmpty) past ? 1 : 0,
+    if (given.isNotEmpty) given,
   ];
 
   /// Reads a row as [toRow] wrote it, or the map of named fields an earlier
@@ -193,7 +209,7 @@ class GameRow {
     if (raw is Map) return fromJson(raw.cast<String, dynamic>());
     // (twelve, or thirteen with the largest-pool flag; eleven before the law the
     // answer was drawn under was kept)
-    if (raw is! List || raw.length < 11 || raw.length > 18) {
+    if (raw is! List || raw.length < 11 || raw.length > 19) {
       throw const FormatException('game');
     }
     return fromJson({
@@ -218,6 +234,7 @@ class GameRow {
       if (raw.length >= 15) 'ms': raw[14],
       if (raw.length >= 17) 'hinted': raw[16] == 1,
       if (raw.length >= 18) 'past': raw[17] == 1,
+      if (raw.length >= 19) 'given': raw[18],
       if (raw.length >= 16)
         'unscored': raw[15] == 1
             ? true
@@ -246,6 +263,7 @@ class GameRow {
     if (unscored) 'unscored': true,
     if (hinted) 'hinted': true,
     if (past) 'past': true,
+    if (given.isNotEmpty) 'given': given,
   };
 
   /// The earned levels of a saved row: a list of `id:level`, or `id:level:lex`
@@ -272,6 +290,10 @@ class GameRow {
       throw const FormatException('answers');
     }
     final length = _int(j['length'], 1, 12);
+    final given = j['given'] ?? const [];
+    if (given is! List || given.length > 10) {
+      throw const FormatException('given');
+    }
     final daily = j['daily'] ?? '';
     if (daily is! String || (daily.isNotEmpty && daily.length != 10)) {
       throw const FormatException('daily');
@@ -312,6 +334,12 @@ class GameRow {
       unscored: unscored,
       hinted: j['hinted'] == true,
       past: j['past'] == true,
+      given: [
+        for (final w in given)
+          w is String && w.length == length
+              ? w
+              : throw const FormatException('given'),
+      ],
     );
   }
 }
@@ -489,7 +517,7 @@ class GuessRow {
     final k = j['k'];
     return GuessRow(
       game: _int(j['g'], 0, _big),
-      // (liar and blitz have no limit on guesses)
+      // (some modes have no limit on guesses)
       n: _int(j['n'], 0, 20000),
       word: word,
       skill: _num(j['s'], 0, 100),
@@ -634,6 +662,7 @@ class History {
     bool unscored = false,
     bool hinted = false,
     bool past = false,
+    List<String> given = const [],
   }) {
     final row = GameRow(
       id: _next++,
@@ -652,6 +681,7 @@ class History {
       unscored: unscored,
       hinted: hinted,
       past: past,
+      given: List.of(given),
     );
     games.add(row);
     dirtyMonths.add(row.month);

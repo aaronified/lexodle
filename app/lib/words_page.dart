@@ -721,6 +721,7 @@ class _WordsPageState extends State<WordsPage> {
       GameMode.quartet,
       GameMode.relay,
       GameMode.lockdown,
+      GameMode.rescue,
       GameMode.liar,
       GameMode.blind,
       GameMode.mastermind,
