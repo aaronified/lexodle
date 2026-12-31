@@ -17,8 +17,8 @@ it to the version.
   device. For the letters while they still play, both of you need this version.
 
 - swear words and adult words are out, in every language
-  5,376 more words are no longer accepted, drawn, suggested or counted as possible: swear
-  words, slurs and sexual words with all their forms, in all 19 languages, and 30 places
+  6,303 more words are no longer accepted, drawn, suggested or counted as possible: swear
+  words, slurs and sexual words with all their forms, in all 19 languages, and 47 places
   in geography named like one. The list had the words themselves but let forms through
   (plurals, verb forms, compounds). Ordinary words with a second meaning stay. Dailies keep
   their words, except on a day that would have had one of these. Games you already played

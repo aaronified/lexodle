@@ -187,6 +187,9 @@ void main() {
       400,
       scrollable: find.byType(Scrollable).first,
     );
+    // that stops as soon as its edge shows: bring all of it in
+    await tester.ensureVisible(find.byKey(const ValueKey('drill-next')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('drill-next')));
     await tester.pump();
     await waitFor(tester, find.byKey(const ValueKey('drill-option-0')));
