@@ -750,6 +750,7 @@ class _BlitzPageState extends State<BlitzPage>
         typing: !_over && _next == null,
         onLockGreens: _over ? null : _lockGreens,
         foot: _over ? ResizablePanel.restHeight(context) : floatHeight,
+        floats: !_over,
       ),
       floating: _over ? null : _floating(),
       keyboard: _over
@@ -1156,6 +1157,7 @@ class BlitzBoard extends StatelessWidget {
     required this.run,
     required this.typing,
     required this.foot,
+    this.floats = false,
     this.onLockGreens,
   });
   final RowGame game;
@@ -1164,19 +1166,31 @@ class BlitzBoard extends StatelessWidget {
   /// Whether a row takes the letters typed.
   final bool typing;
   final double foot;
+
+  /// Whether what takes [foot] is words over the board. The board then ends
+  /// above them, its tiles smaller if that lets all six rows show.
+  final bool floats;
   final VoidCallback? onLockGreens;
 
   @override
   Widget build(BuildContext context) {
     final length = game.length;
     final rows = run.rows;
-    return LayoutBuilder(
+    // the float's words and what is under them are not the board's to use
+    final under = floats ? max(0.0, foot - BoardFloat.fade) : 0.0;
+    final board = LayoutBuilder(
       builder: (context, box) {
         const gap = 6.0;
-        final tile = min(
+        var tile = min(
           54.0,
           (box.maxWidth - 2 * 16 - gap * (length - 1)) / length,
         );
+        if (floats) {
+          // the line over the rows, and the edges around them
+          final over = MediaQuery.textScalerOf(context).scale(20) + 31;
+          final fit = (box.maxHeight - over) / blitzMisses - gap;
+          tile = min(tile, max(40.0, fit));
+        }
         Widget row(int r) {
           final made = r < rows.length ? rows[r] : null;
           final now = typing && r == rows.length;
@@ -1202,8 +1216,8 @@ class BlitzBoard extends StatelessWidget {
         final given = run.given > 0;
         return game.rowBoard(
           row: rows.length,
-          foot: foot,
-          cover: game.canType ? game.floatHeight : 0,
+          foot: floats ? 0 : foot,
+          cover: !floats && game.canType ? game.floatHeight : 0,
           children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -1233,6 +1247,10 @@ class BlitzBoard extends StatelessWidget {
           ],
         );
       },
+    );
+    return Padding(
+      padding: EdgeInsets.only(bottom: under),
+      child: board,
     );
   }
 }

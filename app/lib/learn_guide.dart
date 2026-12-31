@@ -25,7 +25,13 @@ List<HelpSection> modeGuide(GameMode mode) => switch (mode) {
     ),
     HelpSection(
       tr.liarGuideMark,
-      sentencesOf([tr.liarGuideProof, tr.liarGuideBlank]),
+      sentencesOf([
+        tr.liarGuideFollow,
+        tr.liarGuideBack,
+        tr.liarGuideSplit,
+        tr.liarHelpRed,
+      ]),
+      crop: 'lie-marks',
     ),
   ],
   GameMode.rescue => [
