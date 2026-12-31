@@ -681,7 +681,7 @@ class Sync extends ChangeNotifier {
   _Game? _gameOf(Map g) {
     try {
       final j = (g['body'] as Map).cast<String, dynamic>();
-      final mode = GameMode.values.where((m) => m.name == j['mode']);
+      final mode = GameMode.standard.where((m) => m.name == j['mode']);
       if (mode.isEmpty) throw const _TooOld();
       return (
         GameRow.fromJson({...j, 'id': 0, 'mode': mode.single.index}),

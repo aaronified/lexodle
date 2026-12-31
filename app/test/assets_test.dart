@@ -259,9 +259,14 @@ void main() {
         'lib',
       ).listSync(recursive: true).whereType<File>()) {
         if (!f.path.endsWith('.dart')) continue;
-        for (final m in RegExp(
-          r'https?://([a-zA-Z0-9.-]+)',
-        ).allMatches(f.readAsStringSync())) {
+        // (the permission after dark asks Google for is named like an address,
+        // and is not one: google_account.dart. The server asks, not the app.
+        // Only that exact name is let through)
+        final text = f.readAsStringSync().replaceAll(
+          "'https://www.googleapis.com/auth/profile.agerange.read'",
+          "''",
+        );
+        for (final m in RegExp(r'https?://([a-zA-Z0-9.-]+)').allMatches(text)) {
           hosts.add(m.group(1)!);
         }
       }

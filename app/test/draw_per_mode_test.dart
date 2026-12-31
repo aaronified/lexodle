@@ -47,7 +47,7 @@ void main() {
         SharedPreferences.setMockInitialValues({'draw': Draw.equal.index});
         final s = AppState();
         await s.load();
-        for (final m in GameMode.values) {
+        for (final m in GameMode.standard) {
           expect(s.drawOf(m), Draw.equal, reason: '$m');
         }
         s.setup(mode: GameMode.blind, draw: Draw.frequency);

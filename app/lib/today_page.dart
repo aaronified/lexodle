@@ -16,6 +16,7 @@ import 'open_review.dart' show dailyGamesOf;
 import 'main.dart';
 import 'mode_wheel.dart';
 import 'modes.dart';
+import 'packs.dart';
 import 'routes.dart';
 import 'today_done.dart';
 import 'today_prefs.dart';
@@ -1034,12 +1035,18 @@ class TodayPage extends StatelessWidget {
         if (loop.contains(m)) m,
     ];
     if (open.isEmpty) open = [GameMode.classic];
+    if (afterDarkIn(appState.lang)) open.add(GameMode.afterDark);
     final shown = open.contains(appState.mode) ? appState.mode : open.first;
+    // (its words are few: a length can have too few to play)
+    final why = shown == GameMode.afterDark
+        ? afterDarkTooFew(appState.length)
+        : null;
     return KeyedSubtree(
       key: const ValueKey('today-free-play'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (why != null) _tooFew(context, why),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1087,17 +1094,20 @@ class TodayPage extends StatelessWidget {
                       padding: EdgeInsets.zero,
                       minimumSize: const Size(48, 48),
                     ),
-                    onPressed: () {
-                      try {
-                        if (shown != appState.mode) appState.setup(mode: shown);
-                      } catch (e) {
-                        appLog.w(
-                          'today',
-                          'could not set the mode: ${e.runtimeType}',
-                        );
-                      }
-                      _freePlay(context);
-                    },
+                    onPressed: why != null
+                        ? null
+                        : () {
+                            try {
+                              if (shown != appState.mode)
+                                appState.setup(mode: shown);
+                            } catch (e) {
+                              appLog.w(
+                                'today',
+                                'could not set the mode: ${e.runtimeType}',
+                              );
+                            }
+                            _freePlay(context);
+                          },
                     child: const Icon(Icons.play_arrow),
                   ),
                 ),
@@ -1108,6 +1118,33 @@ class TodayPage extends StatelessWidget {
       ),
     );
   }
+
+  /// Why the button under it is off; a tap opens where the length is chosen.
+  Widget _tooFew(BuildContext context, String why) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radiusElement),
+        boxShadow: floatShadow(context),
+      ),
+      child: Material(
+        color: tonesOf(context).s2,
+        borderRadius: BorderRadius.circular(radiusElement),
+        child: InkWell(
+          key: const ValueKey('free-play-too-few'),
+          borderRadius: BorderRadius.circular(radiusElement),
+          onTap: () => Navigator.pushNamed(context, Routes.gameModes),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Text(
+              '${tr.homeLetters(appState.length)} · $why',
+              style: const TextStyle(fontSize: captionSize, height: 1.4),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _bottomBar(BuildContext context, ColorScheme c) {
     return Container(

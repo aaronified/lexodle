@@ -271,7 +271,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final today = dailyDate();
     appState.daily.clear();
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       appState.dailyLogOf('en', m).clear();
     }
     appState.chooseDaily('en', GameMode.lockdown, on: true);

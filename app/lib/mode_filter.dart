@@ -13,7 +13,7 @@ class ModeFilter extends StatelessWidget {
     super.key,
     required this.selected,
     required this.onSelect,
-    this.modes = GameMode.values,
+    this.modes = GameMode.standard,
     this.showAll = true,
     this.compact = false,
   });

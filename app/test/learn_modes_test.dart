@@ -294,7 +294,7 @@ void main() {
   });
 
   test('the learn pages weigh by the chances the game does', () {
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       appState.setup(lang: 'en', length: 5, mode: m, draw: Draw.sigmoid);
       expect(
         appState.learnDraw,

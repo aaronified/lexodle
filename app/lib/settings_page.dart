@@ -1,13 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import 'after_dark_sheet.dart';
 import 'app_log.dart';
 import 'auto_backup.dart';
 import 'backup.dart';
 import 'changelog.dart';
 import 'colour_vision.dart';
 import 'donate.dart';
+import 'google_account.dart';
 import 'haptics.dart';
 import 'l10n/tr.dart';
 import 'log_section.dart';
@@ -512,7 +515,7 @@ class _SettingsPageState extends State<SettingsPage> {
       title: tr.settingsTitle,
       child: FlatGroups(
         child: ListenableBuilder(
-          listenable: appState,
+          listenable: Listenable.merge([appState, afterDark]),
           builder: (context, _) {
             final look = appState.stepOpen('theme');
             return SingleChildScrollView(
@@ -551,6 +554,15 @@ class _SettingsPageState extends State<SettingsPage> {
                           if (on) Sounds.crack();
                         },
                       ),
+                      if (!playStore && GoogleAccount.offered)
+                        _switchRow(
+                          'candle',
+                          tr.darkName,
+                          tr.darkRow,
+                          const ValueKey('after-dark-switch'),
+                          afterDark.open,
+                          (on) => unawaited(switchAfterDark(context, on: on)),
+                        ),
                       // the web cannot schedule them: no row
                       if (appState.stepOpen('reminders') && Reminders.supported)
                         _goRow(

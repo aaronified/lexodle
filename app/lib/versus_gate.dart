@@ -14,6 +14,7 @@ import 'link_gate.dart' show LinkNote;
 import 'main.dart';
 import 'modes.dart';
 import 'multi_game.dart';
+import 'packs.dart' show WordPack, isAfterDark;
 import 'played_page.dart';
 import 'players.dart';
 import 'players_ui.dart';
@@ -64,6 +65,8 @@ class _VersusGateState extends State<VersusGate> {
           asked == Asked.refused ? tr.playersNeedsUpdate : askedText(asked),
         );
       }
+      // (on, for this account, on another device)
+      if (v.adult && !WordPack.afterDark.open) return _fail(tr.darkEveryone);
       if (v.over && !v.done) return _fail(tr.playersVersusOver);
       final puzzle = VersusPuzzle.parse(v.puzzle, v.mode);
       final language = (await WordBank.languages())
@@ -71,6 +74,8 @@ class _VersusGateState extends State<VersusGate> {
           .firstOrNull;
       if (puzzle == null ||
           language == null ||
+          // (a word for adults is in no other versus)
+          (!v.adult && puzzle.answers.any((w) => isAfterDark(w, v!.lang))) ||
           !versusMode(v.mode, live: v.live)) {
         return _fail(tr.playersNeedsUpdate);
       }

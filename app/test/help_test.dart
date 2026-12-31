@@ -26,7 +26,7 @@ void main() {
     ];
 
     test('every mode has rules, typing, spaces, locks and erase', () {
-      for (final m in GameMode.values) {
+      for (final m in GameMode.standard) {
         final h = heads(m);
         for (final part in [
           'the rules',
@@ -43,7 +43,7 @@ void main() {
     });
 
     test('the lines are short and name no other game', () {
-      for (final m in GameMode.values) {
+      for (final m in GameMode.standard) {
         for (final s in modeHelp(m, daily: true)) {
           for (final l in s.lines) {
             expect(l.length, lessThan(60), reason: '$m: $l');
@@ -103,7 +103,7 @@ void main() {
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 900));
       for (final dark in [false, true]) {
-        for (final m in GameMode.values) {
+        for (final m in GameMode.standard) {
           await tester.pumpWidget(
             MaterialApp(
               theme: ThemeData(

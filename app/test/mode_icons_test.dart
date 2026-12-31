@@ -11,7 +11,7 @@ void main() {
     expect(modeIconName(GameMode.relay), 'arrow-big-right-lines');
     expect(modeIconName(GameMode.blind), 'eye-off');
     expect(modeIconName(GameMode.mastermind), 'brain');
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       expect(
         File('assets/icons/${modeIconName(m)}.svg').existsSync(),
         isTrue,

@@ -62,6 +62,7 @@ import 'store.dart';
 import 'tiles/look.dart';
 import 'tiles/reveal.dart';
 import 'tiles/still.dart';
+import 'unkept.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';
@@ -1147,7 +1148,9 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// (see GamePage's): nothing that scores reads it. A link that carried
   /// guesses is someone else's game, and is not written.
   void _listPractice() {
-    if (_practiceListed || widget.replay.isNotEmpty) return;
+    if (_practiceListed || widget.replay.isNotEmpty || widget.bank.adult) {
+      return;
+    }
     _practiceListed = true;
     try {
       appState.recordHistory(
@@ -1273,6 +1276,32 @@ class _MultiGamePageState extends State<MultiGamePage>
       if (_counted) return;
       final d = _daily;
       final extra = _playedExtra();
+      if (widget.bank.adult) {
+        endUnkept(
+          widget.bank,
+          mode: mode,
+          length: length,
+          tries: tries,
+          answers: [for (final b in game.boards) b.answer],
+          won: game.won,
+          guesses: [
+            for (final (i, s) in game.steps.indexed)
+              GuessRow(
+                game: 0,
+                n: i,
+                word: game.guesses[i],
+                skill: s.skill,
+                luck: s.luck,
+                risk: s.risk,
+              ),
+          ],
+          extra: extra,
+          versus: widget.versus,
+          linkKey: _linkKey,
+        );
+        _save();
+        return;
+      }
       if (d != null && !_asFree) {
         players.note(
           dailyGameKey(widget.bank.language.code, mode, d.date),
@@ -2506,6 +2535,7 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// date, a made puzzle by its own link, any other game by its words.
   String? get _shareLink {
     if (!_over || game.steps.isEmpty || widget.theirs != null) return null;
+    if (widget.bank.adult) return null;
     final d = _daily;
     final lang = widget.bank.language.code;
     if (d != null && d.date.isNotEmpty) return dailyLink(lang, mode, d.date);
@@ -2762,7 +2792,9 @@ class _MultiGamePageState extends State<MultiGamePage>
           // the hints bought, each with its board and what it gave
           for (final g in hintLines(_picks))
             HintEndLine(g, prefix: '${_boardName(g.board)} · '),
-          if (widget.theirs == null && appState.stepOpen('achievements'))
+          if (widget.bank.adult)
+            Caption(tr.darkNotKept)
+          else if (widget.theirs == null && appState.stepOpen('achievements'))
             EarnedFold(
               unlocked,
               carried: _earnedPaid == null ? _carried : const [],

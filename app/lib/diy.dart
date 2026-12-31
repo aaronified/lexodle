@@ -144,7 +144,7 @@ class DiyPuzzle {
     final lang = q['l'], t = int.tryParse(q['t'] ?? '');
     if (lang == null || !RegExp(r'^[a-z]{2,3}$').hasMatch(lang)) return null;
     if (t == null || t < 1 || t > 20) return null;
-    final modes = GameMode.values.where(
+    final modes = GameMode.standard.where(
       (m) => m.name == (q['m'] ?? GameMode.classic.name),
     );
     if (modes.isEmpty || !diyApplies(modes.first)) return null;

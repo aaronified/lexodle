@@ -37,6 +37,11 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       HelpSection(tr.helpHeadRules, lines, crop: crop);
   final rules = switch (mode) {
     GameMode.classic => rule([tr.helpFindWord, tr.helpRealWord], 'colours'),
+    GameMode.afterDark => rule([
+      tr.darkHelp,
+      tr.helpRealWord,
+      tr.darkNotKept,
+    ], 'colours'),
     GameMode.quartet => rule([
       tr.helpQuartetWords,
       tr.helpQuartetKeys,

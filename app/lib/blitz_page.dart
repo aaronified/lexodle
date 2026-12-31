@@ -641,6 +641,8 @@ class _BlitzPageState extends State<BlitzPage>
   void _finish(int solved) {
     ScreenAwake.release();
     if (_counted) return;
+    // (nothing is kept of a game with words for adults)
+    if (bank.adult) return saveGame();
     try {
       _saveDaily();
       final run = _tally;
@@ -909,7 +911,7 @@ class _BlitzPageState extends State<BlitzPage>
 
   /// The link of a share: the day of a daily; any other run has no puzzle to
   /// name, so its share opens the app.
-  String? get _shareLink => !_over || _run.guesses.isEmpty
+  String? get _shareLink => !_over || _run.guesses.isEmpty || bank.adult
       ? null
       : _daily
       ? dailyLink(_lang, mode, widget.date)
@@ -934,7 +936,7 @@ class _BlitzPageState extends State<BlitzPage>
   Widget _panel() {
     final kept = _kept;
     final solved = _tally.solved;
-    final medals = appState.stepOpen('achievements');
+    final medals = !bank.adult && appState.stepOpen('achievements');
     final words = _run.all.reversed.toList();
     Widget stat(int n, String what) => Expanded(
       child: Column(
@@ -999,6 +1001,7 @@ class _BlitzPageState extends State<BlitzPage>
             ],
           ),
           const SizedBox(height: 10),
+          if (bank.adult) Caption(tr.darkNotKept),
           if (medals)
             EarnedFold(
               _earned,

@@ -400,7 +400,7 @@ void main() {
       'learn is at 5 letters, the equations at 8, whatever free play is',
       () {
         appState.setup(lang: 'en', length: 7, eqLength: 6);
-        for (final m in GameMode.values) {
+        for (final m in GameMode.standard) {
           appState.setLearnMode(m);
           expect(
             appState.learnLength,
@@ -415,7 +415,7 @@ void main() {
     );
 
     test('the line names the length for every mode', () {
-      for (final m in GameMode.values) {
+      for (final m in GameMode.standard) {
         expect(
           LearnCaptionSlot.textOf(m),
           endsWith(m == GameMode.equations ? ' · 8 tiles' : ' · 5 letters'),
@@ -477,7 +477,7 @@ void main() {
     testWidgets('the line keeps the room of its tallest mode at any width', (
       tester,
     ) async {
-      final modes = GameMode.values.toList();
+      final modes = GameMode.standard.toList();
       var differs = false;
       for (var w = 240.0; w <= 480; w += 8) {
         double? first;

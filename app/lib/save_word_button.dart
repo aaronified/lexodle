@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_log.dart';
 import 'main.dart';
+import 'packs.dart' show isAfterDark;
 import 'sounds.dart';
 import 'store.dart' show topLevels;
 import 'ui.dart';
@@ -121,6 +122,9 @@ class _SaveWordButtonState extends State<SaveWordButton> {
 
   @override
   Widget build(BuildContext context) {
+    if (isAfterDark(widget.word, widget.language.code)) {
+      return const SizedBox.shrink();
+    }
     if (widget.compact) {
       final saved = appState.isWordSaved(widget.language.code, widget.word);
       return Semantics(

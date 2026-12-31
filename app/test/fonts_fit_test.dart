@@ -130,7 +130,7 @@ void main() {
         }
       });
 
-      for (final mode in GameMode.values) {
+      for (final mode in GameMode.standard) {
         testWidgets('a ${mode.name} game, $tag', (tester) async {
           final bank = await setup(tester, font, size);
           appState.setup(lang: 'en', length: 5, tries: 6, mode: mode);

@@ -140,7 +140,7 @@ void main() {
 
     testWidgets('the guides fit in $code', (tester) async {
       await ready(code);
-      for (final mode in GameMode.values) {
+      for (final mode in GameMode.standard) {
         await open(tester, ModeGuidePage(mode: mode));
         await scroll(tester, times: 3);
       }

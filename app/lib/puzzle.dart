@@ -89,7 +89,7 @@ class Puzzle {
   static Puzzle? parse(Uri uri) {
     final q = uri.queryParameters;
     final lang = q['l'];
-    final mode = GameMode.values.where((m) => m.name == q['m']);
+    final mode = GameMode.standard.where((m) => m.name == q['m']);
     if (lang == null || !RegExp(r'^[a-z]{2,3}$').hasMatch(lang)) return null;
     if (mode.isEmpty) return null;
     final m = mode.first;

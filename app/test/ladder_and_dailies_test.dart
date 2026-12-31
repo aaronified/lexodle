@@ -50,7 +50,7 @@ void main() {
       ];
       expect(opened.toSet().length, opened.length);
       expect(opened, isNot(contains(GameMode.classic)));
-      expect(opened.length, GameMode.values.length - 1);
+      expect(opened.length, GameMode.standard.length - 1);
     });
 
     test('classic is open from the first game, the others as scheduled', () {

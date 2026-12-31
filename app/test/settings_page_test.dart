@@ -116,7 +116,7 @@ void main() {
     await show(tester, newUi: true);
     await open(tester, 'settings-row-squish');
     // (the rows of liar and blitz stay whole)
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       expect(
         key('squish-switch-${m.name}'),
         m.scored ? findsOneWidget : findsNothing,

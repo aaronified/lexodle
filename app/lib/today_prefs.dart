@@ -34,7 +34,7 @@ List<GameMode> orderModes(Iterable<GameMode> modes, List<GameMode> mine) {
   return [
     for (final m in mine)
       if (set.remove(m)) m,
-    for (final m in GameMode.values)
+    for (final m in GameMode.standard)
       if (set.contains(m)) m,
   ];
 }

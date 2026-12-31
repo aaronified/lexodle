@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- after dark: a mode with lewd slang in english, for players of 18 or over
+  Off until you switch it on in the settings. It needs sign-in, and Google has to confirm that you
+  are 18 or over; Lexodle keeps only that yes or no. It is in free play and versus, with no daily,
+  and its games are not kept in your history, statistics or achievements. Four letters have too few
+  answers, so play is greyed there. A versus of it is only for players who all switched it on. It
+  is not in the Google Play version.
 - in blitz, each word starts with the last letter of the one before
   The last word also opens the board as its first row, coloured as a guess would be, and you
   have five guesses after it (six at the first word of a run). It adds no time and is no guess

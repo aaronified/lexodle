@@ -4,6 +4,7 @@
 // Each address is `({ account, body, env, refuse }) => answer`, for a player who
 // is signed in. `body` is the JSON sent, or the query of a GET.
 
+import { isAdult } from './adult.js';
 import { STYLE } from './stats.js';
 
 const DAY = 86_400_000;
@@ -448,12 +449,18 @@ async function byId(id, env, refuse) {
 
 // ---- versus
 
+// The mode with the words for adults. A versus of another mode with those words
+// says so (`adult`).
+const AFTER_DARK = 'afterDark';
+
 /**
  * Starts a versus with the players whose IDs are in `with`; others join by link.
- * A live one is for two.
+ * A live one is for two. One with the words for adults is for players who
+ * switched them on (`adult.js`): all of them, or nobody. Who is missing is not
+ * said.
  */
 async function startVersus({ account, body, env, refuse }) {
-  const { lang, mode, live = false } = body;
+  const { lang, mode, live = false, adult = mode === AFTER_DARK } = body;
   const ids = body.with ?? [];
   const good =
     isLang(lang) &&
@@ -463,6 +470,8 @@ async function startVersus({ account, body, env, refuse }) {
     body.puzzle.length <= SHARED.puzzle &&
     Array.isArray(ids) &&
     typeof live === 'boolean' &&
+    typeof adult === 'boolean' &&
+    (adult || mode !== AFTER_DARK) &&
     ids.length < (live ? 2 : SHARED.versusPlayers) &&
     ids.every((id) => typeof id === 'string') &&
     new Set(ids).size === ids.length;
@@ -471,7 +480,7 @@ async function startVersus({ account, body, env, refuse }) {
   await player(account, env);
   const [others, open] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT p.account FROM players p
+      `SELECT p.account, a.adult FROM players p JOIN accounts a ON a.id = p.account
        WHERE p.id IN (SELECT value FROM json_each(?2)) AND p.account <> ?1 AND NOT EXISTS (
          SELECT 1 FROM friends f WHERE f.state = 'blocked'
            AND ((f.account = ?1 AND f.other = p.account) OR (f.account = p.account AND f.other = ?1)))`,
@@ -482,18 +491,22 @@ async function startVersus({ account, body, env, refuse }) {
     ).bind(account, now),
   ]);
   if (others.results.length !== ids.length) refuse(404, 'no_player');
+  if (adult && !((await isAdult(account, env)) && others.results.every((p) => p.adult === 1))) {
+    refuse(403, 'adults_only');
+  }
   if (open.results[0].n >= SHARED.versusOpen) refuse(409, 'too_many');
   const id = code(12);
   const everyone = [account, ...others.results.map((p) => p.account)];
   await env.DB.batch([
     env.DB.prepare(
-      'INSERT INTO matches (id, lang, mode, puzzle, live, ends) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO matches (id, lang, mode, puzzle, live, adult, ends) VALUES (?, ?, ?, ?, ?, ?, ?)',
     ).bind(
       id,
       lang,
       mode,
       body.puzzle,
       +live,
+      +adult,
       now + (live ? SHARED.liveWaits * MINUTE : SHARED.versusDays * DAY),
     ),
     env.DB.prepare(
@@ -511,16 +524,18 @@ async function joinVersus({ account, body, env, refuse }) {
     env.DB.prepare(
       `INSERT INTO match_players (match, account, joined)
        SELECT id, ?2, ?3 FROM matches WHERE id = ?1 AND ends > ?3
+         AND (NOT adult OR (SELECT adult FROM accounts WHERE id = ?2))
          AND (SELECT count(*) FROM match_players WHERE match = ?1) < iif(live, 2, ?4)
        ON CONFLICT DO NOTHING`,
     ).bind(id, account, now, SHARED.versusPlayers),
     env.DB.prepare(
-      `SELECT ends, EXISTS (SELECT 1 FROM match_players WHERE match = ?1 AND account = ?2) AS inside
+      `SELECT ends, adult AND NOT (SELECT adult FROM accounts WHERE id = ?2) AS closed, EXISTS (SELECT 1 FROM match_players WHERE match = ?1 AND account = ?2) AS inside
        FROM matches WHERE id = ?1`,
     ).bind(id, account),
   ]);
   const match = results[0];
   if (!match) refuse(404, 'no_versus');
+  if (match.closed) refuse(403, 'adults_only');
   if (!match.inside) refuse(409, match.ends > now ? 'full' : 'over');
   return versusOf(account, id, env, refuse);
 }
@@ -562,23 +577,27 @@ async function getVersus({ account, body, env, refuse }) {
 export async function versusOf(account, id, env, refuse) {
   const [versus] = await versusList(account, id, env);
   if (!versus) refuse(404, 'no_versus');
+  if (versus.adult && !(await isAdult(account, env))) refuse(403, 'adults_only');
   return versus;
 }
 
 /**
  * The scores of the others are kept back until the player has finished or it is
- * over, the puzzle from who has not joined, and the guesses from the list.
+ * over, the puzzle from who has not joined, and the guesses from the list. One
+ * with the words for adults is not in the list of who has them off.
  */
 async function versusList(account, id, env) {
   const now = Date.now();
   const { results } = await env.DB.prepare(
-    `SELECT m.id AS match, m.lang, m.mode, m.puzzle, m.live, m.starts, m.ends, mp.account, mp.done, mp.score,
+    `SELECT m.id AS match, m.lang, m.mode, m.puzzle, m.live, m.adult, m.starts, m.ends, mp.account, mp.done, mp.score,
        mp.skill, mp.luck, mp.risk, mp.game, ${FACE}
      FROM matches m JOIN match_players mp ON mp.match = m.id ${faceOf('mp.account')}
      WHERE ${
        id === null
          ? `m.id IN (SELECT i.match FROM match_players i JOIN matches n ON n.id = i.match
-              WHERE i.account = ?1 ORDER BY n.ends DESC LIMIT ?2)`
+              WHERE i.account = ?1
+                AND (NOT n.adult OR (SELECT adult FROM accounts WHERE id = ?1))
+              ORDER BY n.ends DESC LIMIT ?2)`
          : 'm.id = ?2'
      } AND NOT (m.live AND m.starts IS NULL AND m.ends <= ?3) -- (they never both came)
      ORDER BY m.ends DESC, m.id, mp.account <> ?1, mp.joined`,
@@ -600,6 +619,7 @@ async function versusList(account, id, env) {
       lang,
       mode,
       ...(live && { live, starts }),
+      ...(rows[0].adult === 1 && { adult: true }),
       ends,
       over,
       ...(me && { puzzle }),
@@ -619,7 +639,7 @@ async function versusList(account, id, env) {
 
 /** Which daily: its language, mode and day. */
 function daily({ lang, mode, day }, refuse) {
-  if (!isLang(lang) || !isMode(mode)) refuse(400, 'bad_daily');
+  if (!isLang(lang) || !isMode(mode) || mode === AFTER_DARK) refuse(400, 'bad_daily');
   if (!isDay(day)) refuse(400, 'bad_day');
   return { lang, mode, day };
 }

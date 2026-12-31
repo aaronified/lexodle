@@ -17,7 +17,7 @@ void main() {
     WidgetTester tester, {
     GameMode? selected,
     bool showAll = true,
-    List<GameMode> modes = GameMode.values,
+    List<GameMode> modes = GameMode.standard,
     ValueChanged<GameMode?>? onSelect,
   }) async {
     await tester.binding.setSurfaceSize(const Size(320, 600));
@@ -50,7 +50,7 @@ void main() {
     tester,
   ) async {
     await show(tester);
-    final labels = ['all modes', for (final m in GameMode.values) m.label];
+    final labels = ['all modes', for (final m in GameMode.standard) m.label];
     expect(choiceCount('mode-slider'), labels.length);
     for (var i = 0; i < labels.length; i++) {
       expect(choiceShows('mode-slider', labels[i]), isTrue, reason: labels[i]);
@@ -113,12 +113,12 @@ void main() {
     expect(arrow(tester, 'prev').onPressed, isNotNull);
     await tester.tap(find.byKey(const ValueKey('mode-slider-prev')));
     await tester.pumpAndSettle();
-    await show(tester, selected: GameMode.values.last, onSelect: calls.add);
-    expect(choiceShows('mode-slider', GameMode.values.last.label), isTrue);
+    await show(tester, selected: GameMode.standard.last, onSelect: calls.add);
+    expect(choiceShows('mode-slider', GameMode.standard.last.label), isTrue);
     expect(arrow(tester, 'next').onPressed, isNotNull);
     await tester.tap(find.byKey(const ValueKey('mode-slider-next')));
     await tester.pumpAndSettle();
-    expect(calls, [GameMode.values.last, null]);
+    expect(calls, [GameMode.standard.last, null]);
   });
 
   testWidgets('a swipe to the left moves to the next one', (tester) async {

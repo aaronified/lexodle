@@ -922,7 +922,7 @@ void main() {
         );
 
     final dailyModes = [
-      for (final m in GameMode.values)
+      for (final m in GameMode.standard)
         if (m.hasDaily) m,
     ];
 

@@ -59,7 +59,7 @@ void main() {
       final learn = achievements.where((a) => a.learn).toList();
       // twelve for each mode learn has word pages for, counted on its own, and three for every mode
       // together (the lengths learnt went when learn was fixed at one, #261)
-      final modes = GameMode.values.where((m) => !m.added);
+      final modes = GameMode.standard.where((m) => !m.added);
       expect(learn, hasLength(12 * modes.length + 3));
       for (final a in learn) {
         expect(a.global, isTrue, reason: a.id);

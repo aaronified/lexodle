@@ -544,7 +544,7 @@ class Reminders {
   /// A tap on a notification: [payload] is the mode it names.
   static void opened(String? payload) {
     try {
-      final m = GameMode.values.where((m) => m.name == payload).firstOrNull;
+      final m = GameMode.standard.where((m) => m.name == payload).firstOrNull;
       if (m == null) return;
       onOpen(m);
       openDaily?.call(m);

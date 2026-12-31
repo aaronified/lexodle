@@ -61,7 +61,7 @@ class SolverGate {
   /// Whether the daily kept under `d|language|date|mode` has a result.
   static bool _dailyOver(List<String> k) {
     if (k.length < 4) return false;
-    final mode = GameMode.values.where((m) => m.name == k[3]).firstOrNull;
+    final mode = GameMode.standard.where((m) => m.name == k[3]).firstOrNull;
     if (mode == null) return false;
     return appState.dailyFor(k[1], k[2], mode)?.over ?? false;
   }

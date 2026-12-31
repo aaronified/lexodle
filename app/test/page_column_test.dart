@@ -138,7 +138,7 @@ void main() {
     });
   }
 
-  for (final mode in GameMode.values) {
+  for (final mode in GameMode.standard) {
     testWidgets('a game of ${mode.name} is in the column', (tester) async {
       appState.setup(mode: mode);
       await open(tester, desktop, Routes.play);

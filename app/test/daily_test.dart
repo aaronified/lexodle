@@ -1025,7 +1025,7 @@ void main() {
     ) async {
       await appState.load();
       dailyClock = () => DateTime(2026, 10, 24, 9);
-      for (final m in GameMode.values) {
+      for (final m in GameMode.standard) {
         appState.setup(lang: 'en', mode: m);
         await show(tester);
         expect(

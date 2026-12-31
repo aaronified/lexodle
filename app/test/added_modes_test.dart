@@ -236,7 +236,7 @@ void main() {
         Puzzle.parse(Uri.parse(link.substring(link.indexOf('#') + 1)))!;
 
     test('each daily has one, and a duo or liar game of free play too', () {
-      for (final mode in GameMode.values.where((m) => m.added)) {
+      for (final mode in GameMode.standard.where((m) => m.added)) {
         final p = read(dailyLink('en', mode, '2027-01-10'));
         expect((p.mode, p.date), (mode, '2027-01-10'));
       }

@@ -4,6 +4,7 @@ import 'after_dark_words.dart';
 import 'daily.dart' show dailyDate;
 import 'geography.dart';
 import 'l10n/tr.dart';
+import 'modes.dart';
 import 'tiles/supporter.dart' show playStore;
 import 'words.dart';
 
@@ -99,13 +100,56 @@ class WordPack {
     'anatomy' => tr.packAnatomy,
     'math' => tr.packMath,
     'minerals' => tr.packMinerals,
-    'after_dark' => 'after dark',
+    'after_dark' => playStore ? '' : tr.darkName,
     _ => tr.packNormal,
   };
 
   @override
   String toString() => 'pack $id';
 }
+
+/// Whether after dark can be played in the language [lang], by this player.
+bool afterDarkIn(String lang) =>
+    WordPack.afterDark.speaks(lang) && WordPack.afterDark.open;
+
+/// The modes a free game or a versus can be of in the language [lang]: those of
+/// the swipe, and after dark for who switched it on.
+List<GameMode> playableModes(String lang) => [
+  ...GameMode.loopFor(lang),
+  if (afterDarkIn(lang)) GameMode.afterDark,
+];
+
+/// The words of after dark with how common each is. (A constant condition, so
+/// that they are not in the build for Play.)
+final Map<String, int> _afterDark = () {
+  const text = playStore ? '' : afterDarkWords;
+  return {
+    for (final one in text.split(' '))
+      if (one.split(':') case [final w, final n]) w: int.parse(n),
+  };
+}();
+
+/// Whether [word] of [lang] is one of after dark: such a word is not saved.
+bool isAfterDark(String word, String lang) =>
+    WordPack.afterDark.speaks(lang) && _afterDark.containsKey(word);
+
+/// How many answers after dark has at each length.
+final Map<int, int> afterDarkCounts = () {
+  final out = <int, int>{};
+  for (final w in _afterDark.keys) {
+    out.update(w.length, (n) => n + 1, ifAbsent: () => 1);
+  }
+  return out;
+}();
+
+/// Why after dark cannot be played at [length], or null when it can.
+String? afterDarkTooFew(int length) => enoughTargets(afterDarkCounts[length])
+    ? null
+    : tooFewAnswers(afterDarkCounts[length]);
+
+/// The words after dark is played with: any real word is a guess.
+Future<WordBank> afterDarkBank(Language lang) =>
+    packBank(lang, targets: {WordPack.afterDark});
 
 /// A pack was asked for that this player may not play, or the language does not
 /// have.
@@ -217,12 +261,7 @@ Future<({Map<String, int> words, Map<String, int> answers})> _wordsOf(
     };
     return (words: words, answers: words);
   }
-  // (a constant condition, so that the words are not in the build for Play)
-  const text = playStore ? '' : afterDarkWords;
-  final weights = {
-    for (final one in text.split(' '))
-      if (one.split(':') case [final w, final n]) w: int.parse(n),
-  };
+  final weights = _afterDark;
   final sums = <int, int>{};
   weights.forEach(
     (w, n) => sums.update(w.length, (s) => s + n, ifAbsent: () => n),

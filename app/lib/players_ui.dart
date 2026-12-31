@@ -15,6 +15,7 @@ import 'main.dart';
 import 'mode_filter.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart';
+import 'packs.dart' show afterDarkBank, playableModes;
 import 'page_sheet.dart';
 import 'players.dart';
 import 'profile_sheet.dart';
@@ -85,6 +86,7 @@ String askedText(Asked a) => switch (a) {
   Asked.gone => tr.playersGone,
   Asked.over => tr.playersVersusOver,
   Asked.full => tr.playersFull,
+  Asked.adultsOnly => tr.darkEveryone,
   _ => tr.playersCannot,
 };
 
@@ -121,12 +123,12 @@ Future<void> _shareLink(BuildContext context, String text) async {
 }
 
 /// Asks for a sign-in, when there is none: whether there is one now.
-Future<bool> askSignIn(BuildContext context) async {
+Future<bool> askSignIn(BuildContext context, {String? title}) async {
   if (players.signedIn) return true;
   await showSettingsPopup(
     context,
     (_) => SettingsPopup(
-      title: tr.playersSignInTitle,
+      title: title ?? tr.playersSignInTitle,
       child: const FlatCard(children: [_CloseSignedIn(child: AccountLine())]),
     ),
   );
@@ -1504,7 +1506,7 @@ class _NewVersusState extends State<_NewVersus> {
                 showAll: false,
                 selected: _mode,
                 modes: [
-                  for (final m in GameMode.loopFor(_lang))
+                  for (final m in playableModes(_lang))
                     if (versusMode(m, live: _live)) m,
                 ],
                 onSelect: (m) => setState(() => _mode = m!),
@@ -1572,6 +1574,8 @@ Future<WordBank> versusBank(Language language, GameMode mode) =>
     ? Geography.load(language)
     : mode == GameMode.equations
     ? Equations.load(language)
+    : mode == GameMode.afterDark
+    ? afterDarkBank(language)
     : WordBank.load(language);
 
 /// Sends the link to [v] by the phone's share menu.

@@ -151,7 +151,7 @@ Map<String, Object> _progressOf(AppState state) => {
           'changes': state.styleChangesOf(l),
           // the other modes with playstyles have one of their own
           'modes': {
-            for (final m in GameMode.values.where(
+            for (final m in GameMode.standard.where(
               (m) => m != GameMode.classic && hasPlaystyle(m),
             ))
               m.name: {
@@ -165,7 +165,7 @@ Map<String, Object> _progressOf(AppState state) => {
           'log': state.dailyLogOf(l),
           'best': state.dailyBestOf(l),
           // the daily quartet and relay race have a log and a streak of their own
-          for (final m in GameMode.values.where((m) => m != GameMode.classic))
+          for (final m in GameMode.standard.where((m) => m != GameMode.classic))
             m.name: {
               'log': state.dailyLogOf(l, m),
               'best': state.dailyBestOf(l, m),
@@ -362,7 +362,7 @@ Map<String, Object> _settings(Object? raw) {
   final draws = raw['draws'];
   if (draws != null) {
     if (draws is! Map) _bad('draws');
-    final known = {for (final m in GameMode.values) m.name};
+    final known = {for (final m in GameMode.standard) m.name};
     for (final e in draws.entries) {
       final v = e.value;
       if (!known.contains(e.key) ||
@@ -433,7 +433,7 @@ Map<String, Object> _settings(Object? raw) {
   }
   final squishModes = raw['squishModes'];
   if (squishModes != null) {
-    final known = {for (final m in GameMode.values) m.name};
+    final known = {for (final m in GameMode.standard) m.name};
     if (squishModes is! List ||
         squishModes.any((n) => n is! String || !known.contains(n))) {
       _bad('squishModes');
@@ -461,7 +461,7 @@ Map<String, Object> _settings(Object? raw) {
   // the modes whose lesson was finished: a list of mode names
   final taught = raw['modesTaught'];
   if (taught != null) {
-    final known = {for (final m in GameMode.values) m.name};
+    final known = {for (final m in GameMode.standard) m.name};
     if (taught is! List ||
         taught.any((n) => n is! String || !known.contains(n))) {
       _bad('modesTaught');
@@ -574,7 +574,7 @@ Map<String, ({String? style, Set<String> held, int changes})> _playstyleModes(
   final modes = raw['modes'];
   if (modes is! Map) _bad('playstyle modes');
   final out = <String, ({String? style, Set<String> held, int changes})>{};
-  for (final m in GameMode.values) {
+  for (final m in GameMode.standard) {
     if (m == GameMode.classic || !hasPlaystyle(m) || modes[m.name] == null) {
       continue;
     }
@@ -674,7 +674,7 @@ Lex? _lex(Object? raw) {
 Map<String, (Map<String, int>, int)> _dailyModes(Object? raw) {
   if (raw is! Map) return const {};
   return {
-    for (final m in GameMode.values.where((m) => m != GameMode.classic))
+    for (final m in GameMode.standard.where((m) => m != GameMode.classic))
       if (raw[m.name] != null) m.name: _daily(raw[m.name])!,
   };
 }

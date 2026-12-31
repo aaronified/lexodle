@@ -1,0 +1,17 @@
+{
+  "darkName": "after dark",
+  "darkSub": "müstehcen argo · ingilizce",
+  "darkRow": "müstehcen argo, ingilizce. 18 yaş ve üstü",
+  "darkAsk": "yanıtlar ingilizce müstehcen argo. 18 yaş ve üstü için, bu yüzden google’ın yaşını doğrulaması gerekir. önce senden izin ister.",
+  "darkHint": "lexodle yalnızca 18 yaşında ya da daha büyük olduğunu saklar, yaşını saklamaz. oyunlar serbest oyunda ve kapışmada bulunur; geçmişine, istatistiklerine ve başarılarına girmez.",
+  "darkCheck": "google ile doğrula",
+  "darkSignIn": "yaşını doğrulamak için oturum aç",
+  "darkOn": "after dark açık. serbest oyunda ve kapışmada bulabilirsin.",
+  "darkNotAdult": "google 18 yaşında ya da daha büyük olduğunu doğrulayamadı, bu yüzden kapalı kalıyor.",
+  "darkNotShared": "google’a yaş grubunu bildirme izni verilmedi, bu yüzden kapalı kalıyor.",
+  "darkOtherAccount": "bu, burada oturum açtığından farklı bir google hesabıydı.",
+  "darkFailed": "doğrulanamadı. daha sonra yeniden dene.",
+  "darkEveryone": "after dark kapışmasında herkesin bunu ayarlardan açmış olması gerekir.",
+  "darkNotKept": "geçmişine ve istatistiklerine girmez",
+  "darkHelp": "yanıt ingilizce müstehcen bir argo sözcük."
+}

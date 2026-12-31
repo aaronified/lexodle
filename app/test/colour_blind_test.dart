@@ -212,7 +212,7 @@ void main() {
 
   test('the help and the tips name what a colour means, not the colour', () {
     final colour = RegExp(r'\b(greens?|yellows?)\b');
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       expect(m.sub, isNot(contains(colour)));
       for (final s in [...modeHelp(m, daily: true), ...modeGuide(m)]) {
         for (final line in [s.heading, ...s.lines]) {

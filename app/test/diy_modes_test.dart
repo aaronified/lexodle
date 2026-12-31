@@ -28,7 +28,7 @@ void main() {
 
   group('the link', () {
     test('every mode with an answer round trips; the mastermind has none', () {
-      for (final m in GameMode.values) {
+      for (final m in GameMode.standard) {
         expect(
           diyApplies(m),
           m != GameMode.mastermind && !m.added,
@@ -994,7 +994,7 @@ void main() {
       await Equations.load(en);
       await Geography.load(en);
     });
-    for (final m in GameMode.values) {
+    for (final m in GameMode.standard) {
       appState.setup(lang: 'en', mode: m);
       await tester.pumpWidget(const MaterialApp(home: GameModesDialog()));
       await tester.pumpAndSettle();

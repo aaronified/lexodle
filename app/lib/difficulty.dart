@@ -51,7 +51,12 @@ class DifficultyMatrix extends StatelessWidget {
     this.lengthUnit = 'letters',
     this.compact = false,
     this.cellHeight,
+    this.tooFew,
   });
+
+  /// Why a length cannot be played (it has too few words), or null when it can.
+  /// Its row is dim, and can still be chosen to read why.
+  final String? Function(int length)? tooFew;
 
   /// The height of a cell, when not the usual (46, or 26 when [compact]): the
   /// game modes sheet takes 22, so it fits one screen in every mode (#379).
@@ -129,7 +134,10 @@ class DifficultyMatrix extends StatelessWidget {
             'place names' => tr.homeCountPlaces(count, _thousands(count)),
             _ => tr.homeCountWords(count, _thousands(count)),
           };
-    final summary = compact
+    final why = tooFew?.call(length);
+    final summary = why != null
+        ? '${sized(length)} · $why'
+        : compact
         ? [
             sized(length),
             if (extra.isNotEmpty) extra.replaceAll(RegExp(r',\s*$'), ''),
@@ -231,10 +239,16 @@ class DifficultyMatrix extends StatelessWidget {
               for (var col = 0; col < cols; col++)
                 Expanded(
                   child: _Cell(
-                    color: colorAt(r, col),
+                    color: tooFew?.call(rows[r]) == null
+                        ? colorAt(r, col)
+                        : colorAt(r, col).withValues(alpha: .25),
                     height: cellHeight ?? (compact ? 26 : 46),
                     selected: r == selRow && col == selCol,
-                    label: '${counted(levels[col].$2)}, ${sized(rows[r])}',
+                    label: [
+                      counted(levels[col].$2),
+                      sized(rows[r]),
+                      ?tooFew?.call(rows[r]),
+                    ].join(', '),
                     onTap: () => onChanged(levels[col].$2, rows[r]),
                   ),
                 ),
