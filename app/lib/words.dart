@@ -116,7 +116,8 @@ class WordBank {
 
   /// A bank of other words than a language's list (the places of the themed
   /// wordle): [words] by length, most famous first, with their [weights]. Its
-  /// sigmoid curve is its own: [curveOrigin] and [curveWidth].
+  /// sigmoid curve is its own: [curveOrigin] and [curveWidth]. [drawn] is the
+  /// bank before some of its words were taken out (see [had]).
   WordBank.custom(
     Language language,
     Map<int, List<String>> words,
@@ -125,6 +126,7 @@ class WordBank {
     required double curveWidth,
     bool anyChar = false,
     Set<String> wellKnown = const {},
+    WordBank? drawn,
   }) : this._(
          language,
          words,
@@ -134,6 +136,7 @@ class WordBank {
          curveWidth: curveWidth,
          anyChar: anyChar,
          wellKnown: wellKnown,
+         drawn: drawn,
        );
 
   /// The words of a custom bank that more people know (the "well known" tier
@@ -287,8 +290,8 @@ class WordBank {
     ];
   }
 
-  /// The chance of each word under [draw], as the scores weigh the words still possible; null
-  /// when every word is as likely as the next.
+  /// The chance of each word under [draw], as the scores weigh the words still
+  /// possible; null when every word is as likely as the next.
   Map<String, int>? law(int length, Draw draw) => switch (draw) {
     Draw.equal => null,
     Draw.frequency => weightMap(length),

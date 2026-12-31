@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_log.dart';
 import '../daily.dart' show mastermindDailyTries;
+import '../equations.dart' show equationsAllowTimesZero;
 import '../l10n/tr.dart';
 import '../main.dart' show appState;
 import '../mode_wheel.dart';
@@ -33,7 +34,10 @@ String _rule(GameMode m) => switch (m) {
   GameMode.lockdown => tr.firstrunRuleLockdown,
   GameMode.themed => tr.firstrunRuleThemed,
   GameMode.blind => tr.firstrunRuleBlind,
-  GameMode.equations => tr.firstrunRuleEquations,
+  GameMode.equations =>
+    equationsAllowTimesZero()
+        ? tr.firstrunRuleEquations
+        : '${tr.firstrunRuleEquations} ${tr.helpEquationUseZero}',
   GameMode.mastermind => tr.firstrunRuleMastermind(mastermindDailyTries),
   GameMode.duo => tr.duoRule,
   GameMode.liar => tr.liarRule,

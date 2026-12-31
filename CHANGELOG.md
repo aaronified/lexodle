@@ -13,6 +13,14 @@ it to the version.
   can still guess them. 5,023 words over the languages, picked by hand. A word that is an
   ordinary word too stays (rose, lily, turkey). A daily changes only on a day that would have
   had a name, and geography keeps its places.
+- no more equations that multiply or divide by 0
+  0×8270=0 is true whatever the other digits are, so there was nothing to work out. From
+  1 January 2027 (India) no equation has a 0 next to × or ÷, not as the answer, not as a
+  guess, and not inside a longer sum (5+0×83=5). A 0 may still be added, taken away or be
+  the result (0+3×4=12, 8−2×4=0). That leaves 206 equations of 6 tiles, 7,595 of 7 and
+  18,566 of 8 (476, 11,857 and 67,346 before). The game says so when you type one, and the
+  rule is in the mode's introduction and in how to play. Earlier dailies, games and links
+  keep their equations.
 - once your versus is over, look through everyone's boards
   The end of a versus lists all who played, best first, each with their boards in small: the
   first four and you, and the rest on a tap. Tap one, swipe or use the arrows, and their

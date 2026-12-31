@@ -30,6 +30,7 @@
   "helpEquationOrder": "× und ÷ vor + und −.",
   "helpEquationZero": "keine führende 0. keine einzelne 0.",
   "helpEquationLeading": "keine führende 0.",
+  "helpEquationUseZero": "eine 0 darf bei +, − oder = stehen, nie bei × oder ÷. 0+3×4=12 geht.",
   "helpMasterNoWord": "kein wort ist festgelegt.",
   "helpMasterReply": "jede antwort passt zu einem noch möglichen wort.",
   "helpMasterLeft": "errate das übrige.",

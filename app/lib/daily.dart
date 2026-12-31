@@ -58,6 +58,11 @@ const dailyKnownTimes = 4;
 /// their dailies, reviews and replays do not change.
 const dailyEquationZeroFrom = '2026-12-29';
 
+/// From this date (the IST day after it shipped) no equation multiplies or
+/// divides with a 0 (`0*8270=0`, `5+0*83=5`): the numbers beside it could be
+/// anything. Earlier dates keep the pool with them.
+const dailyEquationNoTimesZeroFrom = '2027-01-01';
+
 /// [bank] as the daily of [mode] on [date] weighs its words.
 WordBank dailyBankOf(WordBank bank, GameMode? mode, String date) =>
     mode == GameMode.themed &&

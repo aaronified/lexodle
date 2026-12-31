@@ -208,6 +208,9 @@ mastermind, blitz and (English only) geography, and round again.
 true equation with one `=`, a sum on the left and one whole number on the right, read with the usual
 order of operations (no leading zeros, so `05` is not a number, and no sign in front of a number; 0 itself is a number
 like any other, on either side, from 29 December 2026 (IST): before that day a lone 0 was not allowed).
+From 1 January 2027 (IST) a 0 is never multiplied or divided, since the numbers beside it could then be
+anything (`0×8270=0`, `5+0×83=5`): such an equation is neither an answer nor a guess. A 0 can still be added,
+taken away or the result (`0+3×4=12`, `8−2×4=0`).
 The colours work as in classic. It has 6, 7 or 8 tiles and its own tries grid (easy 7, normal 5, hard 4, brutal 3; a fresh install plays 6 until you pick), fewer than a word because a guess can test many numbers at once,
 and no helper. An equation has no language, so its title shows no flag. A guess that is the answer with only what is commutative moved (`92×6=552` for `6×92=552`, `3+4×5` for `4×5+3`) wins too, when every clue so far allows it, so a try is not lost to the other order. Its guesses are scored for skill and luck and reviewed after the game, as words are (the first, slowest score is worked out on another thread when the game starts and kept for the next game). It has a **daily**: 8 tiles, 5 tries, the same equation in every
 language.

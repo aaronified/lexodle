@@ -142,6 +142,7 @@
   "reviewEqDivZero": "nulou se nedělí",
   "reviewEqEqual": "obě strany se musí rovnat",
   "reviewEqLoneZero": "samotná 0 není povolená",
+  "reviewEqTimesZero": "žádné × ani ÷ s nulou",
   "reviewSolverGate": "tento pokus má rozehraná hra. nejdřív ji dohraj.",
   "reviewSolver": "řešič",
   "reviewSolverMode": "řešič · {mode}",

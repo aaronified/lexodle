@@ -209,18 +209,19 @@ hand: `flutter test tool/precompute_test.dart --timeout none` in `app` (the envi
 
 ### The opening that ships with the app
 
-One opening is too slow to score on a device (about two minutes on four cores): the 8-tile
-equations from 29 December 2026, 67,346 guesses against each other. It is bundled as
+The openings of the 8-tile equations are slow to score on a device, so two are bundled as
 `app/assets/openings/<key>.bin` and read on the phone and the web without a download
-(`app/lib/bundled_opening.dart`). The name is the content key, so after a change to the list, the
-file is not found and the opening is scored; `test/bundled_opening_test.dart` then fails. It also
-fails after a change of `_openingMagic`. To make the file again (about three minutes), in `app`:
+(`app/lib/bundled_opening.dart`): the list from 1 January 2027, 18,566 guesses against each other, and
+the one of 29 to 31 December 2026, 67,346 (about two minutes on four cores), which games of those days
+are still reviewed by. The name is the content key, so after a change to a list, its file is not found
+and the opening is scored; `test/bundled_opening_test.dart` then fails. It also fails after a change of
+`_openingMagic`. To make the file of the list as it is now again, in `app`:
 
 ```sh
 PRECOMPUTE_LANGS=equations PRECOMPUTE_LENGTHS=8 flutter test tool/precompute_test.dart --timeout none
-rm assets/openings/*.bin
-cp build/precomputed/openings/67346_*.bin assets/openings/
+rm assets/openings/18566_*.bin
+cp build/precomputed/openings/18566_*.bin assets/openings/
 ```
 
-Change the `67346` to the list's new size. Before 29 December (IST) the run also writes the old
-list's file, which is not bundled.
+Change the `18566` to the list's new size. Until 1 January 2027 (IST) the run writes the older list's
+file too.

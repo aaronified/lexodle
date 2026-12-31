@@ -142,6 +142,7 @@
   "reviewEqDivZero": "tak boleh bagi 0",
   "reviewEqEqual": "kedua sisi harus sama",
   "reviewEqLoneZero": "0 tunggal tak boleh",
+  "reviewEqTimesZero": "tanpa × atau ÷ dengan 0",
   "reviewSolverGate": "game yang sedang berjalan punya tebakan ini. selesaikan dulu.",
   "reviewSolver": "pemecah",
   "reviewSolverMode": "pemecah · {mode}",

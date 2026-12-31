@@ -161,7 +161,13 @@ class DiyPuzzle {
     switch (mode) {
       case GameMode.equations:
         if (!diyEquationLengths.contains(n)) return null;
-        if (words.any((w) => equationProblem(w) != null)) return null;
+        // (by the widest rules there have been: a link made on an earlier day
+        // still opens)
+        if (words.any(
+          (w) => equationProblem(w, date: dailyEquationZeroFrom) != null,
+        )) {
+          return null;
+        }
       case GameMode.themed:
         if (n < 3 || n > 40) return null;
       default:
@@ -1021,7 +1027,7 @@ class _DiyGateState extends State<DiyGate> {
     final p = widget.puzzle;
     switch (p.mode) {
       case GameMode.equations:
-        return Equations.load(found.first);
+        return (await Equations.load(found.first)).withWord(p.word);
       case GameMode.themed:
         final places = await Geography.load(found.first);
         return places.valid.contains(p.word) ? places : null;

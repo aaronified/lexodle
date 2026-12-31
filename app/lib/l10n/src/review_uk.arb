@@ -142,6 +142,7 @@
   "reviewEqDivZero": "на 0 ділити не можна",
   "reviewEqEqual": "обидві частини мають бути рівні",
   "reviewEqLoneZero": "окремий 0 не дозволено",
+  "reviewEqTimesZero": "без × і ÷ з нулем",
   "reviewSolverGate": "ця спроба є в незакінченій грі. спершу дограй її.",
   "reviewSolver": "розв’язувач",
   "reviewSolverMode": "розв’язувач · {mode}",

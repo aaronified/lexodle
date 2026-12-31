@@ -30,6 +30,7 @@
   "helpEquationOrder": "× i ÷ mają pierwszeństwo przed + i −.",
   "helpEquationZero": "bez 0 na początku. bez samotnego 0.",
   "helpEquationLeading": "bez 0 na początku.",
+  "helpEquationUseZero": "0 może stać przy +, − lub =, nigdy przy × ani ÷. 0+3×4=12 jest dobrze.",
   "helpMasterNoWord": "żadne słowo nie jest wybrane.",
   "helpMasterReply": "każda odpowiedź pasuje do wciąż możliwego słowa.",
   "helpMasterLeft": "odgadnij to jedno, które zostało.",
