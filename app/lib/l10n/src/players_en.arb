@@ -128,6 +128,19 @@
   "playersSendLink": "send link",
   "playersSendALink": "send a link",
   "playersFriendsIntro": "friends see how your dailies went once they finish theirs, and you see how theirs went. a hint you used shows too.",
+  "playersAsksFriend": "wants to be your friend",
+  "@playersAsksFriend": {
+    "description": "On the today tab, under the name of the one player who asks"
+  },
+  "playersFriendRequests": "{count, plural, one{{count} friend request} other{{count} friend requests}}",
+  "@playersFriendRequests": {
+    "description": "On the today tab when several players ask to be friends, over their names",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "playersWantsFriend": "wants to be your friend",
   "playersNo": "no",
   "playersAccept": "accept",

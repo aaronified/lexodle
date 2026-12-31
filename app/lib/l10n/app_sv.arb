@@ -2034,6 +2034,8 @@
   "playersSendLink": "skicka länk",
   "playersSendALink": "skicka en länk",
   "playersFriendsIntro": "vänner ser hur det gick i dina dagsutmaningar när de är klara med sina, och du ser hur det gick för dem. om du använde ett tips syns det också.",
+  "playersAsksFriend": "vill bli din vän",
+  "playersFriendRequests": "{count, plural, one{{count} vänförfrågan} other{{count} vänförfrågningar}}",
   "playersWantsFriend": "vill bli din vän",
   "playersNo": "nej",
   "playersAccept": "godkänn",

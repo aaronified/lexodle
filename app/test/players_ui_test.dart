@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
+import 'package:lexodle/first_run/first_run_state.dart';
 import 'package:lexodle/game.dart';
 import 'package:lexodle/google_account.dart';
 import 'package:lexodle/history.dart';
@@ -19,6 +21,7 @@ import 'package:lexodle/profile.dart';
 import 'package:lexodle/review.dart' show ReviewPage;
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/sync.dart';
+import 'package:lexodle/today_page.dart';
 import 'package:lexodle/ui.dart' show MarkTile;
 import 'package:lexodle/ui_kit.dart' show StatsStrip;
 import 'package:lexodle/versus_game.dart';
@@ -458,6 +461,138 @@ void main() {
       },
     ],
   };
+
+  group('the today tab', () {
+    const cleo = {
+      'id': 'cleo0000',
+      'name': 'cleo',
+      'icon': 'bulb',
+      'colour': 3,
+    };
+    void asking(List<Map<String, Object?>> who) => answer(
+      'GET /v1/friends',
+      (_) => {...friendsAnswer(some: false), 'requests': who},
+    );
+
+    testWidgets('says who asks to be friends, and opens the friends', (
+      tester,
+    ) async {
+      await show(tester, const TodayPage());
+      final banner = key('today-requests');
+      expect(
+        find.descendant(of: banner, matching: find.text('ben')),
+        findsOneWidget,
+      );
+      expect(find.text('wants to be your friend'), findsOneWidget);
+      // above the dailies, under the count
+      expect(
+        tester.getTopLeft(banner).dy,
+        greaterThan(tester.getBottomLeft(key('today-count')).dy),
+      );
+      expect(
+        tester.getBottomLeft(banner).dy,
+        lessThan(tester.getTopLeft(key('today-row-classic')).dy),
+      );
+      await tester.tap(key('today-requests-open'));
+      await _settle(tester);
+      expect(key('request-yes-ben00000'), findsOneWidget);
+      // seen there, so not said again
+      Navigator.of(tester.element(find.byType(FriendsPage))).pop();
+      await _settle(tester);
+      expect(banner, findsNothing);
+      expect(players.friends!.requests, hasLength(1));
+      await rest(tester);
+    });
+
+    testWidgets('one banner for several, closed until someone else asks', (
+      tester,
+    ) async {
+      asking([ada, ben, cleo]);
+      await show(tester, const TodayPage());
+      expect(find.text('3 friend requests'), findsOneWidget);
+      expect(find.text('ada, ben and cleo'), findsOneWidget);
+      await tester.tap(key('today-requests-close'));
+      await _settle(tester);
+      expect(key('today-requests'), findsNothing);
+      expect(find.byType(FriendsPage), findsNothing);
+      asking([
+        ada,
+        ben,
+        cleo,
+        {'id': 'dan00000', 'name': '', 'icon': 'ghost', 'colour': 0},
+      ]);
+      await tester.runAsync(players.catchUp);
+      await _settle(tester);
+      expect(find.text('a player'), findsOneWidget);
+      // swiped away, it is closed too
+      await tester.drag(key('today-requests'), const Offset(500, 0));
+      await _settle(tester);
+      expect(key('today-requests'), findsNothing);
+      expect(players.newRequests, isEmpty);
+      await rest(tester);
+    });
+
+    testWidgets('waits while it says welcome back', (tester) async {
+      FirstRunSignals.welcomeBack.value = true;
+      addTearDown(() => FirstRunSignals.welcomeBack.value = false);
+      await show(tester, const TodayPage());
+      expect(key('today-requests'), findsNothing);
+      await tester.tap(key('today-welcome-close'));
+      await _settle(tester);
+      expect(key('today-requests'), findsOneWidget);
+      await rest(tester);
+    });
+
+    testWidgets('says nothing signed out, or before friends open', (
+      tester,
+    ) async {
+      await show(tester, const TodayPage(), signedIn: false);
+      expect(key('today-requests'), findsNothing);
+      await show(tester, const TodayPage());
+      expect(key('today-requests'), findsOneWidget);
+      appState.lex.veteran = false;
+      appState.stats.played = 0;
+      appState.refresh();
+      await _settle(tester);
+      expect(key('today-requests'), findsNothing);
+      await rest(tester);
+    });
+
+    testWidgets('fits a small phone with large text, in every language', (
+      tester,
+    ) async {
+      for (final lang in enabledUiLangs) {
+        applyUiLang(lang);
+        for (final who in [
+          [
+            {...ben, 'name': 'wilhelmina_b_94'},
+          ],
+          [ada, ben, cleo],
+        ]) {
+          asking(who);
+          await show(
+            tester,
+            const TodayPage(),
+            size: const Size(360, 740),
+            text: 1.3,
+            signedIn: !players.signedIn,
+          );
+          await tester.runAsync(players.catchUp);
+          await _settle(tester);
+          expect(tester.takeException(), isNull, reason: lang);
+          for (final p in tester.renderObjectList<RenderParagraph>(
+            find.descendant(
+              of: key('today-requests-open'),
+              matching: find.byType(RichText),
+            ),
+          )) {
+            expect(p.didExceedMaxLines, isFalse, reason: '$lang ${p.text}');
+          }
+        }
+      }
+      await rest(tester);
+    });
+  });
 
   testWidgets('a new versus: pick a friend, play it, see how it stands', (
     tester,

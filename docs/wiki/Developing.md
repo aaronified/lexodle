@@ -54,7 +54,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/lex.dart`, `collection.dart` | The lex balance and the collected words |
 | `app/lib/precomputed*.dart`, `opening_disk.dart` | The published openings, and the cache of openings kept on the device |
 | `app/lib/update_check.dart`, `update_section.dart`, `auto_backup.dart`, `app_log.dart` | The update check and install, the automatic backups, the log |
-| `app/lib/today_page.dart`, `you_page.dart`, `first_run/` | The tabs, the settings button, and the first-run flow |
+| `app/lib/today_page.dart`, `friend_banner.dart`, `you_page.dart`, `first_run/` | The tabs, the banner for friend requests, the settings button, and the first-run flow |
 | `app/lib/blind_logic.dart`, `blind_obvious.dart`, `blind_solver.dart` | The blind game's colour rules (what the counts settle, the red dots), its obvious colourings, and the blind guess the solver reasons with |
 | `app/lib/master_game.dart`, `master_page.dart`, `guess_page.dart`, `guess_quiz.dart` | How to master (learn): its game and kinds of game, and guess the best (the quiz) |
 | `app/lib/solver_hub.dart`, `solver_exclusions.dart`, `split_plot.dart`, `equation_solver.dart` | The solver page of each mode, the answers it must not know, the plot of how a guess splits the words, and the equations solver |
@@ -179,7 +179,9 @@ phone and about a minute on the web (no worker thread there). The **precompute**
 length, for the three answer weightings (curve, equal, frequency), blind and not; for the equations
 (equal weights); and for the places (curve and equal); with the app's own scoring (`app/lib/logic.dart`) and the word lists as they are
 at that commit. Its input `lists` limits a run to some languages (or `equations`, `places`); the
-lists left out keep their published files.
+lists left out keep their published files. A list that is redone is replaced whole; tick `keep` to
+leave its older openings published too, after a change that applies the day it ships, as phones that
+have not updated and the reviews of earlier days still ask for them. A later run without it drops them.
 
 It publishes to the **`precomputed`** branch, replaced whole by every run so the history does not
 keep tens of megabytes of old copies:

@@ -610,7 +610,10 @@ class _FriendsPageState extends State<FriendsPage> {
     super.initState();
     unawaited(() async {
       final asked = await players.loadFriends();
-      if (mounted) setState(() => _asked = asked);
+      if (!mounted) return;
+      setState(() => _asked = asked);
+      // (they are in view here, so the today tab need not say it)
+      players.closeRequests();
     }());
   }
 
@@ -618,6 +621,8 @@ class _FriendsPageState extends State<FriendsPage> {
   Future<void> _do(Future<Asked> what, {String? done}) async {
     final asked = await what;
     if (!mounted) return;
+    // (the answer can bring another request into view)
+    players.closeRequests();
     if (asked != Asked.done) {
       showToast(
         context,

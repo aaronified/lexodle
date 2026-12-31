@@ -13,6 +13,11 @@ it to the version.
   both boards is one grey key. Once you solve a board its half goes, and the keys are whole
   again for the board that is left. The same in duo's lesson. The quartet's keys stay as they
   were.
+- the today tab tells you when someone wants to be your friend
+  A small banner above your dailies says who, or how many when several ask. Tap it to accept or
+  say no in friends. Close it or swipe it away and the request stays in friends; only a new one
+  brings a banner back. It shows when you open the app or come back to it, once friends are open
+  and you are signed in. Before, a request was only a count on the you tab.
 - names of people, places and brands are no longer answers
   From 1 January 2027 a word that is only a name (hamburg, federico, whatsapp) is never the word
   to find: not in a daily, free play, a versus, a blitz, a mastermind or the learn modes. You

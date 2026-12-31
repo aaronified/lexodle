@@ -2034,6 +2034,8 @@
   "playersSendLink": "invia il link",
   "playersSendALink": "invia un link",
   "playersFriendsIntro": "gli amici vedono com’è andata nelle tue sfide quando finiscono le loro, e tu vedi com’è andata nelle loro. si vede anche se hai usato un aiuto.",
+  "playersAsksFriend": "ti chiede l’amicizia",
+  "playersFriendRequests": "{count, plural, one{{count} richiesta di amicizia} other{{count} richieste di amicizia}}",
   "playersWantsFriend": "ti chiede l’amicizia",
   "playersNo": "no",
   "playersAccept": "accetta",

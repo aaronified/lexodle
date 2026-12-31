@@ -2034,6 +2034,8 @@
   "playersSendLink": "send lenke",
   "playersSendALink": "send en lenke",
   "playersFriendsIntro": "venner ser hvordan dagsoppgavene dine gikk når de er ferdige med sine, og du ser hvordan det gikk med deres. et brukt hint vises også.",
+  "playersAsksFriend": "vil være vennen din",
+  "playersFriendRequests": "{count, plural, one{{count} venneforespørsel} other{{count} venneforespørsler}}",
   "playersWantsFriend": "vil være vennen din",
   "playersNo": "nei",
   "playersAccept": "godta",

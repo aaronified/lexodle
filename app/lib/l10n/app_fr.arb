@@ -2034,6 +2034,8 @@
   "playersSendLink": "envoyer le lien",
   "playersSendALink": "envoyer un lien",
   "playersFriendsIntro": "tes amis voient tes défis du jour une fois les leurs finis, et tu vois aussi les leurs. un indice utilisé se voit aussi.",
+  "playersAsksFriend": "te demande en ami",
+  "playersFriendRequests": "{count, plural, one{{count} demande d’ami} other{{count} demandes d’amis}}",
   "playersWantsFriend": "te demande en ami",
   "playersNo": "non",
   "playersAccept": "accepter",

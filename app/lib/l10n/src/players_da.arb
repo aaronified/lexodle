@@ -41,6 +41,8 @@
   "playersSendLink": "send link",
   "playersSendALink": "send et link",
   "playersFriendsIntro": "venner ser, hvordan dine daglige gik, når de er færdige med deres, og du ser, hvordan deres gik. et brugt hint kan også ses.",
+  "playersAsksFriend": "vil være din ven",
+  "playersFriendRequests": "{count, plural, one{{count} venneanmodning} other{{count} venneanmodninger}}",
   "playersWantsFriend": "vil være din ven",
   "playersNo": "nej",
   "playersAccept": "accepter",

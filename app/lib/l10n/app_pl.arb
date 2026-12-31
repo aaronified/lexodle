@@ -2034,6 +2034,8 @@
   "playersSendLink": "wyślij link",
   "playersSendALink": "wyślij link",
   "playersFriendsIntro": "znajomi widzą, jak ci poszły zagadki dnia, gdy skończą swoje, a ty widzisz, jak poszło im. użytą podpowiedź też widać.",
+  "playersAsksFriend": "zaprasza cię do znajomych",
+  "playersFriendRequests": "{count, plural, one{{count} zaproszenie do znajomych} few{{count} zaproszenia do znajomych} many{{count} zaproszeń do znajomych} other{{count} zaproszenia do znajomych}}",
   "playersWantsFriend": "zaproszenia do znajomych",
   "playersNo": "nie",
   "playersAccept": "przyjmij",

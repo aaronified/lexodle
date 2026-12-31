@@ -41,6 +41,8 @@
   "playersSendLink": "link senden",
   "playersSendALink": "einen link senden",
   "playersFriendsIntro": "freunde sehen, wie deine tagesrätsel liefen, sobald sie ihre beendet haben, und du siehst, wie ihre liefen. auch ein genutzter hinweis ist zu sehen.",
+  "playersAsksFriend": "möchte mit dir befreundet sein",
+  "playersFriendRequests": "{count, plural, one{{count} freundschaftsanfrage} other{{count} freundschaftsanfragen}}",
   "playersWantsFriend": "möchte mit dir befreundet sein",
   "playersNo": "nein",
   "playersAccept": "annehmen",
