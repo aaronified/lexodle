@@ -1985,6 +1985,7 @@
   "playersVersus": "souboj",
   "playersWithOthers": "s ostatními",
   "playersAPlayer": "hráč",
+  "playersAll": "všech {n}",
   "playersVersusLine": "stejné slovo, proti přátelům",
   "playersWaiting": "{count, plural, one{{count} hra čeká na tebe} few{{count} hry čekají na tebe} other{{count} her čeká na tebe}}",
   "playersBoardLine": "všichni, podle jazyka a režimu",

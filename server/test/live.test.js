@@ -123,6 +123,61 @@ describe('a live versus', () => {
     ]);
   });
 
+  test('gives the guesses only to a player whose own result is in', async () => {
+    const id = await match();
+    const [ana, bo] = [await connect('ana', id), await connect('bo', id)];
+    now += 3_000;
+    const letters = (s) => /crane|slate|moist/.test(JSON.stringify(s.told));
+    await say(ana, { row: 'gyxxg', word: 'crane', n: 0 });
+    await say(ana, { row: 'xxxxx', word: 'moist', n: 1 });
+    assert.deepEqual(bo.told.at(-1), { them: { rows: ['gyxxg', 'xxxxx'], typed: 0 } });
+    // an app that only says it is done learns nothing, now or on a new line
+    await say(bo, { done: true });
+    await say(ana, { row: 'xxxxg', word: 'slate', n: 2 });
+    const again = await connect('bo', id);
+    assert.equal(letters(bo) || letters(again), false);
+
+    await ask('POST /v1/versus/result', 'bo', { id, ...went });
+    const back = await connect('bo', id);
+    assert.deepEqual(back.told[0].them.words, ['crane', 'moist', 'slate']);
+    assert.equal(back.told[0].you.words, undefined);
+  });
+
+  test('shows a player who is done the rows of the other as they come', async () => {
+    const id = await match();
+    const [ana, bo] = [await connect('ana', id), await connect('bo', id)];
+    now += 3_000;
+    await say(ana, { row: 'gyxxg', word: 'crane', n: 0 });
+    await ask('POST /v1/versus/result', 'bo', { id, ...went });
+    bo.told = [];
+    await say(bo, { done: true });
+    await say(ana, { row: 'xxxxx', n: 1 }); // (an older app)
+    await say(ana, { row: 'xxxxg', word: 'x'.repeat(41), n: 2 });
+    assert.deepEqual(bo.told, [
+      { them: { words: ['crane'] } },
+      { them: { rows: ['gyxxg', 'xxxxx'], words: ['crane', ''], typed: 0 } },
+      { them: { rows: ['gyxxg', 'xxxxx', 'xxxxg'], words: ['crane', '', ''], typed: 0 } },
+    ]);
+    assert.deepEqual(ana.told.at(-1), { them: { done: true } });
+  });
+
+  test('keeps the rows of a player who left', async () => {
+    const id = await match();
+    const [ana, bo] = [await connect('ana', id), await connect('bo', id)];
+    now += 3_000;
+    await say(ana, { row: 'gyxxg', word: 'crane', n: 0 });
+    await say(bo, { row: 'gyxxg', n: 0 }); // (an older app tells no guess)
+    ctx.drop(ana);
+    now = ctx.kept.get('alarm');
+    await live.alarm();
+    const { over, players } = await ask('GET /v1/versus', 'bo', { id });
+    assert.equal(over, true);
+    assert.equal(players[0].done, false);
+    assert.equal(players[1].done, true);
+    assert.equal(players[1].score, null);
+    assert.deepEqual(players[1].game, { g: ['crane'] });
+  });
+
   test('carries on after a lost connection, and the clock does not wait', async () => {
     const id = await match();
     const [ana, bo] = [await connect('ana', id), await connect('bo', id)];

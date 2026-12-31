@@ -4,6 +4,15 @@
   "playersVersus": "versus",
   "playersWithOthers": "with others",
   "playersAPlayer": "a player",
+  "playersAll": "all {n}",
+  "@playersAll": {
+    "description": "Opens the list of the players of a versus to all of them, n is how many",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "playersVersusLine": "the same word, against friends",
   "playersWaiting": "{count, plural, one{{count} game waits for you} other{{count} games wait for you}}",
   "@playersWaiting": {

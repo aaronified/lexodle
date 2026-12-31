@@ -1985,6 +1985,7 @@
   "playersVersus": "versus",
   "playersWithOthers": "con los demás",
   "playersAPlayer": "alguien",
+  "playersAll": "los {n}",
   "playersVersusLine": "la misma palabra, contra tus amigos",
   "playersWaiting": "{count, plural, one{{count} partida te espera} other{{count} partidas te esperan}}",
   "playersBoardLine": "todos, por idioma y modo",

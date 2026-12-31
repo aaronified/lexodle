@@ -64,6 +64,35 @@ Future<String?> openGameReview(
   }
 }
 
+/// Opens the analysis of another player's game [g] ([guesses], in [bank]),
+/// named for them. The one way in to it, whatever the analysis looks like.
+/// Returns why it could not, or null when it did.
+Future<String?> openTheirReview(
+  BuildContext context,
+  WordBank bank,
+  GameRow g,
+  List<String> guesses, {
+  required String name,
+}) async {
+  try {
+    final rows = [
+      for (final (n, word) in guesses.indexed)
+        GuessRow(game: 0, n: n, word: word),
+    ];
+    await Navigator.pushNamed(
+      context,
+      Routes.review,
+      arguments: g.mode.multi
+          ? replayMulti(bank, g, rows, theirName: name)
+          : replayClassic(bank, g, rows, theirName: name),
+    );
+    return null;
+  } catch (e) {
+    appLog.w('review', 'could not open a player\'s game: ${e.runtimeType}');
+    return tr.homeCouldNotRebuild;
+  }
+}
+
 /// The review of [g], rebuilt from its guesses in [bank]: a GameRecord, or a
 /// MultiRecord for a quartet or a relay race (what Routes.review opens).
 Object reviewRecordOf(WordBank bank, History history, GameRow g) {

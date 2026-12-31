@@ -1985,6 +1985,7 @@
   "playersVersus": "versus",
   "playersWithOthers": "med andre",
   "playersAPlayer": "en spiller",
+  "playersAll": "alle {n}",
   "playersVersusLine": "det samme ord, mod venner",
   "playersWaiting": "{count, plural, one{{count} spil venter på dig} other{{count} spil venter på dig}}",
   "playersBoardLine": "alle, efter sprog og spilform",

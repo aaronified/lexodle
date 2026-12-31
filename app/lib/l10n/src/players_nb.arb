@@ -4,6 +4,7 @@
   "playersVersus": "versus",
   "playersWithOthers": "med andre",
   "playersAPlayer": "en spiller",
+  "playersAll": "alle {n}",
   "playersVersusLine": "det samme ordet, mot venner",
   "playersWaiting": "{count, plural, one{{count} spill venter på deg} other{{count} spill venter på deg}}",
   "playersBoardLine": "alle, etter språk og modus",

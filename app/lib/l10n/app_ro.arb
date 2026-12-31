@@ -1985,6 +1985,7 @@
   "playersVersus": "versus",
   "playersWithOthers": "cu alții",
   "playersAPlayer": "un jucător",
+  "playersAll": "toți {n}",
   "playersVersusLine": "același cuvânt, contra prietenilor",
   "playersWaiting": "{count, plural, one{{count} joc te așteaptă} few{{count} jocuri te așteaptă} other{{count} de jocuri te așteaptă}}",
   "playersBoardLine": "toți, pe limbă și mod",
