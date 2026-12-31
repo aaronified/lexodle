@@ -305,7 +305,7 @@ class _BlitzLesson extends StatefulWidget {
 class _BlitzLessonState extends State<_BlitzLesson>
     with TickerProviderStateMixin, RowGame {
   /// The words the lesson goes through.
-  static const _words = 2;
+  static const _count = 2;
 
   @override
   WordBank get bank => widget.lesson.bank;
@@ -329,7 +329,7 @@ class _BlitzLessonState extends State<_BlitzLesson>
   String Function() _said = () => tr.blitzLessonStart;
   int _gain = 0;
 
-  bool get _over => (_run?.done.length ?? 0) >= _words;
+  bool get _over => (_run?.done.length ?? 0) >= _count;
 
   @override
   void dispose() {
@@ -340,18 +340,20 @@ class _BlitzLessonState extends State<_BlitzLesson>
   @override
   void onTyped() => _timer.start();
 
-  String _next(List<String> before, String guess) {
-    final engine = widget.lesson.engine;
-    if (before.isEmpty) return engine.pick(guess, Shape.classic);
-    final pool = engine.pool;
-    return nextInChain(
-      pool,
-      before.last,
-      before.toSet(),
-      // (the commonest words of the list)
-      (_) => _random.nextInt(min(pool.length, 1000)),
-    );
-  }
+  late final _words = BlitzChain(
+    bank.answers(length),
+    bank.drawWeights(length, Draw.sigmoid),
+    plain: bank.language.code == 'en',
+  );
+
+  String _next(List<String> before, String guess) => before.isEmpty
+      ? FirstGameEngine.shapePick(
+          guess,
+          widget.lesson.engine.pool.where(_words.goesOn).toList(),
+          Shape.classic,
+          const [],
+        )
+      : _words.next(before, (under) => (_random.nextDouble() * under).floor());
 
   @override
   void playWord(String word) {
