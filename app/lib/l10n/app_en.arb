@@ -7549,6 +7549,24 @@
   },
   "liarIntro": "no limit on guesses.",
   "blitzIntro": "one scored run. the clock starts with your first letter.",
+  "packNormal": "normal words",
+  "packRomance": "romance",
+  "packLiving": "living world",
+  "packFood": "food",
+  "packAnatomy": "anatomy",
+  "packMath": "math",
+  "packMinerals": "minerals & elements",
+  "packTooFew": "{n, plural, =0{no answers} one{only {n} answer} other{only {n} answers}} at this length. a game needs at least {least}.",
+  "@packTooFew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "least": {
+        "type": "String"
+      }
+    }
+  },
   "playersLeaderboard": "leaderboard",
   "playersFriends": "friends",
   "playersVersus": "versus",

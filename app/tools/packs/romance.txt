@@ -1,0 +1,49 @@
+# The words of the romance pack: love and what goes with it, picked by hand.
+# Clean words only (what is lewd is in after_dark.txt), all of them in the English list.
+# 4 letters
+ache arms aura babe baby beau bond calm care cosy cozy cute date dawn dear dote dove duet dusk
+fate fond gaze gift glee glow gown hope hugs kiss lace lily lips love mate moon muse nest ours
+pair pine poem pure ring rose ruby sigh silk soft song soul star swan sway tale tear true veil
+vows warm wife wine wink wish woos
+# 5 letters
+ached aches adore altar amour angel ardor arrow babes beaus belle bliss bloom blush bonds bound
+bride candy cards charm cocoa comet court crush cupid cutie dance dated dates dears doted doves
+dream eager elope faith fates feast flame flirt fuzzy gazed gazes gifts glows gowns groom hands
+happy heart honey hopes hubby jewel jolly kissy laces laugh lilac loved lover loves loyal lyric
+mates merry notes pairs pearl petal piano pined pines poems rings roses satin sighs silky smile
+songs souls spark sugar swans sweet swoon tears teddy toast token touch trust tryst tulip twins
+union unity veils verse vowed waltz wifey wines winks wooed wooer yearn yours
+# 6 letters
+admire adored adorer adores amours angels ardent ardour ballad beauty blooms blushy bonded bridal
+brides candle caress castle chapel charms cherry cherub couple cuddle cuddly cupids cuties dancer
+dances dating dearer dearie dearly desire devote devout dinner dreams dreamy eloped elopes fervor
+fiance flames flirts flirty flower flutes fonder fondly garden gazebo gazing gentle gifted giggle
+grooms guitar hearts heaven hugged island jewels kindly kissed kisses letter lilies locket lonely
+longed lovely lovers loving lyrics melody nestle orchid pearls petals picnic pining poetic poetry
+pretty prince secret serene sighed smiled smiles snugly sonnet sparks spouse starry suitor sunlit
+sunset sweets sweety swoons tender tokens trysts tulips united unites velvet verses violet violin
+warmly warmth wedded winked wished wishes wooing yearns
+# 7 letters
+admired admirer admires adoring allured amorous angelic ballads beaches beloved blessed blossom
+blushed blushes bonding bouquet bridals candles caramel charmed charmer cherish cherubs cottage
+coupled couples courted crushed crushes cuddled cuddler cuddles dancing darling dearest desired
+desires destiny devoted devotee diamond dreamed dreamer eloping embrace enchant engaged eternal
+fateful fervent fiancee fiances flirted florist flowers forever gallant gentler giggled giggles
+glowing gondola harmony hearted heavens holding honeyed hopeful hugging jasmine jewelry kindred
+kissing lantern letters lockets longing lovable lovebug lullaby lyrical married marries melodic
+memento moonlit nestled partner passion pendant perfume picnics pledged pledges promise reunion
+reunite romance scented sighing smiling smitten snuggle snuggly sonnets soulful sparked sparkle
+sparkly starlit suitors sunrise sunsets sweeten sweeter sweetie sweetly swooned tearful tempted
+tonight trinket truffle violins waltzes warmest wedding whisper winking wistful yearned
+# 8 letters
+admirers admiring adorable alluring ardently ballroom beloveds blissful blossoms blushing bouquets
+bracelet caressed caresses charmers charming chivalry courting cuddling daffodil dazzling dearness
+desiring desirous destined devotees devotion diamonds dreaming earrings embraced embraces enchants
+engaging eternity faithful fireside flirting fondness fragrant gardenia giggling gondolas gorgeous
+handsome heartily heavenly hyacinth intimacy intimate keepsake kindness knightly lavender lifelong
+lovebird loveless lovelock lovelorn loverboy lovesick lovingly lyricism magnolia marriage melodies
+memories midnight moonbeam moonrise necklace newlywed paradise partners passions pendants perfumed
+perfumes poetical primrose princess promised promises proposal proposed proposes reunions reunited
+reunites romanced romancer romances romantic sapphire serenade serenity snowdrop snuggled snuggles
+songbird soulmate stardust sunlight sunshine sweetens sweetest sweeties swooning symphony tempting
+tenderly together treasure truffles twilight waltzing weddings whispers yearning

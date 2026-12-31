@@ -1013,10 +1013,11 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     // Every word the game accepts counts as possible, so a real word that fits
     // every clue is never ruled out behind the player's back. A daily is the
     // exception: only its 3,000 words can be the answer, and the scores
-    // (against the chance of each possible answer) are of those.
+    // (against the chance of each possible answer) are of those. So is a game
+    // of packs: which words can be the answer is told before it starts.
     eligible = List.of(
       _daily == null || _daily.date.isEmpty || _curveDaily
-          ? _wordsBank.guessable(length)
+          ? _wordsBank.answers(length)
           : _wordsBank.answers(length).take(dailyAnswers),
     );
     _jobs.close(); // work on the last game's guesses is no longer wanted

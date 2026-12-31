@@ -1,0 +1,10 @@
+{
+  "packNormal": "gewone woorden",
+  "packRomance": "romantiek",
+  "packLiving": "levende wereld",
+  "packFood": "eten",
+  "packAnatomy": "anatomie",
+  "packMath": "wiskunde",
+  "packMinerals": "mineralen & elementen",
+  "packTooFew": "{n, plural, =0{geen antwoorden} one{maar {n} antwoord} other{maar {n} antwoorden}} met deze lengte. een spel heeft er minstens {least} nodig."
+}
