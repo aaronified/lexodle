@@ -7,7 +7,7 @@ import '../store.dart' show ThemeChoice;
 import '../ui.dart';
 import '../ui_kit.dart' show OneLine;
 import '../words.dart';
-import 'first_run_foot.dart';
+import 'first_run_frame.dart';
 
 /// The first screen of the first run: the language, the theme (light, dark,
 /// black and system, as the settings have them), then start playing. A
@@ -177,23 +177,7 @@ class _LanguageThemePageState extends State<LanguageThemePage> {
                         ),
                         children: [
                           const SizedBox(height: 8),
-                          Center(
-                            child: Text(
-                              'lexodle',
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Center(
-                            child: Text(
-                              tr.firstrunTagline,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: c.onSurface.withValues(alpha: dimAlpha),
-                              ),
-                            ),
-                          ),
+                          const FirstRunHead(),
                           const SizedBox(height: 20),
                           Caption(tr.firstrunWordLanguage),
                           const SizedBox(height: 8),

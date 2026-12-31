@@ -11,7 +11,7 @@ import '../settings_popup.dart';
 import '../sync.dart';
 import '../ui.dart';
 import '../words.dart';
-import 'first_run_foot.dart';
+import 'first_run_frame.dart';
 import 'first_run_state.dart';
 
 /// The page the first launch opens with: sign in, with the choice to stay
@@ -107,20 +107,7 @@ class _SignInPageState extends State<SignInPage> {
                 children: [
                   if (!_waiting) Center(child: _language(context, c)),
                   const SizedBox(height: 16),
-                  Text(
-                    'lexodle',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    tr.firstrunTagline,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: c.onSurface.withValues(alpha: dimAlpha),
-                    ),
-                  ),
+                  const FirstRunHead(),
                   const SizedBox(height: 20),
                   Material(
                     color: c.surfaceContainerHighest,
