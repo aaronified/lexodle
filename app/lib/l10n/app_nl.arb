@@ -1985,6 +1985,7 @@
   "playersVersus": "versus",
   "playersWithOthers": "met anderen",
   "playersAPlayer": "iemand",
+  "playersAll": "alle {n}",
   "playersVersusLine": "hetzelfde woord, tegen vrienden",
   "playersWaiting": "{count, plural, one{{count} spel wacht op je} other{{count} spellen wachten op je}}",
   "playersBoardLine": "iedereen, per taal en modus",

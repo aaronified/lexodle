@@ -13,11 +13,15 @@ import 'package:lexodle/l10n/tr.dart';
 import 'package:lexodle/live_socket.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/multi_review.dart';
 import 'package:lexodle/players_ui.dart';
+import 'package:lexodle/review.dart' show ReviewPage;
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/sync.dart';
+import 'package:lexodle/ui.dart' show MarkTile;
 import 'package:lexodle/ui_kit.dart' show StatsStrip;
 import 'package:lexodle/versus_game.dart';
+import 'package:lexodle/versus_table.dart';
 import 'package:lexodle/words.dart';
 import 'package:lexodle/you_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -135,6 +139,21 @@ void main() {
   });
 
   Finder key(String k) => find.byKey(ValueKey(k));
+
+  /// [name] over the boards of a versus that is over.
+  Finder inWheel(String name) =>
+      find.descendant(of: key('versus-viewing'), matching: find.text(name));
+
+  /// The letters on the boards on show.
+  String letters(WidgetTester tester) => tester
+      .widgetList<MarkTile>(
+        find.descendant(
+          of: find.byType(VersusBoards),
+          matching: find.byType(MarkTile),
+        ),
+      )
+      .map((t) => t.ch)
+      .join();
 
   Future<void> signIn() async {
     final r = await appSync.signIn(idToken('social$who'));
@@ -489,7 +508,7 @@ void main() {
     await guess(tester, 'crane');
     expect(socket.sent, contains(equals({'typed': 5})));
     expect(socket.sent.whereType<Map>().where((m) => m.containsKey('row')), [
-      {'row': 'xxgxg', 'n': 0},
+      {'row': 'xxgxg', 'word': 'crane', 'n': 0},
     ]);
     await guess(tester, 'slate');
     await until(
@@ -497,7 +516,156 @@ void main() {
       () => socket.sent.any((s) => s is Map && s['done'] == true),
     );
     expect(socket.sent, contains(equals({'done': true})));
+    await until(tester, () => find.byType(VersusWheel).evaluate().isNotEmpty);
     expect(find.textContaining('ada is on row 2'), findsOneWidget);
+    // yours is over: theirs is one tap away, in colours until letters come
+    expect(find.byType(LiveStrip), findsNothing);
+    expect(inWheel('you'), findsOneWidget);
+    expect(key('versus-review-0'), findsOneWidget);
+    expect(key('versus-review-1'), findsNothing);
+    await tester.tap(key('versus-seat-1'));
+    await tester.pump();
+    expect(inWheel('ada'), findsOneWidget);
+    expect(key('typed-0-1'), findsOneWidget);
+    expect(key('typed-0-2'), findsNothing);
+    expect(letters(tester), '');
+    socket.tell({
+      'them': {
+        'words': ['scold'],
+      },
+    });
+    await tester.pump();
+    await tester.pump();
+    expect(letters(tester), 'scold');
+    socket.tell({
+      'them': {
+        'rows': ['gyxxx', 'gxgxg'],
+        'words': ['scold', 'shape'],
+        'typed': 0,
+      },
+    });
+    await tester.pump();
+    await tester.pump();
+    expect(letters(tester), 'scoldshape');
+    expect(find.text('on row 3 of 6'), findsNWidgets(2));
+    // a swipe goes on to the next, round to yours
+    await tester.fling(key('versus-live-boards'), const Offset(-200, 0), 900);
+    await tester.pump();
+    expect(inWheel('you'), findsOneWidget);
+    await rest(tester);
+  });
+
+  /// A quartet of ten that is over: you, a hidden player who left with one row
+  /// made, one who never played, and seven more.
+  Map<String, Object?> ten() {
+    const answers = ['ankle', 'first', 'image', 'sauce'];
+    Map<String, Object?> player(Object face, int? score, List<String> g) => {
+      'player': face,
+      'done': g.isNotEmpty,
+      if (g.isNotEmpty) ...{
+        'score': score,
+        'game': {'g': g},
+      },
+    };
+    return {
+      'id': 'v1',
+      'lang': 'en',
+      'mode': 'quartet',
+      'puzzle': const VersusPuzzle(answers, length: 5, tries: 9).text,
+      'ends': DateTime.now().millisecondsSinceEpoch - 1000,
+      'over': true,
+      'players': [
+        player(me, 7, ['crane', 'slate', 'moist', ...answers]),
+        for (var i = 0; i < 7; i++)
+          player(
+            {...ada, 'id': 'p$i', 'name': 'player $i'},
+            i == 0 ? 4 : 5,
+            [if (i > 0) 'raise', ...answers],
+          ),
+        player(const {}, null, ['crane']),
+        player(ben, null, const []),
+      ],
+    };
+  }
+
+  testWidgets('ten in a quartet: everyone in a list, one board at a time', (
+    tester,
+  ) async {
+    answer('GET /v1/versus', (_) => ten());
+    await show(tester, '${Routes.versus}?id=v1');
+    await until(tester, () => find.byType(VersusList).evaluate().isNotEmpty);
+    // the first four, and you in place of the last of them
+    expect(inWheel('you'), findsOneWidget);
+    for (final (no, there) in [(0, true), (1, true), (3, true), (4, false)]) {
+      expect(key('versus-seat-$no'), there ? findsOneWidget : findsNothing);
+    }
+    await tester.ensureVisible(key('versus-all'));
+    await tester.tap(key('versus-all'));
+    await tester.pump();
+    expect(
+      find.byWidgetPredicate((w) {
+        final k = w.key;
+        return k is ValueKey<String> && k.value.startsWith('versus-seat-');
+      }),
+      findsNWidgets(10),
+    );
+    // places are shared, and the ones who did not solve it come last
+    final list = tester.widget<VersusList>(find.byType(VersusList)).table;
+    expect(
+      [for (final s in list.seats) s.place],
+      [
+        1, 2, 2, 2, 2, 2, 2, 8, 9, 9, //
+      ],
+    );
+    expect(list.seats.last.said, 'not solved');
+    expect(list.seats[8].said, '✕ 0 of 4');
+    // theirs shows in place of yours, as it ended
+    await tester.ensureVisible(key('versus-seat-1'));
+    await tester.tap(key('versus-seat-1'));
+    await _settle(tester);
+    expect(inWheel('player 0'), findsOneWidget);
+    expect(letters(tester), startsWith('ankle'));
+    expect(letters(tester), isNot(contains('crane')));
+    // (one who never played has nothing to open)
+    await tester.ensureVisible(key('versus-seat-9'));
+    await tester.tap(key('versus-seat-9'));
+    await tester.pump();
+    expect(inWheel('player 0'), findsOneWidget);
+    expect(key('versus-review-9'), findsNothing);
+    // the arrows go round all who have boards
+    await tester.tap(key('versus-previous'));
+    await _settle(tester);
+    expect(inWheel('a player'), findsOneWidget);
+    // the analysis of their game, from their row
+    await tester.ensureVisible(key('versus-review-1'));
+    await tester.tap(key('versus-review-1'));
+    await _settle(tester);
+    final review = tester.widget<MultiReviewPage>(find.byType(MultiReviewPage));
+    expect(review.record.theirName, 'player 0');
+    expect(review.record.guesses, ['ankle', 'first', 'image', 'sauce']);
+    expect(tester.takeException(), isNull);
+    await rest(tester);
+  });
+
+  testWidgets('the analysis of a classic game of theirs, once it is theirs', (
+    tester,
+  ) async {
+    const puzzle = VersusPuzzle(['slate'], length: 5, tries: 6);
+    final b = {'lang': 'en', 'mode': 'classic', 'puzzle': puzzle.text};
+    answer('GET /v1/versus', (_) => kept(b, done: true, theirs: true));
+    await show(tester, '${Routes.versus}?id=v1');
+    await until(tester, () => find.byType(VersusList).evaluate().isNotEmpty);
+    expect(key('versus-all'), findsNothing);
+    await tester.tap(key('versus-next'));
+    await _settle(tester);
+    expect(inWheel('ada'), findsOneWidget);
+    expect(letters(tester), 'craneplateslate');
+    await tester.tap(key('versus-review-1'));
+    await _settle(tester);
+    final review = tester.widget<ReviewPage>(find.byType(ReviewPage));
+    expect(review.record.theirName, 'ada');
+    expect(review.record.guesses, ['crane', 'plate', 'slate']);
+    expect(review.record.won, isTrue);
     await rest(tester);
   });
 
@@ -664,6 +832,13 @@ void main() {
       await tester.tap(key('friend-ada00000'));
       await _settle(tester);
       expect(find.byType(StatsStrip), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      answer('GET /v1/versus', (_) => ten());
+      await show(tester, '${Routes.versus}?id=v1', size: small, text: 1.3);
+      await until(tester, () => find.byType(VersusList).evaluate().isNotEmpty);
+      await tester.ensureVisible(key('versus-all'));
+      await tester.tap(key('versus-all'));
+      await tester.pump();
       expect(tester.takeException(), isNull);
       await rest(tester);
     });

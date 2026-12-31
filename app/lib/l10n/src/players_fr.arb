@@ -4,6 +4,7 @@
   "playersVersus": "versus",
   "playersWithOthers": "avec les autres",
   "playersAPlayer": "quelqu’un",
+  "playersAll": "les {n}",
   "playersVersusLine": "le même mot, contre tes amis",
   "playersWaiting": "{count, plural, one{{count} partie t’attend} other{{count} parties t’attendent}}",
   "playersBoardLine": "tout le monde, par langue et par mode",

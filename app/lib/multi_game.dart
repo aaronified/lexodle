@@ -37,8 +37,9 @@ import 'main.dart';
 import 'modes.dart';
 import 'other_players.dart';
 import 'players.dart' show resultOf;
-import 'players_ui.dart' show LiveStrip, SignInToCompare, VersusLine;
+import 'players_ui.dart' show LiveStrip, SignInToCompare, VersusLine, faceName;
 import 'versus_game.dart';
+import 'versus_table.dart';
 import 'motion.dart';
 import 'multi_analysis.dart';
 import 'multi_review.dart';
@@ -90,6 +91,7 @@ class MultiGamePage extends StatefulWidget {
     this.theirName,
     this.played,
     this.versus,
+    this.bare = false,
   });
 
   /// Set for the page of a sender's game, played back from the guesses in
@@ -109,6 +111,10 @@ class MultiGamePage extends StatefulWidget {
   /// The versus this game is: no hints, a clock of the server's when it is live,
   /// and it is told how the game goes.
   final VersusGame? versus;
+
+  /// Only the boards of the game: no bar, no panel (another player's, in the
+  /// place of yours on the page of a versus).
+  final bool bare;
 
   /// The made puzzle this game is, when a link opened one: its link is what
   /// a share of the game sends.
@@ -816,6 +822,7 @@ class _MultiGamePageState extends State<MultiGamePage>
     _nudge.dispose();
     _end.dispose();
     _others.dispose();
+    _table?.dispose();
     _flip.stop();
     _focus.dispose();
     super.dispose();
@@ -1030,6 +1037,7 @@ class _MultiGamePageState extends State<MultiGamePage>
               ? b.marks.last.map(colourCode).join()
               : colourCode(null) * length,
       ].join('|'),
+      word,
     );
     // (the game going on; its end has a celebration of its own)
     if (!restoring && !game.over) {
@@ -1054,7 +1062,8 @@ class _MultiGamePageState extends State<MultiGamePage>
     final index = game.steps.length - 1;
     final step = game.steps[index];
     final epoch = _epoch;
-    if (analyseWhilePlaying) {
+    // (nothing is said of the scores of a game whose boards alone show)
+    if (analyseWhilePlaying && !widget.bare) {
       final job = _jobs.add(
         () => analyseMulti(
           step.liveBefore,
@@ -1416,6 +1425,9 @@ class _MultiGamePageState extends State<MultiGamePage>
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    if (widget.bare) {
+      return PinchSquish(mode: mode, builder: (_) => _boards(c));
+    }
     return Focus(
       focusNode: _focus,
       autofocus: true,
@@ -1426,7 +1438,7 @@ class _MultiGamePageState extends State<MultiGamePage>
             // the rules while playing; once the end sheet is up, its share in
             // their place (both do not fit a small phone, #300). A game with
             // nothing to share keeps the rules
-            if (_over && !_flip.running && !_end.holding && _shareLink != null)
+            if (_panelUp && _shareLink != null)
               HeaderShareButton(onTap: _share)
             else
               ModeHelpButton(
@@ -1469,9 +1481,14 @@ class _MultiGamePageState extends State<MultiGamePage>
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              PinchSquish(
-                                mode: mode,
-                                builder: (_) => _boards(c),
+                              VersusBoards(
+                                table: _table,
+                                up: _panelUp,
+                                page: _boardsOf,
+                                child: PinchSquish(
+                                  mode: mode,
+                                  builder: (_) => _boards(c),
+                                ),
                               ),
                               if (!_over && !_trayOpen)
                                 Positioned(
@@ -1491,8 +1508,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                         const SizedBox(height: 12),
                       ],
                     ),
-                    if (_over && !_flip.running && !_end.holding)
-                      Positioned.fill(child: _overPanel(c)),
+                    if (_panelUp) Positioned.fill(child: _overPanel(c)),
                   ],
                 ),
               ),
@@ -2230,6 +2246,42 @@ class _MultiGamePageState extends State<MultiGamePage>
 
   bool _sendersGone = false;
 
+  /// Whether the end sheet is up (see GamePage's).
+  bool get _panelUp => _over && !_flip.running && !_end.holding;
+
+  /// Who plays this versus, and whose boards are on show once it is over here.
+  late final VersusTable? _table = switch (widget.versus) {
+    final v? => VersusTable(
+      v,
+      bank: widget.bank,
+      answers: [for (final b in game.boards) b.answer],
+      length: length,
+      tries: tries,
+      draw: draw,
+      mine: () => (
+        boards: [for (final b in game.boards) b.marks],
+        score: game.won ? game.guesses.length : null,
+      ),
+    ),
+    _ => null,
+  };
+
+  /// The boards of another player of this versus, as their game ended.
+  Widget _boardsOf(VersusSeat seat) => MultiGamePage(
+    bank: widget.bank,
+    daily: _daily,
+    practice: true,
+    linkKey: widget.linkKey,
+    draw: draw,
+    replay: seat.guesses,
+    theirs: const PreferredSize(
+      preferredSize: Size.zero,
+      child: SizedBox.shrink(),
+    ),
+    theirName: faceName(seat.face),
+    bare: true,
+  );
+
   /// Whether the time of this game is known (see GamePage's).
   bool get _timed =>
       widget.theirs == null &&
@@ -2238,9 +2290,8 @@ class _MultiGamePageState extends State<MultiGamePage>
   /// The strip of senders, and once the game is over the switch to their
   /// boards.
   PreferredSizeWidget? _strip() {
-    if (widget.versus case final v? when v.live && !(_over && v.themOver)) {
-      return LiveStrip(v);
-    }
+    if (_table case final t? when _panelUp && !t.alone) return VersusWheel(t);
+    if (widget.versus case final v? when v.live) return LiveStrip(v);
     if (_others.senders.isEmpty || _sendersGone) return null;
     final answers = [for (final b in game.boards) b.answer];
     return sendersStrip(
@@ -2449,6 +2500,9 @@ class _MultiGamePageState extends State<MultiGamePage>
         : Text(label),
   );
 
+  void _review() =>
+      Navigator.pushNamed(context, Routes.review, arguments: _record());
+
   /// The share button of the end sheet, when the game can be shared.
   Widget? _shareButton() => _shareLink == null
       ? null
@@ -2495,11 +2549,7 @@ class _MultiGamePageState extends State<MultiGamePage>
                   Flexible(
                     child: _smallButton(
                       name == null ? tr.gameReview : tr.reviewTheirButton(name),
-                      () => Navigator.pushNamed(
-                        context,
-                        Routes.review,
-                        arguments: _record(),
-                      ),
+                      _review,
                       oneLine: name != null,
                     ),
                   ),
@@ -2595,6 +2645,10 @@ class _MultiGamePageState extends State<MultiGamePage>
                       dailyChangeTime(),
                     ),
             ),
+          if (_table case final t? when !t.alone) ...[
+            const SizedBox(height: 10),
+            VersusList(t, onReview: _review),
+          ],
           const SizedBox(height: 10),
           // the hints bought, each with its board and what it gave
           for (final g in hintLines(_picks))

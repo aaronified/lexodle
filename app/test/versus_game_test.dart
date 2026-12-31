@@ -170,12 +170,12 @@ void main() {
       game
         ..typed(1)
         ..typed(1)
-        ..row(0, 'gyxxg')
+        ..row(0, 'gyxxg', 'crane')
         // (told again as the game is opened again)
-        ..row(0, 'gyxxg');
+        ..row(0, 'gyxxg', 'crane');
       expect(s.sent, [
         {'typed': 1},
-        {'row': 'gyxxg', 'n': 0},
+        {'row': 'gyxxg', 'word': 'crane', 'n': 0},
       ]);
       s
         ..tell({
@@ -198,13 +198,13 @@ void main() {
       final starts = now() - 1000;
       sockets.single.tell(hello(now(), starts: starts));
       time.flushMicrotasks();
-      game.row(0, 'xxxxx');
+      game.row(0, 'xxxxx', 'moist');
       reach = false;
       sockets.single.lose();
       time.flushMicrotasks();
       expect(game.offline, isTrue);
       final before = game.played();
-      game.row(1, 'gxxxx');
+      game.row(1, 'gxxxx', 'steal');
       time.elapse(const Duration(seconds: 20));
       expect(sockets, hasLength(1));
       // the clock ran on
@@ -216,7 +216,7 @@ void main() {
       time.flushMicrotasks();
       expect(game.offline, isFalse);
       expect(s.sent, [
-        {'row': 'gxxxx', 'n': 1},
+        {'row': 'gxxxx', 'word': 'steal', 'n': 1},
       ]);
     });
   });

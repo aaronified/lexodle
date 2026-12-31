@@ -28,8 +28,9 @@ import 'modes.dart';
 import 'compare_section.dart';
 import 'other_players.dart';
 import 'players.dart' show resultOf;
-import 'players_ui.dart' show SignInToCompare, VersusLine;
+import 'players_ui.dart' show SignInToCompare, VersusLine, faceName;
 import 'versus_game.dart';
+import 'versus_table.dart';
 import 'puzzle.dart';
 import 'resizable_panel.dart';
 import 'row_game.dart';
@@ -82,6 +83,7 @@ class LiarPage extends StatefulWidget {
     this.played,
     this.draw,
     this.versus,
+    this.bare = false,
     this.random,
     this.clock,
   });
@@ -120,6 +122,10 @@ class LiarPage extends StatefulWidget {
 
   /// The versus this game is, which is told how it went.
   final VersusGame? versus;
+
+  /// Only the boards of the game: no bar, no panel (another player's, in the
+  /// place of yours on the page of a versus).
+  final bool bare;
   final Random? random;
   final Duration Function()? clock;
 
@@ -230,6 +236,7 @@ class _LiarPageState extends State<LiarPage>
     ScreenAwake.release();
     _end.dispose();
     _others.dispose();
+    _table?.dispose();
     super.dispose();
   }
 
@@ -546,7 +553,45 @@ class _LiarPageState extends State<LiarPage>
         });
   late final String _firstAnswer = _answer;
 
+  bool get _panelUp => _told && !_end.holding;
+
+  /// Who plays this versus, and whose board is on show once it is over here.
+  late final VersusTable? _table = switch (widget.versus) {
+    final v? => VersusTable(
+      v,
+      bank: bank,
+      answers: [_answer],
+      length: length,
+      tries: 0,
+      draw: _draw,
+      mine: () => (
+        boards: [
+          [for (final r in _rows) r.real],
+        ],
+        score: _rows.isNotEmpty && _rows.last.won ? _rows.length : null,
+      ),
+    ),
+    _ => null,
+  };
+
+  /// The board of another player of this versus, as their game ended.
+  Widget _boardOf(VersusSeat seat) => LiarPage(
+    bank: bank,
+    date: widget.date,
+    answer: _answer,
+    practice: true,
+    linkKey: widget.linkKey,
+    replay: seat.guesses,
+    theirs: const PreferredSize(
+      preferredSize: Size.zero,
+      child: SizedBox.shrink(),
+    ),
+    theirName: faceName(seat.face),
+    bare: true,
+  );
+
   PreferredSizeWidget? _strip() {
+    if (_table case final t? when _panelUp && !t.alone) return VersusWheel(t);
     // (a new game on the same page has nothing to do with them)
     if (_others.senders.isEmpty || _answer != _firstAnswer) return null;
     return sendersStrip(
@@ -651,7 +696,19 @@ class _LiarPageState extends State<LiarPage>
 
   @override
   Widget build(BuildContext context) {
-    final panel = _told && !_end.holding;
+    final panel = _panelUp;
+    final board = LiarBoard(
+      game: this,
+      rows: _rows,
+      marks: _marks,
+      told: _told,
+      hint: _over ? null : tr.liarHint,
+      hop: _over ? _end.hop : null,
+      seedOf: _answer,
+      onTap: _over ? null : _tapTile,
+      foot: _over ? ResizablePanel.restHeight(context) : floatHeight,
+    );
+    if (widget.bare) return board;
     return rowPage(
       onTouch: _end.release,
       bar: AppBar(
@@ -676,16 +733,11 @@ class _LiarPageState extends State<LiarPage>
           ),
         ),
       ),
-      board: LiarBoard(
-        game: this,
-        rows: _rows,
-        marks: _marks,
-        told: _told,
-        hint: _over ? null : tr.liarHint,
-        hop: _over ? _end.hop : null,
-        seedOf: _answer,
-        onTap: _over ? null : _tapTile,
-        foot: _over ? ResizablePanel.restHeight(context) : floatHeight,
+      board: VersusBoards(
+        table: _table,
+        up: panel,
+        page: _boardOf,
+        child: board,
       ),
       floating: _over ? null : _floating(),
       keyboard: _over
@@ -789,6 +841,10 @@ class _LiarPageState extends State<LiarPage>
                       dailyChangeTime(),
                     ),
             ),
+          if (_table case final t? when !t.alone) ...[
+            const SizedBox(height: 10),
+            VersusList(t),
+          ],
           const SizedBox(height: 10),
           if (medals)
             EarnedFold(

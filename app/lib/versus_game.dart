@@ -83,11 +83,15 @@ class VersusPuzzle {
 Draw versusDraw(GameMode mode) =>
     mode == GameMode.equations ? Draw.equal : Draw.sigmoid;
 
-/// The other player's board of a live versus: the colours of each row, never a
-/// letter.
+/// The other player's board of a live versus: the colours of each row, and its
+/// guess once your own game is over.
 class LiveBoard {
   /// Each a colourCode a tile, with a | between boards.
   List<String> rows = const [];
+
+  /// The guess of each row, as far as the server tells them: only once it has
+  /// your result, and '' for one that an older version of the app made.
+  List<String> words = const [];
 
   /// How many tiles of the next row are filled.
   int typed = 0;
@@ -249,8 +253,8 @@ class VersusGame extends ChangeNotifier {
   Timer? _again, _beat, _count;
   bool _answered = true;
 
-  /// The colours of your rows, and how many of them the server has.
-  final _rows = <String>[];
+  /// Your rows, their colours and guesses, and how many of them the server has.
+  final _rows = <(String, String)>[];
   int _had = 0, _typed = 0;
 
   Future<void> _open() async {
@@ -348,6 +352,9 @@ class VersusGame extends ChangeNotifier {
         if (t['rows'] case final List rows) {
           them.rows = [for (final r in rows) '$r'];
         }
+        if (t['words'] case final List words) {
+          them.words = [for (final w in words) '$w'];
+        }
         if (t['typed'] case final int n) them.typed = n;
         if (t['done'] case final bool done) them.done = done;
         if (t['here'] case final bool here) them.here = here;
@@ -382,15 +389,17 @@ class VersusGame extends ChangeNotifier {
   void _sendRows() {
     if (_socket == null || offline) return;
     for (; _had < _rows.length; _had++) {
-      _say({'row': _rows[_had], 'n': _had});
+      final (colours, word) = _rows[_had];
+      _say({'row': colours, 'word': word, 'n': _had});
     }
     if (_typed > 0) _say({'typed': _typed});
   }
 
-  /// Row [n] is made, in these colours. Told again it changes nothing.
-  void row(int n, String colours) {
+  /// Row [n] is made: the guess [word], in these colours. Told again it changes
+  /// nothing.
+  void row(int n, String colours, String word) {
     if (!live || n != _rows.length) return;
-    _rows.add(colours);
+    _rows.add((colours, word));
     _typed = 0;
     _sendRows();
   }

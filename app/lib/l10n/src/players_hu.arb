@@ -4,6 +4,7 @@
   "playersVersus": "párbaj",
   "playersWithOthers": "másokkal",
   "playersAPlayer": "egy játékos",
+  "playersAll": "mind a {n}",
   "playersVersusLine": "ugyanaz a szó, barátok ellen",
   "playersWaiting": "{count, plural, one{{count} játék vár rád} other{{count} játék vár rád}}",
   "playersBoardLine": "mindenki, nyelv és mód szerint",

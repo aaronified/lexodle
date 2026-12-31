@@ -104,11 +104,13 @@ over the WebSocket is at the top of that file. In short:
   as a browser can send no headers with a WebSocket.
 - It starts three seconds after both are there. Until then it waits, an hour at most. `starts` and
   `ends` are the server's times, and `now` comes with them, so a phone's own clock doesn't matter.
-- An app sends the colours of each row and how many tiles are filled, never a letter.
+- An app sends each row as it is made, its colours and its guess, and how many tiles of the next one are
+  filled. The other player gets the colours. The guesses go only to a player whose own result the server
+  already has.
 - The clock doesn't stop for anyone. An app that lost its connection opens a new one, is told where
   both are, and sends the rows that the server lacks.
 - How it went is sent as for any versus, up to 5 seconds after the end. Who sent nothing by then has
-  not solved it.
+  not solved it, and the rows they made are kept as their game.
 
 - **401** `signed_out`: sign in again.
 - **403** `not_finished`: you have not finished that daily.
