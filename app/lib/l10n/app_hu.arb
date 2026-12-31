@@ -1492,6 +1492,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licencek",
   "homeShelfToggle": "polc vagy rács",
+  "homeShelfOrList": "polc vagy lista",
   "homeShelfWon": "{n, plural, one{{n} megnyert szó} other{{n} megnyert szó}}",
   "homeShelfWonIn": "{n, plural, one{{n} megnyert szó ({name})} other{{n} megnyert szó ({name})}}",
   "homeShelfUndated": "nincs mentett dátum",

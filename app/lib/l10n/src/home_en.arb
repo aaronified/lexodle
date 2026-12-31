@@ -1440,6 +1440,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licences",
   "homeShelfToggle": "shelf or grid",
+  "homeShelfOrList": "shelf or list",
   "homeShelfWon": "{n, plural, one{{n} word won} other{{n} words won}}",
   "@homeShelfWon": {
     "placeholders": {

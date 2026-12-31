@@ -5,6 +5,7 @@ import 'collection.dart';
 import 'main.dart';
 import 'routes.dart';
 import 'save_word_button.dart';
+import 'saved_words.dart';
 import 'ui.dart';
 import 'wiktionary.dart';
 import 'words.dart';
@@ -19,12 +20,19 @@ class WordPeek extends StatefulWidget {
     required this.lang,
     required this.word,
     this.showWord = false,
+    this.saved,
+    this.onOpen,
   });
   final String lang;
   final String word;
 
   /// Whether the word leads the block (when it is not marked already).
   final bool showWord;
+
+  /// The saved word this is a look at, for its pronunciation, its note and the
+  /// day it was saved, and what opens its page; null for any other word.
+  final SavedWord? saved;
+  final ValueChanged<SavedWord>? onOpen;
 
   @override
   State<WordPeek> createState() => _WordPeekState();
@@ -66,6 +74,10 @@ class _WordPeekState extends State<WordPeek> {
 
   void _openEntry() {
     try {
+      if (widget.saved case final saved? when widget.onOpen != null) {
+        widget.onOpen!(saved);
+        return;
+      }
       Navigator.pushNamed(
         context,
         Routes.collected,
@@ -118,6 +130,11 @@ class _WordPeekState extends State<WordPeek> {
             style: const TextStyle(fontSize: 14, height: 1.45),
           );
         }
+        final saved = widget.saved;
+        final under = [
+          if (block != null) block.pos.toLowerCase(),
+          ?saved?.info?.ipa.firstOrNull,
+        ].join(' · ');
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -136,9 +153,9 @@ class _WordPeekState extends State<WordPeek> {
                             color: c.primary,
                           ),
                         ),
-                      if (block != null)
+                      if (under.isNotEmpty)
                         Text(
-                          block.pos.toLowerCase(),
+                          under,
                           style: TextStyle(fontSize: captionSize, color: dim),
                         ),
                     ],
@@ -157,6 +174,7 @@ class _WordPeekState extends State<WordPeek> {
               ],
             ),
             body,
+            if (saved != null) SavedWordFoot(saved, wholeNote: true),
             InkWell(
               key: const ValueKey('peek-open'),
               onTap: _openEntry,
@@ -171,6 +189,50 @@ class _WordPeekState extends State<WordPeek> {
           ],
         );
       },
+    );
+  }
+}
+
+/// What the player's own copy of a word adds under its meaning, in the list of
+/// saved words and on their shelves: the note, then the language and the day it
+/// was saved. The note is one line, unless [wholeNote].
+class SavedWordFoot extends StatelessWidget {
+  const SavedWordFoot(this.word, {super.key, this.wholeNote = false});
+  final SavedWord word;
+  final bool wholeNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (word.note.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            '✎ ${word.note}',
+            key: ValueKey('word-note-${word.lang}-${word.word}'),
+            maxLines: wholeNote ? null : 1,
+            overflow: wholeNote ? null : TextOverflow.ellipsis,
+            softWrap: wholeNote,
+            style: TextStyle(fontSize: captionSize, color: c.primary),
+          ),
+        ],
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            languageBadge(word.lang, size: 12),
+            const SizedBox(width: 8),
+            Text(
+              word.date,
+              style: TextStyle(
+                fontSize: captionSize,
+                color: c.onSurface.withValues(alpha: dimAlpha),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

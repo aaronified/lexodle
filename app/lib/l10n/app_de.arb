@@ -1492,6 +1492,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "lizenzen",
   "homeShelfToggle": "Regal oder Raster",
+  "homeShelfOrList": "Regal oder Liste",
   "homeShelfWon": "{n, plural, one{{n} Wort gewonnen} other{{n} Wörter gewonnen}}",
   "homeShelfWonIn": "{n, plural, one{{n} Wort gewonnen auf {name}} other{{n} Wörter gewonnen auf {name}}}",
   "homeShelfUndated": "ohne Datum",

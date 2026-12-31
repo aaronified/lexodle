@@ -472,6 +472,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licences",
   "homeShelfToggle": "étagère ou grille",
+  "homeShelfOrList": "étagère ou liste",
   "homeShelfWon": "{n, plural, one{{n} mot gagné} other{{n} mots gagnés}}",
   "homeShelfWonIn": "{n, plural, one{{n} mot gagné en {name}} other{{n} mots gagnés en {name}}}",
   "homeShelfUndated": "date non conservée",

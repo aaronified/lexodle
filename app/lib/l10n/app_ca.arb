@@ -1492,6 +1492,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "llicències",
   "homeShelfToggle": "prestatge o graella",
+  "homeShelfOrList": "prestatge o llista",
   "homeShelfWon": "{n, plural, one{{n} paraula guanyada} other{{n} paraules guanyades}}",
   "homeShelfWonIn": "{n, plural, one{{n} paraula guanyada en {name}} other{{n} paraules guanyades en {name}}}",
   "homeShelfUndated": "sense data desada",

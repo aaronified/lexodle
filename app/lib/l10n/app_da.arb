@@ -1492,6 +1492,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licenser",
   "homeShelfToggle": "hylde eller gitter",
+  "homeShelfOrList": "hylde eller liste",
   "homeShelfWon": "{n, plural, one{{n} vundet ord} other{{n} vundne ord}}",
   "homeShelfWonIn": "{n, plural, one{{n} vundet ord på {name}} other{{n} vundne ord på {name}}}",
   "homeShelfUndated": "ingen dato gemt",

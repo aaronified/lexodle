@@ -21,6 +21,7 @@ import 'words.dart';
 import 'language_picker.dart' show LanguageBar, allLanguages;
 import 'language_sheet.dart';
 import 'language_switch.dart';
+import 'word_peek.dart' show SavedWordFoot;
 import 'words_banner.dart';
 import 'l10n/tr.dart';
 
@@ -53,20 +54,31 @@ class _Page {
   final Widget? slider;
 }
 
+/// What is picked on one of the two lists, in memory only.
+class _View {
+  _Sort sort = _Sort.newest;
+  String query = '';
+
+  /// Whether the words are on shelves rather than in the list's own view, and
+  /// the mode the shelves are filtered to (null: all).
+  bool shelf = false;
+  GameMode? mode;
+
+  final search = TextEditingController();
+
+  /// The sort button, to anchor its menu.
+  final sortKey = GlobalKey();
+
+  /// The search as it is compared.
+  String get q => query.trim().toLowerCase();
+}
+
 class _WordsPageState extends State<WordsPage> {
   /// The language choice; null is all of them.
   String? _lang;
 
-  /// The order of each list, in memory only.
-  _Sort _savedSort = _Sort.newest;
-  _Sort _collectedSort = _Sort.newest;
-
-  /// The sort buttons, to anchor their menus.
-  final _savedSortKey = GlobalKey();
-  final _collectedSortKey = GlobalKey();
-
-  final _search = TextEditingController();
-  String _query = '';
+  final _savedView = _View();
+  final _collectedView = _View();
 
   /// The two lists are pages: 0 is the saved list, 1 the collected one.
   final _pages = PageController();
@@ -76,14 +88,6 @@ class _WordsPageState extends State<WordsPage> {
   /// The selected language of the collected tab: a language code or 'places';
   /// null is the default (the app's language, else the first one).
   String? _cLang;
-
-  final _cSearch = TextEditingController();
-  String _cQuery = '';
-
-  /// Whether the collected words are shelves rather than the grid, and the
-  /// mode the shelves are filtered to (null: all); in memory only.
-  bool _shelf = false;
-  GameMode? _shelfMode;
 
   /// The languages by code, for the save buttons; null until they are known.
   Map<String, Language>? _langByCode;
@@ -121,8 +125,8 @@ class _WordsPageState extends State<WordsPage> {
 
   @override
   void dispose() {
-    _search.dispose();
-    _cSearch.dispose();
+    _savedView.search.dispose();
+    _collectedView.search.dispose();
     _pages.dispose();
     super.dispose();
   }
@@ -362,10 +366,28 @@ class _WordsPageState extends State<WordsPage> {
     final langs = _langs(all);
     final lang = langs.contains(_lang) ? _lang : null;
 
-    final rows = _sortSaved(
-      _filter(all, lang, _query.trim().toLowerCase()),
-      _savedSort,
-    );
+    final here = [
+      for (final w in all)
+        if (lang == null || w.lang == lang) w,
+    ];
+    final rows = _sortSaved(_filter(here, _savedView.q), _savedView.sort);
+
+    // the shelves are the months the words were saved in
+    final shelf = _savedView.shelf;
+    final mode = _savedView.mode;
+    var summary = tr.homeSavedCount(here.length);
+    var shelves = const <(DateTime?, List<String>)>[];
+    final byKey = {for (final w in rows) '${w.lang}\t${w.word}': w};
+    if (shelf) {
+      shelves = shelvesFor(
+        byKey.keys.toList(),
+        savedSlots(rows, appState.history),
+        (k) => k,
+        mode,
+      );
+      summary = _ofMode(tr.homeBannerSaved(_countOf(shelves)), mode);
+    }
+    final none = shelf ? shelves.isEmpty : rows.isEmpty;
 
     final slider = ChoiceSlider<String?>(
       id: 'words-language',
@@ -381,58 +403,38 @@ class _WordsPageState extends State<WordsPage> {
           label: tr.homeAll,
           name: tr.homeAllLanguages,
         ),
-        for (final it in languageItems(
-          languageStops(langs),
-          _langByCode ?? const {},
-        ))
-          ChoiceItem<String?>(
-            value: it.value,
-            label: it.label,
-            pill: it.pill,
-            name: it.name,
-            sub: it.sub,
-            leading: languageBadge(it.value, size: 14),
-            popupLeading: languageBadge(it.value, size: 22),
-          ),
+        ..._languageChoices<String?>(langs),
       ],
       selected: lang,
       onChanged: (v) => setState(() => _lang = v),
     );
     final top = <Widget>[
-      _searchRow(
-        search: Semantics(
-          label: tr.homeSearchWords,
-          textField: true,
-          child: TextField(
-            key: const ValueKey('words-search'),
-            controller: _search,
-            onChanged: (v) => setState(() => _query = v),
-            style: const TextStyle(fontSize: 14),
-            decoration: _searchDecoration(c, tr.homeSearchWords),
-          ),
-        ),
-        sort: _sortButton(
-          c,
-          key: const ValueKey('words-sort'),
-          buttonKey: _savedSortKey,
-          changed: _savedSort != _Sort.newest,
-          onTap: () => _openSort(
-            buttonKey: _savedSortKey,
-            title: tr.homeSortSaved,
-            current: _savedSort,
-            onPick: (s) => _savedSort = s,
-          ),
-        ),
+      ..._tools(
+        c,
+        _savedView,
+        id: 'words',
+        hint: tr.homeSearchWords,
+        sortTitle: tr.homeSortSaved,
+        icon: 'list',
+        toggle: tr.homeShelfOrList,
       ),
-      const SizedBox(height: 16),
       // the line under the search, the same on both lists
-      _subtext(c, tr.homeSavedCount(all.length)),
-      if (rows.isEmpty) Caption(tr.homeNoSavedMatch),
+      _subtext(c, summary),
+      if (none) Caption(tr.homeNoSavedMatch),
     ];
     return _Page(
       top,
-      rows.isEmpty
+      none
           ? null
+          : shelf
+          ? ShelfSliver(
+              shelves: shelves,
+              monthName: shelfMonthName,
+              langOf: (k) => k.substring(0, k.indexOf('\t')),
+              wordOf: _wordOf,
+              savedOf: (k) => byKey[k],
+              onOpen: (w) => _open(context, w),
+            )
           : SliverList.builder(
               itemCount: rows.length,
               itemBuilder: (context, i) => _row(context, c, rows[i]),
@@ -457,8 +459,8 @@ class _WordsPageState extends State<WordsPage> {
         : pills.first;
 
     final keys = _sortKeys(
-      _cMatches(col, sel, _cQuery.trim().toLowerCase()),
-      _collectedSort,
+      _cMatches(col, sel, _collectedView.q),
+      _collectedView.sort,
       sel == 'places',
     );
 
@@ -479,20 +481,20 @@ class _WordsPageState extends State<WordsPage> {
     }
 
     // places are not words: they stay in the grid
-    final shelf = _shelf && sel != 'places';
+    final shelf = _collectedView.shelf && sel != 'places';
     var shelves = const <(DateTime?, List<String>)>[];
     String slotKey(String k) => sel == allLanguages ? k : '$sel\t$k';
     if (shelf) {
       final slots = shelfSlots(appState.history);
-      shelves = shelvesFor(keys, slots, slotKey, _shelfMode);
-      final n = shelves.fold(0, (s, e) => s + e.$2.length);
+      shelves = shelvesFor(keys, slots, slotKey, _collectedView.mode);
+      final n = _countOf(shelves);
       final won = sel == allLanguages
           ? tr.homeShelfWon(n)
           : tr.homeShelfWonIn(
               n,
               (_langByCode?[sel]?.name ?? sel).toLowerCase(),
             );
-      summary = _shelfMode == null ? won : '$won · ${_shelfMode!.label}';
+      summary = _ofMode(won, _collectedView.mode);
     }
 
     final slider = ChoiceSlider<String>(
@@ -509,19 +511,7 @@ class _WordsPageState extends State<WordsPage> {
           label: tr.homeAll,
           name: tr.homeAllLanguages,
         ),
-        for (final it in languageItems(
-          languageStops(langs),
-          _langByCode ?? const {},
-        ))
-          ChoiceItem<String>(
-            value: it.value,
-            label: it.label,
-            pill: it.pill,
-            name: it.name,
-            sub: it.sub,
-            leading: languageBadge(it.value, size: 14),
-            popupLeading: languageBadge(it.value, size: 22),
-          ),
+        ..._languageChoices<String>(langs),
         if (col.placeCount > 0)
           ChoiceItem<String>(
             value: 'places',
@@ -533,34 +523,16 @@ class _WordsPageState extends State<WordsPage> {
       onChanged: (v) => setState(() => _cLang = v),
     );
     final top = <Widget>[
-      _searchRow(
-        search: Semantics(
-          label: tr.homeSearchCollected,
-          textField: true,
-          child: TextField(
-            key: const ValueKey('collected-search'),
-            controller: _cSearch,
-            onChanged: (v) => setState(() => _cQuery = v),
-            style: const TextStyle(fontSize: 14),
-            decoration: _searchDecoration(c, tr.homeSearchCollected),
-          ),
-        ),
-        toggle: sel == 'places' ? null : _shelfButton(c),
-        sort: _sortButton(
-          c,
-          key: const ValueKey('collected-sort'),
-          buttonKey: _collectedSortKey,
-          changed: _collectedSort != _Sort.newest,
-          onTap: () => _openSort(
-            buttonKey: _collectedSortKey,
-            title: tr.homeSortCollected,
-            current: _collectedSort,
-            onPick: (s) => _collectedSort = s,
-          ),
-        ),
+      ..._tools(
+        c,
+        _collectedView,
+        id: 'collected',
+        hint: tr.homeSearchCollected,
+        sortTitle: tr.homeSortCollected,
+        icon: 'layout-grid',
+        toggle: tr.homeShelfToggle,
+        shelves: sel != 'places',
       ),
-      const SizedBox(height: 16),
-      if (shelf) ...[_modeChips(), const SizedBox(height: 10)],
       if (summary != null) _subtext(c, summary),
       if (keys.isEmpty) Caption(tr.homeNoCollectedMatch),
     ];
@@ -603,6 +575,87 @@ class _WordsPageState extends State<WordsPage> {
     );
   }
 
+  /// How many words [shelves] hold.
+  int _countOf(List<(DateTime?, List<String>)> shelves) =>
+      shelves.fold(0, (n, s) => n + s.$2.length);
+
+  /// [count] with the mode it is filtered to.
+  String _ofMode(String count, GameMode? mode) =>
+      mode == null ? count : '$count · ${mode.label}';
+
+  /// The languages of a list, for its language pill.
+  List<ChoiceItem<T>> _languageChoices<T>(List<String> langs) => [
+    for (final it in languageItems(
+      languageStops(langs),
+      _langByCode ?? const {},
+    ))
+      ChoiceItem<T>(
+        value: it.value as T,
+        label: it.label,
+        pill: it.pill,
+        name: it.name,
+        sub: it.sub,
+        leading: languageBadge(it.value, size: 14),
+        popupLeading: languageBadge(it.value, size: 22),
+      ),
+  ];
+
+  /// What is above both lists: the search, the shelves button ([icon] and
+  /// [toggle] are the list's own view and what the button says) and the sort,
+  /// then the modes while the shelves are on. A list of places has no
+  /// [shelves].
+  List<Widget> _tools(
+    ColorScheme c,
+    _View view, {
+    required String id,
+    required String hint,
+    required String sortTitle,
+    required String icon,
+    required String toggle,
+    bool shelves = true,
+  }) => [
+    Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Semantics(
+            label: hint,
+            textField: true,
+            child: TextField(
+              key: ValueKey('$id-search'),
+              controller: view.search,
+              onChanged: (v) => setState(() => view.query = v),
+              style: const TextStyle(fontSize: 14),
+              decoration: _searchDecoration(c, hint),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        if (shelves) ...[
+          _shelfButton(c, view, id: id, icon: icon, label: toggle),
+          const SizedBox(width: 8),
+        ],
+        _sortButton(
+          c,
+          key: ValueKey('$id-sort'),
+          buttonKey: view.sortKey,
+          changed: view.sort != _Sort.newest,
+          onTap: () => _openSort(
+            buttonKey: view.sortKey,
+            title: sortTitle,
+            current: view.sort,
+            onPick: (s) => view.sort = s,
+          ),
+        ),
+      ],
+    ),
+    const SizedBox(height: 16),
+    if (shelves && view.shelf) ...[
+      _modeChips(view),
+      const SizedBox(height: 10),
+    ],
+  ];
+
   /// The dim line under the search: what the list holds.
   Widget _subtext(ColorScheme c, String text) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -629,14 +682,20 @@ class _WordsPageState extends State<WordsPage> {
     );
   }
 
-  /// The shelf or grid button, beside the sort.
-  Widget _shelfButton(ColorScheme c) => Semantics(
-    label: tr.homeShelfToggle,
+  /// The button beside the sort, between the shelves and the list's own view.
+  Widget _shelfButton(
+    ColorScheme c,
+    _View view, {
+    required String id,
+    required String icon,
+    required String label,
+  }) => Semantics(
+    label: label,
     button: true,
-    toggled: _shelf,
+    toggled: view.shelf,
     child: InkWell(
-      key: const ValueKey('collected-shelf'),
-      onTap: () => setState(() => _shelf = !_shelf),
+      key: ValueKey('$id-shelf'),
+      onTap: () => setState(() => view.shelf = !view.shelf),
       borderRadius: BorderRadius.circular(radiusElement),
       child: Container(
         width: 48,
@@ -644,18 +703,18 @@ class _WordsPageState extends State<WordsPage> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radiusElement),
-          color: _shelf ? c.secondaryContainer : tonesOf(context).s1,
+          color: view.shelf ? c.secondaryContainer : tonesOf(context).s1,
         ),
         child: TablerIcon(
-          _shelf ? 'cards' : 'layout-grid',
+          view.shelf ? 'cards' : icon,
           size: 22,
-          color: _shelf ? c.onSecondaryContainer : c.onSurface,
+          color: view.shelf ? c.onSecondaryContainer : c.onSurface,
         ),
       ),
     ),
   );
 
-  Widget _modeChips() {
+  Widget _modeChips(_View view) {
     const modes = [
       GameMode.classic,
       GameMode.duo,
@@ -672,26 +731,8 @@ class _WordsPageState extends State<WordsPage> {
         (null, 'apps', tr.homeAll),
         for (final m in modes) (m, modeIconName(m), m.label),
       ],
-      selected: _shelfMode,
-      onSelected: (m) => setState(() => _shelfMode = m),
-    );
-  }
-
-  /// The search field and the sort button, on one centre line, with [toggle]
-  /// between them.
-  Widget _searchRow({
-    required Widget search,
-    required Widget sort,
-    Widget? toggle,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(child: search),
-        const SizedBox(width: 8),
-        if (toggle != null) ...[toggle, const SizedBox(width: 8)],
-        sort,
-      ],
+      selected: view.mode,
+      onSelected: (m) => setState(() => view.mode = m),
     );
   }
 
@@ -715,18 +756,17 @@ class _WordsPageState extends State<WordsPage> {
     }
   }
 
-  /// The words in [lang] (all when null) that match [q] in the word, the note
-  /// or the first meaning. Falls back to every word, unfiltered, on an error.
-  List<SavedWord> _filter(List<SavedWord> all, String? lang, String q) {
+  /// The words that match [q] in the word, the note or the first meaning. Falls
+  /// back to every word, unfiltered, on an error.
+  List<SavedWord> _filter(List<SavedWord> all, String q) {
     try {
       return [
         for (final w in all)
-          if (lang == null || w.lang == lang)
-            if (q.isEmpty ||
-                w.word.toLowerCase().contains(q) ||
-                w.note.toLowerCase().contains(q) ||
-                w.firstMeaning.toLowerCase().contains(q))
-              w,
+          if (q.isEmpty ||
+              w.word.toLowerCase().contains(q) ||
+              w.note.toLowerCase().contains(q) ||
+              w.firstMeaning.toLowerCase().contains(q))
+            w,
       ];
     } catch (e) {
       appLog.w('words', 'could not filter the saved words: ${e.runtimeType}');
@@ -1029,28 +1069,7 @@ class _WordsPageState extends State<WordsPage> {
                 style: const TextStyle(fontSize: 14),
               ),
             ],
-            if (w.note.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                '✎ ${w.note}',
-                key: ValueKey('word-note-${w.lang}-${w.word}'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                softWrap: false,
-                style: TextStyle(fontSize: captionSize, color: c.primary),
-              ),
-            ],
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                languageBadge(w.lang, size: 12),
-                const SizedBox(width: 8),
-                Text(
-                  w.date,
-                  style: TextStyle(fontSize: captionSize, color: dim),
-                ),
-              ],
-            ),
+            SavedWordFoot(w),
           ],
         ),
       ),

@@ -1492,6 +1492,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licencje",
   "homeShelfToggle": "półka lub siatka",
+  "homeShelfOrList": "półka lub lista",
   "homeShelfWon": "{n, plural, one{{n} wygrane słowo} few{{n} wygrane słowa} many{{n} wygranych słów} other{{n} wygranego słowa}}",
   "homeShelfWonIn": "{n, plural, one{{n} wygrane słowo ({name})} few{{n} wygrane słowa ({name})} many{{n} wygranych słów ({name})} other{{n} wygranego słowa ({name})}}",
   "homeShelfUndated": "bez zapisanej daty",

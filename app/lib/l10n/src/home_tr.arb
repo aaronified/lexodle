@@ -472,6 +472,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "lisanslar",
   "homeShelfToggle": "raf veya ızgara",
+  "homeShelfOrList": "raf veya liste",
   "homeShelfWon": "{n, plural, one{{n} kelime kazanıldı} other{{n} kelime kazanıldı}}",
   "homeShelfWonIn": "{n, plural, one{{name}: {n} kelime kazanıldı} other{{name}: {n} kelime kazanıldı}}",
   "homeShelfUndated": "tarih kaydedilmemiş",

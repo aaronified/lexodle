@@ -472,6 +472,7 @@
   "homeAboutWiki": "wiki",
   "homeAboutLicencesLabel": "licențe",
   "homeShelfToggle": "raft sau grilă",
+  "homeShelfOrList": "raft sau listă",
   "homeShelfWon": "{n, plural, one{{n} cuvânt câștigat} few{{n} cuvinte câștigate} other{{n} de cuvinte câștigate}}",
   "homeShelfWonIn": "{n, plural, one{{n} cuvânt câștigat în {name}} few{{n} cuvinte câștigate în {name}} other{{n} de cuvinte câștigate în {name}}}",
   "homeShelfUndated": "fără dată păstrată",

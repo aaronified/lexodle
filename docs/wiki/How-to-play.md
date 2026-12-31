@@ -181,7 +181,10 @@ are typing (the guesses themselves cannot lock: a tap on them cycles their colou
 saves the word with a copy of its Wiktionary entry (meanings, examples, pronunciation, origin,
 synonyms), kept on the device and in the backup, so it opens without a connection (listening needs
 one). My words is the **words** tab (it opens at game 9) and a card in learn. Saved and collected are its two lists: swipe sideways between them. A banner at the bottom shows the count and the next trophy; dismiss it and it comes back for the next trophy. It lists them newest first, with a
-language filter, a search over the word, its note and its first meaning, and an a-to-z sort. Open a
+language filter, a search over the word, its note and its first meaning, and an a-to-z sort. The button
+beside the sort turns the list into shelves, as in the collected tab: a shelf for each month you
+saved words in, with a filter for the mode a word was won in (or missed in, when you never won it).
+A tap pulls a word out, with its meaning, your note and the day you saved it. Open a
 word to read its entry, write a note of your own (kept as you type, shown cut short in the list) or
 remove it. Lost games show the bookmark too. Every end screen names the answer in its word row, green when it was found and red when it was missed; a quartet or a relay race has one row per word, the full width of the panel and named by its board (*board 2 · water*, *word 2 · water* in a relay race), each with its bookmark and a chevron that opens its entry. A word is saved even when the lookup fails: its page says no entry was kept and asks for your own notes, and *try the lookup again* fetches the entry later. Geography and equations answers cannot be saved.
 
