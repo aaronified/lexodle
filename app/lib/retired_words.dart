@@ -1,4 +1,5 @@
 import 'daily.dart' show dailyDate;
+import 'name_words.dart';
 import 'own_letters.dart';
 import 'retired_abbreviations.dart';
 import 'swear_words.dart';
@@ -70,6 +71,18 @@ const dailySwearsOutFrom = '2027-01-01';
 /// [date] in the language [code] (or of the `places`).
 bool swearAnswer(String code, String word, String date) =>
     date.compareTo(dailySwearsOutFrom) >= 0 && isSwear(code, word);
+
+/// The first day (on the calendar of the dailies) no answer is a word that is
+/// only a name (see [isName]), in a daily or in any other game. They stay valid
+/// guesses and count among the words still possible, so the scores and the
+/// ready-made openings do not change. As with the swear words, a daily is
+/// swapped on its own day only.
+const namesOutFrom = '2027-01-01';
+
+/// Whether [word] of the language [code] is a name that may not be the answer
+/// of a game of [date].
+bool nameAnswer(String code, String word, String date) =>
+    date.compareTo(namesOutFrom) >= 0 && isName(code, word);
 
 /// Whether [word] may not be the answer of the daily of [date] in the language
 /// [code]: the g-dropped English words from [dailyRetireFrom]; from

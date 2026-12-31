@@ -256,30 +256,46 @@ List<String> chooseTargets(
 /// size over all the words, so the bucket that keeps the most words is the
 /// likeliest and the player is nudged towards bad luck. The all-green bucket is
 /// the guess alone, so it comes up with a chance of 1 in however many words are
-/// left.
-List<Mark> mastermindReply(List<String> words, String guess, Random rng) =>
-    words.isEmpty
-    ? evaluate(guess, guess)
-    : evaluate(words[rng.nextInt(words.length)], guess);
+/// left. A word [can] says no to (a name) is drawn again, so one that can be the
+/// answer is always left.
+List<Mark> mastermindReply(
+  List<String> words,
+  String guess,
+  Random rng, {
+  bool Function(String word)? can,
+}) {
+  if (words.isEmpty) return evaluate(guess, guess);
+  final word = words[rng.nextInt(words.length)];
+  if (can == null || can(word)) return evaluate(word, guess);
+  final rest = words.where(can).toList();
+  return evaluate(rest.isEmpty ? word : rest[rng.nextInt(rest.length)], guess);
+}
 
 /// What the mastermind answers to [guess] in its largest-pool variant: the marks
 /// of the bucket (the words that would give them) that keeps the most of
 /// [words]. It has no chance in it, so a player can work it out. A tie goes to
 /// the bucket with the fewest greens, then the fewest yellows, then the marks
 /// that come first (green, yellow, grey), so the all-green bucket (the guess
-/// alone) is only chosen when it is the only one left.
-List<Mark> mastermindLargest(List<String> words, String guess) {
+/// alone) is only chosen when it is the only one left. A bucket with no word that
+/// [can] be the answer (names alone) is only chosen when there is no other.
+List<Mark> mastermindLargest(
+  List<String> words,
+  String guess, {
+  bool Function(String word)? can,
+}) {
   if (words.isEmpty) return evaluate(guess, guess);
   final sizes = <String, int>{};
+  final open = <String>{};
   final marks = <String, List<Mark>>{};
   for (final w in words) {
     final m = evaluate(w, guess);
     final k = m.map((x) => x.index).join();
     sizes[k] = (sizes[k] ?? 0) + 1;
     marks[k] = m;
+    if (can == null || can(w)) open.add(k);
   }
   int count(String k, Mark x) => marks[k]!.where((m) => m == x).length;
-  final best = sizes.keys.reduce((a, b) {
+  final best = (open.isEmpty ? sizes.keys : open).reduce((a, b) {
     if (sizes[a] != sizes[b]) return sizes[a]! > sizes[b]! ? a : b;
     final g = count(a, Mark.correct) - count(b, Mark.correct);
     if (g != 0) return g < 0 ? a : b;

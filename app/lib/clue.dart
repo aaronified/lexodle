@@ -71,7 +71,8 @@ ClueQuestion? buildClueQuestion({
       marks.add(m);
     }
     if (guesses.isEmpty || eligible.length < 2) continue;
-    final fit = eligible[rng.nextInt(eligible.length)];
+    final fits = eligible.where(bank.canAnswer).toList();
+    final fit = fits[rng.nextInt(fits.length)];
     final fitSet = eligible.toSet();
     int overlap(String w) {
       var n = 0;

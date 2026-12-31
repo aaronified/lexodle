@@ -74,9 +74,13 @@ String? mastermindAnswer(WordBank bank, GameRow g, List<String> guesses) {
   var eligible = lawOfGame(bank, g).eligible;
   final plain = bank.language.code == 'en';
   final marks = <List<Mark>>[];
+  final day = g.daily.isNotEmpty
+      ? g.daily
+      : dailyDate(DateTime.fromMillisecondsSinceEpoch(g.at));
+  bool can(String w) => bank.canAnswer(w, day);
   for (final (i, word) in guesses.indexed) {
     final m = g.largest
-        ? mastermindLargest(eligible, word)
+        ? mastermindLargest(eligible, word, can: can)
         : mastermindDailyAnswer(
             bank.on(g.daily),
             g.daily,
@@ -90,7 +94,7 @@ String? mastermindAnswer(WordBank bank, GameRow g, List<String> guesses) {
     marks.add(m);
     eligible = filterEligible(eligible, word, m, plain: plain);
   }
-  return eligible.firstOrNull;
+  return eligible.where(can).firstOrNull ?? eligible.firstOrNull;
 }
 
 /// The sender's game as far as it can be told without the slow analysis (tries,

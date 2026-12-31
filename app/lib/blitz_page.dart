@@ -329,6 +329,7 @@ class _BlitzPageState extends State<BlitzPage>
             before.isEmpty ? null : before.last,
             before.toSet(),
             (_) => pickByWeight(totals, random.nextInt(totals.last)),
+            skip: (w) => !bank.canAnswer(w),
           ),
       chain: chain,
       plain: _lang == 'en',

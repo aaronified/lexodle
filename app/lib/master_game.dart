@@ -171,21 +171,7 @@ class MasterGame extends ChangeNotifier {
     notifyListeners();
   }
 
-  String _drawWord() {
-    final w = weights;
-    final list = words;
-    if (w == null) return list[_rng.nextInt(list.length)];
-    var total = 0;
-    for (final x in list) {
-      total += max(w[x] ?? 1, 1);
-    }
-    var at = _rng.nextInt(total);
-    for (final x in list) {
-      at -= max(w[x] ?? 1, 1);
-      if (at < 0) return x;
-    }
-    return list.first;
-  }
+  String _drawWord() => chooseWord(words, bank.drawWeights(length, draw), _rng);
 
   // ---- typing ----
 
@@ -217,7 +203,7 @@ class MasterGame extends ChangeNotifier {
     if (!guessable.contains(word)) return tr.gameNotInWordList;
     final before = pool;
     final marks = adversary
-        ? mastermindReply(before, word, _rng)
+        ? mastermindReply(before, word, _rng, can: bank.canAnswer)
         : evaluate(
             answer!,
             word,

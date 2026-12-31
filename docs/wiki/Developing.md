@@ -60,7 +60,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/solver_hub.dart`, `solver_exclusions.dart`, `split_plot.dart`, `equation_solver.dart` | The solver page of each mode, the answers it must not know, the plot of how a guess splits the words, and the equations solver |
 | `app/lib/own_letters.dart` | The letters each language has beyond a to z, and the words made of them |
 | `app/lib/plain_spellings.dart` | The plain spelling each language plays for a borrowed word (`cafe` for `café` in German), and the day it starts |
-| `app/lib/retired_words.dart`, `retired_abbreviations.dart`, `swear_words.dart` | The words no daily answers, the abbreviations that are no guesses, and the swear words that are neither (the last two are generated) |
+| `app/lib/retired_words.dart`, `retired_abbreviations.dart`, `swear_words.dart`, `name_words.dart` | The words no daily answers, the abbreviations that are no guesses, the swear words that are neither (these two are generated), and the names that are guesses and never answers |
 | `app/lib/root_meaning.dart` | The root word a form stands for, read from its meaning (English only) |
 | `app/lib/place_info_view.dart`, `place_map.dart` | The end-of-game place info from English Wikipedia, and the offline locator map |
 | `app/lib/tonal.dart`, `ui_kit.dart`, `motion.dart`, `flip_reveal.dart` | The tonal colour ramps, the shared widgets of the look, the animation times, and the tile flips |

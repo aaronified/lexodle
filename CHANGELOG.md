@@ -7,6 +7,12 @@ it to the version.
 
 ## Unreleased
 
+- names of people, places and brands are no longer answers
+  From 1 January 2027 a word that is only a name (hamburg, federico, whatsapp) is never the word
+  to find: not in a daily, free play, a versus, a blitz, a mastermind or the learn modes. You
+  can still guess them. 5,023 words over the languages, picked by hand. A word that is an
+  ordinary word too stays (rose, lily, turkey). A daily changes only on a day that would have
+  had a name, and geography keeps its places.
 - no more equations that multiply or divide by 0
   0×8270=0 is true whatever the other digits are, so there was nothing to work out. From
   1 January 2027 (India) no equation has a 0 next to × or ÷, not as the answer, not as a
@@ -15,7 +21,6 @@ it to the version.
   18,566 of 8 (476, 11,857 and 67,346 before). The game says so when you type one, and the
   rule is in the mode's introduction and in how to play. Earlier dailies, games and links
   keep their equations.
-
 - once your versus is over, look through everyone's boards
   The end of a versus lists all who played, best first, each with their boards in small: the
   first four and you, and the rest on a tap. Tap one, swipe or use the arrows, and their

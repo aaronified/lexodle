@@ -747,7 +747,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   /// was lost before any guess, or its row is gone): over, with its word.
   void _resumeCounted(Map<String, dynamic>? extra) {
     over = true;
-    if (answer.isEmpty && eligible.isNotEmpty) answer = eligible.first;
+    if (answer.isEmpty && eligible.isNotEmpty) answer = _settled;
     final left = extra?['h'];
     hearts = left is int && left >= 0 && left <= heartsTotal ? left : 0;
     final limit = widget.limit;
@@ -1356,6 +1356,13 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     return end - start;
   }
 
+  /// The word a lost mastermind had: the first of those left that can be one.
+  String get _settled {
+    final day = _daily == null || _daily.date.isEmpty ? null : _daily.date;
+    return eligible.where((w) => widget.bank.canAnswer(w, day)).firstOrNull ??
+        eligible.first;
+  }
+
   /// Plays [word], which has been checked. [restoring] replays a saved daily
   /// guess: it is not saved or recorded again.
   void _apply(String word, {bool restoring = false, List<Mark>? given}) {
@@ -1366,7 +1373,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       m =
           given ??
           (largest
-              ? mastermindLargest(eligible, word)
+              ? mastermindLargest(eligible, word, can: widget.bank.canAnswer)
               : _daily != null && _daily.date.isNotEmpty
               // a daily draws its replies from the date: the same for everyone
               ? mastermindDailyAnswer(
@@ -1376,7 +1383,12 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                   marks,
                   word,
                 )
-              : mastermindReply(eligible, word, _rng));
+              : mastermindReply(
+                  eligible,
+                  word,
+                  _rng,
+                  can: widget.bank.canAnswer,
+                ));
       if (m.every((x) => x == Mark.correct)) answer = word;
     } else {
       // an equation that is the answer with only what is commutative moved,
@@ -1494,7 +1506,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       // a mastermind daily lost has no word: the game settles on any word that
       // fits every reply
       if (!solved && mastermind && eligible.isNotEmpty) {
-        answer = eligible.first;
+        answer = _settled;
       }
       // nothing is kept once the game is over: no letter stays locked
       input.clear();
