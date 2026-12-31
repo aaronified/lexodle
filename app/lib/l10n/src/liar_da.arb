@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} løj, i virkeligheden: {colour}",
   "liarSpokenAction": "markér bogstav {n}, {letter}",
   "liarHelpMark": "tryk på et felt for at markere det som løgnen. tryk igen for den anden farve, og en gang til for at fjerne markeringen.",
-  "liarHelpSame": "det samme gæt fortæller altid den samme løgn.",
   "liarHelpOnce": "et gæt kan kun laves én gang.",
   "liarHelpKeys": "tasterne følger brættet, som det står, markeret eller ej.",
   "liarHelpSplit": "en tast deles, når rækkerne er uenige. grå er i den ene side, farven i den anden.",

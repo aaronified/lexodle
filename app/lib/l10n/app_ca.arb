@@ -1934,7 +1934,6 @@
   "liarSpokenLie": "{letter} ha mentit: en realitat, {colour}",
   "liarSpokenAction": "marca la lletra {n}, {letter}",
   "liarHelpMark": "toca una casella per marcar-la com la mentida. torna a tocar per a l’altre color, i un cop més per treure la marca.",
-  "liarHelpSame": "el mateix intent diu sempre la mateixa mentida.",
   "liarHelpOnce": "cada intent només es pot fer una vegada.",
   "liarHelpKeys": "les tecles segueixen el tauler tal com és, marcat o no.",
   "liarHelpSplit": "la tecla es parteix quan les files discrepen. a un costat, gris; a l’altre, el color.",

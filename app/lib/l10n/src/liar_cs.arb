@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} lhalo, ve skutečnosti: {colour}",
   "liarSpokenAction": "označit písmeno {n}, {letter}",
   "liarHelpMark": "ťuknutím označíš políčko jako lež. dalším ťuknutím přepneš na druhou barvu a ještě jedním označení zrušíš.",
-  "liarHelpSame": "stejný pokus vždy řekne stejnou lež.",
   "liarHelpOnce": "každý pokus lze zadat jen jednou.",
   "liarHelpKeys": "klávesy sledují desku, jak právě stojí, s označením i bez.",
   "liarHelpSplit": "klávesa se rozdělí, když se řádky neshodnou. na jedné půlce šedá, na druhé barva.",

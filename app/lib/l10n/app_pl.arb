@@ -1934,7 +1934,6 @@
   "liarSpokenLie": "kłamała litera {letter}, naprawdę: {colour}",
   "liarSpokenAction": "zaznacz literę {n}, {letter}",
   "liarHelpMark": "stuknij kafelek, by zaznaczyć go jako kłamstwo. stuknij znów, by wybrać drugi kolor, i jeszcze raz, by usunąć znak.",
-  "liarHelpSame": "ta sama próba zawsze mówi to samo kłamstwo.",
   "liarHelpOnce": "każdą próbę można zagrać tylko raz.",
   "liarHelpKeys": "klawisze idą za planszą taką, jaka jest, z zaznaczeniem i bez.",
   "liarHelpSplit": "klawisz dzieli się, gdy wiersze się różnią. z jednej strony szary, z drugiej kolor.",

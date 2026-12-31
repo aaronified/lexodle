@@ -1934,7 +1934,6 @@
   "liarSpokenLie": "{letter} mentiu: na verdade, {colour}",
   "liarSpokenAction": "marcar a letra {n}, {letter}",
   "liarHelpMark": "toque numa casa para marcá-la como a mentira. toque de novo para a outra cor, e mais uma vez para tirar a marca.",
-  "liarHelpSame": "a mesma tentativa conta sempre a mesma mentira.",
   "liarHelpOnce": "cada tentativa só pode ser feita uma vez.",
   "liarHelpKeys": "as teclas seguem o tabuleiro como está, marcado ou não.",
   "liarHelpSplit": "a tecla se divide se as linhas discordam. de um lado cinza, do outro a cor.",

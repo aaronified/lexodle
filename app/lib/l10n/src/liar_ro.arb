@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} a mințit, de fapt: {colour}",
   "liarSpokenAction": "marchează litera {n}, {letter}",
   "liarHelpMark": "atinge o căsuță ca s-o marchezi drept minciună. atinge din nou pentru cealaltă culoare și încă o dată ca să scoți marcajul.",
-  "liarHelpSame": "aceeași încercare spune mereu aceeași minciună.",
   "liarHelpOnce": "o încercare se poate face o singură dată.",
   "liarHelpKeys": "tastele urmează tabla așa cum e, marcată sau nu.",
   "liarHelpSplit": "tasta se împarte când rândurile diferă. o parte e gri, cealaltă are culoarea.",

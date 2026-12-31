@@ -1934,7 +1934,6 @@
   "liarSpokenLie": "{letter} bohong, sebenarnya: {colour}",
   "liarSpokenAction": "tandai huruf {n}, {letter}",
   "liarHelpMark": "ketuk kotak untuk menandainya sebagai kebohongan. ketuk lagi untuk warna lainnya, dan sekali lagi untuk menghapus tandanya.",
-  "liarHelpSame": "tebakan yang sama selalu bohong dengan cara yang sama.",
   "liarHelpOnce": "satu tebakan hanya bisa dipakai sekali.",
   "liarHelpKeys": "tombol mengikuti papan apa adanya, ditandai atau tidak.",
   "liarHelpSplit": "tombol terbelah saat baris berbeda. satu sisi abu-abu, sisi lain warnanya.",

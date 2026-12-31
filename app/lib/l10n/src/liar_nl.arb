@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} loog: in werkelijkheid {colour}",
   "liarSpokenAction": "markeer letter {n}, {letter}",
   "liarHelpMark": "tik op een vakje om het als de leugen te markeren. tik nog eens voor de andere kleur, en nog een keer om de markering weg te halen.",
-  "liarHelpSame": "dezelfde poging vertelt altijd dezelfde leugen.",
   "liarHelpOnce": "een poging kun je maar één keer doen.",
   "liarHelpKeys": "de toetsen volgen het bord zoals het is, gemarkeerd of niet.",
   "liarHelpSplit": "een toets splitst als rijen botsen. de ene helft is grijs, de andere gekleurd.",

@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} hat gelogen: in wahrheit {colour}",
   "liarSpokenAction": "buchstabe {n} markieren, {letter}",
   "liarHelpMark": "tippe auf eine kachel, um sie als lüge zu markieren. tippe nochmal für die andere farbe und noch einmal, um die markierung zu entfernen.",
-  "liarHelpSame": "derselbe versuch erzählt immer dieselbe lüge.",
   "liarHelpOnce": "jeden versuch gibt es nur einmal.",
   "liarHelpKeys": "die tasten folgen dem brett, wie es ist, markiert oder nicht.",
   "liarHelpSplit": "eine taste teilt sich bei widerspruch. eine hälfte ist grau, die andere farbig.",

@@ -7184,7 +7184,6 @@
     }
   },
   "liarHelpMark": "tap a tile to mark it as the lie. tap again for the other colour, once more to take it off.",
-  "liarHelpSame": "the same guess always tells the same lie.",
   "liarHelpOnce": "a guess can be made only once.",
   "liarHelpKeys": "the keys follow the board as it stands, marked or not.",
   "liarHelpSplit": "a key splits when rows disagree. grey is on one side, the colour on the other.",

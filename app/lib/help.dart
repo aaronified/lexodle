@@ -80,7 +80,6 @@ List<HelpSection> modeHelp(GameMode mode, {bool daily = false}) {
       sentencesOf([
         tr.liarRule,
         tr.liarHelpMark,
-        tr.liarHelpSame,
         tr.liarHelpOnce,
         tr.liarHelpKeys,
         tr.liarHelpSplit,

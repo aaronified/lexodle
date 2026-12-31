@@ -10,7 +10,6 @@
   "liarSpokenLie": "{letter} a menti : en vérité, {colour}",
   "liarSpokenAction": "marquer la lettre {n}, {letter}",
   "liarHelpMark": "touche une case pour la marquer comme le mensonge. touche encore pour l’autre couleur, et une fois de plus pour l’enlever.",
-  "liarHelpSame": "le même essai dit toujours le même mensonge.",
   "liarHelpOnce": "un essai ne peut être joué qu’une fois.",
   "liarHelpKeys": "les touches suivent le plateau tel quel, marqué ou non.",
   "liarHelpSplit": "la touche se coupe si les lignes divergent. gris d’un côté, la couleur de l’autre.",

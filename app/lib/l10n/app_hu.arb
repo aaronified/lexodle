@@ -1934,7 +1934,6 @@
   "liarSpokenLie": "{letter} hazudott, valójában: {colour}",
   "liarSpokenAction": "{n}. betű megjelölése, {letter}",
   "liarHelpMark": "koppints egy mezőre, hogy hazugságnak jelöld. koppints újra a másik színhez, és még egyszer a jelölés levételéhez.",
-  "liarHelpSame": "ugyanaz a tipp mindig ugyanazt hazudja.",
   "liarHelpOnce": "egy tippet csak egyszer lehet beadni.",
   "liarHelpKeys": "a billentyűk a tábla állását követik, jelölve vagy jelöletlenül.",
   "liarHelpSplit": "kettéválik a billentyű, ha a sorok vitáznak. egyik fele szürke, a másik színes.",
