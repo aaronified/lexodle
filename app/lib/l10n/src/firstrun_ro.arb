@@ -153,5 +153,15 @@
   "firstrunSeenKeys": "un punct „{colour, select, correct{loc corect} present{loc greșit} other{gri}}”: {letter} {colour, select, correct{e la locul corect} present{e la loc greșit} other{e gri}} pe taste.",
   "firstrunSeenMine": "un punct „{colour, select, correct{loc corect} present{loc greșit} other{gri}}”: {letter} e marcată drept „{colour, select, correct{loc corect} present{loc greșit} other{gri}}” în altă parte pe grila asta, în încercarea {guess}.",
   "firstrunSeenElsewhere": "un punct „{colour, select, correct{loc corect} present{loc greșit} other{gri}}”: {letter} {colour, select, correct{e la locul corect} present{e la loc greșit} other{e gri}} în altă parte pe grila asta, în încercarea {guess}.",
-  "firstrunSeenAsMarked": "gri, loc greșit sau loc corect: cum e marcat acolo."
+  "firstrunSeenAsMarked": "gri, loc greșit sau loc corect: cum e marcat acolo.",
+  "firstrunKeepGames": "ai jocurile tale pe orice dispozitiv",
+  "firstrunPlayedBefore": "ai mai jucat? conectează-te, iar jocurile, seriile și lex vor fi și aici.",
+  "firstrunSkipSignIn": "sari deocamdată",
+  "firstrunSignInLater": "te poți conecta mai târziu din fila „tu”",
+  "firstrunSignedIn": "te-ai conectat. jocurile tale se păstrează de acum înainte",
+  "firstrunGettingGames": "se aduc jocurile tale",
+  "firstrunStartNow": "începe acum, vin și ele",
+  "firstrunWelcomeBack": "bine ai revenit",
+  "firstrunWelcomeBackName": "bine ai revenit, {name}",
+  "firstrunCameAcross": "jocurile, seriile și lex sunt aici. tema, celelalte setări și cuvintele salvate rămân pe celălalt dispozitiv."
 }

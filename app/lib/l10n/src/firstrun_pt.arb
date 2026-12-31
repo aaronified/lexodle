@@ -153,5 +153,15 @@
   "firstrunSeenKeys": "um ponto {colour, select, correct{de lugar certo} present{de lugar errado} other{cinza}}: {letter} está {colour, select, correct{no lugar certo} present{no lugar errado} other{em cinza}} nas teclas.",
   "firstrunSeenMine": "um ponto {colour, select, correct{de lugar certo} present{de lugar errado} other{cinza}}: {letter} está marcada {colour, select, correct{no lugar certo} present{no lugar errado} other{em cinza}} em outra parte deste tabuleiro, na tentativa {guess}.",
   "firstrunSeenElsewhere": "um ponto {colour, select, correct{de lugar certo} present{de lugar errado} other{cinza}}: {letter} está {colour, select, correct{no lugar certo} present{no lugar errado} other{em cinza}} em outra parte deste tabuleiro, na tentativa {guess}.",
-  "firstrunSeenAsMarked": "cinza, lugar errado ou lugar certo: como está marcado ali."
+  "firstrunSeenAsMarked": "cinza, lugar errado ou lugar certo: como está marcado ali.",
+  "firstrunKeepGames": "tenha seus jogos em todos os aparelhos",
+  "firstrunPlayedBefore": "já jogou antes? entre e seus jogos, sequências e lex vão estar aqui também.",
+  "firstrunSkipSignIn": "pular por enquanto",
+  "firstrunSignInLater": "você pode entrar depois na aba “você”",
+  "firstrunSignedIn": "você entrou. seus jogos ficam guardados a partir de agora",
+  "firstrunGettingGames": "buscando seus jogos",
+  "firstrunStartNow": "começar já, eles chegam depois",
+  "firstrunWelcomeBack": "que bom ver você de novo",
+  "firstrunWelcomeBackName": "que bom ver você de novo, {name}",
+  "firstrunCameAcross": "seus jogos, sequências e lex estão aqui. o tema, os outros ajustes e as palavras salvas ficam no outro aparelho."
 }

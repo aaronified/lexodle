@@ -84,6 +84,9 @@ class Sync extends ChangeNotifier {
   /// when more is known of it (see players.dart).
   void Function(int at)? onGame;
 
+  /// Told how many games came from the account, each time some were put in.
+  void Function(int games)? onJoined;
+
   /// How long after a change it is sent, so that what a finished game changes
   /// goes together.
   final Duration wait;
@@ -147,6 +150,8 @@ class Sync extends ChangeNotifier {
   Timer? _timer;
   var _full = false, _again = false, _held = false;
   var _joining = false, _tooOld = false;
+  var _new = false;
+  var _fetching = 0;
   var _changes = 0;
   final _touched = <int>{};
   DateTime? _last;
@@ -167,6 +172,13 @@ class Sync extends ChangeNotifier {
   /// The account signed in here, or null: what is kept of the other players is
   /// this one's.
   String? get account => _token == null ? null : _who;
+
+  /// Whether the account was made by signing in here just now, so that nothing
+  /// is to come from it.
+  bool get isNew => _new;
+
+  /// How many games of the account have arrived of those being fetched.
+  int get fetching => _fetching;
 
   /// Whether the games here are still joined with an account: not after it was
   /// deleted, or the games went from this device.
@@ -322,6 +334,7 @@ class Sync extends ChangeNotifier {
     // (one just made is empty, whatever this device sent to one before it)
     if (a.created || a.who != _who) _forgetJoined();
     _picked = null;
+    _new = a.created;
     _who = a.who;
     _token = a.token;
     _email = a.email;
@@ -607,10 +620,15 @@ class Sync extends ChangeNotifier {
     final rev = p['rev'] as int, progress = p['progress'] as Map?;
     final fetched = <_Game>[];
     var after = _after, more = true;
+    _fetching = 0;
     while (more) {
       final page = await _send('GET', 'games', query: {'after': '$after'});
       for (final g in page['games'] as List) {
         if (_gameOf(g as Map) case final read?) fetched.add(read);
+      }
+      if (fetched.length != _fetching) {
+        _fetching = fetched.length;
+        notifyListeners();
       }
       after = page['next'] as int;
       more = page['more'] == true;
@@ -682,6 +700,7 @@ class Sync extends ChangeNotifier {
   /// device did not have.
   void _join(Map? progress, List<_Game> games, List<_Game> fresh) {
     final pending = _pending;
+    final stage = state.firstRunStage;
     final theirs = [
       // (what this device has sent, or fetched before, the account has)
       if (pending != null)
@@ -735,6 +754,8 @@ class Sync extends ChangeNotifier {
         lex: joined.lex,
         linkGames: joined.linkGames,
       );
+      // (an account nothing was played with is no reason to skip the first run)
+      if (state.history.games.isEmpty) state.setFirstRunStage(stage);
       if (fresh.isNotEmpty) {
         // what the games add up to together can be more than on either side
         final (global, byLang) = state.achievementsKept;
@@ -751,6 +772,7 @@ class Sync extends ChangeNotifier {
     }
     _lexBase = kept.lex?.balance;
     appLog.i('sync', 'joined: ${fresh.length} games of another device');
+    if (fresh.isNotEmpty) onJoined?.call(fresh.length);
   }
 
   static Backup _with(Backup b, History history, {LinkGames? linkGames}) =>

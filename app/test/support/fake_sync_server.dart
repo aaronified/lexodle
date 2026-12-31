@@ -18,6 +18,9 @@ class FakeServer {
   String oldest = '0.0.0';
   bool offline = false, tooOld = false;
 
+  /// The connection goes right after the next signing in.
+  bool offlineAfterSignIn = false;
+
   /// Takes the next progress but loses the answer to it.
   bool losesAnswer = false;
 
@@ -40,6 +43,10 @@ class FakeServer {
       accounts.putIfAbsent(who, Kept.new);
       final t = 'session${sessions.length}';
       sessions[t] = who;
+      if (offlineAfterSignIn) {
+        offline = true;
+        offlineAfterSignIn = false;
+      }
       return _reply({'token': t, 'created': created});
     }
     final bearer = q.headers['authorization']?.substring(7);

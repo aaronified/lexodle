@@ -20,6 +20,8 @@ Widget _fake(String name, Map<String, VoidCallback> buttons) => Scaffold(
 );
 
 FirstRunScreens _screens([List<String>? log]) => FirstRunScreens(
+  signIn: (isNew, skip, start) =>
+      _fake('signIn', {'new': isNew, 'skip': skip, 'start': start}),
   language: (start, skip) => _fake('language', {'start': start, 'skip': skip}),
   game: (done, close, practice) =>
       _fake(practice ? 'practice' : 'game', {'done': done, 'close': close}),
@@ -44,6 +46,7 @@ void main() {
     await appState.load();
     appState.stats.played = 0;
     appState.lex.veteran = false;
+    appState.signInSkipped = true;
     appState.newUi = true;
     FirstRunSignals.chooseDailiesPending = false;
   }

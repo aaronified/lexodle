@@ -21,7 +21,10 @@ import 'wiki_links.dart';
 /// The foot of the profile card: Google's button to sign in, or, once signed
 /// in, how syncing is going. Nothing while signing in is not on offer.
 class AccountLine extends StatefulWidget {
-  const AccountLine({super.key});
+  const AccountLine({super.key, this.edge = true});
+
+  /// A line over it, where it is the last part of a card.
+  final bool edge;
 
   @override
   State<AccountLine> createState() => _AccountLineState();
@@ -89,11 +92,12 @@ class _AccountLineState extends State<AccountLine> {
   Widget _foot(BuildContext context, Widget child) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Divider(
-        height: 1,
-        thickness: 1,
-        color: Theme.of(context).colorScheme.outlineVariant,
-      ),
+      if (widget.edge)
+        Divider(
+          height: 1,
+          thickness: 1,
+          color: Theme.of(context).colorScheme.outlineVariant,
+        ),
       child,
     ],
   );
