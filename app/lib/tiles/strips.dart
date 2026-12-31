@@ -927,9 +927,9 @@ final stripDesigns = <int, StripDesign>{
       t.line(
         Path()
           ..moveTo(t.room, 2.6)
-          ..lineTo(c + 2, 2.6)
+          ..lineTo(min(c + 2, t.room), 2.6)
           ..lineTo(3.8, h / 2 - .5)
-          ..lineTo(c + 2, h - 3.6)
+          ..lineTo(min(c + 2, t.room), h - 3.6)
           ..lineTo(t.room, h - 3.6),
         t.face.g ? t.ink(.6) : t.lo,
         .95,
@@ -938,7 +938,7 @@ final stripDesigns = <int, StripDesign>{
       if (!right) {
         t.line(_seg(2.8, 5.4, c + .4, 1.6), t.hi, 1.3, shine: true);
       } else if (t.face.y) {
-        t.circle(c + 1.5, h / 2 - .5, 1.3, t.ink(.6));
+        t.circle(min(c + 1.5, t.room - 2), h / 2 - .5, 1.3, t.ink(.6));
       }
     }),
   ),
