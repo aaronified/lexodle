@@ -17,12 +17,15 @@ the pages they open (not of a game or a lesson).
   and more dailies** button (the sheet that shows, hides, orders and plays them). At the bottom, a
   **free play** strip shows every open mode, with a play button beside it that starts a free game
   of the mode shown; swipe the strip or tap a neighbour to change the mode when more than one is
-  open (it goes round). A new player sees one intro card at a time for what just opened.
+  open (it goes round). A new player sees one intro card at a time for what just opened. When someone
+  asks to be your friend, a small banner says who, above the dailies: tap it to answer in friends, or
+  close it (the ✕, or a swipe sideways). A closed request stays in friends, and only a new one brings
+  a banner back.
 - **Words** is [my words](#modes) (from game 9).
 - **Learn** holds a how to play for each open mode; from game 24 it holds the strategy guides,
   drills and the opening too (see [Solver and learn mode](Solver-and-learn-mode)).
 - **You** has your profile card (avatar, name and games played), the streak week (swipe between
-  modes), **achievements** (with the lex balance), **friends** (not built yet), **mode settings**,
+  modes), **achievements** (with the lex balance), **friends**, **mode settings**,
   **history** (with your playstyle), **languages**, the **solver** and **diy**.
 - **Settings** is one page of cards. On top, the **language** card (app and puzzles). **Appearance** has
   the theme (light, dark, black or system; black is pure #000000 for OLED screens), high contrast (hard

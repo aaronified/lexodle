@@ -54,7 +54,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/lex.dart`, `collection.dart` | The lex balance and the collected words |
 | `app/lib/precomputed*.dart`, `opening_disk.dart` | The published openings, and the cache of openings kept on the device |
 | `app/lib/update_check.dart`, `update_section.dart`, `auto_backup.dart`, `app_log.dart` | The update check and install, the automatic backups, the log |
-| `app/lib/today_page.dart`, `you_page.dart`, `first_run/` | The tabs, the settings button, and the first-run flow |
+| `app/lib/today_page.dart`, `friend_banner.dart`, `you_page.dart`, `first_run/` | The tabs, the banner for friend requests, the settings button, and the first-run flow |
 | `app/lib/blind_logic.dart`, `blind_obvious.dart`, `blind_solver.dart` | The blind game's colour rules (what the counts settle, the red dots), its obvious colourings, and the blind guess the solver reasons with |
 | `app/lib/master_game.dart`, `master_page.dart`, `guess_page.dart`, `guess_quiz.dart` | How to master (learn): its game and kinds of game, and guess the best (the quiz) |
 | `app/lib/solver_hub.dart`, `solver_exclusions.dart`, `split_plot.dart`, `equation_solver.dart` | The solver page of each mode, the answers it must not know, the plot of how a guess splits the words, and the equations solver |

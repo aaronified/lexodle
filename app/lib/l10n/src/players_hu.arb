@@ -41,6 +41,8 @@
   "playersSendLink": "link küldése",
   "playersSendALink": "link küldése",
   "playersFriendsIntro": "a barátaid látják, hogy sikerültek a napijaid, ha a sajátjukat befejezték, és te is látod az övékét. a felhasznált súgás is látszik.",
+  "playersAsksFriend": "a barátod szeretne lenni",
+  "playersFriendRequests": "{count, plural, one{{count} barátfelkérés} other{{count} barátfelkérés}}",
   "playersWantsFriend": "a barátod szeretne lenni",
   "playersNo": "nem",
   "playersAccept": "elfogadás",

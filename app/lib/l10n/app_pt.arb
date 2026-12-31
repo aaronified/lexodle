@@ -2034,6 +2034,8 @@
   "playersSendLink": "enviar link",
   "playersSendALink": "enviar um link",
   "playersFriendsIntro": "seus amigos veem como foram seus desafios quando terminam os deles, e você vê como foram os deles. uma dica usada também aparece.",
+  "playersAsksFriend": "quer sua amizade",
+  "playersFriendRequests": "{count, plural, one{{count} pedido de amizade} other{{count} pedidos de amizade}}",
   "playersWantsFriend": "quer sua amizade",
   "playersNo": "não",
   "playersAccept": "aceitar",

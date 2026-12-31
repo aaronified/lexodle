@@ -41,6 +41,8 @@
   "playersSendLink": "enviar enlace",
   "playersSendALink": "enviar un enlace",
   "playersFriendsIntro": "tus amigos ven cómo te fueron los retos cuando terminan los suyos, y tú ves cómo les fueron a ellos. también se ve si usaste una pista.",
+  "playersAsksFriend": "te pide amistad",
+  "playersFriendRequests": "{count, plural, one{{count} solicitud de amistad} other{{count} solicitudes de amistad}}",
   "playersWantsFriend": "te pide amistad",
   "playersNo": "no",
   "playersAccept": "aceptar",

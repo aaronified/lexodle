@@ -41,6 +41,8 @@
   "playersSendLink": "надіслати посилання",
   "playersSendALink": "надіслати посилання",
   "playersFriendsIntro": "друзі бачать, як пройшли твої ігри дня, коли закінчать свої, а ти бачиш, як пройшли їхні. підказки теж видно.",
+  "playersAsksFriend": "хоче з тобою дружити",
+  "playersFriendRequests": "{count, plural, one{{count} запит у друзі} few{{count} запити у друзі} many{{count} запитів у друзі} other{{count} запиту у друзі}}",
   "playersWantsFriend": "хоче з тобою дружити",
   "playersNo": "ні",
   "playersAccept": "прийняти",

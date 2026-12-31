@@ -406,6 +406,10 @@ class Players extends ChangeNotifier {
   /// The states of the choice the leaderboard no longer shows it in.
   final _closed = <String>{};
 
+  /// The IDs of those whose friend request the player has seen or closed on the
+  /// today tab.
+  final _seen = <String>{};
+
   /// The profile the server was last sent, to send it again when it changes.
   String _profile = '';
 
@@ -445,6 +449,20 @@ class Players extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Who asked to be friends and is not seen yet: the today tab says so.
+  List<PlayerFace> get newRequests => [
+    for (final f in friends?.requests ?? const <PlayerFace>[])
+      if (!_seen.contains(f.id)) f,
+  ];
+
+  /// The requests there are now are seen: only another one is new.
+  void closeRequests() {
+    if (newRequests.isEmpty) return;
+    _seen.addAll([for (final f in friends!.requests) f.id]);
+    _save();
+    notifyListeners();
+  }
+
   /// How the daily of this identity (dailyGameKey) went for the others.
   Standing? standing(String key) => _standings[key];
 
@@ -463,6 +481,7 @@ class Players extends ChangeNotifier {
         _named = j['named'] == true;
         _chosen = j['chosen'] as bool?;
         _closed.addAll((j['closed'] as List? ?? const []).cast<String>());
+        _seen.addAll((j['seen'] as List? ?? const []).cast<String>());
         _profile = j['profile'] as String? ?? '';
         _sent.addAll((j['sent'] as List? ?? const []).cast<String>());
         (j['unsent'] as Map? ?? const {}).forEach(
@@ -488,6 +507,7 @@ class Players extends ChangeNotifier {
             'named': _named,
             if (_chosen != null) 'chosen': _chosen,
             'closed': _closed.toList(),
+            if (_seen.isNotEmpty) 'seen': _seen.toList(),
             'profile': _profile,
             'sent': _sent.toList(),
             'unsent': _unsent,
@@ -511,6 +531,7 @@ class Players extends ChangeNotifier {
       _id = '';
       _named = false;
       _profile = '';
+      _seen.clear();
       _sent.clear();
       _unsent.clear();
       _save();
@@ -810,6 +831,12 @@ class Players extends ChangeNotifier {
       asked: faces('asked'),
       blocked: faces('blocked'),
     );
+    // (one answered or taken back is new when they ask again)
+    final waiting = {for (final f in friends!.requests) f.id};
+    if (_seen.any((id) => !waiting.contains(id))) {
+      _seen.retainAll(waiting);
+      _save();
+    }
   }
 
   /// Players by the start of a name, or by an ID.

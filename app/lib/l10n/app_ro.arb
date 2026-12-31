@@ -2034,6 +2034,8 @@
   "playersSendLink": "trimite link",
   "playersSendALink": "trimite un link",
   "playersFriendsIntro": "prietenii văd cum ți-au mers provocările zilnice după ce le termină pe ale lor, iar tu vezi cum le-au mers lor. se vede și un indiciu folosit.",
+  "playersAsksFriend": "vrea să fiți prieteni",
+  "playersFriendRequests": "{count, plural, one{{count} cerere de prietenie} few{{count} cereri de prietenie} other{{count} de cereri de prietenie}}",
   "playersWantsFriend": "vrea să fiți prieteni",
   "playersNo": "nu",
   "playersAccept": "acceptă",

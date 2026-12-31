@@ -41,6 +41,8 @@
   "playersSendLink": "отправить ссылку",
   "playersSendALink": "отправить ссылку",
   "playersFriendsIntro": "друзья видят, как прошли твои игры дня, когда закончат свои, а ты видишь, как прошли их игры. подсказки тоже видны.",
+  "playersAsksFriend": "хочет с тобой дружить",
+  "playersFriendRequests": "{count, plural, one{{count} запрос в друзья} few{{count} запроса в друзья} many{{count} запросов в друзья} other{{count} запроса в друзья}}",
   "playersWantsFriend": "хочет с тобой дружить",
   "playersNo": "нет",
   "playersAccept": "принять",

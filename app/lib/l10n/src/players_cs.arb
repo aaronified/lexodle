@@ -41,6 +41,8 @@
   "playersSendLink": "poslat odkaz",
   "playersSendALink": "poslat odkaz",
   "playersFriendsIntro": "přátelé vidí, jak dopadly tvoje denní hádanky, jakmile dohrají svoje, a ty vidíš, jak dopadly jejich. ukáže se i použitá nápověda.",
+  "playersAsksFriend": "chce se s tebou přátelit",
+  "playersFriendRequests": "{count, plural, one{{count} žádost o přátelství} few{{count} žádosti o přátelství} other{{count} žádostí o přátelství}}",
   "playersWantsFriend": "chce se s tebou přátelit",
   "playersNo": "ne",
   "playersAccept": "přijmout",
