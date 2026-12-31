@@ -12,7 +12,7 @@ days keep that draw. Every word of the list is a valid guess in a daily, whateve
 the abbreviations and respellings (intnl, gonna and the like): from 2026-11-27 those are no guesses
 at all, and they are never a daily's word. Sixty English words spelt without a final g (comin, goin)
 are never a daily's word from 2026-11-25, though they stay valid guesses; earlier days keep their word.
-From 2027-01-01 no daily's word is only a name (*hamburg*): a day that would have one gets another word, and no other day changes.
+From 2027-01-01 no daily's word is only a name (*hamburg*): a day that would have one gets another word, and no other day changes. From 2027-01-05 the same goes for a word that no spelling dictionary of the language has (*untill*, *bruh*; see [Word lists](Word-lists)). The mastermind daily picks what it says among the words that can be an answer, so its replies differ from an older version's in the languages that lose many (English most).
 From 2026-12-14 no daily's word has a letter its language's keyboard has no key for (*naïve*, *café*; see
 [Word lists](Word-lists)), and from 2027-01-04 one that was missing its plain spelling can be drawn by it (*crepe* in German).
 

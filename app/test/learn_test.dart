@@ -27,7 +27,10 @@ void main() {
   Future<void> type(WidgetTester tester, String word) async {
     for (final ch in word.split('')) {
       await tester.sendKeyEvent(
-        LogicalKeyboardKey(ch.codeUnitAt(0)),
+        // (a letter with an accent has no key of its own in a test)
+        LogicalKeyboardKey(
+          (RegExp('[a-z]').hasMatch(ch) ? ch : 'a').codeUnitAt(0),
+        ),
         character: ch,
       );
     }

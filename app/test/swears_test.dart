@@ -248,8 +248,9 @@ void main() {
               .dailyOn(day)
               .answers(dailyLength)[oldPick(key, bank, l.code, day)];
           final now = Daily.of(bank, day, mode)!.answer;
-          if (n >= 0 && isName(l.code, was)) {
-            // (swapped as well: see name_words_test.dart)
+          if (n >= 0 && !bank.canAnswer(was, day)) {
+            // (swapped as well: see name_words_test.dart and
+            // dictionary_answers_test.dart)
             expect(isSwear(l.code, now), isFalse);
           } else if (n < 0 || !isSwear(l.code, was)) {
             if (now != was) other++;
@@ -324,8 +325,10 @@ void main() {
         expect(left.any(bank.daily.valid.contains), isTrue, reason: day);
       }
     }
-    expect(same, greaterThan(200));
-    expect(again, lessThan(24));
+    // (most of the others are a word no dictionary has, drawn again as well
+    // from [dictionaryAnswersFrom]: see dictionary_answers_test.dart)
+    expect(same, greaterThan(150));
+    expect(again, lessThan(90));
   });
 
   test('the places named like one are no guess and no daily', () async {
