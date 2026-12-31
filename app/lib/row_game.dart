@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -76,6 +77,12 @@ mixin RowGame<T extends StatefulWidget>
   /// The line in the place of the status, asked when shown so it follows the
   /// language.
   String Function()? message;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(Sounds.hold(tileLook.reveals));
+  }
 
   @override
   void dispose() {
@@ -231,8 +238,9 @@ mixin RowGame<T extends StatefulWidget>
         if (!mounted) return;
         // (a styled tile sounds for itself, see FlipReveal)
         if (flip.running && tileLook.bare) Sounds.tile();
+        if (flip.running) return;
         setState(() {});
-        if (!flip.running) done();
+        done();
       },
     );
   }

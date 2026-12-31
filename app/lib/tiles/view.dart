@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../app_log.dart';
 import '../ui.dart';
 import 'look.dart';
+import 'split.dart';
 import 'still.dart';
 import 'strips.dart';
 import 'style.dart';
@@ -82,6 +83,11 @@ class StyledTile extends StatelessWidget {
       return _face(context, faceOf_(mark));
     }
     final t = scope.t;
+    // its turn has not come: the time to make the new face ready
+    if (t <= 0) {
+      _ready(context, faceOf_(scope.to));
+      return _face(context, faceOf_(scope.from));
+    }
     final change = TileChange(
       t: t,
       quick: scope.quick,
@@ -112,27 +118,72 @@ class StyledTile extends StatelessWidget {
     return child;
   }
 
-  /// [part] of [f], as [painter] draws it: at each frame while the face is
-  /// still moving, and once it is at rest one time only (see [StillTiles]).
-  Widget _resting(
+  /// [part] of [f] at rest, as [painter] draws it: one time only (see
+  /// [StillTiles]).
+  Still _rest(
     BuildContext context,
     TileFace f,
     String part,
     CustomPainter painter,
   ) {
     final box = Size.square(size);
-    return StillBox(
-      painter: painter,
-      still: f.after < 1 && !f.blank
-          ? null
-          : StillTiles.instance.of(
-              (part, look.style?.number ?? look.texture, f.key),
-              box,
-              MediaQuery.devicePixelRatioOf(context),
-              (canvas) => painter.paint(canvas, box),
-            ),
+    return StillTiles.instance.of(
+      (part, look.style?.number ?? look.texture, f.key),
+      box,
+      MediaQuery.devicePixelRatioOf(context),
+      (canvas) => painter.paint(canvas, box),
     );
   }
+
+  /// What of the body of [f] does not move while the rest of it does: all that
+  /// is drawn before the first thing that does.
+  Still _under(BuildContext context, TileFace f) {
+    final box = Size.square(size);
+    late final Still still;
+    return still = StillTiles.instance.of(
+      ('under', look.style?.number, f.quick, f.key),
+      box,
+      MediaQuery.devicePixelRatioOf(context),
+      (canvas) => still.whole = !TileBodyPainter(
+        look,
+        f,
+        part: TilePart.still,
+      ).draw(canvas, box),
+    );
+  }
+
+  /// Draws [f], the face a tile is about to take, so that it is there when the
+  /// tile turns.
+  void _ready(BuildContext context, TileFace f) {
+    final tiles = StillTiles.instance;
+    if (look.style != null && !f.blank) {
+      final under = _under(context, f);
+      tiles.soon(under);
+      if (!under.whole) return;
+    }
+    tiles.soon(_rest(context, f, 'body', TileBodyPainter(look, f)));
+  }
+
+  Widget _body(BuildContext context, TileFace f) {
+    // (a texture does not move, nor does a face not yet coloured)
+    if (f.after < 1 && look.style != null && !f.blank) {
+      final under = _under(context, f);
+      if (!under.whole) {
+        return StillBox(
+          painter: TileBodyPainter(look, f, part: TilePart.moving),
+          under: under,
+        );
+      }
+    }
+    final painter = TileBodyPainter(look, f);
+    return StillBox(
+      painter: painter,
+      still: _rest(context, f, 'body', painter),
+    );
+  }
+
+  Widget _mark(BuildContext context, TileFace f, _MarkPainter painter) =>
+      StillBox(painter: painter, still: _rest(context, f, 'mark', painter));
 
   Widget _face(
     BuildContext context,
@@ -157,10 +208,7 @@ class StyledTile extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          if (body)
-            Positioned.fill(
-              child: _resting(context, f, 'body', TileBodyPainter(look, f)),
-            ),
+          if (body) Positioned.fill(child: _body(context, f)),
           if (withLetter) ...[
             Positioned.fill(
               child: Transform.rotate(
@@ -185,12 +233,7 @@ class StyledTile extends StatelessWidget {
               ?TileMark.onTile(c, f.mark, size)
             else if (f.marked)
               Positioned.fill(
-                child: _resting(
-                  context,
-                  f,
-                  'mark',
-                  _MarkPainter(f, spec, style.material),
-                ),
+                child: _mark(context, f, _MarkPainter(f, spec, style.material)),
               ),
           ],
         ],
@@ -252,20 +295,38 @@ class StyledStrip extends StatelessWidget {
   }
 }
 
+/// What of a face's body to paint: all of it, or while it moves only what is
+/// drawn before the first thing that moves, or only the rest (see
+/// [SplitCanvas]).
+enum TilePart { all, still, moving }
+
 /// Paints a face's body. A style that fails is logged and left flat.
 class TileBodyPainter extends CustomPainter {
-  TileBodyPainter(this.look, this.face) : super(repaint: TileImages.instance);
+  TileBodyPainter(this.look, this.face, {this.part = TilePart.all})
+    : super(repaint: TileImages.instance);
   final TileLook look;
   final TileFace face;
+  final TilePart part;
 
   static var _failed = false;
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas canvas, Size size) => draw(canvas, size);
+
+  /// Paints [part] and says whether anything of the body moves (known only
+  /// when a part is asked for).
+  bool draw(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 100, size.height / 100);
     final style = look.style;
-    final t = TileCanvas(canvas, face, material: style?.material);
+    final split = part == TilePart.all
+        ? null
+        : SplitCanvas(canvas, after: part == TilePart.moving);
+    final t = TileCanvas(
+      split ?? canvas,
+      split == null ? face : face.copyWith(onMove: split.cut),
+      material: style?.material,
+    );
     final saved = canvas.getSaveCount();
     try {
       if (style == null) {
@@ -288,12 +349,14 @@ class TileBodyPainter extends CustomPainter {
       );
     }
     canvas.restore();
+    return split?.isCut ?? false;
   }
 
   @override
   bool shouldRepaint(TileBodyPainter old) =>
       old.look.style != look.style ||
       old.look.texture != look.texture ||
+      old.part != part ||
       old.face.after != face.after ||
       old.face.quick != face.quick ||
       old.face.size != face.size ||
