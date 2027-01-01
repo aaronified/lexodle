@@ -13,6 +13,7 @@ import 'package:lexodle/sounds.dart';
 import 'package:lexodle/store.dart';
 import 'package:lexodle/tiles/still.dart';
 import 'package:lexodle/wiktionary.dart';
+import 'package:lexodle/words.dart';
 
 /// Runs before every test file. The game screens look their answers up and
 /// analyse each guess while the game is played; in a test that would leave a
@@ -28,6 +29,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   Wiktionary.store = null;
   analyseWhilePlaying = false;
   analyseOffMainThread = false;
+  // and so do the word lists (a test of its own reads one off it)
+  wordsOffMainThread = false;
   showWhatsNew = false;
   // nothing is published in a test
   precomputedClient = () => MockClient((_) async => http.Response('', 404));
