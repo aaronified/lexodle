@@ -20,6 +20,10 @@ it to the version.
   The times can be changed from `server.json` on the site. The server reads only the games of the day
   when a game comes in, and works out what everyone adds up to once in a while (after its next deploy).
 - 16 learn achievements no lesson can earn are retired; earned ones stay
+- duo and quartet no longer lag while the colours are revealed
+  The ring round the letter of a split key was blurred again, nine times a letter, at every frame.
+  It is now drawn once and kept, and a turning tile is no longer built at each frame. They look and
+  move as before.
 
 ## 0.20.1
 

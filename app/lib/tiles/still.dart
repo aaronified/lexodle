@@ -48,7 +48,7 @@ class Still extends ChangeNotifier {
   var _failed = false;
 
   /// Who shows it, and how it lay on the screen when it was last looked at.
-  RenderStill? _shown;
+  _ShowsStill? _shown;
   Object? _lay;
 
   /// Whether it is an image by now.
@@ -369,25 +369,16 @@ class StillBox extends LeafRenderObjectWidget {
       renderObject.show(painter, still, under);
 }
 
-class RenderStill extends RenderBox {
-  RenderStill(this._painter, this._still, this._under);
-  CustomPainter _painter;
-  Still? _still, _under;
+/// What shows a [Still]: it is painted again when the image comes, and says how
+/// it lies on the screen.
+mixin _ShowsStill on RenderBox {
+  Still? _still;
 
-  void show(CustomPainter painter, Still? still, Still? under) {
-    final again = still == null
-        ? _still != null ||
-              !identical(under, _under) ||
-              painter.shouldRepaint(_painter)
-        : !identical(still, _still);
-    _under = under;
-    if (!identical(still, _still)) {
-      if (attached) _leave();
-      _still = still;
-      if (attached) _come();
-    }
-    _painter = painter;
-    if (again) markNeedsPaint();
+  void _take(Still? still) {
+    if (identical(still, _still)) return;
+    if (attached) _leave();
+    _still = still;
+    if (attached) _come();
   }
 
   void _come() {
@@ -407,26 +398,14 @@ class RenderStill extends RenderBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    // (a design is drawn without a material that is still loading)
-    TileImages.instance.addListener(markNeedsPaint);
     _come();
   }
 
   @override
   void detach() {
-    TileImages.instance.removeListener(markNeedsPaint);
     _leave();
     super.detach();
   }
-
-  @override
-  bool hitTestSelf(Offset position) => true;
-
-  @override
-  bool get sizedByParent => true;
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
 
   /// Where its corner is between two physical pixels; null when it is turned or
   /// scaled.
@@ -446,6 +425,48 @@ class RenderStill extends RenderBox {
     final m = getTransformTo(null).storage;
     return (q(m[0]), q(m[1]), q(m[4]), q(m[5]), q(m[12]), q(m[13]));
   }
+}
+
+class RenderStill extends RenderBox with _ShowsStill {
+  RenderStill(this._painter, Still? still, this._under) {
+    _still = still;
+  }
+  CustomPainter _painter;
+  Still? _under;
+
+  void show(CustomPainter painter, Still? still, Still? under) {
+    final again = still == null
+        ? _still != null ||
+              !identical(under, _under) ||
+              painter.shouldRepaint(_painter)
+        : !identical(still, _still);
+    _under = under;
+    _take(still);
+    _painter = painter;
+    if (again) markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    // (a design is drawn without a material that is still loading)
+    TileImages.instance.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    TileImages.instance.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  bool hitTestSelf(Offset position) => true;
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -462,6 +483,81 @@ class RenderStill extends RenderBox {
     }
     canvas.restore();
   }
+}
+
+/// A [text] with blurred shadows, kept as an image as a tile is: the graphics
+/// chip blurs each shadow again at every frame of anything that moves on the
+/// screen, which on a keyboard of ringed letters is over two hundred blurs.
+/// [reach] is how far the shadows go past the text.
+class StillText extends SingleChildRenderObjectWidget {
+  const StillText({super.key, required this.reach, required Text text})
+    : super(child: text);
+  final double reach;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderStillText(reach, MediaQuery.devicePixelRatioOf(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderStillText renderObject) =>
+      renderObject
+        ..reach = reach
+        ..scale = MediaQuery.devicePixelRatioOf(context);
+}
+
+class RenderStillText extends RenderProxyBox with _ShowsStill {
+  RenderStillText(this._reach, this._scale);
+
+  double _reach, _scale;
+  set reach(double v) {
+    if (v == _reach) return;
+    _reach = v;
+    markNeedsPaint();
+  }
+
+  set scale(double v) {
+    if (v == _scale) return;
+    _scale = v;
+    markNeedsPaint();
+  }
+
+  /// Its own, and another with each layout (a font that has come): no two of
+  /// them on the screen share an image, which fits one place between pixels.
+  Object _id = Object();
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    _id = Object();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child is! RenderParagraph) return super.paint(context, offset);
+    _take(
+      StillTiles.instance.of(
+        (_id, child.text),
+        size,
+        _scale,
+        (canvas) => child.paint(_OnCanvas(canvas), Offset.zero),
+        reach: _reach,
+      ),
+    );
+    final canvas = context.canvas;
+    canvas.save();
+    canvas.translate(offset.dx, offset.dy);
+    _still!.paint(canvas, phase);
+    canvas.restore();
+  }
+}
+
+/// Lets a text paint on a canvas of one's own.
+class _OnCanvas extends PaintingContext {
+  _OnCanvas(this.canvas) : super(ContainerLayer(), Rect.largest);
+
+  @override
+  final Canvas canvas;
 }
 
 /// Puts [child] on a whole physical pixel, however far what holds it has been
