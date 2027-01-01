@@ -323,11 +323,6 @@ const _counted = {
   'learnUnaided',
   'learnRounds',
   'learnPerfect',
-  'learnClosing',
-  'learnClosingPerfect',
-  'learnSequences',
-  'learnSequenceSharp',
-  'learnSequenceBest',
 };
 
 /// The metrics that count runs: the streaks of wins, and of dailies without a
@@ -398,13 +393,29 @@ const _everyMode = {
 /// `learn_lengths` went when learn was fixed at one length (#261).
 /// The 63 learn ones went with the drills that alone fed them (the twelve of
 /// quartet, relay, lockdown, equations and geography, and the learning streak,
-/// languages and full lesson), and mastermind's 12 with its lessons. What they had opened of the tile styles stays
-/// open (see tiles/legacy.dart).
+/// languages and full lesson), and mastermind's 12 with its lessons. What they
+/// had opened of the tile styles stays open (see tiles/legacy.dart).
+/// The 16 that no lesson can earn went too: the closing, read the clue and
+/// three-word drills (seven each, classic's and blind's), and blind's round and
+/// perfect round: the guess-the-best lesson is only in classic's learn pill, so
+/// blind never records one. Their metrics went with them (see [_perModeLearn]).
 final retiredAchievements = <String>{
   'learn_lengths',
   'learn_streak',
   'learn_languages',
   'learn_all_three',
+  for (final base in const [
+    'closing',
+    'closing_perfect',
+    'clue',
+    'clue_sharp',
+    'sequences',
+    'sequence_sharp',
+    'sequence_best',
+  ])
+    for (final suffix in const ['', '_blind']) 'learn_$base$suffix',
+  'learn_rounds_blind',
+  'learn_perfect_blind',
   for (final m in const [
     'quartet',
     'relay',
@@ -1997,7 +2008,6 @@ const _learnModes = [GameMode.classic, GameMode.blind];
 /// The learn achievements of [m]: the same for every mode, each counted on its
 /// own. Classic's keep their old ids and metrics, so what was earned stays.
 List<Achievement> _learnOf(GameMode m) {
-  final things = thingOf(m);
   String id(String base) => m == GameMode.classic ? base : '${base}_${m.name}';
   String metric(String base) => learnMetricOf(base, m);
   return [
@@ -2034,105 +2044,30 @@ List<Achievement> _learnOf(GameMode m) {
       mode: m,
       tagIcon: 'bulb',
     ),
-    Achievement.leveled(
-      id('learn_rounds'),
-      'dice-5',
-      metric('learnRounds'),
-      _lv(
-        [1, 5, 25, 100],
-        ['first round', 'routine player', 'dedicated', 'a hundred rounds'],
+    if (m == GameMode.classic)
+      Achievement.leveled(
+        id('learn_rounds'),
+        'dice-5',
+        metric('learnRounds'),
+        _lv(
+          [1, 5, 25, 100],
+          ['first round', 'routine player', 'dedicated', 'a hundred rounds'],
+        ),
+        mode: m,
+        tagIcon: 'bulb',
       ),
-      mode: m,
-      tagIcon: 'bulb',
-    ),
-    Achievement.leveled(
-      id('learn_perfect'),
-      'award',
-      metric('learnPerfect'),
-      _lv(
-        [1, 5, 25, 100],
-        ['ten of ten', 'sharp eye', 'keen eye', 'eagle eye'],
+    if (m == GameMode.classic)
+      Achievement.leveled(
+        id('learn_perfect'),
+        'award',
+        metric('learnPerfect'),
+        _lv(
+          [1, 5, 25, 100],
+          ['ten of ten', 'sharp eye', 'keen eye', 'eagle eye'],
+        ),
+        mode: m,
+        tagIcon: 'bulb',
       ),
-      mode: m,
-      tagIcon: 'bulb',
-    ),
-    Achievement.leveled(
-      id('learn_closing'),
-      'flag',
-      metric('learnClosing'),
-      _lv(
-        [1, 5, 25, 100],
-        ['last tries', 'closer', 'finisher', 'endgame master'],
-      ),
-      mode: m,
-      tagIcon: 'bulb',
-    ),
-    Achievement.leveled(
-      id('learn_closing_perfect'),
-      'trophy',
-      metric('learnClosingPerfect'),
-      _lv(
-        [1, 5, 25, 100],
-        ['clean finish', 'sure finish', 'cold finish', 'never fails'],
-      ),
-      mode: m,
-      tagIcon: 'bulb',
-    ),
-    Achievement.leveled(
-      id('learn_clue'),
-      'zoom-question',
-      metric('learnClue'),
-      _lv(
-        [1, 5, 25, 100],
-        ['first read', 'careful reader', 'close reader', 'never misread'],
-      ),
-      mode: m,
-      tagIcon: 'bulb',
-    ),
-    Achievement.leveled(
-      id('learn_clue_sharp'),
-      'sparkles',
-      metric('learnClueSharp'),
-      _lv(
-        [1, 5, 25, 100],
-        ['ten of ten read', 'sharp reader', 'keen reader', 'misses nothing'],
-      ),
-      mode: m,
-      tagIcon: 'bulb',
-    ),
-    Achievement.leveled(
-      id('learn_sequences'),
-      'cards',
-      metric('learnSequences'),
-      _lv(
-        [1, 10, 50, 200],
-        ['three $things', 'good sets', 'many sets', 'a library of sets'],
-      ),
-      mode: m,
-      tagIcon: 'bulb',
-    ),
-    Achievement.leveled(
-      id('learn_sequence_sharp'),
-      'bolt',
-      metric('learnSequenceSharp'),
-      _lv(
-        [1, 5, 25, 100],
-        ['sharp three', 'keen three', 'fine three', 'master three'],
-      ),
-      mode: m,
-      tagIcon: 'bulb',
-    ),
-    Achievement.leveled(
-      id('learn_sequence_best'),
-      'diamond',
-      metric('learnSequenceBest'),
-      _lv(
-        [1, 3, 10, 50],
-        ['the best three', 'best again', 'a habit of best', 'always best'],
-      ),
-      mode: m,
-      tagIcon: 'bulb',
-    ),
   ];
 }
 
@@ -2750,31 +2685,6 @@ final _perModeLearn = <String, LearnStep>{
       e.kind == LearnKind.choose &&
           e.flawless &&
           e.questions >= drillRoundLength
-      ? st.value + 1
-      : st.value,
-  'learnClosing': (st, e) =>
-      e.kind == LearnKind.closing ? st.value + 1 : st.value,
-  'learnClosingPerfect': (st, e) =>
-      e.kind == LearnKind.closing &&
-          e.flawless &&
-          e.questions >= drillRoundLength
-      ? st.value + 1
-      : st.value,
-  'learnClue': (st, e) => e.kind == LearnKind.clue ? st.value + 1 : st.value,
-  'learnClueSharp': (st, e) =>
-      e.kind == LearnKind.clue && e.flawless && e.questions >= clueRoundLength
-      ? st.value + 1
-      : st.value,
-  // a sequence is one event: its skill against the best found is avgSkill
-  'learnSequences': (st, e) => e.kind == LearnKind.sequence && e.avgSkill >= 70
-      ? st.value + 1
-      : st.value,
-  'learnSequenceSharp': (st, e) =>
-      e.kind == LearnKind.sequence && e.avgSkill >= 90
-      ? st.value + 1
-      : st.value,
-  'learnSequenceBest': (st, e) =>
-      e.kind == LearnKind.sequence && e.avgSkill >= 99
       ? st.value + 1
       : st.value,
 };

@@ -57,9 +57,9 @@ void main() {
   group('what is a learn achievement', () {
     test('they are global, and not cut down to the number of languages', () {
       final learn = achievements.where((a) => a.learn).toList();
-      // twelve for each of classic and blind, counted on its own
-      // (the other modes' went with their drills)
-      expect(learn, hasLength(12 * 2));
+      // classic's five and blind's three, counted on their own (the other
+      // modes' went with their drills, and the drills no lesson reaches)
+      expect(learn, hasLength(5 + 3));
       for (final a in learn) {
         expect(a.global, isTrue, reason: a.id);
         expect(a.count, 4, reason: a.id);
@@ -83,8 +83,8 @@ void main() {
       expect(s.completedIn('fr'), isTrue);
     });
 
-    test('every learn kind has something to earn', () {
-      for (final k in LearnKind.values) {
+    test('every kind a lesson records has something to earn', () {
+      for (final k in [LearnKind.free, LearnKind.choose]) {
         final (_, earned) = play([event(k)]);
         expect(earned, isNotEmpty, reason: k.name);
       }
@@ -132,52 +132,23 @@ void main() {
       expect(earned, containsAll(['learn_rounds:0', 'learn_perfect:0']));
     });
 
-    test('closing has its own count and its own perfect round', () {
-      final (s, _) = play([
-        event(LearnKind.closing, right: 8),
-        event(LearnKind.closing),
-        event(LearnKind.choose),
-      ]);
-      expect(s['learn_closing']!.value, 2);
-      expect(s['learn_closing_perfect']!.value, 1);
-      expect(s['learn_rounds']!.value, 1, reason: 'the other drill apart');
-    });
-
-    test('a short round is not a perfect one', () {
-      final (s, _) = play([
-        event(LearnKind.choose, questions: 3, right: 3),
-        event(LearnKind.closing, questions: 3, right: 3),
-      ]);
-      expect(s['learn_perfect']!.value, 0);
-      expect(s['learn_closing_perfect']!.value, 0);
-    });
-  });
-
-  group('three words', () {
-    test('a set counts from skill 70, sharp from 90, the best from 99', () {
+    test('the drills no lesson reaches earn nothing', () {
       final (s, earned) = play([
-        event(LearnKind.sequence, skill: 69),
-        event(LearnKind.sequence, skill: 70),
-        event(LearnKind.sequence, skill: 90),
-        event(LearnKind.sequence, skill: 99),
-        event(LearnKind.sequence, skill: 100),
+        event(LearnKind.closing),
+        event(LearnKind.clue),
+        event(LearnKind.sequence),
       ]);
-      expect(s['learn_sequences']!.value, 4);
-      expect(s['learn_sequence_sharp']!.value, 3);
-      expect(s['learn_sequence_best']!.value, 2);
+      expect(earned, isEmpty);
       expect(
-        earned,
-        containsAll([
-          'learn_sequences:0',
-          'learn_sequence_sharp:0',
-          'learn_sequence_best:0',
-        ]),
+        s.keys.where(retiredAchievements.contains),
+        isEmpty,
+        reason: 'retired, so not even kept',
       );
     });
 
-    test('the other modes do not feed them', () {
-      final (s, _) = play([event(LearnKind.choose), event(LearnKind.free)]);
-      expect(s['learn_sequences']!.value, 0);
+    test('a short round is not a perfect one', () {
+      final (s, _) = play([event(LearnKind.choose, questions: 3, right: 3)]);
+      expect(s['learn_perfect']!.value, 0);
     });
   });
 
@@ -286,13 +257,13 @@ void main() {
 
     test('the top level starts a new round, as the other counters do', () {
       final (s, earned) = play([
-        for (var i = 0; i < 100; i++) event(LearnKind.closing),
+        for (var i = 0; i < 100; i++) event(LearnKind.choose),
       ]);
-      final st = s['learn_closing']!;
+      final st = s['learn_rounds']!;
       expect(st.times, 4);
       expect(st.rounds, 1);
       expect(st.value, 0);
-      expect(earned.where((e) => e.startsWith('learn_closing:')), hasLength(4));
+      expect(earned.where((e) => e.startsWith('learn_rounds:')), hasLength(4));
     });
   });
 
@@ -331,10 +302,10 @@ void main() {
     test('a backup carries them; one from before learn mode keeps them', () async {
       final source = AppState();
       await source.load();
-      source.recordLearn(event(LearnKind.closing));
+      source.recordLearn(event(LearnKind.choose));
       final text = backupToText(source);
       final b = parseBackup(text);
-      expect(b.achievements['learn_closing']!.times, 1);
+      expect(b.achievements['learn_rounds']!.times, 1);
       expect(b.earned, 2, reason: 'the round, and the perfect round');
 
       final fresh = AppState();
@@ -346,7 +317,7 @@ void main() {
         languages: b.languages,
         learn: b.learn,
       );
-      expect(fresh.achOf('')['learn_closing']!.times, 1);
+      expect(fresh.achOf('')['learn_rounds']!.times, 1);
 
       // an old backup has no learn log and no learn achievements: what is kept
       // here stays, and so do the levels it earned
@@ -362,7 +333,7 @@ void main() {
         learn: old.learn,
       );
       expect(fresh.learnLog.events, hasLength(1));
-      expect(fresh.achOf('')['learn_closing']!.times, 1);
+      expect(fresh.achOf('')['learn_rounds']!.times, 1);
     });
   });
 
@@ -378,33 +349,15 @@ void main() {
       mode: m,
     );
 
-    test('a round counts for its mode and for no other', () {
+    test('a round counts for classic, and blind has no round to count', () {
       final states = <String, AchState>{};
       advanceLearnAchievements(states, round(GameMode.blind));
-      expect(states['learn_rounds_blind']!.value, 1);
-      expect(states['learn_perfect_blind']!.value, 1);
       expect(states['learn_rounds']!.value, 0, reason: 'classic');
+      expect(states.containsKey('learn_rounds_blind'), isFalse);
+      expect(states.containsKey('learn_perfect_blind'), isFalse);
       advanceLearnAchievements(states, round(GameMode.classic));
       expect(states['learn_rounds']!.value, 1);
-      expect(states['learn_rounds_blind']!.value, 1);
-    });
-
-    test('a round of read the clue counts for its mode', () {
-      final states = <String, AchState>{};
-      final e = LearnEvent(
-        kind: LearnKind.clue,
-        language: 'en',
-        length: 5,
-        date: '2026-11-04',
-        questions: 10,
-        right: 10,
-        avgSkill: 100,
-        mode: GameMode.blind,
-      );
-      advanceLearnAchievements(states, e);
-      expect(states['learn_clue_blind']!.value, 1);
-      expect(states['learn_clue_sharp_blind']!.value, 1);
-      expect(states['learn_clue']!.value, 0, reason: 'classic');
+      expect(states['learn_perfect']!.value, 1);
     });
 
     test('the mode is kept, and an old event is classic', () {

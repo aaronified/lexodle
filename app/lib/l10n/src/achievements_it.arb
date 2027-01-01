@@ -275,19 +275,5 @@
   "achLearnRoundsName": "indovina il migliore",
   "achLearnRoundsDesc": "{n, plural, =1{finisci un giro di indovina il migliore} other{finisci {n} giri di indovina il migliore}}",
   "achLearnPerfectName": "dieci su dieci",
-  "achLearnPerfectDesc": "{n, plural, =1{indovina tutte e dieci in un giro di indovina il migliore} other{indovina tutte e dieci in {n} giri di indovina il migliore}}",
-  "achLearnClosingName": "il finale",
-  "achLearnClosingDesc": "{n, plural, =1{finisci un giro di finali} other{finisci {n} giri di finali}}",
-  "achLearnClosingPerfectName": "chiusura netta",
-  "achLearnClosingPerfectDesc": "{n, plural, =1{indovina tutti e dieci i finali in un giro} other{indovina tutti e dieci i finali in {n} giri}}",
-  "achLearnClueName": "leggi l’indizio",
-  "achLearnClueDesc": "{n, plural, =1{finisci un giro di leggi l’indizio} other{finisci {n} giri di leggi l’indizio}}",
-  "achLearnClueSharpName": "indizi letti tutti",
-  "achLearnClueSharpDesc": "{n, plural, =1{indovina tutte e dieci in un giro di leggi l’indizio} other{indovina tutte e dieci in {n} giri di leggi l’indizio}}",
-  "achLearnSequencesName": "{thing, select, equations{tre equazioni} places{tre luoghi} other{tre parole}}",
-  "achLearnSequencesDesc": "{n, plural, =1{ottieni abilità 70 o più con una sequenza di {thing, select, equations{tre equazioni} places{tre luoghi} other{tre parole}}} other{ottieni abilità 70 o più con {n} sequenze di {thing, select, equations{tre equazioni} places{tre luoghi} other{tre parole}}}}",
-  "achLearnSequenceSharpName": "tre di precisione",
-  "achLearnSequenceSharpDesc": "{n, plural, =1{ottieni abilità 90 o più con una sequenza di {thing, select, equations{tre equazioni} places{tre luoghi} other{tre parole}}} other{ottieni abilità 90 o più con {n} sequenze di {thing, select, equations{tre equazioni} places{tre luoghi} other{tre parole}}}}",
-  "achLearnSequenceBestName": "i tre migliori",
-  "achLearnSequenceBestDesc": "{n, plural, =1{trova una sequenza di {thing, select, equations{tre equazioni} places{tre luoghi} other{tre parole}} buona quanto la migliore trovata} other{trova {n} sequenze di {thing, select, equations{tre equazioni} places{tre luoghi} other{tre parole}} buone quanto la migliore trovata}}"
+  "achLearnPerfectDesc": "{n, plural, =1{indovina tutte e dieci in un giro di indovina il migliore} other{indovina tutte e dieci in {n} giri di indovina il migliore}}"
 }

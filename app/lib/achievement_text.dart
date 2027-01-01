@@ -162,13 +162,6 @@ String achievementName(String id, {String? base, String thing = 'words'}) =>
       'learn_unaided' => tr.achLearnUnaidedName,
       'learn_rounds' => tr.achLearnRoundsName,
       'learn_perfect' => tr.achLearnPerfectName,
-      'learn_closing' => tr.achLearnClosingName,
-      'learn_closing_perfect' => tr.achLearnClosingPerfectName,
-      'learn_clue' => tr.achLearnClueName,
-      'learn_clue_sharp' => tr.achLearnClueSharpName,
-      'learn_sequences' => tr.achLearnSequencesName(thing),
-      'learn_sequence_sharp' => tr.achLearnSequenceSharpName,
-      'learn_sequence_best' => tr.achLearnSequenceBestName,
       _ => id,
     };
 
@@ -328,13 +321,6 @@ String achievementText(
   'learn_unaided' => tr.achLearnUnaidedDesc(n, thing),
   'learn_rounds' => tr.achLearnRoundsDesc(n),
   'learn_perfect' => tr.achLearnPerfectDesc(n),
-  'learn_closing' => tr.achLearnClosingDesc(n),
-  'learn_closing_perfect' => tr.achLearnClosingPerfectDesc(n),
-  'learn_clue' => tr.achLearnClueDesc(n),
-  'learn_clue_sharp' => tr.achLearnClueSharpDesc(n),
-  'learn_sequences' => tr.achLearnSequencesDesc(n, thing),
-  'learn_sequence_sharp' => tr.achLearnSequenceSharpDesc(n, thing),
-  'learn_sequence_best' => tr.achLearnSequenceBestDesc(n, thing),
   _ => '',
 };
 

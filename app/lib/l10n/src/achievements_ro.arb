@@ -275,19 +275,5 @@
   "achLearnRoundsName": "ghicește cea mai bună",
   "achLearnRoundsDesc": "{n, plural, one{termină o rundă de „ghicește cea mai bună”} few{termină {n} runde de „ghicește cea mai bună”} other{termină {n} de runde de „ghicește cea mai bună”}}",
   "achLearnPerfectName": "zece din zece",
-  "achLearnPerfectDesc": "{n, plural, one{ghicește toate cele zece într-o rundă de „ghicește cea mai bună”} few{ghicește toate cele zece în {n} runde de „ghicește cea mai bună”} other{ghicește toate cele zece în {n} de runde de „ghicește cea mai bună”}}",
-  "achLearnClosingName": "final",
-  "achLearnClosingDesc": "{n, plural, one{termină o rundă de final} few{termină {n} runde de final} other{termină {n} de runde de final}}",
-  "achLearnClosingPerfectName": "final curat",
-  "achLearnClosingPerfectDesc": "{n, plural, one{ghicește toate cele zece într-o rundă de final} few{ghicește toate cele zece în {n} runde de final} other{ghicește toate cele zece în {n} de runde de final}}",
-  "achLearnClueName": "citește indiciul",
-  "achLearnClueDesc": "{n, plural, one{termină o rundă de „citește indiciul”} few{termină {n} runde de „citește indiciul”} other{termină {n} de runde de „citește indiciul”}}",
-  "achLearnClueSharpName": "toate indiciile citite",
-  "achLearnClueSharpDesc": "{n, plural, one{ghicește toate cele zece într-o rundă de „citește indiciul”} few{ghicește toate cele zece în {n} runde de „citește indiciul”} other{ghicește toate cele zece în {n} de runde de „citește indiciul”}}",
-  "achLearnSequencesName": "{thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}}",
-  "achLearnSequencesDesc": "{n, plural, one{reușește un set de {thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}} cu abilitate de cel puțin 70} few{reușește {n} seturi de {thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}} cu abilitate de cel puțin 70} other{reușește {n} de seturi de {thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}} cu abilitate de cel puțin 70}}",
-  "achLearnSequenceSharpName": "trei agere",
-  "achLearnSequenceSharpDesc": "{n, plural, one{reușește un set de {thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}} cu abilitate de cel puțin 90} few{reușește {n} seturi de {thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}} cu abilitate de cel puțin 90} other{reușește {n} de seturi de {thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}} cu abilitate de cel puțin 90}}",
-  "achLearnSequenceBestName": "cele mai bune trei",
-  "achLearnSequenceBestDesc": "{n, plural, one{găsește un set de {thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}} la fel de bun ca cel mai bun găsit} few{găsește {n} seturi de {thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}} la fel de bune ca cel mai bun găsit} other{găsește {n} de seturi de {thing, select, equations{trei ecuații} places{trei locuri} other{trei cuvinte}} la fel de bune ca cel mai bun găsit}}"
+  "achLearnPerfectDesc": "{n, plural, one{ghicește toate cele zece într-o rundă de „ghicește cea mai bună”} few{ghicește toate cele zece în {n} runde de „ghicește cea mai bună”} other{ghicește toate cele zece în {n} de runde de „ghicește cea mai bună”}}"
 }
