@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.20.1
+
 - typing, opening a game and starting the app are a little quicker
 - the android app is a smaller download, and is built for arm devices only
   The APK no longer has x86_64 code, and its native libraries are compressed.
