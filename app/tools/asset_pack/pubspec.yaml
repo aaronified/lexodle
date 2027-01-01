@@ -1,7 +1,10 @@
 name: asset_pack
-description: "Lexodle's asset transformer: packs the word lists as the app is built."
+description: "Lexodle's asset transformer: packs the word lists and compiles the SVGs as the app is built."
 publish_to: 'none'
 version: 1.0.0
 
 environment:
   sdk: ^3.11.0
+
+dependencies:
+  vector_graphics_compiler: ^1.1.19

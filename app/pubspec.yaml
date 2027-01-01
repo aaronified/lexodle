@@ -44,7 +44,8 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
-    # the word lists are packed as the app is built (tools/asset_pack)
+    # the word lists are packed and the SVGs compiled as the app is built
+    # (tools/asset_pack)
     - path: assets/words/
       transformers:
         - package: asset_pack
@@ -55,10 +56,19 @@ flutter:
     - assets/geography/
     - assets/themes/
     - assets/wiktionary/
-    - assets/icons/
+    - path: assets/icons/
+      transformers:
+        - package: asset_pack
+          args: ['svg']
     - assets/sounds/
-    - assets/flags/
-    - assets/donate/
+    - path: assets/flags/
+      transformers:
+        - package: asset_pack
+          args: ['svg']
+    - path: assets/donate/
+      transformers:
+        - package: asset_pack
+          args: ['svg']
     - assets/fonts/OFL.txt
     - assets/changelog.txt
     - assets/tiles/textures/

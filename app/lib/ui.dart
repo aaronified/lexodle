@@ -5,7 +5,8 @@ import 'app_log.dart';
 import 'equations.dart' show faceOf;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
+import 'svg_asset.dart';
 
 import 'lex.dart' show HintKind;
 import 'logic.dart';
@@ -917,7 +918,7 @@ class FlagBadge extends StatelessWidget {
     final parts = flag.substring(4).split('+');
     final width = size * aspect(parts.first);
     Widget one(String name) =>
-        SvgPicture.asset('assets/flags/$name.svg', width: width, height: size);
+        svgAsset('assets/flags/$name.svg', width: width, height: size);
     // two flags side by side, each cropped to its half
     Widget half(String name, Alignment side) => ClipRect(
       child: Align(alignment: side, widthFactor: .5, child: one(name)),
@@ -963,7 +964,7 @@ class TablerIcon extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => SvgPicture.asset(
+  Widget build(BuildContext context) => svgAsset(
     'assets/icons/$name.svg',
     width: size,
     height: size,
