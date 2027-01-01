@@ -81,7 +81,7 @@ jobs:
           fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # every tag and commit, so the notes can list what changed since the last tag
           fetch-depth: 0
@@ -122,14 +122,14 @@ jobs:
           awk '/^## /{on=($2=="Unreleased");next} on && /^- /{sub(/^- /,"");print}' CHANGELOG.md > app/assets/changelog.txt
           cat app/assets/changelog.txt
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
       - uses: subosito/flutter-action@v2
         with:
-          # the version CI tests with
-          flutter-version: "3.47.9"
+          # pinned in app/pubspec.yaml, as for every workflow
+          flutter-version-file: app/pubspec.yaml
           channel: stable
           cache: true
       - run: flutter pub get
@@ -209,7 +209,7 @@ jobs:
       # and kept here, by version: `flutter symbolize` needs them to read the
       # stack trace of a crash of this very build. Names are not obfuscated.
       - name: Keep the debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: symbols-${{ env.TAG }}
           path: app/build/symbols
@@ -305,7 +305,7 @@ jobs:
 
       # The one APK, with both ARM ABIs (x86_64 is left out, see the build above).
       - name: Attach the APK to the release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           # (the tag, not the branch a manual run starts from)
           tag_name: ${{ env.TAG }}

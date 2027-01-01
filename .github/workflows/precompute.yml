@@ -43,7 +43,7 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: m
         run: |
           set -euo pipefail
@@ -67,9 +67,10 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version-file: app/pubspec.yaml
           channel: stable
           cache: true
       - run: flutter pub get
@@ -78,7 +79,7 @@ jobs:
           PRECOMPUTE_OUT: ${{ github.workspace }}/out
           PRECOMPUTE_LANGS: ${{ matrix.list }}
         run: flutter test tool/precompute_test.dart --timeout none
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: precomputed-${{ matrix.list }}
           path: out
@@ -88,13 +89,21 @@ jobs:
     needs: compute
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: src
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: precomputed-*
           path: parts
+
+      # one artifact alone is unpacked into parts/ itself, several each into a
+      # folder of their own: the step below reads folders, so give it one
+      - name: A run of one list gets its folder too
+        run: |
+          if [ -f parts/manifest.json ]; then
+            mv parts one && mkdir parts && mv one parts/only
+          fi
 
       - name: Keep the lists this run did not redo
         run: |
