@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/end_summary.dart';
-import 'package:lexodle/l10n/gen/app_localizations.dart';
+import 'package:lexodle/l10n/app_localizations.dart';
 import 'package:lexodle/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

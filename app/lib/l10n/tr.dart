@@ -4,9 +4,9 @@ import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 
 import '../app_log.dart';
-import 'gen/app_localizations.dart';
+import 'app_localizations.dart';
 
-export 'gen/app_localizations.dart' show AppLocalizations;
+export 'app_localizations.dart' show AppLocalizations;
 
 /// Every interface language the app has strings for, each named in itself.
 const uiLangNames = {
