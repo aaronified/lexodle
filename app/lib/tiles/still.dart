@@ -24,7 +24,7 @@ import 'textures.dart';
 /// the picture of its strokes, then as an image. It tells its listeners when
 /// the image has come.
 class Still extends ChangeNotifier {
-  Still._(this._key, this.size, this.scale, this._draw);
+  Still._(this._key, this.size, this.scale, this._draw, this._reach);
 
   final Object _key;
   final Size size;
@@ -32,6 +32,9 @@ class Still extends ChangeNotifier {
   /// Physical pixels to a logical one.
   final double scale;
   final void Function(Canvas canvas) _draw;
+
+  /// How far past its box it draws, when that is more than a design does.
+  final double _reach;
 
   ui.Picture? _picture;
   ui.Image? _image;
@@ -64,7 +67,8 @@ class Still extends ChangeNotifier {
 
   /// Room around the tile, in physical pixels: some designs reach past it, and
   /// the corner is up to a pixel in.
-  int get _room => (max(size.shortestSide * .16, 4) * scale).ceil() + 1;
+  int get _room =>
+      (max(max(size.shortestSide * .16, 4), _reach) * scale).ceil() + 1;
 
   (int, int) get _pixels => (
     (size.width * scale).ceil() + 2 * _room,
@@ -206,10 +210,11 @@ class StillTiles with WidgetsBindingObserver {
     Object key,
     Size size,
     double scale,
-    void Function(Canvas canvas) draw,
-  ) {
+    void Function(Canvas canvas) draw, {
+    double reach = 0,
+  }) {
     final whole = (key, size, scale);
-    return _kept[whole] ??= Still._(whole, size, scale, draw);
+    return _kept[whole] ??= Still._(whole, size, scale, draw, reach);
   }
 
   /// Puts [s] last in line to be let go.

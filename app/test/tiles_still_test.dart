@@ -16,6 +16,7 @@ import 'package:lexodle/modes.dart';
 import 'package:lexodle/multi_game.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/store.dart';
+import 'package:lexodle/tiles/contour.dart';
 import 'package:lexodle/tiles/face.dart';
 import 'package:lexodle/tiles/ids.dart';
 import 'package:lexodle/tiles/look.dart';
@@ -255,7 +256,10 @@ void main() {
       await play(tester, 'moist');
       await keep(tester);
       final all = tester.renderObjectList<RenderStill>(find.byType(StillBox));
-      expect(all.length, 4 * triesOf(tester) * 5);
+      // (and the line and the glow of each board's cursor)
+      final edges = find.byType(EdgeBox).evaluate().length;
+      expect(edges, lessThanOrEqualTo(4 * 2));
+      expect(all.length, 4 * triesOf(tester) * 5 + edges);
       expect(StillTiles.instance.bytes, greaterThan(0));
       // a flip that is over leaves nothing running
       expect(tester.binding.transientCallbackCount, 0);

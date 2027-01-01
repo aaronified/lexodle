@@ -1622,6 +1622,9 @@ class _Jar extends TileStyle {
   const _Jar();
   @override
   int get number => 17;
+  // (what is in the jar is filled, its glass is a line)
+  @override
+  bool get loose => true;
   @override
   String get material => 'glass';
 

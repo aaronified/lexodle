@@ -158,6 +158,15 @@ class TileFace {
     return ((after - at - i * st) / d).clamp(0.0, 1.0);
   }
 
+  /// The same tile with no colour.
+  TileFace get uncoloured => TileFace(
+    palette: palette,
+    mark: null,
+    size: size,
+    seed: seedFor(place, null),
+    busy: busy,
+  );
+
   TileFace copyWith({double? after, bool? quick, VoidCallback? onMove}) =>
       TileFace(
         palette: palette,

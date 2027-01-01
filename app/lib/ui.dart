@@ -14,6 +14,7 @@ import 'medal.dart';
 import 'motion.dart';
 import 'words.dart';
 import 'main.dart';
+import 'tiles/contour.dart';
 import 'tiles/ids.dart' show monoFont;
 import 'tiles/look.dart';
 import 'tiles/strips.dart' show stripDesigns;
@@ -1114,9 +1115,33 @@ class MarkTile extends StatelessWidget {
       border = c.onSurface;
       borderWidth = 2;
     }
+    final dark = c.brightness == Brightness.dark;
+    // a soft edge that stays inside the gap between tiles, so a board's bounds
+    // do not clip it
+    final (glow, blur) = missed
+        ? (c.error.withValues(alpha: dark ? .55 : .4), 6.0)
+        : cursor
+        ? (c.onSurface.withValues(alpha: dark ? .38 : .24), dark ? 6.0 : 5.0)
+        : (null, 0.0);
+    // a design has its own edge: only what says something stays, and it follows
+    // the shape of the design (see tiles/contour.dart)
+    final says = cursor || bad || locked || missed;
+    final lie = styled ? LieScope.maybeOf(context) : null;
+    final edges = [
+      if (styled && border != null && says)
+        tileEdge(border, borderWidth, glow: glow, blur: blur),
+      if (lie case final caught?)
+        tileEdge(
+          caught ? c.primary : c.onSurface,
+          caught ? 2 : 1.5,
+          out: 2.25,
+          dashed: !caught,
+        ),
+    ];
+    // what is in the corners stays where the flat tile has it, inside its edge
+    final inset = styled && border != null && says ? borderWidth : 0.0;
     // a blank is a space typed as a pencil mark, shown as a dim underscore
     final isBlank = ch == ' ';
-    final dark = c.brightness == Brightness.dark;
     final height = squished == true ? squishedHeight : size;
     final strip = squished == true ? TileMark.onStrip(c, mark, size) : null;
     final sign = squished == true
@@ -1150,40 +1175,28 @@ class MarkTile extends StatelessWidget {
         animated: squished != null,
         child: Container(
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: styled ? null : fill,
-            // a design has its own edge: only what says something stays
-            border:
-                border == null ||
-                    (styled && !cursor && !bad && !locked && !missed)
-                ? null
-                : Border.all(color: border, width: borderWidth),
-            borderRadius: BorderRadius.circular(
-              squished == true ? 4 : (size < 30 ? radiusInner : radiusElement),
-            ),
-            boxShadow: missed
-                ? [
-                    BoxShadow(
-                      color: c.error.withValues(alpha: dark ? .55 : .4),
-                      blurRadius: 6,
-                    ),
-                  ]
-                : cursor
-                ? [
-                    BoxShadow(
-                      // a soft edge that stays inside the gap between tiles, so a
-                      // board's bounds do not clip it
-                      color: c.onSurface.withValues(alpha: dark ? .38 : .24),
-                      blurRadius: dark ? 6 : 5,
-                      spreadRadius: 0,
-                    ),
-                  ]
-                : null,
-          ),
+          decoration: styled
+              ? null
+              : BoxDecoration(
+                  color: fill,
+                  border: border == null
+                      ? null
+                      : Border.all(color: border, width: borderWidth),
+                  borderRadius: BorderRadius.circular(
+                    squished == true
+                        ? 4
+                        : (size < 30 ? radiusInner : radiusElement),
+                  ),
+                  boxShadow: glow == null
+                      ? null
+                      : [BoxShadow(color: glow, blurRadius: blur)],
+                ),
           // the whole tile, so the lock sits in its corner, not by the letter
           child: SizedBox.expand(
             child: Stack(
               alignment: Alignment.center,
+              // (the line of a design may lie a pixel past its box)
+              clipBehavior: styled ? Clip.none : Clip.hardEdge,
               children: [
                 if (styled && squished == true) ...[
                   Positioned.fill(
@@ -1193,6 +1206,7 @@ class MarkTile extends StatelessWidget {
                       letter: ch,
                       size: size,
                       seed: seed,
+                      edges: edges,
                       hinted: hint != null && hint != HintKind.grey,
                     ),
                   ),
@@ -1211,6 +1225,7 @@ class MarkTile extends StatelessWidget {
                     size: size,
                     ink: isBlank ? fg.withValues(alpha: dimAlpha) : fg,
                     seed: seed,
+                    edges: edges,
                   )
                 else ...[
                   lift == 0
@@ -1223,8 +1238,8 @@ class MarkTile extends StatelessWidget {
                 ],
                 if (wrong)
                   Positioned(
-                    top: 4,
-                    left: 4,
+                    top: 4 + inset,
+                    left: 4 + inset,
                     child: Container(
                       key: const ValueKey('wrong-dot'),
                       width: 6,
@@ -1237,8 +1252,8 @@ class MarkTile extends StatelessWidget {
                   ),
                 if (seen != null && mark == null)
                   Positioned(
-                    top: 4,
-                    right: 4,
+                    top: 4 + inset,
+                    right: 4 + inset,
                     child: Container(
                       key: const ValueKey('seen-dot'),
                       width: 6,
@@ -1251,8 +1266,8 @@ class MarkTile extends StatelessWidget {
                   ),
                 if (helper)
                   Positioned(
-                    top: 4,
-                    right: 4,
+                    top: 4 + inset,
+                    right: 4 + inset,
                     child: Container(
                       key: const ValueKey('helper-dot'),
                       width: 5,
@@ -1265,8 +1280,8 @@ class MarkTile extends StatelessWidget {
                   ),
                 if (locked)
                   Positioned(
-                    top: 3,
-                    right: 3,
+                    top: 3 + inset,
+                    right: 3 + inset,
                     child: TablerIcon(
                       'lock',
                       key: const ValueKey('locked'),
@@ -1275,7 +1290,7 @@ class MarkTile extends StatelessWidget {
                     ),
                   ),
                 if (hint != null && hint != HintKind.grey)
-                  _hintBulb(hint!, height),
+                  _hintBulb(hint!, height, inset),
               ],
             ),
           ),
@@ -1287,10 +1302,10 @@ class MarkTile extends StatelessWidget {
   /// The bulb of [kind] in the top right corner: 15 on a full tile (12 on a
   /// blind game's smaller ones), 10 on the small tiles of a quartet, and in
   /// the middle of the height of a squished strip [height] high.
-  Widget _hintBulb(HintKind kind, double height) {
+  Widget _hintBulb(HintKind kind, double height, double edge) {
     final small = size < 32 || squished == true;
     final bulb = small ? 10.0 : (size * .3).clamp(12.0, 16.0).toDouble();
-    final inset = small ? 1.0 : 3.0;
+    final inset = (small ? 1.0 : 3.0) + edge;
     return Positioned(
       top: squished == true ? max(0.0, (height - bulb) / 2) : inset,
       right: inset,
@@ -1301,6 +1316,19 @@ class MarkTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tells the tile under it that it is the lie of its row (see `LiarMark`): null
+/// when it is not, else whether the player caught it.
+class LieScope extends InheritedWidget {
+  const LieScope({super.key, required this.caught, required super.child});
+  final bool? caught;
+
+  static bool? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LieScope>()?.caught;
+
+  @override
+  bool updateShouldNotify(LieScope old) => old.caught != caught;
 }
 
 /// A box [width] wide and [height] high; when [animated], a change of its
