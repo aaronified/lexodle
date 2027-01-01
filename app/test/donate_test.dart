@@ -24,7 +24,7 @@ void main() {
     expect(svg, contains('<svg'));
     expect(
       File('pubspec.yaml').readAsStringSync(),
-      contains('- assets/donate/'),
+      contains('- path: assets/donate/'),
     );
     // the generator says what it encodes, and agrees with the app
     final py = File('tools/make_donate_qr.py').readAsStringSync();

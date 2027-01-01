@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
+import 'svg_asset.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_log.dart';
@@ -74,7 +76,7 @@ class _DonateSectionState extends State<DonateSection> {
             ClipRRect(
               key: const ValueKey('donate-qr'),
               borderRadius: BorderRadius.circular(6),
-              child: SvgPicture.asset(
+              child: svgAsset(
                 'assets/donate/upi-qr.svg',
                 width: 140,
                 height: 140,

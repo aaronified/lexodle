@@ -5,6 +5,7 @@ import 'dart:math' show exp, max, min;
 
 import 'package:flutter/services.dart';
 
+import 'app_log.dart';
 import 'daily.dart' show dailyDate;
 import 'modes.dart' show Draw;
 import 'name_words.dart';
@@ -18,6 +19,7 @@ import 'retired_words.dart'
         removedWords,
         swearsOutFrom;
 import 'swear_words.dart';
+import 'word_pack.dart';
 
 class Language {
   const Language(
@@ -448,21 +450,11 @@ class WordBank {
       rootBundle.loadString('assets/words/${lang.code}.txt'),
       rootBundle.loadString('assets/words/undrawn/${lang.code}.txt'),
     ]);
-    final words = <int, List<String>>{};
-    final weights = <int, List<int>>{};
-    final spellings = <String, String>{};
-    for (final line in const LineSplitter().convert(raw)) {
-      final tab = line.indexOf('\t');
-      if (tab < 0) continue;
-      final w = line.substring(0, tab);
-      // the weight, then for some words how it is spelled (see [spellings])
-      final next = line.indexOf('\t', tab + 1);
-      if (next > 0) spellings[w] = line.substring(next + 1);
-      (words[w.length] ??= []).add(w);
-      (weights[w.length] ??= []).add(
-        int.parse(line.substring(tab + 1, next < 0 ? null : next)),
-      );
+    if (!isPackedWordList(raw)) {
+      // built without the asset transformer: the .txt form, read line by line
+      appLog.w('words', 'the ${lang.code} list is not packed');
     }
+    final (:words, :weights, :spellings) = readWordList(raw);
     // (two loads at once must end with the same banks)
     final pools = _cache[lang.code] ??= _Pools(
       lang,

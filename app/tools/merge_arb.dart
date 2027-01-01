@@ -1,10 +1,13 @@
 // Merges the fragments lib/l10n/src/<area>_<lang>.arb into lib/l10n/app_<lang>.arb,
-// the files Flutter's gen-l10n reads. Run from app/:
+// the files Flutter's gen-l10n reads, and writes the tables of plain strings
+// and the class that reads them (tools/l10n_tables.dart). Run from app/:
 //   dart run tools/merge_arb.dart
-// test/l10n_test.dart fails when the merged files are stale or the fragments
-// disagree. See docs/i18n.md.
+// test/l10n_test.dart fails when the merged files or the tables are stale or
+// the fragments disagree. See docs/i18n.md.
 import 'dart:convert';
 import 'dart:io';
+
+import 'l10n_tables.dart';
 
 /// The interface languages; English is the template.
 const arbLangs = [
@@ -130,8 +133,18 @@ void main() {
       exitCode = 1;
       return;
     }
+    final t = l10nTables(arbLangs, r.files);
+    if (t.problems.isNotEmpty) {
+      stderr.writeln(t.problems.join('\n'));
+      exitCode = 1;
+      return;
+    }
     for (final e in r.files.entries) {
       File('$mergedDir/app_${e.key}.arb').writeAsStringSync(e.value);
+    }
+    Directory(tablesDir).createSync(recursive: true);
+    for (final e in t.files.entries) {
+      File(e.key).writeAsStringSync(e.value);
     }
     stdout.writeln('merged ${r.files.length} languages');
   } catch (e) {

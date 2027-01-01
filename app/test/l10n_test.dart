@@ -15,6 +15,7 @@ import 'package:lexodle/settings_page.dart';
 import 'package:lexodle/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../tools/l10n_tables.dart';
 import '../tools/merge_arb.dart';
 import 'support/fonts.dart';
 
@@ -62,6 +63,25 @@ void main() {
           reason: 'stale: run "dart run tools/merge_arb.dart" in app/',
         );
       }
+    });
+
+    test('the tables of plain strings are what the fragments give', () {
+      final r = mergeArb(Directory(sourceDir));
+      final t = l10nTables(arbLangs, r.files);
+      expect(t.problems, isEmpty);
+      expect(t.files, hasLength(arbLangs.length + 2));
+      for (final e in t.files.entries) {
+        expect(
+          File(e.key).readAsStringSync(),
+          e.value,
+          reason: 'stale: run "dart run tools/merge_arb.dart" in app/',
+        );
+      }
+      // no table of a language that is gone
+      expect(
+        Directory(tablesDir).listSync().map((f) => f.path).toSet(),
+        t.files.keys.where((k) => k.startsWith(tablesDir)).toSet(),
+      );
     });
 
     test('a duplicate, a missing key and other placeholders are found', () {

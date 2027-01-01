@@ -36,22 +36,39 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # the asset transformer of the assets below (tools/asset_pack)
+  asset_pack:
+    path: tools/asset_pack
 
 flutter:
   generate: true
   uses-material-design: true
   assets:
-    - assets/words/
+    # the word lists are packed and the SVGs compiled as the app is built
+    # (tools/asset_pack)
+    - path: assets/words/
+      transformers:
+        - package: asset_pack
+          args: ['words']
     - assets/words/undrawn/
     - assets/equations/
     - assets/openings/
     - assets/geography/
     - assets/themes/
     - assets/wiktionary/
-    - assets/icons/
+    - path: assets/icons/
+      transformers:
+        - package: asset_pack
+          args: ['svg']
     - assets/sounds/
-    - assets/flags/
-    - assets/donate/
+    - path: assets/flags/
+      transformers:
+        - package: asset_pack
+          args: ['svg']
+    - path: assets/donate/
+      transformers:
+        - package: asset_pack
+          args: ['svg']
     - assets/fonts/OFL.txt
     - assets/changelog.txt
     - assets/tiles/textures/

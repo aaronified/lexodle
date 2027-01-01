@@ -239,7 +239,12 @@ void main() {
     test('the app declares the fonts, icons and flags it draws with', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       for (final dir in ['assets/icons/', 'assets/flags/', 'assets/words/']) {
-        expect(pubspec, contains('- $dir'), reason: dir);
+        // (a folder alone, or with the transformer its files are built with)
+        expect(
+          pubspec,
+          anyOf(contains('- $dir'), contains('- path: $dir')),
+          reason: dir,
+        );
         expect(Directory(dir).existsSync(), isTrue, reason: dir);
       }
       expect(pubspec, contains('family: JetBrainsMono'));
