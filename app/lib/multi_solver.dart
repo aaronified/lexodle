@@ -10,6 +10,7 @@ import 'logic.dart';
 import 'main.dart';
 import 'modes.dart';
 import 'multi_analysis.dart';
+import 'solver_chip.dart';
 import 'solver_gate.dart';
 import 'split_plot.dart';
 import 'typing_keys.dart';
@@ -650,22 +651,13 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
     );
   }
 
-  BoxDecoration _chipBox(ColorScheme c, bool selected) => BoxDecoration(
-    color: selected ? c.surfaceContainerHighest : null,
-    borderRadius: BorderRadius.circular(4),
-    border: Border.all(
-      color: selected ? c.onSurface : hairlineColor(c),
-      width: selected ? 1 : hairlineWidth,
-    ),
-  );
-
   Widget _boardChip(ColorScheme c, int i, {required bool selected}) => InkWell(
     key: ValueKey('plot-board-$i'),
     borderRadius: BorderRadius.circular(4),
     onTap: () => setState(() => plotBoard = i),
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: _chipBox(c, selected),
+      decoration: solverChipBox(c, selected),
       child: Text(
         '${i + 1}',
         style: TextStyle(
@@ -681,35 +673,11 @@ class _MultiSolverPageState extends State<MultiSolverPage> {
     int i,
     ({String word, String note}) r, {
     required bool selected,
-  }) => InkWell(
-    key: ValueKey('alt-${r.word}'),
-    borderRadius: BorderRadius.circular(4),
+  }) => solverChip(
+    c,
+    word: r.word,
+    note: r.note,
+    selected: selected,
     onTap: () => setState(() => altSel = i),
-    child: Container(
-      constraints: const BoxConstraints(minWidth: 78),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: _chipBox(c, selected),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            r.word,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
-            ),
-          ),
-          Text(
-            r.note,
-            style: TextStyle(
-              fontSize: captionSize,
-              color: c.onSurface.withValues(alpha: dimAlpha),
-            ),
-          ),
-        ],
-      ),
-    ),
   );
 }

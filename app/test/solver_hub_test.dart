@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/blind_solver.dart';
-import 'package:lexodle/equation_solver.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/mode_filter.dart';
 import 'package:lexodle/modes.dart';

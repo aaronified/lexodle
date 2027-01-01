@@ -5,7 +5,6 @@ import 'motion.dart';
 import 'app_log.dart';
 import 'blind_solver.dart';
 import 'diy.dart' show diyLengths;
-import 'equation_solver.dart';
 import 'equations.dart' show equationLengths;
 import 'geography.dart';
 import 'l10n/tr.dart';
