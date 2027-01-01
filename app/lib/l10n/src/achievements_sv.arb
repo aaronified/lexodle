@@ -275,19 +275,5 @@
   "achLearnRoundsName": "gissa bäst",
   "achLearnRoundsDesc": "{n, plural, =1{spela en runda av gissa bäst} other{spela {n} rundor av gissa bäst}}",
   "achLearnPerfectName": "tio av tio",
-  "achLearnPerfectDesc": "{n, plural, =1{få alla tio rätt i en runda av gissa bäst} other{få alla tio rätt i {n} rundor av gissa bäst}}",
-  "achLearnClosingName": "slutspel",
-  "achLearnClosingDesc": "{n, plural, =1{spela en runda slutspel} other{spela {n} rundor slutspel}}",
-  "achLearnClosingPerfectName": "rent avslut",
-  "achLearnClosingPerfectDesc": "{n, plural, =1{få alla tio rätt i en runda slutspel} other{få alla tio rätt i {n} rundor slutspel}}",
-  "achLearnClueName": "tolka ledtråden",
-  "achLearnClueDesc": "{n, plural, =1{spela en runda tolka ledtråden} other{spela {n} rundor tolka ledtråden}}",
-  "achLearnClueSharpName": "alla ledtrådar tolkade",
-  "achLearnClueSharpDesc": "{n, plural, =1{få alla tio rätt i en runda tolka ledtråden} other{få alla tio rätt i {n} rundor tolka ledtråden}}",
-  "achLearnSequencesName": "{thing, select, equations{tre ekvationer} places{tre platsnamn} other{tre ord}}",
-  "achLearnSequencesDesc": "{n, plural, =1{få minst 70 i skicklighet på en trio av {thing, select, equations{tre ekvationer} places{tre platsnamn} other{tre ord}}} other{få minst 70 i skicklighet på {n} trior av {thing, select, equations{tre ekvationer} places{tre platsnamn} other{tre ord}}}}",
-  "achLearnSequenceSharpName": "vass trio",
-  "achLearnSequenceSharpDesc": "{n, plural, =1{få minst 90 i skicklighet på en trio av {thing, select, equations{tre ekvationer} places{tre platsnamn} other{tre ord}}} other{få minst 90 i skicklighet på {n} trior av {thing, select, equations{tre ekvationer} places{tre platsnamn} other{tre ord}}}}",
-  "achLearnSequenceBestName": "den bästa trion",
-  "achLearnSequenceBestDesc": "{n, plural, =1{hitta en trio av {thing, select, equations{tre ekvationer} places{tre platsnamn} other{tre ord}} som är lika bra som den bästa funna} other{hitta {n} trior av {thing, select, equations{tre ekvationer} places{tre platsnamn} other{tre ord}} som är lika bra som den bästa funna}}"
+  "achLearnPerfectDesc": "{n, plural, =1{få alla tio rätt i en runda av gissa bäst} other{få alla tio rätt i {n} rundor av gissa bäst}}"
 }

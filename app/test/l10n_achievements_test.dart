@@ -64,7 +64,7 @@ void main() {
     applyUiLang('en');
     expect(of('quartet_time').atLevel(1).description, contains('2:15'));
     expect(of('learn_words_blind').description, startsWith('practise a '));
-    expect(of('learn_sequences_blind').family, 'three words');
+    expect(achievementById('learn_rounds_blind'), isNull);
     applyUiLang('de');
     expect(of('wins').atLevel(1).title, 'siege silber');
     expect(of('collected').atLevel(3).description, contains('alle wörter'));

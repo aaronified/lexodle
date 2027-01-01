@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- 16 learn achievements no lesson can earn are retired; earned ones stay
+
 ## 0.20.1
 
 - typing, opening a game and starting the app are a little quicker

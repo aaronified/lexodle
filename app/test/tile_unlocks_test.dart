@@ -90,8 +90,9 @@ void main() {
   });
 
   test('the learn achievements of the removed lessons are retired', () {
-    // 63 with the drills, 12 of the mastermind, and the lengths learnt
-    expect(retiredAchievements.length, 76);
+    // 63 with the drills, 12 of the mastermind, the lengths learnt, and 16 no
+    // lesson can earn
+    expect(retiredAchievements.length, 92);
     for (final id in retiredAchievements) {
       expect(achievementById(id), isNull, reason: id);
     }

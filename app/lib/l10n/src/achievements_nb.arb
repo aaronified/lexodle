@@ -275,19 +275,5 @@
   "achLearnRoundsName": "gjett det beste",
   "achLearnRoundsDesc": "{n, plural, =1{fullfør en runde med gjett det beste} other{fullfør {n} runder med gjett det beste}}",
   "achLearnPerfectName": "ti av ti",
-  "achLearnPerfectDesc": "{n, plural, =1{få alle ti rett i en runde med gjett det beste} other{få alle ti rett i {n} runder med gjett det beste}}",
-  "achLearnClosingName": "avslutningen",
-  "achLearnClosingDesc": "{n, plural, =1{fullfør en runde med avslutningen} other{fullfør {n} runder med avslutningen}}",
-  "achLearnClosingPerfectName": "ren avslutning",
-  "achLearnClosingPerfectDesc": "{n, plural, =1{få alle ti rett i en runde med avslutningen} other{få alle ti rett i {n} runder med avslutningen}}",
-  "achLearnClueName": "les ledetråden",
-  "achLearnClueDesc": "{n, plural, =1{fullfør en runde med les ledetråden} other{fullfør {n} runder med les ledetråden}}",
-  "achLearnClueSharpName": "alle ledetråder lest",
-  "achLearnClueSharpDesc": "{n, plural, =1{få alle ti rett i en runde med les ledetråden} other{få alle ti rett i {n} runder med les ledetråden}}",
-  "achLearnSequencesName": "{thing, select, equations{tre ligninger} places{tre steder} other{tre ord}}",
-  "achLearnSequencesDesc": "{n, plural, =1{få ferdighet 70 eller mer på et sett med {thing, select, equations{tre ligninger} places{tre steder} other{tre ord}}} other{få ferdighet 70 eller mer på {n} sett med {thing, select, equations{tre ligninger} places{tre steder} other{tre ord}}}}",
-  "achLearnSequenceSharpName": "skarpe tre",
-  "achLearnSequenceSharpDesc": "{n, plural, =1{få ferdighet 90 eller mer på et sett med {thing, select, equations{tre ligninger} places{tre steder} other{tre ord}}} other{få ferdighet 90 eller mer på {n} sett med {thing, select, equations{tre ligninger} places{tre steder} other{tre ord}}}}",
-  "achLearnSequenceBestName": "de tre beste",
-  "achLearnSequenceBestDesc": "{n, plural, =1{finn et sett med {thing, select, equations{tre ligninger} places{tre steder} other{tre ord}} som er like godt som det beste som er funnet} other{finn {n} sett med {thing, select, equations{tre ligninger} places{tre steder} other{tre ord}} som er like gode som det beste som er funnet}}"
+  "achLearnPerfectDesc": "{n, plural, =1{få alle ti rett i en runde med gjett det beste} other{få alle ti rett i {n} runder med gjett det beste}}"
 }
