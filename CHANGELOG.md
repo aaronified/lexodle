@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- typing, opening a game and starting the app are a little quicker
+
 ## 0.20.0
 
 - a new learn tab, with the maths behind the game and spot the lie
