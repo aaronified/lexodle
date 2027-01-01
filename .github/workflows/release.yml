@@ -201,7 +201,19 @@ jobs:
           flutter build apk --release \
             --build-name="${TAG#v}" \
             --build-number=${{ github.run_number }} \
+            --split-debug-info=build/symbols \
             --dart-define=DAILY_SALT="$DAILY_SALT"
+
+      # The Dart debug symbols are left out of the APK (it is smaller by them)
+      # and kept here, by version: `flutter symbolize` needs them to read the
+      # stack trace of a crash of this very build. Names are not obfuscated.
+      - name: Keep the debug symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-${{ env.TAG }}
+          path: app/build/symbols
+          if-no-files-found: error
+          retention-days: 90
 
       # If AGP ever ignored the injected properties, the build above would still
       # succeed, quietly signed with the debug key. So compare certificates
