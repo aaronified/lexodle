@@ -671,6 +671,8 @@ class Players extends ChangeNotifier {
     if (text != _profile || _id.isEmpty) {
       final a = await sync.ask('PUT', 'player', body: body);
       _id = a['id'] as String;
+      // (your line on every leaderboard has the name and icon as they were)
+      if (_profile.isNotEmpty && text != _profile) cache.stale('board|');
       _profile = text;
     }
     _named = on;
@@ -958,10 +960,24 @@ class Players extends ChangeNotifier {
     cache.put(_friendsKey, a);
   }
 
+  /// Who is a friend (or blocked) changes the leaderboards and every count of
+  /// friends: all of them are asked for at the next look.
+  void _friendsChanged() {
+    for (final kind in ['board', 'group', 'day', 'medals', 'styles', 'trend']) {
+      cache.stale('$kind|');
+    }
+  }
+
+  static Set<String> _among(Friends f) => {
+    for (final x in f.friends) 'f${x.face.id}',
+    for (final x in f.blocked) 'b${x.id}',
+  };
+
   void _takeFriends(Map a) {
     List<PlayerFace> faces(String k) => [
       for (final p in a[k] as List) PlayerFace.of(p),
     ];
+    final was = friends == null ? null : _among(friends!);
     friends = (
       friends: [
         for (final f in (a['friends'] as List).cast<Map>())
@@ -979,6 +995,11 @@ class Players extends ChangeNotifier {
       asked: faces('asked'),
       blocked: faces('blocked'),
     );
+    // (one who accepted, left or blocked from their side)
+    if (was != null) {
+      final are = _among(friends!);
+      if (are.length != was.length || !are.containsAll(was)) _friendsChanged();
+    }
     // (one answered or taken back is new when they ask again)
     final waiting = {for (final f in friends!.requests) f.id};
     if (_seen.any((id) => !waiting.contains(id))) {
@@ -1001,10 +1022,7 @@ class Players extends ChangeNotifier {
       _try('a friend', () async {
         await _introduce();
         await sync.ask(method, path, body: {'id': id});
-        // (who is a friend changes the leaderboards and every count of friends)
-        for (final kind in ['board', 'group', 'day']) {
-          cache.stale('$kind|');
-        }
+        _friendsChanged();
         await _readFriends();
       });
 

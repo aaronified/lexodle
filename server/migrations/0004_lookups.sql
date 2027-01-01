@@ -5,7 +5,8 @@
 CREATE TABLE snapshots (
   key TEXT PRIMARY KEY,
   made INTEGER NOT NULL, -- when, in milliseconds
-  body TEXT NOT NULL -- as JSON
+  body TEXT NOT NULL, -- as JSON
+  claimed INTEGER NOT NULL DEFAULT 0 -- when a request set out to make it again; 0 when none is
 ) WITHOUT ROWID;
 
 -- A friend's dailies of one day, and not of all time.

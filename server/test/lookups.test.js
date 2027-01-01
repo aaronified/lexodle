@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, mock, test } from 'node:test';
 
 import worker from '../src/index.js';
+import { shared } from '../src/shared.js';
 import { derive } from '../src/stats.js';
 import { database } from './d1.js';
 
@@ -231,5 +232,64 @@ describe('the counts of everyone', () => {
     await finish(b, 2);
     assert.deepEqual(names(await board(a)), ['b', 'a']);
     assert.equal(env.DB.raw.prepare('SELECT count(*) n FROM snapshots').get().n, 0);
+  });
+
+  test('places a player after a friend who finished since, as the leaderboard does', async () => {
+    const [a, b, c] = await Promise.all(['a', 'b', 'c'].map((n) => someone(n)));
+    await befriend(a, b);
+    await finish(a, 5);
+    assert.deepEqual([(await board(a)).of], [1]); // (kept from here on)
+    await finish(b, 2);
+    await finish(c, 1); // (not a friend: counted when it is made again)
+    const after = await a.get('results', classic);
+    assert.deepEqual([after.place, after.of], [2, 2]);
+    assert.deepEqual(after.friends.map((f) => f.score), [2]);
+    const shown = await board(a);
+    assert.deepEqual([shown.of, names(shown)], [2, ['b', 'a']]);
+    later(6);
+    const made = await a.get('results', classic);
+    assert.deepEqual([made.place, made.of], [3, 3]);
+  });
+});
+
+describe('what is kept, while one request makes it again', () => {
+  const key = 'k';
+  const kept = () => env.DB.raw.prepare('SELECT made, claimed, body FROM snapshots').get();
+
+  test('is the old answer for the others, and is not new to them after', async () => {
+    let n = 0;
+    assert.equal(await shared(env, key, 5, async () => ++n), 1);
+    later(6);
+    let meanwhile;
+    const made = kept().made;
+    // (another worker, with nothing in memory)
+    const other = { ...env, DB: { ...env.DB } };
+    const again = await shared(env, key, 5, async () => {
+      meanwhile = await shared(other, key, 5, async () => ++n);
+      assert.equal(kept().made, made);
+      return ++n;
+    });
+    assert.deepEqual([meanwhile, again, n], [1, 2, 2]);
+    assert.equal(kept().claimed, 0);
+    // (the other has not kept the old one as new)
+    assert.equal(await shared(other, key, 5, async () => ++n), 2);
+    assert.equal(n, 2);
+  });
+
+  test('is made by the next request when the making failed', async () => {
+    assert.equal(await shared(env, key, 5, async () => 1), 1);
+    later(6);
+    await assert.rejects(shared(env, key, 5, async () => Promise.reject(new Error('no'))));
+    assert.deepEqual([kept().claimed, kept().body], [0, '1']);
+    assert.equal(await shared(env, key, 5, async () => 2), 2);
+  });
+
+  test('is anyone\'s to make when a claim was left behind', async () => {
+    assert.equal(await shared(env, key, 5, async () => 1), 1);
+    later(6);
+    run('UPDATE snapshots SET claimed = ?', Date.now());
+    assert.equal(await shared(env, key, 5, async () => 2), 1);
+    later(2);
+    assert.equal(await shared(env, key, 5, async () => 2), 2);
   });
 });

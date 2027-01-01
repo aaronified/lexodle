@@ -211,11 +211,17 @@ async function standing(account, { lang, mode, day }, env, refuse) {
     ]),
   ]);
   if (mine.results.length === 0) refuse(403, 'not_finished');
-  const { score } = mine.results[0];
-  const me = { account, solved: +(score !== null), mean: score };
+  // (as in boardOf: the player and their friends as they are now, and each
+  // among the others as they were counted)
+  const at = ({ account, score }) => ({ account, solved: +(score !== null), mean: score });
+  const me = at({ account, score: mine.results[0].score });
+  const live = friends.results.map(at);
+  const now = new Set([account, ...live.map((r) => r.account)]);
   return {
-    place: placeOf(me, places, mode),
-    of: n + !places.some(([who]) => who === account),
+    place:
+      placeOf(me, places.filter(([who]) => !now.has(who)), mode) +
+      live.filter((o) => better(o, me, mode)).length,
+    of: n + now.size - places.filter(([who]) => now.has(who)).length,
     everyone: crowd.results.map((r) => [r.score, r.skill, r.luck, r.risk]),
     friends: friends.results.map((r) => ({
       player: known(r),

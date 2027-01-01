@@ -554,6 +554,93 @@ void main() {
       expect(boards(), 5);
     });
 
+    test('is asked for again after a change of the name or icon', () async {
+      await signIn();
+      expect(await players.setNamed(true), Asked.done);
+      await classic(BoardSpan.week);
+      expect(boards(), 1);
+      // (nothing changed: nothing sent, nothing asked)
+      await players.profileChanged();
+      await classic(BoardSpan.week);
+      expect(boards(), 1);
+      state.profile = Profile(name: 'zoe', icon: profileIcons[3], bg: 1);
+      await players.profileChanged();
+      await classic(BoardSpan.week);
+      await classic(BoardSpan.week);
+      expect(boards(), 2);
+    });
+
+    test('and every count of friends are asked for again when who is a '
+        'friend changed', () async {
+      var friends = <String>[];
+      answer(
+        'GET /v1/friends',
+        (_) => {
+          'friends': [
+            for (final id in friends)
+              {
+                'id': id,
+                'name': 'x$id',
+                'icon': 'star',
+                'colour': 1,
+                'done': 0,
+                'plays': 0,
+                'streak': 0,
+                'wins': 0,
+                'ties': 0,
+                'losses': 0,
+              },
+          ],
+          'requests': const [],
+          'asked': const [],
+          'blocked': const [],
+        },
+      );
+      answer('GET /v1/versus', (_) => {'versus': const []});
+      answer('POST /v1/friends/accept', (_) => const <String, Object?>{});
+      state.stats.played = 500;
+      await signIn();
+      await players.loadFriends();
+      const keys = [
+        'medals|en',
+        'styles|en|classic',
+        'trend|en||7|x',
+        'day|en|x',
+      ];
+      void keep() {
+        for (final k in keys) {
+          players.cache.put(k, const {});
+        }
+      }
+
+      List<bool> due() => [
+        for (final k in keys) players.cache.due(k, Fresh.slow),
+      ];
+      keep();
+      await classic(BoardSpan.week);
+      expect(due(), everyElement(isFalse));
+      // one accepted here
+      friends = ['ada00000'];
+      expect(await players.acceptFriend('ada00000'), Asked.done);
+      expect(due(), everyElement(isTrue));
+      await classic(BoardSpan.week);
+      expect(boards(), 2);
+      // the same friends: nothing to ask again
+      keep();
+      await players.loadFriends();
+      expect(due(), everyElement(isFalse));
+      // one who accepted, or left, from their side
+      friends = ['ada00000', 'ben00000'];
+      await players.loadFriends();
+      expect(due(), everyElement(isTrue));
+      await classic(BoardSpan.week);
+      expect(boards(), 3);
+      keep();
+      friends = ['ben00000'];
+      await players.loadFriends();
+      expect(due(), everyElement(isTrue));
+    });
+
     test('is not asked for again after a restart', () async {
       await signIn();
       play();
