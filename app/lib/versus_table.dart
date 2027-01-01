@@ -19,6 +19,9 @@ import 'resizable_panel.dart';
 import 'share_link.dart' show colourOf;
 import 'spoken.dart';
 import 'tonal.dart';
+import 'tiles/contour.dart';
+import 'tiles/face.dart';
+import 'tiles/look.dart';
 import 'tiles/still.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -541,6 +544,7 @@ class _LiveBoards extends StatelessWidget {
                             key: ValueKey('typed-$b-$i'),
                             width: tile,
                             height: squish ? MarkTile.squishedHeight : tile,
+                            seed: tileSeed(seat.no, b, r, i),
                           )
                         else
                           MarkTile(
@@ -595,21 +599,52 @@ class _LiveBoards extends StatelessWidget {
 
 /// A tile of the row they are typing: filled, and never its letter.
 class _Filled extends StatelessWidget {
-  const _Filled({super.key, required this.width, required this.height});
+  const _Filled({
+    super.key,
+    required this.width,
+    required this.height,
+    required this.seed,
+  });
   final double width, height;
+  final int seed;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: width,
-    height: height,
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.onSurfaceVariant
-          .withValues(alpha: .5),
-      borderRadius: BorderRadius.circular(
-        height < width ? 4 : (width < 30 ? radiusInner : radiusElement),
-      ),
-    ),
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: appState.tileLookChanges,
+    builder: (context, _, _) => _shape(context),
   );
+
+  Widget _shape(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant
+        .withValues(alpha: .5);
+    final look = tileLook;
+    if (!look.bare) {
+      return CustomPaint(
+        size: Size(width, height),
+        painter: ContourFill(
+          look,
+          TileFace(
+            palette: TilePalette.of(context),
+            mark: null,
+            size: width,
+            seed: TileFace.seedFor(seed, null),
+          ),
+          color,
+          strip: height < width,
+        ),
+      );
+    }
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(
+          height < width ? 4 : (width < 30 ? radiusInner : radiusElement),
+        ),
+      ),
+    );
+  }
 }
 
 /// Everyone in the versus by place, each with their boards in small and a

@@ -81,6 +81,10 @@ abstract class TileStyle {
   /// Whether what is drawn inside stays far weaker than the letter.
   bool get busy => false;
 
+  /// Whether its coloured face is drawn in loose parts, or as less than its
+  /// whole: its outline is then that of the unassigned face (see contour.dart).
+  bool get loose => false;
+
   /// Whether the tile turns over (the app's flip) as its colour changes; false
   /// when [change] does its own turning (split flap).
   bool get turnsOver => true;

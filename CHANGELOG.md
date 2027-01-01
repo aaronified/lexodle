@@ -12,6 +12,9 @@ it to the version.
   The APK no longer has x86_64 code, and its native libraries are compressed.
 - the tools and libraries behind the app are brought up to date
   Flutter 3.50.4, newer packages and Android build tools, and newer versions of the GitHub Actions.
+- the cursor, locks and red edges follow the shape of your tile style
+  A round, heart or star tile had a rounded square round it. The edge is now made from the tile's own
+  drawing, full or squished, and so is the mark of a lie. Plain tiles look as before.
 
 ## 0.20.0
 

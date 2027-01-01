@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'logic.dart';
+import 'main.dart';
+import 'tiles/look.dart';
 import 'ui.dart';
 
 /// Marks the tile [child] as the lie of its row: a dashed edge round it, and in
@@ -31,7 +33,7 @@ class LiarMark extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        child,
+        LieScope(caught: said == null ? null : caught, child: child),
         if (said != null) ...[
           Positioned.fill(
             left: -3,
@@ -39,13 +41,20 @@ class LiarMark extends StatelessWidget {
             right: -3,
             bottom: -3,
             child: IgnorePointer(
-              child: CustomPaint(
-                key: ValueKey(caught ? 'lie-edge-caught' : 'lie-edge'),
-                painter: _Edge(
-                  caught ? c.primary : c.onSurface,
-                  (size < 30 ? radiusInner : radiusElement) + 3,
-                  solid: caught,
-                ),
+              // (a tile of a design draws the edge itself, along its own
+              // outline: see LieScope)
+              child: ValueListenableBuilder(
+                valueListenable: appState.tileLookChanges,
+                builder: (context, _, _) => !tileLook.bare
+                    ? const SizedBox()
+                    : CustomPaint(
+                        key: ValueKey(caught ? 'lie-edge-caught' : 'lie-edge'),
+                        painter: _Edge(
+                          caught ? c.primary : c.onSurface,
+                          (size < 30 ? radiusInner : radiusElement) + 3,
+                          solid: caught,
+                        ),
+                      ),
               ),
             ),
           ),

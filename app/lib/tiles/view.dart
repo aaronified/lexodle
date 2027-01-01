@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../app_log.dart';
 import '../ui.dart';
+import 'contour.dart';
 import 'look.dart';
 import 'split.dart';
 import 'still.dart';
@@ -53,7 +54,12 @@ class StyledTile extends StatelessWidget {
     required this.size,
     this.ink,
     this.seed,
+    this.edges = const [],
   });
+
+  /// What is drawn along the outline of the tile (the cursor, a lock), moving
+  /// with it.
+  final List<TileEdge> edges;
 
   /// The tile's own place (see [tileSeed]); the letter stands in without it.
   final int? seed;
@@ -185,6 +191,19 @@ class StyledTile extends StatelessWidget {
     );
   }
 
+  Widget _edge(TileFace f, TileEdge e, {bool glow = false}) => Positioned.fill(
+    child: EdgeBox(
+      size: Size.square(size),
+      painter: EdgePainter(
+        e,
+        contour: (box) => tileContour(look, f, box),
+        id: (look.style?.number ?? look.texture, f.key),
+        radius: size < 30 ? radiusInner : radiusElement,
+        glow: glow,
+      ),
+    ),
+  );
+
   Widget _mark(BuildContext context, TileFace f, _MarkPainter painter) =>
       StillBox(painter: painter, still: _rest(context, f, 'mark', painter));
 
@@ -211,7 +230,12 @@ class StyledTile extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          if (body) Positioned.fill(child: _body(context, f)),
+          if (body) ...[
+            for (final e in edges)
+              if (e.glow != null) _edge(f, e, glow: true),
+            Positioned.fill(child: _body(context, f)),
+            for (final e in edges) _edge(f, e),
+          ],
           if (withLetter) ...[
             Positioned.fill(
               child: Transform.rotate(
@@ -256,7 +280,11 @@ class StyledStrip extends StatelessWidget {
     required this.size,
     this.seed,
     this.hinted = false,
+    this.edges = const [],
   });
+
+  /// As of a [StyledTile].
+  final List<TileEdge> edges;
 
   final TileLook look;
   final Mark? mark;
@@ -284,7 +312,7 @@ class StyledStrip extends StatelessWidget {
       empty: letter.isEmpty,
     );
     final box = Size(size, MarkTile.squishedHeight);
-    return StillBox(
+    final body = StillBox(
       painter: painter,
       still: StillTiles.instance.of(
         painter.key,
@@ -292,6 +320,27 @@ class StyledStrip extends StatelessWidget {
         MediaQuery.devicePixelRatioOf(context),
         (canvas) => painter.paint(canvas, box),
       ),
+    );
+    if (edges.isEmpty) return body;
+    Widget edge(TileEdge e, {bool glow = false}) => EdgeBox(
+      size: box,
+      painter: EdgePainter(
+        e,
+        contour: (box) => stripContour(painter, box),
+        id: painter.key,
+        radius: 4,
+        glow: glow,
+      ),
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.expand,
+      children: [
+        for (final e in edges)
+          if (e.glow != null) edge(e, glow: true),
+        body,
+        for (final e in edges) edge(e),
+      ],
     );
   }
 }

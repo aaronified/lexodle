@@ -274,6 +274,8 @@ class _Mosaic extends TileStyle {
   @override
   int get number => 20;
   @override
+  bool get loose => true;
+  @override
   String? get material => 'granite';
   @override
   bool get busy => true;
