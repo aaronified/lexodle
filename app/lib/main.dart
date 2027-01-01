@@ -320,7 +320,10 @@ void main() {
           appState.setup(mode: m);
           appNavigatorKey.currentState?.pushNamed(Routes.daily);
         };
-        Reminders.start();
+        // (after the first frame: see [Reminders.start])
+        Reminders.start(
+          after: WidgetsBinding.instance.waitUntilFirstFrameRasterized,
+        );
         appSync.addListener(offerServerUpdate);
         unawaited(
           players
