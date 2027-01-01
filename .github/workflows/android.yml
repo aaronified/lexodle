@@ -38,3 +38,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build apk --debug --target-platform android-arm,android-arm64 --dart-define=DAILY_SALT=${{ secrets.DAILY_SALT }}
+      - name: Temporary release build
+        run: |
+          flutter build apk --release --target-platform android-arm,android-arm64 --split-debug-info=build/symbols
+          ls -l build/app/outputs/flutter-apk/
