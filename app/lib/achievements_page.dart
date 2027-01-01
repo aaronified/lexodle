@@ -407,6 +407,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
                             codes: codes,
                             learned: learned,
                             won: won,
+                            lazy: true,
                           )
                         else
                           ConstrainedBox(
@@ -451,8 +452,9 @@ class _AchievementsPageState extends State<AchievementsPage> {
 
   /// The list under the sort and the medal filter: a [SectionLabel] for each
   /// category, with its rows in one [GroupedList]. A sort lists them all as one
-  /// group, without labels. A group of more than [_longGroup] rows is laid out
-  /// row by row in the page's own lazy list, with the same look.
+  /// group, without labels. When [lazy] (the list is a long one, in the page's
+  /// own lazy list), every group is laid out row by row with the same look,
+  /// and a row is only made when the list comes to it.
   List<Widget> _list(
     BuildContext context,
     List<Achievement> shown,
@@ -461,6 +463,7 @@ class _AchievementsPageState extends State<AchievementsPage> {
     required List<String> codes,
     required List<String> learned,
     required List<String> won,
+    bool lazy = false,
   }) {
     final groups = <String, List<Achievement>>{};
     for (final a in shown) {
@@ -471,6 +474,37 @@ class _AchievementsPageState extends State<AchievementsPage> {
     final under = shown.isEmpty ? 0.0 : _SortPill.pad;
     // a sort has no section label to open the list: its own gap instead
     final out = <Widget>[if (_sort != null) SizedBox(height: 16 - under)];
+    final languages = _langs.length;
+    final words = all ? 0 : appState.wordsOf(_lang);
+    final have = socialStats.medals(all ? null : _lang);
+    GroupRow row(Achievement a) => _achievementRow(
+      context,
+      a,
+      mine[a.id] ?? AchState(),
+      // under a medal filter the row shows the level of that medal (#419)
+      filter: _medal,
+      languages: languages,
+      words: words,
+      // one language's own wears its flag; one that counts languages
+      // wears theirs
+      badges: a.learn
+          ? learned
+          : a.global
+          ? won
+          : all
+          ? codes
+          : [_lang],
+      // "all": the languages it is not yet earned in are dim
+      dimmed: all && !a.global
+          ? {
+              for (final l in codes)
+                if ((appState.achOf(l)[a.id]?.times ?? 0) == 0) l,
+            }
+          : const {},
+      // progress is a language's own
+      showBar: !(all && !a.global),
+      have: have,
+    );
     for (final e in groups.entries) {
       if (_sort == null) {
         out.add(
@@ -480,49 +514,19 @@ class _AchievementsPageState extends State<AchievementsPage> {
           ),
         );
       }
-      final rows = [
-        for (final a in e.value)
-          _achievementRow(
-            context,
-            a,
-            mine[a.id] ?? AchState(),
-            // under a medal filter the row shows the level of that medal (#419)
-            filter: _medal,
-            languages: _langs.length,
-            words: all ? 0 : appState.wordsOf(_lang),
-            // one language's own wears its flag; one that counts languages
-            // wears theirs
-            badges: a.learn
-                ? learned
-                : a.global
-                ? won
-                : all
-                ? codes
-                : [_lang],
-            // "all": the languages it is not yet earned in are dim
-            dimmed: all && !a.global
-                ? {
-                    for (final l in codes)
-                      if ((appState.achOf(l)[a.id]?.times ?? 0) == 0) l,
-                  }
-                : const {},
-            // progress is a language's own
-            showBar: !(all && !a.global),
-            have: socialStats.medals(all ? null : _lang),
-          ),
-      ];
-      if (rows.length <= _longGroup) {
-        out.add(GroupedList(rows: rows));
+      if (!lazy) {
+        out.add(GroupedList(rows: [for (final a in e.value) row(a)]));
         continue;
       }
       const outer = Radius.circular(radiusContainer);
       const inner = Radius.circular(4);
-      final n = rows.length;
-      for (final (i, r) in rows.indexed) {
+      final n = e.value.length;
+      for (final (i, a) in e.value.indexed) {
         if (i > 0) out.add(const SizedBox(height: 2));
         out.add(
           _LongRow(
-            r,
+            key: ValueKey('${a.id}-long'),
+            () => row(a),
             radius: BorderRadius.only(
               topLeft: i == 0 ? outer : inner,
               topRight: i == 0 ? outer : inner,
@@ -1377,12 +1381,15 @@ class _LevelBar extends StatelessWidget {
 /// its radius, the leading, the title, the line and the rest, the trailing),
 /// laid out directly in the page's lazy list.
 class _LongRow extends StatelessWidget {
-  const _LongRow(this.row, {required this.radius});
-  final GroupRow row;
+  const _LongRow(this.make, {super.key, required this.radius});
+
+  /// Makes the row: only when the list comes to it.
+  final GroupRow Function() make;
   final BorderRadius radius;
 
   @override
   Widget build(BuildContext context) {
+    final row = make();
     final c = Theme.of(context).colorScheme;
     final body = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
