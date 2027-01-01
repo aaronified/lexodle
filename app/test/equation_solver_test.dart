@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexodle/equation_solver.dart';
+import 'package:lexodle/solver.dart';
 import 'package:lexodle/equations.dart' show faceOf;
 import 'package:lexodle/logic.dart';
 import 'package:lexodle/main.dart';

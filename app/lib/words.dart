@@ -3,6 +3,7 @@ import 'also_words.dart';
 import 'dart:convert';
 import 'dart:math' show exp, max, min;
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart';
 
 import 'app_log.dart';
@@ -20,6 +21,11 @@ import 'retired_words.dart'
         swearsOutFrom;
 import 'swear_words.dart';
 import 'word_pack.dart';
+
+/// Whether a word list is read, and its pool of the day made, off the UI
+/// thread (see [WordBank.load]). The tests turn it off: a test can only wait
+/// on its own thread.
+bool wordsOffMainThread = true;
 
 class Language {
   const Language(
@@ -454,16 +460,30 @@ class WordBank {
       // built without the asset transformer: the .txt form, read line by line
       appLog.w('words', 'the ${lang.code} list is not packed');
     }
-    final (:words, :weights, :spellings) = readWordList(raw);
+    // The list is read and today's pool made off the UI thread (in an isolate
+    // where there is one, and the result comes back without a copy), so that
+    // opening the first game does not hold a frame for it. The date is read
+    // here: only this isolate has the clock of the dailies.
+    final date = dailyDate();
+    final message = (lang, raw, undrawn, date, ownLettersOnly());
+    final made = wordsOffMainThread
+        ? await compute(_makePools, message, debugLabel: 'words ${lang.code}')
+        : _makePools(message);
     // (two loads at once must end with the same banks)
-    final pools = _cache[lang.code] ??= _Pools(
-      lang,
-      words,
-      weights,
-      spellings,
-      undrawn,
-    );
+    final pools = _cache[lang.code] ??= made;
     return pools.on(dailyDate());
+  }
+
+  /// The pools of a word list, with the pool of [date] already made.
+  static _Pools _makePools((Language, String, String, String, bool) message) {
+    final (lang, raw, undrawn, date, ownOnly) = message;
+    final (:words, :weights, :spellings) = readWordList(raw);
+    final pools = _Pools(lang, words, weights, spellings, undrawn);
+    // (what [ownLettersOnly] says where the pools are used, not in here)
+    pools._ownOnly = ownOnly;
+    pools.on(date);
+    pools._ownOnly = null;
+    return pools;
   }
 
   /// This bank without the words that are only abbreviations or respellings,
@@ -474,7 +494,7 @@ class WordBank {
     final own = ownWordsOf(language.code);
     final out = {
       ...removedWords(language.code),
-      if (ownLettersOnly())
+      if (_pools?._ownOnly ?? ownLettersOnly())
         for (final w in valid)
           if (!own(w)) w,
     };
@@ -589,6 +609,10 @@ class _Pools {
     return words;
   }();
   String? _undrawnText;
+
+  /// What [ownLettersOnly] is to say while the first pool is made off the UI
+  /// thread, where the clock of the dailies is not; null at any other time.
+  bool? _ownOnly;
 
   WordBank _bank(Map<int, List<String>> words) => WordBank._(
     language,

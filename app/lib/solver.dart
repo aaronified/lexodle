@@ -1,22 +1,43 @@
-import 'haptics.dart';
-
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'analysis_worker.dart';
+import 'app_log.dart';
+import 'equations.dart';
 import 'guess_input.dart';
+import 'haptics.dart';
 import 'keyboard.dart';
+import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
-import 'app_log.dart';
-import 'l10n/tr.dart';
 import 'modes.dart';
+import 'solver_chip.dart';
 import 'solver_gate.dart';
 import 'split_plot.dart';
 import 'swipe_clear.dart';
 import 'typing_keys.dart';
 import 'ui.dart';
 import 'words.dart';
+
+/// A solver page: [bank] holds what can be guessed; [inPlay] holds the guesses
+/// of the games in progress: a row that is one of them stops the solver (see
+/// [SolverGate]).
+abstract class _SolverWidget extends StatefulWidget {
+  const _SolverWidget({
+    super.key,
+    required this.bank,
+    this.inPlay = const {},
+    this.length,
+    this.tries,
+  });
+  final WordBank bank;
+  final Set<String> inPlay;
+
+  /// Overrides for this page only; the saved length and tries when null.
+  final int? length;
+  final int? tries;
+}
 
 /// Helps with a game played elsewhere: enter each guess and tap its tiles to
 /// match the colours the game showed, and it narrows the words still possible
@@ -25,32 +46,216 @@ import 'words.dart';
 /// over a wider candidate list. [inPlay] holds the guesses of the games in
 /// progress: a row that is one of them stops the solver (see [SolverGate]).
 /// The [mode] (its draw), [length] and [tries] default to the settings.
-class SolverPage extends StatefulWidget {
+class SolverPage extends _SolverWidget {
   const SolverPage({
     super.key,
-    required this.bank,
-    this.inPlay = const {},
+    required super.bank,
+    super.inPlay,
     this.mode,
-    this.length,
-    this.tries,
+    super.length,
+    super.tries,
   });
-  final WordBank bank;
-  final Set<String> inPlay;
   final GameMode? mode;
-  final int? length;
-  final int? tries;
 
   @override
   State<SolverPage> createState() => _SolverPageState();
 }
 
-class _SolverPageState extends State<SolverPage> {
-  final _focus = FocusNode();
-  late final int length = widget.length ?? appState.length;
-  late final int tries = widget.tries ?? appState.tries;
+/// Helps with an equations game played elsewhere: enter each guess equation and
+/// tap its tiles to match the colours the game showed, and it narrows the
+/// equations still possible and recommends the best next guess, scored by the
+/// equations expected to be left. [bank] is the equations bank (see
+/// [Equations.load]); [inPlay] holds the guesses of the games in progress: a
+/// row that is one of them stops the solver (see [SolverGate]).
+class EquationSolverPage extends _SolverWidget {
+  const EquationSolverPage({
+    super.key,
+    required super.bank,
+    super.inPlay,
+    super.length,
+    super.tries,
+  });
+
+  @override
+  State<EquationSolverPage> createState() => _EquationSolverPageState();
+}
+
+class _SolverPageState extends _SolverState<SolverPage> {
   late final Draw _draw = appState.drawOf(widget.mode ?? appState.mode);
-  // The words the answer can be: every word of the length.
-  // Guesses are scored over every word the game accepts too (see _solve).
+
+  @override
+  int get _defaultLength => appState.length;
+  @override
+  int get _defaultTries => appState.tries;
+
+  @override
+  Future<(Recommendation?, List<Recommendation>)> _recommend(
+    List<String> left,
+    Set<String> candidates,
+  ) async {
+    final weights = widget.bank.law(length, _draw);
+    // the tries left shape the advice: with two, the guess most likely to
+    // solve it in time; with one, only a word that fits
+    final r = await recommendWithin(
+      left,
+      candidates,
+      max(tries - history.length, 1),
+      weights: weights,
+    );
+    final more = left.length > 1
+        ? await recommendTop(left, candidates, k: 5, weights: weights)
+        : const <Recommendation>[];
+    return (r, more);
+  }
+
+  @override
+  void _recommendFailed(Object e) =>
+      appLog.w('solver', 'solve failed ${e.runtimeType}');
+
+  @override
+  (List<(int, int)>, double) _splitOf(String word) {
+    final average = eligible.isEmpty
+        ? 0.0
+        : expectedPool(eligible, word, weights: widget.bank.law(length, _draw));
+    return (splitGroups(eligible, word), average);
+  }
+
+  @override
+  String get _needTiles => tr.gameNeedLetters(length);
+  @override
+  String get _noneFits => tr.reviewNoWordColours;
+  @override
+  String _onlyOne(String guess) => tr.reviewOnlyWord(guess);
+  @override
+  String _fit(int n) => tr.reviewWordsFit(n);
+  @override
+  String _notIn(String guess) => tr.reviewNotInWords(guess);
+}
+
+class _EquationSolverPageState extends _SolverState<EquationSolverPage> {
+  @override
+  int get _defaultLength => appState.eqLength;
+  @override
+  int get _defaultTries => appState.eqTries;
+  @override
+  bool get _equations => true;
+  @override
+  String get _guard => 'equation solver';
+
+  @override
+  Future<(Recommendation?, List<Recommendation>)> _recommend(
+    List<String> left,
+    Set<String> candidates,
+  ) async {
+    // the tries left shape the advice: with two, the guess most likely to
+    // solve it in time; with one, only an equation that fits
+    final triesLeft = max(tries - history.length, 1);
+    // the best splits are worked out on the worker thread: tens of
+    // thousands of equations are too many for the screen's own
+    final top = left.length > 1
+        ? (await analyseOffThread(
+            left,
+            candidates,
+            k: 5,
+            // only the opening is worth keeping: a file for each later
+            // position would push the games' own openings off the disk
+            useDisk: history.isEmpty,
+          )).top
+        : const <Recommendation>[];
+    final r = triesLeft >= 3 && top.isNotEmpty
+        ? top.first
+        : await recommendWithin(left, candidates, triesLeft);
+    final more = top;
+    return (r, more);
+  }
+
+  @override
+  void _recommendFailed(Object e) =>
+      appLog.w('equation solver', 'could not recommend: ${e.runtimeType}');
+
+  @override
+  (List<(int, int)>, double) _splitOf(String word) {
+    final groups = splitGroups(eligible, word);
+    var sq = 0;
+    for (final g in groups) {
+      sq += g.$2 * g.$2;
+    }
+    return (groups, eligible.isEmpty ? 0.0 : sq / eligible.length);
+  }
+
+  @override
+  String _face(String guess) => guess.split('').map(faceOf).join();
+  @override
+  String _tileFace(String ch) => faceOf(ch);
+
+  @override
+  String get _needTiles => tr.gameNeedTiles(length);
+  @override
+  String get _noneFits => tr.reviewNoEquation;
+  @override
+  String _onlyOne(String guess) => tr.reviewOnlyEquation(_face(guess));
+  @override
+  String _fit(int n) => tr.reviewEquationsFit(n);
+  @override
+  String _notIn(String guess) => tr.reviewNotInEquations(_face(guess));
+
+  @override
+  BoxConstraints get _chipRoom =>
+      const BoxConstraints(minWidth: 78, maxWidth: 140);
+  @override
+  Widget Function(Widget words) get _chipFit =>
+      (words) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: words,
+      );
+}
+
+/// The state of a solver page: the rows entered, the row being typed, what
+/// still fits and the advice. A page of words and one of equations differ in
+/// what they are scored by and in their words, which each says for itself.
+abstract class _SolverState<W extends _SolverWidget> extends State<W> {
+  /// The length and the tries of the settings.
+  int get _defaultLength;
+  int get _defaultTries;
+
+  /// Whether the rows are equations: their keys, and their keyboard.
+  bool get _equations => false;
+
+  /// What the log calls the page, when something that can fail is guarded
+  /// (it then degrades and logs); null when it is not.
+  String? get _guard => null;
+
+  /// The best next guess among [candidates] with [left] still fitting, and
+  /// the best few.
+  Future<(Recommendation?, List<Recommendation>)> _recommend(
+    List<String> left,
+    Set<String> candidates,
+  );
+  void _recommendFailed(Object e);
+
+  /// The split of [eligible] by [word], and how many are left on average.
+  (List<(int, int)>, double) _splitOf(String word);
+
+  /// A guess as it is shown, and a character of it on a tile.
+  String _face(String guess) => guess;
+  String _tileFace(String ch) => ch;
+
+  String get _needTiles;
+  String get _noneFits;
+  String _onlyOne(String guess);
+  String _fit(int n);
+  String _notIn(String guess);
+
+  /// The room a chip of a next guess takes, and its words in it.
+  BoxConstraints get _chipRoom => const BoxConstraints(minWidth: 78);
+  Widget Function(Widget words)? get _chipFit => null;
+
+  final _focus = FocusNode();
+  late final int length = widget.length ?? _defaultLength;
+  late final int tries = widget.tries ?? _defaultTries;
+  // What the answer can be: every word (or equation) of the length.
+  // Guesses are scored over every one the game accepts too (see _solve).
   late final List<String> _answers = widget.bank.answers(length);
   late final Set<String> _letters = widget.bank.letters(length);
 
@@ -63,7 +268,7 @@ class _SolverPageState extends State<SolverPage> {
   // up to five next guesses, best first: rec, then the best of the rest
   List<Recommendation> alts = const [];
   int altSel = 0;
-  // each word's split of the words that fit, kept while the history stays
+  // each guess's split of what fits, kept while the history stays
   final _splits = <String, (List<(int, int)>, double)>{};
   late final Set<String> _guessable = {
     for (final w in widget.bank.guessable(length)) w,
@@ -91,8 +296,14 @@ class _SolverPageState extends State<SolverPage> {
   Future<void> _solve() async {
     final run = ++_run;
     var left = _answers;
-    for (final (g, m) in history) {
-      left = filterEligible(left, g, m);
+    try {
+      for (final (g, m) in history) {
+        left = filterEligible(left, g, m);
+      }
+    } catch (e) {
+      final guard = _guard;
+      if (guard == null) rethrow;
+      appLog.w(guard, 'could not narrow: ${e.runtimeType}');
     }
     setState(() {
       eligible = left;
@@ -113,18 +324,7 @@ class _SolverPageState extends State<SolverPage> {
         left,
         widget.bank.guessable(length),
       );
-      final weights = widget.bank.law(length, _draw);
-      // the tries left shape the advice: with two, the guess most likely to
-      // solve it in time; with one, only a word that fits
-      final r = await recommendWithin(
-        left,
-        candidates,
-        max(tries - history.length, 1),
-        weights: weights,
-      );
-      final more = left.length > 1
-          ? await recommendTop(left, candidates, k: 5, weights: weights)
-          : const <Recommendation>[];
+      final (r, more) = await _recommend(left, candidates);
       if (!mounted || run != _run) return; // a newer guess superseded this one
       setState(() {
         rec = r;
@@ -136,7 +336,7 @@ class _SolverPageState extends State<SolverPage> {
         busy = false;
       });
     } catch (e) {
-      appLog.w('solver', 'solve failed ${e.runtimeType}');
+      _recommendFailed(e);
       if (!mounted || run != _run) return;
       setState(() {
         rec = null;
@@ -186,11 +386,7 @@ class _SolverPageState extends State<SolverPage> {
   void _add() {
     if (!input.complete) {
       Haptics.fire(Haptic.reject);
-      setState(
-        () => message = input.hasBlank
-            ? tr.gameFillBlanks
-            : tr.gameNeedLetters(length),
-      );
+      setState(() => message = input.hasBlank ? tr.gameFillBlanks : _needTiles);
       return;
     }
     history.add((input.word, List.of(inputMarks)));
@@ -221,6 +417,7 @@ class _SolverPageState extends State<SolverPage> {
     clearRow: _clearRow,
     move: _move,
     type: _type,
+    equations: _equations,
   );
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) => _keys.handle(e);
@@ -280,7 +477,7 @@ class _SolverPageState extends State<SolverPage> {
                                     for (var i = 0; i < length; i++) ...[
                                       if (i > 0) const SizedBox(width: gap),
                                       MarkTile(
-                                        chars[i],
+                                        _tileFace(chars[i]),
                                         seed: tileSeed(
                                           cursor == null ? chars.join() : '',
                                           i,
@@ -344,6 +541,7 @@ class _SolverPageState extends State<SolverPage> {
                   ),
                   LetterKeyboard(
                     letters: _letters,
+                    numberPad: _equations,
                     onLetter: _type,
                     onBlank: () => _type(GuessInput.blank),
                     onCursor: _move,
@@ -362,16 +560,7 @@ class _SolverPageState extends State<SolverPage> {
   }
 
   (List<(int, int)>, double) _split(String word) =>
-      _splits.putIfAbsent(word, () {
-        final average = eligible.isEmpty
-            ? 0.0
-            : expectedPool(
-                eligible,
-                word,
-                weights: widget.bank.law(length, _draw),
-              );
-        return (splitGroups(eligible, word), average);
-      });
+      _splits.putIfAbsent(word, () => _splitOf(word));
 
   Widget _result(ColorScheme c) {
     final n = eligible.length;
@@ -379,20 +568,15 @@ class _SolverPageState extends State<SolverPage> {
     final dim = c.onSurface.withValues(alpha: dimAlpha);
     if (_stopped) return const SolverGateNote();
     if (n == 0) {
-      return Text(
-        tr.reviewNoWordColours,
-        style: TextStyle(color: c.error, fontSize: 13),
-      );
+      return Text(_noneFits, style: TextStyle(color: c.error, fontSize: 13));
     }
     if (n == 1) {
       return Text(
-        tr.reviewOnlyWord(eligible.first),
+        _onlyOne(eligible.first),
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       );
     }
-    final line = Caption(
-      '${tr.reviewWordsFit(n)} · ${tr.reviewTriesLeft(max(left, 0))}',
-    );
+    final line = Caption('${_fit(n)} · ${tr.reviewTriesLeft(max(left, 0))}');
     if (busy || alts.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,31 +589,38 @@ class _SolverPageState extends State<SolverPage> {
     }
     final typed = input.complete ? input.word : null;
     final typedKnown = typed != null && _guessable.contains(typed);
-    final Widget plot;
-    if (typedKnown) {
-      final (groups, avg) = _split(typed);
-      plot = SplitPlot(
-        word: typed,
-        groups: groups,
-        average: avg,
-        length: length,
-        highlight: markCode(inputMarks),
-      );
-    } else if (typed != null) {
-      plot = Text(
-        tr.reviewNotInWords(typed),
-        style: TextStyle(fontSize: captionSize, color: dim),
-      );
-    } else {
-      final word = alts[min(altSel, alts.length - 1)].word;
-      final (groups, avg) = _split(word);
-      plot = SplitPlot(
-        word: word,
-        groups: groups,
-        average: avg,
-        length: length,
-        onUse: () => _use(word),
-      );
+    Widget plot;
+    try {
+      if (typedKnown) {
+        final (groups, avg) = _split(typed);
+        plot = SplitPlot(
+          word: _face(typed),
+          groups: groups,
+          average: avg,
+          length: length,
+          highlight: markCode(inputMarks),
+        );
+      } else if (typed != null) {
+        plot = Text(
+          _notIn(typed),
+          style: TextStyle(fontSize: captionSize, color: dim),
+        );
+      } else {
+        final word = alts[min(altSel, alts.length - 1)].word;
+        final (groups, avg) = _split(word);
+        plot = SplitPlot(
+          word: _face(word),
+          groups: groups,
+          average: avg,
+          length: length,
+          onUse: () => _use(word),
+        );
+      }
+    } catch (e) {
+      final guard = _guard;
+      if (guard == null) rethrow;
+      appLog.w(guard, 'could not plot: ${e.runtimeType}');
+      plot = const SizedBox.shrink();
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -457,45 +648,14 @@ class _SolverPageState extends State<SolverPage> {
     int i,
     Recommendation r, {
     required bool selected,
-  }) {
-    final border = BorderRadius.circular(4);
-    return InkWell(
-      key: ValueKey('alt-${r.word}'),
-      borderRadius: border,
-      onTap: () => setState(() => altSel = i),
-      child: Container(
-        constraints: const BoxConstraints(minWidth: 78),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? c.surfaceContainerHighest : null,
-          borderRadius: border,
-          border: Border.all(
-            color: selected ? c.onSurface : hairlineColor(c),
-            width: selected ? 1 : hairlineWidth,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              r.word,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.5,
-              ),
-            ),
-            Text(
-              tr.reviewValueLeft(r.expected.toStringAsFixed(1)),
-              style: TextStyle(
-                fontSize: captionSize,
-                color: c.onSurface.withValues(alpha: dimAlpha),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  }) => solverChip(
+    c,
+    word: r.word,
+    label: _face(r.word),
+    note: tr.reviewValueLeft(r.expected.toStringAsFixed(1)),
+    selected: selected,
+    onTap: () => setState(() => altSel = i),
+    room: _chipRoom,
+    fit: _chipFit,
+  );
 }

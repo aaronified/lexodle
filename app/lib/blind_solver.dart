@@ -9,6 +9,7 @@ import 'keyboard.dart';
 import 'l10n/tr.dart';
 import 'logic.dart';
 import 'main.dart';
+import 'solver_chip.dart';
 import 'solver_gate.dart';
 import 'split_plot.dart';
 import 'swipe_clear.dart';
@@ -608,45 +609,11 @@ class _BlindSolverPageState extends State<BlindSolverPage> {
     int i,
     Recommendation r, {
     required bool selected,
-  }) {
-    final border = BorderRadius.circular(4);
-    return InkWell(
-      key: ValueKey('alt-${r.word}'),
-      borderRadius: border,
-      onTap: () => setState(() => altSel = i),
-      child: Container(
-        constraints: const BoxConstraints(minWidth: 78),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? c.surfaceContainerHighest : null,
-          borderRadius: border,
-          border: Border.all(
-            color: selected ? c.onSurface : hairlineColor(c),
-            width: selected ? 1 : hairlineWidth,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              r.word,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.5,
-              ),
-            ),
-            Text(
-              tr.reviewValueLeft(r.expected.toStringAsFixed(1)),
-              style: TextStyle(
-                fontSize: captionSize,
-                color: c.onSurface.withValues(alpha: dimAlpha),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  }) => solverChip(
+    c,
+    word: r.word,
+    note: tr.reviewValueLeft(r.expected.toStringAsFixed(1)),
+    selected: selected,
+    onTap: () => setState(() => altSel = i),
+  );
 }
