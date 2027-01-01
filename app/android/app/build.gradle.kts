@@ -32,6 +32,23 @@ android {
         versionName = flutter.versionName
     }
 
+    packaging {
+        jniLibs {
+            // native libraries are deflated in the APK, so the download is smaller;
+            // Android unpacks them when it installs
+            useLegacyPackaging = true
+            // CI and release build for ARM only (--target-platform), but the Flutter
+            // plugin's abiFilters still keep the x86_64 libraries of plugins, and such
+            // an APK would install on an x86_64 device and crash for want of Flutter's.
+            // Excluded only when the build leaves x86_64 out, so `flutter run` on an
+            // x86_64 emulator keeps them.
+            val targets = (project.findProperty("target-platform") as String?)?.split(",")
+            if (targets != null && "android-x64" !in targets) {
+                excludes += listOf("lib/x86/**", "lib/x86_64/**")
+            }
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

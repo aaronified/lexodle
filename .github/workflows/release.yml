@@ -199,6 +199,7 @@ jobs:
           DAILY_SALT: ${{ secrets.DAILY_SALT }}
         run: |
           flutter build apk --release \
+            --target-platform android-arm,android-arm64 \
             --build-name="${TAG#v}" \
             --build-number=${{ github.run_number }} \
             --split-debug-info=build/symbols \
@@ -274,8 +275,9 @@ jobs:
           prev=$(git describe --tags --abbrev=0 --match 'v*' "${TAG}^" 2>/dev/null || true)
           range=${prev:+$prev..}${TAG}
           {
-            echo "Install \`lexodle-${TAG}.apk\` on an Android phone (allow installs from your"
-            echo "browser or file manager when asked). It plays offline. If you sign in, your games are"
+            echo "Install \`lexodle-${TAG}.apk\` on an Android phone with an ARM processor, 32 or"
+            echo "64-bit (allow installs from your browser or file manager when asked)."
+            echo "It plays offline. If you sign in, your games are"
             echo "kept on Lexodle's server too. All that it sends or asks for is on the wiki's page"
             echo "[Offline and privacy](https://github.com/${GITHUB_REPOSITORY}/wiki/Offline-and-privacy)."
             if [ "$HAS_KEY" = true ]; then
@@ -301,7 +303,7 @@ jobs:
           } > release-notes.md
           cat release-notes.md
 
-      # The universal APK only: it installs on any device.
+      # The one APK, with both ARM ABIs (x86_64 is left out, see the build above).
       - name: Attach the APK to the release
         uses: softprops/action-gh-release@v2
         with:

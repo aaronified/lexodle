@@ -3,6 +3,7 @@
 ## Updating the Android app
 
 Each release is an APK attached to a [GitHub release](https://github.com/aaronified/lexodle/releases).
+It is for ARM devices, 32 and 64-bit; it has no x86_64 code.
 In the settings (Android only; the web page is always the latest) the **updates** sheet shows the
 version and has:
 
