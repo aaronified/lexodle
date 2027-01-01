@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
 import 'package:flutter/material.dart';
 
 import 'motion.dart';
@@ -36,6 +37,57 @@ List<String> layoutFor(Set<String> letters) {
     if (has(layout) > has(best)) best = layout;
   }
   return best;
+}
+
+/// Hands back the keyboard of the build before while nothing it draws from has
+/// changed, so that a build of the page around it (one per typed letter) does
+/// not build every key again: the framework skips a widget that is the very
+/// same object. The callbacks are not compared, only whether each is there:
+/// they must do the same thing from one build to the next (methods of the
+/// page's state, or closures over nothing but it). The theme and the text size
+/// still reach the keys, which depend on them themselves.
+class KeyboardReuse {
+  LetterKeyboard? _last;
+  Object? _strings;
+
+  LetterKeyboard call(LetterKeyboard next) {
+    final last = _last;
+    if (last != null && identical(_strings, tr) && _same(last, next)) {
+      return last;
+    }
+    _strings = tr;
+    return _last = next;
+  }
+
+  static bool _same(LetterKeyboard a, LetterKeyboard b) =>
+      a.key == b.key &&
+      a.popups == b.popups &&
+      a.numberPad == b.numberPad &&
+      a.halves == b.halves &&
+      a.enterEnabled == b.enterEnabled &&
+      a.enterLabel == b.enterLabel &&
+      a.faces == b.faces &&
+      (a.onBlank == null) == (b.onBlank == null) &&
+      (a.onCursor == null) == (b.onCursor == null) &&
+      (a.onInfo == null) == (b.onInfo == null) &&
+      setEquals(a.letters, b.letters) &&
+      mapEquals(a.marks, b.marks) &&
+      mapEquals(a.splits, b.splits) &&
+      mapEquals(a.chances, b.chances) &&
+      _sameQuads(a.quadMarks, b.quadMarks);
+
+  static bool _sameQuads(
+    Map<String, List<Mark?>> a,
+    Map<String, List<Mark?>> b,
+  ) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (final e in a.entries) {
+      final other = b[e.key];
+      if (other == null || !listEquals(e.value, other)) return false;
+    }
+    return true;
+  }
 }
 
 /// The on-screen keyboard: the layout of the language's script (see

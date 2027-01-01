@@ -3560,21 +3560,26 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     });
   }
 
-  Widget _keyboard(ColorScheme c) => LetterKeyboard(
-    letters: _letters,
-    // no popup once the game is over: nothing is left to take the letter
-    popups: !over,
-    numberPad: equations,
-    // a drag along the space key: the cursor moves, and the gesture is used
-    onCursor: (by) {
-      _move(by);
-      appState.gestureUsed(Gesture.spaceDrag);
-    },
-    marks: _keyColours,
-    onInfo: _keyWhy,
-    onLetter: _type,
-    onBlank: () => _type(GuessInput.blank),
-    onEnter: _submit,
-    onBack: _back,
+  /// The keyboard of the build before, kept while its keys are the same.
+  final _keyboardReuse = KeyboardReuse();
+
+  Widget _keyboard(ColorScheme c) => _keyboardReuse(
+    LetterKeyboard(
+      letters: _letters,
+      // no popup once the game is over: nothing is left to take the letter
+      popups: !over,
+      numberPad: equations,
+      // a drag along the space key: the cursor moves, and the gesture is used
+      onCursor: (by) {
+        _move(by);
+        appState.gestureUsed(Gesture.spaceDrag);
+      },
+      marks: _keyColours,
+      onInfo: _keyWhy,
+      onLetter: _type,
+      onBlank: () => _type(GuessInput.blank),
+      onEnter: _submit,
+      onBack: _back,
+    ),
   );
 }

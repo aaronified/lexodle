@@ -2302,24 +2302,31 @@ class _MultiGamePageState extends State<MultiGamePage>
   // a duo and a quartet split each key by board; a relay race colours the keys
   // by the board that is on, as a single game would, and so does a duo with one
   // board left
-  Widget _keys(Map<String, Mark> marks, Map<String, List<Mark?>> quad) =>
-      LetterKeyboard(
-        letters: _letters,
-        popups: !_over,
-        marks: marks,
-        quadMarks: quad,
-        halves: mode == GameMode.duo && _duoLeft == null,
-        onInfo: _keyWhy,
-        onLetter: _type,
-        onBlank: () => _type(GuessInput.blank),
-        // a drag along the space key: the cursor moves, and the gesture is used
-        onCursor: (by) {
-          _move(by);
-          appState.gestureUsed(Gesture.spaceDrag);
-        },
-        onEnter: _submit,
-        onBack: _back,
-      );
+  Widget _keys(
+    Map<String, Mark> marks,
+    Map<String, List<Mark?>> quad,
+  ) => _keyboardReuse(
+    LetterKeyboard(
+      letters: _letters,
+      popups: !_over,
+      marks: marks,
+      quadMarks: quad,
+      halves: mode == GameMode.duo && _duoLeft == null,
+      onInfo: _keyWhy,
+      onLetter: _type,
+      onBlank: () => _type(GuessInput.blank),
+      // a drag along the space key: the cursor moves, and the gesture is used
+      onCursor: (by) {
+        _move(by);
+        appState.gestureUsed(Gesture.spaceDrag);
+      },
+      onEnter: _submit,
+      onBack: _back,
+    ),
+  );
+
+  /// The keyboard of the build before, kept while its keys are the same.
+  final _keyboardReuse = KeyboardReuse();
 
   /// Whether the game over panel says how the game was played: from the step
   /// of skill, luck and risk.
