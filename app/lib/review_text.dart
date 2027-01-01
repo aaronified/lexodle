@@ -33,13 +33,6 @@ String measureName(String which) => switch (which) {
   _ => tr.reviewBits,
 };
 
-/// What the words of [mode] are, for a sentence that picks its wording by it.
-String thingKind(GameMode mode) => switch (mode) {
-  GameMode.equations => 'equations',
-  GameMode.themed => 'places',
-  _ => 'words',
-};
-
 /// Luck as a signed whole number, with a real minus sign: +40, −25, 0.
 String signedLuck(double v) {
   final r = v.round();

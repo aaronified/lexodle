@@ -954,9 +954,6 @@ class AppState extends ChangeNotifier {
     };
   }
 
-  /// The languages that have achievements of their own.
-  Iterable<String> get achLanguages => _langAch.keys;
-
   /// The languages the player has played, from the history and what is kept.
   Set<String> get playedLanguages => {
     for (final g in history.scoredGames) g.lang,
@@ -1935,16 +1932,6 @@ class AppState extends ChangeNotifier {
 
   /// Whether the one-time note at the top of the mode settings was shown.
   bool modeSettingsNoteSeen = false;
-
-  void markModeSettingsNoteSeen() {
-    if (modeSettingsNoteSeen) return;
-    modeSettingsNoteSeen = true;
-    try {
-      _w('modeSettingsNote', _prefs?.setBool('modeSettingsNote', true));
-    } catch (e) {
-      appLog.w('store', 'could not save the note: ${e.runtimeType}');
-    }
-  }
 
   void _readModeSettingsNote(SharedPreferences p) {
     try {
