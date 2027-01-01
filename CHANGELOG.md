@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+## 0.20.2
+
 - duo splits only the letters a board has tried
   A letter not tried yet is a normal key. Once a board has marked it, it splits in two: the left half
   is board 1, the right half board 2. The help and the lesson say so.

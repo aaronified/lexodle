@@ -1,7 +1,7 @@
 name: lexodle
 description: "Lexodle: a minimal word game in many Latin-script languages."
 publish_to: 'none'
-version: 0.20.1+1
+version: 0.20.2+1
 
 environment:
   sdk: ^3.14.4
