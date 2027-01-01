@@ -875,12 +875,19 @@ Widget metricLine(
 
 /// The colour of a difficulty position, [t] from 0 (easiest) to 1 (hardest):
 /// the scheme's green (secondary) turning to its purple (primary) through the
-/// hues between, so it follows the theme.
-Color difficultyColor(ColorScheme c, double t) => HSLColor.lerp(
-  HSLColor.fromColor(c.secondary),
-  HSLColor.fromColor(c.primary),
-  t.clamp(0.0, 1.0),
-)!.toColor();
+/// hues between, so it follows the theme. The hue is counted up or down from the
+/// one to the other, not by the shorter way round the wheel, which is what
+/// [HSLColor.lerp] does since Flutter 3.50.
+Color difficultyColor(ColorScheme c, double t) {
+  final from = HSLColor.fromColor(c.secondary);
+  final to = HSLColor.fromColor(c.primary);
+  final at = t.clamp(0.0, 1.0);
+  return HSLColor.lerp(
+    from,
+    to,
+    at,
+  )!.withHue(from.hue + (to.hue - from.hue) * at).toColor();
+}
 
 /// Readable text on [bg]: the lighter or the darker of the scheme's two
 /// surface colours, whichever contrasts more (measured on the light grounds,
