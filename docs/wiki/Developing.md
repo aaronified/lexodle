@@ -9,7 +9,7 @@ flutter test
 flutter run -d chrome
 ```
 
-`flutter build apk` also works; the `android/` platform is scaffolded (`compileSdk` 37, Java 17;
+`flutter build apk` also works; the `android/` platform is scaffolded (`compileSdk` 37, Java 17 bytecode, built with JDK 25;
 `app/android/app/build.gradle.kts`). The app is always the four-tab look (today, words, learn and you); there is no switch for an older look.
 
 Packages (`app/pubspec.yaml`): audioplayers (pronunciation and sounds), confetti, file_picker (backups),
@@ -115,10 +115,9 @@ Actions*. You can also run it by hand from the Actions tab. The `wiki` workflow 
 `docs/wiki` to this wiki.
 
 The **CI** workflow (every pull request and push to `main`, or by hand) runs `dart analyze lib
---no-fatal-warnings`, `flutter test` and the paper's `check_tex.py`. CI, the Pages and the Release workflows pin
-Flutter 3.47.9 (`FLUTTER_VERSION` in `ci.yml`, `flutter-version` in `pages.yml` and `release.yml`); keep them equal.
-The Android and precompute workflows use the newest stable. The Android workflow builds a
-debug APK on pull requests and on pushes to `main` that touch `app/`. It and the release build are for
+--no-fatal-warnings`, `flutter test` and the paper's `check_tex.py`. Flutter 3.50.4 is pinned in one
+place, `environment: flutter:` in `app/pubspec.yaml`, which every workflow that runs Flutter reads
+(`flutter-version-file`). The Android workflow builds a debug APK on pull requests and on pushes to `main` that touch `app/`. It and the release build are for
 ARM only (`--target-platform android-arm,android-arm64`), and the Gradle file then leaves out the
 plugins' x86 libraries too; a local `flutter run` on an x86_64 emulator is not affected. Native
 libraries are compressed in the APK (`useLegacyPackaging`), which makes the download smaller. Pages, the release build and the Android debug build take `DAILY_SALT` from

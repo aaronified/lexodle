@@ -4,33 +4,35 @@ publish_to: 'none'
 version: 0.20.0+1
 
 environment:
-  sdk: ^3.13.5
+  sdk: ^3.14.4
+  # the one place the Flutter version is pinned: every workflow reads it
+  flutter: 3.50.4
 
 dependencies:
   audioplayers: ^6.8.1
   confetti: ^0.8.0
-  file_picker: ^13.1.0
+  file_picker: ^13.6.3
   flutter:
     sdk: flutter
-  flutter_local_notifications: ^23.0.2
+  flutter_local_notifications: ^23.2.0
   flutter_localizations:
     sdk: flutter
-  flutter_svg: ^2.3.0
+  flutter_svg: ^2.6.0
   flutter_timezone: ^5.1.1
   google_identity_services_web: ^0.3.3+1
   google_sign_in_android: ^7.2.20
   google_sign_in_platform_interface: ^3.1.0
-  html: ^0.15.7
-  http: ^1.6.0
+  html: ^0.15.8
+  http: ^1.7.0
   image_picker: ^1.2.4
   intl: any
   ota_update: ^7.1.0
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   timezone: ^0.11.2
   url_launcher: ^6.3.3
-  web: ^1.1.1
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:

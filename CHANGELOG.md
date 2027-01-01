@@ -10,6 +10,8 @@ it to the version.
 - typing, opening a game and starting the app are a little quicker
 - the android app is a smaller download, and is built for arm devices only
   The APK no longer has x86_64 code, and its native libraries are compressed.
+- the tools and libraries behind the app are brought up to date
+  Flutter 3.50.4, newer packages and Android build tools, and newer versions of the GitHub Actions.
 
 ## 0.20.0
 

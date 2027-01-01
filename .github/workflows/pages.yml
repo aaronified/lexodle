@@ -23,7 +23,7 @@ jobs:
         working-directory: app
     steps:
       # one commit is enough: the list below is read from CHANGELOG.md alone
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The summaries the app shows as "what's new", written as release.yml
       # writes them. The web app is built from main, where Unreleased is empty
       # right after a release, so this takes the first section that has any.
@@ -36,7 +36,7 @@ jobs:
         with:
           # the version CI tests with: on the newest stable three widget tests fail
           # on a pending timer, so the site was not deployed
-          flutter-version: "3.47.9"
+          flutter-version-file: app/pubspec.yaml
           channel: stable
           cache: true
       - run: flutter pub get
@@ -44,7 +44,7 @@ jobs:
       # --no-web-resources-cdn: CanvasKit is served with the app, not fetched
       # from a CDN, so the page asks no other site for anything it draws with
       - run: flutter build web --release --no-web-resources-cdn --base-href "/${{ github.event.repository.name }}/" --dart-define=DAILY_SALT=${{ secrets.DAILY_SALT }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: app/build/web
 
@@ -56,4 +56,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
