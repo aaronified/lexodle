@@ -284,6 +284,19 @@ class _FlipRevealState extends State<FlipReveal>
     );
   }
 
+  (FlipReveal, Object?)? _shownOf;
+  late Widget _shown;
+
+  /// The tile showing [face], the same widget for as long as it does: a frame
+  /// of the flip then builds only what moves (see [TileScope]), not the tile.
+  Widget _showing(Object? face) {
+    if (_shownOf != (widget, face)) {
+      _shownOf = (widget, face);
+      _shown = Builder(builder: (context) => widget.builder(context, face));
+    }
+    return _shown;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_running) {
@@ -311,7 +324,7 @@ class _FlipRevealState extends State<FlipReveal>
             transform: Matrix4.identity()
               ..setEntry(3, 2, .0024)
               ..rotateX(turns ? -turn * pi / 2 : 0),
-            child: Builder(builder: (context) => widget.builder(context, face)),
+            child: _showing(face),
           ),
         );
       },

@@ -11,6 +11,7 @@ import 'spoken.dart';
 import 'swipe_clear.dart' show CursorDrag;
 import 'haptics.dart';
 import 'logic.dart';
+import 'tiles/still.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show floatShadow;
@@ -1045,7 +1046,8 @@ class QuadPainter extends CustomPainter {
 
 /// A letter drawn over colours of every kind: in [color], with a ring of
 /// shadows of [halo] all round it (and a soft one), so it can be read on yellow,
-/// green and grey alike. One Text, so it is found and tapped as any letter.
+/// green and grey alike. One Text, so it is found and tapped as any letter; its
+/// nine blurs are worked out once (see [StillText]).
 class _HaloText extends StatelessWidget {
   const _HaloText(this.text, this.color, this.halo, {this.size = 17});
   final String text;
@@ -1054,26 +1056,29 @@ class _HaloText extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: TextStyle(
-      fontSize: size,
-      fontWeight: FontWeight.w900,
-      color: color,
-      shadows: [
-        for (final (dx, dy) in const [
-          (-2.0, 0.0),
-          (2.0, 0.0),
-          (0.0, -2.0),
-          (0.0, 2.0),
-          (-1.4, -1.4),
-          (1.4, -1.4),
-          (-1.4, 1.4),
-          (1.4, 1.4),
-        ])
-          Shadow(color: halo, offset: Offset(dx, dy), blurRadius: 1.5),
-        Shadow(color: halo.withValues(alpha: .85), blurRadius: 6),
-      ],
+  Widget build(BuildContext context) => StillText(
+    reach: 14,
+    text: Text(
+      text,
+      style: TextStyle(
+        fontSize: size,
+        fontWeight: FontWeight.w900,
+        color: color,
+        shadows: [
+          for (final (dx, dy) in const [
+            (-2.0, 0.0),
+            (2.0, 0.0),
+            (0.0, -2.0),
+            (0.0, 2.0),
+            (-1.4, -1.4),
+            (1.4, -1.4),
+            (-1.4, 1.4),
+            (1.4, 1.4),
+          ])
+            Shadow(color: halo, offset: Offset(dx, dy), blurRadius: 1.5),
+          Shadow(color: halo.withValues(alpha: .85), blurRadius: 6),
+        ],
+      ),
     ),
   );
 }
