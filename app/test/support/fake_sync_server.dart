@@ -32,6 +32,9 @@ class FakeServer {
   /// status and a code refuses (see players_test.dart).
   final others = <String, Object Function(Map<String, dynamic> body)>{};
 
+  /// What the next request of a route waits for before it is answered.
+  final waits = <String, Future<void>>{};
+
   http.Client client() => MockClient((q) async {
     if (offline) throw http.ClientException('no connection');
     if (q.url.path.endsWith('server.json')) {
@@ -42,6 +45,7 @@ class FakeServer {
       });
     }
     asked.add('${q.method} ${q.url.path}');
+    if (waits.remove('${q.method} ${q.url.path}') case final wait?) await wait;
     if (q.url.path == '/v1/signin') {
       final token = jsonDecode(q.body)['idToken'] as String;
       final who =

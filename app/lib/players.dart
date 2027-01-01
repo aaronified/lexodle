@@ -414,6 +414,13 @@ class Players extends ChangeNotifier {
   Players(this.sync, this.state) {
     sync.addListener(_synced);
     sync.onGame = (_) => unawaited(sendResults());
+    // (the today tab counts who played from the games: one asked for between
+    // the result and the games has the count without your own daily)
+    sync.onDailiesSent = (langs) {
+      for (final lang in langs) {
+        cache.stale('day|$lang|');
+      }
+    };
   }
 
   final Sync sync;
@@ -581,6 +588,7 @@ class Players extends ChangeNotifier {
     _standingAt.clear();
     // (what was on its way is of the account before)
     _sending = null;
+    _catching = null;
     _going.clear();
     _friendsAsked = null;
     _versusAsked = null;
@@ -593,14 +601,25 @@ class Players extends ChangeNotifier {
   String? _shown;
 
   /// Sends what waits, and looks at who and what waits for the player.
-  Future<void> catchUp() =>
-      _catching ??= _catchUp().whenComplete(() => _catching = null);
+  /// The app coming back calls this, so what had no answer is asked for again
+  /// at the next look: the connection may be back.
+  Future<void> catchUp() {
+    cache.retry();
+    if (_catching case final run?) return run;
+    late final Future<void> mine;
+    // (one of the account before, still on its way, clears only itself)
+    mine = _catchUp().whenComplete(() {
+      if (identical(_catching, mine)) _catching = null;
+    });
+    return _catching = mine;
+  }
 
   Future<void>? _catching;
 
   Future<void> _catchUp() async {
+    final whose = _shown;
     await sendResults();
-    if (!signedIn) return;
+    if (!signedIn || whose != _shown) return;
     if (_chosen != null) {
       await _try('the name', _introduce);
     } else if (_id.isEmpty && cache.due(_meKey, Fresh.friends)) {
@@ -1136,13 +1155,22 @@ class Players extends ChangeNotifier {
     return asked;
   }
 
+  /// The list of versus games kept is not as the server has it any more: it is
+  /// asked for again at the next look, and after a restart.
+  void _versusChanged() => cache.stale(_versusKey);
+
   /// A versus as the server answered it last.
   Versus? versusOf(String id) => versus?.where((v) => v.id == id).firstOrNull;
 
-  Future<Asked> leaveVersus(String id) => _try('leaving a versus', () async {
-    await sync.ask('DELETE', 'versus', body: {'id': id});
-    versus = [...?versus?.where((v) => v.id != id)];
-  });
+  Future<Asked> leaveVersus(String id) async {
+    final asked = await _try('leaving a versus', () async {
+      await sync.ask('DELETE', 'versus', body: {'id': id});
+      versus = [...?versus?.where((v) => v.id != id)];
+    });
+    // (one that is gone or over is not as the list has it either)
+    if (asked != Asked.offline) _versusChanged();
+    return asked;
+  }
 
   Future<(Asked, Versus?)> _versus(Future<Map> Function() run) async {
     Versus? got;
@@ -1152,6 +1180,9 @@ class Players extends ChangeNotifier {
         versus = [v, ...?versus?.where((o) => o.id != v.id)];
       }
     });
+    // (yours changed, or was refused as gone, over or full; one of others that
+    // was only looked at changes nothing)
+    if (asked != Asked.offline && (got?.joined ?? true)) _versusChanged();
     // (a mode of a newer version)
     return (asked == Asked.done && got == null ? Asked.refused : asked, got);
   }

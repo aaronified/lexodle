@@ -283,6 +283,14 @@ class ServerCache {
     _wait[key] = now().add(_waits[n.clamp(0, _waits.length - 1)]);
   }
 
+  /// What had no answer is asked for at the next look, not after its wait: the
+  /// app came back, and the connection may have too. What the server refused
+  /// keeps its wait.
+  void retry() {
+    _wait.removeWhere((k, _) => !_refused.contains(k));
+    _fails.clear();
+  }
+
   /// What starts with [prefix] is asked for at the next look, whatever its age;
   /// its answer stays to show meanwhile.
   void stale(String prefix) {

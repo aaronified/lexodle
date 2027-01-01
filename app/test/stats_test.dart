@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/history.dart';
@@ -334,6 +336,40 @@ void main() {
     await stats.loadDay('en');
     await stats.loadDay('en');
     expect(said['GET /v1/today'], hasLength(2));
+  });
+
+  test('and once more when its games have arrived', () async {
+    answer('GET /v1/today', (_) => {'players': 5, 'dailies': {}});
+    answer('PUT /v1/player', (b) => {'id': 'me000000', ...b});
+    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': false});
+    answer(
+      'POST /v1/results',
+      (_) => {'place': 1, 'of': 1, 'everyone': [], 'friends': []},
+    );
+    await signIn();
+    await stats.loadDay('en');
+    // (the games go a moment after the result)
+    final held = Completer<void>();
+    addTearDown(() {
+      if (!held.isCompleted) held.complete();
+    });
+    server.waits['POST /v1/games'] = held.future;
+    play(daily: dailyDate());
+    for (var i = 0; i < 50 && said['POST /v1/results'] == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+    }
+    for (var i = 0; i < 20; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+    }
+    expect(server.waits, isEmpty);
+    // (looked at in between: the server does not count your daily yet)
+    await stats.loadDay('en');
+    expect(said['GET /v1/today'], hasLength(2));
+    held.complete();
+    await settle();
+    await stats.loadDay('en');
+    await stats.loadDay('en');
+    expect(said['GET /v1/today'], hasLength(3));
   });
 
   test('what was answered is not asked again after a restart', () async {

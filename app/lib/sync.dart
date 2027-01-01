@@ -85,6 +85,13 @@ class Sync extends ChangeNotifier {
   /// when more is known of it (see players.dart).
   void Function(int at)? onGame;
 
+  /// Called when all is synced after dailies were sent, with their languages:
+  /// the server counts them from then on.
+  void Function(Set<String> langs)? onDailiesSent;
+
+  /// The languages of the dailies sent that [onDailiesSent] was not told yet.
+  final _dailiesSent = <String>{};
+
   /// Told how many games came from the account, each time some were put in.
   void Function(int games)? onJoined;
 
@@ -375,6 +382,7 @@ class Sync extends ChangeNotifier {
     _timer?.cancel();
     _token = null;
     _email = '';
+    _dailiesSent.clear();
     if (clear) {
       _who = null;
       _forgetJoined();
@@ -397,6 +405,7 @@ class Sync extends ChangeNotifier {
     _token = null;
     _who = null;
     _email = '';
+    _dailiesSent.clear();
     _forgetJoined();
     _save();
     notifyListeners();
@@ -520,7 +529,19 @@ class Sync extends ChangeNotifier {
       if (e is http.ClientException || e is TimeoutException) _later();
     } finally {
       _run = null;
+      _tellDailies();
       notifyListeners();
+    }
+  }
+
+  void _tellDailies() {
+    if (_dailiesSent.isEmpty || status != SyncStatus.synced) return;
+    final langs = _dailiesSent.toSet();
+    _dailiesSent.clear();
+    try {
+      onDailiesSent?.call(langs);
+    } catch (e) {
+      appLog.w('sync', 'the dailies sent could not be told: ${e.runtimeType}');
     }
   }
 
@@ -553,7 +574,7 @@ class Sync extends ChangeNotifier {
   Future<void> _sendGames() async {
     while (_pending?.isNotEmpty ?? false) {
       final waiting = _pending!;
-      final sent = <int>{}, ids = <String>{};
+      final sent = <int>{}, ids = <String>{}, dailies = <String>{};
       final games = <String>[];
       var size = 0;
       for (final g in state.history.games) {
@@ -575,10 +596,12 @@ class Sync extends ChangeNotifier {
         games.add('{"id":${jsonEncode(id)},"body":$body}');
         size += body.length;
         sent.add(g.at);
+        if (g.countsAsDaily) dailies.add(g.lang);
       }
       _touched.clear();
       if (games.isNotEmpty) {
         await _send('POST', 'games', body: '{"games":[${games.join(',')}]}');
+        _dailiesSent.addAll(dailies);
       }
       final left = _pending;
       if (left == null) return;

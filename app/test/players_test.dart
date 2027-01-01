@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/history.dart';
@@ -383,6 +385,73 @@ void main() {
       expect(fresh(), ['cleo0000']);
     });
 
+    test(
+      'another account is not held up by what the one before asked',
+      () async {
+        await signIn();
+        later();
+        // (the answer to the one before is still on its way)
+        final held = Completer<void>();
+        addTearDown(() {
+          if (!held.isCompleted) held.complete();
+        });
+        server.waits['GET /v1/friends'] = held.future;
+        final before = players.catchUp();
+        await settle();
+        expect(server.waits, isEmpty);
+        await sync.signOut();
+        asking = ['cleo0000'];
+        await signIn('you');
+        expect(fresh(), ['cleo0000']);
+        expect(said['GET /v1/versus'], hasLength(2));
+        // (and when it ends it does not end the one that runs now)
+        later();
+        server.waits['GET /v1/versus'] = Future.delayed(
+          const Duration(milliseconds: 60),
+        );
+        final now = players.catchUp();
+        held.complete();
+        await before;
+        expect(identical(players.catchUp(), now), isTrue);
+        await now;
+        expect(fresh(), ['cleo0000']);
+      },
+    );
+
+    test('a versus of yours that changed is asked for again', () async {
+      var list = [versus()];
+      answer('GET /v1/versus', (_) => {'versus': list});
+      answer('POST /v1/versus/result', (_) => versus(done: true));
+      answer('DELETE /v1/versus', (_) => {});
+      Future<Players> restarted() async {
+        final p = Players(sync, state);
+        addTearDown(p.dispose);
+        await p.start();
+        await settle();
+        return p;
+      }
+
+      await signIn();
+      expect(players.versusOf('v1')!.done, isFalse);
+      expect(said['GET /v1/versus'], hasLength(1));
+      // (finished: the list kept a moment ago is not shown after a restart)
+      list = [versus(done: true)];
+      expect(await players.finishVersus('v1', {'score': 4}), Asked.done);
+      var p = await restarted();
+      expect(said['GET /v1/versus'], hasLength(2));
+      expect(p.versusOf('v1')!.done, isTrue);
+      // (left)
+      list = [];
+      expect(await p.leaveVersus('v1'), Asked.done);
+      p = await restarted();
+      expect(said['GET /v1/versus'], hasLength(3));
+      expect(p.versus, isEmpty);
+      // (and with nothing done it is not asked for again)
+      p = await restarted();
+      expect(said['GET /v1/versus'], hasLength(3));
+      expect(p.versus, isEmpty);
+    });
+
     test('are not asked for each time the app comes back', () async {
       await signIn();
       server.asked.clear();
@@ -515,6 +584,24 @@ void main() {
       // (another mode is another question)
       expect(players.boardKept('en', GameMode.duo, BoardSpan.week), isNull);
     });
+
+    test(
+      'is asked for again when the app comes back to a connection',
+      () async {
+        await signIn();
+        play();
+        await settle();
+        server.offline = true;
+        expect(await classic(), (Asked.offline, null));
+        server.offline = false;
+        // (not at every look while it waits)
+        expect(await classic(), (Asked.offline, null));
+        expect(boards(), 0);
+        await players.catchUp();
+        expect((await classic()).$1, Asked.done);
+        expect(boards(), 1);
+      },
+    );
 
     test('is asked for again when it is old: today sooner', () async {
       await signIn();
