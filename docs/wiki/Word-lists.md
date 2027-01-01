@@ -8,6 +8,14 @@ app/tools/.venv/Scripts/pip install wordfreq spylls pillow   # bin/pip on macOS/
 app/tools/.venv/Scripts/python app/tools/build_words.py
 ```
 
+The `.txt` files (`word<TAB>weight` on each line) are the source, and what the tools and the tests
+read. The app is not built with them as they are: as Flutter bundles the assets it runs
+`app/tools/asset_pack` on each (the transformer named in `app/pubspec.yaml`), which writes the words
+of one length end to end, in the order of the file, and the weights as runs. That is a fifth
+smaller in the download and a third less text to read when a language is opened. Nothing is
+committed for it and no step is added: `flutter build`, `flutter run` and `flutter test` all do it.
+`app/test/word_pack_test.dart` holds the packed list of every language against its `.txt` file.
+
 Every language is built the same way. The candidates are the words
 [wordfreq](https://github.com/rspeer/wordfreq) knows, in the language's own script, 4 to 8 letters, most
 frequent first. Each is kept if the language's Hunspell dictionary accepts it, with inflected
