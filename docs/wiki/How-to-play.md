@@ -135,8 +135,9 @@ the last three throb. A lost heart stays as a cracked red outline, and the game 
 list. you lose a heart.* (its lesson says it the same way). At no hearts the game is lost. In a **quartet** four words are hidden and every guess is played on all
 four boards at once (the keyboard splits each key in four, one part per board); a **relay race**
 plays the four boards one after the other, each starting with every earlier guess already
-applied. **Duo** is a quartet of two: two boards and keys split in two halves, with one try more
-than classic. The left half of a key is board 1, the right half board 2; a letter that is out on both is one grey key,
+applied. **Duo** is a quartet of two: two boards and keys that split in two halves, with one try more
+than classic. A key is split only once a board has marked its letter: the left half is board 1, the right half board 2.
+A letter not tried yet is a whole key, one that is out on both is one grey key,
 and once a board is solved the keys are whole again, for the board that is left. Quartet and relay race get extra tries (3 and 4), and the *shared letters* setting says
 how often their words may share a letter. The helper shows in classic and lockdown, so it is greyed out
 for duo, quartet, relay race, rescue, liar, blind, blitz and geography (equations and mastermind have none). The *shared letters* swiper appears only for duo, quartet and relay race.

@@ -5,10 +5,10 @@
   "duoRule": "her tahmin iki tahtaya da gider. klasikten bir hak fazla alırsın. çözülen tahta kilitlenir.",
   "duoShort": "aynı anda iki · +{n, plural, one{{n} hak} other{{n} hak}}",
   "duoExtra": "+1 hak, ",
-  "duoHelpKeys": "her tuş ikiye bölünür: sol yarısı tahta 1, sağ yarısı tahta 2.",
+  "duoHelpKeys": "denenen tuş bölünür: sol tahta 1, sağ tahta 2.",
   "duoCropSplit": "tek tuş, iki tahta",
   "duoLessonStart": "iki tahta. tek tahmin ikisine de gider.",
-  "duoLessonKeys": "her tuş bölünür: sol yarısı tahta 1, sağ yarısı tahta 2.",
+  "duoLessonKeys": "denenen tuş bölünür: sol yarısı tahta 1, sağ yarısı tahta 2.",
   "duoLessonLater": "bir tahtayı çöz, kilitlenir.",
   "duoLessonLocked": "o tahta kilitlendi. tahminlerin artık diğerine gider.",
   "duoLessonDone": "ikisi de çözüldü. ikili işte bu."

@@ -1388,10 +1388,10 @@
     }
   },
   "duoExtra": "+1 try, ",
-  "duoHelpKeys": "every key is split: left half board 1, right half board 2.",
+  "duoHelpKeys": "a tried key splits: left is board 1, right is board 2.",
   "duoCropSplit": "one key, two boards",
   "duoLessonStart": "two boards. one guess goes to both.",
-  "duoLessonKeys": "each key is split: the left half is board 1, the right half board 2.",
+  "duoLessonKeys": "a tried key splits: the left half is board 1, the right board 2.",
   "duoLessonLater": "solve a board and it locks.",
   "duoLessonLocked": "that board is locked. your guesses now go to the other one.",
   "duoLessonDone": "both solved. that is duo.",

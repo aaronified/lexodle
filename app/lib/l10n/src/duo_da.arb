@@ -5,10 +5,10 @@
   "duoRule": "hvert gæt går til begge brætter. du får ét forsøg mere end i klassisk. et løst bræt låses.",
   "duoShort": "to på én gang · +{n, plural, one{{n} forsøg} other{{n} forsøg}}",
   "duoExtra": "+1 forsøg, ",
-  "duoHelpKeys": "hver tast er delt i to: venstre halvdel er bræt 1, højre halvdel bræt 2.",
+  "duoHelpKeys": "en prøvet tast deles: venstre er bræt 1, højre bræt 2.",
   "duoCropSplit": "én tast, to brætter",
   "duoLessonStart": "to brætter. ét gæt går til begge.",
-  "duoLessonKeys": "hver tast er delt: venstre halvdel er bræt 1, højre halvdel bræt 2.",
+  "duoLessonKeys": "en prøvet tast deles: venstre halvdel er bræt 1, højre bræt 2.",
   "duoLessonLater": "løs et bræt, så låses det.",
   "duoLessonLocked": "det bræt er låst. dine gæt går nu til det andet.",
   "duoLessonDone": "begge løst. det er duo."

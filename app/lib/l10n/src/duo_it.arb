@@ -5,10 +5,10 @@
   "duoRule": "ogni tentativo vale per entrambe le griglie. hai un tentativo in più che nel classico. una griglia risolta si blocca.",
   "duoShort": "due alla volta · +{n, plural, one{{n} tentativo} other{{n} tentativi}}",
   "duoExtra": "+1 tentativo, ",
-  "duoHelpKeys": "ogni tasto è diviso in due: la metà sinistra è la griglia 1, la destra la griglia 2.",
+  "duoHelpKeys": "un tasto provato si divide: sinistra griglia 1, destra 2.",
   "duoCropSplit": "un tasto, due griglie",
   "duoLessonStart": "due griglie. un tentativo va a tutte e due.",
-  "duoLessonKeys": "ogni tasto è diviso: la metà sinistra è la griglia 1, la destra la griglia 2.",
+  "duoLessonKeys": "un tasto provato si divide: a sinistra la griglia 1, a destra la 2.",
   "duoLessonLater": "risolvi una griglia e si blocca.",
   "duoLessonLocked": "quella griglia è bloccata. ora i tuoi tentativi vanno all’altra.",
   "duoLessonDone": "risolte tutte e due. questo è duo."

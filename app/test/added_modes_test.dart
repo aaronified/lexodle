@@ -84,12 +84,12 @@ void main() {
         ),
       );
       await play(t, 'crank');
-      // duo's own keys: a half for each board, a new letter's too
+      // duo's own keys: a half for each board, for the letters tried
       LetterKeyboard keys() => t.widget(find.byType(LetterKeyboard));
       expect(keys().halves, isTrue);
-      expect(find.byKey(const ValueKey('half-c-0')), findsOneWidget);
-      expect(find.byKey(const ValueKey('half-z-1')), findsOneWidget);
       await t.pumpAndSettle(const Duration(seconds: 2));
+      expect(find.byKey(const ValueKey('half-c-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('half-z-1')), findsNothing);
       expect(keys().quadMarks['c'], [Mark.correct, Mark.absent]);
       await play(t, 'crane');
       expect(find.textContaining('1 of 2'), findsWidgets);

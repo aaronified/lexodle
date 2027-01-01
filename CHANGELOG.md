@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- duo splits only the letters a board has tried
+  A letter not tried yet is a normal key. Once a board has marked it, it splits in two: the left half
+  is board 1, the right half board 2. The help and the lesson say so.
 - leaderboards, friends and the today tab ask the server far less often
   What the server answered is kept on the device and not asked for again while it is new: today's
   leaderboard for 10 minutes, those of 7 and 30 days for an hour, the today tab's counts and the friends
