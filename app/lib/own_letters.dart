@@ -48,6 +48,21 @@ bool ownLetter(String code, String ch) =>
 bool ownWord(String code, String word) =>
     word.split('').every((ch) => ownLetter(code, ch));
 
+/// [ownWord] for many words of one language [code]: the same answer for every
+/// word, with the letters that have a key looked up once and not for each
+/// letter of each word (a language's list is tens of thousands of words).
+bool Function(String word) ownWordsOf(String code) {
+  // (a letter is one code unit to [ownWord] too: it splits a word into them)
+  final keys = '${baseLetters(code)}${ownLetters[code] ?? ''}'.codeUnits
+      .toSet();
+  return (word) {
+    for (var i = 0; i < word.length; i++) {
+      if (!keys.contains(word.codeUnitAt(i))) return false;
+    }
+    return true;
+  };
+}
+
 /// The letter a typed [ch] stands for on a keyboard of [letters]: ё is е, as
 /// the Russian lists write it, unless the keyboard has a ё.
 String typedLetter(String ch, Set<String> letters) =>

@@ -19,7 +19,6 @@ import 'screen_awake.dart';
 import 'gesture_tip_line.dart';
 import 'gesture_tips.dart';
 import 'guess_input.dart';
-import 'help.dart';
 import 'spoken.dart';
 import 'swipe_clear.dart';
 import 'haptics.dart';
@@ -1455,6 +1454,9 @@ class _MultiGamePageState extends State<MultiGamePage>
     return KeyEventResult.handled;
   }
 
+  /// The app bar of the build before, kept while nothing in it has changed.
+  final _bar = GameBarReuse();
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
@@ -1466,33 +1468,22 @@ class _MultiGamePageState extends State<MultiGamePage>
       autofocus: true,
       onKeyEvent: _onKey,
       child: Scaffold(
-        appBar: AppBar(
-          actions: [
-            // the rules while playing; once the end sheet is up, its share in
-            // their place (both do not fit a small phone, #300). A game with
-            // nothing to share keeps the rules
-            if (_panelUp && _shareLink != null)
-              HeaderShareButton(onTap: _share)
-            else
-              ModeHelpButton(
-                mode: mode,
-                daily: _daily != null && _daily.date.isNotEmpty,
-              ),
-          ],
+        appBar: _bar(
+          context,
+          language: widget.bank.language,
+          mode: mode,
+          daily: _daily?.date.isNotEmpty ?? false,
+          text: gameTitleText(
+            date: _daily?.date ?? '',
+            length: length,
+            tries: tries,
+          ),
+          // the rules while playing; once the end sheet is up, its share in
+          // their place (both do not fit a small phone, #300). A game with
+          // nothing to share keeps the rules
+          onShare: _panelUp && _shareLink != null ? _share : null,
           // the people who sent this game by link (#284)
           bottom: widget.theirs ?? _strip(),
-          centerTitle: true,
-          title: gameTitle(
-            context,
-            language: widget.bank.language,
-            mode: mode,
-            daily: _daily?.date.isNotEmpty ?? false,
-            text: gameTitleText(
-              date: _daily?.date ?? '',
-              length: length,
-              tries: tries,
-            ),
-          ),
         ),
         // a tap during the hop of a win brings the end panel at once
         body: Listener(
@@ -2302,24 +2293,31 @@ class _MultiGamePageState extends State<MultiGamePage>
   // a duo and a quartet split each key by board; a relay race colours the keys
   // by the board that is on, as a single game would, and so does a duo with one
   // board left
-  Widget _keys(Map<String, Mark> marks, Map<String, List<Mark?>> quad) =>
-      LetterKeyboard(
-        letters: _letters,
-        popups: !_over,
-        marks: marks,
-        quadMarks: quad,
-        halves: mode == GameMode.duo && _duoLeft == null,
-        onInfo: _keyWhy,
-        onLetter: _type,
-        onBlank: () => _type(GuessInput.blank),
-        // a drag along the space key: the cursor moves, and the gesture is used
-        onCursor: (by) {
-          _move(by);
-          appState.gestureUsed(Gesture.spaceDrag);
-        },
-        onEnter: _submit,
-        onBack: _back,
-      );
+  Widget _keys(
+    Map<String, Mark> marks,
+    Map<String, List<Mark?>> quad,
+  ) => _keyboardReuse(
+    LetterKeyboard(
+      letters: _letters,
+      popups: !_over,
+      marks: marks,
+      quadMarks: quad,
+      halves: mode == GameMode.duo && _duoLeft == null,
+      onInfo: _keyWhy,
+      onLetter: _type,
+      onBlank: () => _type(GuessInput.blank),
+      // a drag along the space key: the cursor moves, and the gesture is used
+      onCursor: (by) {
+        _move(by);
+        appState.gestureUsed(Gesture.spaceDrag);
+      },
+      onEnter: _submit,
+      onBack: _back,
+    ),
+  );
+
+  /// The keyboard of the build before, kept while its keys are the same.
+  final _keyboardReuse = KeyboardReuse();
 
   /// Whether the game over panel says how the game was played: from the step
   /// of skill, luck and risk.

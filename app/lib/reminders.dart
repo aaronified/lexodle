@@ -494,13 +494,26 @@ class Reminders {
 
   /// Follows the app: call once at start. It schedules now and again whenever
   /// the settings, the chosen dailies or a finished daily change the plan.
-  static void start() {
+  /// With [after], the first schedule waits for it (the app's first frame:
+  /// starting the scheduler reads every time zone, which is not to hold the
+  /// first screen up); a change in the app before then still schedules at once.
+  static void start({Future<void>? after}) {
     if (_started || !supported) return;
     _started = true;
     appState.addListener(reschedule);
     // a scheduled notification keeps its words: make them again
     uiLocale.addListener(reschedule);
-    reschedule();
+    if (after == null) {
+      reschedule();
+      return;
+    }
+    after.then(
+      (_) => reschedule(),
+      onError: (Object e) {
+        appLog.w('reminders', 'the first frame failed ${e.runtimeType}');
+        return reschedule();
+      },
+    );
   }
 
   /// Stops following (tests).

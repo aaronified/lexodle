@@ -9,7 +9,7 @@ import '../store.dart';
 import 'ids.dart';
 import 'supporter.dart';
 
-/// An achievement's id (store.dart) and the level of it, from 0.
+/// An achievement's id (achievements_catalogue.dart) and the level of it, from 0.
 typedef TileUnlock = (String id, int level);
 
 // How hard a level is: the games it takes, roughly. A win is three games in

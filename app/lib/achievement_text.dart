@@ -1,5 +1,5 @@
 // What the achievements are called and ask for, in the interface language
-// (#282). The definitions in store.dart hold only ids and numbers, so nothing
+// (#282). The definitions in achievements_catalogue.dart hold only ids and numbers, so nothing
 // that is saved changes with the language; these are read when shown.
 import 'l10n/tr.dart';
 import 'medal.dart';
@@ -338,7 +338,7 @@ String achievementText(
   _ => '',
 };
 
-/// The target of "every word of the language" (`allWords` in store.dart).
+/// The target of "every word of the language" (`allWords` in achievements_catalogue.dart).
 const _everyWord = 1 << 30;
 
 /// A time in seconds as a person says it: `45 seconds`, `2:15`, `5 minutes`.

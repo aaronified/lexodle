@@ -1,11 +1,89 @@
 import 'package:flutter/material.dart';
 
 import 'daily.dart' show dailyDateLabel;
+import 'help.dart' show ModeHelpButton;
 import 'l10n/tr.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart';
 import 'ui.dart';
 import 'words.dart';
+
+/// Keeps what a build made for as long as what it was made from is the same,
+/// so that the next build hands the framework the very same widget and the
+/// framework skips it.
+class Reuse<T extends Object> {
+  Object? _from;
+  T? _made;
+
+  T call(Object from, T Function() make) {
+    final made = _made;
+    if (made != null && from == _from) return made;
+    _from = from;
+    return _made = make();
+  }
+}
+
+/// The app bar of a game page, the same widget from one build to the next
+/// while its title, its button and the strip under it are the same: a build of
+/// the page (one per typed letter) then builds none of it again. The title and
+/// the button are kept apart from the bar, so a strip that changes builds
+/// only itself and the bar around them.
+class GameBarReuse {
+  final _title = Reuse<Widget>();
+  final _actions = Reuse<List<Widget>>();
+  final _bar = Reuse<AppBar>();
+
+  /// The bar: [gameTitle] in the middle, the share button when [onShare] is
+  /// given and the rules of the mode otherwise, and [bottom] under them.
+  /// [onShare] must do the same thing from one build to the next.
+  AppBar call(
+    BuildContext context, {
+    required Language language,
+    required GameMode mode,
+    required String text,
+    required bool daily,
+    VoidCallback? onShare,
+    PreferredSizeWidget? bottom,
+  }) {
+    // (all that gameTitle reads of the page: its colour, its width, the words)
+    final title = _title(
+      (
+        language,
+        mode,
+        text,
+        daily,
+        Theme.of(context).colorScheme.primary,
+        MediaQuery.sizeOf(context).width,
+        tr,
+      ),
+      () => gameTitle(
+        context,
+        language: language,
+        mode: mode,
+        daily: daily,
+        text: text,
+      ),
+    );
+    final actions = _actions(
+      (onShare != null, mode, daily, tr),
+      () => [
+        if (onShare != null)
+          HeaderShareButton(onTap: onShare)
+        else
+          ModeHelpButton(mode: mode, daily: daily),
+      ],
+    );
+    return _bar(
+      (title, actions, bottom),
+      () => AppBar(
+        actions: actions,
+        bottom: bottom,
+        centerTitle: true,
+        title: title,
+      ),
+    );
+  }
+}
 
 /// The title of a game screen, the same in every mode and centred: the flag of
 /// the language (but for equations, which have none), the icon of the mode,

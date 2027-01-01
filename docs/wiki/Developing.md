@@ -36,7 +36,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/history.dart`, `replay.dart`, `history_page.dart` | The history tables (saved a month at a time), rebuilding a game from them, and the page |
 | `app/lib/analysis.dart`, `period_chart.dart` | Adding games up, overall and by week and month, the expected guesses, and the line chart |
 | `app/lib/playstyle.dart`, `style_chip.dart` | The six playstyles and how a player is placed in one |
-| `app/lib/store.dart`, `backup.dart` | Settings, the per-language state, the achievement definitions; the backup file |
+| `app/lib/store.dart`, `achievements_catalogue.dart`, `backup.dart` | Settings, the per-language state; the achievement definitions (a part of `store.dart`); the backup file |
 | `app/lib/merge.dart` | The rules for joining what two devices of one player hold, for sync: one fixed ID per finished game, and the joined history, dailies, counts and lex |
 | `app/lib/sync.dart`, `app/web/server.json` | Sync for players who sign in: when games and progress are sent and fetched, and the page on the site that says where the server is |
 | `app/lib/stay_anonymous.dart` | The one choice of whether others see the name, wherever it is made |

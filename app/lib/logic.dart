@@ -257,9 +257,6 @@ class GuessMetrics {
   /// being worked out in the background.
   final bool ready;
 
-  /// Luck in bits: the gain less the expected gain. It averages 0 over answers.
-  double get luckBits => gain - expectedGain;
-
   GuessMetrics _with({
     double? skill,
     double? luck,
@@ -852,14 +849,6 @@ class Landscape {
     }
     return more / gains.length * 100;
   }
-
-  /// How many guesses share the best gain. When the words left are few, several
-  /// guesses split them equally well and tie; the one named is the first of
-  /// them, a word that could still be the answer ahead of one that could not,
-  /// then the more common first, and nothing about the answer comes in.
-  int get tiedForBest => gains.isEmpty
-      ? 0
-      : gains.where((g) => (g - gains.first).abs() <= 1e-9).length;
 }
 
 /// Scores [candidates] against the words still possible, [eligible] (which
@@ -1418,10 +1407,6 @@ double expectedPool(
 }) => blind
     ? splitStats(eligible, guess, weights, blind: true).e
     : _expectedPool(eligible, guess, weights);
-
-/// The sum of the squared sizes of the groups [guess] splits [eligible] into.
-int splitSumSquares(List<String> eligible, String guess) =>
-    _sumSquares(eligible, guess);
 
 /// Scratch space for [_sumSquares]: a count per feedback pattern (at most 3^8)
 /// and the patterns seen, so each guess costs one pass and no allocation.

@@ -745,11 +745,6 @@ class HintBulb extends StatelessWidget {
   }
 }
 
-/// The edge of a feedback tile: the fill itself, so it shows no edge.
-Color markBorder(ColorScheme c, Mark m) => markColors(c, m).$1;
-
-double markBorderWidth(Mark m) => 1;
-
 /// The one colour of each measure, wherever it shows: skill is blue, luck
 /// yellow, risk green, bits violet. A number keeps its colour whatever its sign or size;
 /// for luck the +/- sign carries the direction. The shades are brighter on the
@@ -821,20 +816,6 @@ List<InlineSpan> measureSpans(ColorScheme c, String text) {
   if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
   return spans;
 }
-
-/// A text whose words skill, luck and risk are in their own colours.
-Widget measureText(
-  BuildContext context,
-  String text, {
-  TextStyle? style,
-  Key? key,
-  TextAlign? textAlign,
-}) => Text.rich(
-  TextSpan(children: measureSpans(Theme.of(context).colorScheme, text)),
-  key: key,
-  style: style,
-  textAlign: textAlign,
-);
 
 Color medalColor(ColorScheme c, Medal m) {
   final dark = c.brightness == Brightness.dark;

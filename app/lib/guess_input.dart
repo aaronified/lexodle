@@ -328,8 +328,6 @@ class ShiftTap {
   final Set<LogicalKeyboardKey> _keys;
   bool _clean = false;
 
-  static bool isShift(KeyEvent e) => _shiftKeys.contains(e.logicalKey);
-
   /// Whether [e] completes a tap of the key.
   bool tapped(KeyEvent e) {
     if (_keys.contains(e.logicalKey)) {

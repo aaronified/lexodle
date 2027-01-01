@@ -43,7 +43,6 @@ import 'gesture_tip_line.dart';
 import 'gesture_tips.dart';
 import 'place_info_view.dart';
 import 'guess_input.dart';
-import 'help.dart';
 import 'hint_pick.dart';
 import 'place_info.dart';
 import 'pinch_squish.dart';
@@ -1908,6 +1907,9 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     return KeyEventResult.handled;
   }
 
+  /// The app bar of the build before, kept while nothing in it has changed.
+  final _bar = GameBarReuse();
+
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
@@ -1919,35 +1921,24 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
       autofocus: true,
       onKeyEvent: _onKey,
       child: Scaffold(
-        appBar: AppBar(
-          actions: [
-            // the rules while playing; once the end sheet is up, its share in
-            // their place (both do not fit a small phone, #300). A game with
-            // nothing to share keeps the rules
-            if (_panelUp && _shareLink != null)
-              HeaderShareButton(onTap: _share)
-            else
-              ModeHelpButton(
-                mode: mode,
-                daily: _daily != null && _daily.date.isNotEmpty,
-              ),
-          ],
+        appBar: _bar(
+          context,
+          language: widget.bank.language,
+          mode: mode,
+          daily: _daily?.date.isNotEmpty ?? false,
+          text: gameTitleText(
+            date: _daily?.date ?? '',
+            length: length,
+            tries: tries,
+            endless: _endless,
+            tiles: equations,
+          ),
+          // the rules while playing; once the end sheet is up, its share in
+          // their place (both do not fit a small phone, #300). A game with
+          // nothing to share keeps the rules
+          onShare: _panelUp && _shareLink != null ? _share : null,
           // the people who sent this game by link (#284)
           bottom: widget.theirs ?? _strip(),
-          centerTitle: true,
-          title: gameTitle(
-            context,
-            language: widget.bank.language,
-            mode: mode,
-            daily: _daily?.date.isNotEmpty ?? false,
-            text: gameTitleText(
-              date: _daily?.date ?? '',
-              length: length,
-              tries: tries,
-              endless: _endless,
-              tiles: equations,
-            ),
-          ),
         ),
         // a tap during the hop of a win brings the end panel at once
         body: Listener(
@@ -3560,21 +3551,26 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     });
   }
 
-  Widget _keyboard(ColorScheme c) => LetterKeyboard(
-    letters: _letters,
-    // no popup once the game is over: nothing is left to take the letter
-    popups: !over,
-    numberPad: equations,
-    // a drag along the space key: the cursor moves, and the gesture is used
-    onCursor: (by) {
-      _move(by);
-      appState.gestureUsed(Gesture.spaceDrag);
-    },
-    marks: _keyColours,
-    onInfo: _keyWhy,
-    onLetter: _type,
-    onBlank: () => _type(GuessInput.blank),
-    onEnter: _submit,
-    onBack: _back,
+  /// The keyboard of the build before, kept while its keys are the same.
+  final _keyboardReuse = KeyboardReuse();
+
+  Widget _keyboard(ColorScheme c) => _keyboardReuse(
+    LetterKeyboard(
+      letters: _letters,
+      // no popup once the game is over: nothing is left to take the letter
+      popups: !over,
+      numberPad: equations,
+      // a drag along the space key: the cursor moves, and the gesture is used
+      onCursor: (by) {
+        _move(by);
+        appState.gestureUsed(Gesture.spaceDrag);
+      },
+      marks: _keyColours,
+      onInfo: _keyWhy,
+      onLetter: _type,
+      onBlank: () => _type(GuessInput.blank),
+      onEnter: _submit,
+      onBack: _back,
+    ),
   );
 }

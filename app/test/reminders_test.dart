@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
@@ -362,6 +364,31 @@ void main() {
       appState.setReminders(rs(days: {1}));
       await Reminders.reschedule();
       expect(fake.plans.last.single.weekday, 1);
+    });
+
+    test('start can wait, and then schedules as it would have', () async {
+      final frame = Completer<void>();
+      final before = fake.plans.length;
+      Reminders.start(after: frame.future);
+      await Future<void>.delayed(Duration.zero);
+      expect(fake.plans.length, before, reason: 'nothing before the frame');
+      frame.complete();
+      await Future<void>.delayed(Duration.zero);
+      await Reminders.reschedule();
+      expect(fake.plans.length, before + 1);
+      // and it follows the app as ever
+      appState.setReminders(rs(days: {1}));
+      await Reminders.reschedule();
+      expect(fake.plans.last.single.weekday, 1);
+    });
+
+    test('a change before the frame schedules at once', () async {
+      final frame = Completer<void>();
+      Reminders.start(after: frame.future);
+      appState.setReminders(rs(days: {2}));
+      await Reminders.reschedule();
+      expect(fake.plans.last.single.weekday, 2);
+      frame.complete();
     });
 
     test('a tap opens the daily it names', () {
