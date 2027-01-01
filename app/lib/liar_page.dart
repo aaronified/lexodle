@@ -13,7 +13,6 @@ import 'game_timer.dart';
 import 'gesture_tip_line.dart';
 import 'gesture_tips.dart';
 import 'haptics.dart';
-import 'help.dart';
 import 'history.dart';
 import 'key_why.dart';
 import 'l10n/tr.dart';
@@ -693,6 +692,9 @@ class _LiarPageState extends State<LiarPage>
 
   // --- view ---
 
+  /// The app bar of the build before, kept while nothing in it has changed.
+  final _bar = GameBarReuse();
+
   @override
   Widget build(BuildContext context) {
     final panel = _panelUp;
@@ -710,27 +712,19 @@ class _LiarPageState extends State<LiarPage>
     if (widget.bare) return board;
     return rowPage(
       onTouch: _end.release,
-      bar: AppBar(
-        actions: [
-          if (panel && _shareLink != null)
-            HeaderShareButton(onTap: _share)
-          else
-            ModeHelpButton(mode: mode, daily: _daily),
-        ],
-        bottom: widget.theirs ?? _strip(),
-        centerTitle: true,
-        title: gameTitle(
-          context,
-          language: bank.language,
-          mode: mode,
-          daily: _daily,
-          text: gameTitleText(
-            date: widget.date,
-            length: length,
-            tries: 0,
-            endless: true,
-          ),
+      bar: _bar(
+        context,
+        language: bank.language,
+        mode: mode,
+        daily: _daily,
+        text: gameTitleText(
+          date: widget.date,
+          length: length,
+          tries: 0,
+          endless: true,
         ),
+        onShare: panel && _shareLink != null ? _share : null,
+        bottom: widget.theirs ?? _strip(),
       ),
       board: VersusBoards(
         table: _table,

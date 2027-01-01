@@ -18,7 +18,6 @@ import 'game_timer.dart';
 import 'gesture_tips.dart';
 import 'given_rows.dart';
 import 'haptics.dart';
-import 'help.dart';
 import 'history.dart';
 import 'key_why.dart';
 import 'l10n/tr.dart';
@@ -709,18 +708,23 @@ class _BlitzPageState extends State<BlitzPage>
   /// What the guesses at the word that is on say of each letter.
   Map<String, Mark> get _keys => blitzKeys(_run, letters);
 
+  /// The app bar of the build before, kept while nothing in it has changed.
+  final _bar = GameBarReuse();
+
   @override
   Widget build(BuildContext context) {
     final panel = _over && !_end.holding;
     return rowPage(
       onTouch: _end.release,
-      bar: AppBar(
-        actions: [
-          if (panel && _shareLink != null)
-            HeaderShareButton(onTap: _share)
-          else
-            ModeHelpButton(mode: mode, daily: _daily),
-        ],
+      bar: _bar(
+        context,
+        language: bank.language,
+        mode: mode,
+        daily: _daily,
+        text: _daily
+            ? dailyDateLabel(widget.date)
+            : tr.blitzTitle(length, blitzSeconds),
+        onShare: panel && _shareLink != null ? _share : null,
         bottom: _others.senders.isEmpty
             ? null
             : SendersStrip(
@@ -733,16 +737,6 @@ class _BlitzPageState extends State<BlitzPage>
                     s.id: '${n.solved ? n.guesses : 0}',
                 },
               ),
-        centerTitle: true,
-        title: gameTitle(
-          context,
-          language: bank.language,
-          mode: mode,
-          daily: _daily,
-          text: _daily
-              ? dailyDateLabel(widget.date)
-              : tr.blitzTitle(length, blitzSeconds),
-        ),
       ),
       board: BlitzBoard(
         game: this,
