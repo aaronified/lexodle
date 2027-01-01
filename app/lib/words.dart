@@ -479,11 +479,12 @@ class WordBank {
   /// a letter the language has no key for: a copy of the lists, or this bank
   /// when it has none of them.
   WordBank _trimmed() {
+    final own = ownWordsOf(language.code);
     final out = {
       ...removedWords(language.code),
       if (ownLettersOnly())
         for (final w in valid)
-          if (!ownWord(language.code, w)) w,
+          if (!own(w)) w,
     };
     if (out.isEmpty || !valid.any(out.contains)) return this;
     return _minus(out, full: this);
