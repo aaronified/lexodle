@@ -16,6 +16,10 @@ class FakeServer {
   final sessions = <String, String>{};
   final asked = <String>[];
   String oldest = '0.0.0';
+
+  /// How long the apps keep what it answered, in minutes by name, when the
+  /// page says so (`fresh` in server.json).
+  Map<String, int>? fresh;
   bool offline = false, tooOld = false;
 
   /// The connection goes right after the next signing in.
@@ -28,12 +32,20 @@ class FakeServer {
   /// status and a code refuses (see players_test.dart).
   final others = <String, Object Function(Map<String, dynamic> body)>{};
 
+  /// What the next request of a route waits for before it is answered.
+  final waits = <String, Future<void>>{};
+
   http.Client client() => MockClient((q) async {
     if (offline) throw http.ClientException('no connection');
     if (q.url.path.endsWith('server.json')) {
-      return _reply({'server': 'https://sync.example', 'oldest': oldest});
+      return _reply({
+        'server': 'https://sync.example',
+        'oldest': oldest,
+        'fresh': ?fresh,
+      });
     }
     asked.add('${q.method} ${q.url.path}');
+    if (waits.remove('${q.method} ${q.url.path}') case final wait?) await wait;
     if (q.url.path == '/v1/signin') {
       final token = jsonDecode(q.body)['idToken'] as String;
       final who =

@@ -5,6 +5,7 @@ import 'package:lexodle/daily.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/merge.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/server_cache.dart';
 import 'package:lexodle/store.dart';
 import 'package:lexodle/sync.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -176,6 +177,62 @@ void main() {
     await d.settle();
     expect(server.asked, ['POST /v1/games', 'PUT /v1/progress']);
     expect(d.sync.status, SyncStatus.synced);
+  });
+
+  test('coming back to the app asks nothing a moment after it did', () async {
+    var ahead = Duration.zero;
+    ServerCache.now = () => DateTime.now().add(ahead);
+    addTearDown(() => ServerCache.now = DateTime.now);
+    final d = Device();
+    await d.signIn();
+    server.asked.clear();
+    for (var i = 0; i < 5; i++) {
+      await d.sync.resumed();
+    }
+    expect(server.asked, isEmpty);
+    // what was played still goes at once
+    d.play(1);
+    await d.sync.resumed();
+    await d.settle();
+    expect(server.asked, ['POST /v1/games', 'PUT /v1/progress']);
+    // and later it looks for what other devices played
+    server.asked.clear();
+    ahead = const Duration(minutes: 3);
+    await d.sync.resumed();
+    await d.sync.resumed();
+    expect(server.asked, ['GET /v1/progress', 'GET /v1/games']);
+  });
+
+  test('the page of the site says how long answers are kept', () async {
+    addTearDown(() => Fresh.read(null));
+    expect(
+      (Fresh.board, Fresh.sync),
+      (const Duration(minutes: 10), const Duration(minutes: 2)),
+    );
+    // (a minute at least, a day at most; what it does not name stays)
+    server.fresh = {'board': 300, 'sync': 0, 'slow': 99999, 'other': 5};
+    final d = Device();
+    await d.signIn();
+    // (read at a start, when signed in)
+    final again = Sync(d.state, wait: Duration.zero);
+    addTearDown(again.dispose);
+    await again.start();
+    expect(
+      (Fresh.board, Fresh.sync, Fresh.slow, Fresh.today),
+      (
+        const Duration(minutes: 300),
+        const Duration(minutes: 1),
+        const Duration(days: 1),
+        const Duration(minutes: 15),
+      ),
+    );
+    // and kept for a start with no connection
+    Fresh.read(null);
+    server.offline = true;
+    final offline = Sync(d.state, wait: Duration.zero);
+    addTearDown(offline.dispose);
+    await offline.start();
+    expect(Fresh.board, const Duration(minutes: 300));
   });
 
   test('when another device was first, both plays are kept', () async {

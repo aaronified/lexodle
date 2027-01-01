@@ -15,6 +15,7 @@ import 'history.dart';
 import 'merge.dart';
 import 'modes.dart';
 import 'net_retry.dart';
+import 'server_cache.dart';
 import 'share_link.dart' show LinkGames;
 import 'store.dart';
 import 'update_check.dart' show appVersion, isNewer;
@@ -84,6 +85,13 @@ class Sync extends ChangeNotifier {
   /// when more is known of it (see players.dart).
   void Function(int at)? onGame;
 
+  /// Called when all is synced after dailies were sent, with their languages:
+  /// the server counts them from then on.
+  void Function(Set<String> langs)? onDailiesSent;
+
+  /// The languages of the dailies sent that [onDailiesSent] was not told yet.
+  final _dailiesSent = <String>{};
+
   /// Told how many games came from the account, each time some were put in.
   void Function(int games)? onJoined;
 
@@ -142,6 +150,9 @@ class Sync extends ChangeNotifier {
 
   /// The day the player was last told to update.
   String _said = '';
+
+  /// When what other devices played was last fetched, in milliseconds.
+  var _fetched = 0;
 
   // ---- what is not
 
@@ -204,7 +215,16 @@ class Sync extends ChangeNotifier {
     notifyListeners();
     if (_token == null) return;
     await _findServer();
-    await sync();
+    await resumed();
+  }
+
+  /// The app was started or came back: sends what waits, and fetches what
+  /// other devices played unless that was done a moment ago ([Fresh.sync]).
+  /// Coming back happens all the time (a dialog of the system is enough), so
+  /// it must not cost a request each time.
+  Future<void> resumed() {
+    final since = ServerCache.now().millisecondsSinceEpoch - _fetched;
+    return sync(full: since < 0 || since >= Fresh.sync.inMilliseconds);
   }
 
   void _read(Map<String, dynamic> j) {
@@ -217,6 +237,9 @@ class Sync extends ChangeNotifier {
     _rev = j['rev'] as int? ?? 0;
     _lexBase = j['lex'] as int?;
     _said = j['said'] as String? ?? '';
+    _fetched = j['fetched'] as int? ?? 0;
+    // (the last one read, for a start with no connection)
+    if (j['fresh'] case final Map block) Fresh.read(block);
     _tried = switch (j['tried']) {
       [final String save, final int lex] => (save, lex),
       _ => null,
@@ -239,6 +262,8 @@ class Sync extends ChangeNotifier {
               'rev': _rev,
               'lex': ?_lexBase,
               if (_said.isNotEmpty) 'said': _said,
+              if (_fetched > 0) 'fetched': _fetched,
+              'fresh': Fresh.block,
               if (tried != null) 'tried': [tried.$1, tried.$2],
             }),
           )
@@ -268,6 +293,9 @@ class Sync extends ChangeNotifier {
         _server = at;
       }
       _tooOld = isNewer('${j['oldest']}', appVersion);
+      // (how long answers are kept: the site can change it for every app)
+      Fresh.read(j['fresh']);
+      _save();
     } catch (e) {
       appLog.i('sync', 'the server page did not answer: ${e.runtimeType}');
     }
@@ -354,6 +382,7 @@ class Sync extends ChangeNotifier {
     _timer?.cancel();
     _token = null;
     _email = '';
+    _dailiesSent.clear();
     if (clear) {
       _who = null;
       _forgetJoined();
@@ -376,6 +405,7 @@ class Sync extends ChangeNotifier {
     _token = null;
     _who = null;
     _email = '';
+    _dailiesSent.clear();
     _forgetJoined();
     _save();
     notifyListeners();
@@ -499,7 +529,19 @@ class Sync extends ChangeNotifier {
       if (e is http.ClientException || e is TimeoutException) _later();
     } finally {
       _run = null;
+      _tellDailies();
       notifyListeners();
+    }
+  }
+
+  void _tellDailies() {
+    if (_dailiesSent.isEmpty || status != SyncStatus.synced) return;
+    final langs = _dailiesSent.toSet();
+    _dailiesSent.clear();
+    try {
+      onDailiesSent?.call(langs);
+    } catch (e) {
+      appLog.w('sync', 'the dailies sent could not be told: ${e.runtimeType}');
     }
   }
 
@@ -517,6 +559,8 @@ class Sync extends ChangeNotifier {
       if (_full || _pending == null) {
         if (!await _fetch()) return;
         _full = false;
+        _fetched = ServerCache.now().millisecondsSinceEpoch;
+        _save();
         await _sendGames();
       }
       if (!_dirty || await _sendProgress()) return;
@@ -530,7 +574,7 @@ class Sync extends ChangeNotifier {
   Future<void> _sendGames() async {
     while (_pending?.isNotEmpty ?? false) {
       final waiting = _pending!;
-      final sent = <int>{}, ids = <String>{};
+      final sent = <int>{}, ids = <String>{}, dailies = <String>{};
       final games = <String>[];
       var size = 0;
       for (final g in state.history.games) {
@@ -552,10 +596,12 @@ class Sync extends ChangeNotifier {
         games.add('{"id":${jsonEncode(id)},"body":$body}');
         size += body.length;
         sent.add(g.at);
+        if (g.countsAsDaily) dailies.add(g.lang);
       }
       _touched.clear();
       if (games.isNotEmpty) {
         await _send('POST', 'games', body: '{"games":[${games.join(',')}]}');
+        _dailiesSent.addAll(dailies);
       }
       final left = _pending;
       if (left == null) return;

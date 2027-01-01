@@ -13,6 +13,7 @@ import 'l10n/tr.dart';
 import 'modes.dart';
 import 'profile.dart';
 import 'puzzle.dart' show puzzleBase;
+import 'server_cache.dart';
 import 'share_link.dart' show LinkSender, dailyGameKey;
 import 'stats.dart' show StyleNumbers;
 import 'store.dart';
@@ -413,6 +414,13 @@ class Players extends ChangeNotifier {
   Players(this.sync, this.state) {
     sync.addListener(_synced);
     sync.onGame = (_) => unawaited(sendResults());
+    // (the today tab counts who played from the games: one asked for between
+    // the result and the games has the count without your own daily)
+    sync.onDailiesSent = (langs) {
+      for (final lang in langs) {
+        cache.stale('day|$lang|');
+      }
+    };
   }
 
   final Sync sync;
@@ -424,6 +432,10 @@ class Players extends ChangeNotifier {
   static const _lateDays = 2;
 
   SharedPreferences? _prefs;
+
+  /// What the server answered last, so that it is not asked again too soon
+  /// (stats.dart keeps its answers here too).
+  final cache = ServerCache();
 
   // ---- what is kept on the device
 
@@ -523,6 +535,7 @@ class Players extends ChangeNotifier {
     } catch (e) {
       appLog.w('players', 'what was kept could not be read: ${e.runtimeType}');
     }
+    await cache.start();
     _synced();
   }
 
@@ -568,12 +581,18 @@ class Players extends ChangeNotifier {
       _unsent.clear();
       _save();
     }
+    cache.account(account);
     friends = null;
     versus = null;
     _standings.clear();
+    _standingAt.clear();
     // (what was on its way is of the account before)
     _sending = null;
+    _catching = null;
     _going.clear();
+    _friendsAsked = null;
+    _versusAsked = null;
+    _standingAsked.clear();
     notifyListeners();
     if (account != null) unawaited(catchUp());
   }
@@ -582,18 +601,54 @@ class Players extends ChangeNotifier {
   String? _shown;
 
   /// Sends what waits, and looks at who and what waits for the player.
-  Future<void> catchUp() async {
+  /// The app coming back calls this, so what had no answer is asked for again
+  /// at the next look: the connection may be back.
+  Future<void> catchUp() {
+    cache.retry();
+    if (_catching case final run?) return run;
+    late final Future<void> mine;
+    // (one of the account before, still on its way, clears only itself)
+    mine = _catchUp().whenComplete(() {
+      if (identical(_catching, mine)) _catching = null;
+    });
+    return _catching = mine;
+  }
+
+  Future<void>? _catching;
+
+  Future<void> _catchUp() async {
+    final whose = _shown;
     await sendResults();
-    if (!signedIn) return;
+    if (!signedIn || whose != _shown) return;
     if (_chosen != null) {
       await _try('the name', _introduce);
-    } else if (_id.isEmpty) {
-      await _try('the name', _learnProfile);
+    } else if (_id.isEmpty && cache.due(_meKey, Fresh.friends)) {
+      // (one who only syncs has no ID: asked once in a while, not each time
+      // the app comes back)
+      final account = _shown;
+      final asked = await _try('the name', _learnProfile);
+      if (asked == Asked.done && account == _shown) cache.put(_meKey, const {});
     }
     if (!signedIn || !state.stepOpen('friends')) return;
-    await _try('friends', _readFriends);
-    await loadVersus();
+    // (what was asked a moment ago is not asked again: coming back to the app
+    // happens all the time)
+    final account = _shown;
+    if (cache.due(_friendsKey, Fresh.friends)) {
+      await _try('friends', _readFriends);
+    } else if (friends == null) {
+      await _try('friends', () async => _takeFriends(cache.read(_friendsKey)!));
+    }
+    if (account != _shown) return;
+    if (cache.due(_versusKey, Fresh.versus)) {
+      await loadVersus();
+    } else if (versus == null) {
+      await _try('versus', () async => _takeVersus(cache.read(_versusKey)!));
+    }
   }
+
+  static String get _friendsKey => 'friends|${dailyDate()}';
+  static const _versusKey = 'versus';
+  static const _meKey = 'me';
 
   /// Runs [what] and says how it ended. Never throws.
   Future<Asked> _try(String what, Future<void> Function() run) async {
@@ -635,6 +690,8 @@ class Players extends ChangeNotifier {
     if (text != _profile || _id.isEmpty) {
       final a = await sync.ask('PUT', 'player', body: body);
       _id = a['id'] as String;
+      // (your line on every leaderboard has the name and icon as they were)
+      if (_profile.isNotEmpty && text != _profile) cache.stale('board|');
       _profile = text;
     }
     _named = on;
@@ -704,6 +761,9 @@ class Players extends ChangeNotifier {
       _named = was;
       _chosen = chosen;
       notifyListeners();
+    } else {
+      // (your line changed on every leaderboard)
+      cache.stale('board|');
     }
     return asked;
   }
@@ -769,7 +829,15 @@ class Players extends ChangeNotifier {
             ),
           },
         );
-        if (account == _shown) _standings[key] = Standing.read(a);
+        if (account != _shown) return;
+        _standings[key] = Standing.read(a);
+        _standingAt[key] = ServerCache.now();
+        // (you are on its leaderboards now, and in the today tab's count: they
+        // are asked for again at the next look)
+        for (final kind in ['board', 'group']) {
+          cache.stale('$kind|${g.lang}|${g.mode.name}|');
+        }
+        cache.stale('day|${g.lang}|');
       });
       if (asked == Asked.offline || account != _shown) return;
       // (one that is refused would be again)
@@ -782,37 +850,48 @@ class Players extends ChangeNotifier {
   Future<void> loadStanding(String lang, GameMode mode, String date) async {
     if (!signedIn || date.isEmpty) return;
     await sendResults();
-    await _try('how a daily went', () async {
+    // (sending it answered this, and so did asking a moment ago)
+    final key = dailyGameKey(lang, mode, date);
+    if (_standingAt[key] case final at?
+        when ServerCache.now().isBefore(at.add(Fresh.board))) {
+      return;
+    }
+    final account = _shown;
+    await (_standingAsked[key] ??= _try('how a daily went', () async {
       final a = await sync.ask(
         'GET',
         'results',
         query: {'lang': lang, 'mode': mode.name, 'day': date},
       );
-      _standings[dailyGameKey(lang, mode, date)] = Standing.read(a);
-    });
+      if (account != _shown) return;
+      _standings[key] = Standing.read(a);
+      _standingAt[key] = ServerCache.now();
+    }).whenComplete(() => _standingAsked.remove(key)));
   }
 
-  /// A leaderboard; null with the reason when there is none to show. Of today,
-  /// one that you have not finished is [Asked.refused].
-  Future<(Asked, PlayerBoard?)> board(
-    String lang,
-    GameMode mode,
-    BoardSpan span,
-  ) async {
-    PlayerBoard? board;
-    await sendResults();
-    final asked = await _try('a leaderboard', () async {
-      final a = await sync.ask(
-        'GET',
-        'board',
-        query: {
-          'lang': lang,
-          'mode': mode.name,
-          'day': dailyDate(),
-          'days': '${span.days}',
-        },
+  /// When each standing was answered, and those on their way.
+  final _standingAt = <String, DateTime>{};
+  final _standingAsked = <String, Future<Asked>>{};
+
+  /// Whether the daily of [date] was finished on this device, or on another
+  /// one whose games were fetched: the server gives today's leaderboard only
+  /// to who finished it, so it is not asked before.
+  bool finishedHere(String lang, GameMode mode, String date) =>
+      state.history.games.any(
+        (g) =>
+            g.countsAsDaily &&
+            g.lang == lang &&
+            g.mode == mode &&
+            g.daily == date,
       );
-      board = (
+
+  static String _boardKey(String lang, GameMode mode, BoardSpan span) =>
+      'board|$lang|${mode.name}|${dailyDate()}|${span.days}';
+
+  static PlayerBoard? _boardOf(Map? a) {
+    if (a == null) return null;
+    try {
+      return (
         of: a['of'] as int,
         rows: [
           for (final r in (a['rows'] as List).cast<Map>())
@@ -830,22 +909,94 @@ class Players extends ChangeNotifier {
             ),
         ],
       );
-    });
-    return (asked, board);
+    } catch (e) {
+      appLog.w('players', 'a leaderboard could not be read: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  /// The leaderboard as it was answered last, to show while it is asked for.
+  PlayerBoard? boardKept(String lang, GameMode mode, BoardSpan span) =>
+      signedIn ? _boardOf(cache.read(_boardKey(lang, mode, span))) : null;
+
+  /// A leaderboard; null with the reason when there is none to show. Of today,
+  /// one that you have not finished is [Asked.refused]. The server is asked
+  /// only when the last answer is older than [Fresh.board] (or
+  /// [Fresh.boardDays]), or after something of yours on it changed.
+  Future<(Asked, PlayerBoard?)> board(
+    String lang,
+    GameMode mode,
+    BoardSpan span,
+  ) async {
+    if (!signedIn) return (Asked.refused, null);
+    final today = span == BoardSpan.today;
+    if (today && !finishedHere(lang, mode, dailyDate())) {
+      return (Asked.refused, null);
+    }
+    await sendResults();
+    final key = _boardKey(lang, mode, span);
+    final (served, error) = await cache.load(
+      key,
+      today ? Fresh.board : Fresh.boardDays,
+      () => sync.ask(
+        'GET',
+        'board',
+        query: {
+          'lang': lang,
+          'mode': mode.name,
+          'day': dailyDate(),
+          'days': '${span.days}',
+        },
+      ),
+    );
+    if (served == Served.refused) return (Asked.refused, null);
+    // (with no answer the last one stays on show)
+    final board = _boardOf(cache.read(key));
+    if (board != null) return (Asked.done, board);
+    return (
+      error is ServerRefused && error.status < 500
+          ? Asked.refused
+          : Asked.offline,
+      null,
+    );
   }
 
   // ---- friends
 
-  Future<Asked> loadFriends() => _try('friends', () async {
+  Future<Asked>? _friendsAsked;
+
+  /// Asks for the friends now, once for all who ask meanwhile.
+  Future<Asked> loadFriends() => _friendsAsked ??= _try('friends', () async {
     await _introduce();
     await _readFriends();
-  });
+  }).whenComplete(() => _friendsAsked = null);
 
   Future<void> _readFriends() async {
+    final account = _shown;
     final a = await sync.ask('GET', 'friends', query: {'day': dailyDate()});
+    if (account != _shown) return;
+    _takeFriends(a);
+    cache.put(_friendsKey, a);
+  }
+
+  /// Who is a friend (or blocked) changes the leaderboards and every count of
+  /// friends: all of them are asked for at the next look.
+  void _friendsChanged() {
+    for (final kind in ['board', 'group', 'day', 'medals', 'styles', 'trend']) {
+      cache.stale('$kind|');
+    }
+  }
+
+  static Set<String> _among(Friends f) => {
+    for (final x in f.friends) 'f${x.face.id}',
+    for (final x in f.blocked) 'b${x.id}',
+  };
+
+  void _takeFriends(Map a) {
     List<PlayerFace> faces(String k) => [
       for (final p in a[k] as List) PlayerFace.of(p),
     ];
+    final was = friends == null ? null : _among(friends!);
     friends = (
       friends: [
         for (final f in (a['friends'] as List).cast<Map>())
@@ -863,6 +1014,11 @@ class Players extends ChangeNotifier {
       asked: faces('asked'),
       blocked: faces('blocked'),
     );
+    // (one who accepted, left or blocked from their side)
+    if (was != null) {
+      final are = _among(friends!);
+      if (are.length != was.length || !are.containsAll(was)) _friendsChanged();
+    }
     // (one answered or taken back is new when they ask again)
     final waiting = {for (final f in friends!.requests) f.id};
     if (_seen.any((id) => !waiting.contains(id))) {
@@ -885,6 +1041,7 @@ class Players extends ChangeNotifier {
       _try('a friend', () async {
         await _introduce();
         await sync.ask(method, path, body: {'id': id});
+        _friendsChanged();
         await _readFriends();
       });
 
@@ -922,12 +1079,22 @@ class Players extends ChangeNotifier {
 
   // ---- versus
 
-  Future<Asked> loadVersus() => _try('versus', () async {
+  Future<Asked>? _versusAsked;
+
+  /// Asks for the versus games now, once for all who ask meanwhile.
+  Future<Asked> loadVersus() => _versusAsked ??= _try('versus', () async {
+    final account = _shown;
     final a = await sync.ask('GET', 'versus');
+    if (account != _shown) return;
+    _takeVersus(a);
+    cache.put(_versusKey, a);
+  }).whenComplete(() => _versusAsked = null);
+
+  void _takeVersus(Map a) {
     versus = [
       for (final v in (a['versus'] as List).cast<Map>()) ?Versus.read(v),
     ];
-  });
+  }
 
   /// One versus, looked at or joined.
   Future<(Asked, Versus?)> openVersus(String id, {bool join = false}) =>
@@ -988,13 +1155,22 @@ class Players extends ChangeNotifier {
     return asked;
   }
 
+  /// The list of versus games kept is not as the server has it any more: it is
+  /// asked for again at the next look, and after a restart.
+  void _versusChanged() => cache.stale(_versusKey);
+
   /// A versus as the server answered it last.
   Versus? versusOf(String id) => versus?.where((v) => v.id == id).firstOrNull;
 
-  Future<Asked> leaveVersus(String id) => _try('leaving a versus', () async {
-    await sync.ask('DELETE', 'versus', body: {'id': id});
-    versus = [...?versus?.where((v) => v.id != id)];
-  });
+  Future<Asked> leaveVersus(String id) async {
+    final asked = await _try('leaving a versus', () async {
+      await sync.ask('DELETE', 'versus', body: {'id': id});
+      versus = [...?versus?.where((v) => v.id != id)];
+    });
+    // (one that is gone or over is not as the list has it either)
+    if (asked != Asked.offline) _versusChanged();
+    return asked;
+  }
 
   Future<(Asked, Versus?)> _versus(Future<Map> Function() run) async {
     Versus? got;
@@ -1004,6 +1180,9 @@ class Players extends ChangeNotifier {
         versus = [v, ...?versus?.where((o) => o.id != v.id)];
       }
     });
+    // (yours changed, or was refused as gone, over or full; one of others that
+    // was only looked at changes nothing)
+    if (asked != Asked.offline && (got?.joined ?? true)) _versusChanged();
     // (a mode of a newer version)
     return (asked == Asked.done && got == null ? Asked.refused : asked, got);
   }

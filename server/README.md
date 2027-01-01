@@ -94,6 +94,20 @@ one. Everyone means who finished at least one game, of any kind, on the day or i
 Each line of `GET /v1/board` has the player's `style` too, also of one who hides the name: that line
 is still `{}` but for it, and the ID of such a player gives no playstyle, so nothing links the two.
 
+### What is worked out once for everyone
+
+`src/shared.js`. What everyone adds up to is the same for whoever asks: the first lines of a
+leaderboard and what places a player on it, what its results add up to, how many finished each daily,
+how many have a playstyle or an achievement, the trends. It is worked out once, kept as a row of
+`snapshots` for the minutes `WINDOWS` in `wrangler.jsonc` gives it (`board` for one day, `boardDays` for
+7 and 30, `today`, and `slow` for the rest), and made again by the first request that finds it older.
+So what other players did shows up to that much later. Without `WINDOWS` nothing is kept.
+
+What is one player's own is read for each request and is never late: their line and place, their
+friends' lines and counts, names and icons (a name that is hidden, and a block, work at once), and
+whether they finished the daily that a leaderboard is of. A snapshot has no names; it has the IDs of
+accounts, which never leave the server, and all of them are dropped when an account is deleted.
+
 ### A live versus
 
 Two players, the same puzzle, five minutes, at the same moment. Each game runs in an object of its own
@@ -156,5 +170,12 @@ needs two repository secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
 
 The app reads the server's address, and the oldest version that may sync, from `app/web/server.json` on
 the site. To move the server, change that file: the apps already installed follow it.
+
+The same file may say how long the apps keep what the server answered before they ask again, in
+minutes: `"fresh": {"board": 10, "boardDays": 60, "today": 15, "friends": 15, "versus": 5, "sync": 2,
+"slow": 360}` are the app's own (`Fresh` in `app/lib/server_cache.dart`), each can be from 1 to 1440, and
+what is left out stays as it is. With many players, `{"board": 300, "boardDays": 300, "today": 60,
+"friends": 60, "sync": 30, "slow": 1440}` asks for a leaderboard 4 to 5 times a day; versus games are not
+held back by any of it. `WINDOWS` in `wrangler.jsonc` is the server's side of the same.
 
 A migration that has been applied is never edited: a change is a new file in `migrations`.

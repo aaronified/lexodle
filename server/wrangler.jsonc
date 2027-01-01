@@ -24,7 +24,12 @@
     // the only site whose pages may call the server
     "WEB_ORIGIN": "https://aaronified.github.io",
     // an app older than this is told to update before it can sync
-    "MIN_VERSION": "0.0.0"
+    "MIN_VERSION": "0.0.0",
+    // how many minutes what everyone adds up to is kept before it is worked out
+    // again (src/shared.js): a day's leaderboard, those of 7 and 30 days, the
+    // today tab's counts, and achievements, playstyles and trends. A player's
+    // own line and their friends' are never kept. Without it nothing is.
+    "WINDOWS": "{\"board\":5,\"boardDays\":30,\"today\":10,\"slow\":360}"
   },
   "observability": {
     "enabled": true,

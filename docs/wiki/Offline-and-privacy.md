@@ -118,6 +118,26 @@ went, your friends and whom you blocked, and your versus games.
 
 The profile photo never leaves the phone, and nothing of your Google account is shown to anyone.
 
+### How often the server is asked
+
+What the server answered is kept on the device, for your account only, and is not asked for again while it
+is new enough: today's leaderboard for 10 minutes, those of 7 and 30 days for an hour, the today tab's counts
+and your friends for 15 minutes, and how many have a playstyle, an achievement or a trend for 6 hours.
+Opening a page again, going back to a tab or starting the app again asks nothing meanwhile, so what other
+players did can show that much later. What you do yourself shows at once: after a daily, a change of your
+name or a new friend, the leaderboard is asked for once more. Today's leaderboard is not asked for before
+you finished the daily, as the server gives it to nobody else.
+
+Coming back to the app sends the games that wait, and looks for games from your other devices if it did
+not in the last 2 minutes. Your playstyle's numbers are sent when the playstyle changes, or every 6 hours.
+Versus games are not held back: a live one, and sending how yours went, go at once. Signing out or deleting
+the account clears what was kept. The server itself also works out what everyone adds up to once in a
+while, not for each request; your own line and your friends' are always as they are now, and a name you hide
+is gone at once.
+
+These times can be changed for every app from `app/web/server.json` on the site (a `fresh` block, in
+minutes), without a new version: the app reads that file at each start, when you are signed in.
+
 ## Permissions (Android)
 
 Internet, notifications (asked only when you switch reminders on) and run at startup (so reminders

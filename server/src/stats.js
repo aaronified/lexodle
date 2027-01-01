@@ -9,6 +9,9 @@
 // Everyone is the playerbase: who finished at least one game, of any kind, on
 // the day or in the days that a number is about.
 
+import { boardOf } from './players.js';
+import { shared, windowOf } from './shared.js';
+
 const DAY = 86_400_000;
 const INDIA = 5.5 * 3_600_000; // the dailies change at midnight in India
 
@@ -50,11 +53,12 @@ export function derive(account, ids, env) {
     return { day, from: String(from), to: String(from + DAY) };
   });
   // (the games of those days, each with its guesses that had a choice: with one
-  // word left there is nothing to score)
+  // word left there is nothing to score. CROSS JOIN keeps the days first, so
+  // that only their games are read, and not every game of the account)
   const games = `
     SELECT d.value ->> 'day' AS day, g.body, g.body ->> 'lang' AS lang, g.body ->> 'mode' AS mode,
       ifnull(g.body ->> 'unscored', 0) AS practice, ifnull(g.body ->> 'won', 0) AS won
-    FROM json_each(?2) d JOIN games g ON g.account = ?1
+    FROM json_each(?2) d CROSS JOIN games g ON g.account = ?1
       AND g.id >= d.value ->> 'from' AND g.id < d.value ->> 'to'
     WHERE length(g.body ->> 'lang') = 2 AND length(g.body ->> 'mode') BETWEEN 1 AND 20
       AND json_type(g.body, '$.guesses') = 'array'`;
@@ -106,20 +110,37 @@ const number = (at, low) =>
 async function today({ account, body, env, refuse }) {
   const { lang, day } = body;
   if (!isLang(lang) || !isDay(day)) refuse(400, 'bad_daily');
-  const [players, done] = await env.DB.batch([
-    env.DB.prepare('SELECT count(DISTINCT account) AS n FROM plays WHERE day = ?').bind(day),
+  const [everyone, friends] = await Promise.all([
+    shared(env, `today|${lang}|${day}`, windowOf(env, 'today'), async () => {
+      const [players, done] = await env.DB.batch([
+        env.DB.prepare('SELECT count(DISTINCT account) AS n FROM plays WHERE day = ?').bind(day),
+        env.DB.prepare(
+          `SELECT mode, count(*) AS done FROM dailies
+           WHERE lang = ?1 AND day = ?2 GROUP BY mode ORDER BY mode LIMIT ?3`,
+        ).bind(lang, day, STATS.modes),
+      ]);
+      return { n: players.results[0].n, done: done.results.map((d) => [d.mode, d.done]) };
+    }),
+    // (the friends' own, each found by the account and the day)
     env.DB.prepare(
-      `SELECT d.mode, count(*) AS done, count(f.other) AS friends FROM dailies d
-       LEFT JOIN friends f ON f.account = ?1 AND f.other = d.account AND f.state = 'friend'
-       WHERE d.lang = ?2 AND d.day = ?3 GROUP BY d.mode ORDER BY d.mode LIMIT ?4`,
-    ).bind(account, lang, day, STATS.modes),
+      `SELECT d.mode, count(*) AS friends FROM friends f
+       CROSS JOIN dailies d ON d.account = f.other AND d.day = ?3 AND d.lang = ?2
+       WHERE f.account = ?1 AND f.state = 'friend' GROUP BY d.mode ORDER BY d.mode LIMIT ?4`,
+    )
+      .bind(account, lang, day, STATS.modes)
+      .all(),
   ]);
-  const { n } = players.results[0];
-  const enough = n >= STATS.everyone;
+  const enough = everyone.n >= STATS.everyone;
+  const mine = new Map(friends.results.map((d) => [d.mode, d.friends]));
+  // (a friend who finished one since everyone was counted is one of them)
+  const done = new Map(everyone.done);
+  for (const [mode, n] of mine) done.set(mode, Math.max(done.get(mode) ?? 0, n));
   return {
-    ...(enough && { players: n }),
+    ...(enough && { players: everyone.n }),
     dailies: Object.fromEntries(
-      done.results.map((d) => [d.mode, { friends: d.friends, ...(enough && { done: d.done }) }]),
+      [...done]
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([mode, n]) => [mode, { friends: mine.get(mode) ?? 0, ...(enough && { done: n }) }]),
     ),
   };
 }
@@ -130,37 +151,29 @@ async function today({ account, body, env, refuse }) {
 async function boardStats({ account, body, env, refuse }) {
   const { lang, mode, day } = daily(body, refuse);
   if (!['1', '7', '30'].includes(body.days)) refuse(400, 'bad_days');
-  const from = shift(day, 1 - Number(body.days));
-  const { results } = await env.DB.prepare(
-    `SELECT r.account = ?1 AS me, f.other IS NOT NULL AS friend, count(*) AS played,
-       json_group_array(r.score) AS scores, avg(r.skill) AS skill, avg(r.luck) AS luck, avg(r.risk) AS risk
-     FROM results r
-     LEFT JOIN friends f ON f.account = ?1 AND f.other = r.account AND f.state = 'friend'
-     WHERE r.lang = ?2 AND r.mode = ?3 AND r.day BETWEEN ?4 AND ?5 GROUP BY r.account`,
-  )
-    .bind(account, lang, mode, from, day)
-    .all();
-  if (body.days === '1' && !results.some((r) => r.me)) refuse(403, 'not_finished');
-  const rows = results.map((r) => ({ ...r, scores: JSON.parse(r.scores) }));
-  const of = (group, least) => {
-    if (group.length < least) return null;
-    const scores = group.flatMap((r) => r.scores);
-    const solved = scores.filter((s) => s !== null);
-    const spread = new Map();
-    for (const s of scores) spread.set(s, (spread.get(s) ?? 0) + 1);
-    return {
-      players: group.length,
-      played: scores.length,
-      solved: solved.length,
-      mean: mean(solved),
-      // how many ended on each score; null is not solved
-      scores: [...spread].sort(([a], [b]) => (a ?? 1000) - (b ?? 1000)),
-      ...averages(group),
-    };
-  };
+  const { everyone, own } = await boardOf({ account, lang, mode, day, days: Number(body.days) }, env);
+  if (body.days === '1' && !own.some((r) => r.account === account)) refuse(403, 'not_finished');
+  return { everyone, friends: groupOf(own.filter((r) => r.account !== account), STATS.friends) };
+}
+
+/**
+ * What a group's results add up to; null for fewer than `least` players. Each
+ * has `scores`, the scores of their results.
+ */
+export function groupOf(group, least) {
+  if (group.length < least) return null;
+  const scores = group.flatMap((r) => r.scores);
+  const solved = scores.filter((s) => s !== null);
+  const spread = new Map();
+  for (const s of scores) spread.set(s, (spread.get(s) ?? 0) + 1);
   return {
-    everyone: of(rows, STATS.everyone),
-    friends: of(rows.filter((r) => r.friend), STATS.friends),
+    players: group.length,
+    played: scores.length,
+    solved: solved.length,
+    mean: mean(solved),
+    // how many ended on each score; null is not solved
+    scores: [...spread].sort(([a], [b]) => (a ?? 1000) - (b ?? 1000)),
+    ...averages(group),
   };
 }
 
@@ -250,32 +263,43 @@ async function trends({ account, body, env, refuse }) {
     end: i + 1 < from.length ? shift(from[i + 1], -1) : day,
   }));
   const only = [['lang', lang], ['mode', mode]].filter(([, value]) => value !== undefined);
+  const values = [JSON.stringify(periods), ...only.map(([, value]) => value)];
   // (each player's own averages first, as above)
-  const { results } = await env.DB.prepare(
-    `WITH own AS (
-       SELECT w.value ->> 'i' AS i, f.other AS friend, sum(p.games) AS games, sum(p.won) AS won,
+  const numbers = (whose) => `
+    WITH own AS (
+       SELECT w.value ->> 'i' AS i, sum(p.games) AS games, sum(p.won) AS won,
          sum(p.tries) * 1.0 / nullif(sum(p.won), 0) AS tries,
          sum(p.skill) / nullif(sum(p.scored), 0) AS skill,
          sum(p.luck) / nullif(sum(p.scored), 0) AS luck,
          sum(p.risk) / nullif(sum(p.risky), 0) AS risk
-       FROM json_each(?2) w
-       JOIN plays p ON p.day BETWEEN w.value ->> 'start' AND w.value ->> 'end'
+       FROM ${whose} p.day BETWEEN w.value ->> 'start' AND w.value ->> 'end'
          ${only.map(([column], i) => `AND p.${column} = ?${i + 3}`).join(' ')}
-       LEFT JOIN friends f ON f.account = ?1 AND f.other = p.account AND f.state = 'friend'
        GROUP BY i, p.account HAVING sum(p.games) > 0
-     ), sums AS (
-       SELECT *, 0 AS friends FROM own UNION ALL SELECT *, 1 FROM own WHERE friend IS NOT NULL
      )
-     SELECT i, friends, count(*) AS players, avg(games) AS games, avg(won * 1.0 / games) AS won,
+     SELECT i, count(*) AS players, avg(games) AS games, avg(won * 1.0 / games) AS won,
        avg(tries) AS tries, avg(skill) AS skill, avg(luck) AS luck, avg(risk) AS risk
-     FROM sums GROUP BY i, friends`,
-  )
-    .bind(account, JSON.stringify(periods), ...only.map(([, value]) => value))
-    .all();
+     FROM own GROUP BY i`;
+  const [everyone, friends] = await Promise.all([
+    // (?1 is not used by everyone's)
+    shared(env, `trends|${lang ?? ''}|${mode ?? ''}|${from.join()}|${day}`, windowOf(env, 'slow'), async () =>
+      (
+        await env.DB.prepare(numbers('json_each(?2) w JOIN plays p ON ?1 IS NULL AND'))
+          .bind(null, ...values)
+          .all()
+      ).results,
+    ),
+    env.DB.prepare(
+      numbers(`friends f CROSS JOIN json_each(?2) w CROSS JOIN plays p
+        ON f.account = ?1 AND f.state = 'friend' AND p.account = f.other AND`),
+    )
+      .bind(account, ...values)
+      .all(),
+  ]);
   const answer = { everyone: from.map(() => null), friends: from.map(() => null) };
-  for (const { i, friends, ...numbers } of results) {
-    const group = friends ? 'friends' : 'everyone';
-    if (numbers.players >= STATS[group]) answer[group][i] = numbers;
+  for (const [group, rows] of [['everyone', everyone], ['friends', friends.results]]) {
+    for (const { i, ...numbers } of rows) {
+      if (numbers.players >= STATS[group]) answer[group][i] = numbers;
+    }
   }
   return answer;
 }
@@ -355,23 +379,32 @@ async function getStyles({ account, body, env, refuse }) {
     return { styles: theirs.results.map((r) => JSON.parse(r.style)) };
   }
   if (!isMode(mode)) refuse(400, 'bad_style');
-  const { results } = await env.DB.prepare(
-    `WITH rated AS (
-       SELECT *, row_number() OVER (PARTITION BY account ORDER BY games DESC, lang) AS no
-       FROM styles WHERE mode = ?3 AND style IS NOT NULL AND (?2 IS NULL OR lang = ?2)
+  const since = shift(dayOf(Date.now()), -STATS.recent);
+  // (?1 is the mode, ?2 the day, ?3 the language when there is one)
+  const have = (whose) => `
+    WITH rated AS (
+       SELECT y.*, row_number() OVER (PARTITION BY y.account ORDER BY y.games DESC, y.lang) AS no
+       FROM styles y WHERE y.mode = ?1 AND y.style IS NOT NULL ${lang === undefined ? '' : 'AND y.lang = ?3'}
+         ${whose}
      )
-     SELECT y.style, count(*) AS n, count(f.other) AS friends FROM rated y
-     LEFT JOIN friends f ON f.account = ?1 AND f.other = y.account AND f.state = 'friend'
+     SELECT y.style, count(*) AS n FROM rated y
      WHERE y.no = 1 AND EXISTS (
-       SELECT 1 FROM plays p WHERE p.account = y.account AND p.day > ?4)
-     GROUP BY y.style ORDER BY n DESC, y.style`,
-  )
-    .bind(account, lang ?? null, mode, shift(dayOf(Date.now()), -STATS.recent))
-    .all();
-  const count = (k) => results.reduce((a, r) => a + r[k], 0);
-  const of = (k, least) =>
-    count(k) < least ? null : Object.fromEntries(results.filter((r) => r[k] > 0).map((r) => [r.style, r[k]]));
-  return { everyone: of('n', STATS.everyone), friends: of('friends', STATS.friends) };
+       SELECT 1 FROM plays p WHERE p.account = y.account AND p.day > ?2)
+     GROUP BY y.style ORDER BY n DESC, y.style`;
+  const values = [mode, since, ...(lang === undefined ? [] : [lang])];
+  const [everyone, friends] = await Promise.all([
+    shared(env, `styles|${lang ?? ''}|${mode}|${since}`, windowOf(env, 'slow'), async () =>
+      (await env.DB.prepare(have('')).bind(...values).all()).results,
+    ),
+    env.DB.prepare(
+      have(`AND y.account IN (SELECT other FROM friends WHERE account = ?${values.length + 1} AND state = 'friend')`),
+    )
+      .bind(...values, account)
+      .all(),
+  ]);
+  const of = (rows, least) =>
+    rows.reduce((a, r) => a + r.n, 0) < least ? null : Object.fromEntries(rows.map((r) => [r.style, r.n]));
+  return { everyone: of(everyone, STATS.everyone), friends: of(friends.results, STATS.friends) };
 }
 
 // ---- achievements
@@ -400,21 +433,42 @@ async function getMedals({ account, body, env, refuse }) {
   const { lang } = body;
   if (lang !== undefined && !isLang(lang)) refuse(400, 'bad_medals');
   const since = shift(dayOf(Date.now()), -STATS.recent);
-  const recent = 'SELECT DISTINCT account FROM plays WHERE day > ?2 AND (?1 IS NULL OR lang = ?1)';
-  const [players, have] = await env.DB.batch([
-    env.DB.prepare(`SELECT count(*) AS n FROM (${recent})`).bind(lang ?? null, since),
+  // (?1 is the day, ?2 the language when there is one)
+  const inLang = (column) => (lang === undefined ? '' : `AND ${column} = ?2`);
+  const values = [since, ...(lang === undefined ? [] : [lang])];
+  const recent = `SELECT DISTINCT account FROM plays WHERE day > ?1 ${inLang('lang')}`;
+  const [everyone, friends] = await Promise.all([
+    shared(env, `medals|${lang ?? ''}|${since}`, windowOf(env, 'slow'), async () => {
+      const [players, have] = await env.DB.batch([
+        env.DB.prepare(`SELECT count(*) AS n FROM (${recent})`).bind(...values),
+        env.DB.prepare(
+          `SELECT j.value AS id, count(DISTINCT m.account) AS n FROM medals m JOIN json_each(m.ids) j
+           WHERE m.account IN (${recent}) ${inLang('m.lang')} GROUP BY j.value`,
+        ).bind(...values),
+      ]);
+      return { n: players.results[0].n, have: have.results.map((r) => [r.id, r.n]) };
+    }),
     env.DB.prepare(
-      `SELECT j.value AS id, count(DISTINCT m.account) AS n, count(DISTINCT f.other) AS friends
-       FROM medals m JOIN json_each(m.ids) j
-       LEFT JOIN friends f ON f.account = ?3 AND f.other = m.account AND f.state = 'friend'
-       WHERE (?1 IS NULL OR m.lang = ?1) AND m.account IN (${recent}) GROUP BY j.value`,
-    ).bind(lang ?? null, since, account),
+      `SELECT j.value AS id, count(DISTINCT m.account) AS n
+       FROM friends f CROSS JOIN medals m ON m.account = f.other ${inLang('m.lang')}
+       JOIN json_each(m.ids) j
+       WHERE f.account = ?${values.length + 1} AND f.state = 'friend' AND EXISTS (
+         SELECT 1 FROM plays p WHERE p.account = m.account AND p.day > ?1 ${inLang('p.lang')})
+       GROUP BY j.value`,
+    )
+      .bind(...values, account)
+      .all(),
   ]);
-  const { n } = players.results[0];
-  const enough = n >= STATS.everyone;
+  const enough = everyone.n >= STATS.everyone;
+  const mine = new Map(friends.results.map((r) => [r.id, r.n]));
+  // (a friend who got one since everyone was counted is one of them)
+  const have = new Map(everyone.have);
+  for (const [id, n] of mine) have.set(id, Math.max(have.get(id) ?? 0, n));
   return {
-    ...(enough && { players: n }),
-    have: Object.fromEntries(have.results.map((r) => [r.id, enough ? [r.friends, r.n] : [r.friends]])),
+    ...(enough && { players: everyone.n }),
+    have: Object.fromEntries(
+      [...have].map(([id, n]) => [id, enough ? [mine.get(id) ?? 0, n] : [mine.get(id) ?? 0]]),
+    ),
   };
 }
 

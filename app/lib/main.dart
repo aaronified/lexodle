@@ -386,7 +386,8 @@ class AppResume with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
     appState.refresh();
-    unawaited(appSync.sync());
+    // (both ask the server only for what was not asked a moment ago)
+    unawaited(appSync.resumed());
     unawaited(players.catchUp());
     if (!TrustedClock.isFresh()) {
       TrustedClock.sync().then((_) => appState.refresh());

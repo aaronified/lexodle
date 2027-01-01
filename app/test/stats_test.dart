@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexodle/daily.dart';
 import 'package:lexodle/history.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/players.dart';
 import 'package:lexodle/playstyle.dart';
+import 'package:lexodle/server_cache.dart';
 import 'package:lexodle/stats.dart';
 import 'package:lexodle/store.dart';
 import 'package:lexodle/sync.dart';
@@ -41,7 +44,15 @@ void main() {
     return s;
   }
 
+  // (what was asked a moment ago is not asked again: the tests move the time)
+  var ahead = Duration.zero;
+  void later(int minutes) => ahead += Duration(minutes: minutes);
+
   setUp(() async {
+    ahead = Duration.zero;
+    ServerCache.now = () => DateTime.now().add(ahead);
+    Fresh.read(null);
+    addTearDown(() => ServerCache.now = DateTime.now);
     said.clear();
     SharedPreferences.setMockInitialValues({});
     server = FakeServer();
@@ -66,7 +77,7 @@ void main() {
     await settle();
   }
 
-  void play() => state.recordHistory(
+  void play({String daily = ''}) => state.recordHistory(
     lang: 'en',
     mode: classic,
     length: 5,
@@ -74,7 +85,7 @@ void main() {
     pool: 3000,
     answers: const ['slate'],
     won: true,
-    daily: '',
+    daily: daily,
     guesses: const [
       GuessRow(
         game: 0,
@@ -271,15 +282,15 @@ void main() {
   });
 
   test('no answer leaves the last one, and is asked again', () async {
-    SocialStats.retryAfter = Duration.zero;
-    addTearDown(() => SocialStats.retryAfter = const Duration(seconds: 15));
     answer('GET /v1/today', (_) => throw (500, 'internal'));
     await signIn();
     await stats.loadDay('en');
     expect(stats.day('en'), isNull);
     server.offline = true;
+    later(1);
     await stats.loadDay('en');
     server.offline = false;
+    later(1);
     answer('GET /v1/today', (_) => {'players': 5, 'dailies': {}});
     await stats.loadDay('en');
     expect(stats.day('en')!.players, 5);
@@ -293,14 +304,109 @@ void main() {
     expect(said['GET /v1/today'], hasLength(1));
   });
 
-  test('the today tab is asked again after a game was sent', () async {
+  test('the today tab is not asked again after a free game', () async {
     answer('GET /v1/today', (_) => {'players': 5, 'dailies': {}});
     await signIn();
     await stats.loadDay('en');
     play();
     await settle();
     await stats.loadDay('en');
+    expect(said['GET /v1/today'], hasLength(1));
+    // (nor at every drawing, nor by another page that shows it)
+    await Future.wait([stats.loadDay('en'), stats.loadDay('en')]);
+    expect(said['GET /v1/today'], hasLength(1));
+    later(16);
+    await Future.wait([stats.loadDay('en'), stats.loadDay('en')]);
     expect(said['GET /v1/today'], hasLength(2));
+  });
+
+  test('the today tab is asked again once after a daily was sent', () async {
+    answer('GET /v1/today', (_) => {'players': 5, 'dailies': {}});
+    answer('PUT /v1/player', (b) => {'id': 'me000000', ...b});
+    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': false});
+    answer(
+      'POST /v1/results',
+      (_) => {'place': 1, 'of': 1, 'everyone': [], 'friends': []},
+    );
+    await signIn();
+    await stats.loadDay('en');
+    play(daily: dailyDate());
+    await settle();
+    expect(said['POST /v1/results'], hasLength(1));
+    await stats.loadDay('en');
+    await stats.loadDay('en');
+    expect(said['GET /v1/today'], hasLength(2));
+  });
+
+  test('and once more when its games have arrived', () async {
+    answer('GET /v1/today', (_) => {'players': 5, 'dailies': {}});
+    answer('PUT /v1/player', (b) => {'id': 'me000000', ...b});
+    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': false});
+    answer(
+      'POST /v1/results',
+      (_) => {'place': 1, 'of': 1, 'everyone': [], 'friends': []},
+    );
+    await signIn();
+    await stats.loadDay('en');
+    // (the games go a moment after the result)
+    final held = Completer<void>();
+    addTearDown(() {
+      if (!held.isCompleted) held.complete();
+    });
+    server.waits['POST /v1/games'] = held.future;
+    play(daily: dailyDate());
+    for (var i = 0; i < 50 && said['POST /v1/results'] == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+    }
+    for (var i = 0; i < 20; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+    }
+    expect(server.waits, isEmpty);
+    // (looked at in between: the server does not count your daily yet)
+    await stats.loadDay('en');
+    expect(said['GET /v1/today'], hasLength(2));
+    held.complete();
+    await settle();
+    await stats.loadDay('en');
+    await stats.loadDay('en');
+    expect(said['GET /v1/today'], hasLength(3));
+  });
+
+  test('what was answered is not asked again after a restart', () async {
+    answer('GET /v1/today', (_) => {'players': 5, 'dailies': {}});
+    answer('GET /v1/medals', (_) => {'players': 9, 'have': {}});
+    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': false});
+    await players.start();
+    await signIn();
+    await stats.loadDay('en');
+    await stats.loadMedals('en');
+    await settle();
+    final before = server.asked.length;
+
+    final sync2 = Sync(state, wait: Duration.zero);
+    final players2 = Players(sync2, state);
+    final stats2 = SocialStats(sync2, state, players2);
+    addTearDown(() {
+      stats2.dispose();
+      players2.dispose();
+      sync2.dispose();
+    });
+    await players2.start();
+    await stats2.start();
+    await sync2.start();
+    await settle();
+    // (known at once, with nothing asked)
+    expect(stats2.day('en')!.players, 5);
+    expect(stats2.medals('en')!.players, 9);
+    await stats2.loadDay('en');
+    await stats2.loadMedals('en');
+    // (nothing at all: the games of other devices were fetched a moment ago)
+    expect(server.asked.skip(before), isEmpty);
+    later(16);
+    await stats2.loadDay('en');
+    await stats2.loadMedals('en');
+    expect(said['GET /v1/today'], hasLength(2));
+    expect(said['GET /v1/medals'], hasLength(1));
   });
 
   test('nothing of one account is shown to another', () async {
@@ -345,9 +451,17 @@ void main() {
     await settle();
     expect(said['PUT /v1/styles'], hasLength(1));
 
+    // another game changes its numbers a little, not the playstyle: that is
+    // not sent after each game, but once in a while
     play();
     await settle();
-    expect(said['PUT /v1/styles']!.last['games'], 2);
+    expect(said['PUT /v1/styles'], hasLength(1));
+    later(6 * 60 + 1);
+    play();
+    await settle();
+    // (once by each of the two that were started here)
+    expect(said['PUT /v1/styles'], hasLength(3));
+    expect(said['PUT /v1/styles']!.last['games'], 3);
     expect(said['PUT /v1/medals'], hasLength(1));
   });
 
