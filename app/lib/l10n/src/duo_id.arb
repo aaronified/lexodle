@@ -5,10 +5,10 @@
   "duoRule": "setiap tebakan masuk ke kedua papan. kamu mendapat satu tebakan lebih banyak daripada klasik. papan yang terpecahkan terkunci.",
   "duoShort": "dua sekaligus · +{n, plural, one{{n} tebakan} other{{n} tebakan}}",
   "duoExtra": "+1 tebakan, ",
-  "duoHelpKeys": "tiap tombol terbagi dua: paruh kiri papan 1, paruh kanan papan 2.",
+  "duoHelpKeys": "tombol yang dicoba terbagi: kiri papan 1, kanan papan 2.",
   "duoCropSplit": "satu tombol, dua papan",
   "duoLessonStart": "dua papan. satu tebakan masuk ke keduanya.",
-  "duoLessonKeys": "tiap tombol terbagi: paruh kiri papan 1, paruh kanan papan 2.",
+  "duoLessonKeys": "tombol yang sudah dicoba terbagi: paruh kiri papan 1, kanan papan 2.",
   "duoLessonLater": "pecahkan satu papan dan ia terkunci.",
   "duoLessonLocked": "papan itu terkunci. tebakanmu sekarang masuk ke papan yang lain.",
   "duoLessonDone": "keduanya terpecahkan. itulah duo."

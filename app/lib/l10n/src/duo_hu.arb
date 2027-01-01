@@ -5,10 +5,10 @@
   "duoRule": "minden tipp mindkét táblára megy. eggyel több tipped van, mint a klasszikusban. a megfejtett tábla lezárul.",
   "duoShort": "kettő egyszerre · +{n, plural, one{{n} tipp} other{{n} tipp}}",
   "duoExtra": "+1 tipp, ",
-  "duoHelpKeys": "minden billentyű kétfelé oszlik: a bal fele az 1. tábla, a jobb fele a 2. tábla.",
+  "duoHelpKeys": "a kipróbált billentyű kettéoszlik: bal 1. tábla, jobb 2.",
   "duoCropSplit": "egy billentyű, két tábla",
   "duoLessonStart": "két tábla. egy tipp mindkettőre megy.",
-  "duoLessonKeys": "minden billentyű kétfelé oszlik: a bal fele az 1. tábla, a jobb fele a 2. tábla.",
+  "duoLessonKeys": "a kipróbált billentyű kettéoszlik: bal fele az 1., jobb a 2. tábla.",
   "duoLessonLater": "ha megfejtesz egy táblát, lezárul.",
   "duoLessonLocked": "az a tábla lezárult. a tippjeid most a másikra mennek.",
   "duoLessonDone": "mindkettő megfejtve. ez a duó."

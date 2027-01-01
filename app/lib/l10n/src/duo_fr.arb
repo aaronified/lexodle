@@ -5,10 +5,10 @@
   "duoRule": "chaque essai vaut pour les deux grilles. tu as un essai de plus qu’en classique. une grille résolue se verrouille.",
   "duoShort": "deux à la fois · +{n, plural, one{{n} essai} other{{n} essais}}",
   "duoExtra": "+1 essai, ",
-  "duoHelpKeys": "chaque touche est coupée en deux : la moitié gauche est la grille 1, la droite la grille 2.",
+  "duoHelpKeys": "une touche essayée se coupe : gauche grille 1, droite 2.",
   "duoCropSplit": "une touche, deux grilles",
   "duoLessonStart": "deux grilles. un essai va sur les deux.",
-  "duoLessonKeys": "chaque touche est divisée : la moitié gauche est la grille 1, la droite la grille 2.",
+  "duoLessonKeys": "une touche essayée se divise : à gauche la grille 1, à droite la 2.",
   "duoLessonLater": "résous une grille et elle se verrouille.",
   "duoLessonLocked": "cette grille est verrouillée. tes essais vont maintenant sur l’autre.",
   "duoLessonDone": "les deux sont résolues. c’est ça, le duo."

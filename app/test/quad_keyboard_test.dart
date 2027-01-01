@@ -148,7 +148,7 @@ void main() {
             as BoxDecoration;
 
     for (final b in Brightness.values) {
-      testWidgets('a half for each board on every letter (${b.name})', (
+      testWidgets('a half for each board on a tried letter (${b.name})', (
         t,
       ) async {
         final theme = buildTheme(b);
@@ -159,10 +159,14 @@ void main() {
         expect(half(t, 'й', 1).color, fill(Mark.absent));
         expect(half(t, 'щ', 0).color, fill(Mark.present));
         // a board that has said nothing leaves its half outlined
-        for (final (l, i) in [('к', 0), ('ц', 0), ('ц', 1)]) {
-          expect(half(t, l, i).color, isNull);
-          expect(half(t, l, i).border, isNotNull);
-        }
+        expect(half(t, 'к', 0).color, isNull);
+        expect(half(t, 'к', 0).border, isNotNull);
+        // a tried letter is split, one not tried yet is the ordinary key
+        expect(find.byKey(const ValueKey('half-й-0')), findsOneWidget);
+        expect(find.byKey(const ValueKey('half-ц-0')), findsNothing);
+        expect(find.byKey(const ValueKey('out-ц')), findsNothing);
+        expect(find.text('ц'), findsOneWidget);
+        expect(find.bySemanticsLabel('ц'), findsOneWidget);
         // the halves are as wide as each other, with a gap
         final left = t.getRect(find.byKey(const ValueKey('half-й-0')));
         final right = t.getRect(find.byKey(const ValueKey('half-й-1')));

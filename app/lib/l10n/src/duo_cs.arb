@@ -5,10 +5,10 @@
   "duoRule": "každý pokus jde do obou mřížek. máš o pokus víc než v klasické hře. vyřešená mřížka se zamkne.",
   "duoShort": "dvě najednou · +{n, plural, one{{n} pokus} few{{n} pokusy} other{{n} pokusů}}",
   "duoExtra": "+1 pokus, ",
-  "duoHelpKeys": "každá klávesa je rozdělená na dvě: levá půlka je mřížka 1, pravá půlka mřížka 2.",
+  "duoHelpKeys": "zkoušená klávesa se rozdělí: vlevo mřížka 1, vpravo 2.",
   "duoCropSplit": "jedna klávesa, dvě mřížky",
   "duoLessonStart": "dvě mřížky. jeden pokus jde do obou.",
-  "duoLessonKeys": "každá klávesa je rozdělená: levá půlka je mřížka 1, pravá půlka mřížka 2.",
+  "duoLessonKeys": "zkoušená klávesa se rozdělí: levá půlka mřížka 1, pravá mřížka 2.",
   "duoLessonLater": "vyřešená mřížka se zamkne.",
   "duoLessonLocked": "ta mřížka je zamčená. tvé pokusy teď jdou do té druhé.",
   "duoLessonDone": "obě vyřešené. to je duo."

@@ -5,10 +5,10 @@
   "duoRule": "elke poging geldt voor beide borden. je krijgt een poging meer dan bij klassiek. een opgelost bord gaat op slot.",
   "duoShort": "twee tegelijk · +{n, plural, one{{n} poging} other{{n} pogingen}}",
   "duoExtra": "+1 poging, ",
-  "duoHelpKeys": "elke toets is in tweeën gedeeld: de linkerhelft is bord 1, de rechterhelft bord 2.",
+  "duoHelpKeys": "een geprobeerde toets splitst: links bord 1, rechts bord 2.",
   "duoCropSplit": "één toets, twee borden",
   "duoLessonStart": "twee borden. één poging gaat naar allebei.",
-  "duoLessonKeys": "elke toets is gedeeld: de linkerhelft is bord 1, de rechterhelft bord 2.",
+  "duoLessonKeys": "een geprobeerde toets splitst: linkerhelft bord 1, rechts bord 2.",
   "duoLessonLater": "los een bord op en het gaat op slot.",
   "duoLessonLocked": "dat bord zit op slot. je pogingen gaan nu naar het andere.",
   "duoLessonDone": "allebei opgelost. dat is duo."

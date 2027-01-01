@@ -155,10 +155,10 @@ class LetterKeyboard extends StatelessWidget {
   /// with no edge or gap between them.
   final Map<String, List<Mark?>> quadMarks;
 
-  /// Duo's own keys, while both its boards are in play: every letter key is two
-  /// halves with a gap between them, the left one board 1's and the right one
-  /// board 2's (of [quadMarks]), a letter not tried yet too. A letter that is
-  /// out on both boards is one grey key.
+  /// Duo's own keys, while both its boards are in play: a letter key a board has
+  /// marked is two halves with a gap between them, the left one board 1's and
+  /// the right one board 2's (of [quadMarks]). A letter not tried yet is the
+  /// ordinary key, and one that is out on both boards is one grey key.
   final bool halves;
 
   /// The keys cut in two for one board that disagrees with itself (liar): grey
@@ -278,8 +278,11 @@ class LetterKeyboard extends StatelessWidget {
 
       final split = ch == null ? null : splits[ch];
       if (split != null) quad = [Mark.absent, split];
-      final halved = halves && ch != null || split != null;
-      if (halved || (quad != null && quad.any((m) => m != null))) {
+      // a duo letter is split once a board has a mark for it; before that it
+      // is the ordinary key
+      final tried = quad != null && quad.any((m) => m != null);
+      final halved = split != null || halves && ch != null && tried;
+      if (halved || tried) {
         return Expanded(
           flex: (flex * 10).round(),
           child: spoken(
@@ -815,8 +818,9 @@ class _QuadKey extends StatelessWidget {
   }
 }
 
-/// One key of duo: a half for each board with a gap between them, coloured by
-/// what that board says of the letter, and outlined while it has said nothing.
+/// One key of duo or liar, cut in two with a gap between the halves. In duo, a
+/// key a board has marked: a half for each board, coloured by what that board
+/// says of the letter, and outlined if it has said nothing.
 /// The letter lies over both with the ring of the quartet's. A letter that is
 /// out on both boards is one grey key, as in the games of one board.
 class _HalvedKey extends StatelessWidget {
