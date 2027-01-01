@@ -118,7 +118,10 @@ The **CI** workflow (every pull request and push to `main`, or by hand) runs `da
 --no-fatal-warnings`, `flutter test` and the paper's `check_tex.py`. CI, the Pages and the Release workflows pin
 Flutter 3.47.9 (`FLUTTER_VERSION` in `ci.yml`, `flutter-version` in `pages.yml` and `release.yml`); keep them equal.
 The Android and precompute workflows use the newest stable. The Android workflow builds a
-debug APK on pull requests and on pushes to `main` that touch `app/`. Pages, the release build and the Android debug build take `DAILY_SALT` from
+debug APK on pull requests and on pushes to `main` that touch `app/`. It and the release build are for
+ARM only (`--target-platform android-arm,android-arm64`), and the Gradle file then leaves out the
+plugins' x86 libraries too; a local `flutter run` on an x86_64 emulator is not affected. Native
+libraries are compressed in the APK (`useLegacyPackaging`), which makes the download smaller. Pages, the release build and the Android debug build take `DAILY_SALT` from
 a repository secret.
 
 ## Protecting main: the release deploy key
