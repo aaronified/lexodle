@@ -16,6 +16,7 @@ it to the version.
   once, and versus games are as before. Coming back to the app no longer fetches everything each time.
   The times can be changed from `server.json` on the site. The server reads only the games of the day
   when a game comes in, and works out what everyone adds up to once in a while (after its next deploy).
+- 16 learn achievements no lesson can earn are retired; earned ones stay
 
 ## 0.20.1
 
