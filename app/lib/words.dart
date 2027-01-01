@@ -469,7 +469,7 @@ class WordBank {
       words,
       weights,
       spellings,
-      {...undrawn.split(RegExp(r'\s+'))},
+      undrawn,
     );
     return pools.on(dailyDate());
   }
@@ -526,6 +526,44 @@ class WordBank {
   }
 }
 
+/// The words of [text], which white space sets apart: the very set that
+/// `{...text.split(RegExp(r'\s+'))}` makes (with the empty word that a text
+/// that is empty, or that starts or ends with white space, leaves it), read in
+/// one pass over the text with no pattern.
+Set<String> wordsBetweenSpaces(String text) {
+  final out = <String>{};
+  final n = text.length;
+  var start = -1;
+  for (var i = 0; i < n; i++) {
+    final c = text.codeUnitAt(i);
+    if ((c > 0x20 && c < 0xa0) || !_isWhiteSpace(c)) {
+      if (start < 0) start = i;
+    } else if (start >= 0) {
+      out.add(text.substring(start, i));
+      start = -1;
+    } else if (i == 0) {
+      out.add('');
+    }
+  }
+  // (the last word, or the empty one after the white space that ends the text)
+  out.add(start < 0 ? '' : text.substring(start));
+  return out;
+}
+
+/// What `\s` of a pattern takes for white space.
+bool _isWhiteSpace(int c) =>
+    (c >= 0x09 && c <= 0x0d) ||
+    c == 0x20 ||
+    c == 0xa0 ||
+    c == 0x1680 ||
+    (c >= 0x2000 && c <= 0x200a) ||
+    c == 0x2028 ||
+    c == 0x2029 ||
+    c == 0x202f ||
+    c == 0x205f ||
+    c == 0x3000 ||
+    c == 0xfeff;
+
 /// The two pools of a language: as its list is, for the days before
 /// [dailyPlainFrom], and with the plain spelling of its borrowed words in their
 /// place (see [plainSpellings]) from that day. The order and the weights are the
@@ -533,7 +571,13 @@ class WordBank {
 /// and is drawn from with them (see [WordBank.dailyOn]). Each is made when it is
 /// first asked for.
 class _Pools {
-  _Pools(this.language, this.words, this.weights, this.spellings, this.undrawn);
+  _Pools(
+    this.language,
+    this.words,
+    this.weights,
+    this.spellings,
+    String undrawn,
+  ) : _undrawnText = undrawn;
   final Language language;
   final Map<int, List<String>> words;
   final Map<int, List<int>> weights;
@@ -544,7 +588,14 @@ class _Pools {
 
   /// The words that are guesses and never the answer from
   /// [dictionaryAnswersFrom] (see [WordBank.canAnswer]).
-  final Set<String> undrawn;
+  /// Split out of its file when first asked for: only [WordBank.canAnswer]
+  /// reads it, and no game needs it to open.
+  late final Set<String> undrawn = () {
+    final words = wordsBetweenSpaces(_undrawnText!);
+    _undrawnText = null;
+    return words;
+  }();
+  String? _undrawnText;
 
   WordBank _bank(Map<int, List<String>> words) => WordBank._(
     language,
