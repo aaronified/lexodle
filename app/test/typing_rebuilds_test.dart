@@ -13,7 +13,8 @@ import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// What one typed letter builds again: the keyboard and the app bar draw
-/// nothing that a letter changes, so none of their widgets may be rebuilt.
+/// nothing that a letter changes, so none of their widgets may be rebuilt,
+/// and of the tiles only those the letter changes are.
 /// Counted with [debugOnRebuildDirtyWidget], which sees every element built in
 /// a frame.
 void main() {
@@ -78,7 +79,8 @@ void main() {
     }
     expect(keyboard, 0, reason: 'a typed letter rebuilt the keyboard');
     expect(bar, 0, reason: 'a typed letter rebuilt the app bar');
-    // (room for the grid to change a little; the keyboard alone is 500)
+    // (room for the page to change a little: the tiles of the board alone
+    // are over 400, the keyboard 500)
     expect(worst.reduce(max), lessThan(most));
 
     // the keys still take their colours once the row is in
@@ -106,7 +108,7 @@ void main() {
       t,
       GameMode.classic,
       (b) => GamePage(bank: b, random: Random(3)),
-      most: 700,
+      most: 200,
     ),
   );
 
@@ -116,7 +118,7 @@ void main() {
       t,
       GameMode.quartet,
       (b) => MultiGamePage(bank: b, random: Random(11)),
-      most: 600,
+      most: 250,
     ),
   );
 }

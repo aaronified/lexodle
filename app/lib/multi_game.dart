@@ -13,6 +13,7 @@ import 'follow_row.dart';
 import 'daily_intro.dart';
 import 'reignite.dart';
 import 'game_header.dart';
+import 'game_tile.dart';
 import 'game_timer.dart';
 import 'l10n/tr.dart';
 import 'screen_awake.dart';
@@ -1730,29 +1731,37 @@ class _MultiGamePageState extends State<MultiGamePage>
         children: [
           for (var k = 0; k < length; k++) ...[
             if (k > 0) SizedBox(width: gap),
-            HopTile(
-              hop: hops ? _end.hop : null,
-              index: k,
-              count: length,
-              child: _tile(
-                c,
-                tile,
-                r < b.marks.length
+            _tileReuse(
+              (i, r, k),
+              (
+                hop: hops ? _end.hop : null,
+                index: k,
+                count: length,
+                key: null,
+                size: tile,
+                ch: r < b.marks.length
                     ? game.guesses[r][k]
                     : (typing ? input.slot(k) : ''),
-                r < b.marks.length ? b.marks[r][k] : null,
+                flip: r < b.marks.length ? b.marks[r][k] : null,
                 active: typing,
                 cursor: typing && k == input.cursor,
                 locked: typing && input.isLocked(k),
+                fixed: false,
+                helper: false,
+                wrong: false,
+                seen: null,
+                missed: false,
                 seed: tileSeed(b.answer, r, k),
-                onTap: typing ? () => _select(k) : null,
                 squished: squished,
                 hint: r == b.solvedAt ? bulbs[k] : null,
                 bad: typing && _typedUnknown,
                 flipDelay: mine ? Flips.delayOf(k, length) : Duration.zero,
                 flipDuration: mine ? Flips.tile : Flips.quick,
+                epoch: _flip.epoch,
                 sounding: mine,
+                tap: typing ? #select : null,
               ),
+              typing ? () => _select(k) : null,
             ),
           ],
         ],
@@ -1873,50 +1882,10 @@ class _MultiGamePageState extends State<MultiGamePage>
     child: row,
   );
 
-  Widget _tile(
-    ColorScheme c,
-    double size,
-    String ch,
-    Mark? m, {
-    required bool active,
-    bool cursor = false,
-    bool locked = false,
-    bool squished = false,
-    HintKind? hint,
-    bool bad = false,
-    bool sounding = false,
-    int? seed,
-    VoidCallback? onTap,
-    Duration flipDelay = Duration.zero,
-    Duration flipDuration = Flips.tile,
-  }) {
-    Widget face(Mark? mark) => MarkTile(
-      ch,
-      seed: seed,
-      mark: mark,
-      size: size,
-      onTap: onTap,
-      cursor: cursor,
-      locked: locked,
-      squished: squished,
-      hint: hint,
-      bad: bad,
-    );
-    // a letter typed pops its tile; a tile turns over when its mark comes (or
-    // changes), after its delay
-    return LetterPop(
-      letter: active ? ch : '',
-      child: FlipReveal(
-        value: m,
-        delay: flipDelay,
-        duration: flipDuration,
-        epoch: _flip.epoch,
-        markOf: (v) => v as Mark?,
-        sounding: sounding,
-        builder: (context, v) => face(v as Mark?),
-      ),
-    );
-  }
+  /// The tiles of the build before, each kept while it is the same (a letter
+  /// typed pops its tile; a tile turns over when its mark comes or changes,
+  /// after its delay).
+  final _tileReuse = GameTileReuse();
 
   /// Whether the player can buy hints here: the game is on and lex is shown.
   bool get _hintable => !_over && widget.versus == null && appState.lexUnlocked;

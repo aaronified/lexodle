@@ -17,6 +17,7 @@ import 'daily_intro.dart';
 import 'reignite.dart';
 import 'equations.dart';
 import 'game_header.dart';
+import 'game_tile.dart';
 import 'game_timer.dart';
 import 'given_rows.dart';
 import 'l10n/tr.dart';
@@ -2019,7 +2020,6 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
   );
 
   Widget _grid() {
-    final c = Theme.of(context).colorScheme;
     final facts = _facts;
     return LayoutBuilder(
       builder: (context, box) {
@@ -2096,19 +2096,18 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                     children: [
                       for (var i = 0; i < length; i++) ...[
                         if (i > 0) const SizedBox(width: gap),
-                        HopTile(
-                          hop: over && won && r == guesses.length - 1
-                              ? _end.hop
-                              : null,
-                          index: i,
-                          count: length,
-                          child: _tile(
-                            c,
-                            tile,
-                            r < guesses.length
+                        _tileReuse(
+                          (r, i),
+                          (
+                            hop: over && won && r == guesses.length - 1
+                                ? _end.hop
+                                : null,
+                            index: i,
+                            count: length,
+                            size: tile,
+                            ch: r < guesses.length
                                 ? guesses[r][i]
                                 : (r == guesses.length ? input.slot(i) : ''),
-                            markAt(r, i),
                             active: r == guesses.length && !over,
                             cursor:
                                 r == guesses.length &&
@@ -2128,6 +2127,7 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                             flipDuration: r == _flip.row
                                 ? Flips.tile
                                 : Flips.quick,
+                            epoch: _flip.epoch,
                             bad: r == guesses.length && !over && _typedUnknown,
                             helper:
                                 r < marks.length &&
@@ -2148,12 +2148,17 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
                             locked: r == guesses.length && input.isLocked(i),
                             fixed: r == guesses.length && input.isFixed(i),
                             squished: _squished(r),
-                            onTap: r == guesses.length && !over
-                                ? () => _select(i)
+                            tap: r == guesses.length && !over
+                                ? #select
                                 : blind && r < guesses.length && !over
-                                ? () => _pencil(r, i)
+                                ? #pencil
                                 : null,
                           ),
+                          r == guesses.length && !over
+                              ? () => _select(i)
+                              : blind && r < guesses.length && !over
+                              ? () => _pencil(r, i)
+                              : null,
                         ),
                       ],
                     ],
@@ -2556,65 +2561,10 @@ class _GamePageState extends State<GamePage> with TickerProviderStateMixin {
     return row;
   }
 
-  /// One tile. With [flip] (what it shows: its mark and whether it is
-  /// submitted) it turns over when that changes, after [flipDelay].
-  Widget _tile(
-    ColorScheme c,
-    double size,
-    String ch,
-    Mark? m, {
-    required bool active,
-    bool cursor = false,
-    bool locked = false,
-    bool fixed = false,
-    bool helper = false,
-    bool wrong = false,
-    Mark? seen,
-    bool missed = false,
-    HintKind? hint,
-    bool bad = false,
-    Key? key,
-    int? seed,
-    VoidCallback? onTap,
-    (Mark?, bool)? flip,
-    bool squished = false,
-    bool sounding = false,
-    Duration flipDelay = Duration.zero,
-    Duration flipDuration = Flips.tile,
-  }) {
-    Widget face(Mark? mark) => MarkTile(
-      ch,
-      key: key,
-      seed: seed,
-      mark: mark,
-      size: size,
-      onTap: onTap,
-      cursor: cursor,
-      locked: locked,
-      fixed: fixed,
-      helper: helper,
-      wrong: wrong,
-      seen: seen,
-      missed: missed,
-      hint: hint,
-      bad: bad,
-      squished: squished,
-    );
-    if (flip == null) return face(m);
-    // a letter typed pops its tile; a guess made turns it over
-    return LetterPop(
-      letter: active ? ch : '',
-      child: FlipReveal(
-        value: flip,
-        delay: flipDelay,
-        duration: flipDuration,
-        epoch: _flip.epoch,
-        markOf: (v) => (v as (Mark?, bool)).$1,
-        sounding: sounding,
-        builder: (context, v) => face((v as (Mark?, bool)).$1),
-      ),
-    );
-  }
+  /// The tiles of the build before, each kept while it is the same (a tile
+  /// shows its mark and whether its guess is made: it turns over when that
+  /// changes, after its delay).
+  final _tileReuse = GameTileReuse();
 
   /// The status line under the boards: 14, dim, centred.
   TextStyle _lineStyle() => TextStyle(
