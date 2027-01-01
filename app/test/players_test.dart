@@ -4,6 +4,7 @@ import 'package:lexodle/history.dart';
 import 'package:lexodle/modes.dart';
 import 'package:lexodle/players.dart';
 import 'package:lexodle/profile.dart';
+import 'package:lexodle/server_cache.dart';
 import 'package:lexodle/share_link.dart' show dailyGameKey;
 import 'package:lexodle/store.dart';
 import 'package:lexodle/sync.dart';
@@ -86,7 +87,15 @@ void main() {
     }
   }
 
+  // (what was asked a moment ago is not asked again: the tests move the time)
+  var ahead = Duration.zero;
+  void later([int minutes = 30]) => ahead += Duration(minutes: minutes);
+
   setUp(() async {
+    ahead = Duration.zero;
+    ServerCache.now = () => DateTime.now().add(ahead);
+    Fresh.read(null);
+    addTearDown(() => ServerCache.now = DateTime.now);
     said.clear();
     SharedPreferences.setMockInitialValues({});
     server = FakeServer();
@@ -369,8 +378,54 @@ void main() {
       // (still there to answer)
       expect(players.friends!.requests, hasLength(2));
       asking = ['ada00000', 'ben00000', 'cleo0000'];
+      later();
       await players.catchUp();
       expect(fresh(), ['cleo0000']);
+    });
+
+    test('are not asked for each time the app comes back', () async {
+      await signIn();
+      server.asked.clear();
+      // (a dialog of the system, another app for a moment)
+      for (var i = 0; i < 5; i++) {
+        await sync.resumed();
+        await players.catchUp();
+      }
+      expect(server.asked, isEmpty);
+      // the versus games sooner than the friends
+      later(6);
+      await players.catchUp();
+      expect(server.asked, ['GET /v1/versus']);
+      later(10);
+      await Future.wait([players.catchUp(), players.catchUp()]);
+      expect(server.asked.where((r) => r == 'GET /v1/friends'), hasLength(1));
+      // and the page that shows them asks at once
+      server.asked.clear();
+      await players.loadFriends();
+      await players.loadVersus();
+      // (with the profile the first time, as that page shares the name)
+      expect(server.asked.where((r) => !r.endsWith('/player')), [
+        'GET /v1/friends',
+        'GET /v1/versus',
+      ]);
+    });
+
+    test('are there at once when the app is opened again', () async {
+      await signIn();
+      await settle();
+      server.asked.clear();
+      final sync2 = Sync(state, wait: Duration.zero);
+      final again = Players(sync2, state);
+      addTearDown(() {
+        again.dispose();
+        sync2.dispose();
+      });
+      await again.start();
+      await sync2.start();
+      await settle();
+      expect(again.friends!.requests, hasLength(2));
+      expect(again.versus, isEmpty);
+      expect(server.asked, isEmpty);
     });
 
     test('stay closed when the app is opened again', () async {
@@ -390,9 +445,11 @@ void main() {
         await signIn();
         players.closeRequests();
         asking = ['ben00000'];
+        later();
         await players.catchUp();
         expect(fresh(), isEmpty);
         asking = ['ada00000', 'ben00000'];
+        later();
         await players.catchUp();
         expect(fresh(), ['ada00000']);
       },
@@ -406,6 +463,164 @@ void main() {
       expect(fresh(), isEmpty);
       await signIn('you');
       expect(fresh(), ['ada00000', 'ben00000']);
+    });
+  });
+
+  group('a leaderboard', () {
+    Map<String, Object?> line(int place, String name) => {
+      'place': place,
+      'player': {'id': '${name}00000', 'name': name, 'icon': 'star'},
+      'score': 3,
+      'solved': 5,
+      'mean': 3.5,
+    };
+    var lines = <Map<String, Object?>>[];
+    int boards() => said['GET /v1/board']?.length ?? 0;
+    Future<(Asked, PlayerBoard?)> classic([BoardSpan span = BoardSpan.today]) =>
+        players.board('en', GameMode.classic, span);
+
+    setUp(() {
+      lines = [line(1, 'ada')];
+      answer('GET /v1/board', (_) => {'of': lines.length, 'rows': lines});
+    });
+
+    test("of today is not asked for before the daily is finished", () async {
+      await signIn();
+      expect(await classic(), (Asked.refused, null));
+      expect(boards(), 0);
+      // (the ones of more days are for everyone)
+      expect((await classic(BoardSpan.week)).$2!.rows, hasLength(1));
+      expect(boards(), 1);
+    });
+
+    test('is asked for once, however often it is opened', () async {
+      await signIn();
+      play();
+      await settle();
+      final (asked, board) = await classic();
+      expect(
+        (asked, board!.of, board.rows.single.player.name),
+        (Asked.done, 1, 'ada'),
+      );
+      // opened again, a tab gone back to, two pages at once
+      await classic();
+      await classic(BoardSpan.week);
+      await classic(BoardSpan.month);
+      await Future.wait([classic(), classic(BoardSpan.week)]);
+      expect(boards(), 3);
+      expect(
+        players.boardKept('en', GameMode.classic, BoardSpan.week),
+        isNotNull,
+      );
+      // (another mode is another question)
+      expect(players.boardKept('en', GameMode.duo, BoardSpan.week), isNull);
+    });
+
+    test('is asked for again when it is old: today sooner', () async {
+      await signIn();
+      play();
+      await settle();
+      await classic();
+      await classic(BoardSpan.week);
+      later(11);
+      lines = [line(1, 'ben'), line(2, 'ada')];
+      expect((await classic()).$2!.rows, hasLength(2));
+      await classic(BoardSpan.week);
+      expect(boards(), 3);
+      later(50);
+      await classic(BoardSpan.week);
+      expect(boards(), 4);
+    });
+
+    test('is asked for once after a daily, and a change of the name', () async {
+      await signIn();
+      await classic(BoardSpan.week);
+      await classic(BoardSpan.month);
+      expect(boards(), 2);
+      play();
+      await settle();
+      // (you are on them now)
+      await classic(BoardSpan.week);
+      await classic(BoardSpan.week);
+      await classic();
+      await classic();
+      expect(boards(), 4);
+      // (the standing came with sending the daily)
+      await players.loadStanding('en', GameMode.classic, dailyDate());
+      expect(said['GET /v1/results'], isNull);
+      expect(await players.setNamed(true), Asked.done);
+      await classic();
+      await classic();
+      expect(boards(), 5);
+    });
+
+    test('is not asked for again after a restart', () async {
+      await signIn();
+      play();
+      await settle();
+      await classic();
+      await classic(BoardSpan.week);
+      await settle();
+      server.asked.clear();
+      final sync2 = Sync(state, wait: Duration.zero);
+      final again = Players(sync2, state);
+      addTearDown(() {
+        again.dispose();
+        sync2.dispose();
+      });
+      await again.start();
+      await sync2.start();
+      await settle();
+      expect(
+        again.boardKept('en', GameMode.classic, BoardSpan.today),
+        isNotNull,
+      );
+      final (asked, board) = await again.board(
+        'en',
+        GameMode.classic,
+        BoardSpan.week,
+      );
+      expect((asked, board!.rows.single.player.name), (Asked.done, 'ada'));
+      expect(server.asked, isEmpty);
+    });
+
+    test(
+      'with no answer keeps the last one, and waits before it asks',
+      () async {
+        await signIn();
+        await classic(BoardSpan.week);
+        later(61);
+        server.offline = true;
+        expect((await classic(BoardSpan.week)).$1, Asked.done);
+        server.offline = false;
+        // (not at every look)
+        await classic(BoardSpan.week);
+        expect(boards(), 1);
+        later(1);
+        await classic(BoardSpan.week);
+        expect(boards(), 2);
+      },
+    );
+
+    test('that the server refuses is not asked for at every look', () async {
+      answer('GET /v1/board', (_) => throw (403, 'not_finished'));
+      await signIn();
+      play();
+      await settle();
+      expect(await classic(), (Asked.refused, null));
+      expect(await classic(), (Asked.refused, null));
+      expect(boards(), 1);
+    });
+
+    test('of one account is not shown to another', () async {
+      await signIn();
+      await classic(BoardSpan.week);
+      await sync.signOut();
+      await settle();
+      expect(players.boardKept('en', GameMode.classic, BoardSpan.week), isNull);
+      await signIn('you');
+      await classic(BoardSpan.week);
+      expect(boards(), 2);
     });
   });
 

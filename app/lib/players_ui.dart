@@ -205,15 +205,23 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     final now = (lang, _mode, _span);
     if (now == _shown) return;
     _shown = now;
-    _board = null;
-    _asked = null;
+    // (what was answered last shows at once; it is asked for again only when
+    // it is old: see [Players.board])
+    _board = players.boardKept(lang, _mode, _span);
+    _asked = _board == null ? null : Asked.done;
     unawaited(_load(now));
   }
 
   Future<void> _load((String, GameMode, BoardSpan) what) async {
     if (players.id.isEmpty) await players.loadMe();
     final (lang, mode, span) = what;
-    unawaited(socialStats.loadGroup(lang, mode, dailyDate(), days: span.days));
+    // (today's is given only to who finished it: not asked for before)
+    if (span != BoardSpan.today ||
+        players.finishedHere(lang, mode, dailyDate())) {
+      unawaited(
+        socialStats.loadGroup(lang, mode, dailyDate(), days: span.days),
+      );
+    }
     final (asked, board) = await players.board(lang, mode, span);
     if (!mounted || what != _shown) return;
     setState(() {
@@ -1179,7 +1187,20 @@ class _VersusPageState extends State<VersusPage> {
     super.initState();
     unawaited(_load());
     // (a live one waits for nobody long: see it come while this is open)
-    _again = Timer.periodic(const Duration(seconds: 20), (_) => _load());
+    _again = Timer.periodic(const Duration(seconds: 20), (_) => _poll());
+  }
+
+  var _polls = 0;
+
+  /// Looks again while this page is the one on show and the app is in front:
+  /// every 20 seconds for 3 minutes, then every minute.
+  void _poll() {
+    _polls++;
+    if (_polls > 9 && _polls % 3 != 0) return;
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) return;
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    unawaited(_load());
   }
 
   @override

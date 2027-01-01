@@ -7,6 +7,16 @@ it to the version.
 
 ## Unreleased
 
+- leaderboards, friends and the today tab ask the server far less often
+  What the server answered is kept on the device and not asked for again while it is new: today's
+  leaderboard for 10 minutes, those of 7 and 30 days for an hour, the today tab's counts and the friends
+  for 15 minutes, achievements, playstyles and trends of everyone for 6 hours. Opening a page again, going
+  back to a tab or starting the app again asks nothing meanwhile. Today's leaderboard is not asked for
+  before the daily is finished. Your own result, a change of your name and a new friend still show at
+  once, and versus games are as before. Coming back to the app no longer fetches everything each time.
+  The times can be changed from `server.json` on the site. The server reads only the games of the day
+  when a game comes in, and works out what everyone adds up to once in a while (after its next deploy).
+
 ## 0.20.1
 
 - typing, opening a game and starting the app are a little quicker

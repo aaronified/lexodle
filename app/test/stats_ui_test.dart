@@ -18,6 +18,7 @@ import 'package:lexodle/today_page.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/daily_done.dart';
 import 'support/fake_sync_server.dart';
 import 'support/fonts.dart';
 
@@ -356,6 +357,7 @@ void main() {
     tester,
   ) async {
     answer('POST /v1/friends', (_) => const {});
+    finishDaily(appState);
     await show(tester, Routes.leaderboard);
     // look: board
     expect(said['GET /v1/stats']!.single, {
@@ -430,6 +432,7 @@ void main() {
     tester,
   ) async {
     answer('GET /v1/stats', (_) => {'everyone': null, 'friends': null});
+    finishDaily(appState);
     await show(tester, Routes.leaderboard);
     expect(find.text('17 played today'), findsOneWidget);
     expect(key('board-stats'), findsNothing);
@@ -597,6 +600,7 @@ void main() {
         await show(tester, const TodayPage(), size: small, text: 1.3);
         expect(tester.takeException(), isNull);
       }
+      finishDaily(appState);
       await show(tester, Routes.leaderboard, size: small, text: 1.3);
       // look: small-board-$code
       expect(key('board-name'), findsOneWidget);

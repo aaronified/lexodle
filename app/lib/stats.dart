@@ -9,7 +9,7 @@ import 'daily.dart';
 import 'modes.dart';
 import 'players.dart';
 import 'playstyle.dart';
-import 'share_link.dart' show dailyGameKey;
+import 'server_cache.dart';
 import 'store.dart';
 import 'sync.dart';
 
@@ -178,25 +178,19 @@ class SocialStats extends ChangeNotifier {
 
   static const _key = 'stats';
 
-  /// How long an answer is taken as it is, when a page asks for it again.
-  static const _fresh = Duration(minutes: 2);
-
-  /// How long nothing is asked again after there was no answer: a page may ask
-  /// each time it is drawn.
-  static Duration retryAfter = const Duration(seconds: 15);
-
   SharedPreferences? _prefs;
-  final _known = <String, Object>{};
 
-  /// When each may be asked for again.
-  final _next = <String, DateTime>{};
-  final _asking = <String, Future<void>>{};
+  /// The answers are kept in the cache of [players], as the server gave them;
+  /// here is what each was read as, with the answer it was read from.
+  final _known = <String, (Map, Object?)>{};
 
   /// The account that all of this is of, and that [_sent] was sent for.
   String? _account, _sentFor;
 
-  /// The playstyles and achievements sent last, to send only what changed.
+  /// The playstyles and achievements sent last, to send only what changed, and
+  /// when each playstyle was.
   final _sent = <String, String>{};
+  final _sentAt = <String, int>{};
   DateTime? _looked;
 
   Future<void> start() async {
@@ -206,6 +200,7 @@ class SocialStats extends ChangeNotifier {
         final j = jsonDecode(raw) as Map<String, dynamic>;
         _sentFor = j['account'] as String?;
         _sent.addAll((j['sent'] as Map).cast<String, String>());
+        _sentAt.addAll((j['at'] as Map? ?? const {}).cast<String, int>());
       }
     } catch (e) {
       appLog.w('stats', 'what was kept could not be read: ${e.runtimeType}');
@@ -218,8 +213,6 @@ class SocialStats extends ChangeNotifier {
     if (account != _account) {
       _account = account;
       _known.clear();
-      _next.clear();
-      _asking.clear();
       _looked = null;
       notifyListeners();
     }
@@ -227,47 +220,47 @@ class SocialStats extends ChangeNotifier {
         sync.status == SyncStatus.synced &&
         sync.last != _looked) {
       _looked = sync.last;
-      // (what was just sent may be a daily: the player is one who finished it)
-      _next.removeWhere((k, _) => k.startsWith('day|'));
+      // (a daily just sent makes the today tab's count due: see players.dart)
       notifyListeners();
       unawaited(share());
     }
   }
 
-  /// Asks for [key] unless its answer is fresh, and keeps what [read] makes of
-  /// it. Never throws: with no answer the last one stays.
+  /// What [key] was answered last, read with [read]; null when it is not known
+  /// or cannot be read.
+  T? _read<T>(String key, T Function(Map j) read) {
+    if (_account == null) return null;
+    final answer = players.cache.read(key);
+    if (answer == null) return null;
+    if (_known[key] case (final from, final T? got)
+        when identical(from, answer)) {
+      return got;
+    }
+    T? got;
+    try {
+      got = read(answer);
+    } catch (e) {
+      appLog.w('stats', 'an answer could not be read: ${e.runtimeType}');
+    }
+    _known[key] = (answer, got);
+    return got;
+  }
+
+  /// Asks for [key] unless its answer is younger than [window]. Never throws:
+  /// with no answer the last one stays.
   Future<void> _load(
     String key,
     String path,
     Map<String, String> query,
-    Object Function(Map j) read, {
+    Duration window, {
     Future<void> Function()? first,
-  }) {
-    final account = _account;
-    if (account == null) return Future.value();
-    if (_next[key] case final at? when DateTime.now().isBefore(at)) {
-      return Future.value();
-    }
-    return _asking[key] ??= () async {
-      var again = retryAfter;
-      try {
-        await first?.call();
-        final got = read(await sync.ask('GET', path, query: query));
-        if (account != _account) return;
-        _known[key] = got;
-        again = _fresh;
-      } on ServerRefused catch (e) {
-        appLog.w('stats', '$path refused: ${e.status} ${e.code}');
-      } catch (e) {
-        appLog.w('stats', '$path failed: ${e.runtimeType}');
-      } finally {
-        if (account == _account) {
-          _next[key] = DateTime.now().add(again);
-          unawaited(_asking.remove(key));
-          if (again == _fresh) notifyListeners();
-        }
-      }
-    }();
+  }) async {
+    if (_account == null) return;
+    final (served, _) = await players.cache.load(key, window, () async {
+      await first?.call();
+      return sync.ask('GET', path, query: query);
+    });
+    if (served == Served.got) notifyListeners();
   }
 
   /// Whether there are friends to count: with none only everyone shows.
@@ -277,12 +270,8 @@ class SocialStats extends ChangeNotifier {
 
   static String _dayKey(String lang) => 'day|$lang|${dailyDate()}';
 
-  DayDone? day(String lang) => _known[_dayKey(lang)] as DayDone?;
-
-  Future<void> loadDay(String lang) => _load(
+  DayDone? day(String lang) => _read(
     _dayKey(lang),
-    'today',
-    {'lang': lang, 'day': dailyDate()},
     (j) => DayDone(
       players: j['players'] as int?,
       dailies: {
@@ -293,10 +282,15 @@ class SocialStats extends ChangeNotifier {
     ),
   );
 
+  Future<void> loadDay(String lang) => _load(_dayKey(lang), 'today', {
+    'lang': lang,
+    'day': dailyDate(),
+  }, Fresh.today);
+
   // ---- a daily, or a leaderboard
 
   static String _groupKey(String lang, GameMode mode, String date, int days) =>
-      'group|${dailyGameKey(lang, mode, date)}|$days';
+      'group|$lang|${mode.name}|$date|$days';
 
   /// The results of a daily, or of the last [days] up to it.
   Groups<GroupNumbers>? group(
@@ -304,7 +298,10 @@ class SocialStats extends ChangeNotifier {
     GameMode mode,
     String date, {
     int days = 1,
-  }) => _known[_groupKey(lang, mode, date, days)] as Groups<GroupNumbers>?;
+  }) => _read(
+    _groupKey(lang, mode, date, days),
+    (j) => Groups.read(j, GroupNumbers.read),
+  );
 
   Future<void> loadGroup(
     String lang,
@@ -315,7 +312,8 @@ class SocialStats extends ChangeNotifier {
     _groupKey(lang, mode, date, days),
     'stats',
     {'lang': lang, 'mode': mode.name, 'day': date, 'days': '$days'},
-    (j) => Groups.read(j, GroupNumbers.read),
+    // (as long as the leaderboard it goes with)
+    days == 1 ? Fresh.board : Fresh.boardDays,
     // (yours is one of them)
     first: players.sendResults,
   );
@@ -330,34 +328,32 @@ class SocialStats extends ChangeNotifier {
     List<String> from, {
     String? lang,
     GameMode? mode,
-  }) => _known[_trendKey(from, lang, mode)] as Groups<List<TrendNumbers?>>?;
+  }) => _read(
+    _trendKey(from, lang, mode),
+    (j) => Groups.read(j, (g) {
+      final all = [
+        for (final p in g as List)
+          p is! Map
+              ? null
+              : TrendNumbers(
+                  players: p['players'] as int,
+                  games: _double(p['games']) ?? 0,
+                  skill: _double(p['skill']),
+                  luck: _double(p['luck']),
+                  risk: _double(p['risk']),
+                ),
+      ];
+      return all.every((p) => p == null) ? null : all;
+    }),
+  );
 
   Future<void> loadTrend(List<String> from, {String? lang, GameMode? mode}) =>
-      _load(
-        _trendKey(from, lang, mode),
-        'trends',
-        {
-          'from': from.join(','),
-          'day': dailyDate(),
-          'lang': ?lang,
-          'mode': ?mode?.name,
-        },
-        (j) => Groups.read(j, (g) {
-          final all = [
-            for (final p in g as List)
-              p is! Map
-                  ? null
-                  : TrendNumbers(
-                      players: p['players'] as int,
-                      games: _double(p['games']) ?? 0,
-                      skill: _double(p['skill']),
-                      luck: _double(p['luck']),
-                      risk: _double(p['risk']),
-                    ),
-          ];
-          return all.every((p) => p == null) ? null : all;
-        }),
-      );
+      _load(_trendKey(from, lang, mode), 'trends', {
+        'from': from.join(','),
+        'day': dailyDate(),
+        'lang': ?lang,
+        'mode': ?mode?.name,
+      }, Fresh.slow);
 
   // ---- playstyles
 
@@ -366,45 +362,47 @@ class SocialStats extends ChangeNotifier {
 
   /// How many have each playstyle, by its ID; with no [lang], each in the one
   /// they played the most.
-  Groups<Map<String, int>>? styleShare(String? lang, GameMode mode) =>
-      _known[_shareKey(lang, mode)] as Groups<Map<String, int>>?;
+  Groups<Map<String, int>>? styleShare(String? lang, GameMode mode) => _read(
+    _shareKey(lang, mode),
+    (j) => Groups.read(j, (g) => g is Map ? g.cast<String, int>() : null),
+  );
 
   Future<void> loadStyleShare(String? lang, GameMode mode) => _load(
     _shareKey(lang, mode),
     'styles',
     {'lang': ?lang, 'mode': mode.name},
-    (j) => Groups.read(j, (g) => g is Map ? g.cast<String, int>() : null),
+    Fresh.slow,
   );
 
   static String _playerKey(String id, String lang) => 'player|$id|$lang';
 
   /// The playstyles of a friend or of a player who shows their name, the most
   /// played mode first.
-  List<StyleNumbers>? stylesOf(String id, String lang) =>
-      _known[_playerKey(id, lang)] as List<StyleNumbers>?;
+  List<StyleNumbers>? stylesOf(String id, String lang) => _read(
+    _playerKey(id, lang),
+    (j) => [for (final s in j['styles'] as List) ?StyleNumbers.read(s)],
+  );
 
   Future<void> loadStylesOf(String id, String lang) => _load(
     _playerKey(id, lang),
     'styles',
     {'id': id, 'lang': lang},
-    (j) => [for (final s in j['styles'] as List) ?StyleNumbers.read(s)],
+    Fresh.slow,
   );
 
   // ---- achievements
 
   /// With no [lang], those of every language.
-  MedalShare? medals(String? lang) =>
-      _known['medals|${lang ?? ''}'] as MedalShare?;
-
-  Future<void> loadMedals(String? lang) => _load(
+  MedalShare? medals(String? lang) => _read(
     'medals|${lang ?? ''}',
-    'medals',
-    {'lang': ?lang},
     (j) => MedalShare(j['players'] as int?, {
       for (final MapEntry(:key, value: List v) in (j['have'] as Map).entries)
         '$key': (v[0] as int, v.length > 1 ? v[1] as int : null),
     }),
   );
+
+  Future<void> loadMedals(String? lang) =>
+      _load('medals|${lang ?? ''}', 'medals', {'lang': ?lang}, Fresh.slow);
 
   // ---- what is sent for them
 
@@ -421,11 +419,24 @@ class SocialStats extends ChangeNotifier {
     if (_sentFor != account) {
       _sentFor = account;
       _sent.clear();
+      _sentAt.clear();
     }
     try {
       for (final (key, path, body) in _mine()) {
         final text = jsonEncode(body);
         if (_sent[key] == text) continue;
+        // (every game changes the numbers of a playstyle a little: they go
+        // when the playstyle itself is another one, or once in a while)
+        final now = ServerCache.now().millisecondsSinceEpoch;
+        if (path == 'styles' && _sent[key] != null) {
+          final style = (jsonDecode(_sent[key]!) as Map)['style'];
+          final at = _sentAt[key] ?? 0;
+          if (style == body['style'] &&
+              now >= at &&
+              now - at < Fresh.slow.inMilliseconds) {
+            continue;
+          }
+        }
         try {
           await sync.ask('PUT', path, body: body);
         } on ServerRefused catch (e) {
@@ -435,9 +446,10 @@ class SocialStats extends ChangeNotifier {
         }
         if (account != _account) return;
         _sent[key] = text;
+        if (path == 'styles') _sentAt[key] = now;
         await _prefs?.setString(
           _key,
-          jsonEncode({'account': account, 'sent': _sent}),
+          jsonEncode({'account': account, 'sent': _sent, 'at': _sentAt}),
         );
       }
     } catch (e) {

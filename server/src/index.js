@@ -4,6 +4,7 @@
 import { googleId } from './google.js';
 import { openLive } from './live.js';
 import { played } from './players.js';
+import { forget } from './shared.js';
 import { derive, stats } from './stats.js';
 
 export { LiveVersus } from './live.js';
@@ -153,7 +154,7 @@ async function signOut({ hash }, env) {
 
 /** Erases the account and, with it, everything kept for it. */
 async function deleteAccount({ account }, env) {
-  await env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(account).run();
+  await forget(env, env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(account));
   return reply({});
 }
 

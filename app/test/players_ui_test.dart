@@ -20,6 +20,7 @@ import 'package:lexodle/players_ui.dart';
 import 'package:lexodle/profile.dart';
 import 'package:lexodle/review.dart' show ReviewPage;
 import 'package:lexodle/routes.dart';
+import 'package:lexodle/server_cache.dart';
 import 'package:lexodle/sync.dart';
 import 'package:lexodle/today_page.dart';
 import 'package:lexodle/ui.dart' show MarkTile;
@@ -30,6 +31,7 @@ import 'package:lexodle/words.dart';
 import 'package:lexodle/you_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/daily_done.dart';
 import 'support/fake_sync_server.dart';
 import 'support/fonts.dart';
 
@@ -106,7 +108,14 @@ void main() {
     Sync.clientFactory = server.client;
   });
 
+  // (what was asked a moment ago is not asked again: the tests move the time)
+  var ahead = Duration.zero;
+  void later([int minutes = 30]) => ahead += Duration(minutes: minutes);
+
   setUp(() async {
+    ahead = Duration.zero;
+    ServerCache.now = () => DateTime.now().add(ahead);
+    addTearDown(() => ServerCache.now = DateTime.now);
     SharedPreferences.setMockInitialValues({'seenHowTo': true});
     server
       ..accounts.clear()
@@ -283,6 +292,7 @@ void main() {
               ],
             },
     );
+    finishDaily(appState);
     await show(tester, Routes.leaderboard);
     expect(find.text('41 played today'), findsOneWidget);
     expect(find.text('ada'), findsOneWidget);
@@ -294,6 +304,24 @@ void main() {
     expect(find.text('6 of 7'), findsOneWidget);
     expect(find.text('3.7 tries on average'), findsOneWidget);
     expect(said['GET /v1/board']!.last['days'], '7');
+    // back to a tab already seen, and the page opened again: nothing is asked
+    await tester.tap(key('span-today'));
+    await _settle(tester);
+    expect(find.text('41 played today'), findsOneWidget);
+    await tester.tap(key('span-week'));
+    await _settle(tester);
+    expect(find.text('6 of 7'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(LeaderboardPage))).pop();
+    await _settle(tester);
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .pushNamed(Routes.leaderboard),
+    );
+    await _settle(tester);
+    expect(find.text('41 played today'), findsOneWidget);
+    expect(said['GET /v1/board'], hasLength(2));
+    expect(said['GET /v1/stats'] ?? const [], hasLength(lessThanOrEqualTo(2)));
     await rest(tester);
   });
 
@@ -305,6 +333,9 @@ void main() {
     answer('GET /v1/board', (_) => throw (403, 'not_finished'));
     await show(tester, Routes.leaderboard);
     expect(find.textContaining('finish today'), findsOneWidget);
+    // (known here: the server is not asked what it would refuse)
+    expect(said['GET /v1/board'], isNull);
+    expect(said['GET /v1/stats'], isNull);
     // and the name can be turned on right there, and off again
     final choice = find.descendant(
       of: key('board-name'),
@@ -521,6 +552,7 @@ void main() {
         cleo,
         {'id': 'dan00000', 'name': '', 'icon': 'ghost', 'colour': 0},
       ]);
+      later();
       await tester.runAsync(players.catchUp);
       await _settle(tester);
       expect(find.text('a player'), findsOneWidget);
@@ -577,6 +609,7 @@ void main() {
             text: 1.3,
             signedIn: !players.signedIn,
           );
+          later();
           await tester.runAsync(players.catchUp);
           await _settle(tester);
           expect(tester.takeException(), isNull, reason: lang);
@@ -987,6 +1020,7 @@ void main() {
           ],
         },
       );
+      finishDaily(appState);
       const small = Size(320, 640);
       for (final page in [Routes.leaderboard, Routes.friends, Routes.versus]) {
         await show(tester, page, size: small, text: 1.3);

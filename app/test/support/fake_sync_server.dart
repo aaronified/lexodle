@@ -16,6 +16,10 @@ class FakeServer {
   final sessions = <String, String>{};
   final asked = <String>[];
   String oldest = '0.0.0';
+
+  /// How long the apps keep what it answered, in minutes by name, when the
+  /// page says so (`fresh` in server.json).
+  Map<String, int>? fresh;
   bool offline = false, tooOld = false;
 
   /// The connection goes right after the next signing in.
@@ -31,7 +35,11 @@ class FakeServer {
   http.Client client() => MockClient((q) async {
     if (offline) throw http.ClientException('no connection');
     if (q.url.path.endsWith('server.json')) {
-      return _reply({'server': 'https://sync.example', 'oldest': oldest});
+      return _reply({
+        'server': 'https://sync.example',
+        'oldest': oldest,
+        'fresh': ?fresh,
+      });
     }
     asked.add('${q.method} ${q.url.path}');
     if (q.url.path == '/v1/signin') {

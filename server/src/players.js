@@ -4,7 +4,8 @@
 // Each address is `({ account, body, env, refuse }) => answer`, for a player who
 // is signed in. `body` is the JSON sent, or the query of a GET.
 
-import { STYLE } from './stats.js';
+import { shared, windowOf } from './shared.js';
+import { STATS, STYLE, groupOf } from './stats.js';
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
@@ -192,29 +193,29 @@ function getResult({ account, body, env, refuse }) {
 async function standing(account, { lang, mode, day }, env, refuse) {
   const key = [account, lang, mode, day];
   const where = 'r.lang = ?2 AND r.mode = ?3 AND r.day = ?4';
-  const [mine, crowd, friends] = await env.DB.batch([
-    env.DB.prepare(
-      `SELECT count(*) AS n, count(*) FILTER (WHERE ${order(mode, 'r.score')} < ${order(mode, 'me.score')}) + 1 AS place
-       FROM results me JOIN results r ON ${where}
-       WHERE me.account = ?1 AND me.lang = ?2 AND me.mode = ?3 AND me.day = ?4`,
-    ).bind(...key),
-    env.DB.prepare(
-      `SELECT r.score, r.skill, r.luck, r.risk FROM results r
-       WHERE ${where} AND r.account <> ?1 LIMIT ?5`,
-    ).bind(...key, SHARED.crowd),
-    env.DB.prepare(
-      `SELECT r.*, p.id, p.name, p.icon, p.colour
-       FROM friends f
-       JOIN results r ON ${where} AND r.account = f.other
-       JOIN players p ON p.account = f.other
-       WHERE f.account = ?1 AND f.state = 'friend' ORDER BY p.name, p.id`,
-    ).bind(...key),
+  const [{ n, places }, [mine, crowd, friends]] = await Promise.all([
+    ranked({ lang, mode, from: day, day }, env),
+    env.DB.batch([
+      env.DB.prepare(`SELECT r.score FROM results r WHERE ${where} AND r.account = ?1`).bind(...key),
+      env.DB.prepare(
+        `SELECT r.score, r.skill, r.luck, r.risk FROM results r
+         WHERE ${where} AND r.account <> ?1 LIMIT ?5`,
+      ).bind(...key, SHARED.crowd),
+      env.DB.prepare(
+        `SELECT r.*, p.id, p.name, p.icon, p.colour
+         FROM friends f
+         CROSS JOIN results r ON ${where} AND r.account = f.other
+         JOIN players p ON p.account = f.other
+         WHERE f.account = ?1 AND f.state = 'friend' ORDER BY p.name, p.id`,
+      ).bind(...key),
+    ]),
   ]);
-  const { n, place } = mine.results[0];
-  if (n === 0) refuse(403, 'not_finished');
+  if (mine.results.length === 0) refuse(403, 'not_finished');
+  const { score } = mine.results[0];
+  const me = { account, solved: +(score !== null), mean: score };
   return {
-    place,
-    of: n,
+    place: placeOf(me, places, mode),
+    of: n + !places.some(([who]) => who === account),
     everyone: crowd.results.map((r) => [r.score, r.skill, r.luck, r.risk]),
     friends: friends.results.map((r) => ({
       player: known(r),
@@ -227,6 +228,96 @@ async function standing(account, { lang, mode, day }, env, refuse) {
 
 const result = ({ score, skill, luck, risk }) => ({ score, skill, luck, risk });
 
+/** What a player's results of some days of a daily add up to, by account. */
+const SUMS = `r.account, count(r.score) AS solved, avg(r.score) AS mean, max(r.score) AS score,
+  avg(r.skill) AS skill, avg(r.luck) AS luck, avg(r.risk) AS risk, max(r.hinted) AS hinted,
+  json_group_array(r.score) AS scores`;
+
+/** Best first, as `order` in SQL. */
+const better = (a, b, mode) => {
+  const at = (mean) => (mean === null ? 1000 : mode === 'blitz' ? -mean : mean);
+  return a.solved !== b.solved ? a.solved > b.solved : at(a.mean) < at(b.mean);
+};
+
+/** The place of `me` among `places` ([account, solved, mean] of each player). */
+const placeOf = (me, places, mode) =>
+  1 +
+  places.filter(
+    ([account, solved, mean]) => account !== me.account && better({ solved, mean }, me, mode),
+  ).length;
+
+/**
+ * Everyone's part of a leaderboard, the same for whoever asks and so kept for a
+ * while (shared.js): how many players, the first lines, what all of them add up
+ * to, and what places anyone among them. No names: those are read for each
+ * request, so a name that is hidden is gone at once.
+ */
+function ranked({ lang, mode, from, day }, env) {
+  const window = windowOf(env, from === day ? 'board' : 'boardDays');
+  return shared(env, `board|${lang}|${mode}|${from}|${day}`, window, async () => {
+    const { results } = await env.DB.prepare(
+      `WITH sums AS (
+         SELECT ${SUMS} FROM results r
+         WHERE r.lang = ?1 AND r.mode = ?2 AND r.day BETWEEN ?3 AND ?4 GROUP BY r.account
+       )
+       SELECT *, rank() OVER (ORDER BY solved DESC, ${order(mode, 'mean')}) AS place FROM sums
+       ORDER BY place, account`,
+    )
+      .bind(lang, mode, from, day)
+      .all();
+    const rows = results.map((r) => ({ ...r, scores: JSON.parse(r.scores) }));
+    return {
+      n: rows.length,
+      everyone: groupOf(rows, STATS.everyone),
+      first: rows.filter((r) => r.place <= SHARED.board).map(({ scores, ...r }) => r),
+      places: rows.map((r) => [r.account, r.solved, r.mean]),
+    };
+  });
+}
+
+/**
+ * A leaderboard as one player sees it: everyone's part, and their own and their
+ * friends' results as they are now (`own`), which a game just played is in.
+ */
+export async function boardOf({ account, lang, mode, day, days }, env) {
+  const from = date(Date.parse(day) - (days - 1) * DAY);
+  const [all, mine] = await Promise.all([
+    ranked({ lang, mode, from, day }, env),
+    env.DB.prepare(
+      `SELECT ${SUMS} FROM (
+         SELECT ?1 AS account UNION ALL
+         SELECT other FROM friends WHERE account = ?1 AND state = 'friend'
+       ) a CROSS JOIN results r INDEXED BY results_account
+         ON r.account = a.account AND r.day BETWEEN ?4 AND ?5
+       WHERE r.lang = ?2 AND r.mode = ?3 GROUP BY r.account`,
+    )
+      .bind(account, lang, mode, from, day)
+      .all(),
+  ]);
+  // (each among the others as they were counted, and these as they are now)
+  const sums = mine.results.map((r) => ({ ...r, scores: JSON.parse(r.scores) }));
+  const now = new Set(sums.map((r) => r.account));
+  const others = all.places.filter(([who]) => !now.has(who));
+  const own = sums.map((r) => ({
+    ...r,
+    place: placeOf(r, others, mode) + sums.filter((o) => better(o, r, mode)).length,
+  }));
+  // (the others move down past who is better by now, and up past who was)
+  const was = all.places
+    .filter(([who]) => now.has(who))
+    .map(([who, solved, mean]) => ({ account: who, solved, mean }));
+  const first = all.first
+    .filter((r) => !now.has(r.account))
+    .map((r) => ({
+      ...r,
+      place:
+        r.place +
+        own.filter((o) => better(o, r, mode)).length -
+        was.filter((o) => better(o, r, mode)).length,
+    }));
+  return { n: all.n + own.length - was.length, everyone: all.everyone, first, own };
+}
+
 /**
  * The leaderboard of a daily, or of the `days` dailies up to `day`. That of one
  * day is given only to who finished it.
@@ -235,31 +326,30 @@ async function board({ account, body, env, refuse }) {
   const { lang, mode, day } = daily(body, refuse);
   if (!['1', '7', '30'].includes(body.days)) refuse(400, 'bad_days');
   const days = Number(body.days);
-  const from = date(Date.parse(day) - (days - 1) * DAY);
+  const { n, first, own } = await boardOf({ account, lang, mode, day, days }, env);
+  if (days === 1 && !own.some((r) => r.account === account)) refuse(403, 'not_finished');
+  const lines = new Map([...first, ...own].map((r) => [r.account, r]));
   const { results } = await env.DB.prepare(
-    `WITH sums AS (
-       SELECT account, count(score) AS solved, avg(score) AS mean, max(score) AS score,
-         avg(skill) AS skill, avg(luck) AS luck, avg(risk) AS risk, max(hinted) AS hinted
-       FROM results WHERE lang = ?2 AND mode = ?3 AND day BETWEEN ?4 AND ?5 GROUP BY account
-     ), places AS (
-       SELECT *, rank() OVER (ORDER BY solved DESC, ${order(mode, 'mean')}) AS place,
-         count(*) OVER () AS n
-       FROM sums
-     )
-     SELECT s.*, ${FACE}, (
+    `SELECT a.value AS account, ${FACE}, (
        -- the playstyle in this mode; a mode with none gives the one played most
-       SELECT ${STYLE} FROM styles y WHERE y.account = s.account AND y.lang = ?2
+       SELECT ${STYLE} FROM styles y WHERE y.account = a.value AND y.lang = ?2
        ORDER BY y.mode = ?3 DESC, y.style IS NULL, y.games DESC LIMIT 1) AS style
-     FROM places s ${faceOf('s.account')}
-     WHERE s.place <= ?6 OR s.account = ?1 OR mine.state = 'friend'
-     ORDER BY s.place, s.account <> ?1, mine.state IS NOT 'friend', p.id LIMIT ?7`,
+     FROM json_each(?4) a ${faceOf('a.value')}`,
   )
-    .bind(account, lang, mode, from, day, SHARED.board, 2 * SHARED.board + SHARED.friends)
+    .bind(account, lang, mode, JSON.stringify([...lines.keys()]))
     .all();
-  if (days === 1 && !results.some((r) => r.account === account)) refuse(403, 'not_finished');
+  const rows = results.map((r) => ({ ...lines.get(r.account), ...r }));
+  const last = (yes) => (yes ? 0 : 1);
+  rows.sort(
+    (a, b) =>
+      a.place - b.place ||
+      last(a.account === account) - last(b.account === account) ||
+      last(a.mine === 'friend') - last(b.mine === 'friend') ||
+      ((a.id ?? '') < (b.id ?? '') ? -1 : 1),
+  );
   return {
-    of: results[0]?.n ?? 0,
-    rows: results.map((r) => {
+    of: n,
+    rows: rows.slice(0, 2 * SHARED.board + SHARED.friends).map((r) => {
       const player = face(r, account);
       return {
         place: r.place,
