@@ -840,17 +840,35 @@ class History {
   /// that cannot be read must not cost the month it is in: a row that fails, a
   /// repeated id and a game left with no readable guess are left out and the
   /// rest kept. [dropped] says how many rows were left out.
-  static (History, int) recover(Iterable<Object?> chunks) {
+  ///
+  /// [refused], when given, is handed the place in [chunks] of every chunk
+  /// that [fromJson] would refuse were it read alone (the very same rules, so
+  /// that the caller need not read each chunk a second time to know).
+  static (History, int) recover(Iterable<Object?> chunks, {Set<int>? refused}) {
     final games = <GameRow>[];
     final guesses = <GuessRow>[];
     final ids = <int>{};
     var dropped = 0;
+    var at = -1;
     for (final raw in chunks) {
+      at++;
       if (raw is! Map) {
         dropped++;
+        refused?.add(at);
         continue;
       }
       final gs = raw['games'], rs = raw['guesses'];
+      // what fromChunks refuses of a chunk alone: a list missing or too long,
+      // a row that does not read, an id twice in it, a scored game with none
+      // of its guesses in it
+      var whole =
+          gs is List &&
+          rs is List &&
+          gs.length <= historyCap &&
+          rs.length <= historyCap * 40;
+      final own = <GameRow>[];
+      final ownIds = <int>{};
+      final guessed = <int>{};
       // (a game read from an earlier chunk keeps the guesses it came with: its
       // twin in a later one, from an unread copy, adds none)
       final added = <int>{};
@@ -858,6 +876,10 @@ class History {
         for (final g in gs) {
           try {
             final row = GameRow.fromAny(g);
+            if (refused != null) {
+              own.add(row);
+              if (!ownIds.add(row.id)) whole = false;
+            }
             if (ids.add(row.id)) {
               games.add(row);
               added.add(row.id);
@@ -866,6 +888,7 @@ class History {
             }
           } catch (_) {
             dropped++;
+            whole = false;
           }
         }
       }
@@ -873,11 +896,17 @@ class History {
         for (final r in rs) {
           try {
             final row = GuessRow.fromAny(r);
+            if (refused != null) guessed.add(row.game);
             if (added.contains(row.game)) guesses.add(row);
           } catch (_) {
             dropped++;
+            whole = false;
           }
         }
+      }
+      if (refused != null &&
+          (!whole || own.any((g) => !g.unscored && !guessed.contains(g.id)))) {
+        refused.add(at);
       }
     }
     final withGuesses = {for (final g in guesses) g.game};

@@ -5398,24 +5398,31 @@ class AppState extends ChangeNotifier {
     final months = p.getStringList(historyIndexKey);
     if (months != null) {
       final good = <Object?>[];
+      // where each chunk of [good] was read from (null for an unread copy
+      // that was added back, checked whole already)
+      final from = <(String, String)?>[];
       for (final m in months) {
         final key = historyChunkKey(m);
         _recoverUnread(p, key, good);
+        while (from.length < good.length) {
+          from.add(null);
+        }
         final s = p.getString(key);
         if (s == null) continue;
         try {
-          final chunk = jsonDecode(s);
-          try {
-            History.fromJson(chunk); // checked whole
-          } catch (_) {
-            _keepUnread(p, key, s); // a row is bad: read what can be, keep this
-          }
-          good.add(chunk);
+          good.add(jsonDecode(s));
+          from.add((key, s));
         } catch (_) {
           _keepUnread(p, key, s); // not even readable as JSON
         }
       }
-      final (h, dropped) = History.recover(good);
+      // read once: the months with a bad row are told by the same pass
+      final refused = <int>{};
+      final (h, dropped) = History.recover(good, refused: refused);
+      for (final i in refused.toList()..sort()) {
+        // a row is bad: what could be read was, and this is kept
+        if (from[i] case (final key, final s)) _keepUnread(p, key, s);
+      }
       skippedRows += dropped;
       if (recoveredHistory) {
         recoveredHistory = false;
@@ -5432,12 +5439,9 @@ class AppState extends ChangeNotifier {
       _keepUnread(p, 'history', old);
       return History();
     }
-    try {
-      History.fromJson(whole);
-    } catch (_) {
-      _keepUnread(p, 'history', old);
-    }
-    final (h, dropped) = History.recover([whole]);
+    final refused = <int>{};
+    final (h, dropped) = History.recover([whole], refused: refused);
+    if (refused.isNotEmpty) _keepUnread(p, 'history', old);
     skippedRows += dropped;
     h.markAllDirty(); // moved to months on the next save
     return h;
