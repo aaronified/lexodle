@@ -8,8 +8,6 @@ import 'package:flutter/material.dart';
 import 'motion.dart';
 import 'ui.dart' show pageMargin;
 
-import 'package:flutter/physics.dart';
-
 import 'l10n/tr.dart';
 
 /// The panel over a finished game. The boards behind it never move: they are
@@ -59,6 +57,9 @@ class _ResizablePanelState extends State<ResizablePanel>
   double? _height;
   double _max = ResizablePanel.minHeight;
   double _flung = 0;
+
+  /// The glide is the handle's: it only resizes the panel.
+  bool _sizing = false;
 
   final _scroll = ScrollController();
 
@@ -144,17 +145,29 @@ class _ResizablePanelState extends State<ResizablePanel>
     return used;
   }
 
-  void _startFling(double velocity) {
+  void _startFling(double velocity, {bool sizing = false}) {
+    _sizing = sizing;
     if (velocity.abs() < 50) return;
     _flung = 0;
     _fling.value = 0;
-    _fling.animateWith(FrictionSimulation(.135, 0, velocity));
+    // the deceleration of every other list in the app
+    _fling.animateWith(
+      ClampingScrollSimulation(position: 0, velocity: velocity),
+    );
   }
 
   void _flingStep() {
     final d = _fling.value - _flung;
     _flung = _fling.value;
-    if (_scrollBy(d) == 0) _fling.stop();
+    // the first tick has not moved yet, which is not the end of the glide
+    if (d == 0) return;
+    if (_sizing) {
+      final before = _current;
+      _resize(d);
+      if (_current == before) _fling.stop();
+    } else if (_scrollBy(d) == 0) {
+      _fling.stop();
+    }
   }
 
   @override
@@ -175,7 +188,11 @@ class _ResizablePanelState extends State<ResizablePanel>
               child: GestureDetector(
                 key: const ValueKey('panel-handle'),
                 behavior: HitTestBehavior.opaque,
+                // a finger put down catches the glide
+                onVerticalDragDown: (_) => _fling.stop(),
                 onVerticalDragUpdate: (d) => _resize(-d.delta.dy),
+                onVerticalDragEnd: (d) =>
+                    _startFling(-(d.primaryVelocity ?? 0), sizing: true),
                 onDoubleTap: () => setState(
                   () => _height = _current >= _max - 1 ? null : _max,
                 ),
@@ -236,7 +253,8 @@ class _ResizablePanelState extends State<ResizablePanel>
                 },
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
-                  onVerticalDragStart: (_) => _fling.stop(),
+                  // a finger put down catches the glide
+                  onVerticalDragDown: (_) => _fling.stop(),
                   onVerticalDragUpdate: (d) =>
                       _scrollBy(-(d.primaryDelta ?? 0)),
                   onVerticalDragEnd: (d) =>

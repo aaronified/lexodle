@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
+import 'app_log.dart';
+import 'flick.dart';
 import 'haptics.dart';
 import 'logic.dart' show Mark;
 import 'modes.dart';
@@ -146,9 +150,13 @@ class _ModeSwitchState extends State<ModeSwitch>
   double _from = 0, _to = 0;
   bool _busy = false;
   bool _moved = false;
+
+  /// Running over several modes on a flick; and caught there by a finger.
+  bool _gliding = false, _caught = false;
+  static const _time = Duration(milliseconds: 180);
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 180),
+    duration: _time,
   );
 
   /// How far a finger goes for one mode, in pixels.
@@ -189,34 +197,67 @@ class _ModeSwitchState extends State<ModeSwitch>
   }
 
   /// Runs the ratchet on to [target] detents, then reports the mode it lands on.
-  void _goTo(int target) {
+  void _goTo(int target, {double velocity = 0}) {
+    _caught = false;
     // nothing to run on from a ratchet at rest (a tap that cancelled a drag)
     if (_busy || (target == 0 && _pos == 0)) return;
     _busy = true;
     _from = _pos;
     _to = target.toDouble();
-    _anim.forward(from: 0).then((_) {
+    _gliding = (_to - _from).abs() > 1.5;
+    void land() {
       if (!mounted) return;
       setState(() {
         _pos = 0;
         _ticked = 0;
         _busy = false;
+        _gliding = false;
       });
       if (target != 0) {
-        widget.onChanged(
-          ModeSwitch.step(
-            widget.mode,
-            target,
-            lang: widget.lang,
-            modes: widget.modes,
-          ),
-        );
+        try {
+          widget.onChanged(
+            ModeSwitch.step(
+              widget.mode,
+              target,
+              lang: widget.lang,
+              modes: widget.modes,
+            ),
+          );
+        } catch (e) {
+          appLog.w('mode-wheel', 'choice failed ${e.runtimeType}');
+        }
       }
+    }
+
+    if (_gliding && (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      return land();
+    }
+    _anim.duration = _gliding
+        ? glideTime((_to - _from) * _detent, velocity, _time)
+        : _time;
+    _anim.forward(from: 0).then((_) => land());
+  }
+
+  /// A finger put down stops a glide where it is, and drags on from there.
+  void _catch(PointerDownEvent _) {
+    if (!_gliding) return;
+    _anim.stop();
+    _gliding = false;
+    _busy = false;
+    _caught = true;
+    _acc = -_pos * _detent;
+  }
+
+  /// A finger that caught a glide and left without dragging: the nearest mode.
+  void _lift(PointerEvent _) {
+    if (!_caught) return;
+    scheduleMicrotask(() {
+      if (mounted && _caught) _goTo(_pos.round());
     });
   }
 
   /// One mode along the loop (+1 next, -1 previous), for a chevron.
-  void _step(int by) => _goTo(by);
+  void _step(int by) => _goTo(_caught ? _pos.round() + by : by);
 
   void _update(DragUpdateDetails d) {
     if (_busy) return;
@@ -232,10 +273,23 @@ class _ModeSwitchState extends State<ModeSwitch>
     if (_busy) return;
     var target = _pos.round();
     final v = d.primaryVelocity ?? 0;
-    // a short, fast flick is still one mode
-    if (target == 0 && v.abs() >= modeSwipeSpeed) target = v < 0 ? 1 : -1;
+    if (v.abs() >= modeSwipeSpeed) {
+      final n = (widget.modes ?? GameMode.loopFor(widget.lang)).length;
+      final steps = flickSteps(v, n - 1);
+      if (steps > 1) {
+        // a hard flick carries on from where the finger is
+        // never round to where it started
+        target = (v < 0 ? _pos.floor() + steps : _pos.ceil() - steps).clamp(
+          1 - n,
+          n - 1,
+        );
+      } else if (target == 0) {
+        // a short, fast flick is still one mode
+        target = v < 0 ? 1 : -1;
+      }
+    }
     _acc = 0;
-    _goTo(target);
+    _goTo(target, velocity: v);
     // the drag is over: the tap that may follow it on the button is a new one
     Future<void>.delayed(Duration.zero, () => _moved = false);
   }
@@ -353,7 +407,7 @@ class _ModeSwitchState extends State<ModeSwitch>
       height: _dotSize,
       decoration: BoxDecoration(shape: BoxShape.circle, color: yellow),
     );
-    return GestureDetector(
+    final area = GestureDetector(
       key: const ValueKey('play-area'),
       behavior: HitTestBehavior.translucent,
       // the drag is tracked from where the finger went down, so it follows it 1:1
@@ -361,7 +415,10 @@ class _ModeSwitchState extends State<ModeSwitch>
       onHorizontalDragUpdate: widget.showChevrons ? _update : null,
       onHorizontalDragEnd: widget.showChevrons ? _end : null,
       onHorizontalDragCancel: widget.showChevrons
-          ? () => _end(DragEndDetails())
+          // (a catching tap cancels the drag before it is a tap)
+          ? () {
+              if (!_caught) _end(DragEndDetails());
+            }
           : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -381,6 +438,8 @@ class _ModeSwitchState extends State<ModeSwitch>
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: () {
+                      // nor is the tap that caught a glide
+                      if (_caught) return;
                       // a swipe that ended on the button is not a tap
                       if (_moved) {
                         _moved = false;
@@ -464,6 +523,12 @@ class _ModeSwitchState extends State<ModeSwitch>
           widget.below,
         ],
       ),
+    );
+    return Listener(
+      onPointerDown: _catch,
+      onPointerUp: _lift,
+      onPointerCancel: _lift,
+      child: area,
     );
   }
 }

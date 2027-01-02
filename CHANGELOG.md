@@ -7,6 +7,9 @@ it to the version.
 
 ## Unreleased
 
+- flicks keep going and slow down: swipers, sheet handles and the end
+  screen; touch to stop them
+
 ## 0.20.2
 
 - duo splits only the letters a board has tried

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_log.dart';
+import 'flick.dart';
 import 'tonal.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show ChoiceItem, ChoiceSlider, showPickerSheet;
@@ -92,10 +93,17 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     with SingleTickerProviderStateMixin {
   late int _index = _indexOf(widget.selected);
   final _focus = FocusNode();
+  static const _time = Duration(milliseconds: 220);
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 220),
+    duration: _time,
   );
+
+  /// Running over several values on a flick, [_from] and [_to] then counted in
+  /// values from [_start]; caught there by a finger; and a caught value not
+  /// yet reported.
+  bool _gliding = false, _caught = false, _owed = false;
+  int _start = 0;
 
   /// How far the current value is dragged, in pixels (negative is leftwards).
   double _dx = 0;
@@ -116,7 +124,18 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     super.initState();
     _anim.addListener(() {
       final t = Curves.easeOutCubic.transform(_anim.value);
-      setState(() => _dx = _from + (_to - _from) * t);
+      final at = _from + (_to - _from) * t;
+      setState(() {
+        if (!_gliding) {
+          _dx = at;
+          return;
+        }
+        // the value nearest to where the glide is, and how far off it is
+        final i = _wrap(_start + at.round());
+        if (i != _index) Haptics.fire(Haptic.tap);
+        _index = i;
+        _dx = (at.round() - at) * _width;
+      });
     });
   }
 
@@ -125,6 +144,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
     super.didUpdateWidget(old);
     // the choices can change under it (the lengths of another language)
     if (!_busy &&
+        !_owed &&
         (_index >= widget.items.length ||
             widget.items[_index].$1 != widget.selected)) {
       _index = _indexOf(widget.selected);
@@ -150,6 +170,8 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   void _step(int dir) {
     if (_busy) return;
     if (!_can(dir)) return _settle();
+    _caught = false;
+    _anim.duration = _time;
     _busy = true;
     Haptics.fire(Haptic.tap);
     _from = _dx;
@@ -161,7 +183,67 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
         _dx = 0;
         _busy = false;
       });
+      _owed = false;
       widget.onChanged(widget.items[_index].$1);
+    });
+  }
+
+  /// A hard flick: on over [steps] values in direction [dir], reporting only
+  /// the one it lands on.
+  void _glide(int dir, int steps, double velocity) {
+    _caught = false;
+    _start = _index;
+    _from = -_dx / _width;
+    _to = (dir * steps).toDouble();
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      setState(() {
+        _index = _wrap(_start + dir * steps);
+        _dx = 0;
+      });
+      return _report();
+    }
+    _busy = true;
+    _gliding = true;
+    _anim.duration = glideTime((_to - _from) * _width, velocity, _time);
+    _anim.forward(from: 0).then((_) {
+      if (!mounted) return;
+      setState(() {
+        _dx = 0;
+        _busy = false;
+        _gliding = false;
+      });
+      _report();
+    });
+  }
+
+  void _report() {
+    _owed = false;
+    final value = widget.items[_index].$1;
+    if (value == widget.selected) return;
+    try {
+      widget.onChanged(value);
+    } catch (e) {
+      appLog.w('stepper', 'choice failed ${e.runtimeType}');
+    }
+  }
+
+  /// A finger put down stops a glide on the nearest value.
+  void _catch(PointerDownEvent _) {
+    if (!_gliding) return;
+    _anim.stop();
+    _gliding = false;
+    _busy = false;
+    _caught = true;
+    _owed = true;
+  }
+
+  /// A finger that caught a glide and left without dragging settles it.
+  void _lift(PointerEvent _) {
+    if (!_caught) return;
+    scheduleMicrotask(() {
+      if (!mounted || !_caught) return;
+      _caught = false;
+      _settle();
     });
   }
 
@@ -170,6 +252,8 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
   /// A tap on the box: [StepperChoice.onTap], or the popup of the choices.
   Future<void> _openPopup() async {
     try {
+      // the tap that caught a glide opens nothing
+      if (_caught) return;
       final tap = widget.onTap;
       if (tap != null) return tap();
       final title = widget.popupTitle;
@@ -199,7 +283,12 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
 
   /// Slides back to rest.
   void _settle() {
-    if (_busy || _dx == 0) return;
+    if (_busy) return;
+    if (_dx == 0) {
+      if (_owed) _report();
+      return;
+    }
+    _anim.duration = _time;
     _busy = true;
     _from = _dx;
     _to = 0;
@@ -209,11 +298,13 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
         _dx = 0;
         _busy = false;
       });
+      if (_owed) _report();
     });
   }
 
   void _drag(double delta) {
     if (_busy) return;
+    _caught = false;
     final dir = (_dx + delta) < 0 ? 1 : -1;
     // a loop has a neighbour both ways; one value alone pulls against a rubber band
     final d = _can(dir) ? delta : delta * .3;
@@ -222,13 +313,26 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
 
   void _release(double velocity) {
     if (_busy) return;
+    // caught and let go without dragging: the nearest value
+    if (_caught) {
+      _caught = false;
+      return _settle();
+    }
     final byVelocity = velocity.abs() > 500;
     final dir = byVelocity ? (velocity < 0 ? 1 : -1) : (_dx < 0 ? 1 : -1);
     if ((byVelocity || _dx.abs() > _width * .3) && _can(dir)) {
-      _step(dir);
+      final steps = byVelocity
+          ? flickSteps(velocity, widget.items.length - 1)
+          : 1;
+      steps > 1 ? _glide(dir, steps, velocity) : _step(dir);
     } else {
       _settle();
     }
+  }
+
+  // (a catching tap cancels the drag before it is a tap: leave it caught)
+  void _cancel() {
+    if (!_caught) _release(0);
   }
 
   void _scroll(PointerScrollEvent e) {
@@ -395,7 +499,7 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
         child: GestureDetector(
           onHorizontalDragUpdate: (e) => _drag(e.delta.dx),
           onHorizontalDragEnd: (e) => _release(e.primaryVelocity ?? 0),
-          onHorizontalDragCancel: () => _release(0),
+          onHorizontalDragCancel: _cancel,
           child: chevron(d, icon, tip),
         ),
       ),
@@ -423,89 +527,101 @@ class _StepperChoiceState<T> extends State<StepperChoice<T>>
       onIncrease: _can(1) ? () => _step(1) : null,
       onDecrease: _can(-1) ? () => _step(-1) : null,
       onTap: _tappable ? _openPopup : null,
-      child: Focus(
-        focusNode: _focus,
-        onKeyEvent: _key,
-        child: _layout(
-          dots,
-          Container(
-            constraints: BoxConstraints(minHeight: height),
-            decoration: widget.off
-                ? fill.copyWith(color: fill.color!.withValues(alpha: _offAlpha))
-                : fill,
-            child: Stack(
-              fit: StackFit.passthrough,
-              children: [
-                Row(
-                  children: [
-                    slot(-1, Icons.chevron_left, tr.homePrevious),
-                    Expanded(
-                      child: Listener(
-                        onPointerSignal: (e) {
-                          if (e is PointerScrollEvent) _scroll(e);
-                        },
-                        onPointerPanZoomUpdate: (e) => _drag(e.panDelta.dx),
-                        onPointerPanZoomEnd: (_) => _release(0),
-                        child: GestureDetector(
-                          key: const ValueKey('step-viewport'),
-                          behavior: HitTestBehavior.opaque,
-                          // a click puts the arrow keys on this slider
-                          onTapDown: (_) => _focus.requestFocus(),
-                          // like a slider's name, a tap opens its choices
-                          onTap: _tappable ? _openPopup : null,
-                          onHorizontalDragUpdate: (d) => _drag(d.delta.dx),
-                          onHorizontalDragEnd: (d) =>
-                              _release(d.primaryVelocity ?? 0),
-                          onHorizontalDragCancel: () => _release(0),
-                          child: ClipRect(
-                            child: LayoutBuilder(
-                              builder: (context, box) {
-                                _width = max(1, box.maxWidth);
-                                final slides = Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Transform.translate(
-                                      offset: Offset(_dx, 0),
-                                      child: Opacity(
-                                        key: const ValueKey('step-current'),
-                                        opacity: 1 - p,
-                                        child: _item(c, _index),
-                                      ),
-                                    ),
-                                    if (_dx != 0 && _can(dir))
+      child: Listener(
+        onPointerDown: _catch,
+        onPointerUp: _lift,
+        onPointerCancel: _lift,
+        child: Focus(
+          focusNode: _focus,
+          onKeyEvent: _key,
+          child: _layout(
+            dots,
+            Container(
+              constraints: BoxConstraints(minHeight: height),
+              decoration: widget.off
+                  ? fill.copyWith(
+                      color: fill.color!.withValues(alpha: _offAlpha),
+                    )
+                  : fill,
+              child: Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  Row(
+                    children: [
+                      slot(-1, Icons.chevron_left, tr.homePrevious),
+                      Expanded(
+                        child: Listener(
+                          onPointerSignal: (e) {
+                            if (e is PointerScrollEvent) _scroll(e);
+                          },
+                          onPointerPanZoomUpdate: (e) => _drag(e.panDelta.dx),
+                          onPointerPanZoomEnd: (_) => _release(0),
+                          child: GestureDetector(
+                            key: const ValueKey('step-viewport'),
+                            behavior: HitTestBehavior.opaque,
+                            // a click puts the arrow keys on this slider
+                            onTapDown: (_) => _focus.requestFocus(),
+                            // like a slider's name, a tap opens its choices
+                            onTap: _tappable ? _openPopup : null,
+                            onHorizontalDragUpdate: (d) => _drag(d.delta.dx),
+                            onHorizontalDragEnd: (d) =>
+                                _release(d.primaryVelocity ?? 0),
+                            onHorizontalDragCancel: _cancel,
+                            child: ClipRect(
+                              child: LayoutBuilder(
+                                builder: (context, box) {
+                                  _width = max(1, box.maxWidth);
+                                  final slides = Stack(
+                                    alignment: Alignment.center,
+                                    children: [
                                       Transform.translate(
-                                        offset: Offset(
-                                          _dx + (dir > 0 ? _width : -_width),
-                                          0,
-                                        ),
+                                        offset: Offset(_dx, 0),
                                         child: Opacity(
-                                          key: const ValueKey('step-incoming'),
-                                          opacity: p,
-                                          child: _item(c, _wrap(_index + dir)),
+                                          key: const ValueKey('step-current'),
+                                          opacity: 1 - p,
+                                          child: _item(c, _index),
                                         ),
                                       ),
-                                  ],
-                                );
-                                return ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minHeight: height,
-                                  ),
-                                  child: widget.inside
-                                      ? _inside(c, slides, dots)
-                                      : slides,
-                                );
-                              },
+                                      if (_dx != 0 && _can(dir))
+                                        Transform.translate(
+                                          offset: Offset(
+                                            _dx + (dir > 0 ? _width : -_width),
+                                            0,
+                                          ),
+                                          child: Opacity(
+                                            key: const ValueKey(
+                                              'step-incoming',
+                                            ),
+                                            opacity: p,
+                                            child: _item(
+                                              c,
+                                              _wrap(_index + dir),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  );
+                                  return ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minHeight: height,
+                                    ),
+                                    child: widget.inside
+                                        ? _inside(c, slides, dots)
+                                        : slides,
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    slot(1, Icons.chevron_right, tr.homeNext),
-                  ],
-                ),
-                if (short) over(-1, Icons.chevron_left, tr.homePrevious),
-                if (short) over(1, Icons.chevron_right, tr.homeNext),
-              ],
+                      slot(1, Icons.chevron_right, tr.homeNext),
+                    ],
+                  ),
+                  if (short) over(-1, Icons.chevron_left, tr.homePrevious),
+                  if (short) over(1, Icons.chevron_right, tr.homeNext),
+                ],
+              ),
             ),
           ),
         ),

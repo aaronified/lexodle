@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'analysis.dart' show summarise;
 import 'app_log.dart';
 import 'daily.dart';
+import 'flick.dart';
 import 'main.dart';
 import 'mode_wheel.dart' show modeIconName;
 import 'modes.dart';
@@ -57,14 +59,23 @@ class _StreakWeekState extends State<StreakWeek>
   DateTime? _viewing;
   bool _opening = false;
 
+  static const _time = Duration(milliseconds: 200);
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 200),
-  );
+    duration: _time,
+  )..addListener(_tick);
 
   /// How far the card has been dragged, in pages: positive shows the next mode,
   /// negative the previous. The calendar follows the finger.
   double _shift = 0;
+
+  /// The glide's path in pages from the mode at [_start] of [_modes].
+  double _from = 0, _to = 0;
+  int _start = 0;
+  List<GameMode> _modes = const [];
+
+  /// Running over several modes on a flick; and caught there by a finger.
+  bool _gliding = false, _caught = false;
 
   @override
   void dispose() {
@@ -80,42 +91,76 @@ class _StreakWeekState extends State<StreakWeek>
       ? modes.first
       : appState.mode;
 
-  /// Runs on to the neighbour at [step] (+1 next, -1 previous, 0 stay) from
+  /// Puts the card [at] pages from [_start]: the nearest mode, and how far off
+  /// it is.
+  void _put(double at) {
+    final k = at.round();
+    if (_modes.isNotEmpty) {
+      _picked = _modes[(_start + k).clamp(0, _modes.length - 1)];
+    }
+    _shift = at - k;
+  }
+
+  void _tick() {
+    final t = Curves.easeOutCubic.transform(_anim.value);
+    final at = _from + (_to - _from) * t;
+    setState(() => _gliding ? _put(at) : _shift = at);
+  }
+
+  /// Runs on to the mode [step] pages on (+1 next, -1 previous, 0 stay) from
   /// where the finger left it, then makes that mode the one in view.
-  void _settle(List<GameMode> modes, int step) {
+  void _settle(List<GameMode> modes, int step, {double velocity = 0}) {
     try {
-      final from = _shift;
-      final to = step.toDouble();
+      _caught = false;
+      _anim.stop();
+      _modes = modes;
+      _start = math.max(0, modes.indexOf(_current(modes)));
+      _from = _shift;
+      _to = step.toDouble();
+      _gliding = step.abs() > 1;
       void land() {
         if (!mounted) return;
         setState(() {
           if (step != 0 && modes.length > 1) {
-            final i = modes.indexOf(_current(modes));
-            _picked = modes[(i + step).clamp(0, modes.length - 1)];
+            _picked = modes[(_start + step).clamp(0, modes.length - 1)];
           }
           _shift = 0;
+          _gliding = false;
         });
       }
 
-      _anim.stop();
       if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
         land();
         return;
       }
-      _anim.reset();
-      void tick() => setState(
-        () =>
-            _shift = from + (to - from) * Curves.easeOut.transform(_anim.value),
-      );
-      _anim.addListener(tick);
-      _anim.forward().whenComplete(() {
-        _anim.removeListener(tick);
-        land();
-      });
+      _anim.duration = _gliding
+          ? glideTime(
+              (_to - _from) * (context.size?.width ?? 0),
+              velocity,
+              _time,
+            )
+          : _time;
+      _anim.forward(from: 0).then((_) => land());
     } catch (e) {
       appLog.w('streak_week', 'could not change the mode: ${e.runtimeType}');
       if (mounted) setState(() => _shift = 0);
     }
+  }
+
+  /// A finger put down stops a glide where it is.
+  void _catch(PointerDownEvent _) {
+    if (!_gliding) return;
+    _anim.stop();
+    _gliding = false;
+    _caught = true;
+  }
+
+  /// A finger that caught a glide and left without dragging settles it.
+  void _lift(PointerEvent _) {
+    if (!_caught) return;
+    scheduleMicrotask(() {
+      if (mounted && _caught) _settle(_modes, 0);
+    });
   }
 
   /// Opens the review of the daily of [mode] on [date], the screen the history
@@ -214,7 +259,7 @@ class _StreakWeekState extends State<StreakWeek>
           // no looping: nothing before the first mode or after the last
           final lo = index > 0 ? -1.0 : 0.0;
           final hi = index >= 0 && index < last ? 1.0 : 0.0;
-          return Semantics(
+          final card = Semantics(
             container: true,
             label: tr.homeStreak,
             value: mode.label,
@@ -234,12 +279,22 @@ class _StreakWeekState extends State<StreakWeek>
                   : null,
               onHorizontalDragEnd: many
                   ? (d) {
+                      _caught = false;
                       final v = d.primaryVelocity ?? 0;
                       final go = _shift.abs() > .25 || v.abs() > 700;
                       final dir = _shift != 0
                           ? (_shift > 0 ? 1 : -1)
                           : (v < 0 ? 1 : -1);
                       final ok = dir > 0 ? index < last : index > 0;
+                      if (v.abs() > 700) {
+                        // a hard flick carries on, as far as the end
+                        final flung = v < 0 ? 1 : -1;
+                        final room = flung > 0 ? last - index : index;
+                        final steps = math.min(room, flickSteps(v, last));
+                        if (steps > 1) {
+                          return _settle(modes, flung * steps, velocity: v);
+                        }
+                      }
                       _settle(modes, go && ok ? dir : 0);
                     }
                   : null,
@@ -266,6 +321,12 @@ class _StreakWeekState extends State<StreakWeek>
                 ],
               ),
             ),
+          );
+          return Listener(
+            onPointerDown: _catch,
+            onPointerUp: _lift,
+            onPointerCancel: _lift,
+            child: card,
           );
         },
       ),

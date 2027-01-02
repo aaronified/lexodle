@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
 import 'app_log.dart';
+import 'flick.dart';
 import 'haptics.dart';
 import 'mode_wheel.dart' show modeSwipeSpeed;
 import 'stepper_choice.dart' show StepperDots, stepperBoxDecoration;
@@ -58,9 +60,13 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
   double _from = 0, _to = 0;
   bool _dragging = false;
   double _slot = 100;
+
+  /// Running over several choices on a flick; and caught there by a finger.
+  bool _gliding = false, _caught = false;
+  static const _time = Duration(milliseconds: 160);
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 160),
+    duration: _time,
   );
 
   int get _last => math.max(0, widget.items.length - 1);
@@ -86,6 +92,7 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
   void didUpdateWidget(SwipeChoice<T> old) {
     super.didUpdateWidget(old);
     if (!_dragging &&
+        !_caught &&
         !_anim.isAnimating &&
         (old.selected != widget.selected || old.items != widget.items)) {
       _pos = _selectedIndex.toDouble();
@@ -114,12 +121,14 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
 
   /// Runs on to item [target]; with [notify], then reports the value it
   /// lands on, and slides back if the parent refuses it.
-  void _goTo(int target, {bool notify = true}) {
+  void _goTo(int target, {bool notify = true, double velocity = 0}) {
+    _caught = false;
     try {
       target = target.clamp(0, _last);
       final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
       void settle() {
         if (!mounted) return;
+        _gliding = false;
         setState(() {
           _pos = target.toDouble();
           _ticked = target;
@@ -153,10 +162,30 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
       }
       _from = _pos;
       _to = target.toDouble();
+      _gliding = (_to - _from).abs() > 1.5 && velocity != 0;
+      _anim.duration = _gliding
+          ? glideTime((_to - _from) * _slot, velocity, _time)
+          : _time;
       _anim.forward(from: 0).then((_) => settle());
     } catch (e) {
       appLog.w('swipe-choice', 'could not move: ${e.runtimeType}');
     }
+  }
+
+  /// A finger put down stops a glide where it is.
+  void _catch(PointerDownEvent _) {
+    if (!_gliding) return;
+    _anim.stop();
+    _gliding = false;
+    _caught = true;
+  }
+
+  /// A finger that caught a glide and left without dragging: the nearest.
+  void _lift(PointerEvent _) {
+    if (!_caught) return;
+    scheduleMicrotask(() {
+      if (mounted && _caught) _goTo(_nearest);
+    });
   }
 
   void _start(DragStartDetails d) {
@@ -172,9 +201,10 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
     _dragging = false;
     var target = _pos.round();
     if (velocity.abs() >= modeSwipeSpeed) {
-      target = velocity < 0 ? _pos.floor() + 1 : _pos.ceil() - 1;
+      final steps = flickSteps(velocity, _last);
+      target = velocity < 0 ? _pos.floor() + steps : _pos.ceil() - steps;
     }
-    _goTo(target);
+    _goTo(target, velocity: velocity);
   }
 
   double get _chevronW => widget.filled ? _filledChevronWidth : _chevronWidth;
@@ -286,7 +316,7 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
     if (items.isEmpty) return const SizedBox(height: _boxHeight);
     final many = items.length > 1;
     final n = _nearest;
-    return Semantics(
+    final box = Semantics(
       container: true,
       slider: many,
       label: widget.semanticLabel ?? widget.title,
@@ -302,7 +332,10 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
         onHorizontalDragStart: many ? _start : null,
         onHorizontalDragUpdate: many ? _update : null,
         onHorizontalDragEnd: many ? (d) => _end(d.primaryVelocity ?? 0) : null,
-        onHorizontalDragCancel: many ? () => _end(0) : null,
+        // (a catching tap cancels the drag before it is a tap)
+        onHorizontalDragCancel: many
+            ? () => _caught ? _dragging = false : _end(0)
+            : null,
         child: Container(
           width: double.infinity,
           height: _boxHeight,
@@ -366,6 +399,12 @@ class _SwipeChoiceState<T> extends State<SwipeChoice<T>>
           ),
         ),
       ),
+    );
+    return Listener(
+      onPointerDown: _catch,
+      onPointerUp: _lift,
+      onPointerCancel: _lift,
+      child: box,
     );
   }
 }
