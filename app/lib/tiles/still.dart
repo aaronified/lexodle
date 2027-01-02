@@ -226,13 +226,17 @@ class StillTiles with WidgetsBindingObserver {
   final _soon = <Still>{};
   var _hurries = false;
 
-  /// Draws [s] now and makes it an image as soon as can be, whoever shows it
-  /// and however it will lie: a few at each frame, so that they do not cost
-  /// the frames they are to save.
+  /// Draws [s] and makes it an image as soon as can be, whoever shows it and
+  /// however it will lie: a few at each frame, so that they do not cost the
+  /// frames they are to save.
   void soon(Still s) {
     _used(s);
-    s._drawn();
-    if (!images || s.isImage || s._failed || !_soon.add(s) || _hurries) return;
+    if (s.isImage) return;
+    if (!images || s._failed) {
+      s._drawn();
+      return;
+    }
+    if (!_soon.add(s) || _hurries) return;
     _hurries = true;
     unawaited(_hurry());
   }
@@ -356,17 +360,27 @@ bool _isShift(List<double> m) =>
 /// What [painter] draws, kept as [still]; or while the tile is changing, with
 /// no [still], what [painter] draws of it over [under].
 class StillBox extends LeafRenderObjectWidget {
-  const StillBox({super.key, required this.painter, this.still, this.under});
+  const StillBox({
+    super.key,
+    required this.painter,
+    this.still,
+    this.under,
+    this.stretches = false,
+  });
   final CustomPainter painter;
   final Still? still, under;
 
+  /// Whether what [painter] draws in a box of another size is the same drawing
+  /// stretched: [still] then does for that box too (a row that opens).
+  final bool stretches;
+
   @override
   RenderStill createRenderObject(BuildContext context) =>
-      RenderStill(painter, still, under);
+      RenderStill(painter, still, under, stretches: stretches);
 
   @override
   void updateRenderObject(BuildContext context, RenderStill renderObject) =>
-      renderObject.show(painter, still, under);
+      renderObject.show(painter, still, under, stretches: stretches);
 }
 
 /// What shows a [Still]: it is painted again when the image comes, and says how
@@ -428,13 +442,25 @@ mixin _ShowsStill on RenderBox {
 }
 
 class RenderStill extends RenderBox with _ShowsStill {
-  RenderStill(this._painter, Still? still, this._under) {
+  RenderStill(
+    this._painter,
+    Still? still,
+    this._under, {
+    bool stretches = false,
+  }) : _stretches = stretches {
     _still = still;
   }
   CustomPainter _painter;
   Still? _under;
+  bool _stretches;
 
-  void show(CustomPainter painter, Still? still, Still? under) {
+  void show(
+    CustomPainter painter,
+    Still? still,
+    Still? under, {
+    bool stretches = false,
+  }) {
+    _stretches = stretches;
     final again = still == null
         ? _still != null ||
               !identical(under, _under) ||
@@ -474,12 +500,20 @@ class RenderStill extends RenderBox with _ShowsStill {
     canvas.save();
     canvas.translate(offset.dx, offset.dy);
     final still = _still;
-    // (a strip that is opening or closing is another height at each frame)
-    if (still == null || still.size != size) {
+    // (a row that is opening or closing is another height at each frame)
+    if (still != null && still.size == size) {
+      still.paint(canvas, phase);
+    } else if (still != null && _stretches) {
+      canvas.scale(
+        size.width / still.size.width,
+        size.height / still.size.height,
+      );
+      // (it is not at rest for a while: its image must not wait for that)
+      StillTiles.instance.soon(still);
+      still.paint(canvas, null);
+    } else {
       _under?.paint(canvas, null);
       _painter.paint(canvas, size);
-    } else {
-      still.paint(canvas, phase);
     }
     canvas.restore();
   }

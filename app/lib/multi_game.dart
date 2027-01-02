@@ -62,6 +62,7 @@ import 'store.dart';
 import 'tiles/look.dart';
 import 'tiles/reveal.dart';
 import 'tiles/still.dart';
+import 'tiles/view.dart';
 import 'ui.dart';
 import 'ui_kit.dart' show BoardFloat;
 import 'wiktionary.dart';

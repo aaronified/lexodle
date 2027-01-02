@@ -157,6 +157,18 @@ extension _MultiGameBoards on _MultiGamePageState {
           when still != null && key == still) {
         return row;
       }
+      if (typing && appState.squishIn(mode)) {
+        for (var k = 0; k < length; k++) {
+          if (input.slot(k).isEmpty) continue;
+          readyToSquish(
+            context,
+            look: look,
+            size: tile,
+            seed: tileSeed(b.answer, r, k),
+            next: tileSeed(b.answer, r + 1, k),
+          );
+        }
+      }
       Widget row = Row(
         mainAxisSize: MainAxisSize.min,
         children: [

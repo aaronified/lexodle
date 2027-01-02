@@ -72,18 +72,9 @@ class StyledTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = TilePalette.of(context);
     final scope = TileScope.maybeOf(context);
-    final base = seed ?? tileSeed(letter);
-    TileFace faceOf_(Mark? m, {double after = 1}) => TileFace(
-      palette: palette,
-      mark: m,
-      size: size,
-      seed: TileFace.seedFor(base, m),
-      after: after,
-      quick: scope?.quick ?? false,
-      busy: look.style?.busy ?? false,
-    );
+    TileFace faceOf_(Mark? m, {double after = 1}) =>
+        _faceOf(context, m, after: after, quick: scope?.quick ?? false);
     final style = look.style;
     if (scope == null || scope.t >= 1 || scope.from == scope.to) {
       return _face(context, faceOf_(mark));
@@ -126,6 +117,21 @@ class StyledTile extends StatelessWidget {
     }
     return child;
   }
+
+  TileFace _faceOf(
+    BuildContext context,
+    Mark? m, {
+    double after = 1,
+    bool quick = false,
+  }) => TileFace(
+    palette: TilePalette.of(context),
+    mark: m,
+    size: size,
+    seed: TileFace.seedFor(seed ?? tileSeed(letter), m),
+    after: after,
+    quick: quick,
+    busy: look.style?.busy ?? false,
+  );
 
   /// [part] of [f] at rest, as [painter] draws it: one time only (see
   /// [StillTiles]).
@@ -188,6 +194,7 @@ class StyledTile extends StatelessWidget {
     return StillBox(
       painter: painter,
       still: _rest(context, f, 'body', painter),
+      stretches: true,
     );
   }
 
@@ -205,7 +212,11 @@ class StyledTile extends StatelessWidget {
   );
 
   Widget _mark(BuildContext context, TileFace f, _MarkPainter painter) =>
-      StillBox(painter: painter, still: _rest(context, f, 'mark', painter));
+      StillBox(
+        painter: painter,
+        still: _rest(context, f, 'mark', painter),
+        stretches: true,
+      );
 
   Widget _face(
     BuildContext context,
@@ -295,32 +306,43 @@ class StyledStrip extends StatelessWidget {
   /// Whether a hint's bulb takes the right end.
   final bool hinted;
 
-  @override
-  Widget build(BuildContext context) {
-    final palette = TilePalette.of(context);
+  StripPainter _painter(BuildContext context, Mark? mark) {
     final face = TileFace(
-      palette: palette,
+      palette: TilePalette.of(context),
       mark: mark,
       size: size,
       seed: TileFace.seedFor(seed ?? tileSeed(letter), mark),
     );
-    final painter = StripPainter(
+    return StripPainter(
       look,
       face,
       left: !face.marked,
       right: !hinted,
       empty: letter.isEmpty,
     );
+  }
+
+  Still _still(BuildContext context, StripPainter painter) {
     final box = Size(size, MarkTile.squishedHeight);
-    final body = StillBox(
-      painter: painter,
-      still: StillTiles.instance.of(
-        painter.key,
-        box,
-        MediaQuery.devicePixelRatioOf(context),
-        (canvas) => painter.paint(canvas, box),
-      ),
+    return StillTiles.instance.of(
+      painter.key,
+      box,
+      MediaQuery.devicePixelRatioOf(context),
+      (canvas) => painter.paint(canvas, box),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // a flip has begun: the time to make the face it turns to ready (read once,
+    // so that the strip is not built at each frame of it)
+    final scope = context.getInheritedWidgetOfExactType<TileScope>();
+    if (scope != null && scope.t < .5 && scope.to != mark) {
+      StillTiles.instance.soon(_still(context, _painter(context, scope.to)));
+    }
+    final painter = _painter(context, mark);
+    final box = Size(size, MarkTile.squishedHeight);
+    final body = StillBox(painter: painter, still: _still(context, painter));
     if (edges.isEmpty) return body;
     Widget edge(TileEdge e, {bool glow = false}) => EdgeBox(
       size: box,
@@ -342,6 +364,42 @@ class StyledStrip extends StatelessWidget {
         for (final e in edges) edge(e),
       ],
     );
+  }
+}
+
+/// Makes ready what shows when the row being typed is a guess and turns into
+/// strips, for its tile of [seed] with a letter on it, and the tile under it,
+/// of [next], which opens then: made at that moment they would be drawn stroke
+/// by stroke while they move.
+void readyToSquish(
+  BuildContext context, {
+  required TileLook look,
+  required double size,
+  required int seed,
+  required int next,
+}) {
+  if (look.bare) return;
+  try {
+    final strip = StyledStrip(
+      look: look,
+      mark: null,
+      letter: ' ',
+      size: size,
+      seed: seed,
+    );
+    StillTiles.instance.soon(
+      strip._still(context, strip._painter(context, null)),
+    );
+    final tile = StyledTile(
+      look: look,
+      mark: null,
+      letter: '',
+      size: size,
+      seed: next,
+    );
+    tile._ready(context, tile._faceOf(context, null));
+  } catch (e) {
+    appLog.w('tiles', 'a row could not be made ready: ${e.runtimeType}');
   }
 }
 

@@ -68,6 +68,7 @@ import 'spoken.dart';
 import 'swipe_clear.dart';
 import 'tiles/look.dart';
 import 'tiles/still.dart';
+import 'tiles/view.dart';
 import 'tiles/reveal.dart';
 import 'tonal.dart';
 import 'store.dart';
