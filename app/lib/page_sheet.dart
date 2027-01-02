@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_log.dart';
 import 'motion.dart';
 import 'page_column.dart';
 
@@ -33,6 +34,23 @@ class PageSheetRoute<T> extends PopupRoute<T> {
     super.dispose();
   }
 
+  /// Once the handle is taken hold of, the sheet moves linearly with the
+  /// controller, under the finger and in the glide after it, not along the
+  /// curves it rises and leaves on.
+  bool _linear = false;
+
+  /// The finger takes the handle: a sheet still moving stops where it is.
+  void dragStart() {
+    final c = controller;
+    if (c == null || !isCurrent) return;
+    c.stop();
+    if (_linear) return;
+    // still rising: keep it where it is seen
+    final at = c.value < 1 ? Motion.enter.transform(c.value) : 1.0;
+    _linear = true;
+    c.value = at;
+  }
+
   /// The sheet follows the finger on its handle: [dy] down moves it that far
   /// ([height] is the sheet's own).
   void dragUpdate(double dy, double height) {
@@ -41,15 +59,45 @@ class PageSheetRoute<T> extends PopupRoute<T> {
     c.value = (c.value - dy / height).clamp(0.0, 1.0);
   }
 
-  /// The finger lifts: a fling down or a sheet pulled more than a third of the
-  /// way closes it, any other settles back open.
-  void dragEnd(double velocity) {
+  /// The finger lifts: a flick carries the sheet on, down to close it or up
+  /// to open it; let go slowly, a sheet pulled more than a third of the way
+  /// closes and any other settles back open. [velocity] is the finger's, in
+  /// pixels a second down, and [height] the sheet's.
+  void dragEnd(double velocity, double height) {
     final c = controller;
-    if (c == null) return;
-    if (velocity > 700 || c.value < 0.66) {
-      if (isCurrent) navigator?.pop();
-    } else {
-      c.forward();
+    if (c == null || !isCurrent || height <= 0) return;
+    final close = velocity > 700 || (velocity > -700 && c.value < 0.66);
+    final left = close ? c.value : 1 - c.value;
+    // the speed of the finger, where it goes the same way
+    final speed = (close ? velocity : -velocity) / height;
+    try {
+      if (close) {
+        navigator?.pop();
+        // on at the finger's speed, never slower than the button closes it
+        final time = speed > 0
+            ? Duration(milliseconds: (1000 * left / speed).round())
+            : Motion.sheetOut * left;
+        c.animateBack(
+          0,
+          duration: routeTime(
+            this,
+            time > Motion.sheetOut ? Motion.sheetOut : time,
+          ),
+          curve: speed > 0 ? Curves.linear : Motion.leave,
+        );
+      } else if (left > 0) {
+        // easeOutCubic starts at three times its average speed
+        final time = speed > 0
+            ? Duration(milliseconds: (3000 * left / speed).round())
+            : Motion.sheet;
+        c.animateTo(
+          1,
+          duration: routeTime(this, time > Motion.sheet ? Motion.sheet : time),
+          curve: Motion.enter,
+        );
+      }
+    } catch (e) {
+      appLog.w('sheet', 'could not settle: ${e.runtimeType}');
     }
   }
 
@@ -88,8 +136,8 @@ class PageSheetRoute<T> extends PopupRoute<T> {
   ) {
     final curved = CurvedAnimation(
       parent: animation,
-      curve: Motion.enter,
-      reverseCurve: Motion.leave,
+      curve: _SheetCurve(this, Motion.enter),
+      reverseCurve: _SheetCurve(this, Motion.leave),
     );
     // the sheet starts where the top bar ends
     final top = MediaQuery.paddingOf(context).top + topBarInset - 8;
@@ -131,6 +179,16 @@ class PageSheetRoute<T> extends PopupRoute<T> {
       ],
     );
   }
+}
+
+/// [curve], or none once the handle has moved the sheet.
+class _SheetCurve extends Curve {
+  const _SheetCurve(this.route, this.curve);
+  final PageSheetRoute<dynamic> route;
+  final Curve curve;
+
+  @override
+  double transformInternal(double t) => route._linear ? t : curve.transform(t);
 }
 
 /// The frame of a sheet page: its own top bar (the [title], any [trailing]
@@ -226,9 +284,12 @@ class _Handle extends StatelessWidget {
     return GestureDetector(
       key: const ValueKey('sheet-handle'),
       behavior: HitTestBehavior.opaque,
+      // a finger put down catches the sheet
+      onVerticalDragDown: (_) => route()?.dragStart(),
       onVerticalDragUpdate: (d) => route()?.dragUpdate(d.delta.dy, sheetHeight),
-      onVerticalDragEnd: (d) => route()?.dragEnd(d.velocity.pixelsPerSecond.dy),
-      onVerticalDragCancel: () => route()?.dragEnd(0),
+      onVerticalDragEnd: (d) =>
+          route()?.dragEnd(d.velocity.pixelsPerSecond.dy, sheetHeight),
+      onVerticalDragCancel: () => route()?.dragEnd(0, sheetHeight),
       child: const SheetHandle(),
     );
   }

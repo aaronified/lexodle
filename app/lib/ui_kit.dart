@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/gestures.dart' show DragStartBehavior;
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'motion.dart';
 
 import 'app_log.dart';
+import 'flick.dart';
 import 'page_column.dart';
 import 'settings_button.dart';
 import 'sheet_language.dart';
@@ -976,10 +978,17 @@ class ChoiceSlider<T> extends StatefulWidget {
 /// at both ends; with one choice the drag is resisted.
 class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
     with SingleTickerProviderStateMixin {
+  static const _time = Duration(milliseconds: 180);
   late final AnimationController _settle = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 180),
+    duration: _time,
   );
+
+  /// The choice on show while it is not the selected one: during a glide, and
+  /// after a finger caught it, until it is reported.
+  int? _held;
+  int _origin = 0;
+  bool _gliding = false, _caught = false;
   double _dx = 0;
   double _width = 0;
   Animation<double>? _tween;
@@ -989,7 +998,17 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
     super.initState();
     _settle.addListener(() {
       final t = _tween;
-      if (t != null) setState(() => _dx = t.value);
+      if (t == null) return;
+      setState(() {
+        if (!_gliding) {
+          _dx = t.value;
+          return;
+        }
+        // the choice nearest to where the glide is, and how far off it is
+        final k = t.value.round();
+        _held = (_origin + k) % widget.items.length;
+        _dx = (k - t.value) * (_width <= 0 ? 200.0 : _width);
+      });
     });
   }
 
@@ -1000,6 +1019,8 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
   }
 
   int get _at {
+    final held = _held;
+    if (held != null && held < widget.items.length) return held;
     final i = widget.items.indexWhere((x) => x.value == widget.selected);
     return i < 0 ? 0 : i;
   }
@@ -1016,7 +1037,82 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
 
   void _go(int by) {
     if (!_moves) return;
-    widget.onChanged(widget.items[_step(by)].value);
+    final to = _step(by);
+    if (_held != null) {
+      _settle.stop();
+      setState(() {
+        _held = null;
+        _caught = false;
+        _dx = 0;
+      });
+    }
+    widget.onChanged(widget.items[to].value);
+  }
+
+  /// Draws the new choice at rest and reports the one it landed on.
+  void _land(int to) {
+    if (!mounted) return;
+    _tween = null;
+    _gliding = false;
+    // the choice is made when the name has come to rest; the new name is
+    // drawn at 0 where the one that slid in stopped, so nothing jumps
+    final moved =
+        to < widget.items.length && widget.items[to].value != widget.selected;
+    setState(() {
+      _held = null;
+      _dx = 0;
+    });
+    if (!moved) return;
+    try {
+      widget.onChanged(widget.items[to].value);
+    } catch (e) {
+      appLog.w('slider', 'choice failed ${e.runtimeType}');
+    }
+  }
+
+  /// Slides the name from where it is to [target], then lands on [to].
+  void _slide(double target, int to) {
+    _tween = Tween<double>(
+      begin: _dx,
+      end: target,
+    ).animate(CurvedAnimation(parent: _settle, curve: Curves.easeOut));
+    _settle.duration = _time;
+    _settle.forward(from: 0).whenComplete(() => _land(to));
+  }
+
+  /// A hard flick: on over [steps] choices in direction [dir].
+  void _glide(int dir, int steps, double w, double velocity) {
+    final n = widget.items.length;
+    _origin = _at;
+    final to = (_origin + dir * steps) % n;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return _land(to);
+    final from = -_dx / w;
+    final path = Tween<double>(begin: from, end: (dir * steps).toDouble());
+    _tween = path
+        .chain(CurveTween(curve: Curves.easeOutCubic))
+        .animate(_settle);
+    _gliding = true;
+    _settle.duration = glideTime((dir * steps - from) * w, velocity, _time);
+    _settle.forward(from: 0).whenComplete(() => _land(to));
+  }
+
+  /// A finger put down stops a glide on the nearest choice.
+  void _catch(PointerDownEvent _) {
+    if (!_gliding) return;
+    _settle.stop();
+    _tween = null;
+    _gliding = false;
+    _caught = true;
+  }
+
+  /// A finger that caught a glide and left without dragging settles it.
+  void _lift(PointerEvent _) {
+    if (!_caught) return;
+    scheduleMicrotask(() {
+      if (!mounted || !_caught) return;
+      _caught = false;
+      _slide(0, _at);
+    });
   }
 
   void _start(DragStartDetails d) {
@@ -1025,6 +1121,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
   }
 
   void _update(DragUpdateDetails d) {
+    _caught = false;
     // one choice resists: the name follows only a third of the way
     final delta = d.delta.dx;
     final blocked = !_moves;
@@ -1036,6 +1133,11 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
   }
 
   void _end(DragEndDetails d) {
+    // caught and let go without dragging: the nearest choice
+    if (_caught) {
+      _caught = false;
+      return _slide(0, _at);
+    }
     final w = _width <= 0 ? 200.0 : _width;
     final v = d.primaryVelocity ?? 0;
     var by = 0;
@@ -1044,28 +1146,16 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
       final dir = v.abs() > 300 ? (v < 0 ? 1 : -1) : (_dx < 0 ? 1 : -1);
       if (_moves) by = dir;
     }
-    final target = by == 0 ? 0.0 : -by * w;
-    _tween = Tween<double>(
-      begin: _dx,
-      end: target,
-    ).animate(CurvedAnimation(parent: _settle, curve: Curves.easeOut));
-    _settle.forward(from: 0).whenComplete(() {
-      if (!mounted) return;
-      _tween = null;
-      // the choice is made when the name has come to rest; the new name is
-      // drawn at 0 where the one that slid in stopped, so nothing jumps
-      if (by != 0) {
-        try {
-          _go(by);
-        } catch (e) {
-          appLog.w('slider', 'choice failed ${e.runtimeType}');
-        }
-      }
-      setState(() => _dx = 0);
-    });
+    if (by != 0 && v.abs() > 300) {
+      final steps = flickSteps(v, widget.items.length - 1);
+      if (steps > 1) return _glide(by, steps, w, v);
+    }
+    _slide(by == 0 ? 0.0 : -by * w, _step(by));
   }
 
   Future<void> _openPicker() async {
+    // the tap that caught a glide opens nothing
+    if (_caught) return;
     try {
       final items = widget.items;
       if (items.length < 2 && widget.footer == null) return;
@@ -1245,7 +1335,7 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
       ),
     );
 
-    return Semantics(
+    final slider = Semantics(
       container: true,
       label: tr.homeChoose,
       value: item.label,
@@ -1262,7 +1352,8 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
         onHorizontalDragUpdate: _update,
         onHorizontalDragEnd: _end,
         onHorizontalDragCancel: () {
-          if (_dx != 0) _end(DragEndDetails());
+          // (a catching tap cancels the drag before it is a tap: leave it caught)
+          if (!_caught && _dx != 0) _end(DragEndDetails());
         },
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1294,6 +1385,12 @@ class _ChoiceSliderState<T> extends State<ChoiceSlider<T>>
           ],
         ),
       ),
+    );
+    return Listener(
+      onPointerDown: _catch,
+      onPointerUp: _lift,
+      onPointerCancel: _lift,
+      child: slider,
     );
   }
 }
