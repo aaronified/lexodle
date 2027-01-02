@@ -103,6 +103,9 @@ const number = (at, low) =>
 
 // ---- the today tab
 
+/** Enough of an account to tell it from the others of a day, in less room. */
+const SHORT = 'substr(account, 1, 8)';
+
 /**
  * How many finished each daily of a day so far, friends and of everyone, and how
  * many played at all. How it went is not told: that would say how hard it is.
@@ -110,37 +113,49 @@ const number = (at, low) =>
 async function today({ account, body, env, refuse }) {
   const { lang, day } = body;
   if (!isLang(lang) || !isDay(day)) refuse(400, 'bad_daily');
-  const [everyone, friends] = await Promise.all([
-    shared(env, `today|${lang}|${day}`, windowOf(env, 'today'), async () => {
+  const [everyone, own] = await Promise.all([
+    shared(env, `finished|${lang}|${day}`, windowOf(env, 'today'), async () => {
       const [players, done] = await env.DB.batch([
-        env.DB.prepare('SELECT count(DISTINCT account) AS n FROM plays WHERE day = ?').bind(day),
+        env.DB.prepare(`SELECT json_group_array(DISTINCT ${SHORT}) AS who FROM plays WHERE day = ?`).bind(day),
         env.DB.prepare(
-          `SELECT mode, count(*) AS done FROM dailies
+          `SELECT mode, json_group_array(${SHORT}) AS who FROM dailies
            WHERE lang = ?1 AND day = ?2 GROUP BY mode ORDER BY mode LIMIT ?3`,
         ).bind(lang, day, STATS.modes),
       ]);
-      return { n: players.results[0].n, done: done.results.map((d) => [d.mode, d.done]) };
+      return {
+        players: JSON.parse(players.results[0].who),
+        done: done.results.map((d) => [d.mode, JSON.parse(d.who)]),
+      };
     }),
-    // (the friends' own, each found by the account and the day)
+    // (the player's and their friends', each found by the account and the day)
     env.DB.prepare(
-      `SELECT d.mode, count(*) AS friends FROM friends f
-       CROSS JOIN dailies d ON d.account = f.other AND d.day = ?3 AND d.lang = ?2
-       WHERE f.account = ?1 AND f.state = 'friend' GROUP BY d.mode ORDER BY d.mode LIMIT ?4`,
+      `SELECT d.mode, sum(d.account <> ?1) AS friends, json_group_array(substr(d.account, 1, 8)) AS who FROM (
+         SELECT ?1 AS account UNION ALL
+         SELECT other FROM friends WHERE account = ?1 AND state = 'friend'
+       ) a CROSS JOIN dailies d ON d.account = a.account AND d.day = ?3 AND d.lang = ?2
+       GROUP BY d.mode ORDER BY d.mode LIMIT ?4`,
     )
       .bind(account, lang, day, STATS.modes)
       .all(),
   ]);
-  const enough = everyone.n >= STATS.everyone;
-  const mine = new Map(friends.results.map((d) => [d.mode, d.friends]));
-  // (a friend who finished one since everyone was counted is one of them)
-  const done = new Map(everyone.done);
-  for (const [mode, n] of mine) done.set(mode, Math.max(done.get(mode) ?? 0, n));
+  const mine = new Map(own.results.map((d) => [d.mode, d.friends]));
+  // (who of them finished one since everyone was counted is one of everyone)
+  const players = new Set(everyone.players);
+  const done = new Map(everyone.done.map(([mode, who]) => [mode, new Set(who)]));
+  for (const { mode, who } of own.results) {
+    if (!done.has(mode)) done.set(mode, new Set());
+    for (const one of JSON.parse(who)) {
+      done.get(mode).add(one);
+      players.add(one);
+    }
+  }
+  const enough = players.size >= STATS.everyone;
   return {
-    ...(enough && { players: everyone.n }),
+    ...(enough && { players: players.size }),
     dailies: Object.fromEntries(
       [...done]
         .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([mode, n]) => [mode, { friends: mine.get(mode) ?? 0, ...(enough && { done: n }) }]),
+        .map(([mode, who]) => [mode, { friends: mine.get(mode) ?? 0, ...(enough && { done: who.size }) }]),
     ),
   };
 }

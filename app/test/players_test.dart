@@ -237,6 +237,66 @@ void main() {
     expect(said['POST /v1/results'], hasLength(1));
   });
 
+  for (final status in [426, 429]) {
+    test('a result refused for now ($status) is sent later', () async {
+      // (a 426 makes the app ask nothing until it is opened anew)
+      Future<Players> opened() async {
+        final sync2 = Sync(state, wait: Duration.zero);
+        final again = Players(sync2, state);
+        addTearDown(() {
+          again.dispose();
+          sync2.dispose();
+        });
+        await again.start();
+        await sync2.start();
+        await settle();
+        return again;
+      }
+
+      var refuses = true;
+      int sent(String route) => said[route]?.length ?? 0;
+      answer(
+        'POST /v1/results',
+        (_) => refuses ? throw (status, 'later') : standing(),
+      );
+      answer(
+        'POST /v1/versus/result',
+        (_) => refuses ? throw (status, 'later') : versus(done: true),
+      );
+      await signIn();
+      players.note(dailyGameKey('en', GameMode.classic, dailyDate()), {
+        'x': [1],
+      });
+      play();
+      play(mode: GameMode.duo);
+      await settle();
+      // (the others wait too, and looking again does not ask again)
+      await players.sendResults();
+      await players.catchUp();
+      expect(sent('POST /v1/results'), 1);
+      await players.finishVersus('v1', {'score': 4});
+      await players.sendResults();
+      expect(sent('POST /v1/versus/result'), status == 429 ? 1 : 0);
+
+      refuses = false;
+      later(6);
+      if (status == 429) {
+        await players.sendResults();
+        expect(said['POST /v1/results']!.last['mode'], 'classic');
+        expect((said['POST /v1/results']!.last['game'] as Map)['x'], [1]);
+      } else {
+        await opened();
+      }
+      expect(sent('POST /v1/results'), 3);
+      expect(sent('POST /v1/versus/result'), status == 429 ? 2 : 1);
+      // once
+      later(6);
+      await opened();
+      expect(sent('POST /v1/results'), 3);
+      expect(sent('POST /v1/versus/result'), status == 429 ? 2 : 1);
+    });
+  }
+
   test('blitz sends the words solved, liar the tries alone', () async {
     final blitz = play(
       mode: GameMode.blitz,
@@ -389,6 +449,20 @@ void main() {
       p = await restarted();
       expect(said['GET /v1/versus'], hasLength(3));
       expect(p.versus, isEmpty);
+    });
+
+    test('a list of versus games from before a change is not new', () async {
+      await signIn();
+      answer('POST /v1/versus/join', (_) => versus());
+      final gate = Completer<void>();
+      server.waits['GET /v1/versus'] = gate.future;
+      final listed = players.loadVersus();
+      await players.openVersus('v1', join: true);
+      gate.complete();
+      await listed;
+      expect(players.cache.due('versus', Fresh.versus), isTrue);
+      await players.loadVersus();
+      expect(players.cache.due('versus', Fresh.versus), isFalse);
     });
 
     test('are not asked for each time the app comes back', () async {
@@ -666,6 +740,53 @@ void main() {
       friends = ['ben00000'];
       await players.loadFriends();
       expect(due(), everyElement(isTrue));
+    });
+
+    test('is asked for again when a friend changed while the app was '
+        'closed', () async {
+      var blocked = <String>[];
+      answer(
+        'GET /v1/friends',
+        (_) => {
+          'friends': const [],
+          'requests': const [],
+          'asked': const [],
+          'blocked': [
+            for (final id in blocked)
+              {'id': id, 'name': 'x', 'icon': 'star', 'colour': 1},
+          ],
+        },
+      );
+      answer('GET /v1/versus', (_) => {'versus': const []});
+      state.stats.played = 500;
+      await signIn();
+      await classic(BoardSpan.week);
+      await settle();
+
+      Future<void> opened() async {
+        final sync2 = Sync(state, wait: Duration.zero);
+        final again = Players(sync2, state);
+        addTearDown(() {
+          again.dispose();
+          sync2.dispose();
+        });
+        await again.start();
+        await sync2.start();
+        await settle();
+        await again.board('en', GameMode.classic, BoardSpan.week);
+        await settle();
+      }
+
+      // (the same friends: what is kept is good)
+      later(16);
+      await opened();
+      expect(said['GET /v1/friends'], hasLength(2));
+      expect(boards(), 1);
+      blocked = ['ada00000'];
+      later(16);
+      await opened();
+      expect(said['GET /v1/friends'], hasLength(3));
+      expect(boards(), 2);
     });
 
     test('is not asked for again after a restart', () async {

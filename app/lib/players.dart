@@ -588,6 +588,7 @@ class Players extends ChangeNotifier {
     _standingAt.clear();
     // (what was on its way is of the account before)
     _sending = null;
+    _sendAfter = null;
     _catching = null;
     _going.clear();
     _friendsAsked = null;
@@ -644,7 +645,8 @@ class Players extends ChangeNotifier {
     }
   }
 
-  static String get _friendsKey => 'friends|${dailyDate()}';
+  static String get _friendsKey => _friendsOn(dailyDate());
+  static String _friendsOn(String day) => 'friends|$day';
   static const _versusKey = 'versus';
   static const _meKey = 'me';
 
@@ -729,6 +731,31 @@ class Players extends ChangeNotifier {
   Future<void>? _sending;
   var _more = false;
 
+  /// No result is sent before this: the server said "not now".
+  DateTime? _sendAfter;
+  static const _pause = Duration(minutes: 5);
+
+  /// Sends a result with [ask]. One refused because this version is too old
+  /// (426) or too much was asked (429) stays unsent, and all of them wait.
+  Future<Map> _result(Future<Map> Function() ask) async {
+    final account = _shown;
+    try {
+      final answer = await ask();
+      if (account == _shown) _sendAfter = null;
+      return answer;
+    } on ServerRefused catch (e) {
+      if (account == _shown) {
+        final later = e.status == 426 || e.status == 429;
+        if (later) appLog.w('players', 'results wait: ${e.status}');
+        _sendAfter = later ? ServerCache.now().add(_pause) : null;
+      }
+      rethrow;
+    }
+  }
+
+  bool get _sendsLater =>
+      _sendAfter != null && ServerCache.now().isBefore(_sendAfter!);
+
   /// Sends the dailies of the last days that the server does not have. What
   /// comes back is how each went for the others.
   Future<void> sendResults() {
@@ -753,8 +780,9 @@ class Players extends ChangeNotifier {
   }
 
   Future<void> _sendOnce(String? account) async {
+    if (_sendsLater) return;
     for (final id in List.of(_unsent.keys)) {
-      if (await _sendVersus(id) == Asked.offline) return;
+      if (await _sendVersus(id) == Asked.offline || _sendsLater) return;
     }
     final oldest = dailyShift(dailyDate(), -_lateDays);
     for (final g in List.of(state.history.games.reversed)) {
@@ -763,22 +791,24 @@ class Players extends ChangeNotifier {
       if (_sent.contains(key)) continue;
       if (account != _shown) return;
       final asked = await _try('a daily', () async {
-        await _introduce();
-        final a = await sync.ask(
-          'POST',
-          'results',
-          body: {
-            'lang': g.lang,
-            'mode': g.mode.name,
-            'day': g.daily,
-            'hinted': g.hinted,
-            ...resultOf(
-              g,
-              state.history.guessesOf(g.id),
-              extra: _extra.remove(key) ?? const {},
-            ),
-          },
-        );
+        final a = await _result(() async {
+          await _introduce();
+          return sync.ask(
+            'POST',
+            'results',
+            body: {
+              'lang': g.lang,
+              'mode': g.mode.name,
+              'day': g.daily,
+              'hinted': g.hinted,
+              ...resultOf(
+                g,
+                state.history.guessesOf(g.id),
+                extra: _extra[key] ?? const {},
+              ),
+            },
+          );
+        });
         if (account != _shown) return;
         _standings[key] = Standing.read(a);
         _standingAt[key] = ServerCache.now();
@@ -789,8 +819,9 @@ class Players extends ChangeNotifier {
         }
         cache.stale('day|${g.lang}|');
       });
-      if (asked == Asked.offline || account != _shown) return;
-      // (one that is refused would be again)
+      if (asked == Asked.offline || account != _shown || _sendsLater) return;
+      // (one that is refused for what it is would be again)
+      _extra.remove(key);
       _sent.add(key);
       _save();
     }
@@ -942,11 +973,29 @@ class Players extends ChangeNotifier {
     for (final x in f.blocked) 'b${x.id}',
   };
 
+  /// Who was a friend or blocked when the app was last open, as what is kept of
+  /// the leaderboards has it; null when it is not known.
+  Set<String>? _amongKept() {
+    try {
+      final a =
+          cache.read(_friendsKey) ??
+          cache.read(_friendsOn(dailyShift(dailyDate(), -1)));
+      if (a == null) return null;
+      return {
+        for (final x in a['friends'] as List) 'f${(x as Map)['id']}',
+        for (final x in a['blocked'] as List) 'b${(x as Map)['id']}',
+      };
+    } catch (e) {
+      appLog.w('players', 'the friends kept are unreadable: ${e.runtimeType}');
+      return null;
+    }
+  }
+
   void _takeFriends(Map a) {
     List<PlayerFace> faces(String k) => [
       for (final p in a[k] as List) PlayerFace.of(p),
     ];
-    final was = friends == null ? null : _among(friends!);
+    final was = friends == null ? _amongKept() : _among(friends!);
     friends = (
       friends: [
         for (final f in (a['friends'] as List).cast<Map>())
@@ -1033,11 +1082,12 @@ class Players extends ChangeNotifier {
 
   /// Asks for the versus games now, once for all who ask meanwhile.
   Future<Asked> loadVersus() => _versusAsked ??= _try('versus', () async {
-    final account = _shown;
+    final account = _shown, changes = _versusChanges;
     final a = await sync.ask('GET', 'versus');
     if (account != _shown) return;
     _takeVersus(a);
-    cache.put(_versusKey, a);
+    // (one from before a change is asked for again at the next look)
+    if (changes == _versusChanges) cache.put(_versusKey, a);
   }).whenComplete(() => _versusAsked = null);
 
   void _takeVersus(Map a) {
@@ -1095,10 +1145,15 @@ class Players extends ChangeNotifier {
 
   Future<Asked> _sendResult(String id) async {
     final (asked, _) = await _versus(
-      () =>
-          sync.ask('POST', 'versus/result', body: {'id': id, ...?_unsent[id]}),
+      () => _result(
+        () => sync.ask(
+          'POST',
+          'versus/result',
+          body: {'id': id, ...?_unsent[id]},
+        ),
+      ),
     );
-    if (asked != Asked.offline) {
+    if (asked != Asked.offline && !_sendsLater) {
       _unsent.remove(id);
       _save();
     }
@@ -1107,7 +1162,12 @@ class Players extends ChangeNotifier {
 
   /// The list of versus games kept is not as the server has it any more: it is
   /// asked for again at the next look, and after a restart.
-  void _versusChanged() => cache.stale(_versusKey);
+  void _versusChanged() {
+    _versusChanges++;
+    cache.stale(_versusKey);
+  }
+
+  var _versusChanges = 0;
 
   /// A versus as the server answered it last.
   Versus? versusOf(String id) => versus?.where((v) => v.id == id).firstOrNull;

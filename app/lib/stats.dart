@@ -256,10 +256,13 @@ class SocialStats extends ChangeNotifier {
     Future<void> Function()? first,
   }) async {
     if (_account == null) return;
-    final (served, _) = await players.cache.load(key, window, () async {
-      await first?.call();
-      return sync.ask('GET', path, query: query);
-    });
+    // (before it is asked for: what it sends makes an answer on its way old)
+    if (players.cache.due(key, window)) await first?.call();
+    final (served, _) = await players.cache.load(
+      key,
+      window,
+      () => sync.ask('GET', path, query: query),
+    );
     if (served == Served.got) notifyListeners();
   }
 

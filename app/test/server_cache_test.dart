@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:lexodle/server_cache.dart';
@@ -154,6 +156,64 @@ void main() {
     await c.load('board|en|classic|1', window, ask);
     await c.load('board|en|classic|1', window, ask);
     expect(asks, 3);
+  });
+
+  test('an answer on its way when it is marked stale is asked anew', () async {
+    final c = await started();
+    final gates = [Completer<void>(), Completer<void>()];
+    Future<Map> slow() async {
+      final n = asks++;
+      await gates[n].future;
+      if (n == 0) return {'friends': 'before'};
+      return {'friends': 'after'};
+    }
+
+    final first = c.load('board|a', window, slow);
+    c.stale('board|');
+    // (one who asks now does not wait for the old one)
+    final second = c.load('board|a', window, slow);
+    expect(asks, 2);
+    gates[0].complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(c.read('board|a'), isNull);
+    gates[1].complete();
+    expect((await first).$1, Served.got);
+    expect((await second).$1, Served.got);
+    expect(c.read('board|a'), {'friends': 'after'});
+    expect((await c.load('board|a', window, slow)).$1, Served.fresh);
+    expect(asks, 2);
+  });
+
+  test('a no on its way when it is marked stale is not kept', () async {
+    final c = await started();
+    final gate = Completer<void>();
+    var tries = 0;
+    Future<Map> slow() async {
+      if (tries++ > 0) return {'n': 1};
+      await gate.future;
+      throw const ServerRefused(403, 'not_finished');
+    }
+
+    final asked = c.load('a', window, slow);
+    c.stale('a');
+    gate.complete();
+    expect((await asked).$1, Served.got);
+    expect(tries, 2);
+    expect(c.read('a'), {'n': 1});
+  });
+
+  test('a busy server is not asked again at once after stale', () async {
+    final c = await started();
+    final gate = Completer<void>();
+    final asked = c.load('a', window, () async {
+      asks++;
+      await gate.future;
+      throw const ServerRefused(429, 'later');
+    });
+    c.stale('a');
+    gate.complete();
+    expect((await asked).$1, Served.failed);
+    expect(asks, 1);
   });
 
   test('only so many are kept, the ones asked longest ago go', () async {

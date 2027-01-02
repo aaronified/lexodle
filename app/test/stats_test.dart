@@ -111,6 +111,37 @@ void main() {
     ],
   );
 
+  test('what a daily adds up to is asked for once after it is sent', () async {
+    answer('PUT /v1/player', (b) => {'id': 'me000000', ...b});
+    answer('GET /v1/player', (_) => {'id': 'me000000', 'name': ''});
+    answer(
+      'POST /v1/results',
+      (_) => {'place': 1, 'of': 1, 'everyone': const [], 'friends': const []},
+    );
+    answer('GET /v1/stats', (_) => {'everyone': null, 'friends': null});
+    await signIn();
+    server.offline = true;
+    play(daily: dailyDate());
+    await settle();
+    server.offline = false;
+    await stats.loadGroup('en', classic, dailyDate());
+    expect(said['POST /v1/results'], hasLength(1));
+    expect(said['GET /v1/stats'], hasLength(1));
+  });
+
+  test('numbers that are new enough send no results again', () async {
+    answer('GET /v1/stats', (_) => {'everyone': null, 'friends': null});
+    answer('GET /v1/player', (_) => throw (503, 'down'));
+    await signIn();
+    play(daily: dailyDate());
+    await settle();
+    await stats.loadGroup('en', classic, dailyDate());
+    final before = said['GET /v1/player']!.length;
+    await stats.loadGroup('en', classic, dailyDate());
+    expect(said['GET /v1/player'], hasLength(before));
+    expect(said['GET /v1/stats'], hasLength(1));
+  });
+
   test('the today tab: friends, and the share of who played', () async {
     answer(
       'GET /v1/today',
