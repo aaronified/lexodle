@@ -14,6 +14,7 @@ it to the version.
 - revealing a squished quartet row takes far less drawing with tile styles
 - tile styles take far less drawing while full-size tiles turn
 - leaderboards keep you and all friends; results and counts go missing less
+- leaderboards of today, 7 and 30 days load together, in one request
 
 ## 0.20.2
 

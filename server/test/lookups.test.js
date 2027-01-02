@@ -183,6 +183,67 @@ describe('a leaderboard with everyone kept for a while', () => {
     assert.equal(times('rank() OVER'), 0);
   });
 
+  test('comes for all the days at once, each player once', async () => {
+    const [a, b, c] = await Promise.all(['a', 'b', 'c'].map((n) => someone(n)));
+    const all = (p) => p.get('board', classic);
+    await finish(a, 4);
+    await finish(b, 3);
+    run("INSERT INTO results SELECT lang, mode, date(day, '-8 day'), account, 1, 1, 1, 1, 0, '{}' FROM results WHERE account = 'a'");
+    later(31);
+    asked.length = 0;
+    const { players, boards } = await all(a);
+    assert.equal(times('rank() OVER'), 2); // (today; 7 and 30 days together)
+    assert.equal(times('theirs.state AS theirs'), 1);
+    assert.equal(env.DB.raw.prepare('SELECT count(*) n FROM snapshots').get().n, 2);
+    assert.deepEqual(players.map((p) => p.player.name).sort(), ['a', 'b']);
+    // (the same lines as of each by itself, and those need nothing more)
+    for (const days of ['1', '7', '30']) {
+      const { status, ...alone } = await board(a, days);
+      const rows = boards[days].rows.map(({ who, ...r }) => ({ ...r, ...players[who] }));
+      assert.deepEqual({ of: boards[days].of, rows }, alone);
+    }
+    assert.deepEqual([boards[7].rows[0].solved, boards[30].rows[0].solved], [1, 2]);
+    assert.equal(times('rank() OVER'), 2);
+
+    // today is withheld until it is finished, and is there at once then
+    const before = await all(c);
+    assert.equal(before.status, 200);
+    assert.deepEqual([before.boards[1], before.boards[7].of], [null, 2]);
+    await finish(c, 2);
+    const after = await all(c);
+    assert.deepEqual(
+      ['1', '7'].map((n) => after.boards[n].rows.map((r) => after.players[r.who].player.name)),
+      [['c', 'b', 'a'], ['c', 'b', 'a']],
+    );
+    // a name that is changed or hidden is so at once
+    await b.put('player', { name: 'bee', icon: 'cat', colour: 1 });
+    const seen = async () => (await all(a)).players.map((p) => p.player.name).sort();
+    assert.deepEqual(await seen(), ['a', 'bee']);
+    run('UPDATE players SET hidden = 1 WHERE id = ?', b.id);
+    assert.deepEqual(await seen(), ['', 'a']);
+    assert.equal(times('rank() OVER'), 2);
+    // today is made again sooner than the others
+    later(6);
+    await all(a);
+    assert.equal(times('rank() OVER'), 3);
+  });
+
+  test('reads each result once for 7 and 30 days', async () => {
+    const a = await someone('a');
+    await finish(a, 3);
+    asked.length = 0;
+    await a.get('board', classic);
+    const made = asked.filter((sql) => sql.includes('rank() OVER'));
+    const own = asked.filter((sql) => sql.includes('INDEXED BY results_account'));
+    assert.deepEqual([made.length, own.length], [1, 1]); // (today was made with the result)
+    for (const sql of [...made, ...own]) {
+      const plan = env.DB.raw.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((r) => r.detail);
+      assert.equal(plan.filter((d) => /\b(SEARCH|SCAN) r\b/.test(d)).length, 1, plan.join('\n'));
+      const results = plan.findIndex((d) => /SEARCH r USING (PRIMARY KEY|INDEX)/.test(d));
+      assert.ok(results >= 0 && results < plan.findIndex((d) => d.startsWith('SCAN s ')), plan.join('\n'));
+    }
+  });
+
   test('drops what is kept when an account is deleted', async () => {
     const [a, b] = await Promise.all(['a', 'b'].map((n) => someone(n)));
     await finish(a, 3);

@@ -32,6 +32,7 @@ import 'package:lexodle/words.dart';
 import 'package:lexodle/you_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/boards.dart';
 import 'support/daily_done.dart';
 import 'support/fake_sync_server.dart';
 import 'support/fonts.dart';
@@ -262,36 +263,37 @@ void main() {
   ) async {
     answer(
       'GET /v1/board',
-      (b) => b['days'] == '1'
-          ? {
-              'of': 41,
-              'rows': [
-                {
-                  'place': 1,
-                  'player': {...ada, 'friend': true},
-                  'score': 3,
-                  'skill': 94,
-                  'luck': 12,
-                  'risk': 4,
-                  'hinted': true,
-                },
-                {
-                  'place': 2,
-                  'player': const <String, Object?>{},
-                  'score': 4,
-                  'skill': 80,
-                  'luck': 1,
-                  'risk': null,
-                },
-                {'place': 3, 'player': me, 'score': null},
-              ],
-            }
-          : {
-              'of': 50,
-              'rows': [
-                {'place': 1, 'player': me, 'solved': 6, 'mean': 3.66},
-              ],
+      (_) => boards(
+        {
+          'of': 41,
+          'rows': [
+            {
+              'place': 1,
+              'player': {...ada, 'friend': true},
+              'score': 3,
+              'skill': 94,
+              'luck': 12,
+              'risk': 4,
+              'hinted': true,
             },
+            {
+              'place': 2,
+              'player': const <String, Object?>{},
+              'score': 4,
+              'skill': 80,
+              'luck': 1,
+              'risk': null,
+            },
+            {'place': 3, 'player': me, 'score': null},
+          ],
+        },
+        {
+          'of': 50,
+          'rows': [
+            {'place': 1, 'player': me, 'solved': 6, 'mean': 3.66},
+          ],
+        },
+      ),
     );
     finishDaily(appState);
     await show(tester, Routes.leaderboard);
@@ -304,7 +306,6 @@ void main() {
     await _settle(tester);
     expect(find.text('6 of 7'), findsOneWidget);
     expect(find.text('3.7 tries on average'), findsOneWidget);
-    expect(said['GET /v1/board']!.last['days'], '7');
     // back to a tab already seen, and the page opened again: nothing is asked
     await tester.tap(key('span-today'));
     await _settle(tester);
@@ -321,7 +322,7 @@ void main() {
     );
     await _settle(tester);
     expect(find.text('41 played today'), findsOneWidget);
-    expect(said['GET /v1/board'], hasLength(2));
+    expect(said['GET /v1/board'], hasLength(1));
     expect(said['GET /v1/stats'] ?? const [], hasLength(lessThanOrEqualTo(2)));
     await rest(tester);
   });
@@ -973,20 +974,23 @@ void main() {
       );
       answer(
         'GET /v1/board',
-        (_) => {
-          'of': 41,
-          'rows': [
-            {
-              'place': 123,
-              'player': {...ada, 'name': 'wwwwwwwwwwwwwwww'},
-              'score': 3,
-              'skill': 94,
-              'luck': -12,
-              'risk': 4,
-              'hinted': true,
-            },
-          ],
-        },
+        (_) => boards(
+          {
+            'of': 41,
+            'rows': [
+              {
+                'place': 123,
+                'player': {...ada, 'name': 'wwwwwwwwwwwwwwww'},
+                'score': 3,
+                'skill': 94,
+                'luck': -12,
+                'risk': 4,
+                'hinted': true,
+              },
+            ],
+          },
+          const {'of': 0, 'rows': []},
+        ),
       );
       finishDaily(appState);
       const small = Size(320, 640);

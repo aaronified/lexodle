@@ -199,8 +199,8 @@ function getResult({ account, body, env, refuse }) {
 async function standing(account, { lang, mode, day }, env, refuse) {
   const key = [account, lang, mode, day];
   const where = 'r.lang = ?2 AND r.mode = ?3 AND r.day = ?4';
-  const [{ n, places, crowd }, [mine, friends]] = await Promise.all([
-    ranked({ lang, mode, from: day, day }, env),
+  const [{ 1: { n, places, crowd } }, [mine, friends]] = await Promise.all([
+    ranked({ lang, mode, day, name: 'board' }, env),
     env.DB.batch([
       env.DB.prepare(`SELECT r.score FROM results r WHERE ${where} AND r.account = ?1`).bind(...key),
       env.DB.prepare(
@@ -261,36 +261,52 @@ const placeOf = (me, places, mode) =>
     ([account, solved, mean]) => account !== me.account && better({ solved, mean }, me, mode),
   ).length;
 
+/** The days a leaderboard is of, and the first day of each up to `day`. */
+const SPANS = [1, 7, 30];
+const since = (spans, day) =>
+  Object.fromEntries(spans.map((n) => [n, date(Date.parse(day) - (n - 1) * DAY)]));
+
 /**
  * Everyone's part of a leaderboard, the same for whoever asks and so kept for a
  * while (shared.js): how many players, the first lines (equals in a fixed order),
  * what all of them add up to, what places anyone among them, and of one day the
  * numbers of a `crowd` that stands for all. No names: those are read for each
- * request, so a name that is hidden is gone at once.
+ * request, so a name that is hidden is gone at once. By span: one day is kept by
+ * itself (`board`), and those of more days are made together (`boardDays`), from
+ * one reading of the longest.
  */
-function ranked({ lang, mode, from, day }, env) {
-  const window = windowOf(env, from === day ? 'board' : 'boardDays');
-  return shared(env, `ranked|${lang}|${mode}|${from}|${day}`, window, async () => {
+function ranked({ lang, mode, day, name }, env) {
+  const spans = name === 'board' ? [1] : SPANS.slice(1);
+  return shared(env, `${name}|${lang}|${mode}|${day}`, windowOf(env, name), async () => {
+    const from = since(spans, day);
+    // (CROSS JOIN keeps the results first: each is read once, for all the spans)
     const { results } = await env.DB.prepare(
       `WITH sums AS (
-         SELECT ${SUMS} FROM results r
-         WHERE r.lang = ?1 AND r.mode = ?2 AND r.day BETWEEN ?3 AND ?4 GROUP BY r.account
+         SELECT s.key AS days, ${SUMS} FROM results r CROSS JOIN json_each(?5) s
+         WHERE r.lang = ?1 AND r.mode = ?2 AND r.day BETWEEN ?3 AND ?4 AND r.day >= s.value
+         GROUP BY s.key, r.account
        )
-       SELECT *, rank() OVER (ORDER BY solved DESC, ${order(mode, 'mean')}) AS place FROM sums
-       ORDER BY place, account`,
+       SELECT *, rank() OVER (PARTITION BY days ORDER BY solved DESC, ${order(mode, 'mean')}) AS place
+       FROM sums ORDER BY place, account`,
     )
-      .bind(lang, mode, from, day)
+      .bind(lang, mode, from[spans.at(-1)], day, JSON.stringify(from))
       .all();
-    const rows = results.map((r) => ({ ...r, scores: JSON.parse(r.scores) }));
-    return {
-      n: rows.length,
-      everyone: groupOf(rows, STATS.everyone),
-      first: rows.slice(0, SHARED.board).map(({ scores, ...r }) => r),
-      places: rows.map((r) => [r.account, r.solved, r.mean]),
-      ...(from === day && {
-        crowd: spread(rows, SHARED.crowd).map((r) => [r.account, r.score, r.skill, r.luck, r.risk]),
+    return Object.fromEntries(
+      spans.map((n) => {
+        const rows = results
+          .filter((r) => Number(r.days) === n)
+          .map(({ days, ...r }) => ({ ...r, scores: JSON.parse(r.scores) }));
+        return [n, {
+          n: rows.length,
+          everyone: groupOf(rows, STATS.everyone),
+          first: rows.slice(0, SHARED.board).map(({ scores, ...r }) => r),
+          places: rows.map((r) => [r.account, r.solved, r.mean]),
+          ...(n === 1 && {
+            crowd: spread(rows, SHARED.crowd).map((r) => [r.account, r.score, r.skill, r.luck, r.risk]),
+          }),
+        }];
       }),
-    };
+    );
   });
 }
 
@@ -301,32 +317,41 @@ const spread = (rows, most) =>
     : Array.from({ length: most }, (_, i) => rows[Math.floor(((i + 0.5) * rows.length) / most)]);
 
 /**
- * A leaderboard as one player sees it: everyone's part, and their own and their
- * friends' results as they are now (`own`), which a game just played is in. With
- * `named` the same query gives who is on each line of both (`who`, by account).
+ * The leaderboards of `spans` (days up to `day`) as one player sees them, by
+ * span: everyone's part, and their own and their friends' results as they are
+ * now (`own`), which a game just played is in.
  */
-export async function boardOf({ account, lang, mode, day, days, named = false }, env) {
-  const from = date(Date.parse(day) - (days - 1) * DAY);
-  const all = await ranked({ lang, mode, from, day }, env);
-  const { results } = await env.DB.prepare(
-    `WITH sums AS MATERIALIZED (
-       SELECT ${SUMS} FROM (
+async function boardsOf({ account, lang, mode, day, spans }, env) {
+  const from = since(spans, day);
+  const names = new Set(spans.map((n) => (n === 1 ? 'board' : 'boardDays')));
+  const [{ results }, ...kept] = await Promise.all([
+    env.DB.prepare(
+      `SELECT s.key AS days, ${SUMS} FROM (
          SELECT ?1 AS account UNION ALL
          SELECT other FROM friends WHERE account = ?1 AND state = 'friend'
        ) a CROSS JOIN results r INDEXED BY results_account
          ON r.account = a.account AND r.day BETWEEN ?4 AND ?5
-       WHERE r.lang = ?2 AND r.mode = ?3 GROUP BY r.account
-     ), line AS (SELECT account FROM sums UNION SELECT value FROM json_each(?6))
-     SELECT a.account, s.solved, s.mean, s.score, s.skill, s.luck, s.risk, s.hinted, s.scores ${named ? `, ${FACE}, (
-       -- the playstyle in this mode; a mode with none gives the one played most
-       SELECT ${STYLE} FROM styles y WHERE y.account = a.account AND y.lang = ?2
-       ORDER BY y.mode = ?3 DESC, y.style IS NULL, y.games DESC LIMIT 1) AS style` : ''}
-     FROM line a LEFT JOIN sums s ON s.account = a.account ${named ? faceOf('a.account') : ''}`,
-  )
-    .bind(account, lang, mode, from, day, JSON.stringify(named ? all.first.map((r) => r.account) : []))
-    .all();
+       CROSS JOIN json_each(?6) s
+       WHERE r.lang = ?2 AND r.mode = ?3 AND r.day >= s.value GROUP BY s.key, r.account`,
+    )
+      .bind(account, lang, mode, from[spans.at(-1)], day, JSON.stringify(from))
+      .all(),
+    ...[...names].map((name) => ranked({ lang, mode, day, name }, env)),
+  ]);
+  const all = Object.assign({}, ...kept);
+  return Object.fromEntries(
+    spans.map((n) => [n, seen(all[n], results.filter((r) => Number(r.days) === n), mode)]),
+  );
+}
+
+/** One of them, for the stats too. */
+export const boardOf = async ({ days, ...of }, env) =>
+  (await boardsOf({ ...of, spans: [days] }, env))[days];
+
+/** Everyone's part `all`, with the sums of some (`results`) as they are now. */
+function seen(all, results, mode) {
   // (each among the others as they were counted, and these as they are now)
-  const sums = results.filter((r) => r.solved !== null).map((r) => ({ ...r, scores: JSON.parse(r.scores) }));
+  const sums = results.map((r) => ({ ...r, scores: JSON.parse(r.scores) }));
   const now = new Set(sums.map((r) => r.account));
   const others = all.places.filter(([who]) => !now.has(who));
   const own = sums.map((r) => ({
@@ -346,46 +371,73 @@ export async function boardOf({ account, lang, mode, day, days, named = false },
         own.filter((o) => better(o, r, mode)).length -
         was.filter((o) => better(o, r, mode)).length,
     }));
-  const who = new Map(results.map((r) => [r.account, r]));
-  return { n: all.n + own.length - was.length, everyone: all.everyone, first, own, who };
+  return { n: all.n + own.length - was.length, everyone: all.everyone, first, own };
 }
 
 /**
  * The leaderboard of a daily, or of the `days` dailies up to `day`. That of one
- * day is given only to who finished it.
+ * day is given only to who finished it. Without `days` all of them in one
+ * answer, each player once: a line says `who` of `players` it is.
  */
 async function board({ account, body, env, refuse }) {
   const { lang, mode, day } = daily(body, refuse);
-  if (!['1', '7', '30'].includes(body.days)) refuse(400, 'bad_days');
-  const days = Number(body.days);
-  const { n, first, own, who } = await boardOf({ account, lang, mode, day, days, named: true }, env);
-  if (days === 1 && !own.some((r) => r.account === account)) refuse(403, 'not_finished');
-  const rows = [...first, ...own].map((r) => ({ ...who.get(r.account), ...r }));
+  const one = body.days !== undefined;
+  if (one && !SPANS.map(String).includes(body.days)) refuse(400, 'bad_days');
+  const spans = one ? [Number(body.days)] : SPANS;
+  const boards = await boardsOf({ account, lang, mode, day, spans }, env);
+  if (boards[1] && !boards[1].own.some((r) => r.account === account)) {
+    if (one) refuse(403, 'not_finished');
+    boards[1] = null;
+  }
+
+  // who is on the lines, each looked up once however many boards they are on
+  const lines = (b) => (b ? [...b.first, ...b.own] : []);
+  const accounts = [...new Set(Object.values(boards).flatMap(lines).map((r) => r.account))];
+  const { results } = await env.DB.prepare(
+    `SELECT a.value AS account, ${FACE}, (
+       -- the playstyle in this mode; a mode with none gives the one played most
+       SELECT ${STYLE} FROM styles y WHERE y.account = a.value AND y.lang = ?2
+       ORDER BY y.mode = ?3 DESC, y.style IS NULL, y.games DESC LIMIT 1) AS style
+     FROM json_each(?4) a ${faceOf('a.value')}`,
+  )
+    .bind(account, lang, mode, JSON.stringify(accounts))
+    .all();
+  const faces = new Map(results.map((r) => [r.account, r]));
+  const players = accounts.map((a) => {
+    const { style, ...r } = faces.get(a);
+    return { player: face(r, account), ...(style && { style: JSON.parse(style) }) };
+  });
+  const at = new Map(accounts.map((a, i) => [a, i]));
+
   const last = (yes) => (yes ? 0 : 1);
-  rows.sort(
-    (a, b) =>
-      a.place - b.place ||
-      last(a.account === account) - last(b.account === account) ||
-      last(a.mine === 'friend') - last(b.mine === 'friend') ||
-      ((a.id ?? '') < (b.id ?? '') ? -1 : 1),
-  );
-  return {
-    of: n,
-    rows: rows.map((r) => {
-      const player = face(r, account);
-      return {
-        place: r.place,
-        player,
-        ...(days === 1 ? { score: r.score } : { solved: r.solved, mean: r.mean }),
-        skill: r.skill,
-        luck: r.luck,
-        risk: r.risk,
-        ...(r.style && { style: JSON.parse(r.style) }),
-        // (a hint is shown to friends only)
-        ...(days === 1 && (player.you || player.friend) && { hinted: r.hinted === 1 }),
-      };
-    }),
+  const told = (b, days) => b && {
+    of: b.n,
+    rows: lines(b)
+      .map((r) => ({ ...faces.get(r.account), ...r }))
+      .sort(
+        (a, b) =>
+          a.place - b.place ||
+          last(a.account === account) - last(b.account === account) ||
+          last(a.mine === 'friend') - last(b.mine === 'friend') ||
+          ((a.id ?? '') < (b.id ?? '') ? -1 : 1),
+      )
+      .map((r) => {
+        const who = at.get(r.account);
+        const { player } = players[who];
+        return {
+          place: r.place,
+          ...(one ? players[who] : { who }),
+          ...(days === 1 ? { score: r.score } : { solved: r.solved, mean: r.mean }),
+          skill: r.skill,
+          luck: r.luck,
+          risk: r.risk,
+          // (a hint is shown to friends only)
+          ...(days === 1 && (player.you || player.friend) && { hinted: r.hinted === 1 }),
+        };
+      }),
   };
+  if (one) return told(boards[spans[0]], spans[0]);
+  return { players, boards: Object.fromEntries(spans.map((n) => [n, told(boards[n], n)])) };
 }
 
 // ---- friends

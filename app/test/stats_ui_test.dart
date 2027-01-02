@@ -19,6 +19,7 @@ import 'package:lexodle/today_page.dart';
 import 'package:lexodle/words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/boards.dart';
 import 'support/daily_done.dart';
 import 'support/fake_sync_server.dart';
 import 'support/fonts.dart';
@@ -196,9 +197,8 @@ void main() {
         ],
       };
     });
-    answer(
-      'GET /v1/board',
-      (b) => {
+    answer('GET /v1/board', (_) {
+      final board = {
         'of': 17,
         'rows': [
           {
@@ -219,8 +219,9 @@ void main() {
           },
           {'place': 4, 'player': me, 'score': 4},
         ],
-      },
-    );
+      };
+      return boards(board, board);
+    });
     await players.start();
     await socialStats.start();
     await appSync.start();

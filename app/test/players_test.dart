@@ -12,6 +12,7 @@ import 'package:lexodle/store.dart';
 import 'package:lexodle/sync.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/boards.dart' as together;
 import 'support/fake_sync_server.dart';
 
 /// Two rows of friends and everyone, as the server gives them after a result.
@@ -563,7 +564,10 @@ void main() {
 
     setUp(() {
       lines = [line(1, 'ada')];
-      answer('GET /v1/board', (_) => {'of': lines.length, 'rows': lines});
+      answer('GET /v1/board', (_) {
+        final board = {'of': lines.length, 'rows': lines};
+        return together.boards(board, board);
+      });
     });
 
     test("of today is not asked for before the daily is finished", () async {
@@ -589,7 +593,8 @@ void main() {
       await classic(BoardSpan.week);
       await classic(BoardSpan.month);
       await Future.wait([classic(), classic(BoardSpan.week)]);
-      expect(boards(), 3);
+      expect(boards(), 1);
+      expect(said['GET /v1/board']!.single, isNot(contains('days')));
       expect(
         players.boardKept('en', GameMode.classic, BoardSpan.week),
         isNotNull,
@@ -626,17 +631,20 @@ void main() {
       lines = [line(1, 'ben'), line(2, 'ada')];
       expect((await classic()).$2!.rows, hasLength(2));
       await classic(BoardSpan.week);
-      expect(boards(), 3);
+      expect(boards(), 2);
       later(50);
       await classic(BoardSpan.week);
-      expect(boards(), 4);
+      expect(boards(), 2);
+      later(11);
+      await classic(BoardSpan.week);
+      expect(boards(), 3);
     });
 
     test('is asked for once after a daily, and a change of the name', () async {
       await signIn();
       await classic(BoardSpan.week);
       await classic(BoardSpan.month);
-      expect(boards(), 2);
+      expect(boards(), 1);
       play();
       await settle();
       // (you are on them now)
@@ -644,7 +652,7 @@ void main() {
       await classic(BoardSpan.week);
       await classic();
       await classic();
-      expect(boards(), 4);
+      expect(boards(), 2);
       // (the standing came with sending the daily)
       await players.loadStanding('en', GameMode.classic, dailyDate());
       expect(said['GET /v1/results'], isNull);
@@ -652,7 +660,79 @@ void main() {
       await players.profileChanged();
       await classic();
       await classic();
-      expect(boards(), 5);
+      expect(boards(), 3);
+    });
+
+    test('of today is not shown before the daily is finished here', () async {
+      await signIn();
+      // (the server gives it: another device finished the daily)
+      await classic(BoardSpan.week);
+      PlayerBoard? kept() =>
+          players.boardKept('en', GameMode.classic, BoardSpan.today);
+      expect(kept(), isNull);
+      expect(await classic(), (Asked.refused, null));
+      play();
+      expect(kept(), isNotNull);
+      await settle();
+    });
+
+    test('has today at once when the daily was finished elsewhere', () async {
+      final board = {'of': 1, 'rows': lines};
+      var known = false;
+      answer(
+        'GET /v1/board',
+        (_) => together.boards(known ? board : null, board),
+      );
+      await signIn();
+      await classic(BoardSpan.week);
+      expect(boards(), 1);
+      // (as when its games were fetched: what is kept is from before)
+      play();
+      await settle();
+      players.cache.put('board|en|classic|${dailyDate()}', {
+        ...together.boards(null, board),
+        'finished': false,
+      });
+      // the server does not have the result yet: not asked at every look
+      expect(await classic(), (Asked.refused, null));
+      expect(await classic(), (Asked.refused, null));
+      expect(boards(), 2);
+      known = true;
+      players.cache.put('board|en|classic|${dailyDate()}', {
+        ...together.boards(null, board),
+        'finished': false,
+      });
+      // with no connection it is not said to be unfinished
+      server.offline = true;
+      expect(await classic(), (Asked.offline, null));
+      expect(await classic(), (Asked.offline, null));
+      server.offline = false;
+      later(1);
+      expect((await classic()).$2!.of, 1);
+      await classic(BoardSpan.month);
+      expect(boards(), 3);
+    });
+
+    test('of a server that gives one at a time is put together', () async {
+      answer('GET /v1/board', (b) {
+        if (b['days'] == null) throw (400, 'bad_days');
+        return {'of': int.parse(b['days'] as String), 'rows': lines};
+      });
+      await signIn();
+      expect((await classic(BoardSpan.week)).$2!.of, 7);
+      expect((await classic(BoardSpan.month)).$2!.of, 30);
+      // (the one it refuses, and two: today's is not asked for before its time)
+      expect(
+        [for (final b in said['GET /v1/board']!) b['days']],
+        [null, '7', '30'],
+      );
+      play();
+      await settle();
+      final (asked, board) = await classic();
+      expect((asked, board!.of), (Asked.done, 1));
+      expect(board.rows.single.player.name, 'ada');
+      await classic(BoardSpan.week);
+      expect(boards(), 7);
     });
 
     test('is asked for again after a change of the name or icon', () async {
