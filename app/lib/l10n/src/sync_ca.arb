@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Inicia la sessió amb Google",
-  "syncPrivacy": "les teves partides es guarden al servidor de lexodle. el teu correo no es guarda i no es ven res. les amistats i les classificacions mostren com t’ha anat.",
+  "syncPrivacy": "les teves partides es guarden al servidor de lexodle. el teu correu no es guarda i no es ven res. els altres veuen el teu nom, la teva imatge i com t’ha anat.",
   "syncAgain": "torna a iniciar la sessió per sincronitzar. les teves partides estan segures en aquest dispositiu.",
   "syncFailed": "no s’ha pogut iniciar la sessió. torna-ho a provar",
   "syncSyncing": "s’està sincronitzant…",

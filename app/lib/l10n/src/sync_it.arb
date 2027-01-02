@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Accedi con Google",
-  "syncPrivacy": "le tue partite sono sul server di lexodle. la tua email non viene conservata e niente viene venduto. amici e classifiche mostrano com’è andata.",
+  "syncPrivacy": "le tue partite sono sul server di lexodle. la tua email non viene conservata e niente viene venduto. gli altri vedono il tuo nome, la tua immagine e com’è andata.",
   "syncAgain": "accedi di nuovo per sincronizzare. le tue partite sono al sicuro su questo dispositivo.",
   "syncFailed": "accesso non riuscito. riprova",
   "syncSyncing": "sincronizzo…",

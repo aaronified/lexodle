@@ -14,11 +14,6 @@
   "playersRequestCount": "{count, plural, one{{count} zaproszenie} few{{count} zaproszenia} many{{count} zaproszeń} other{{count} zaproszenia}}",
   "playersToday": "dziś",
   "playersDays": "{count, plural, one{{count} dzień} few{{count} dni} many{{count} dni} other{{count} dnia}}",
-  "playersStayAnonymous": "zachowaj anonimowość",
-  "playersOthersSee": "inni widzą „gracz” i twój styl gry. tylko znajomi widzą twoje imię",
-  "playersNoName": "inni widzą „gracz” i twój styl gry. podanie imienia jest opcjonalne",
-  "playersEveryoneSees": "wszyscy widzą twoje imię, ikonę i styl gry",
-  "playersChoiceWhere": "możesz to zmienić w każdej chwili na karcie „ty”, pod swoim imieniem",
   "playersPlayedToday": "{count, plural, one{dziś gra {count} osoba} few{dziś grają {count} osoby} many{dziś gra {count} osób} other{dziś gra {count} osoby}}",
   "playersPlayedDays": "{count, plural, one{w tych dniach gra {count} osoba} few{w tych dniach grają {count} osoby} many{w tych dniach gra {count} osób} other{w tych dniach gra {count} osoby}}",
   "playersBoardToday": "najpierw najmniej prób. tyle samo prób, to samo miejsce.",
@@ -108,5 +103,8 @@
   "playersFriendText": "dodaj mnie do znajomych w lexodle: {link}",
   "playersVersusText": "zagraj ze mną w lexodle. to samo słowo dla obu stron: {link}",
   "playersLiveText": "zagraj ze mną na żywo w lexodle, 5 minut: {link}",
-  "playersWords": "słowa"
+  "playersWords": "słowa",
+  "playersGhost": "duch {n}",
+  "playersAddName": "dodaj nazwę (opcjonalnie)",
+  "playersSeenAs": "inni widzą cię jako {name}"
 }

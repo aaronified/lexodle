@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Sign in with Google",
-  "syncPrivacy": "your games are kept on lexodle's server. your email isn't kept and nothing is sold. friends and leaderboards show how you did.",
+  "syncPrivacy": "your games are kept on lexodle's server. your email isn't kept and nothing is sold. others see your name, picture and how you did.",
   "syncAgain": "sign in again to sync. your games are safe on this device.",
   "syncFailed": "could not sign in. try again",
   "syncSyncing": "syncing…",

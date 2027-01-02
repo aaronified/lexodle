@@ -9,8 +9,8 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app_log.dart';
 import 'main.dart';
+import 'players.dart';
 import 'profile.dart';
-import 'stay_anonymous.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
 import 'l10n/tr.dart';
@@ -142,11 +142,9 @@ class _ProfileSheet extends StatefulWidget {
 
 class _ProfileSheetState extends State<_ProfileSheet> {
   final _name = TextEditingController(text: appState.profile.name);
-  final _nameFocus = FocusNode();
 
   @override
   void dispose() {
-    _nameFocus.dispose();
     _name.dispose();
     super.dispose();
   }
@@ -237,7 +235,6 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                       TextField(
                         key: const ValueKey('profile-name'),
                         controller: _name,
-                        focusNode: _nameFocus,
                         maxLength: profileNameMax,
                         onChanged: (v) => _set(name: v),
                         // the count shows, so a letter past the cap is not
@@ -249,17 +246,10 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                           maxLength,
                         }) => nameCounter(c, currentLength),
                       ),
-                      if (players.signedIn)
-                        StayAnonymous(
-                          padding: EdgeInsets.zero,
-                          onNameless: () {
-                            _nameFocus.requestFocus();
-                            _name.selection = TextSelection(
-                              baseOffset: 0,
-                              extentOffset: _name.text.length,
-                            );
-                          },
-                        ),
+                      if (players.signedIn &&
+                          players.id.isNotEmpty &&
+                          !p.hasName)
+                        Caption(tr.playersSeenAs(ghostName(players.id))),
                       if (widget.photoSupported) ...[
                         const SizedBox(height: 16),
                         Row(

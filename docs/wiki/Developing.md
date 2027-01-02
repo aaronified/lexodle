@@ -39,7 +39,7 @@ path_provider, share_plus (the system share menu), shared_preferences (storage) 
 | `app/lib/store.dart`, `achievements_catalogue.dart`, `backup.dart` | Settings, the per-language state; the achievement definitions (a part of `store.dart`); the backup file |
 | `app/lib/merge.dart` | The rules for joining what two devices of one player hold, for sync: one fixed ID per finished game, and the joined history, dailies, counts and lex |
 | `app/lib/sync.dart`, `app/web/server.json` | Sync for players who sign in: when games and progress are sent and fetched, and the page on the site that says where the server is |
-| `app/lib/stay_anonymous.dart` | The one choice of whether others see the name, wherever it is made |
+| `app/lib/name_offer.dart` | The offer to add a name, and the one-time notice that every name shows |
 | `app/lib/players.dart`, `players_ui.dart` | The other players: what the server says of friends, leaderboards and versus, results sent to it, and the pages that show it |
 | `app/lib/stats.dart`, `stats_ui.dart` | The combined numbers of friends and of everyone: what the server says of them, the playstyles and achievements sent for them, and their tables, bars and charts |
 | `app/lib/other_players.dart` | Who a game page shows beside you: friends, whoever sent the link, the players of a versus, everyone |

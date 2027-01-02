@@ -47,8 +47,8 @@ guesses that the server never looks inside.
 
 | Request | What it does |
 | --- | --- |
-| `GET /v1/player` | your profile: `{id, name, icon, colour, named}`; made at the first call, with an ID of 8 letters and digits |
-| `PUT /v1/player` `{name, icon, colour, named}` | changes it. `named` shows the name to others; off at first |
+| `GET /v1/player` | your profile: `{id, name, icon, colour, named}` (`named` is always true, for released apps); made at the first call, with an ID of 8 letters and digits |
+| `PUT /v1/player` `{name, icon, colour}` | changes it. Others see all three. A `named` that a released app sends is not kept |
 | `GET /v1/players?q=` | finds players: by the start of a name (2 letters or more; accents and capitals don't matter), or by a whole ID |
 | `POST /v1/results` `{…daily, …result, hinted}` | keeps how a daily went, the first time only, and answers as the next one |
 | `GET /v1/results?…daily` | `{place, of, everyone: [[score, skill, luck, risk]], friends: [{player, …result, hinted}]}`; only once you finished that daily |
@@ -67,9 +67,10 @@ guesses that the server never looks inside.
 | `DELETE /v1/versus` `{id}` | leaves one that you have not finished, or turns it down |
 | `GET /v1/versus/live?id=&version=` | the WebSocket of a live one, below |
 
-A player who does not show the name comes as `{}` to everyone but friends, and so do two players of
-whom one blocked the other. The search finds a hidden name by its ID only, and then gives just the ID.
-Players who blocked each other don't find one another. The scores of the others in a versus come once you finished it, or it is
+Every player's name, icon and colour go to everyone, but two players of whom one blocked the other come
+to each other as `{}`. A name taken down by hand (`hidden`) is sent as `''` to all but its player, and
+the search finds it by the ID only. The app shows a player with no name as a "ghost" with four digits
+from the ID. Players who blocked each other don't find one another. The scores of the others in a versus come once you finished it, or it is
 over. Hints show to friends only.
 
 ### Friends and everyone, added up
@@ -86,13 +87,12 @@ one. Everyone means who finished at least one game, of any kind, on the day or i
 | `GET /v1/analysis?…daily` | a daily guess by guess, once you finished it: `{everyone, friends, first: [[word, how many]]}`, each of the two `{players, guesses: [{n, solved, left, skill, luck, risk}]}` |
 | `GET /v1/trends?from=…&day=&lang=&mode=` | up to 50 periods, by the days they start on: `{everyone, friends}`, each a list of `{players, games, won, tries, skill, luck, risk}`. Without `lang` or `mode`: all of them |
 | `GET /v1/styles?lang=&mode=` | how many have each playstyle, of who played in the last 30 days: `{everyone, friends}`. With no `lang`, each player's in the language they played the most |
-| `GET /v1/styles?lang=&id=` | the playstyles of a friend, or of a player who shows the name: `{styles}` |
+| `GET /v1/styles?lang=&id=` | the playstyles of a player, unless one of the two blocked the other: `{styles}` |
 | `PUT /v1/styles` `{lang, mode, style, games, skill, luck, risk, habits}` | keeps yours, as the app worked it out |
 | `GET /v1/medals?lang=` | how many have each level of each achievement: `{players, have: {<name>: [friends, everyone]}}`. With no `lang`, in any language |
 | `PUT /v1/medals` `{lang, ids}` | keeps the names of yours, one for each level (`wins_1`, `wins_2`) |
 
-Each line of `GET /v1/board` has the player's `style` too, also of one who hides the name: that line
-is still `{}` but for it, and the ID of such a player gives no playstyle, so nothing links the two.
+Each line of `GET /v1/board` has the player's `style` too, also when the player is `{}` by a block.
 
 ### What is worked out once for everyone
 
@@ -141,7 +141,8 @@ It believes what the app says of a daily: it checks that the day is on somewhere
 two days) and that the numbers are possible, not that the game was played well or honestly.
 
 A name that has to go is taken off the leaderboards by hand, in the database:
-`UPDATE players SET hidden = 1 WHERE id = '…'`. Friends still see it.
+`UPDATE players SET hidden = 1 WHERE id = '…'`. Only its player still sees it.
+The column `named` of `players` is no longer read or written.
 
 ## Limits
 

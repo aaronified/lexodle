@@ -66,10 +66,6 @@
       }
     }
   },
-  "statsHidesName": "this player hides their name.",
-  "@statsHidesName": {
-    "description": "At the foot of the sheet of a player with a hidden name."
-  },
   "statsAddFriend": "add friend",
   "@statsAddFriend": {
     "description": "A button that asks a player to be a friend."

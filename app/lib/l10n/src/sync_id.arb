@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Login dengan Google",
-  "syncPrivacy": "game-mu disimpan di server lexodle. emailmu tidak disimpan dan tidak ada yang dijual. teman dan papan peringkat menampilkan hasilmu.",
+  "syncPrivacy": "game-mu disimpan di server lexodle. emailmu tidak disimpan dan tidak ada yang dijual. orang lain melihat nama, gambar, dan hasilmu.",
   "syncAgain": "masuk lagi untuk sinkron. game-mu aman di perangkat ini.",
   "syncFailed": "tidak bisa masuk. coba lagi",
   "syncSyncing": "menyinkronkan…",

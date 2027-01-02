@@ -9,7 +9,7 @@ import 'google_button.dart';
 import 'l10n/tr.dart';
 import 'main.dart';
 import 'settings_popup.dart';
-import 'stay_anonymous.dart';
+import 'name_offer.dart';
 import 'sync.dart';
 import 'ui.dart';
 import 'ui_kit.dart';
@@ -78,14 +78,11 @@ class _AccountLineState extends State<AccountLine> {
           _button(context, again: status != SyncStatus.signedOut),
         );
       }
-      return _foot(context, Column(children: [_line(context, status), _stay]));
+      return _foot(
+        context,
+        Column(children: [_line(context, status), const _AddName()]),
+      );
     },
-  );
-
-  /// The choice is a part of signing in, and stays where it was made.
-  static const _stay = Padding(
-    padding: EdgeInsets.only(bottom: 6),
-    child: StayAnonymous(),
   );
 
   /// [child] under a hairline, as the last part of the card.
@@ -130,7 +127,6 @@ class _AccountLineState extends State<AccountLine> {
             ],
           ),
         ),
-        _stay,
         if (!again)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -186,6 +182,19 @@ class _AccountLineState extends State<AccountLine> {
   }
 }
 
+/// Under the line of a signed-in player with no name: the offer of one.
+class _AddName extends StatelessWidget {
+  const _AddName();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([players, appState]),
+    builder: (context, _) => players.signedIn && !appState.profile.hasName
+        ? const Padding(padding: EdgeInsets.only(bottom: 6), child: NameOffer())
+        : const SizedBox.shrink(),
+  );
+}
+
 /// How syncing is going, in a line: "synced · just now".
 String accountStatus(DateTime now) {
   switch (appSync.status) {
@@ -218,17 +227,9 @@ String _when(DateTime at, DateTime now) {
 
 /// The words of a popup, with its buttons under them.
 class _Ask extends StatelessWidget {
-  const _Ask({
-    required this.text,
-    this.hint,
-    this.choice,
-    required this.buttons,
-  });
+  const _Ask({required this.text, this.hint, required this.buttons});
   final String text;
   final String? hint;
-
-  /// A choice to make before a button is pressed.
-  final Widget? choice;
   final List<Widget> buttons;
 
   @override
@@ -251,10 +252,6 @@ class _Ask extends StatelessWidget {
                 ),
               ),
             ],
-            if (choice case final choice?) ...[
-              const SizedBox(height: 8),
-              choice,
-            ],
             for (final b in buttons) ...[const SizedBox(height: 12), b],
           ],
         ),
@@ -275,18 +272,9 @@ Widget _main(String key, String label, VoidCallback onTap) => FilledButton(
   child: Text(label, textAlign: TextAlign.center),
 );
 
-/// Whether the games on this device are the player's. On a yes, whether others
-/// see the name is as the question showed it.
+/// Whether the games on this device are the player's.
 Future<bool> _askGames(BuildContext context) async {
   var add = false;
-  // (the account's own choice needs no telling; one that is not known does)
-  bool? named;
-  var tell = true;
-  final known = players.pickedNamed().then((on) {
-    if (on == null || named != null) return;
-    named = on;
-    tell = false;
-  });
   await showSettingsPopup(
     context,
     (sheet) => SettingsPopup(
@@ -294,19 +282,6 @@ Future<bool> _askGames(BuildContext context) async {
       child: _Ask(
         text: tr.syncAddBody(tr.settingsGames(appState.history.games.length)),
         hint: tr.syncAddHint,
-        choice: FutureBuilder(
-          future: known,
-          builder: (context, _) => StatefulBuilder(
-            builder: (context, redraw) => StayAnonymous(
-              padding: EdgeInsets.zero,
-              named: named ?? false,
-              onNamed: (on) => redraw(() {
-                named = on;
-                tell = true;
-              }),
-            ),
-          ),
-        ),
         buttons: [
           _main('account-add', tr.syncAdd, () {
             add = true;
@@ -321,7 +296,6 @@ Future<bool> _askGames(BuildContext context) async {
       ),
     ),
   );
-  if (add && tell) players.choose(named ?? false);
   return add;
 }
 

@@ -28,7 +28,7 @@ import 'share_text.dart';
 import 'sheet_language.dart';
 import 'playstyle.dart' show Playstyle;
 import 'stats.dart' show StyleNumbers;
-import 'stay_anonymous.dart';
+import 'name_offer.dart';
 import 'stats_ui.dart' show GroupTable, TriesBars, showPlayerSheet;
 import 'tonal.dart' show tonesOf;
 import 'ui.dart';
@@ -69,9 +69,9 @@ class FaceAvatar extends StatelessWidget {
 
 String faceName(PlayerFace f) => f.you
     ? tr.gameYou
-    : f.named
-    ? f.name
-    : tr.playersAPlayer;
+    : f.shown.isEmpty
+    ? tr.playersAPlayer
+    : f.shown;
 
 /// "ada, ben and cleo".
 String faceNames(Iterable<PlayerFace> faces) {
@@ -230,15 +230,6 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
     });
   }
 
-  /// The choice was used here: it stays until the page or the player closes it.
-  var _choosing = false;
-
-  void _closeChoice() {
-    players.closeOnBoard();
-    setState(() => _choosing = false);
-    showToast(context, tr.playersChoiceWhere);
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
@@ -282,23 +273,12 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                     ],
                   ),
                 ),
-                if (players.id.isNotEmpty &&
-                    (_choosing || players.asksOnBoard)) ...[
+                if (players.id.isNotEmpty && players.offersName) ...[
                   const SizedBox(height: 12),
                   TonalCard(
                     key: const ValueKey('board-name'),
                     padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Column(
-                      children: [
-                        StayAnonymous(
-                          onTouch: () => _choosing = true,
-                          onSaved: () {
-                            if (_shown case final what?) unawaited(_load(what));
-                          },
-                        ),
-                        _choiceFoot(context),
-                      ],
-                    ),
+                    child: NameOffer(onClose: players.closeNameOffer),
                   ),
                 ],
                 if (board == null) ...[
@@ -344,25 +324,6 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
       ),
     );
   }
-
-  /// Where the choice is when the leaderboard no longer shows it.
-  Widget _choiceFoot(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(tr.playersChoiceWhere, style: _dim(context, captionSize)),
-        ),
-        const SizedBox(width: 8),
-        IconButton(
-          key: const ValueKey('board-name-close'),
-          tooltip: tr.homeDismiss,
-          onPressed: _closeChoice,
-          icon: const Icon(Icons.close, size: 20),
-        ),
-      ],
-    ),
-  );
 
   /// What everyone and the friends add up to, over the places.
   List<Widget> _together(

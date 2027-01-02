@@ -14,9 +14,9 @@ import '../words.dart';
 import 'first_run_frame.dart';
 import 'first_run_state.dart';
 
-/// The page the first launch opens with: sign in, with the choice to stay
-/// anonymous, or go on without. While the games of someone who plays elsewhere
-/// are on their way it says so; nothing here waits for a connection.
+/// The page the first launch opens with: sign in, or go on without. While the
+/// games of someone who plays elsewhere are on their way it says so; nothing
+/// here waits for a connection.
 class SignInPage extends StatefulWidget {
   const SignInPage({
     super.key,

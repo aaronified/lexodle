@@ -6248,11 +6248,6 @@
       }
     }
   },
-  "playersStayAnonymous": "stay anonymous",
-  "playersOthersSee": "others see “a player” and your playstyle. only friends see your name",
-  "playersNoName": "others see “a player” and your playstyle. adding a name is optional",
-  "playersEveryoneSees": "everyone sees your name, icon and playstyle",
-  "playersChoiceWhere": "you can change this any time in the you tab, under your name",
   "playersPlayedToday": "{count, plural, one{{count} played today} other{{count} played today}}",
   "@playersPlayedToday": {
     "placeholders": {
@@ -6549,6 +6544,23 @@
     }
   },
   "playersWords": "words",
+  "playersGhost": "ghost {n}",
+  "@playersGhost": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playersAddName": "add a name (optional)",
+  "playersSeenAs": "others see you as {name}",
+  "@playersSeenAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "rescueName": "rescue",
   "rescueSub": "3 words given · no limit",
   "rescueIdea": "the game has started without you.",
@@ -8480,16 +8492,12 @@
       }
     }
   },
-  "statsHidesName": "this player hides their name.",
-  "@statsHidesName": {
-    "description": "At the foot of the sheet of a player with a hidden name."
-  },
   "statsAddFriend": "add friend",
   "@statsAddFriend": {
     "description": "A button that asks a player to be a friend."
   },
   "syncGoogle": "Sign in with Google",
-  "syncPrivacy": "your games are kept on lexodle's server. your email isn't kept and nothing is sold. friends and leaderboards show how you did.",
+  "syncPrivacy": "your games are kept on lexodle's server. your email isn't kept and nothing is sold. others see your name, picture and how you did.",
   "syncAgain": "sign in again to sync. your games are safe on this device.",
   "syncFailed": "could not sign in. try again",
   "syncSyncing": "syncing…",

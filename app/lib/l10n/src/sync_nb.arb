@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Logg på med Google",
-  "syncPrivacy": "spillene dine ligger på lexodles server. e-posten din lagres ikke, og ingenting selges. venner og topplister viser hvordan det gikk med deg.",
+  "syncPrivacy": "spillene dine ligger på lexodles server. e-posten din lagres ikke, og ingenting selges. andre ser navnet ditt, ikonet ditt og hvordan det gikk med deg.",
   "syncAgain": "logg på igjen for å synkronisere. spillene dine er trygge på denne enheten.",
   "syncFailed": "kunne ikke logge på. prøv igjen",
   "syncSyncing": "synkroniserer…",

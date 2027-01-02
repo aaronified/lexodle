@@ -8,6 +8,5 @@
   "statsGames": "{who}: {count, plural, one{{count} jogo} other{{count} jogos}}",
   "statsGamesEach": "{who}, {count, plural, one{{count} jogo cada} other{{count} jogos cada}}",
   "statsNeedsGames": "são precisos {count} jogos em um modo.",
-  "statsHidesName": "esta pessoa esconde o nome.",
   "statsAddFriend": "adicionar amigo"
 }

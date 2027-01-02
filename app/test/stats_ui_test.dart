@@ -11,6 +11,7 @@ import 'package:lexodle/history.dart';
 import 'package:lexodle/l10n/tr.dart';
 import 'package:lexodle/main.dart';
 import 'package:lexodle/modes.dart';
+import 'package:lexodle/profile.dart';
 import 'package:lexodle/routes.dart';
 import 'package:lexodle/store.dart';
 import 'package:lexodle/sync.dart';
@@ -398,12 +399,11 @@ void main() {
     await tester.tapAt(const Offset(10, 10));
     await _settle(tester);
 
-    // one who hides it: nothing that says who it is
+    // across a block: nothing that says who it is
     await tester.tap(key('board-2'));
     await _settle(tester);
     // look: player-hidden
     expect(find.text('maverick'), findsOneWidget);
-    expect(find.text('this player hides their name.'), findsOneWidget);
     expect(find.text('a player'), findsNWidgets(2));
     expect(key('player-add'), findsNothing);
     expect(key('player-versus'), findsNothing);
@@ -601,6 +601,7 @@ void main() {
         expect(tester.takeException(), isNull);
       }
       finishDaily(appState);
+      appState.profile = Profile();
       await show(tester, Routes.leaderboard, size: small, text: 1.3);
       // look: small-board-$code
       expect(key('board-name'), findsOneWidget);

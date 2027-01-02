@@ -310,7 +310,7 @@ const HABITS = ['gambler', 'maximiser', 'eliminator', 'closer', 'prober'];
 
 /**
  * A playstyle as others see it: the numbers whole, and no name. It goes with
- * each line of a leaderboard too, of who hides the name as well.
+ * each line of a leaderboard too.
  */
 export const STYLE = `json_object('mode', y.mode, 'style', y.style, 'games', y.games,
   'skill', round(y.skill), 'luck', round(y.luck), 'risk', round(y.risk), 'habits', json(y.habits))`;
@@ -353,9 +353,8 @@ async function putStyle({ account, body, env, refuse }) {
 }
 
 /**
- * With an `id`, the playstyles of a friend, or of a player who shows the name.
- * (An ID that hides its name gives none: it would tell which line of a
- * leaderboard is theirs.) With a `mode`, how many have each playstyle: in one
+ * With an `id`, the playstyles of that player, unless one of the two blocked
+ * the other. With a `mode`, how many have each playstyle: in one
  * language, or with no `lang` in the one each player played it in the most.
  */
 async function getStyles({ account, body, env, refuse }) {
@@ -367,8 +366,8 @@ async function getStyles({ account, body, env, refuse }) {
         `SELECT 1 FROM players p
          LEFT JOIN friends mine ON mine.account = ?1 AND mine.other = p.account
          LEFT JOIN friends theirs ON theirs.account = p.account AND theirs.other = ?1
-         WHERE p.id = ?2 AND (p.account = ?1 OR mine.state = 'friend' OR (p.named AND NOT p.hidden
-           AND mine.state IS NOT 'blocked' AND theirs.state IS NOT 'blocked'))`,
+         WHERE p.id = ?2 AND (p.account = ?1 OR mine.state = 'friend'
+           OR (mine.state IS NOT 'blocked' AND theirs.state IS NOT 'blocked'))`,
       ).bind(account, String(id)),
       env.DB.prepare(
         `SELECT ${STYLE} AS style FROM styles y JOIN players p ON p.account = y.account

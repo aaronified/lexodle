@@ -14,11 +14,6 @@
   "playersRequestCount": "{count, plural, one{{count} cerere} few{{count} cereri} other{{count} de cereri}}",
   "playersToday": "azi",
   "playersDays": "{count, plural, one{{count} zi} few{{count} zile} other{{count} de zile}}",
-  "playersStayAnonymous": "păstrează anonimatul",
-  "playersOthersSee": "ceilalți văd „un jucător” și stilul tău de joc. doar prietenii îți văd numele",
-  "playersNoName": "ceilalți văd „un jucător” și stilul tău de joc. adăugarea unui nume este opțională",
-  "playersEveryoneSees": "toți îți văd numele, pictograma și stilul de joc",
-  "playersChoiceWhere": "poți schimba asta oricând în fila tu, sub numele tău",
   "playersPlayedToday": "{count, plural, one{{count} persoană a jucat azi} few{{count} persoane au jucat azi} other{{count} de persoane au jucat azi}}",
   "playersPlayedDays": "{count, plural, one{{count} persoană a jucat în aceste zile} few{{count} persoane au jucat în aceste zile} other{{count} de persoane au jucat în aceste zile}}",
   "playersBoardToday": "întâi cele mai puține încercări. la număr egal, același loc.",
@@ -108,5 +103,8 @@
   "playersFriendText": "adaugă-mă la prieteni în lexodle: {link}",
   "playersVersusText": "joacă cu mine în lexodle. același cuvânt pentru ambele părți: {link}",
   "playersLiveText": "joacă live cu mine în lexodle, 5 minute: {link}",
-  "playersWords": "cuvinte"
+  "playersWords": "cuvinte",
+  "playersGhost": "fantomă {n}",
+  "playersAddName": "adaugă un nume (opțional)",
+  "playersSeenAs": "ceilalți te văd ca {name}"
 }

@@ -8,6 +8,5 @@
   "statsGames": "{who}: {count, plural, one{{count} spel} other{{count} spellen}}",
   "statsGamesEach": "{who}, {count, plural, one{elk {count} spel} other{elk {count} spellen}}",
   "statsNeedsGames": "daar zijn {count} spellen in een modus voor nodig.",
-  "statsHidesName": "deze speler verbergt de naam.",
   "statsAddFriend": "vriend toevoegen"
 }

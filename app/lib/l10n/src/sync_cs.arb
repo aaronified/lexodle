@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Přihlásit se přes Google",
-  "syncPrivacy": "tvoje hry jsou na serveru lexodle. tvůj e-mail neukládáme a nic neprodáváme. přátelé a žebříčky ukazují, jak ti to šlo.",
+  "syncPrivacy": "tvoje hry jsou na serveru lexodle. tvůj e-mail neukládáme a nic neprodáváme. ostatní vidí tvé jméno, obrázek a jak ti to šlo.",
   "syncAgain": "přihlas se znovu, ať se hry synchronizují. na tomto zařízení jsou v bezpečí.",
   "syncFailed": "přihlášení se nepovedlo. zkus to znovu",
   "syncSyncing": "synchronizuje se…",

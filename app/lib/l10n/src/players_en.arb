@@ -63,11 +63,6 @@
       }
     }
   },
-  "playersStayAnonymous": "stay anonymous",
-  "playersOthersSee": "others see “a player” and your playstyle. only friends see your name",
-  "playersNoName": "others see “a player” and your playstyle. adding a name is optional",
-  "playersEveryoneSees": "everyone sees your name, icon and playstyle",
-  "playersChoiceWhere": "you can change this any time in the you tab, under your name",
   "playersPlayedToday": "{count, plural, one{{count} played today} other{{count} played today}}",
   "@playersPlayedToday": {
     "placeholders": {
@@ -363,5 +358,22 @@
       }
     }
   },
-  "playersWords": "words"
+  "playersWords": "words",
+  "playersGhost": "ghost {n}",
+  "@playersGhost": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "playersAddName": "add a name (optional)",
+  "playersSeenAs": "others see you as {name}",
+  "@playersSeenAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

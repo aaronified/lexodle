@@ -14,11 +14,6 @@
   "playersRequestCount": "{count, plural, one{{count} anfrage} other{{count} anfragen}}",
   "playersToday": "heute",
   "playersDays": "{count, plural, one{{count} tag} other{{count} tage}}",
-  "playersStayAnonymous": "anonym bleiben",
-  "playersOthersSee": "andere sehen „jemand“ und deinen spielstil. nur freunde sehen deinen namen",
-  "playersNoName": "andere sehen „jemand“ und deinen spielstil. ein name ist freiwillig",
-  "playersEveryoneSees": "alle sehen deinen namen, dein symbol und deinen spielstil",
-  "playersChoiceWhere": "du kannst das jederzeit im tab du ändern, unter deinem namen",
   "playersPlayedToday": "{count, plural, one{{count} hat heute gespielt} other{{count} haben heute gespielt}}",
   "playersPlayedDays": "{count, plural, one{{count} hat in diesen tagen gespielt} other{{count} haben in diesen tagen gespielt}}",
   "playersBoardToday": "wenigste versuche zuerst. gleich viele versuche, gleicher platz.",
@@ -108,5 +103,8 @@
   "playersFriendText": "füge mich in lexodle zu deinen freunden hinzu: {link}",
   "playersVersusText": "spiel gegen mich in lexodle. dasselbe wort für uns beide: {link}",
   "playersLiveText": "spiel live gegen mich in lexodle, 5 minuten: {link}",
-  "playersWords": "wörter"
+  "playersWords": "wörter",
+  "playersGhost": "geist {n}",
+  "playersAddName": "namen hinzufügen (freiwillig)",
+  "playersSeenAs": "andere sehen dich als {name}"
 }

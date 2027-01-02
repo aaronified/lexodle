@@ -14,11 +14,6 @@
   "playersRequestCount": "{count, plural, one{{count} sol·licitud} other{{count} sol·licituds}}",
   "playersToday": "avui",
   "playersDays": "{count, plural, one{{count} dia} other{{count} dies}}",
-  "playersStayAnonymous": "mantén l’anonimat",
-  "playersOthersSee": "els altres veuen “algú” i el teu estil de joc. només les amistats veuen el teu nom",
-  "playersNoName": "els altres veuen “algú” i el teu estil de joc. afegir un nom és opcional",
-  "playersEveryoneSees": "tothom veu el teu nom, la teva icona i el teu estil de joc",
-  "playersChoiceWhere": "ho pots canviar quan vulguis a la pestanya tu, sota el teu nom",
   "playersPlayedToday": "{count, plural, one{{count} ha jugat avui} other{{count} han jugat avui}}",
   "playersPlayedDays": "{count, plural, one{{count} ha jugat aquests dies} other{{count} han jugat aquests dies}}",
   "playersBoardToday": "primer, menys intents. els mateixos intents comparteixen lloc.",
@@ -108,5 +103,8 @@
   "playersFriendText": "afegeix-me a les teves amistats a lexodle: {link}",
   "playersVersusText": "juga contra mi a lexodle. la mateixa paraula per a tu i per a mi: {link}",
   "playersLiveText": "juga contra mi en directe a lexodle, 5 minuts: {link}",
-  "playersWords": "paraules"
+  "playersWords": "paraules",
+  "playersGhost": "fantasma {n}",
+  "playersAddName": "afegeix un nom (opcional)",
+  "playersSeenAs": "els altres et veuen com a {name}"
 }

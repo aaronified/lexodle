@@ -53,7 +53,7 @@ export const played = {
 /** The player's own profile, made with an ID of its own the first time. */
 async function player(account, env) {
   const get = env.DB.prepare(
-    'SELECT id, name, icon, colour, named FROM players WHERE account = ?',
+    'SELECT id, name, icon, colour FROM players WHERE account = ?',
   ).bind(account);
   let row = await get.first();
   while (!row) {
@@ -63,24 +63,25 @@ async function player(account, env) {
       .run();
     row = await get.first();
   }
-  return { ...row, named: row.named === 1 };
+  // (released apps ask whether the name shows: it always does)
+  return { ...row, named: true };
 }
 
 async function putPlayer({ account, body, env, refuse }) {
-  const { name, icon, colour, named } = body;
+  // (released apps send `named` too: it is not kept, as every name shows)
+  const { name, icon, colour } = body;
   const good =
     typeof name === 'string' &&
     name.length <= 200 &&
     typeof icon === 'string' &&
     /^[a-z0-9-]{1,40}$/.test(icon) &&
-    whole(colour, 0, 99) &&
-    typeof named === 'boolean';
+    whole(colour, 0, 99);
   if (!good) refuse(400, 'bad_player');
   await player(account, env);
   await env.DB.prepare(
-    'UPDATE players SET name = ?, search = ?, icon = ?, colour = ?, named = ? WHERE account = ?',
+    'UPDATE players SET name = ?, search = ?, icon = ?, colour = ? WHERE account = ?',
   )
-    .bind(clean(name), simple(clean(name)), icon, colour, +named, account)
+    .bind(clean(name), simple(clean(name)), icon, colour, account)
     .run();
   return player(account, env);
 }
@@ -99,10 +100,9 @@ const simple = (name) => name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCa
 const plainId = (id) => String(id ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /**
- * Players by the start of their name, or by their whole ID. A name is found
- * when its player shows it, or is a friend; an ID always, though it does not
- * give the name of one who hides it. Neither finds a player when one of the two
- * blocked the other.
+ * Players by the start of their name, or by their whole ID. A name taken down
+ * by hand is not found by it; its ID is, and does not give it. Neither finds a
+ * player when one of the two blocked the other.
  */
 async function findPlayers({ account, body, env, refuse }) {
   const text = simple(clean(String(body.q ?? '')));
@@ -113,7 +113,7 @@ async function findPlayers({ account, body, env, refuse }) {
      LEFT JOIN friends theirs ON theirs.account = p.account AND theirs.other = ?1
      WHERE p.account <> ?1 AND mine.state IS NOT 'blocked' AND theirs.state IS NOT 'blocked'
        AND (p.id = ?2 OR (p.search >= ?3 AND p.search < ?3 || char(0x10FFFF)
-         AND ((p.named AND NOT p.hidden) OR mine.state = 'friend')))
+         AND NOT p.hidden))
      ORDER BY p.id <> ?2, mine.state IS NOT 'friend', p.search, p.id LIMIT ?4`,
   )
     .bind(account, plainId(body.q), text, SHARED.found)
@@ -125,7 +125,7 @@ async function findPlayers({ account, body, env, refuse }) {
  * The columns of [face], for the player `account` as player ?1 sees them:
  * what each of the two made of the other decides it.
  */
-const FACE = `p.id, p.name, p.icon, p.colour, p.named AND NOT p.hidden AS shows,
+const FACE = `p.id, p.name, p.icon, p.colour, p.hidden,
   mine.state AS mine, theirs.state AS theirs`;
 const faceOf = (account) => `
   LEFT JOIN players p ON p.account = ${account}
@@ -133,19 +133,25 @@ const faceOf = (account) => `
   LEFT JOIN friends theirs ON theirs.account = ${account} AND theirs.other = ?1`;
 
 /**
- * A player as another sees them. The name, icon and colour are given only to
- * the player, their friends and, when the player shows the name, to everyone
- * neither of the two has blocked.
+ * A player as another sees them: everyone does, but for two of whom one blocked
+ * the other.
  */
 function face(row, me) {
   const you = row.account === me;
   const friend = row.mine === 'friend';
   const blocked = row.mine === 'blocked' || row.theirs === 'blocked';
-  if (!you && !friend && (!row.shows || blocked)) return {};
+  if (!row.id || (!you && !friend && blocked)) return {};
   return known(row, { ...(you && { you }), ...(friend && { friend }) });
 }
 
-const known = ({ id, name, icon, colour }, more) => ({ id, name, icon, colour, ...more });
+/** What others are told of a player. A name taken down by hand is never sent. */
+const known = ({ id, name, icon, colour, hidden }, more) => ({
+  id,
+  name: hidden && !more?.you ? '' : name,
+  icon,
+  colour,
+  ...more,
+});
 
 // ---- dailies
 
@@ -202,7 +208,7 @@ async function standing(account, { lang, mode, day }, env, refuse) {
          WHERE ${where} AND r.account <> ?1 LIMIT ?5`,
       ).bind(...key, SHARED.crowd),
       env.DB.prepare(
-        `SELECT r.*, p.id, p.name, p.icon, p.colour
+        `SELECT r.*, p.id, p.name, p.icon, p.colour, p.hidden
          FROM friends f
          CROSS JOIN results r ON ${where} AND r.account = f.other
          JOIN players p ON p.account = f.other
@@ -380,12 +386,14 @@ async function getFriends({ account, body, env, refuse }) {
   const [people, versus] = await env.DB.batch([
     env.DB.prepare(
       `SELECT f.state, 1 AS mine, p.*,
+         EXISTS (SELECT 1 FROM friends b
+          WHERE b.account = f.other AND b.other = ?1 AND b.state = 'blocked') AS shut,
          (SELECT count(*) FROM results r WHERE r.account = p.account AND r.day = ?2) AS done,
          (SELECT count(DISTINCT lang || mode) FROM results r
           WHERE r.account = p.account AND r.day BETWEEN ?3 AND ?2) AS plays
        FROM friends f JOIN players p ON p.account = f.other WHERE f.account = ?1
        UNION ALL
-       SELECT f.state, 0, p.*, 0, 0
+       SELECT f.state, 0, p.*, 0, 0, 0
        FROM friends f JOIN players p ON p.account = f.account
        WHERE f.other = ?1 AND f.state = 'asked' AND NOT EXISTS (
          SELECT 1 FROM friends b WHERE b.account = ?1 AND b.other = f.account AND b.state = 'blocked')
@@ -422,9 +430,11 @@ async function getFriends({ account, body, env, refuse }) {
         losses: against.filter((v) => v.mine > v.theirs).length,
       });
     } else {
-      // (someone asked has not said yet that a hidden name may be seen)
-      const seen = p.state === 'blocked' || (p.named && !p.hidden);
-      answer[p.state].push(seen ? known(p) : { id: p.id });
+      // (one who blocked the player looks like one who chose nothing: not who
+      // they are, nor that they did)
+      answer[p.state].push(
+        known(p.shut ? { id: p.id, name: '', icon: 'ghost', colour: 0 } : p),
+      );
     }
   }
   return answer;

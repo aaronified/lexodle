@@ -8,6 +8,5 @@
   "statsGames": "{who}: {count, plural, one{{count} oyun} other{{count} oyun}}",
   "statsGamesEach": "{who}, {count, plural, one{kişi başı {count} oyun} other{kişi başı {count} oyun}}",
   "statsNeedsGames": "bir modda {count} oyun gerekir.",
-  "statsHidesName": "bu oyuncu adını gizliyor.",
   "statsAddFriend": "arkadaş ekle"
 }
