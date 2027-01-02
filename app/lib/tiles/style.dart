@@ -49,6 +49,7 @@ class TileChange {
     required this.from,
     required this.to,
     required this.face,
+    this.moving,
   });
 
   /// How far the change is, 0 to 1, over the flip's time.
@@ -65,6 +66,10 @@ class TileChange {
   /// The widget of a face: its body and, unless [letter] is false, the letter
   /// and its mark. [body] false gives the letter alone.
   final Widget Function(TileFace f, {bool body, bool letter}) face;
+
+  /// What [TileStyle.paintChange] draws at [t], filling its parent; null for a
+  /// style that has none.
+  final Widget? moving;
 }
 
 abstract class TileStyle {
@@ -104,6 +109,14 @@ abstract class TileStyle {
   /// for none.
   TileGesture? gesture(double t, {required bool quick, required Mark? to}) =>
       null;
+
+  /// Whether it has a [paintChange].
+  bool get paintsChange => false;
+
+  /// What of a change lies over the old face, drawn at [t] of it on the canvas
+  /// of the old face and on that of the new: nothing but pieces (see
+  /// [TileCanvas.moved]), the same ones at every moment.
+  void paintChange(TileCanvas from, TileCanvas to, double t) {}
 
   /// What is on show during a change; by default the old face, then the new
   /// one (the flip hides the switch).

@@ -107,6 +107,12 @@ class SplitCanvas implements Canvas {
     if (_open) _to.drawRect(rect, paint);
   }
 
+  /// The pieces of a tile, from their sheet (see pieces.dart).
+  @override
+  void drawVertices(Vertices vertices, BlendMode blendMode, Paint paint) {
+    if (_open) _to.drawVertices(vertices, blendMode, paint);
+  }
+
   /// No tile is drawn with anything else.
   @override
   Object? noSuchMethod(Invocation i) => super.noSuchMethod(i);

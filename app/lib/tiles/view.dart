@@ -10,6 +10,7 @@ import '../app_log.dart';
 import '../ui.dart';
 import 'contour.dart';
 import 'look.dart';
+import 'pieces.dart';
 import 'split.dart';
 import 'still.dart';
 import 'strips.dart';
@@ -82,14 +83,32 @@ class StyledTile extends StatelessWidget {
     final t = scope.t;
     // its turn has not come: the time to make the new face ready
     if (t <= 0) {
-      _ready(context, faceOf_(scope.to));
+      final from = faceOf_(scope.from), to = faceOf_(scope.to);
+      if (style != null && style.paintsChange) {
+        StillTiles.instance.soon(_changing(context, style, from, to));
+      }
+      _ready(context, to);
       return _face(context, faceOf_(scope.from));
     }
+    final from = faceOf_(scope.from);
     final change = TileChange(
       t: t,
       quick: scope.quick,
-      from: faceOf_(scope.from),
+      from: from,
       to: faceOf_(scope.to, after: max(0, t * 2 - 1)),
+      moving: style == null || !style.paintsChange
+          ? null
+          : SizedBox.expand(
+              child: CustomPaint(
+                painter: _ChangePainter(
+                  style,
+                  from,
+                  faceOf_(scope.to),
+                  t,
+                  _changing(context, style, from, faceOf_(scope.to)),
+                ),
+              ),
+            ),
       face: (f, {body = true, letter = true}) =>
           _face(context, f, body: body, withLetter: letter),
     );
@@ -167,6 +186,27 @@ class StyledTile extends StatelessWidget {
     );
   }
 
+  /// The sheet of the pieces of [f] that move in its gesture.
+  Still _pieces(BuildContext context, TileFace f) => StillTiles.instance.sheet(
+    ('pieces', look.style?.number, f.quick, f.key),
+    size,
+    MediaQuery.devicePixelRatioOf(context),
+    (canvas) => TileBodyPainter.paintPieces(look, f, canvas),
+  );
+
+  /// The sheet of the pieces a change from [from] to [to] moves.
+  Still _changing(
+    BuildContext context,
+    TileStyle style,
+    TileFace from,
+    TileFace to,
+  ) => StillTiles.instance.sheet(
+    ('change', style.number, from.key, to.key),
+    size,
+    MediaQuery.devicePixelRatioOf(context),
+    (canvas) => _ChangePainter.pieces(style, from, to, .5, canvas),
+  );
+
   /// Draws [f], the face a tile is about to take, so that it is there when the
   /// tile turns.
   void _ready(BuildContext context, TileFace f) {
@@ -174,9 +214,21 @@ class StyledTile extends StatelessWidget {
     if (look.style != null && !f.blank) {
       final under = _under(context, f);
       tiles.soon(under);
-      if (!under.whole) return;
+      if (!under.whole) {
+        tiles.soon(_pieces(context, f));
+        // what it is when it has come to rest
+        tiles.soon(
+          _rest(context, f, 'body', TileBodyPainter(look, f)),
+          later: true,
+        );
+        return;
+      }
     }
-    tiles.soon(_rest(context, f, 'body', TileBodyPainter(look, f)));
+    tiles.soon(
+      _rest(context, f, 'body', TileBodyPainter(look, f)),
+      // (not on show before the change is over)
+      later: look.style?.paintsChange ?? false,
+    );
   }
 
   Widget _body(BuildContext context, TileFace f) {
@@ -185,7 +237,12 @@ class StyledTile extends StatelessWidget {
       final under = _under(context, f);
       if (!under.whole) {
         return StillBox(
-          painter: TileBodyPainter(look, f, part: TilePart.moving),
+          painter: TileBodyPainter(
+            look,
+            f,
+            part: TilePart.moving,
+            pieces: _pieces(context, f),
+          ),
           under: under,
         );
       }
@@ -410,11 +467,24 @@ enum TilePart { all, still, moving }
 
 /// Paints a face's body. A style that fails is logged and left flat.
 class TileBodyPainter extends CustomPainter {
-  TileBodyPainter(this.look, this.face, {this.part = TilePart.all})
+  TileBodyPainter(this.look, this.face, {this.part = TilePart.all, this.pieces})
     : super(repaint: TileImages.instance);
   final TileLook look;
   final TileFace face;
   final TilePart part;
+
+  /// The sheet of what moves, for that [part].
+  final Still? pieces;
+
+  /// Draws [face] in mid-move for its sheet.
+  static void paintPieces(TileLook look, TileFace face, PieceCanvas canvas) =>
+      look.style?.paint(
+        TileCanvas(
+          canvas,
+          face.copyWith(after: .5, onMove: canvas.asked),
+          material: look.style?.material,
+        ),
+      );
 
   static var _failed = false;
 
@@ -430,12 +500,20 @@ class TileBodyPainter extends CustomPainter {
     final split = part == TilePart.all
         ? null
         : SplitCanvas(canvas, after: part == TilePart.moving);
+    final saved = canvas.getSaveCount();
+    final sheet = split == null ? null : pieces?.over(split);
     final t = TileCanvas(
-      split ?? canvas,
-      split == null ? face : face.copyWith(onMove: split.cut),
+      sheet ?? split ?? canvas,
+      split == null
+          ? face
+          : face.copyWith(
+              onMove: () {
+                split.cut();
+                sheet?.asked();
+              },
+            ),
       material: style?.material,
     );
-    final saved = canvas.getSaveCount();
     try {
       if (style == null) {
         paintTextured(t, look.texture);
@@ -444,7 +522,15 @@ class TileBodyPainter extends CustomPainter {
       } else {
         style.paint(t);
       }
+      sheet?.flush();
     } catch (e) {
+      if (sheet != null) {
+        // without the sheet, then
+        appLog.w('tiles', 'pieces could not be laid out: ${e.runtimeType}');
+        pieces?.fail();
+        canvas.restoreToCount(saved - 1);
+        return draw(canvas, size);
+      }
       // (once: this runs every frame of a flip)
       if (!_failed) {
         _failed = true;
@@ -469,6 +555,58 @@ class TileBodyPainter extends CustomPainter {
       old.face.quick != face.quick ||
       old.face.size != face.size ||
       old.face.key != face.key;
+}
+
+/// Paints what a style draws over the old face as the colour changes (see
+/// [TileStyle.paintChange]), from the sheet of its pieces once that has come.
+class _ChangePainter extends CustomPainter {
+  _ChangePainter(this.style, this.from, this.to, this.t, this.sheet)
+    : super(repaint: TileImages.instance);
+  final TileStyle style;
+  final TileFace from, to;
+  final double t;
+  final Still sheet;
+
+  static void pieces(
+    TileStyle style,
+    TileFace from,
+    TileFace to,
+    double t,
+    Canvas canvas,
+  ) {
+    if (canvas is PieceCanvas) canvas.asked();
+    style.paintChange(
+      TileCanvas(canvas, from, material: style.material),
+      TileCanvas(canvas, to, material: style.material),
+      t,
+    );
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 100);
+    final saved = canvas.getSaveCount();
+    final over = sheet.over(canvas);
+    try {
+      pieces(style, from, to, t, over ?? canvas);
+      over?.flush();
+    } catch (e) {
+      appLog.w('tiles', 'a tile change could not be painted: ${e.runtimeType}');
+      // (without the sheet at the next frame)
+      sheet.fail();
+      canvas.restoreToCount(saved);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_ChangePainter old) =>
+      old.style != style ||
+      old.t != t ||
+      old.from.key != from.key ||
+      old.to.key != to.key ||
+      old.to.size != to.size;
 }
 
 /// The colour-blind bar (right place) or ring (wrong place) of a design.
