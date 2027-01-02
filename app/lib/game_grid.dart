@@ -77,6 +77,19 @@ extension _GameGrid on _GamePageState {
                 child: row,
               )
             : row;
+        // (a row of a blind game stays full size)
+        if (!over && !blind && appState.squishIn(mode)) {
+          for (var i = 0; i < length; i++) {
+            if (input.slot(i).isEmpty) continue;
+            readyToSquish(
+              context,
+              look: tileLook,
+              size: tile,
+              seed: tileSeed(_tilesId, guesses.length, i),
+              next: tileSeed(_tilesId, guesses.length + 1, i),
+            );
+          }
+        }
         Widget rowAt(int r) => Padding(
           key: _rowKeys.putIfAbsent(r, GlobalKey.new),
           padding: EdgeInsets.only(bottom: themed ? 0 : gap),
