@@ -11,6 +11,7 @@ import '../tonal.dart';
 import '../ui.dart';
 import 'draw.dart';
 import 'motion.dart';
+import 'pieces.dart';
 import 'textures.dart';
 
 /// The colours of the theme in use (the mockup's `P`).
@@ -407,10 +408,32 @@ class TileCanvas {
   }
 
   /// Draws [body] posed about ([x], [y]) (the mockup's `at` with its motion);
-  /// the pose's x and y are units of the box.
+  /// the pose's x and y are units of the box. Unless [body] asks how far the
+  /// move is, it is drawn once and moved as an image (see [PieceCanvas]), so
+  /// nothing after it may depend on its having run, and a piece of a moving
+  /// face is always asked for, seen or not.
   void piece(double x, double y, Pose pose, VoidCallback body) {
+    final shown = pose.o > 0 && (pose.sx != 0 || pose.sy != 0);
+    if (canvas case final PieceCanvas c) {
+      final seen = _seen;
+      c.piece(
+        pose.isRest ? null : pose.matrix(Offset(x, y)),
+        seen * pose.o,
+        shown,
+        () => _posed(x, y, pose, body),
+        () {
+          _seen = 1;
+          body();
+          _seen = seen;
+        },
+      );
+    } else if (shown) {
+      _posed(x, y, pose, body);
+    }
+  }
+
+  void _posed(double x, double y, Pose pose, VoidCallback body) {
     if (pose.isRest) return body();
-    if (pose.o <= 0) return;
     canvas.save();
     canvas.transform(pose.matrix(Offset(x, y)).storage);
     // each thing in it is see-through by itself: a layer for every piece, at
@@ -420,6 +443,44 @@ class TileCanvas {
     body();
     _seen = seen;
     canvas.restore();
+  }
+
+  /// Draws [body], which does not move, among or after what does: as a
+  /// [piece], it is drawn once.
+  void still(VoidCallback body) => piece(0, 0, Pose.rest, body);
+
+  /// Draws [body] moved by [move], [seen] or not, as a [piece].
+  void moved(Matrix4? move, VoidCallback body, {bool seen = true}) {
+    void live() {
+      if (move == null) return body();
+      canvas.save();
+      canvas.transform(move.storage);
+      body();
+      canvas.restore();
+    }
+
+    if (canvas case final PieceCanvas c) {
+      c.piece(move, 1, seen, live, body);
+    } else if (seen) {
+      live();
+    }
+  }
+
+  /// A line that is being drawn on, [drawn] of it so far (see [line]): once it
+  /// is whole it is a [still] one.
+  void trace(Path path, Color color, double width, double drawn) {
+    final whole = drawn >= 1;
+    if (canvas is PieceCanvas) {
+      (canvas as PieceCanvas).piece(
+        null,
+        _seen,
+        whole,
+        () => line(path, color, width),
+        () => line(path, color, width),
+      );
+      if (whole) return;
+    }
+    if (drawn > 0) line(path, color, width, drawn: drawn);
   }
 
   /// How far what is drawn now shows, 0 to 1 (see [piece]).
