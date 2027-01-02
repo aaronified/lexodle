@@ -12,6 +12,7 @@ it to the version.
 - flicks keep going and slow down: swipers, sheet handles and the end
   screen; touch to stop them
 - revealing a squished quartet row takes far less drawing with tile styles
+- tile styles take far less drawing while full-size tiles turn
 
 ## 0.20.2
 

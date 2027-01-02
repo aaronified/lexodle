@@ -443,22 +443,24 @@ class _Mosaic extends TileStyle {
       };
       t.piece(at.dx, at.dy, pose, () => t.fill(q, c));
     }
-    t.fill(_middle(face.pick(3, 3), 19.5, 61), f);
-    if (!face.x) {
-      // five catch the light, not the same five on every tile
-      final g = _own(face, 2);
-      for (var k = 0; k < 5; k++) {
-        final at = (k * n / 5 + g() * n / 5).floor() % n;
-        final b = stones[at].getBounds();
-        final x = b.left + min(3.5, b.width / 4), y = b.top + 3.5;
-        final d = way == 2
-            ? 'M$x ${y + 6}Q$x $y ${x + 6} $y'
-            : (way == 1
-                  ? 'M${b.center.dx - 3} ${b.center.dy}l6 0'
-                  : 'M$x ${y + 7}V${y}H${x + 7}');
-        _gleam(t, d, 2.4, 1);
+    t.still(() {
+      t.fill(_middle(face.pick(3, 3), 19.5, 61), f);
+      if (!face.x) {
+        // five catch the light, not the same five on every tile
+        final g = _own(face, 2);
+        for (var k = 0; k < 5; k++) {
+          final at = (k * n / 5 + g() * n / 5).floor() % n;
+          final b = stones[at].getBounds();
+          final x = b.left + min(3.5, b.width / 4), y = b.top + 3.5;
+          final d = way == 2
+              ? 'M$x ${y + 6}Q$x $y ${x + 6} $y'
+              : (way == 1
+                    ? 'M${b.center.dx - 3} ${b.center.dy}l6 0'
+                    : 'M$x ${y + 7}V${y}H${x + 7}');
+          _gleam(t, d, 2.4, 1);
+        }
       }
-    }
+    });
   }
 
   @override
@@ -773,12 +775,13 @@ class _Pillow extends TileStyle {
   @override
   void paint(TileCanvas t) {
     final face = t.face, f = face.f;
-    final fade = Pose.at(face.part(.3, .7), const [Pose(o: 0), Pose.rest]);
     final r = _own(face);
     final shape = _shape(r);
     final inner = svg(_inner[face.pick(3, 1)]);
     _turned(t, _about(_own(face, 3), 4), () {
       _plump(t, (c) => t.fill(shape, c), matte: true);
+      // (asked for only now: what is above does not move)
+      final fade = Pose.at(face.part(.3, .7), const [Pose(o: 0), Pose.rest]);
       _seam(t, inner, const Offset(50, 48), pose: fade);
       if (face.y) {
         final way = face.pick(3, 2);
@@ -799,9 +802,11 @@ class _Pillow extends TileStyle {
           ),
         );
       }
-      if (!face.g) t.line(inner, _detail(face), 1.8);
-      t.line(_creases(face.pick(3, 3), r), shade(f, .3), 1.5);
-      _trim(t, face.pick(4, 4), r, mix(f, face.i, .5), f);
+      t.still(() {
+        if (!face.g) t.line(inner, _detail(face), 1.8);
+        t.line(_creases(face.pick(3, 3), r), shade(f, .3), 1.5);
+        _trim(t, face.pick(4, 4), r, mix(f, face.i, .5), f);
+      });
     });
   }
 
@@ -1048,7 +1053,7 @@ class _Flower extends TileStyle {
         );
         t.piece(50, 48, pose, () => t.circle(p.dx, p.dy, size, c));
       }
-      t.circle(50, 48, 32, c);
+      t.still(() => t.circle(50, 48, 32, c));
     });
     final late_ = face.part(.5, .5);
     final glow = late_ >= 1
@@ -1056,8 +1061,13 @@ class _Flower extends TileStyle {
         : Pose.at(late_, const [Pose(o: 0), Pose(o: .9)]).o;
     final top = Offset(_about(r, 1.5), _about(r, 1));
     final side = Offset(_about(r, 1), _about(r, 1.5));
-    _shine(t, 'M41 16Q45 8 53 8', 4.5, glow, top, .7 + r() * .3);
-    _shine(t, 'M12 32Q13 24 20 22', 4.5, glow, side, .7 + r() * .3);
+    final topTo = .7 + r() * .3, sideTo = .7 + r() * .3;
+    // (coming up it is as strong as the light allows, whatever the colour)
+    final full = glow == null ? null : 1.0;
+    t.piece(50, 48, Pose(o: glow ?? 1), () {
+      _shine(t, 'M41 16Q45 8 53 8', 4.5, full, top, topTo);
+      _shine(t, 'M12 32Q13 24 20 22', 4.5, full, side, sideTo);
+    });
     if (!face.x) {
       t.piece(50, 48, Pose.at(late_, const [Pose(o: 0), Pose.rest]), () {
         final radius = face.marked ? 38.0 : 33.0;
@@ -1096,7 +1106,7 @@ class _Flower extends TileStyle {
         }
       });
     }
-    _veins(t, n, shade(f, .28), r);
+    t.still(() => _veins(t, n, shade(f, .28), r));
   }
 
   /// What is drawn down each petal: a vein, a pair of them or a seed.
@@ -1225,13 +1235,14 @@ class _HoneyHexagon extends TileStyle {
   void _cell(TileCanvas t) {
     final face = t.face, f = face.f;
     final r = _own(face);
+    final shape = _grown(_hex(41), 6);
+    _plump(t, (c) => t.fill(shape, c));
+    // (asked for only now: what is above does not move)
     final pop = Pose.at(
       face.part(.35, .65),
       [const Pose(s: 0).boosted(), const Pose(s: 1.3).boosted(), Pose.rest],
       const [0, .65, 1],
     );
-    final shape = _grown(_hex(41), 6);
-    _plump(t, (c) => t.fill(shape, c));
     // the drops run down as the cell fills
     for (final (x, long, fat) in _drips(face)) {
       final run = face.after >= 1
@@ -1245,18 +1256,24 @@ class _HoneyHexagon extends TileStyle {
         f,
         fat * 1.3,
       );
-      t.circle(x, end, fat, f);
-      t.circle(x - fat * .35, end - fat * .2, fat * .28, lit(f, .5));
+      final low = 86 + long;
+      t.piece(0, 0, Pose(y: long * (run - 1)), () {
+        t.circle(x, low * 1.0, fat, f);
+        t.circle(x - fat * .35, low - fat * .2, fat * .28, lit(f, .5));
+      });
     }
     final light = Offset(_about(r, 1.5), _about(r, 1.5));
     final other = face.pick(2, 3) == 1;
-    _shine(
-      t,
-      other ? 'M84 41L71 19Q69 15 63 15' : 'M16 41L29 19Q31 15 37 15',
-      6,
-      null,
-      light,
-      .75 + r() * .25,
+    final lightTo = .75 + r() * .25;
+    t.still(
+      () => _shine(
+        t,
+        other ? 'M84 41L71 19Q69 15 63 15' : 'M16 41L29 19Q31 15 37 15',
+        6,
+        null,
+        light,
+        lightTo,
+      ),
     );
     _seam(t, poly(_hex(37)), const Offset(50, 48), pose: pop);
     if (face.y) {
@@ -1269,15 +1286,17 @@ class _HoneyHexagon extends TileStyle {
         t.circle(next - y, 17 + x * .5, 6.4 - size, c);
       });
     }
-    // the wax of the cell is not pressed evenly
-    _walls(t, r, shade(f, .25), 32);
-    _bubbles(t, r);
-    _under(
-      t,
-      other ? 'M73 78H29L18 61' : 'M27 78H71L82 61',
-      4,
-      drawn: .72 + r() * .28,
-    );
+    t.still(() {
+      // the wax of the cell is not pressed evenly
+      _walls(t, r, shade(f, .25), 32);
+      _bubbles(t, r);
+      _under(
+        t,
+        other ? 'M73 78H29L18 61' : 'M27 78H71L82 61',
+        4,
+        drawn: .72 + r() * .28,
+      );
+    });
   }
 
   /// One to four bubbles held in the honey, clear of the letter.
@@ -1459,25 +1478,27 @@ class _Cloud extends TileStyle {
       );
       t.piece(x, y, pose, () => t.circle(x, y, r, f));
     }
-    t.rect(4, 50, 92, 39, 19.5, f);
-    final c = mix(f, face.i, .6);
-    if (face.g) {
-      final way = face.pick(3, 3);
-      final line = svg('M17 81H32M68 81H83');
-      final sewn = switch (way) {
-        1 => _crosses(line, _own(face, 1), every: 7.5),
-        2 => _stitches(
-          svg('M13 77q5 7 11 3t11 2M65 82q5-6 11-2t11-3'),
-          _own(face, 1),
-          off: 4,
-        ),
-        _ => _stitches(line, _own(face, 1), off: 5),
-      };
-      t.line(sewn, c, way == 1 ? 1.8 : 2.6);
-    }
-    if (face.y) t.circle(face.pick(2, 4) == 0 ? 78 : 22, 58, 3.5, c);
-    _yarn(t, puffs, _detail(face));
-    t.line(_fuzz(next), _detail(face), 1.8);
+    t.still(() {
+      t.rect(4, 50, 92, 39, 19.5, f);
+      final c = mix(f, face.i, .6);
+      if (face.g) {
+        final way = face.pick(3, 3);
+        final line = svg('M17 81H32M68 81H83');
+        final sewn = switch (way) {
+          1 => _crosses(line, _own(face, 1), every: 7.5),
+          2 => _stitches(
+            svg('M13 77q5 7 11 3t11 2M65 82q5-6 11-2t11-3'),
+            _own(face, 1),
+            off: 4,
+          ),
+          _ => _stitches(line, _own(face, 1), off: 5),
+        };
+        t.line(sewn, c, way == 1 ? 1.8 : 2.6);
+      }
+      if (face.y) t.circle(face.pick(2, 4) == 0 ? 78 : 22, 58, 3.5, c);
+      _yarn(t, puffs, _detail(face));
+      t.line(_fuzz(next), _detail(face), 1.8);
+    });
   }
 
   @override
@@ -1903,7 +1924,6 @@ class _PlumpStar extends TileStyle {
         Pose(s: 1.2, r: 45),
         Pose(s: 0, r: 90),
       ]);
-      if (pose.sx <= 0) continue;
       t.piece(
         x,
         y,

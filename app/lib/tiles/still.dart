@@ -6,7 +6,8 @@
 /// more. So a tile at rest is drawn once into an image of its own, at the
 /// screen's own resolution, and from then on it is one image to copy. Of a tile
 /// that is changing colour, what stays put is such an image too, made ready as
-/// the guess is made; only what moves is drawn at each frame.
+/// the guess is made, and so is a sheet of the pieces that move (see
+/// pieces.dart): a frame only says where each of them is.
 library;
 
 import 'dart:async';
@@ -15,9 +16,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app_log.dart';
+import 'pieces.dart';
 import 'textures.dart';
 
 /// One finished drawing of [size], the same for as long as its key is: first as
@@ -26,12 +29,27 @@ import 'textures.dart';
 class Still extends ChangeNotifier {
   Still._(this._key, this.size, this.scale, this._draw, this._reach);
 
+  /// The sheet of the pieces that [moves] draws, for a tile of [_tile] pixels a
+  /// side: how large it is is worked out only as it is made.
+  Still._sheet(
+    this._key,
+    double this._tile,
+    void Function(PieceCanvas canvas) this._moves,
+  ) : size = Size.zero,
+      scale = 1,
+      _reach = 0;
+
+  double? _tile;
+  void Function(PieceCanvas canvas)? _moves;
+  PiecePlan? _plan;
+  Paint? _sheetPaint;
+
   final Object _key;
-  final Size size;
+  Size size;
 
   /// Physical pixels to a logical one.
   final double scale;
-  final void Function(Canvas canvas) _draw;
+  late final void Function(Canvas canvas) _draw;
 
   /// How far past its box it draws, when that is more than a design does.
   final double _reach;
@@ -51,6 +69,10 @@ class Still extends ChangeNotifier {
   _ShowsStill? _shown;
   Object? _lay;
 
+  /// When a turning tile last asked for it: null for one that was only shown,
+  /// which goes with its screen.
+  int? _usedAt;
+
   /// Whether it is an image by now.
   bool get isImage => _image != null;
 
@@ -67,8 +89,9 @@ class Still extends ChangeNotifier {
 
   /// Room around the tile, in physical pixels: some designs reach past it, and
   /// the corner is up to a pixel in.
-  int get _room =>
-      (max(max(size.shortestSide * .16, 4), _reach) * scale).ceil() + 1;
+  int get _room => _tile != null
+      ? 1
+      : (max(max(size.shortestSide * .16, 4), _reach) * scale).ceil() + 1;
 
   (int, int) get _pixels => (
     (size.width * scale).ceil() + 2 * _room,
@@ -107,6 +130,52 @@ class Still extends ChangeNotifier {
     return d(a.dx - b.dx) < .1 && d(a.dy - b.dy) < .1;
   }
 
+  /// [to] with the pieces of this sheet, or null while there is no image of it:
+  /// they are drawn live then.
+  PieceCanvas? over(Canvas to) {
+    StillTiles.instance._used(this, turning: true);
+    final plan = _plan, image = _image;
+    if (plan == null || image == null) {
+      StillTiles.instance._needed(this);
+      return null;
+    }
+    final paint = _sheetPaint ??= Paint()
+      ..shader = ui.ImageShader(
+        image,
+        TileMode.clamp,
+        TileMode.clamp,
+        Matrix4.identity().storage,
+        filterQuality: FilterQuality.low,
+      );
+    return PieceCanvas.play(to, plan, paint, _room.toDouble());
+  }
+
+  /// It could not be drawn from: it is not tried again.
+  void fail() {
+    _failed = true;
+    _release();
+  }
+
+  /// Works out a sheet, when that has not been done; whether there is anything
+  /// to make an image of.
+  bool _planned() {
+    final moves = _moves;
+    if (moves == null) return true;
+    if (_failed) return false;
+    try {
+      if (_plan == null) {
+        final plan = _plan = PiecePlan(_tile!, moves);
+        size = plan.size;
+        _draw = plan.drawSheet;
+      }
+      return !_plan!.isEmpty;
+    } catch (e) {
+      _failed = true;
+      appLog.w('tiles', 'a sheet could not be planned: ${e.runtimeType}');
+      return false;
+    }
+  }
+
   /// The picture of its strokes.
   ui.Picture _drawn() {
     final images = TileImages.instance;
@@ -135,6 +204,7 @@ class Still extends ChangeNotifier {
     final phase = _shown?.phase ?? Offset.zero;
     if (_image != null && _near(phase, _phase)) return;
     ui.Picture? placed;
+    StillTiles.instance._making++;
     try {
       final picture = _drawn();
       if (_lacksAt != null) return;
@@ -155,6 +225,7 @@ class Still extends ChangeNotifier {
       _failed = true;
       appLog.w('tiles', 'a tile could not be kept: ${e.runtimeType}');
     } finally {
+      StillTiles.instance._making--;
       placed?.dispose();
     }
   }
@@ -162,6 +233,8 @@ class Still extends ChangeNotifier {
   /// Lets go of what it holds; the next [paint] draws it again. (What is on
   /// screen already keeps its own hold of the pixels.)
   void _release() {
+    _sheetPaint?.shader?.dispose();
+    _sheetPaint = null;
     _picture?.dispose();
     _image?.dispose();
     _picture = _image = null;
@@ -186,8 +259,14 @@ class StillTiles with WidgetsBindingObserver {
   /// by stroke.
   static int most = 40 << 20;
 
-  /// The most the images of tiles that are not on screen may take.
+  /// The most the images of tiles that are not on screen may take; twice that
+  /// just after a tile turned, and what one turning now is made of is kept.
   static int spare = 6 << 20;
+
+  /// For how long, in milliseconds, what a turning tile is made of is kept
+  /// whatever it takes (up to [most]). A tile asks for it as its row is guessed,
+  /// and then only as it turns: more than a whole row takes (`Flips.rowMax`).
+  static const _turning = 600;
 
   /// How many tiles become images between two frames.
   static const _batch = kIsWeb ? 3 : 8;
@@ -204,6 +283,12 @@ class StillTiles with WidgetsBindingObserver {
       _kept.values.fold(0, (n, s) => n + (s.isImage ? s._bytes : 0));
   int get length => _kept.length;
 
+  /// How many images are being made now: a test waits for them, however busy
+  /// the machine it runs on.
+  @visibleForTesting
+  int get making => _making;
+  var _making = 0;
+
   /// The drawing [key] names: all that it depends on. [draw] makes it, in a box
   /// of [size].
   Still of(
@@ -217,38 +302,79 @@ class StillTiles with WidgetsBindingObserver {
     return _kept[whole] ??= Still._(whole, size, scale, draw, reach);
   }
 
+  /// The sheet [key] names, of the pieces that [moves] draws in the 100 unit box
+  /// of a tile of [side] (see [PieceCanvas]).
+  Still sheet(
+    Object key,
+    double side,
+    double scale,
+    void Function(PieceCanvas canvas) moves,
+  ) {
+    final whole = (key, side, scale);
+    return _kept[whole] ??= Still._sheet(whole, side * scale, moves);
+  }
+
   /// Puts [s] last in line to be let go.
-  void _used(Still s) {
+  void _used(Still s, {bool turning = false}) {
+    if (turning) s._usedAt = _now;
     _kept.remove(s._key);
     _kept[s._key] = s;
   }
 
-  final _soon = <Still>{};
+  /// The time of the latest frame, in milliseconds.
+  static int get _now =>
+      SchedulerBinding.instance.currentSystemFrameTimeStamp.inMilliseconds;
+
+  final _first = <Still>{}, _soon = <Still>{}, _later = <Still>{};
   var _hurries = false;
 
   /// Draws [s] and makes it an image as soon as can be, whoever shows it and
   /// however it will lie: a few at each frame, so that they do not cost the
-  /// frames they are to save.
-  void soon(Still s) {
-    _used(s);
+  /// frames they are to save. With [later], once all the others are made.
+  void soon(Still s, {bool later = false}) {
+    _used(s, turning: true);
     if (s.isImage) return;
     if (!images || s._failed) {
-      s._drawn();
+      // (a sheet is of use only as an image)
+      if (s._moves == null && !later) s._drawn();
       return;
     }
-    if (!_soon.add(s) || _hurries) return;
+    for (final waiting in [_first, _soon, _later]) {
+      if (waiting.contains(s)) return;
+    }
+    (later ? _later : _soon).add(s);
+    _start();
+  }
+
+  /// [s] is wanted now: it goes before those whose tile still waits its turn.
+  /// (A tile that turned at once never asked for it before.)
+  void _needed(Still s) {
+    if (!images || s._failed || _first.contains(s)) return;
+    _soon.remove(s);
+    _later.remove(s);
+    _first.add(s);
+    _start();
+  }
+
+  void _start() {
+    if (_hurries) return;
     _hurries = true;
     unawaited(_hurry());
   }
 
   Future<void> _hurry() async {
+    Set<Still>? next() => [
+      _first,
+      _soon,
+      _later,
+    ].where((waiting) => waiting.isNotEmpty).firstOrNull;
     try {
-      while (_soon.isNotEmpty) {
-        final few = _soon.take(_atOnce).toList();
-        _soon.removeAll(few);
+      for (var from = next(); from != null; from = next()) {
+        final few = from.take(_atOnce).toList();
+        from.removeAll(few);
         await Future.wait([
           for (final s in few)
-            if (bytes + s._bytes <= most) s._toImage(),
+            if (s._planned() && bytes + s._bytes <= most) s._toImage(),
         ]);
         await WidgetsBinding.instance.endOfFrame;
       }
@@ -317,14 +443,21 @@ class StillTiles with WidgetsBindingObserver {
       if (s._shown != null) continue;
       free += s.isImage ? s._bytes : 0;
       others++;
-      if (free > spare || others > 400) _drop(s);
+      final at = s._usedAt;
+      final ago = at == null ? null : _now - at;
+      // (its tile turns, or is about to: it would only have to be made again)
+      if (ago != null && ago < _turning) continue;
+      final inUse = ago != null && ago < 1000;
+      if (free > (inUse ? 2 * spare : spare) || others > 400) _drop(s);
     }
   }
 
   void _drop(Still s) {
     _kept.remove(s._key);
     _asked.remove(s);
+    _first.remove(s);
     _soon.remove(s);
+    _later.remove(s);
     s._release();
   }
 
@@ -343,7 +476,9 @@ class StillTiles with WidgetsBindingObserver {
       _drop(s);
     }
     _asked.clear();
+    _first.clear();
     _soon.clear();
+    _later.clear();
     _busy = _trims = _hurries = false;
   }
 }
