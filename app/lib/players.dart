@@ -866,16 +866,23 @@ class Players extends ChangeNotifier {
             g.daily == date,
       );
 
-  static String _boardKey(String lang, GameMode mode, BoardSpan span) =>
-      'board|$lang|${mode.name}|${dailyDate()}|${span.days}';
+  /// The leaderboards of all the spans are one answer.
+  static String _boardKey(String lang, GameMode mode) =>
+      'board|$lang|${mode.name}|${dailyDate()}';
 
-  static PlayerBoard? _boardOf(Map? a) {
-    if (a == null) return null;
+  static PlayerBoard? _boardOf(Map? all, BoardSpan span) {
     try {
+      final a = (all?['boards'] as Map?)?['${span.days}'] as Map?;
+      if (a == null) return null;
+      final players = (all!['players'] as List).cast<Map>();
       return (
         of: a['of'] as int,
         rows: [
-          for (final r in (a['rows'] as List).cast<Map>())
+          for (final r in [
+            for (final r in (a['rows'] as List).cast<Map>())
+              // (each player is sent once, and a line says which one it is)
+              if (r['who'] case final int i) {...r, ...players[i]} else r,
+          ])
             BoardRow(
               player: PlayerFace.of(r['player']),
               place: r['place'] as int,
@@ -897,13 +904,19 @@ class Players extends ChangeNotifier {
   }
 
   /// The leaderboard as it was answered last, to show while it is asked for.
+  /// (Today's comes with the others when another device finished the daily: it
+  /// is not shown before its game is here too.)
   PlayerBoard? boardKept(String lang, GameMode mode, BoardSpan span) =>
-      signedIn ? _boardOf(cache.read(_boardKey(lang, mode, span))) : null;
+      signedIn &&
+          (span != BoardSpan.today || finishedHere(lang, mode, dailyDate()))
+      ? _boardOf(cache.read(_boardKey(lang, mode)), span)
+      : null;
 
   /// A leaderboard; null with the reason when there is none to show. Of today,
-  /// one that you have not finished is [Asked.refused]. The server is asked
-  /// only when the last answer is older than [Fresh.board] (or
-  /// [Fresh.boardDays]), or after something of yours on it changed.
+  /// one that you have not finished is [Asked.refused]. The server is asked for
+  /// all the spans at once, and only when the last answer is older than
+  /// [Fresh.board] (to show 7 or 30 days: [Fresh.boardDays]), or after something
+  /// of yours on it changed.
   Future<(Asked, PlayerBoard?)> board(
     String lang,
     GameMode mode,
@@ -911,35 +924,77 @@ class Players extends ChangeNotifier {
   ) async {
     if (!signedIn) return (Asked.refused, null);
     final today = span == BoardSpan.today;
-    if (today && !finishedHere(lang, mode, dailyDate())) {
-      return (Asked.refused, null);
-    }
+    bool finished() => finishedHere(lang, mode, dailyDate());
+    if (today && !finished()) return (Asked.refused, null);
     await sendResults();
-    final key = _boardKey(lang, mode, span);
+    final key = _boardKey(lang, mode);
+    // (an answer from before the daily was finished, here or on another device,
+    // is without today's)
+    final before = finished() && cache.read(key)?['finished'] == false;
     final (served, error) = await cache.load(
       key,
-      today ? Fresh.board : Fresh.boardDays,
-      () => sync.ask(
-        'GET',
-        'board',
-        query: {
-          'lang': lang,
-          'mode': mode.name,
-          'day': dailyDate(),
-          'days': '${span.days}',
-        },
-      ),
+      before
+          ? Duration.zero
+          : today
+          ? Fresh.board
+          : Fresh.boardDays,
+      () async {
+        final done = finished();
+        return {...await _askBoards(lang, mode, today: done), 'finished': done};
+      },
     );
     if (served == Served.refused) return (Asked.refused, null);
     // (with no answer the last one stays on show)
-    final board = _boardOf(cache.read(key));
+    final kept = cache.read(key);
+    final board = _boardOf(kept, span);
     if (board != null) return (Asked.done, board);
+    // (the server does not have your result of today)
+    if (today && error == null && kept?['finished'] == true) {
+      return (Asked.refused, null);
+    }
     return (
       error is ServerRefused && error.status < 500
           ? Asked.refused
           : Asked.offline,
       null,
     );
+  }
+
+  /// Asks for the leaderboards of all the spans. A server from before it gave
+  /// them together refuses that, and is asked for each by itself.
+  Future<Map> _askBoards(
+    String lang,
+    GameMode mode, {
+    required bool today,
+  }) async {
+    final query = {'lang': lang, 'mode': mode.name, 'day': dailyDate()};
+    try {
+      return await sync.ask('GET', 'board', query: query);
+    } on ServerRefused catch (e) {
+      if (e.code != 'bad_days') rethrow;
+      appLog.w('players', 'leaderboards one by one: ${e.runtimeType}');
+    }
+    Future<Map?> one(BoardSpan span) async {
+      try {
+        return await sync.ask(
+          'GET',
+          'board',
+          query: {...query, 'days': '${span.days}'},
+        );
+      } on ServerRefused catch (e) {
+        if (e.code != 'not_finished') rethrow;
+        appLog.w('players', 'no leaderboard of today: ${e.runtimeType}');
+        return null;
+      }
+    }
+
+    return {
+      'players': const <Map>[],
+      'boards': {
+        for (final span in BoardSpan.values)
+          if (today || span != BoardSpan.today) '${span.days}': await one(span),
+      },
+    };
   }
 
   // ---- friends

@@ -53,6 +53,7 @@ guesses that the server never looks inside.
 | `POST /v1/results` `{…daily, …result, hinted}` | keeps how a daily went, the first time only, and answers as the next one |
 | `GET /v1/results?…daily` | `{place, of, everyone: [[score, skill, luck, risk]], friends: [{player, …result, hinted}]}`; only once you finished that daily. `everyone` is at most about 200 of the others, spread evenly over all places |
 | `GET /v1/board?…daily&days=1\|7\|30` | `{of, rows}`: the first 100 lines (of equals always the same ones), you and all your friends. One day: the fewest tries first, only once you finished it. More: the most dailies solved, then the lowest mean. Equal ones share a place |
+| `GET /v1/board?…daily` | the three of them at once: `{players: [{player, style}], boards: {"1", "7", "30"}}`, each board as above, but a row has `who`, the index of its player in `players`, in place of `player` and `style`. `"1"` is null until you finished the daily. Released apps send `days` |
 | `GET /v1/friends?day=` | `{friends, requests, asked, blocked}`; each friend with `done` of `plays` dailies that day, `streak`, and your versus `wins`, `ties` and `losses` |
 | `GET /v1/friends/day?id=&lang=&day=` | a friend's dailies of a day: `{dailies: [{mode, score, hinted}]}`; only the mode of one that you have not finished |
 | `POST /v1/friends` `{id}` | asks that player; `{state}` is `friend` if they had asked you |
@@ -92,7 +93,7 @@ one. Everyone means who finished at least one game, of any kind, on the day or i
 | `GET /v1/medals?lang=` | how many have each level of each achievement: `{players, have: {<name>: [friends, everyone]}}`. With no `lang`, in any language |
 | `PUT /v1/medals` `{lang, ids}` | keeps the names of yours, one for each level (`wins_1`, `wins_2`) |
 
-Each line of `GET /v1/board` has the player's `style` too, also when the player is `{}` by a block.
+Each line (or each of `players`) of `GET /v1/board` has the player's `style` too, also when the player is `{}` by a block.
 
 ### What is worked out once for everyone
 
@@ -100,7 +101,8 @@ Each line of `GET /v1/board` has the player's `style` too, also when the player 
 leaderboard and what places a player on it, what its results add up to, how many finished each daily,
 how many have a playstyle or an achievement, the trends. It is worked out once, kept as a row of
 `snapshots` for the minutes `WINDOWS` in `wrangler.jsonc` gives it (`board` for one day, `boardDays` for
-7 and 30, `today`, and `slow` for the rest), and made again by the first request that finds it older.
+7 and 30, which are made together from one reading of the 30 days, `today`, and `slow` for the rest),
+and made again by the first request that finds it older.
 So what other players did shows up to that much later. Without `WINDOWS` nothing is kept.
 
 What is one player's own is read for each request and is never late: their line and place, their
