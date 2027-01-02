@@ -13,6 +13,7 @@ it to the version.
   screen; touch to stop them
 - revealing a squished quartet row takes far less drawing with tile styles
 - tile styles take far less drawing while full-size tiles turn
+- leaderboards keep you and all friends; results and counts go missing less
 
 ## 0.20.2
 

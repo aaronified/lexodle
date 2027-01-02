@@ -99,6 +99,10 @@ class ServerCache {
   final _refused = <String>{};
   final _asking = <String, Future<(Served, Object?)>>{};
 
+  /// The request each key waits for: [stale] takes it away, as what it brings
+  /// is from before the change.
+  final _request = <String, Object>{};
+
   /// Counts the accounts, so that an answer on its way to one is not kept for
   /// the next.
   var _turn = 0;
@@ -155,6 +159,7 @@ class ServerCache {
     _fails.clear();
     _refused.clear();
     _asking.clear();
+    _request.clear();
     try {
       for (final k in keys) {
         unawaited(_prefs?.remove(_name(k)).catchError(_notSaved));
@@ -252,15 +257,24 @@ class ServerCache {
     }
     return _asking[key] ??= () async {
       final turn = _turn;
+      final request = _request[key] = Object();
+      bool outdated() => !identical(_request[key], request);
       try {
         final answer = await ask();
         if (turn != _turn) return (Served.failed, null);
+        // (asked anew, or what was since asked anew is waited for)
+        if (outdated()) return await load(key, window, ask);
         put(key, answer);
         return (Served.got, null);
       } on ServerRefused catch (e) {
         appLog.w('cache', '${_kind(key)} refused: ${e.status} ${e.code}');
         if (turn != _turn) return (Served.failed, e);
-        if (e.status == 403 || e.status == 404) {
+        final no = e.status == 403 || e.status == 404;
+        // (a server that is busy or down is not asked again at once)
+        if (outdated()) {
+          return no ? await load(key, window, ask) : (Served.failed, e);
+        }
+        if (no) {
           _refused.add(key);
           _wait[key] = now().add(window);
           return (Served.refused, e);
@@ -269,10 +283,13 @@ class ServerCache {
         return (Served.failed, e);
       } catch (e) {
         appLog.w('cache', '${_kind(key)} failed: ${e.runtimeType}');
-        if (turn == _turn) _failed(key);
+        if (turn == _turn && !outdated()) _failed(key);
         return (Served.failed, e);
       } finally {
-        if (turn == _turn) unawaited(_asking.remove(key));
+        if (!outdated()) {
+          _request.remove(key);
+          unawaited(_asking.remove(key));
+        }
       }
     }();
   }
@@ -292,7 +309,7 @@ class ServerCache {
   }
 
   /// What starts with [prefix] is asked for at the next look, whatever its age;
-  /// its answer stays to show meanwhile.
+  /// its answer stays to show meanwhile. An answer still on its way is not kept.
   void stale(String prefix) {
     for (final k in _kept.keys.where((k) => k.startsWith(prefix)).toList()) {
       _kept[k] = (DateTime.fromMillisecondsSinceEpoch(0), _kept[k]!.$2);
@@ -306,5 +323,7 @@ class ServerCache {
       m.removeWhere((k, _) => k.startsWith(prefix));
     }
     _refused.removeWhere((k) => k.startsWith(prefix));
+    _asking.removeWhere((k, _) => k.startsWith(prefix));
+    _request.removeWhere((k, _) => k.startsWith(prefix));
   }
 }

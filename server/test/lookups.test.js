@@ -195,7 +195,85 @@ describe('a leaderboard with everyone kept for a while', () => {
   });
 });
 
+/** `n` who finished the daily of today, with the score `at(i)`; put in directly. */
+function strangers(n, at) {
+  for (let i = 0; i < n; i++) {
+    const account = `s${String(i).padStart(4, '0')}`;
+    run('INSERT INTO accounts (id, google, created) VALUES (?, ?, 0)', account, account);
+    run('INSERT INTO players (account, id, name) VALUES (?, ?, ?)', account, `id${account}`, account);
+    run("INSERT INTO results VALUES ('en', 'classic', ?, ?, ?, ?, 0, 10, 0, '{}')", today, account, at(i), i % 101);
+  }
+}
+
+describe('with a great many players', () => {
+  test('a leaderboard has a hundred lines, you and all your friends', async () => {
+    strangers(350, () => 3);
+    const [a, b, c] = await Promise.all(['a', 'b', 'c'].map((n) => someone(n)));
+    await befriend(a, b);
+    await finish(a, 5);
+    await finish(b, 6);
+    for (const wait of [0, 6]) {
+      later(wait);
+      asked.length = 0;
+      for (const days of ['1', '7']) {
+        const { of, rows } = await board(a, days);
+        assert.equal(of, 352);
+        assert.equal(rows.length, 102);
+        // (equals in the same order each time)
+        assert.deepEqual(rows[99].player.name, 's0099');
+        assert.ok(rows.slice(0, 100).every((r) => r.place === 1));
+        assert.deepEqual(
+          rows.slice(100).map((r) => [r.player.name, r.place]),
+          [['a', 351], ['b', 352]],
+        );
+      }
+      // (the lines, yours and your friends' are one query)
+      assert.equal(times('theirs.state AS theirs'), 2);
+    }
+    // (one of the first is not there twice)
+    await befriend(a, c);
+    await finish(c, 1);
+    const { rows } = await board(a);
+    assert.deepEqual([rows.length, rows[0].player.name, rows[1].place], [103, 'c', 2]);
+  });
+
+  test('a result goes with the numbers of some that stand for all', async () => {
+    // (the first by account are the best: two in ten solved it in 2, one did not)
+    strangers(1000, (i) => (i < 200 ? 2 : i < 900 ? 4 : null));
+    const a = await someone('a');
+    const { place, of, everyone } = await a.post('results', went(3));
+    assert.deepEqual([place, of], [201, 1001]);
+    assert.ok(everyone.length >= 199 && everyone.length <= 200);
+    const share = (score) => everyone.filter((r) => r[0] === score).length / everyone.length;
+    for (const [score, part] of [[2, 0.2], [4, 0.7], [null, 0.1]]) {
+      assert.ok(Math.abs(share(score) - part) < 0.02, `${score}: ${share(score)}`);
+    }
+    assert.ok(everyone.every((r) => r.length === 4));
+  });
+});
+
 describe('the counts of everyone', () => {
+  test('of the today tab have your own daily at once, and once', async () => {
+    const all = await Promise.all(['a', 'b', 'c', 'd', 'e', 'f'].map((n) => someone(n)));
+    const at = Date.now();
+    const body = { at, lang: 'en', mode: 'classic', won: true, v: 6, daily: today, guesses: [[0, 0, 'crane', 80, 10, 20, 100, 1]] };
+    const play = (p) => p.post('games', { games: [{ id: `${at}|en|classic|w`, body }] });
+    const [a, b] = all;
+    await befriend(a, b);
+    for (const p of all.slice(2)) await play(p);
+    const count = async () => {
+      const t = await a.get('today', { lang: 'en', day: today });
+      return [t.players, t.dailies.classic.done, t.dailies.classic.friends];
+    };
+    assert.deepEqual(await count(), [undefined, undefined, 0]);
+    await play(a);
+    assert.deepEqual(await count(), [5, 5, 0]);
+    await play(b);
+    assert.deepEqual(await count(), [6, 6, 1]);
+    later(11);
+    assert.deepEqual(await count(), [6, 6, 1]);
+  });
+
   test('of the today tab are kept, and a friend is counted at once', async () => {
     const [a, b] = await Promise.all(['a', 'b'].map((n) => someone(n)));
     await befriend(a, b);
@@ -206,10 +284,10 @@ describe('the counts of everyone', () => {
     assert.equal((await b.post('games', { games: [{ id: `${at}|en|classic|w`, body }] })).status, 200);
     asked.length = 0;
     assert.deepEqual((await a.get('today', day)).dailies, { classic: { friends: 1 } });
-    assert.equal(times('count(DISTINCT account) AS n FROM plays'), 0);
+    assert.equal(times('FROM plays WHERE day = ?'), 0);
     later(11);
     await a.get('today', day);
-    assert.equal(times('count(DISTINCT account) AS n FROM plays'), 1);
+    assert.equal(times('FROM plays WHERE day = ?'), 1);
   });
 
   test('of achievements, playstyles and trends are asked for once', async () => {

@@ -51,8 +51,8 @@ guesses that the server never looks inside.
 | `PUT /v1/player` `{name, icon, colour}` | changes it. Others see all three. A `named` that a released app sends is not kept |
 | `GET /v1/players?q=` | finds players: by the start of a name (2 letters or more; accents and capitals don't matter), or by a whole ID |
 | `POST /v1/results` `{…daily, …result, hinted}` | keeps how a daily went, the first time only, and answers as the next one |
-| `GET /v1/results?…daily` | `{place, of, everyone: [[score, skill, luck, risk]], friends: [{player, …result, hinted}]}`; only once you finished that daily |
-| `GET /v1/board?…daily&days=1\|7\|30` | `{of, rows}`: the first 100 places, you and your friends. One day: the fewest tries first, only once you finished it. More: the most dailies solved, then the lowest mean. Equal ones share a place |
+| `GET /v1/results?…daily` | `{place, of, everyone: [[score, skill, luck, risk]], friends: [{player, …result, hinted}]}`; only once you finished that daily. `everyone` is at most about 200 of the others, spread evenly over all places |
+| `GET /v1/board?…daily&days=1\|7\|30` | `{of, rows}`: the first 100 lines (of equals always the same ones), you and all your friends. One day: the fewest tries first, only once you finished it. More: the most dailies solved, then the lowest mean. Equal ones share a place |
 | `GET /v1/friends?day=` | `{friends, requests, asked, blocked}`; each friend with `done` of `plays` dailies that day, `streak`, and your versus `wins`, `ties` and `losses` |
 | `GET /v1/friends/day?id=&lang=&day=` | a friend's dailies of a day: `{dailies: [{mode, score, hinted}]}`; only the mode of one that you have not finished |
 | `POST /v1/friends` `{id}` | asks that player; `{state}` is `friend` if they had asked you |
@@ -105,7 +105,7 @@ So what other players did shows up to that much later. Without `WINDOWS` nothing
 
 What is one player's own is read for each request and is never late: their line and place, their
 friends' lines and counts, names and icons (a name that is hidden, and a block, work at once), and
-whether they finished the daily that a leaderboard is of. A snapshot has no names; it has the IDs of
+whether they finished the daily that a leaderboard is of, and that they are counted among who did. A snapshot has no names; it has the IDs of
 accounts, which never leave the server, and all of them are dropped when an account is deleted.
 
 ### A live versus
