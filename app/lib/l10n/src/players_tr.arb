@@ -14,11 +14,6 @@
   "playersRequestCount": "{count, plural, one{{count} istek} other{{count} istek}}",
   "playersToday": "bugün",
   "playersDays": "{count, plural, one{{count} gün} other{{count} gün}}",
-  "playersStayAnonymous": "anonim kal",
-  "playersOthersSee": "diğerleri “bir oyuncu” ve oyun tarzını görür. adını yalnızca arkadaşların görür",
-  "playersNoName": "diğerleri “bir oyuncu” ve oyun tarzını görür. ad eklemek isteğe bağlı",
-  "playersEveryoneSees": "herkes adını, simgeni ve oyun tarzını görür",
-  "playersChoiceWhere": "bunu istediğin zaman sen sekmesinde, adının altından değiştirebilirsin",
   "playersPlayedToday": "{count, plural, one{bugün {count} kişi oynadı} other{bugün {count} kişi oynadı}}",
   "playersPlayedDays": "{count, plural, one{bu günlerde {count} kişi oynadı} other{bu günlerde {count} kişi oynadı}}",
   "playersBoardToday": "en az hak kullanan başta. eşit olanlar aynı sırayı paylaşır.",
@@ -108,5 +103,8 @@
   "playersFriendText": "lexodle’da beni arkadaş olarak ekle: {link}",
   "playersVersusText": "lexodle’da benimle kapış. ikimize de aynı kelime: {link}",
   "playersLiveText": "lexodle’da benimle canlı kapış, 5 dakika: {link}",
-  "playersWords": "kelime"
+  "playersWords": "kelime",
+  "playersGhost": "hayalet {n}",
+  "playersAddName": "ad ekle (isteğe bağlı)",
+  "playersSeenAs": "başkaları seni {name} olarak görür"
 }

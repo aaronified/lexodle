@@ -176,7 +176,7 @@ describe('a leaderboard with everyone kept for a while', () => {
     for (const p of [a, b, c]) await finish(p, 3);
     later(6);
     assert.deepEqual(names(await board(a)).sort(), ['a', 'b', 'c']);
-    await b.put('player', { name: 'b', icon: 'cat', colour: 1, named: false });
+    run('UPDATE players SET hidden = 1 WHERE id = ?', b.id);
     await c.post('friends/block', { id: a.id });
     asked.length = 0;
     assert.deepEqual(names(await board(a)).sort(), ['', '', 'a']);

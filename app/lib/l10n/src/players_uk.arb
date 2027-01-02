@@ -14,11 +14,6 @@
   "playersRequestCount": "{count, plural, one{{count} запит} few{{count} запити} many{{count} запитів} other{{count} запиту}}",
   "playersToday": "сьогодні",
   "playersDays": "{count, plural, one{{count} день} few{{count} дні} many{{count} днів} other{{count} дня}}",
-  "playersStayAnonymous": "зберігати анонімність",
-  "playersOthersSee": "інші бачать «гравець» і твій стиль гри. ім’я бачать лише друзі",
-  "playersNoName": "інші бачать «гравець» і твій стиль гри. додавати ім’я необов’язково",
-  "playersEveryoneSees": "твоє ім’я, значок і стиль гри бачать усі",
-  "playersChoiceWhere": "це можна змінити будь-коли на вкладці «ти», під твоїм ім’ям",
   "playersPlayedToday": "{count, plural, one{гравців сьогодні: {count}} few{гравців сьогодні: {count}} many{гравців сьогодні: {count}} other{гравців сьогодні: {count}}}",
   "playersPlayedDays": "{count, plural, one{гравців за ці дні: {count}} few{гравців за ці дні: {count}} many{гравців за ці дні: {count}} other{гравців за ці дні: {count}}}",
   "playersBoardToday": "що менше спроб, то вище. за однакової кількості місце спільне.",
@@ -108,5 +103,8 @@
   "playersFriendText": "додай мене в друзі в lexodle: {link}",
   "playersVersusText": "зіграй зі мною в lexodle. слово одне на двох: {link}",
   "playersLiveText": "зіграй зі мною онлайн у lexodle, 5 хвилин: {link}",
-  "playersWords": "слова"
+  "playersWords": "слова",
+  "playersGhost": "привид {n}",
+  "playersAddName": "додати ім’я (необов’язково)",
+  "playersSeenAs": "інші бачать тебе як {name}"
 }

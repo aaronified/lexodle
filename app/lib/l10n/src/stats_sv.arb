@@ -8,6 +8,5 @@
   "statsGames": "{who}: {count, plural, one{{count} spel} other{{count} spel}}",
   "statsGamesEach": "{who}, {count, plural, one{{count} spel var} other{{count} spel var}}",
   "statsNeedsGames": "det krävs {count} spel i ett läge.",
-  "statsHidesName": "den här spelaren döljer sitt namn.",
   "statsAddFriend": "lägg till vän"
 }

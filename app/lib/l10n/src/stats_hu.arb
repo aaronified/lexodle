@@ -8,6 +8,5 @@
   "statsGames": "{who}: {count, plural, one{{count} játék} other{{count} játék}}",
   "statsGamesEach": "{who}, {count, plural, one{fejenként {count} játék} other{fejenként {count} játék}}",
   "statsNeedsGames": "ehhez {count} játék kell egy módban.",
-  "statsHidesName": "ez a játékos elrejti a nevét.",
   "statsAddFriend": "barát hozzáadása"
 }

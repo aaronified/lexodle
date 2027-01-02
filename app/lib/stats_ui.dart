@@ -767,9 +767,8 @@ class StyleView extends StatelessWidget {
   }
 }
 
-/// A player of a leaderboard, tapped: the playstyle, and for another one whose
-/// name shows what can be done with them. One who hides the name is "a player",
-/// with nothing that says who it is.
+/// A player of a leaderboard, tapped: the playstyle, and for another one what
+/// can be done with them. Across a block it is "a player", with nothing to do.
 Future<void> showPlayerSheet(
   BuildContext context,
   PlayerFace f,
@@ -841,12 +840,6 @@ Future<void> showPlayerSheet(
                           ),
                         ),
                       ],
-                    )
-                  else if (!f.you)
-                    Text(
-                      tr.statsHidesName,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: c.onSurfaceVariant),
                     ),
                 ],
               ),

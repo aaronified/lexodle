@@ -252,102 +252,41 @@ void main() {
     expect(of(play(won: false, words: ['crane']))['score'], isNull);
   });
 
-  test('the name is sent hidden until it is turned on', () async {
-    await signIn();
-    expect(await players.loadMe(), Asked.done);
-    expect(said['PUT /v1/player']!.single['named'], isFalse);
-    expect(await players.setNamed(true), Asked.done);
-    expect(said['PUT /v1/player']!.last, {
-      'name': 'zed',
-      'icon': profileIcons[2],
-      'colour': 1,
-      'named': true,
-    });
-    // nothing changed, nothing sent
-    await players.profileChanged();
-    expect(said['PUT /v1/player'], hasLength(2));
-    state.profile = Profile();
-    await players.profileChanged();
-    // (the name nobody chose is no name)
-    expect(said['PUT /v1/player']!.last['name'], '');
-    server.offline = true;
-    expect(await players.setNamed(false), Asked.offline);
-    expect(players.named, isTrue);
-  });
+  test(
+    'the name is sent with what is shared, and again when changed',
+    () async {
+      await signIn();
+      expect(await players.loadMe(), Asked.done);
+      expect(said['PUT /v1/player']!.single, {
+        'name': 'zed',
+        'icon': profileIcons[2],
+        'colour': 1,
+        'named': true,
+      });
+      // nothing changed, nothing sent
+      await players.profileChanged();
+      expect(said['PUT /v1/player'], hasLength(1));
+      state.profile = Profile();
+      await players.profileChanged();
+      // (the name nobody chose is no name)
+      expect(said['PUT /v1/player']!.last['name'], '');
+    },
+  );
 
-  test('a choice made before signing in goes with it', () async {
-    expect(players.anonymous, isTrue);
-    expect(await players.setNamed(true), Asked.done);
-    expect(players.anonymous, isFalse);
-    expect(said, isEmpty);
-    // (kept when the app is closed before)
-    final again = Players(sync, state);
-    await again.start();
-    expect(again.named, isTrue);
-    again.dispose();
+  test('a player who only syncs gives no name', () async {
     await signIn();
-    expect(said['PUT /v1/player']!.single['named'], isTrue);
-    expect(players.named, isTrue);
-    // sent once: from then on it is the account's
-    await players.catchUp();
-    expect(said['PUT /v1/player'], hasLength(1));
-  });
-
-  test('so does one to stay anonymous, over what the account had', () async {
-    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': true});
-    await players.setNamed(true);
-    await players.setNamed(false);
-    await signIn();
-    expect(said['PUT /v1/player']!.single['named'], isFalse);
-    expect(players.named, isFalse);
-  });
-
-  test('with none made here the account keeps its own', () async {
-    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': true});
-    await signIn();
-    expect(players.named, isTrue);
-    // (a player who only syncs gives no name)
     expect(said['PUT /v1/player'], isNull);
     expect(players.id, isEmpty);
   });
 
-  test('a choice the connection lost is sent later', () async {
-    answer('PUT /v1/player', (_) => throw (500, 'down'));
-    await players.setNamed(true);
-    await signIn();
-    expect(players.named, isTrue);
-    answer('PUT /v1/player', (b) => {'id': 'me000000', ...b});
-    await players.catchUp();
-    expect(said['PUT /v1/player']!.last['named'], isTrue);
-  });
-
-  test('without a name a player is anonymous', () async {
-    await signIn();
-    await players.setNamed(true);
-    expect(players.anonymous, isFalse);
-    for (final name in ['player', '', '  ']) {
-      state.profile = Profile(name: name);
-      expect(players.anonymous, isTrue, reason: '"$name"');
-    }
-  });
-
-  test('the question on the games shows the choice of the account', () async {
-    play();
-    expect(await sync.signIn(idToken('me')), SignInResult.askGames);
-    // (one made just now has none)
-    expect(await players.pickedNamed(), isFalse);
-    expect(said['GET /v1/player'], isNull);
-    sync.addGames();
-    await settle();
-    await sync.signOut(clear: true);
-    play();
-    answer('GET /v1/player', (_) => {'id': 'me000000', 'named': true});
-    expect(await sync.signIn(idToken('me')), SignInResult.askGames);
-    expect(await players.pickedNamed(), isTrue);
-    answer('GET /v1/player', (_) => throw (500, 'down'));
-    expect(await players.pickedNamed(), isNull);
-    players.choose(false);
-    expect(await players.pickedNamed(), isFalse);
+  test('a player without a name is a ghost, by the same four digits', () {
+    final ghost = const PlayerFace(id: 'ada00000').shown;
+    expect(ghost, matches(RegExp(r'^ghost \d{4}$')));
+    expect(const PlayerFace(id: 'ada00000', icon: 'cat').shown, ghost);
+    expect(const PlayerFace(id: 'ben00000').shown, isNot(ghost));
+    expect(const PlayerFace(id: 'ada00000', name: 'ada').shown, 'ada');
+    // (across a block not even the ID is told)
+    expect(const PlayerFace().shown, '');
   });
 
   group('friend requests', () {
@@ -635,7 +574,8 @@ void main() {
       // (the standing came with sending the daily)
       await players.loadStanding('en', GameMode.classic, dailyDate());
       expect(said['GET /v1/results'], isNull);
-      expect(await players.setNamed(true), Asked.done);
+      state.profile = Profile(name: 'zoe');
+      await players.profileChanged();
       await classic();
       await classic();
       expect(boards(), 5);
@@ -643,7 +583,7 @@ void main() {
 
     test('is asked for again after a change of the name or icon', () async {
       await signIn();
-      expect(await players.setNamed(true), Asked.done);
+      expect(await players.loadMe(), Asked.done);
       await classic(BoardSpan.week);
       expect(boards(), 1);
       // (nothing changed: nothing sent, nothing asked)
@@ -800,12 +740,11 @@ void main() {
 
   test('an account deleted leaves nothing to the next', () async {
     await signIn();
-    await players.setNamed(true);
+    await players.loadMe();
     expect(await sync.deleteAccount(), isTrue);
-    expect(players.named, isFalse);
     expect(players.id, isEmpty);
     await signIn();
-    expect(players.named, isFalse);
+    expect(players.id, isEmpty);
   });
 
   test('nothing of one account is shown to another', () async {

@@ -259,20 +259,20 @@ describe('playstyles', () => {
   const seen = {
     mode: 'classic', style: 'maverick', games: 100, skill: 82, luck: 2, risk: 9, habits: { ...habits, maximiser: 62 },
   };
-  test('open for friends and shown names by ID, and never tell whose a hidden one is', async () => {
+  test('open by ID for everyone but across a block', async () => {
     const [ana, bo] = await crowd('ana', 'bo');
     const cy = await someone('cy', false);
     await bo.put('styles', style());
     await cy.put('styles', style());
     assert.deepEqual((await ana.get('styles', { id: bo.id, lang: 'en' })).styles, [seen]);
-    assert.equal((await ana.get('styles', { id: cy.id, lang: 'en' })).error, 'no_player');
+    assert.equal((await ana.get('styles', { id: cy.id, lang: 'en' })).styles.length, 1);
     await befriend(ana, cy);
     assert.equal((await ana.get('styles', { id: cy.id, lang: 'en' })).styles.length, 1);
     await bo.post('friends/block', { id: ana.id });
     assert.equal((await ana.get('styles', { id: bo.id, lang: 'en' })).error, 'no_player');
   });
 
-  test('go with every line of a leaderboard, a hidden one with nothing else', async () => {
+  test('go with every line of a leaderboard', async () => {
     const ana = await someone('ana');
     const cy = await someone('cy', false);
     await cy.put('styles', style());
@@ -283,11 +283,10 @@ describe('playstyles', () => {
     }
     const line = async (mode) => (await ana.get('board', { lang: 'en', mode, day: today, days: 1 })).rows[0];
     const { player, ...rest } = await line('classic');
-    assert.deepEqual(player, {});
+    assert.equal(player.id, cy.id);
     assert.deepEqual(rest.style, seen);
     assert.equal((await line('blind')).style.style, 'analyst');
     assert.equal((await line('quartet')).style.mode, 'classic'); // it has none of its own
-    assert.ok(!JSON.stringify(await ana.get('board', { lang: 'en', mode: 'classic', day: today, days: 1 })).includes(cy.id));
   });
 
   test('are counted among who played of late', async () => {

@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Inloggen met Google",
-  "syncPrivacy": "je spellen staan op de server van lexodle. je e-mail wordt niet bewaard en niets wordt verkocht. vrienden en ranglijsten laten zien hoe je het deed.",
+  "syncPrivacy": "je spellen staan op de server van lexodle. je e-mail wordt niet bewaard en niets wordt verkocht. anderen zien je naam, je plaatje en hoe je het deed.",
   "syncAgain": "log opnieuw in om te synchroniseren. je spellen zijn veilig op dit apparaat.",
   "syncFailed": "inloggen lukte niet. probeer het opnieuw",
   "syncSyncing": "synchroniseren…",

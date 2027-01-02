@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Se connecter avec Google",
-  "syncPrivacy": "tes parties sont gardées sur le serveur de lexodle. ton e-mail n’est pas gardé et rien n’est vendu. les amis et les classements montrent tes résultats.",
+  "syncPrivacy": "tes parties sont gardées sur le serveur de lexodle. ton e-mail n’est pas gardé et rien n’est vendu. les autres voient ton nom, ton image et tes résultats.",
   "syncAgain": "reconnecte-toi pour synchroniser. tes parties sont en sécurité sur cet appareil.",
   "syncFailed": "connexion impossible. réessaie",
   "syncSyncing": "synchronisation…",

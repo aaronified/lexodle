@@ -8,6 +8,5 @@
   "statsGames": "{who}: {count, plural, one{{count} игра} few{{count} игры} many{{count} игр} other{{count} игры}}",
   "statsGamesEach": "{who}, {count, plural, one{по {count} игре} few{по {count} игры} many{по {count} игр} other{по {count} игры}}",
   "statsNeedsGames": "нужно {count} игр в одном режиме.",
-  "statsHidesName": "этот игрок скрывает своё имя.",
   "statsAddFriend": "добавить в друзья"
 }

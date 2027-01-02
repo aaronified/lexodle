@@ -333,13 +333,6 @@ class Sync extends ChangeNotifier {
     return SignInResult.failed;
   }
 
-  /// Whether the account picked was made just now. Until the player said whose
-  /// the games here are, it is asked with [askPicked].
-  bool get pickedNew => _picked?.created ?? false;
-
-  Future<Map> askPicked(String method, String path) =>
-      _send(method, path, token: _picked?.token);
-
   /// The games here are the player's: they are joined with the account's.
   void addGames() {
     if (_picked case final a?) _begin(a);

@@ -7,6 +7,8 @@ it to the version.
 
 ## Unreleased
 
+- everyone now sees your name and picture; with no name you are a ghost
+  "Stay anonymous" is gone. A name is still optional.
 - flicks keep going and slow down: swipers, sheet handles and the end
   screen; touch to stop them
 - revealing a squished quartet row takes far less drawing with tile styles

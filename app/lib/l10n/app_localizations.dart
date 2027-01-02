@@ -5425,37 +5425,22 @@ class AppLocalizations implements AppMessages {
   String playersDays(int count) => _m.playersDays(count);
 
   @override
-  String get playersStayAnonymous => _t[1250];
-
-  @override
-  String get playersOthersSee => _t[1251];
-
-  @override
-  String get playersNoName => _t[1252];
-
-  @override
-  String get playersEveryoneSees => _t[1253];
-
-  @override
-  String get playersChoiceWhere => _t[1254];
-
-  @override
   String playersPlayedToday(int count) => _m.playersPlayedToday(count);
 
   @override
   String playersPlayedDays(int count) => _m.playersPlayedDays(count);
 
   @override
-  String get playersBoardToday => _t[1255];
+  String get playersBoardToday => _t[1250];
 
   @override
-  String get playersBoardTodayWords => _t[1256];
+  String get playersBoardTodayWords => _t[1251];
 
   @override
-  String get playersBoardDays => _t[1257];
+  String get playersBoardDays => _t[1252];
 
   @override
-  String get playersBoardDaysWords => _t[1258];
+  String get playersBoardDaysWords => _t[1253];
 
   @override
   String playersMeanTries(String n) => _m.playersMeanTries(n);
@@ -5467,91 +5452,91 @@ class AppLocalizations implements AppMessages {
   String playersOf(String n, String all) => _m.playersOf(n, all);
 
   @override
-  String get playersBoardFinish => _t[1259];
+  String get playersBoardFinish => _t[1254];
 
   @override
-  String get playersOffline => _t[1260];
+  String get playersOffline => _t[1255];
 
   @override
-  String get playersCannot => _t[1261];
+  String get playersCannot => _t[1256];
 
   @override
-  String get playersTooMany => _t[1262];
+  String get playersTooMany => _t[1257];
 
   @override
-  String get playersSearch => _t[1263];
+  String get playersSearch => _t[1258];
 
   @override
-  String get playersNobody => _t[1264];
+  String get playersNobody => _t[1259];
 
   @override
-  String get playersIsFriend => _t[1265];
+  String get playersIsFriend => _t[1260];
 
   @override
-  String get playersAdd => _t[1266];
+  String get playersAdd => _t[1261];
 
   @override
-  String get playersAsked => _t[1267];
+  String get playersAsked => _t[1262];
 
   @override
-  String get playersYourId => _t[1268];
+  String get playersYourId => _t[1263];
 
   @override
-  String get playersSendLink => _t[1269];
+  String get playersSendLink => _t[1264];
 
   @override
-  String get playersSendALink => _t[1270];
+  String get playersSendALink => _t[1265];
 
   @override
-  String get playersFriendsIntro => _t[1271];
+  String get playersFriendsIntro => _t[1266];
 
   @override
-  String get playersAsksFriend => _t[1272];
+  String get playersAsksFriend => _t[1267];
 
   @override
   String playersFriendRequests(int count) => _m.playersFriendRequests(count);
 
   @override
-  String get playersWantsFriend => _t[1273];
+  String get playersWantsFriend => _t[1268];
 
   @override
-  String get playersNo => _t[1274];
+  String get playersNo => _t[1269];
 
   @override
-  String get playersAccept => _t[1275];
+  String get playersAccept => _t[1270];
 
   @override
-  String get playersWaitingAnswer => _t[1276];
+  String get playersWaitingAnswer => _t[1271];
 
   @override
-  String get playersTakeBack => _t[1277];
+  String get playersTakeBack => _t[1272];
 
   @override
-  String get playersBlocked => _t[1278];
+  String get playersBlocked => _t[1273];
 
   @override
-  String get playersUnblock => _t[1279];
+  String get playersUnblock => _t[1274];
 
   @override
-  String get playersNowFriends => _t[1280];
+  String get playersNowFriends => _t[1275];
 
   @override
-  String get playersAskedToast => _t[1281];
+  String get playersAskedToast => _t[1276];
 
   @override
-  String get playersNoSuch => _t[1282];
+  String get playersNoSuch => _t[1277];
 
   @override
-  String get playersNotPlayed => _t[1283];
+  String get playersNotPlayed => _t[1278];
 
   @override
   String playersDailiesToday(String done, String all) => _m.playersDailiesToday(done, all);
 
   @override
-  String get playersYouWon => _t[1284];
+  String get playersYouWon => _t[1279];
 
   @override
-  String get playersTied => _t[1285];
+  String get playersTied => _t[1280];
 
   @override
   String playersWon(String name) => _m.playersWon(name);
@@ -5560,64 +5545,64 @@ class AppLocalizations implements AppMessages {
   String playersTodayIn(String language) => _m.playersTodayIn(language);
 
   @override
-  String get playersDone => _t[1286];
+  String get playersDone => _t[1281];
 
   @override
-  String get playersNotYet => _t[1287];
+  String get playersNotYet => _t[1282];
 
   @override
-  String get playersFinishToSee => _t[1288];
+  String get playersFinishToSee => _t[1283];
 
   @override
-  String get playersPlayVersus => _t[1289];
+  String get playersPlayVersus => _t[1284];
 
   @override
-  String get playersRemove => _t[1290];
+  String get playersRemove => _t[1285];
 
   @override
-  String get playersBlock => _t[1291];
+  String get playersBlock => _t[1286];
 
   @override
-  String get playersNewVersus => _t[1292];
+  String get playersNewVersus => _t[1287];
 
   @override
-  String get playersLiveWaiting => _t[1293];
+  String get playersLiveWaiting => _t[1288];
 
   @override
-  String get playersYourTurn => _t[1294];
+  String get playersYourTurn => _t[1289];
 
   @override
-  String get playersWaitingThem => _t[1295];
+  String get playersWaitingThem => _t[1290];
 
   @override
-  String get playersFinished => _t[1296];
+  String get playersFinished => _t[1291];
 
   @override
-  String get playersLive => _t[1297];
+  String get playersLive => _t[1292];
 
   @override
-  String get playersFiveMinutes => _t[1298];
+  String get playersFiveMinutes => _t[1293];
 
   @override
   String playersDaysLeft(int count) => _m.playersDaysLeft(count);
 
   @override
-  String get playersJoin => _t[1299];
+  String get playersJoin => _t[1294];
 
   @override
-  String get playersPlay => _t[1300];
+  String get playersPlay => _t[1295];
 
   @override
   String playersAnd(String names, String last) => _m.playersAnd(names, last);
 
   @override
-  String get playersVersusIntro => _t[1301];
+  String get playersVersusIntro => _t[1296];
 
   @override
-  String get playersLiveIntro => _t[1302];
+  String get playersLiveIntro => _t[1297];
 
   @override
-  String get playersLiveTab => _t[1303];
+  String get playersLiveTab => _t[1298];
 
   @override
   String playersWordsIn(int count, String language) => _m.playersWordsIn(count, language);
@@ -5626,31 +5611,31 @@ class AppLocalizations implements AppMessages {
   String playersModeIn(String mode, String language) => _m.playersModeIn(mode, language);
 
   @override
-  String get playersLiveVersus => _t[1304];
+  String get playersLiveVersus => _t[1299];
 
   @override
-  String get playersHere => _t[1305];
+  String get playersHere => _t[1300];
 
   @override
-  String get playersNotHere => _t[1306];
+  String get playersNotHere => _t[1301];
 
   @override
   String playersLobbyCall(String name) => _m.playersLobbyCall(name);
 
   @override
-  String get playersLobbyAnyone => _t[1307];
+  String get playersLobbyAnyone => _t[1302];
 
   @override
-  String get playersClockRuns => _t[1308];
+  String get playersClockRuns => _t[1303];
 
   @override
-  String get playersCancel => _t[1309];
+  String get playersCancel => _t[1304];
 
   @override
-  String get playersOfflineClock => _t[1310];
+  String get playersOfflineClock => _t[1305];
 
   @override
-  String get playersElsewhere => _t[1311];
+  String get playersElsewhere => _t[1306];
 
   @override
   String playersDoneIn(String n) => _m.playersDoneIn(n);
@@ -5677,25 +5662,25 @@ class AppLocalizations implements AppMessages {
   String playersWaitingFor(String names) => _m.playersWaitingFor(names);
 
   @override
-  String get playersSeeOthers => _t[1312];
+  String get playersSeeOthers => _t[1307];
 
   @override
-  String get playersSignIn => _t[1313];
+  String get playersSignIn => _t[1308];
 
   @override
-  String get playersSignInTitle => _t[1314];
+  String get playersSignInTitle => _t[1309];
 
   @override
-  String get playersGone => _t[1315];
+  String get playersGone => _t[1310];
 
   @override
-  String get playersVersusOver => _t[1316];
+  String get playersVersusOver => _t[1311];
 
   @override
-  String get playersFull => _t[1317];
+  String get playersFull => _t[1312];
 
   @override
-  String get playersNeedsUpdate => _t[1318];
+  String get playersNeedsUpdate => _t[1313];
 
   @override
   String playersFriendText(String link) => _m.playersFriendText(link);
@@ -5707,25 +5692,34 @@ class AppLocalizations implements AppMessages {
   String playersLiveText(String link) => _m.playersLiveText(link);
 
   @override
-  String get playersWords => _t[1319];
+  String get playersWords => _t[1314];
 
   @override
-  String get rescueName => _t[1320];
+  String playersGhost(String n) => _m.playersGhost(n);
 
   @override
-  String get rescueSub => _t[1321];
+  String get playersAddName => _t[1315];
 
   @override
-  String get rescueIdea => _t[1322];
+  String playersSeenAs(String name) => _m.playersSeenAs(name);
 
   @override
-  String get rescueRule => _t[1323];
+  String get rescueName => _t[1316];
 
   @override
-  String get rescueHelpCount => _t[1324];
+  String get rescueSub => _t[1317];
 
   @override
-  String get rescueCropGiven => _t[1325];
+  String get rescueIdea => _t[1318];
+
+  @override
+  String get rescueRule => _t[1319];
+
+  @override
+  String get rescueHelpCount => _t[1320];
+
+  @override
+  String get rescueCropGiven => _t[1321];
 
   @override
   String rescueSpokenGiven(int n, String word, String tiles) => _m.rescueSpokenGiven(n, word, tiles);
@@ -5737,31 +5731,31 @@ class AppLocalizations implements AppMessages {
   String rescueWhyGuess(int n) => _m.rescueWhyGuess(n);
 
   @override
-  String get rescueLessonStart => _t[1326];
+  String get rescueLessonStart => _t[1322];
 
   @override
-  String get rescueLessonLater => _t[1327];
+  String get rescueLessonLater => _t[1323];
 
   @override
-  String get firstrunNumber12 => _t[1328];
+  String get firstrunNumber12 => _t[1324];
 
   @override
-  String get restHintAllKnown => _t[1329];
+  String get restHintAllKnown => _t[1325];
 
   @override
-  String get restHintNothing => _t[1330];
+  String get restHintNothing => _t[1326];
 
   @override
-  String get restDownloadingOpenings => _t[1331];
+  String get restDownloadingOpenings => _t[1327];
 
   @override
-  String get restDownloaded => _t[1332];
+  String get restDownloaded => _t[1328];
 
   @override
-  String get restDownloadFailed => _t[1333];
+  String get restDownloadFailed => _t[1329];
 
   @override
-  String get restRemoved => _t[1334];
+  String get restRemoved => _t[1330];
 
   @override
   String restDownload(String label, String size) => _m.restDownload(label, size);
@@ -5770,31 +5764,31 @@ class AppLocalizations implements AppMessages {
   String restHave(String label, String size) => _m.restHave(label, size);
 
   @override
-  String get restOpeningsIntro => _t[1335];
+  String get restOpeningsIntro => _t[1331];
 
   @override
-  String get restChecking => _t[1336];
+  String get restChecking => _t[1332];
 
   @override
-  String get restNothingToDownload => _t[1337];
+  String get restNothingToDownload => _t[1333];
 
   @override
-  String get restEquations => _t[1338];
+  String get restEquations => _t[1334];
 
   @override
-  String get restPlaces => _t[1339];
+  String get restPlaces => _t[1335];
 
   @override
-  String get restEveryList => _t[1340];
+  String get restEveryList => _t[1336];
 
   @override
   String restOnDevice(String size) => _m.restOnDevice(size);
 
   @override
-  String get restRemove => _t[1341];
+  String get restRemove => _t[1337];
 
   @override
-  String get restResizeAnalysis => _t[1342];
+  String get restResizeAnalysis => _t[1338];
 
   @override
   String restLookingUp(String word) => _m.restLookingUp(word);
@@ -5806,43 +5800,43 @@ class AppLocalizations implements AppMessages {
   String restCountOf(int shown, int total) => _m.restCountOf(shown, total);
 
   @override
-  String get restPlayer => _t[1343];
+  String get restPlayer => _t[1339];
 
   @override
-  String get restDownloadsChannel => _t[1344];
+  String get restDownloadsChannel => _t[1340];
 
   @override
   String reviewAnd(String a, String b) => _m.reviewAnd(a, b);
 
   @override
-  String get reviewBack => _t[1345];
+  String get reviewBack => _t[1341];
 
   @override
-  String get reviewDone => _t[1346];
+  String get reviewDone => _t[1342];
 
   @override
-  String get reviewNext => _t[1347];
+  String get reviewNext => _t[1343];
 
   @override
-  String get reviewUndo => _t[1348];
+  String get reviewUndo => _t[1344];
 
   @override
-  String get reviewAddGuess => _t[1349];
+  String get reviewAddGuess => _t[1345];
 
   @override
-  String get reviewAdd => _t[1350];
+  String get reviewAdd => _t[1346];
 
   @override
-  String get reviewUse => _t[1351];
+  String get reviewUse => _t[1347];
 
   @override
-  String get reviewBits => _t[1352];
+  String get reviewBits => _t[1348];
 
   @override
-  String get reviewNotScored => _t[1353];
+  String get reviewNotScored => _t[1349];
 
   @override
-  String get reviewNotScoredWhy => _t[1354];
+  String get reviewNotScoredWhy => _t[1350];
 
   @override
   String reviewYourGuess(String n) => _m.reviewYourGuess(n);
@@ -5854,61 +5848,61 @@ class AppLocalizations implements AppMessages {
   String reviewWordWas(String answer) => _m.reviewWordWas(answer);
 
   @override
-  String get reviewWholeGame => _t[1355];
+  String get reviewWholeGame => _t[1351];
 
   @override
   String reviewTime(String time) => _m.reviewTime(time);
 
   @override
-  String get reviewColLeft => _t[1356];
+  String get reviewColLeft => _t[1352];
 
   @override
-  String get reviewColSkill => _t[1357];
+  String get reviewColSkill => _t[1353];
 
   @override
-  String get reviewColRisk => _t[1358];
+  String get reviewColRisk => _t[1354];
 
   @override
-  String get reviewColTime => _t[1359];
+  String get reviewColTime => _t[1355];
 
   @override
-  String get reviewColType => _t[1360];
+  String get reviewColType => _t[1356];
 
   @override
-  String get reviewSkillOneWord => _t[1361];
+  String get reviewSkillOneWord => _t[1357];
 
   @override
-  String get reviewRiskOneOutcome => _t[1362];
+  String get reviewRiskOneOutcome => _t[1358];
 
   @override
-  String get reviewLuckOneOutcome => _t[1363];
+  String get reviewLuckOneOutcome => _t[1359];
 
   @override
-  String get reviewChanceIsAnswer => _t[1364];
+  String get reviewChanceIsAnswer => _t[1360];
 
   @override
-  String get reviewSkillChanceFormula => _t[1365];
+  String get reviewSkillChanceFormula => _t[1361];
 
   @override
-  String get reviewLuckOutcomeFormula => _t[1366];
+  String get reviewLuckOutcomeFormula => _t[1362];
 
   @override
-  String get reviewSideLess => _t[1367];
+  String get reviewSideLess => _t[1363];
 
   @override
-  String get reviewSideMore => _t[1368];
+  String get reviewSideMore => _t[1364];
 
   @override
-  String get reviewSideEven => _t[1369];
+  String get reviewSideEven => _t[1365];
 
   @override
-  String get reviewExpectedGain => _t[1370];
+  String get reviewExpectedGain => _t[1366];
 
   @override
   String reviewBitsValue(String bits) => _m.reviewBitsValue(bits);
 
   @override
-  String get reviewBestGuessH => _t[1371];
+  String get reviewBestGuessH => _t[1367];
 
   @override
   String reviewBestGuessHWord(String word) => _m.reviewBestGuessHWord(word);
@@ -5917,25 +5911,25 @@ class AppLocalizations implements AppMessages {
   String reviewSkillFormulaNumbers(String h, String best) => _m.reviewSkillFormulaNumbers(h, best);
 
   @override
-  String get reviewSkillFormula => _t[1372];
+  String get reviewSkillFormula => _t[1368];
 
   @override
-  String get reviewChanceLessExpected => _t[1373];
+  String get reviewChanceLessExpected => _t[1369];
 
   @override
-  String get reviewChanceMoreExpected => _t[1374];
+  String get reviewChanceMoreExpected => _t[1370];
 
   @override
-  String get reviewLessMinusMore => _t[1375];
+  String get reviewLessMinusMore => _t[1371];
 
   @override
-  String get reviewRiskiestD => _t[1376];
+  String get reviewRiskiestD => _t[1372];
 
   @override
   String reviewRiskiestDWord(String word) => _m.reviewRiskiestDWord(word);
 
   @override
-  String get reviewRiskNothing => _t[1377];
+  String get reviewRiskNothing => _t[1373];
 
   @override
   String reviewRiskFormula(String d, String best) => _m.reviewRiskFormula(d, best);
@@ -5947,64 +5941,64 @@ class AppLocalizations implements AppMessages {
   String reviewChanceMoreBits(String bits) => _m.reviewChanceMoreBits(bits);
 
   @override
-  String get reviewLuckFormula => _t[1378];
+  String get reviewLuckFormula => _t[1374];
 
   @override
-  String get reviewBitsGained => _t[1379];
+  String get reviewBitsGained => _t[1375];
 
   @override
-  String get reviewBitsHalves => _t[1380];
+  String get reviewBitsHalves => _t[1376];
 
   @override
   String reviewBitsGuess(int n, String word) => _m.reviewBitsGuess(n, word);
 
   @override
-  String get reviewBitsExpected => _t[1381];
+  String get reviewBitsExpected => _t[1377];
 
   @override
-  String get reviewBitsGot => _t[1382];
+  String get reviewBitsGot => _t[1378];
 
   @override
-  String get reviewBitsTotal => _t[1383];
+  String get reviewBitsTotal => _t[1379];
 
   @override
   String reviewBitsOfNeeded(String far, String needed) => _m.reviewBitsOfNeeded(far, needed);
 
   @override
-  String get reviewKeyGot => _t[1384];
+  String get reviewKeyGot => _t[1380];
 
   @override
-  String get reviewKeyLucky => _t[1385];
+  String get reviewKeyLucky => _t[1381];
 
   @override
-  String get reviewKeyUnlucky => _t[1386];
+  String get reviewKeyUnlucky => _t[1382];
 
   @override
-  String get reviewKeyBest => _t[1387];
+  String get reviewKeyBest => _t[1383];
 
   @override
-  String get reviewKeyNeeded => _t[1388];
+  String get reviewKeyNeeded => _t[1384];
 
   @override
-  String get reviewBarsStart => _t[1389];
+  String get reviewBarsStart => _t[1385];
 
   @override
   String reviewByHowCommon(int n) => _m.reviewByHowCommon(n);
 
   @override
-  String get reviewMostCommon => _t[1390];
+  String get reviewMostCommon => _t[1386];
 
   @override
-  String get reviewRarest => _t[1391];
+  String get reviewRarest => _t[1387];
 
   @override
-  String get reviewLegendGuess => _t[1392];
+  String get reviewLegendGuess => _t[1388];
 
   @override
-  String get reviewLegendAnswer => _t[1393];
+  String get reviewLegendAnswer => _t[1389];
 
   @override
-  String get reviewLikeliest => _t[1394];
+  String get reviewLikeliest => _t[1390];
 
   @override
   String reviewByHowLikely(int n) => _m.reviewByHowLikely(n);
@@ -6013,16 +6007,16 @@ class AppLocalizations implements AppMessages {
   String reviewEquallyLikely(int n) => _m.reviewEquallyLikely(n);
 
   @override
-  String get reviewBestSkill => _t[1395];
+  String get reviewBestSkill => _t[1391];
 
   @override
-  String get reviewTopRisk => _t[1396];
+  String get reviewTopRisk => _t[1392];
 
   @override
-  String get reviewLuckiest => _t[1397];
+  String get reviewLuckiest => _t[1393];
 
   @override
-  String get reviewHowPicks => _t[1398];
+  String get reviewHowPicks => _t[1394];
 
   @override
   String reviewTipAnswer(String word) => _m.reviewTipAnswer(word);
@@ -6034,52 +6028,52 @@ class AppLocalizations implements AppMessages {
   String reviewStepTime(String time) => _m.reviewStepTime(time);
 
   @override
-  String get reviewHideExplain => _t[1399];
+  String get reviewHideExplain => _t[1395];
 
   @override
-  String get reviewExplainTable => _t[1400];
+  String get reviewExplainTable => _t[1396];
 
   @override
-  String get reviewHowDaring => _t[1401];
+  String get reviewHowDaring => _t[1397];
 
   @override
-  String get reviewWordsLeftLine => _t[1402];
+  String get reviewWordsLeftLine => _t[1398];
 
   @override
-  String get reviewAllAverage => _t[1403];
+  String get reviewAllAverage => _t[1399];
 
   @override
-  String get reviewRelayJudged => _t[1404];
+  String get reviewRelayJudged => _t[1400];
 
   @override
-  String get reviewLastTryLuck => _t[1405];
+  String get reviewLastTryLuck => _t[1401];
 
   @override
-  String get reviewHeadStart => _t[1406];
+  String get reviewHeadStart => _t[1402];
 
   @override
-  String get reviewColGuess => _t[1407];
+  String get reviewColGuess => _t[1403];
 
   @override
-  String get reviewColSolved => _t[1408];
+  String get reviewColSolved => _t[1404];
 
   @override
-  String get reviewColSkillWide => _t[1409];
+  String get reviewColSkillWide => _t[1405];
 
   @override
-  String get reviewColLuck => _t[1410];
+  String get reviewColLuck => _t[1406];
 
   @override
-  String get reviewColBoard => _t[1411];
+  String get reviewColBoard => _t[1407];
 
   @override
-  String get reviewWordsLeft => _t[1412];
+  String get reviewWordsLeft => _t[1408];
 
   @override
-  String get reviewSolved => _t[1413];
+  String get reviewSolved => _t[1409];
 
   @override
-  String get reviewAll => _t[1414];
+  String get reviewAll => _t[1410];
 
   @override
   String reviewBoards(int n) => _m.reviewBoards(n);
@@ -6091,22 +6085,22 @@ class AppLocalizations implements AppMessages {
   String reviewOpenedSolved(int board, int words, String count, String total, String cut) => _m.reviewOpenedSolved(board, words, count, total, cut);
 
   @override
-  String get reviewYourGuessHead => _t[1415];
+  String get reviewYourGuessHead => _t[1411];
 
   @override
-  String get reviewYourGuessBoards => _t[1416];
+  String get reviewYourGuessBoards => _t[1412];
 
   @override
-  String get reviewMyPicks => _t[1417];
+  String get reviewMyPicks => _t[1413];
 
   @override
-  String get reviewMyPicksBoards => _t[1418];
+  String get reviewMyPicksBoards => _t[1414];
 
   @override
-  String get reviewWorkingItOut => _t[1419];
+  String get reviewWorkingItOut => _t[1415];
 
   @override
-  String get reviewMcWorking => _t[1420];
+  String get reviewMcWorking => _t[1416];
 
   @override
   String reviewMcLastNone(String guess) => _m.reviewMcLastNone(guess);
@@ -6139,46 +6133,46 @@ class AppLocalizations implements AppMessages {
   String reviewMcHelped(int most, int least) => _m.reviewMcHelped(most, least);
 
   @override
-  String get reviewMcLucky => _t[1421];
+  String get reviewMcLucky => _t[1417];
 
   @override
-  String get reviewMcUnlucky => _t[1422];
+  String get reviewMcUnlucky => _t[1418];
 
   @override
-  String get reviewPlotLuckZero => _t[1423];
+  String get reviewPlotLuckZero => _t[1419];
 
   @override
-  String get reviewPlotLeastGain => _t[1424];
+  String get reviewPlotLeastGain => _t[1420];
 
   @override
-  String get reviewPlotMostGain => _t[1425];
+  String get reviewPlotMostGain => _t[1421];
 
   @override
   String reviewPlotNeeded(String bits) => _m.reviewPlotNeeded(bits);
 
   @override
-  String get reviewFitAsLikely => _t[1426];
+  String get reviewFitAsLikely => _t[1422];
 
   @override
-  String get reviewFitByLikely => _t[1427];
+  String get reviewFitByLikely => _t[1423];
 
   @override
   String reviewLuckWasOne(String luck, String n, String chance) => _m.reviewLuckWasOne(luck, n, chance);
 
   @override
-  String get reviewLuckNoFit => _t[1428];
+  String get reviewLuckNoFit => _t[1424];
 
   @override
-  String get reviewHowSkillLuckRisk => _t[1429];
+  String get reviewHowSkillLuckRisk => _t[1425];
 
   @override
-  String get reviewNotCounted => _t[1430];
+  String get reviewNotCounted => _t[1426];
 
   @override
   String reviewPhaseLine(String phase, String rule, int words, int greens) => _m.reviewPhaseLine(phase, rule, words, greens);
 
   @override
-  String get reviewTheCalculation => _t[1431];
+  String get reviewTheCalculation => _t[1427];
 
   @override
   String reviewCountedWhen(String rule) => _m.reviewCountedWhen(rule);
@@ -6205,88 +6199,88 @@ class AppLocalizations implements AppMessages {
   String reviewCalcProber(int words, String rank, int top) => _m.reviewCalcProber(words, rank, top);
 
   @override
-  String get reviewWhyOneWord => _t[1432];
+  String get reviewWhyOneWord => _t[1428];
 
   @override
   String reviewWhyMiddle(int low, int high, int greens) => _m.reviewWhyMiddle(low, high, greens);
 
   @override
-  String get reviewWhyEarly => _t[1433];
+  String get reviewWhyEarly => _t[1429];
 
   @override
-  String get reviewWhyEnd => _t[1434];
+  String get reviewWhyEnd => _t[1430];
 
   @override
-  String get reviewEqOneEquals => _t[1435];
+  String get reviewEqOneEquals => _t[1431];
 
   @override
-  String get reviewEqRightNumber => _t[1436];
+  String get reviewEqRightNumber => _t[1432];
 
   @override
-  String get reviewEqSigns => _t[1437];
+  String get reviewEqSigns => _t[1433];
 
   @override
-  String get reviewEqSum => _t[1438];
+  String get reviewEqSum => _t[1434];
 
   @override
-  String get reviewEqZeroStart => _t[1439];
+  String get reviewEqZeroStart => _t[1435];
 
   @override
-  String get reviewEqDivZero => _t[1440];
+  String get reviewEqDivZero => _t[1436];
 
   @override
-  String get reviewEqEqual => _t[1441];
+  String get reviewEqEqual => _t[1437];
 
   @override
-  String get reviewEqLoneZero => _t[1442];
+  String get reviewEqLoneZero => _t[1438];
 
   @override
-  String get reviewEqTimesZero => _t[1443];
+  String get reviewEqTimesZero => _t[1439];
 
   @override
-  String get reviewSolverGate => _t[1444];
+  String get reviewSolverGate => _t[1440];
 
   @override
-  String get reviewSolver => _t[1445];
+  String get reviewSolver => _t[1441];
 
   @override
   String reviewSolverMode(String mode) => _m.reviewSolverMode(mode);
 
   @override
-  String get reviewSolverSettings => _t[1446];
+  String get reviewSolverSettings => _t[1442];
 
   @override
-  String get reviewLanguage => _t[1447];
+  String get reviewLanguage => _t[1443];
 
   @override
-  String get reviewLength => _t[1448];
+  String get reviewLength => _t[1444];
 
   @override
-  String get reviewSolverStops => _t[1449];
+  String get reviewSolverStops => _t[1445];
 
   @override
-  String get reviewTypeTiles => _t[1450];
+  String get reviewTypeTiles => _t[1446];
 
   @override
-  String get reviewTypeCounts => _t[1451];
+  String get reviewTypeCounts => _t[1447];
 
   @override
-  String get reviewCountsIdle => _t[1452];
+  String get reviewCountsIdle => _t[1448];
 
   @override
-  String get reviewTilesIdle => _t[1453];
+  String get reviewTilesIdle => _t[1449];
 
   @override
   String reviewCountsOver(int length) => _m.reviewCountsOver(length);
 
   @override
-  String get reviewNoWordColours => _t[1454];
+  String get reviewNoWordColours => _t[1450];
 
   @override
-  String get reviewNoWordCounts => _t[1455];
+  String get reviewNoWordCounts => _t[1451];
 
   @override
-  String get reviewNoEquation => _t[1456];
+  String get reviewNoEquation => _t[1452];
 
   @override
   String reviewOnlyWord(String word) => _m.reviewOnlyWord(word);
@@ -6304,7 +6298,7 @@ class AppLocalizations implements AppMessages {
   String reviewTriesLeft(int n) => _m.reviewTriesLeft(n);
 
   @override
-  String get reviewWorkingBest => _t[1457];
+  String get reviewWorkingBest => _t[1453];
 
   @override
   String reviewNotInWords(String word) => _m.reviewNotInWords(word);
@@ -6313,7 +6307,7 @@ class AppLocalizations implements AppMessages {
   String reviewNotInEquations(String word) => _m.reviewNotInEquations(word);
 
   @override
-  String get reviewAlternatives => _t[1458];
+  String get reviewAlternatives => _t[1454];
 
   @override
   String reviewValueLeft(String value) => _m.reviewValueLeft(value);
@@ -6337,10 +6331,10 @@ class AppLocalizations implements AppMessages {
   String reviewBoardWaiting(int board) => _m.reviewBoardWaiting(board);
 
   @override
-  String get reviewBoardsSolved => _t[1459];
+  String get reviewBoardsSolved => _t[1455];
 
   @override
-  String get reviewOutOfTries => _t[1460];
+  String get reviewOutOfTries => _t[1456];
 
   @override
   String reviewFitBoards(String list) => _m.reviewFitBoards(list);
@@ -6349,7 +6343,7 @@ class AppLocalizations implements AppMessages {
   String reviewNoWordBoard(String boards) => _m.reviewNoWordBoard(boards);
 
   @override
-  String get reviewNothingRecommend => _t[1461];
+  String get reviewNothingRecommend => _t[1457];
 
   @override
   String reviewIfShows(int n) => _m.reviewIfShows(n);
@@ -6358,70 +6352,70 @@ class AppLocalizations implements AppMessages {
   String reviewSplitSummary(int n, String average) => _m.reviewSplitSummary(n, average);
 
   @override
-  String get reviewBarColouring => _t[1462];
+  String get reviewBarColouring => _t[1458];
 
   @override
-  String get reviewBarCounts => _t[1463];
+  String get reviewBarCounts => _t[1459];
 
   @override
-  String get reviewSkillIntro => _t[1464];
+  String get reviewSkillIntro => _t[1460];
 
   @override
-  String get reviewSkillExample => _t[1465];
+  String get reviewSkillExample => _t[1461];
 
   @override
-  String get reviewSkillWhere => _t[1466];
+  String get reviewSkillWhere => _t[1462];
 
   @override
-  String get reviewLuckIntro => _t[1467];
+  String get reviewLuckIntro => _t[1463];
 
   @override
-  String get reviewLuckExample => _t[1468];
+  String get reviewLuckExample => _t[1464];
 
   @override
-  String get reviewLuckF1 => _t[1469];
+  String get reviewLuckF1 => _t[1465];
 
   @override
-  String get reviewLuckF3 => _t[1470];
+  String get reviewLuckF3 => _t[1466];
 
   @override
-  String get reviewLuckWhere => _t[1471];
+  String get reviewLuckWhere => _t[1467];
 
   @override
-  String get reviewRiskIntro => _t[1472];
+  String get reviewRiskIntro => _t[1468];
 
   @override
-  String get reviewRiskExample => _t[1473];
+  String get reviewRiskExample => _t[1469];
 
   @override
-  String get reviewRiskF2 => _t[1474];
+  String get reviewRiskF2 => _t[1470];
 
   @override
-  String get reviewRiskWhere => _t[1475];
+  String get reviewRiskWhere => _t[1471];
 
   @override
-  String get reviewBitsIntro => _t[1476];
+  String get reviewBitsIntro => _t[1472];
 
   @override
-  String get reviewBitsExample => _t[1477];
+  String get reviewBitsExample => _t[1473];
 
   @override
-  String get reviewBitsWhere => _t[1478];
+  String get reviewBitsWhere => _t[1474];
 
   @override
-  String get reviewLineSkill => _t[1479];
+  String get reviewLineSkill => _t[1475];
 
   @override
-  String get reviewLineLuck => _t[1480];
+  String get reviewLineLuck => _t[1476];
 
   @override
-  String get reviewLineRisk => _t[1481];
+  String get reviewLineRisk => _t[1477];
 
   @override
-  String get reviewExample => _t[1482];
+  String get reviewExample => _t[1478];
 
   @override
-  String get reviewTheMaths => _t[1483];
+  String get reviewTheMaths => _t[1479];
 
   @override
   String reviewHowWorks(String which) => _m.reviewHowWorks(which);
@@ -6430,25 +6424,25 @@ class AppLocalizations implements AppMessages {
   String reviewMeasureValue(String which, String value) => _m.reviewMeasureValue(which, value);
 
   @override
-  String get reviewTipPlot => _t[1484];
+  String get reviewTipPlot => _t[1480];
 
   @override
-  String get reviewTipSkill => _t[1485];
+  String get reviewTipSkill => _t[1481];
 
   @override
-  String get reviewTipRisk => _t[1486];
+  String get reviewTipRisk => _t[1482];
 
   @override
-  String get reviewTipLuck => _t[1487];
+  String get reviewTipLuck => _t[1483];
 
   @override
-  String get reviewTipBits => _t[1488];
+  String get reviewTipBits => _t[1484];
 
   @override
   String reviewLineSkillN(int n) => _m.reviewLineSkillN(n);
 
   @override
-  String get reviewLineLuck0 => _t[1489];
+  String get reviewLineLuck0 => _t[1485];
 
   @override
   String reviewLineLuckMore(String n) => _m.reviewLineLuckMore(n);
@@ -6457,10 +6451,10 @@ class AppLocalizations implements AppMessages {
   String reviewLineLuckLess(String n) => _m.reviewLineLuckLess(n);
 
   @override
-  String get reviewLineRiskNone => _t[1490];
+  String get reviewLineRiskNone => _t[1486];
 
   @override
-  String get reviewLineRisk0 => _t[1491];
+  String get reviewLineRisk0 => _t[1487];
 
   @override
   String reviewLineRiskN(int n) => _m.reviewLineRiskN(n);
@@ -6469,49 +6463,49 @@ class AppLocalizations implements AppMessages {
   String reviewLineBits(String gain, String expected) => _m.reviewLineBits(gain, expected);
 
   @override
-  String get reviewBitsHelp => _t[1492];
+  String get reviewBitsHelp => _t[1488];
 
   @override
-  String get reviewTableSkill => _t[1493];
+  String get reviewTableSkill => _t[1489];
 
   @override
-  String get reviewTableLuck => _t[1494];
+  String get reviewTableLuck => _t[1490];
 
   @override
-  String get reviewTableRisk => _t[1495];
+  String get reviewTableRisk => _t[1491];
 
   @override
-  String get reviewLastTry => _t[1496];
+  String get reviewLastTry => _t[1492];
 
   @override
-  String get reviewDrawCurve => _t[1497];
+  String get reviewDrawCurve => _t[1493];
 
   @override
   String reviewDrawOldDaily(String n) => _m.reviewDrawOldDaily(n);
 
   @override
-  String get reviewDrawEqual => _t[1498];
+  String get reviewDrawEqual => _t[1494];
 
   @override
-  String get reviewDrawFrequency => _t[1499];
+  String get reviewDrawFrequency => _t[1495];
 
   @override
-  String get reviewDrawPlacesCurve => _t[1500];
+  String get reviewDrawPlacesCurve => _t[1496];
 
   @override
   String reviewDrawPlacesKnown(int times) => _m.reviewDrawPlacesKnown(times);
 
   @override
-  String get reviewDrawPlacesEqual => _t[1501];
+  String get reviewDrawPlacesEqual => _t[1497];
 
   @override
-  String get reviewDrawChosen => _t[1502];
+  String get reviewDrawChosen => _t[1498];
 
   @override
-  String get reviewDrawEquations => _t[1503];
+  String get reviewDrawEquations => _t[1499];
 
   @override
-  String get reviewDrawDodging => _t[1504];
+  String get reviewDrawDodging => _t[1500];
 
   @override
   String reviewSkillDraw(String daily, String phrase) => _m.reviewSkillDraw(daily, phrase);
@@ -6520,7 +6514,7 @@ class AppLocalizations implements AppMessages {
   String reviewLuckDraw(String daily, String phrase) => _m.reviewLuckDraw(daily, phrase);
 
   @override
-  String get reviewBlind => _t[1505];
+  String get reviewBlind => _t[1501];
 
   @override
   String reviewWhyNoRight(int g, String ch) => _m.reviewWhyNoRight(g, ch);
@@ -6577,7 +6571,7 @@ class AppLocalizations implements AppMessages {
   String reviewWhyNotAmong(int hits, int g, String ch) => _m.reviewWhyNotAmong(hits, g, ch);
 
   @override
-  String get reviewRuledOut => _t[1506];
+  String get reviewRuledOut => _t[1502];
 
   @override
   String reviewRoundTitle(String mode) => _m.reviewRoundTitle(mode);
@@ -6658,82 +6652,82 @@ class AppLocalizations implements AppMessages {
   String reviewWhatProberTheirs(String name) => _m.reviewWhatProberTheirs(name);
 
   @override
-  String get settingsTitle => _t[1507];
+  String get settingsTitle => _t[1503];
 
   @override
-  String get settingsPlay => _t[1508];
+  String get settingsPlay => _t[1504];
 
   @override
-  String get settingsBackup => _t[1509];
+  String get settingsBackup => _t[1505];
 
   @override
-  String get settingsUpdates => _t[1510];
+  String get settingsUpdates => _t[1506];
 
   @override
-  String get settingsFasterOpenings => _t[1511];
+  String get settingsFasterOpenings => _t[1507];
 
   @override
-  String get settingsLog => _t[1512];
+  String get settingsLog => _t[1508];
 
   @override
-  String get settingsSupportLexodle => _t[1513];
+  String get settingsSupportLexodle => _t[1509];
 
   @override
-  String get settingsAbout => _t[1514];
+  String get settingsAbout => _t[1510];
 
   @override
-  String get settingsThemeLight => _t[1515];
+  String get settingsThemeLight => _t[1511];
 
   @override
-  String get settingsThemeDark => _t[1516];
+  String get settingsThemeDark => _t[1512];
 
   @override
-  String get settingsThemeSystem => _t[1517];
+  String get settingsThemeSystem => _t[1513];
 
   @override
-  String get settingsContrast => _t[1518];
+  String get settingsContrast => _t[1514];
 
   @override
-  String get settingsColourBlind => _t[1519];
+  String get settingsColourBlind => _t[1515];
 
   @override
-  String get settingsOn => _t[1520];
+  String get settingsOn => _t[1516];
 
   @override
-  String get settingsOff => _t[1521];
+  String get settingsOff => _t[1517];
 
   @override
-  String get settingsTextSmall => _t[1522];
+  String get settingsTextSmall => _t[1518];
 
   @override
-  String get settingsTextNormal => _t[1523];
+  String get settingsTextNormal => _t[1519];
 
   @override
-  String get settingsTextLarge => _t[1524];
+  String get settingsTextLarge => _t[1520];
 
   @override
-  String get settingsTextHuge => _t[1525];
+  String get settingsTextHuge => _t[1521];
 
   @override
-  String get settingsAppLanguagePhone => _t[1526];
+  String get settingsAppLanguagePhone => _t[1522];
 
   @override
-  String get settingsVibrate => _t[1527];
+  String get settingsVibrate => _t[1523];
 
   @override
-  String get settingsSound => _t[1528];
+  String get settingsSound => _t[1524];
 
   @override
-  String get settingsReminders => _t[1529];
+  String get settingsReminders => _t[1525];
 
   @override
-  String get settingsSquish => _t[1530];
+  String get settingsSquish => _t[1526];
 
   @override
-  String get settingsWhatsNew => _t[1531];
+  String get settingsWhatsNew => _t[1527];
 
   @override
-  String get settingsAboutLicences => _t[1532];
+  String get settingsAboutLicences => _t[1528];
 
   @override
   String settingsGames(int count) => _m.settingsGames(count);
@@ -6742,43 +6736,43 @@ class AppLocalizations implements AppMessages {
   String settingsLevels(int count) => _m.settingsLevels(count);
 
   @override
-  String get settingsBackupIntro => _t[1533];
+  String get settingsBackupIntro => _t[1529];
 
   @override
-  String get settingsBackupDownload => _t[1534];
+  String get settingsBackupDownload => _t[1530];
 
   @override
-  String get settingsBackupUpload => _t[1535];
+  String get settingsBackupUpload => _t[1531];
 
   @override
-  String get settingsBackupToDownloads => _t[1536];
+  String get settingsBackupToDownloads => _t[1532];
 
   @override
   String settingsBackupSavedToDownloads(String name) => _m.settingsBackupSavedToDownloads(name);
 
   @override
-  String get settingsBackupKeptInApp => _t[1537];
+  String get settingsBackupKeptInApp => _t[1533];
 
   @override
-  String get settingsBackupNotMade => _t[1538];
+  String get settingsBackupNotMade => _t[1534];
 
   @override
-  String get settingsBackupSaved => _t[1539];
+  String get settingsBackupSaved => _t[1535];
 
   @override
-  String get settingsBackupNothingSaved => _t[1540];
+  String get settingsBackupNothingSaved => _t[1536];
 
   @override
-  String get settingsBackupSaveFailed => _t[1541];
+  String get settingsBackupSaveFailed => _t[1537];
 
   @override
-  String get settingsBackupUnreadable => _t[1542];
+  String get settingsBackupUnreadable => _t[1538];
 
   @override
-  String get settingsBackupNotLexodle => _t[1543];
+  String get settingsBackupNotLexodle => _t[1539];
 
   @override
-  String get settingsBackupFileUnreadable => _t[1544];
+  String get settingsBackupFileUnreadable => _t[1540];
 
   @override
   String settingsBackupRestored(String games, String levels) => _m.settingsBackupRestored(games, levels);
@@ -6787,85 +6781,85 @@ class AppLocalizations implements AppMessages {
   String settingsBackupLatestAuto(String name) => _m.settingsBackupLatestAuto(name);
 
   @override
-  String get settingsBackupRestoreLatest => _t[1545];
+  String get settingsBackupRestoreLatest => _t[1541];
 
   @override
   String settingsBackupSummary(String date, String games, int wins, String levels, String savedGames, String savedLevels) => _m.settingsBackupSummary(date, games, wins, levels, savedGames, savedLevels);
 
   @override
-  String get settingsBackupReplace => _t[1546];
+  String get settingsBackupReplace => _t[1542];
 
   @override
-  String get settingsBackupCancel => _t[1547];
+  String get settingsBackupCancel => _t[1543];
 
   @override
-  String get settingsBackupTooBig => _t[1548];
+  String get settingsBackupTooBig => _t[1544];
 
   @override
-  String get settingsBackupDamaged => _t[1549];
+  String get settingsBackupDamaged => _t[1545];
 
   @override
-  String get settingsBackupNewer => _t[1550];
+  String get settingsBackupNewer => _t[1546];
 
   @override
-  String get settingsAppearance => _t[1551];
+  String get settingsAppearance => _t[1547];
 
   @override
-  String get settingsData => _t[1552];
+  String get settingsData => _t[1548];
 
   @override
-  String get settingsTheme => _t[1553];
+  String get settingsTheme => _t[1549];
 
   @override
-  String get settingsThemeBlack => _t[1554];
+  String get settingsThemeBlack => _t[1550];
 
   @override
-  String get settingsTextSize => _t[1555];
+  String get settingsTextSize => _t[1551];
 
   @override
-  String get settingsContrastSub => _t[1556];
+  String get settingsContrastSub => _t[1552];
 
   @override
-  String get settingsVisionOffSub => _t[1557];
+  String get settingsVisionOffSub => _t[1553];
 
   @override
-  String get settingsVisionDeutan => _t[1558];
+  String get settingsVisionDeutan => _t[1554];
 
   @override
-  String get settingsVisionProtan => _t[1559];
+  String get settingsVisionProtan => _t[1555];
 
   @override
-  String get settingsVisionTritan => _t[1560];
+  String get settingsVisionTritan => _t[1556];
 
   @override
-  String get settingsVisionMono => _t[1561];
+  String get settingsVisionMono => _t[1557];
 
   @override
-  String get settingsVisionBlueAmber => _t[1562];
+  String get settingsVisionBlueAmber => _t[1558];
 
   @override
-  String get settingsVisionTealRed => _t[1563];
+  String get settingsVisionTealRed => _t[1559];
 
   @override
-  String get settingsVisionGreys => _t[1564];
+  String get settingsVisionGreys => _t[1560];
 
   @override
-  String get settingsVisionPrevious => _t[1565];
+  String get settingsVisionPrevious => _t[1561];
 
   @override
-  String get settingsVisionNext => _t[1566];
+  String get settingsVisionNext => _t[1562];
 
   @override
-  String get settingsVibrateSub => _t[1567];
+  String get settingsVibrateSub => _t[1563];
 
   @override
-  String get settingsSoundSub => _t[1568];
+  String get settingsSoundSub => _t[1564];
 
   @override
-  String get settingsRemindersSub => _t[1569];
+  String get settingsRemindersSub => _t[1565];
 
   @override
-  String get settingsSquishAll => _t[1570];
+  String get settingsSquishAll => _t[1566];
 
   @override
   String settingsSquishCount(int count) => _m.settingsSquishCount(count);
@@ -6877,88 +6871,88 @@ class AppLocalizations implements AppMessages {
   String settingsSquishFull(String mode) => _m.settingsSquishFull(mode);
 
   @override
-  String get settingsSquishLede => _t[1571];
+  String get settingsSquishLede => _t[1567];
 
   @override
-  String get settingsBackupSub => _t[1572];
+  String get settingsBackupSub => _t[1568];
 
   @override
-  String get settingsOpeningsSub => _t[1573];
+  String get settingsOpeningsSub => _t[1569];
 
   @override
-  String get settingsLogSub => _t[1574];
+  String get settingsLogSub => _t[1570];
 
   @override
-  String get settingsSupportSub => _t[1575];
+  String get settingsSupportSub => _t[1571];
 
   @override
-  String get settingsLangBoth => _t[1576];
+  String get settingsLangBoth => _t[1572];
 
   @override
-  String get settingsLangSplit => _t[1577];
+  String get settingsLangSplit => _t[1573];
 
   @override
-  String get settingsLangOne => _t[1578];
+  String get settingsLangOne => _t[1574];
 
   @override
-  String get settingsLangOneSub => _t[1579];
+  String get settingsLangOneSub => _t[1575];
 
   @override
-  String get settingsLangTabApp => _t[1580];
+  String get settingsLangTabApp => _t[1576];
 
   @override
-  String get settingsLangTabPuzzles => _t[1581];
+  String get settingsLangTabPuzzles => _t[1577];
 
   @override
-  String get settingsLangPhoneShort => _t[1582];
+  String get settingsLangPhoneShort => _t[1578];
 
   @override
-  String get settingsLangLedeBoth => _t[1583];
+  String get settingsLangLedeBoth => _t[1579];
 
   @override
-  String get settingsLangLedeApp => _t[1584];
+  String get settingsLangLedeApp => _t[1580];
 
   @override
-  String get settingsLangLedePuzzles => _t[1585];
+  String get settingsLangLedePuzzles => _t[1581];
 
   @override
-  String get settingsSwitcher => _t[1586];
+  String get settingsSwitcher => _t[1582];
 
   @override
-  String get settingsSwitcherSub => _t[1587];
+  String get settingsSwitcherSub => _t[1583];
 
   @override
-  String get settingsTiles => _t[1588];
+  String get settingsTiles => _t[1584];
 
   @override
-  String get settingsTilesStyle => _t[1589];
+  String get settingsTilesStyle => _t[1585];
 
   @override
-  String get settingsTilesTexture => _t[1590];
+  String get settingsTilesTexture => _t[1586];
 
   @override
-  String get settingsTilesNoTexture => _t[1591];
+  String get settingsTilesNoTexture => _t[1587];
 
   @override
-  String get settingsTilesOnlyPlain => _t[1592];
+  String get settingsTilesOnlyPlain => _t[1588];
 
   @override
-  String get settingsTilesFont => _t[1593];
+  String get settingsTilesFont => _t[1589];
 
   @override
-  String get settingsTilesLocked => _t[1594];
+  String get settingsTilesLocked => _t[1590];
 
   @override
-  String get settingsTilesBuyAtOnce => _t[1595];
+  String get settingsTilesBuyAtOnce => _t[1591];
 
   @override
   String settingsTilesBuyThen(String how) => _m.settingsTilesBuyThen(how);
 
   @override
-  String get settingsTilesBuy => _t[1596];
+  String get settingsTilesBuy => _t[1592];
 
   @override
-  String get settingsTilesFontAll => _t[1597];
+  String get settingsTilesFontAll => _t[1593];
 
   @override
   String settingsTilesFontNot(String languages) => _m.settingsTilesFontNot(languages);
@@ -6967,70 +6961,70 @@ class AppLocalizations implements AppMessages {
   String settingsTilesFontOnly(String languages) => _m.settingsTilesFontOnly(languages);
 
   @override
-  String get settingsTilesFontPrevious => _t[1598];
+  String get settingsTilesFontPrevious => _t[1594];
 
   @override
-  String get settingsTilesFontNext => _t[1599];
+  String get settingsTilesFontNext => _t[1595];
 
   @override
-  String get settingsTilesUnlock => _t[1600];
+  String get settingsTilesUnlock => _t[1596];
 
   @override
-  String get settingsTilesUnlockSub => _t[1601];
+  String get settingsTilesUnlockSub => _t[1597];
 
   @override
-  String get settingsTilesSomethingNew => _t[1602];
+  String get settingsTilesSomethingNew => _t[1598];
 
   @override
   String settingsTilesTapPlay(String name) => _m.settingsTilesTapPlay(name);
 
   @override
-  String get settingsTilesStyles => _t[1603];
+  String get settingsTilesStyles => _t[1599];
 
   @override
-  String get settingsTilesTextures => _t[1604];
+  String get settingsTilesTextures => _t[1600];
 
   @override
-  String get settingsTilesWhy => _t[1605];
+  String get settingsTilesWhy => _t[1601];
 
   @override
-  String get settingsTilesNew => _t[1606];
+  String get settingsTilesNew => _t[1602];
 
   @override
-  String get settingsTilesReplay => _t[1607];
+  String get settingsTilesReplay => _t[1603];
 
   @override
   String settingsTilesHowTo(String name) => _m.settingsTilesHowTo(name);
 
   @override
-  String get settingsTilesNotYet => _t[1608];
+  String get settingsTilesNotYet => _t[1604];
 
   @override
   String settingsTilesProgress(String unit, int have, int need) => _m.settingsTilesProgress(unit, have, need);
 
   @override
-  String get settingsTilesClose => _t[1609];
+  String get settingsTilesClose => _t[1605];
 
   @override
-  String get settingsTilesNewStyle => _t[1610];
+  String get settingsTilesNewStyle => _t[1606];
 
   @override
-  String get settingsTilesNewTexture => _t[1611];
+  String get settingsTilesNewTexture => _t[1607];
 
   @override
-  String get settingsTilesSwitches => _t[1612];
+  String get settingsTilesSwitches => _t[1608];
 
   @override
-  String get settingsTilesUse => _t[1613];
+  String get settingsTilesUse => _t[1609];
 
   @override
-  String get settingsTilesLater => _t[1614];
+  String get settingsTilesLater => _t[1610];
 
   @override
-  String get settingsTilesInUse => _t[1615];
+  String get settingsTilesInUse => _t[1611];
 
   @override
-  String get settingsTilesWaiting => _t[1616];
+  String get settingsTilesWaiting => _t[1612];
 
   @override
   String settingsTilesNextUnlock(String name, String progress) => _m.settingsTilesNextUnlock(name, progress);
@@ -7042,52 +7036,52 @@ class AppLocalizations implements AppMessages {
   String settingsTilesPaidEarned(int paid, int earned) => _m.settingsTilesPaidEarned(paid, earned);
 
   @override
-  String get settingsTilesTapUse => _t[1617];
+  String get settingsTilesTapUse => _t[1613];
 
   @override
-  String get sharedClose => _t[1618];
+  String get sharedClose => _t[1614];
 
   @override
-  String get sharedExplain => _t[1619];
+  String get sharedExplain => _t[1615];
 
   @override
-  String get sharedPrevious => _t[1620];
+  String get sharedPrevious => _t[1616];
 
   @override
-  String get sharedNext => _t[1621];
+  String get sharedNext => _t[1617];
 
   @override
-  String get sharedEnter => _t[1622];
+  String get sharedEnter => _t[1618];
 
   @override
-  String get sharedKeyDelete => _t[1623];
+  String get sharedKeyDelete => _t[1619];
 
   @override
-  String get sharedKeyBlank => _t[1624];
+  String get sharedKeyBlank => _t[1620];
 
   @override
-  String get sharedDragCursor => _t[1625];
+  String get sharedDragCursor => _t[1621];
 
   @override
-  String get sharedHearKey => _t[1626];
+  String get sharedHearKey => _t[1622];
 
   @override
   String sharedHeartsLeft(int n) => _m.sharedHeartsLeft(n);
 
   @override
-  String get sharedBadWordHeart => _t[1627];
+  String get sharedBadWordHeart => _t[1623];
 
   @override
-  String get sharedMarkRight => _t[1628];
+  String get sharedMarkRight => _t[1624];
 
   @override
-  String get sharedMarkWrong => _t[1629];
+  String get sharedMarkWrong => _t[1625];
 
   @override
-  String get sharedMarkAbsent => _t[1630];
+  String get sharedMarkAbsent => _t[1626];
 
   @override
-  String get sharedMarkAbsentWord => _t[1631];
+  String get sharedMarkAbsentWord => _t[1627];
 
   @override
   String sharedSpokenGuess(int n, String word, String tiles) => _m.sharedSpokenGuess(n, word, tiles);
@@ -7105,25 +7099,25 @@ class AppLocalizations implements AppMessages {
   String sharedSpokenTypingCursor(String what, int n) => _m.sharedSpokenTypingCursor(what, n);
 
   @override
-  String get sharedSpokenNothing => _t[1632];
+  String get sharedSpokenNothing => _t[1628];
 
   @override
-  String get sharedSpokenEmpty => _t[1633];
+  String get sharedSpokenEmpty => _t[1629];
 
   @override
   String sharedSpokenBoardState(int n, String state) => _m.sharedSpokenBoardState(n, state);
 
   @override
-  String get sharedSomeone => _t[1634];
+  String get sharedSomeone => _t[1630];
 
   @override
-  String get sharedTextSkill => _t[1635];
+  String get sharedTextSkill => _t[1631];
 
   @override
-  String get sharedTextLuck => _t[1636];
+  String get sharedTextLuck => _t[1632];
 
   @override
-  String get sharedTextRisk => _t[1637];
+  String get sharedTextRisk => _t[1633];
 
   @override
   String sharedMapOf(String name) => _m.sharedMapOf(name);
@@ -7132,19 +7126,19 @@ class AppLocalizations implements AppMessages {
   String statsAll(int count) => _m.statsAll(count);
 
   @override
-  String get statsDone => _t[1638];
+  String get statsDone => _t[1634];
 
   @override
-  String get statsHave => _t[1639];
+  String get statsHave => _t[1635];
 
   @override
-  String get statsPlayThisWay => _t[1640];
+  String get statsPlayThisWay => _t[1636];
 
   @override
   String statsShareOf(String share) => _m.statsShareOf(share);
 
   @override
-  String get statsYours => _t[1641];
+  String get statsYours => _t[1637];
 
   @override
   String statsGames(String who, int count) => _m.statsGames(who, count);
@@ -7156,118 +7150,115 @@ class AppLocalizations implements AppMessages {
   String statsNeedsGames(int count) => _m.statsNeedsGames(count);
 
   @override
-  String get statsHidesName => _t[1642];
+  String get statsAddFriend => _t[1638];
 
   @override
-  String get statsAddFriend => _t[1643];
+  String get syncGoogle => _t[1639];
 
   @override
-  String get syncGoogle => _t[1644];
+  String get syncPrivacy => _t[1640];
 
   @override
-  String get syncPrivacy => _t[1645];
+  String get syncAgain => _t[1641];
 
   @override
-  String get syncAgain => _t[1646];
+  String get syncFailed => _t[1642];
 
   @override
-  String get syncFailed => _t[1647];
+  String get syncSyncing => _t[1643];
 
   @override
-  String get syncSyncing => _t[1648];
+  String get syncSynced => _t[1644];
 
   @override
-  String get syncSynced => _t[1649];
-
-  @override
-  String get syncJustNow => _t[1650];
+  String get syncJustNow => _t[1645];
 
   @override
   String syncWaiting(String games) => _m.syncWaiting(games);
 
   @override
-  String get syncWaitingMore => _t[1651];
+  String get syncWaitingMore => _t[1646];
 
   @override
-  String get syncMustUpdate => _t[1652];
+  String get syncMustUpdate => _t[1647];
 
   @override
-  String get syncAccount => _t[1653];
+  String get syncAccount => _t[1648];
 
   @override
-  String get syncAddTitle => _t[1654];
+  String get syncAddTitle => _t[1649];
 
   @override
   String syncAddBody(String games) => _m.syncAddBody(games);
 
   @override
-  String get syncAddHint => _t[1655];
+  String get syncAddHint => _t[1650];
 
   @override
-  String get syncAdd => _t[1656];
+  String get syncAdd => _t[1651];
 
   @override
-  String get syncNotMine => _t[1657];
+  String get syncNotMine => _t[1652];
 
   @override
-  String get syncSignOut => _t[1658];
+  String get syncSignOut => _t[1653];
 
   @override
-  String get syncOutTitle => _t[1659];
+  String get syncOutTitle => _t[1654];
 
   @override
-  String get syncOutBody => _t[1660];
+  String get syncOutBody => _t[1655];
 
   @override
-  String get syncOutKeep => _t[1661];
+  String get syncOutKeep => _t[1656];
 
   @override
-  String get syncOutClear => _t[1662];
+  String get syncOutClear => _t[1657];
 
   @override
-  String get syncSignedOut => _t[1663];
+  String get syncSignedOut => _t[1658];
 
   @override
-  String get syncNotYet => _t[1664];
+  String get syncNotYet => _t[1659];
 
   @override
-  String get syncDelete => _t[1665];
+  String get syncDelete => _t[1660];
 
   @override
-  String get syncDelTitle => _t[1666];
+  String get syncDelTitle => _t[1661];
 
   @override
-  String get syncDelBody => _t[1667];
+  String get syncDelBody => _t[1662];
 
   @override
-  String get syncDelHint => _t[1668];
+  String get syncDelHint => _t[1663];
 
   @override
-  String get syncDelKeep => _t[1669];
+  String get syncDelKeep => _t[1664];
 
   @override
-  String get syncDelYes => _t[1670];
+  String get syncDelYes => _t[1665];
 
   @override
-  String get syncDeleted => _t[1671];
+  String get syncDeleted => _t[1666];
 
   @override
-  String get syncDelFailed => _t[1672];
+  String get syncDelFailed => _t[1667];
 
   @override
-  String get syncMovingTitle => _t[1673];
+  String get syncMovingTitle => _t[1668];
 
   @override
-  String get syncMovingBody => _t[1674];
+  String get syncMovingBody => _t[1669];
 
   @override
-  String get syncMovingHint => _t[1675];
+  String get syncMovingHint => _t[1670];
 
   @override
-  String get syncReload => _t[1676];
+  String get syncReload => _t[1671];
 
   @override
-  String get syncLater => _t[1677];
+  String get syncLater => _t[1672];
 }
 
 class _AppLocalizationsDelegate

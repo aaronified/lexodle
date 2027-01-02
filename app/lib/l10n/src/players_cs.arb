@@ -14,11 +14,6 @@
   "playersRequestCount": "{count, plural, one{{count} žádost} few{{count} žádosti} other{{count} žádostí}}",
   "playersToday": "dnes",
   "playersDays": "{count, plural, one{{count} den} few{{count} dny} other{{count} dní}}",
-  "playersStayAnonymous": "zůstat v anonymitě",
-  "playersOthersSee": "ostatní vidí „hráč“ a tvůj herní styl. tvé jméno vidí jen přátelé",
-  "playersNoName": "ostatní vidí „hráč“ a tvůj herní styl. přidat jméno je nepovinné",
-  "playersEveryoneSees": "tvé jméno, ikonu a herní styl vidí všichni",
-  "playersChoiceWhere": "můžeš to kdykoli změnit na záložce ty, pod svým jménem",
   "playersPlayedToday": "{count, plural, one{dnes hraje {count}} few{dnes hrají {count}} other{dnes hraje {count}}}",
   "playersPlayedDays": "{count, plural, one{v těchto dnech hraje {count}} few{v těchto dnech hrají {count}} other{v těchto dnech hraje {count}}}",
   "playersBoardToday": "nejdřív nejméně pokusů. stejný počet pokusů, stejné místo.",
@@ -108,5 +103,8 @@
   "playersFriendText": "přidej si mě do přátel v lexodle: {link}",
   "playersVersusText": "zahraj si se mnou v lexodle. slovo máme stejné: {link}",
   "playersLiveText": "zahraj si se mnou živě v lexodle, 5 minut: {link}",
-  "playersWords": "slova"
+  "playersWords": "slova",
+  "playersGhost": "duch {n}",
+  "playersAddName": "přidat jméno (nepovinné)",
+  "playersSeenAs": "ostatní tě vidí jako {name}"
 }

@@ -36,7 +36,7 @@ class PlayerFace {
     this.you = false,
   });
 
-  /// Reads what the server gives of a player: nothing of one who hides the name.
+  /// Reads what the server gives of a player: nothing across a block.
   factory PlayerFace.of(Object? j, {bool friend = false}) {
     if (j is! Map) return const PlayerFace();
     final name = j['name'], icon = j['icon'], colour = j['colour'];
@@ -54,7 +54,7 @@ class PlayerFace {
   /// told.
   final String id;
 
-  /// '' for a player who does not show their name.
+  /// '' for a player with no name, or whose name was taken down.
   final String name;
   final String icon;
   final int colour;
@@ -62,15 +62,30 @@ class PlayerFace {
 
   bool get named => name.isNotEmpty;
 
+  /// The name, or "ghost 1234" for a player without one; '' when not even the
+  /// ID is told.
+  String get shown => named || id.isEmpty ? name : ghostName(id);
+
   Profile get profile => Profile(name: name, icon: icon, bg: colour);
 
-  /// What tells them from the others of a game: their ID, or for one who hides
-  /// it their place among the players ([no]).
+  /// What tells them from the others of a game: their ID, or when it is not
+  /// told their place among the players ([no]).
   String senderId(int no) => id.isEmpty ? '?$no' : id;
 
   /// Them on the strip of a game not finished: with no guesses.
   LinkSender sender(int no) =>
-      LinkSender(name: name, id: senderId(no), colour: colour);
+      LinkSender(name: shown, id: senderId(no), colour: colour);
+}
+
+/// What a player with no name is called: "ghost" and four digits that stay the
+/// same for their ID.
+String ghostName(String id) {
+  var h = 0;
+  // (small enough to be the same on the web, where numbers are doubles)
+  for (final c in id.codeUnits) {
+    h = (h * 31 + c) % 1000003;
+  }
+  return tr.playersGhost('${h % 10000}'.padLeft(4, '0'));
 }
 
 /// An ID as it is shown.
@@ -141,7 +156,7 @@ class PlayerGame {
     final g = j['game'] is Map ? j['game'] as Map : const {};
     final sender = LinkSender.fromJson({
       'id': 'none', // (its own ID is longer than a link's: put in below)
-      'n': face.name,
+      'n': face.shown,
       'c': face.colour,
       'g': g['g'] is List ? g['g'] : const [],
       'x': g['x'],
@@ -441,14 +456,9 @@ class Players extends ChangeNotifier {
 
   String? _account;
   String _id = '';
-  bool _named = false;
 
-  /// The choice made here that the server does not have yet: one made before
-  /// signing in goes with it.
-  bool? _chosen;
-
-  /// The states of the choice the leaderboard no longer shows it in.
-  final _closed = <String>{};
+  /// The leaderboard's offer to add a name was closed.
+  bool _offerClosed = false;
 
   /// The IDs of those whose friend request the player has seen or closed on the
   /// today tab.
@@ -478,17 +488,11 @@ class Players extends ChangeNotifier {
   /// Your ID, or '' before the server gave it.
   String get id => _id;
 
-  /// Whether others may see your name.
-  bool get named => _chosen ?? _named;
+  /// Whether the leaderboard asks a player with no name for one.
+  bool get offersName => !_offerClosed && !state.profile.hasName;
 
-  /// Whether others see "a player": with no name there is nothing to show.
-  bool get anonymous => !named || !state.profile.hasName;
-
-  /// Whether the leaderboard shows the choice as it is now.
-  bool get asksOnBoard => !_closed.contains(anonymous ? 'anonymous' : 'named');
-
-  void closeOnBoard() {
-    _closed.add(anonymous ? 'anonymous' : 'named');
+  void closeNameOffer() {
+    _offerClosed = true;
     _save();
     notifyListeners();
   }
@@ -522,9 +526,7 @@ class Players extends ChangeNotifier {
         final j = jsonDecode(raw) as Map<String, dynamic>;
         _account = j['account'] as String?;
         _id = j['id'] as String? ?? '';
-        _named = j['named'] == true;
-        _chosen = j['chosen'] as bool?;
-        _closed.addAll((j['closed'] as List? ?? const []).cast<String>());
+        _offerClosed = j['noOffer'] == true;
         _seen.addAll((j['seen'] as List? ?? const []).cast<String>());
         _profile = j['profile'] as String? ?? '';
         _sent.addAll((j['sent'] as List? ?? const []).cast<String>());
@@ -549,9 +551,7 @@ class Players extends ChangeNotifier {
           jsonEncode({
             'account': _account,
             'id': _id,
-            'named': _named,
-            if (_chosen != null) 'chosen': _chosen,
-            'closed': _closed.toList(),
+            if (_offerClosed) 'noOffer': true,
             if (_seen.isNotEmpty) 'seen': _seen.toList(),
             'profile': _profile,
             'sent': _sent.toList(),
@@ -574,7 +574,7 @@ class Players extends ChangeNotifier {
     if (account != null ? account != _account : !sync.joined) {
       _account = account;
       _id = '';
-      _named = false;
+      _offerClosed = false;
       _profile = '';
       _seen.clear();
       _sent.clear();
@@ -620,9 +620,7 @@ class Players extends ChangeNotifier {
     final whose = _shown;
     await sendResults();
     if (!signedIn || whose != _shown) return;
-    if (_chosen != null) {
-      await _try('the name', _introduce);
-    } else if (_id.isEmpty && cache.due(_meKey, Fresh.friends)) {
+    if (_id.isEmpty && cache.due(_meKey, Fresh.friends)) {
       // (one who only syncs has no ID: asked once in a while, not each time
       // the app comes back)
       final account = _shown;
@@ -679,12 +677,12 @@ class Players extends ChangeNotifier {
   Future<void> _introduce() async {
     if (_id.isEmpty) await _learnProfile();
     final p = state.profile;
-    final on = named;
     final body = {
       'name': p.hasName ? p.name : '',
       'icon': p.icon,
       'colour': p.bg,
-      'named': on,
+      // (a server from before every name showed asks for it)
+      'named': true,
     };
     final text = jsonEncode(body);
     if (text != _profile || _id.isEmpty) {
@@ -694,19 +692,15 @@ class Players extends ChangeNotifier {
       if (_profile.isNotEmpty && text != _profile) cache.stale('board|');
       _profile = text;
     }
-    _named = on;
-    if (_chosen == on) _chosen = null;
     _save();
   }
 
-  /// Gets what the account has, and gives nothing. The choice made on another
-  /// device stands, unless one was made here; so do the name and the icon given
-  /// there, on a device that has no name yet.
+  /// Gets what the account has, and gives nothing. The name and the icon given
+  /// on another device stand on one that has no name yet.
   Future<void> _learnProfile() async {
     final account = _shown;
     final a = await sync.ask('GET', 'player');
     if (account != _shown) return;
-    _named = a['named'] == true;
     final there = Profile.fromJson({
       'name': a['name'],
       'icon': a['icon'],
@@ -716,56 +710,12 @@ class Players extends ChangeNotifier {
     if (there.hasName && !state.profile.hasName) state.setProfile(there);
   }
 
-  /// The choice to show while the player is asked whose the games here are:
-  /// theirs, or that of the account picked; null when it is not known.
-  Future<bool?> pickedNamed() async {
-    if (_chosen case final on?) return on;
-    if (sync.pickedNew) return false;
-    try {
-      return (await sync.askPicked('GET', 'player'))['named'] == true;
-    } catch (e) {
-      appLog.w('players', 'the choice is not known: ${e.runtimeType}');
-      return null;
-    }
-  }
-
-  /// Keeps the choice until an account is signed in to.
-  void choose(bool on) {
-    _chosen = on;
-    _save();
-    notifyListeners();
-  }
-
-  /// Gets the ID and whether the name shows.
+  /// Gets the ID, and sends the profile.
   Future<Asked> loadMe() => _try('the profile', _introduce);
 
   /// Sends the profile again after it was changed.
   Future<void> profileChanged() async {
     if (signedIn && _id.isNotEmpty) await _try('the profile', _introduce);
-  }
-
-  Future<Asked> setNamed(bool on) async {
-    if (!signedIn) {
-      choose(on);
-      return Asked.done;
-    }
-    final (was, chosen) = (_named, _chosen);
-    // (an ID first: it comes with what another device chose)
-    final ready = _id.isNotEmpty ? Asked.done : await loadMe();
-    if (ready != Asked.done) return ready;
-    _named = on;
-    _chosen = null;
-    notifyListeners();
-    final asked = await _try('the name', _introduce);
-    if (asked != Asked.done) {
-      _named = was;
-      _chosen = chosen;
-      notifyListeners();
-    } else {
-      // (your line changed on every leaderboard)
-      cache.stale('board|');
-    }
-    return asked;
   }
 
   // ---- dailies

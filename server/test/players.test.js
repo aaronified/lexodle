@@ -73,7 +73,7 @@ describe('the profile', () => {
     const p = signedIn('ana');
     const first = await p.get('player');
     assert.match(first.id, /^[a-z2-9]{8}$/);
-    assert.equal(first.named, false);
+    assert.equal(first.named, true);
     const now = await p.put('player', { name: 'Ana', icon: 'cat', colour: 1, named: true });
     assert.deepEqual(now, { ...first, name: 'Ana', icon: 'cat', colour: 1, named: true });
   });
@@ -108,7 +108,6 @@ describe('the profile', () => {
       { name: 'x'.repeat(300) },
       { icon: '<b>' },
       { colour: -1 },
-      { named: 'yes' },
     ]) {
       const body = { name: 'a', icon: 'cat', colour: 1, named: true, ...bad };
       assert.equal((await p.put('player', body)).status, 400);
@@ -140,18 +139,20 @@ describe('the search', () => {
     assert.equal((await ana.get('players')).error, 'too_short');
   });
 
-  test('finds one who hides the name by the ID only, and keeps the name', async () => {
+  test('finds one who sent named: false, and a name taken down by its ID only', async () => {
+    // (named: false is what a released app sends of a player who chose to hide)
     const [ana, bo] = [await someone('ana'), await someone('bobby', false)];
+    assert.deepEqual(await find(ana, 'bobby'), [[bo.id, 'bobby', undefined]]);
+    run('UPDATE players SET hidden = 1 WHERE id = ?', bo.id);
     assert.deepEqual(await find(ana, 'bobby'), []);
     const typed = ` #${bo.id.slice(0, 4).toUpperCase()}-${bo.id.slice(4)}`;
-    assert.deepEqual(await find(ana, typed), [[bo.id, undefined, undefined]]);
+    assert.deepEqual(await find(ana, typed), [[bo.id, '', undefined]]);
     assert.deepEqual(await find(ana, bo.id.slice(0, 7)), []);
     await befriend(ana, bo);
-    assert.deepEqual(await find(ana, 'bob'), [[bo.id, 'bobby', true]]);
-    // a name taken down by hand is found by nobody but friends
-    const cy = await someone('cy');
-    run('UPDATE players SET named = 1, hidden = 1 WHERE id = ?', bo.id);
-    assert.deepEqual(await find(cy, 'bobby'), []);
+    assert.deepEqual(await find(ana, 'bob'), []);
+    assert.deepEqual(await find(ana, bo.id), [[bo.id, '', true]]);
+    // its own player is still told it
+    assert.equal((await bo.get('player')).name, 'bobby');
   });
 
   test('never finds a player when one of the two blocked the other', async () => {
@@ -298,7 +299,7 @@ describe('the leaderboard', () => {
     assert.equal((await ana.get('board', { ...classic, days: 9999 })).status, 400);
   });
 
-  test('names only who wants it, and shows hints to friends only', async () => {
+  test('names everyone, and shows hints to friends only', async () => {
     const [ana, bo, cy, di] = [
       await someone('ana'),
       await someone('bo', false),
@@ -311,8 +312,8 @@ describe('the leaderboard', () => {
     assert.deepEqual(rows[0].player, { id: ana.id, name: 'ana', icon: 'cat', colour: 2, you: true });
     assert.equal(rows[1].player.name, 'bo');
     assert.deepEqual(rows.map((r) => r.hinted), [true, true, undefined, undefined]);
-    assert.deepEqual(rows.slice(2).map((r) => r.player.name).toSorted(), ['di', undefined]);
-    assert.ok(!JSON.stringify(rows).includes('cy'));
+    // (cy sent named: false, as a released app does)
+    assert.deepEqual(rows.slice(2).map((r) => r.player.name).toSorted(), ['cy', 'di']);
 
     // a name taken down by hand, and one of a player who blocked the other
     const seen = async (p) => JSON.stringify((await p.get('board', { ...classic, days: 1 })).rows);
@@ -323,6 +324,10 @@ describe('the leaderboard', () => {
     assert.ok((await seen(cy)).includes('"di"'));
     run("UPDATE players SET hidden = 1 WHERE name = 'di'");
     assert.ok(!(await seen(cy)).includes('"di"'));
+    // (a friend is not told it either, and the line keeps its ID and picture)
+    run("UPDATE players SET hidden = 1 WHERE name = 'bo'");
+    const line = (await ana.get('board', { ...classic, days: 1 })).rows[1].player;
+    assert.deepEqual(line, { id: bo.id, name: '', icon: 'cat', colour: 2, friend: true });
   });
 
   test('past its length still has you and your friends', async () => {
@@ -358,8 +363,11 @@ describe('friends', () => {
     assert.equal((await ana.post('friends', { id })).state, 'asked');
     assert.deepEqual(await list(ana), { ...none, asked: [bo.id] });
     assert.deepEqual(await list(bo), { ...none, requests: [ana.id] });
-    // (a hidden name is not given away before the yes)
-    assert.ok(!JSON.stringify(await ana.get('friends', { day: today })).includes('"bo"'));
+    // the name shows before the yes, until it is taken down by hand
+    const asked = async () => JSON.stringify(await ana.get('friends', { day: today }));
+    assert.ok((await asked()).includes('"bo"'));
+    run('UPDATE players SET hidden = 1 WHERE id = ?', bo.id);
+    assert.ok(!(await asked()).includes('"bo"'));
     // asking again does not make it a yes
     assert.equal((await ana.post('friends', { id })).state, 'asked');
     assert.equal((await ana.post('friends/accept', { id: bo.id })).status, 404);
@@ -404,6 +412,9 @@ describe('friends', () => {
     await bo.delete('friends', { id: ana.id });
     await bo.post('friends', { id: ana.id });
     assert.deepEqual(await list(ana), { ...none, blocked: [bo.id] });
+    // (the one they asked has no name or picture of their own for them)
+    const { asked } = await bo.get('friends', { day: today });
+    assert.deepEqual(asked, [{ id: ana.id, name: '', icon: 'ghost', colour: 0 }]);
     // taken off again, the request waits as any other
     await ana.delete('friends', { id: bo.id });
     assert.deepEqual(await list(ana), none);
@@ -517,9 +528,8 @@ describe('a versus', () => {
     await bo.post('versus/join', { id });
     await cy.post('versus/join', { id });
     assert.equal(count('match_players'), 3);
-    // (one who hides the name has none here either)
     const { players } = await ana.get('versus', { id });
-    assert.deepEqual(players.map((p) => p.player.name), ['ana', undefined, 'cy']);
+    assert.deepEqual(players.map((p) => p.player.name), ['ana', 'bo', 'cy']);
     assert.equal((await bo.post('versus/join', { id: 'nope' })).error, 'no_versus');
   });
 

@@ -92,29 +92,26 @@ Leaderboards, friends and versus work only when you are signed in. For them the 
 profile's name, icon and colour, a player ID of eight letters and digits that it gives you, how each daily
 went, your friends and whom you blocked, and your versus games.
 
-- **Leaderboards** count every signed-in player, but show a name, icon and colour only for those who turn off
-  **stay anonymous**. It is on until you turn it off, right below the sign-in button, and is asked again when
-  the games on the device are added. Afterwards it is on the **you** tab under your name, in the profile
-  card's sheet and on the leaderboard, both ways. Everyone else is "a player", and so is everyone who gave
-  no name: a name is optional, and never taken from Google.
+- **Your name, icon and colour** show to every other player, on leaderboards, in search and wherever players
+  are listed. A name is optional, and never taken from Google: with none you show as "ghost" and four digits
+  made from your player ID. A name that has to go can be taken down on the server, and then shows the same
+  way. Add or change yours on the **you** tab.
 - **Your playstyle** opens with a tap on your line of a leaderboard: the style, the average skill, luck and
-  risk it comes from, your habits and the number of games. It opens for "a player" too, with no name, icon,
-  ID or button. Friends also have it on your page.
+  risk it comes from, your habits and the number of games. Friends also have it on your page.
 - **Combined numbers** never show one player: how many friends and what share of everyone finished a daily, on
   the today tab; the averages of friends and of everyone at the end of a daily, on the leaderboards and in the
   history; and how many have a playstyle or a level of an achievement. The server leaves out an average of
   fewer than 5 players, or of fewer than 2 friends. **Everyone** is whoever finished at least one game on
   that day, or in those days (the last 30 for playstyles and achievements), signed in. Before you finish a
   daily you are told only how many finished it, not how it went.
-- **Friends** see your name, which dailies you finished and your streak. How a daily went (tries, skill, luck,
+- **Friends** see which dailies you finished and your streak. How a daily went (tries, skill, luck,
   risk, your guesses, and whether you used a hint) shows to a friend only once they finished that daily too.
   Nobody is your friend unless you both agree, and you can end it or block a player at any time.
 - **The end of a daily** shows the numbers of everyone who finished it, with no names.
 - **Versus**: the players in it see how you did and your guesses once they finish theirs. In a live versus
   the other one also sees the colours of each row as you make it and how many letters you have typed,
-  and the letters only once their own game is over. Your name shows only if you turned off **stay anonymous**
-  or they are a friend.
-- **Search** finds a name only of a player who shows it. Your ID finds you, but not your name.
+  and the letters only once their own game is over.
+- **Search** finds a player by name or ID. Two of whom one blocked the other don't find each other.
 
 The profile photo never leaves the phone, and nothing of your Google account is shown to anyone.
 

@@ -1,6 +1,6 @@
 {
   "syncGoogle": "Über Google anmelden",
-  "syncPrivacy": "deine spiele liegen auf dem server von lexodle. deine e-mail wird nicht gespeichert, und nichts wird verkauft. freunde und ranglisten zeigen, wie es bei dir lief.",
+  "syncPrivacy": "deine spiele liegen auf dem server von lexodle. deine e-mail wird nicht gespeichert, und nichts wird verkauft. andere sehen deinen namen, dein bild und wie es bei dir lief.",
   "syncAgain": "melde dich wieder an, um zu synchronisieren. deine spiele sind auf diesem gerät sicher.",
   "syncFailed": "anmelden ging nicht. versuch es erneut",
   "syncSyncing": "synchronisiert gerade…",

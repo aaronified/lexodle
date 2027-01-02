@@ -159,7 +159,6 @@ void main() {
     await show(tester);
     expect(find.byType(SignInPage), findsOneWidget);
     expect(key('google-button'), findsOneWidget);
-    expect(tester.widget<SwitchListTile>(key('stay-anonymous')).value, isTrue);
     await tap(tester, 'sign-in-skip');
     expect(find.byType(LanguageThemePage), findsOneWidget);
     expect(find.text('you can sign in later in the “you” tab'), findsOneWidget);
